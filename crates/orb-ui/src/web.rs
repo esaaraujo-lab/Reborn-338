@@ -1957,7 +1957,9 @@ fn load_index() {
                     .await
                     .map_err(|e| format!("não consegui baixar {INDEX_URL}: {}", js_text(e)))?;
             let resp: web_sys::Response = resp.dyn_into().map_err(|_| "não é uma resposta")?;
-            if !resp.ok() {
+            // Leitura de arquivo local (APK offline embute index.json) responde
+            // status 0: fetch só rejeita em falha, então 0 é leitura boa.
+            if !resp.ok() && resp.status() != 0 {
                 return Err(format!("{INDEX_URL}: HTTP {}", resp.status()));
             }
             let text = wasm_bindgen_futures::JsFuture::from(resp.text().map_err(js_text)?)
