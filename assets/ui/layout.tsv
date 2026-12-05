@@ -888,7 +888,6 @@ mixer5.dist	mixer5	toggle	mixsw_off	498	644	24	11
 mixer5.pcf	mixer5	radio	mixsw_off	498	662	24	11
 mixer5.comp	mixer5	radio	mixsw_off	498	680	24	11
 pcf.fg	pcf	fg	fg_pcf	270	153	76	7
-pcf.fg	pcf	fg	fg_pcf	530	728	76	7
 tr808.fg	tr808	fg	fg_tr808	168	439	107	10
 tr808.strip	tr808	strip	-	104	485	256	20	cells=16
 tr909.strip	tr909	strip	-	116	595	336	18	cells=16

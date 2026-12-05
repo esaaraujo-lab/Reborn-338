@@ -2305,4 +2305,12 @@ o main nem deploya).
   (`panel.svg` + previews) desenhava as seções mortas `mixer5`/`s3m_pcf`/
   `s3m_delay` sobre a fileira (o `compose()` desenhava tudo, sem o filtro do
   rack do app); corrigido com o filtro no `compose()` + `gen` (0 grupos mortos
-  no `panel.svg`, step1 desenhado). Falta: re-revisão + QC (passo 7).
+  no `panel.svg`, step1 desenhado). Revisor (3ª volta): DEVOLVER, 1 defeito —
+  as legendas da placa morta S·PCF ("FREQ/Q/AMT/DEC", `fg_pcf` a 530,728)
+  continuavam desenhadas: o `effects()` empurrava o foreground da placa morta
+  e o filtro do `compose()` só cobria backgrounds/controles; o vazamento estava
+  no app ao vivo também (a skin pinta todas as linhas `fg` como overlay).
+  Corrigido removendo o push do foreground da placa morta (o `fg_pcf` do topo
+  fica); `gen` refeito: 1 linha `pcf.fg` (270,153, topo), 0× `translate(530 728)`
+  no `panel.svg`, art 386×3 0 problemas, lib 234/0/1, clippy --all-targets 0
+  warnings. Falta: re-revisão (3ª volta) + QC (passo 7).
