@@ -79,7 +79,7 @@ pub fn entries() -> Vec<Entry> {
 /// Puts the template into each row of `e`, an engine of a new empty song.
 pub fn apply(e: &mut Engine) {
     for entry in entries() {
-        e.pattern(ROWS[entry.row], entry.slot, &entry.bytes);
+        e.pattern(ROWS[entry.row], entry.slot as u8, &entry.bytes);
     }
 }
 
