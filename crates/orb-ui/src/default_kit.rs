@@ -33,37 +33,37 @@ pub const KIT: [(usize, &str, &[u8]); 7] = [
     (
         BD - 1,
         "BD.wav",
-        include_bytes!("../../assets/samples/default-kit/BD.wav"),
+        include_bytes!("../../../assets/samples/default-kit/BD.wav"),
     ),
     (
         SD - 1,
         "SD.wav",
-        include_bytes!("../../assets/samples/default-kit/SD.wav"),
+        include_bytes!("../../../assets/samples/default-kit/SD.wav"),
     ),
     (
         CP - 1,
         "CP.wav",
-        include_bytes!("../../assets/samples/default-kit/CP.wav"),
+        include_bytes!("../../../assets/samples/default-kit/CP.wav"),
     ),
     (
         CH - 1,
         "CH.wav",
-        include_bytes!("../../assets/samples/default-kit/CH.wav"),
+        include_bytes!("../../../assets/samples/default-kit/CH.wav"),
     ),
     (
         OH - 1,
         "OH.wav",
-        include_bytes!("../../assets/samples/default-kit/OH.wav"),
+        include_bytes!("../../../assets/samples/default-kit/OH.wav"),
     ),
     (
         CC - 1,
         "CC.wav",
-        include_bytes!("../../assets/samples/default-kit/CC.wav"),
+        include_bytes!("../../../assets/samples/default-kit/CC.wav"),
     ),
     (
         RC - 1,
         "RC.wav",
-        include_bytes!("../../assets/samples/default-kit/RC.wav"),
+        include_bytes!("../../../assets/samples/default-kit/RC.wav"),
     ),
 ];
 
