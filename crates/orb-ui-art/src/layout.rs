@@ -1203,8 +1203,7 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
             &format!("row={r}"),
         );
     }
-    // the 3-M4T1C row's focus bar and row area, and its wave screen (no part: the
-    // app paints the lane's envelope into it); the row has its own pattern column
+    // the 3-M4T1C row's focus bar and row area; the row has its own pattern column
     // now, so its focus bar sits at the pattern column's right edge, like the
     // other rows'
     let i = l

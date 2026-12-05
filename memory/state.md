@@ -2162,4 +2162,9 @@ o main nem deploya).
   Corrigido removendo o push do foreground da placa morta (o `fg_pcf` do topo
   fica); `gen` refeito: 1 linha `pcf.fg` (270,153, topo), 0× `translate(530 728)`
   no `panel.svg`, art 386×3 0 problemas, lib 234/0/1, clippy --all-targets 0
-  warnings. Falta: re-revisão (3ª volta) + QC (passo 7).
+  warnings. Revisor (3ª volta): **MERGE, nenhum defeito** (HEAD `3a51b87`) —
+  ordens 1–5 conferidas com evidência; `s3m_pcf`/`s3m_delay` no TSV/Panel são
+  compat inofensiva (templates nunca desenhados, inalcançáveis no áudio).
+  Observação não bloqueante (comentários obsoletos "wave screen") corrigida
+  depois do veredito. **QC: APROVADO** (skill `qc-reborn-338`, 8 itens com
+  evidência). **PRONTO PARA INTEGRAÇÃO** — merge + deploy com o agente principal.
