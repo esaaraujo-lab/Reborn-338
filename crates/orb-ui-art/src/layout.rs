@@ -1388,10 +1388,21 @@ pub fn compose(parts: &[Part], l: &Layout) -> String {
     };
     let mut s = Svg::new();
     s.rect(0.0, 0.0, PANEL_W, PANEL_H, 0.0, SEAM);
-    for (name, x, y) in &l.backgrounds {
+    // the sampler row's wiring templates are not drawn: `mixer5` is the sampler's
+    // mixer channel (its face is `mixs3m`) and `s3m_pcf`/`s3m_delay` are the sampler's
+    // dead FX plates (no delay or PCF in the sampler, Elton 05/12 13:39) — the table
+    // keeps them for the wiring, the demo panel must not draw them over the row
+    let hidden = ["mixer5", "s3m_pcf", "s3m_delay"];
+    for ((name, x, y), sec) in l.backgrounds.iter().zip(&l.sections) {
+        if hidden.contains(&sec.as_str()) {
+            continue;
+        }
         s.g_at(*x, *y).raw(&get(name).body).end_g();
     }
     for c in &l.ctls {
+        if hidden.contains(&c.section.as_str()) {
+            continue;
+        }
         match &c.extra {
             Extra::Plain => {
                 // `area` is the click area, not a part
