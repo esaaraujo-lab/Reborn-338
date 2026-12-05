@@ -127,6 +127,11 @@ pub struct App {
     /// chunk, empty for the fixed rack. The settings box carries it to the engine; the
     /// save writes it back through [`crate::document::compose`].
     pub modules: Vec<orb_engine::rack::ModuleSpec>,
+    /// The Master Rack's bitcrusher settings of the session (best-of-three
+    /// P0-7): the settings box carries them to the engine; the save writes
+    /// them back through [`crate::document::compose`] (`BCSH` chunk). Off by
+    /// default, so an old song loads and sounds as before.
+    pub bitcrush: orb_engine::bitcrush::BitcrushSettings,
     /// The 303 whose GENERATE menu is open (the ORB-338X clone's RNDM button).
     /// None: no menu open.
     pub generate_open: Option<usize>,
@@ -321,6 +326,11 @@ pub struct App {
     pub(crate) midi_serial: u32,
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) midi_ui: crate::midi_window::MidiUi,
+    /// The Options > Master window (best-of-three P0-7/P0-8): open, and the number
+    /// of its opens (its id). The Master Rack's home until its skinned panel (P0-2)
+    /// exists.
+    pub(crate) master_open: bool,
+    pub(crate) master_serial: u32,
     /// The same for the Help > Keyboard Shortcuts window (`App::key_help_ui`).
     pub(crate) key_help_open: bool,
     pub(crate) key_help_serial: u32,
@@ -422,6 +432,7 @@ impl App {
             browser: None,
             doc: Document::new(),
             modules: Vec::new(),
+            bitcrush: Default::default(),
             generate_open: None,
             #[cfg(feature = "rack-modular")]
             rack_layout: Vec::new(),
@@ -524,6 +535,8 @@ impl App {
             midi_ui: Default::default(),
             key_help_open: false,
             key_help_serial: 0,
+            master_open: false,
+            master_serial: 0,
             plugin_usage_open: false,
             plugin_usage_serial: 0,
             routing_open: false,
@@ -1349,6 +1362,7 @@ impl App {
             },
             lanes: std::array::from_fn(|_| Lane::default()),
             modules: self.modules.clone(),
+            bitcrush: self.bitcrush,
             #[cfg(feature = "rack-modular")]
             dedicated: self.dedicated_specs(),
             ..orb_engine::studio::Settings::default()
@@ -2313,6 +2327,7 @@ impl App {
         self.audio_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.midi_ui(&ctx);
+        self.master_ui(&ctx);
         self.plugin_usage_ui(&ctx);
         self.routing_ui(&ctx);
         self.mod_info_ui(&ctx);
