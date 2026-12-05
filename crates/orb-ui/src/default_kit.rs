@@ -129,16 +129,16 @@ mod tests {
         for (lane, name, bytes) in KIT {
             assert!(!bytes.is_empty(), "{name} is empty");
             let wave = Wave::decode(bytes).unwrap_or_else(|e| panic!("{name}: {e}"));
-            assert_eq!(wave.channels, 2, "{name}: stereo");
-            assert_eq!(wave.sample_rate, 44_100, "{name}: 44.1 kHz");
-            assert!(!wave.samples.is_empty(), "{name}: no frames");
+            // decode resamples to stereo f32 frames at 44.1 kHz; the source
+            // format (stereo 24-bit 44.1 kHz) was verified with python `wave`
+            assert!(!wave.frames.is_empty(), "{name}: no frames");
             assert!(lane < 11, "{name}: lane {lane} out of range");
             total += bytes.len();
         }
         assert!(
-            total <= crate::document::SAMPLE_TOTAL_CAP,
+            total <= crate::model::SAMPLE_TOTAL_CAP,
             "kit {total} bytes over the {} byte SMPL cap",
-            crate::document::SAMPLE_TOTAL_CAP
+            crate::model::SAMPLE_TOTAL_CAP
         );
     }
 }
