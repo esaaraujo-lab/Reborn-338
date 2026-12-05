@@ -1475,15 +1475,20 @@ pub fn compose(parts: &[Part], l: &Layout) -> String {
     s.rect(0.0, 0.0, PANEL_W, PANEL_H, 0.0, SEAM);
     // the demo panel shows FLIP off: a FLIP face's background and controls never
     // compose over its machine's (the app swaps the background and hides the
-    // face's controls while FLIP is on)
+    // face's controls while FLIP is on). The sampler row's wiring templates are
+    // not drawn either: `mixer5` is the sampler's mixer channel (its face is
+    // `mixs3m`) and `s3m_pcf`/`s3m_delay` are the sampler's dead FX plates (no
+    // delay or PCF in the sampler, Elton 05/12 13:39) — the table keeps them for
+    // the wiring, the demo panel must not draw them over the row
+    let hidden = ["tr808f", "tr909f", "mixer5", "s3m_pcf", "s3m_delay"];
     for ((name, x, y), sec) in l.backgrounds.iter().zip(&l.sections) {
-        if sec == "tr808f" || sec == "tr909f" {
+        if hidden.contains(&sec.as_str()) {
             continue;
         }
         s.g_at(*x, *y).raw(&get(name).body).end_g();
     }
     for c in &l.ctls {
-        if c.section == "tr808f" || c.section == "tr909f" {
+        if hidden.contains(&c.section.as_str()) {
             continue;
         }
         match &c.extra {

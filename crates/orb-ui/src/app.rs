@@ -1243,7 +1243,7 @@ impl App {
         }
     }
 
-    /// The decode worker's answer: the wave goes to the player, its envelope to the screen.
+    /// The decode worker's answer: the wave goes to the player.
     fn studio_poll(&mut self) {
         let Some((lane, rx)) = self.sampler_decode.take() else {
             return;

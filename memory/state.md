@@ -2295,5 +2295,14 @@ o main nem deploya).
   steps em y 85.4 com a faixa de números 1–16, sem wave screen; LOAD por
   duplo-clique no pad da lane (`focus_toggle`) mantido. Revisor independente:
   DEVOLVER (1 defeito — delay/PCF no rack dedicado); corrigido em 0886ddf
-  (rack dedicado = DIST e COMP só), lib 234/0/1. Falta: gates + QC (passo 7),
-  revisor independente (2ª volta).
+  (rack dedicado = DIST e COMP só), lib 234/0/1. Remoção da wave commitada e
+  empurrada em 264bf35 (29 arquivos, +203/−1074). Gates no 264bf35: fmt pinado OK,
+  check OK, art 386×3 0 problemas, rbs 40+4, engine sampler 18, lib 234/0/1,
+  interaction 23/23, menu 80/80, rbsx 2/2, corpus_golden 4/4. Regressões
+  confirmadas POR NOME, lista sem crescer: wired 39/6, skin 0/2, part_textures
+  1/1, frame_cost 0/1 (os mesmos 9 conhecidos + o teto), classic 9/0. Revisor
+  independente (2ª volta): DEVOLVER, 1 defeito — o painel de demonstração
+  (`panel.svg` + previews) desenhava as seções mortas `mixer5`/`s3m_pcf`/
+  `s3m_delay` sobre a fileira (o `compose()` desenhava tudo, sem o filtro do
+  rack do app); corrigido com o filtro no `compose()` + `gen` (0 grupos mortos
+  no `panel.svg`, step1 desenhado). Falta: re-revisão + QC (passo 7).
