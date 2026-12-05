@@ -73,8 +73,10 @@ mod tests {
         // face, 56 each), the pattern columns 68 (17 each), the transport 20,
         // the master 4, and the top FX strip with the mixer channels 67 (COMP
         // 13, PCF 10, DELAY 8, DIST 4, `mixer1`–`mixer4` 8 each). The rack is
-        // fixed: no `+` button.
-        assert_eq!(c.len(), 840);
+        // fixed: no `+` button. The 808's mod window is gone (-1): its splash
+        // and name were the pre-clone "ReBirth RB-338 2.0 Original Edition"
+        // plaque, which the ORB-338X layout never had.
+        assert_eq!(c.len(), 839);
         assert!(c.iter().all(|c| c.w > 0.0 && c.h > 0.0));
         let play = c.iter().find(|c| c.id == "transport.play").unwrap();
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));
@@ -268,10 +270,7 @@ mod tests {
                 "led {i}"
             );
         }
-        // the mod window's picture and the gain-reduction LEDs' colors
-        let mv = rows.iter().find(|r| r.kind == "modview").unwrap();
-        let (px, py, side) = art::MOD_PICTURE;
-        assert_eq!(mv.params.nums("picture"), Some(vec![px, py, side, side]));
+        // the gain-reduction LEDs' colors
         for (i, color) in art::GR_COLORS.into_iter().enumerate() {
             let c = rows
                 .iter()
