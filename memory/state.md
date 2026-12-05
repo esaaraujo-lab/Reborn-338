@@ -2275,3 +2275,54 @@ implementing:
   não cresceu. (O "wired 12/12" do relatório do clone era uma corrida filtrada;
   o alvo cheio falha os mesmos 6 no branch e no main.) Suíte completa do
   `orb-ui` não rodada (VM); `scripts/qc.sh --ui` fica para o parent.
+
+## 808 MIX-only (Elton 05/12 16:28) — branch `808-skin-acid` (base main `197b566`)
+
+- **Ordem corrigida do Elton (16:28):** a 808 fica IGUAL À NOSSA (clone ORB, painel
+  industrial), SÓ com o Mixer do lado direito, SEM os efeitos que já tem no rack
+  superior. O visual da Acid (painel preto, knobs vermelhos, steps coloridos)
+  foi CANCELADO pelo Elton às 16:28 — não foi implementado.
+- **Assumido de `fix-808-placa` (lido o `state.md`):** a placa é o `tr808.mod_view`
+  (`layout.tsv:516`, rect 367.2,399.2 84.4×106) pintando o splash do kit; a frente
+  removeu a entrada do builder + as parts `mod_view`/`mod_view_glass` (commit
+  `083a8b3`, art check 403 parts × 3 escalas, 0 problemas). **Reutilizado, não
+  refeito:** cherry-pick de `083a8b3` → commit `f70c616` neste branch (16 arquivos,
+  +43/−74). Painter + splash mantidos (servem Mods > Info); classic intocado.
+- **Assumido de `layout-review-sampler-909` (lido o `state.md`):** não mexeu na 808
+  por ordem (só mediu como referência); espalhou 909/sampler até o MIX (escala
+  448/366 = 1.224, commit `1a4f2c3`); vazios achados: face frontal da 909 + face
+  FLIP/KIT da 909 (~86 px à direita do RC). Nada disso foi tocado aqui.
+- **Inspeção (main `197b566`):** a fileira da 808 (y 395..510) é só `pattern3` +
+  `tr808` + `tr808f` + `mix808` — NÃO há unidades de FX à direita da fileira (as
+  unidades BIT/PCF do screenshot do ORB não foram portadas). O rack superior
+  (y 50..165) tem MASTER, PCF, DELAY, DIST, COMP. A banda de FX dedicado
+  (`dedicated_fx`) é opt-in e vazia por padrão. **Os efeitos duplicados a remover
+  são os knobs de FX da coluna `mix808`** (delay/dist/pcf/comp + sends + tecla C),
+  que alimentam os racks dedicados `fx_tr808_*` via `mix_target` genérico.
+- **Mudança (commit `7a618b9`, push em `origin/808-skin-acid`):** `mix_column` em
+  `crates/orb-ui-art/src/layout.rs:525` ganhou parâmetro `fx: bool`; quando falso,
+  pula os slots DELAY/DIST/PCF/COMP, os sends de segunda instância/FX
+  compartilhado (`rvrb`, `cho`/`fla`/`pha` + variantes `_b`) e a tecla C
+  (`ccompkey`). `mix808` passa `false`; `mix303`/`mix909` passam `true`. EQ hi/mid/lo
+  MANTIDO (EQ de canal, parte do strip do mixer; não existe unidade de EQ no rack
+  superior). `mix808` passa a ter 9 entradas: bg, activity, solo, meter, pan,
+  level, eq_hi, eq_mid, eq_lo. Contagem de controles: 827 → 793 (33 removidos;
+  `layout.rs` + `model.rs:3207` atualizados; teste `mix_target` agora cobre o delay
+  via `mix909.delay` → `fx_tr909_delay.feedback`). `docs/ui_spec.md` não precisou
+  de update (sem descrição de coluna MIX lá).
+- **Verificação visual (preview regenerado):** coluna MIX da 808 = activity/solo/
+  meter + PAN + fader + EQ HI/MID/LO; sem knobs/labels de FX, sem tecla C, sem
+  placa; painel central, PATTERN e steps intocados.
+- **Gates:** fmt pinado ok; `orb-ui-art gen` ok (405 arquivos); `orb-ui-art check`
+  ok — **403 parts × 3 escalas, 0 problemas** (a 1ª tentativa foi morta com SIGTERM
+  pela VM aos ~6 min; a 2ª completou em ~57 min sob carga). `cargo check -p orb-ui`:
+  morto com SIGTERM aos ~56 min (muro da VM; target aquecido em 1.4G, deps do wgpu
+  em compilação) — RETRY PENDENTE. Clippy + testes-alvo (lib, layout, wired,
+  interaction, menu, rbsx) + `corpus_golden` PENDENTES (mesmo muro).
+- **Decide (Elton):** a capacidade de FX dedicado da 808 (banda opt-in + persistência
+  RFXD no `.rbse`) NÃO foi removida — só os knobs da coluna MIX. Remover a
+  capacidade inteira seria decisão do Módulo 5, afetando persistência; não decidido
+  aqui.
+- **Compatibilidade:** sem formato novo; músicas antigas byte-idênticas (só some o
+  controle de UI; os parâmetros `fx_tr808_*` persistem no `.rbse` e a banda opt-in
+  continua existindo).
