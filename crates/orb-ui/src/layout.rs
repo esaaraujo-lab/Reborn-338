@@ -67,10 +67,11 @@ mod tests {
         // LEDs, the flags) minus the 4 removed per 303 (edit_step, back, step,
         // rest_led), and the two MIX columns' 41 each. The clone's 808/909 rows
         // add 128: the 808's FLIP and its 22 MUTE/SOLO LEDs (23), the 909's (23),
-        // and the two MIX columns' 41 each (82). The FLIP faces add 112: KIT,
+        // and the two MIX columns' 8 (808, mixer only — Elton 05/12) and 41
+        // (909). The FLIP faces add 112: KIT,
         // 11 PAN knobs and 44 effects lamps per face (56 each). The rack is
         // fixed: no `+` button.
-        assert_eq!(c.len(), 827);
+        assert_eq!(c.len(), 793);
         assert!(c.iter().all(|c| c.w > 0.0 && c.h > 0.0));
         let play = c.iter().find(|c| c.id == "transport.play").unwrap();
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));

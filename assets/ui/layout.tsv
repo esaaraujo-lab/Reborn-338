@@ -591,42 +591,9 @@ mix808.solo	mix808	toggle	solo_14x14_off	553	398	14	14
 mix808.meter	mix808	meter	meter_8x12_8	596	399	8	12
 mix808.pan	mix808	knob	knob_22	546	421	22	22	span=64
 mix808.level	mix808	fader	fader_track	549.5	453	15	54	handle=11
-mix808.delay_label	mix808	label	mixlbl_delay	569.5	435	20	4
-mix808.delay	mix808	knob	knob_small	572.5	420	14	14	span=64
-mix808.dist_label	mix808	label	mixlbl_dist	569.5	457	20	4
-mix808.dist	mix808	knob	knob_small	572.5	442	14	14	span=64
-mix808.pcf_label	mix808	label	mixlbl_pcf	569.5	479	20	4
-mix808.pcf	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.comp_label	mix808	label	mixlbl_comp	569.5	501	20	4
-mix808.comp	mix808	knob	knob_small	572.5	486	14	14	span=64
 mix808.eq_hi	mix808	knob	knob_small	590.5	430.42	14	14	span=64
 mix808.eq_mid	mix808	knob	knob_small	590.5	452.42	14	14	span=64
 mix808.eq_lo	mix808	knob	knob_small	590.5	474.42	14	14	span=64
-mix808.rvrb_label	mix808	label	mixlbl_rvrb	569.5	435	20	4
-mix808.rvrb	mix808	knob	knob_small	572.5	420	14	14	span=64
-mix808.rvrb_b_label	mix808	label	mixlbl_rvrb	569.5	435	20	4
-mix808.rvrb_b	mix808	knob	knob_small	572.5	420	14	14	span=64
-mix808.cho_label	mix808	label	mixlbl_cho	569.5	479	20	4
-mix808.cho	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.fla_label	mix808	label	mixlbl_fla	569.5	479	20	4
-mix808.fla	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.pha_label	mix808	label	mixlbl_pha	569.5	479	20	4
-mix808.pha	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.cho_b_label	mix808	label	mixlbl_cho	569.5	479	20	4
-mix808.cho_b	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.fla_b_label	mix808	label	mixlbl_fla	569.5	479	20	4
-mix808.fla_b	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.pha_b_label	mix808	label	mixlbl_pha	569.5	479	20	4
-mix808.pha_b	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.c	mix808	ccompkey	mixc_off	592.5	495	10	12
-mix808.delay_b_label	mix808	label	mixlbl_delay	569.5	435	20	4
-mix808.delay_b	mix808	knob	knob_small	572.5	420	14	14	span=64
-mix808.dist_b_label	mix808	label	mixlbl_dist	569.5	457	20	4
-mix808.dist_b	mix808	knob	knob_small	572.5	442	14	14	span=64
-mix808.pcf_b_label	mix808	label	mixlbl_pcf	569.5	479	20	4
-mix808.pcf_b	mix808	knob	knob_small	572.5	464	14	14	span=64
-mix808.comp_b_label	mix808	label	mixlbl_comp	569.5	501	20	4
-mix808.comp_b	mix808	knob	knob_small	572.5	486	14	14	span=64
 tr909.ac_level	tr909	knob	knob_909	99	538	12	12	span=41
 tr909.bd_tune	tr909	knob	knob_909	120	538	12	12	span=41
 tr909.bd_level	tr909	knob	knob_909	140	538	12	12	span=41

@@ -3071,9 +3071,12 @@ mod tests {
         // the columns alias the mixer's channels and the machines' dedicated racks
         assert_eq!(mix_target("mix808.pan").as_deref(), Some("mixer3.pan"));
         assert_eq!(mix_target("mix808.level").as_deref(), Some("mixer3.level"));
+        // the 808's MIX column has no effects knobs (Elton 05/12 — the effects
+        // already live in the top FX rack), so the delay mapping is covered by
+        // the 909's column instead
         assert_eq!(
-            mix_target("mix808.delay").as_deref(),
-            Some("fx_tr808_delay.feedback")
+            mix_target("mix909.delay").as_deref(),
+            Some("fx_tr909_delay.feedback")
         );
         assert_eq!(
             mix_target("mix909.comp").as_deref(),
@@ -3204,7 +3207,7 @@ mod tests {
 
     #[test]
     fn every_control_has_a_part_for_its_state() {
-        // No panic and a non-empty part name for all 827 controls in two states.
+        // No panic and a non-empty part name for all 793 controls in two states.
         let mut p = Panel::demo();
         for pressed in [false, true] {
             for c in crate::layout::controls() {
