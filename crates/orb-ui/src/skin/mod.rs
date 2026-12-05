@@ -105,6 +105,9 @@ impl Layout {
 /// in step.
 pub(crate) const ROW_TOP: f32 = 165.0;
 pub(crate) const ROW_H: f32 = 115.0;
+/// How many rows the panel has: only the rack-modular build and the layout
+/// test count them (the collapsed rows' search and the art generator's table).
+#[cfg(any(test, feature = "rack-modular"))]
 pub(crate) const ROW_COUNT: usize = 5;
 
 /// The row a section belongs to, for the focus mode and the rack layout: the
