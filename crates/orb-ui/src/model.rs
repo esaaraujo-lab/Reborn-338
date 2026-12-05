@@ -1679,19 +1679,13 @@ impl Panel {
                 }
                 _ => {}
             },
-            // The row's own FX plates (the S·PCF and S·DLY, and the S·DIST and
-            // S·COMP of its dedicated rack): their toggles flip, the displays'
-            // arrows step the pattern and the length
             // the sampler's dedicated rack is DIST and COMP only (no delay, no PCF):
             // its plates have only the on switch
-            "s3m_dist" | "s3m_comp" => match name {
-                "on" => {
-                    let v = !self.toggles.get(id).copied().unwrap_or(false);
-                    self.toggles.insert(id.into(), v);
-                    self.emit(Event::Studio(StudioUiEvent::Edit));
-                }
-                _ => {}
-            },
+            "s3m_dist" | "s3m_comp" if name == "on" => {
+                let v = !self.toggles.get(id).copied().unwrap_or(false);
+                self.toggles.insert(id.into(), v);
+                self.emit(Event::Studio(StudioUiEvent::Edit));
+            }
             // A dedicated rack's plates (Module 5, Passo 5): their toggles flip, the
             // displays' arrows step the pattern and the length, which live in the
             // numbers map (one per rack, not a struct field like the sampler's)
