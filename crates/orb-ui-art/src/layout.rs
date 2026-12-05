@@ -1060,10 +1060,9 @@ fn effects(b: &mut Builder) {
     {
         b.fader(id, 4.0 + 19.0 * i as f32, 50.0, v);
     }
-    let (fx, fy, _, _) = FG_PCF;
-    b.layout
-        .foregrounds
-        .push(("fg_pcf".into(), b.ox + fx, b.oy + fy));
+    // no fader captions for this plate: it is dead (no delay or PCF in the sampler),
+    // and its captions would sit orphaned over the row's MIX column — the top strip's
+    // PCF keeps its own `fg_pcf`, the sampler's plate gets none
 
     b.section("s3m_delay", "bg_s3m_delay", 16.0, 625.0);
     fx_header(b, 2.5, true, 4, 51.0);
