@@ -69,8 +69,10 @@ mod tests {
         // add 128: the 808's FLIP and its 22 MUTE/SOLO LEDs (23), the 909's (23),
         // and the two MIX columns' 41 each (82). The FLIP faces add 112: KIT,
         // 11 PAN knobs and 44 effects lamps per face (56 each). The rack is
-        // fixed: no `+` button.
-        assert_eq!(c.len(), 827);
+        // fixed: no `+` button. The 808's mod window is gone (-1): its splash
+        // and name were the pre-clone "ReBirth RB-338 2.0 Original Edition"
+        // plaque, which the ORB-338X layout never had.
+        assert_eq!(c.len(), 826);
         assert!(c.iter().all(|c| c.w > 0.0 && c.h > 0.0));
         let play = c.iter().find(|c| c.id == "transport.play").unwrap();
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));
@@ -265,10 +267,7 @@ mod tests {
                 "led {i}"
             );
         }
-        // the mod window's picture and the gain-reduction LEDs' colors
-        let mv = rows.iter().find(|r| r.kind == "modview").unwrap();
-        let (px, py, side) = art::MOD_PICTURE;
-        assert_eq!(mv.params.nums("picture"), Some(vec![px, py, side, side]));
+        // the gain-reduction LEDs' colors
         for (i, color) in art::GR_COLORS.into_iter().enumerate() {
             let c = rows
                 .iter()
