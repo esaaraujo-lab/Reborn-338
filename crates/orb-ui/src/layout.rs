@@ -56,8 +56,8 @@ mod tests {
     #[test]
     fn layout_has_every_control() {
         let c = controls();
-        // 351 before the fork's 3-M4T1C row, which adds 111: the machine panel
-        // `ondamoler` 55 (12 lane pads, LOAD, the wave screen, 11 level knobs, 14
+        // 351 before the fork's 3-M4T1C row, which adds 110: the machine panel
+        // `ondamoler` 54 (12 lane pads, LOAD, 11 level knobs, 14
         // tune/decay knobs, 16 step keys), the pattern column `pattern_s3m` 17 (on,
         // 8 pattern buttons, 4 bank buttons, shuffle, the steps display and its 2
         // arrows), the MIX column `mixs3m` 13 (activity, solo, meter, pan, the
@@ -72,7 +72,7 @@ mod tests {
         // and the two MIX columns' 41 each (82). The FLIP faces add 112: KIT,
         // 11 PAN knobs and 44 effects lamps per face (56 each). The rack is
         // fixed: no `+` button.
-        assert_eq!(c.len(), 842);
+        assert_eq!(c.len(), 841);
         assert!(c.iter().all(|c| c.w > 0.0 && c.h > 0.0));
         let play = c.iter().find(|c| c.id == "transport.play").unwrap();
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));
