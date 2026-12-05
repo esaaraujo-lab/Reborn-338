@@ -2,18 +2,16 @@
 //! so the sampler is never silent on a fresh song (Elton's order, 2026-12-05:
 //! "música nova abre com o kit já carregado, sem LOAD").
 //!
-//! The seven WAVs are the starter kit the kit front delivered
+//! The eleven WAVs are the starter kit the kit front delivered
 //! (`~/workspace/samples/kit-inicial-hard-techno/`, KIT.md): BD is the Riemann
 //! Kollektion Hard Techno Kicks 2 Kick_01; SD/CP/CH/OH/CC/RC are Black Octopus
 //! Hard Groove (snare Vresh, clap Formed, closed hat Faktum, open hat Lampah,
-//! crash Pret, ride Lettuce). All stereo 24-bit 44.1 kHz, ~1.8 MB in total —
-//! well under the 16 MiB SMPL cap, so a new song saves byte-identically to a
-//! song whose samples were LOADed by hand.
-//!
-//! LT, MT, HT and RS have no one-shot in the library (checked in ~20 packs and
-//! by global search) and stay empty — silence, like any lane without a sample
-//! today — until Elton sends the toms and rimshot from his PC. Nothing was
-//! invented for them.
+//! crash Pret, ride Lettuce); LT/MT/HT are kortex-tom-004/008/001 and RS is
+//! rimshot-004, all from the reborn-338-samples repo — the toms were chosen by
+//! duration (longest = lowest), not by listening, as recorded in KIT.md. All
+//! stereo 24-bit 44.1 kHz, ~4.3 MB in total — well under the 16 MiB SMPL cap,
+//! so a new song saves byte-identically to a song whose samples were LOADed by
+//! hand.
 //!
 //! The kit is embedded like the standard mod (`assets/Standard.rbm` via
 //! `include_bytes!` in `crates/rbm/src/standard.rs`) and loaded in
@@ -23,13 +21,13 @@
 
 use std::sync::Arc;
 
-use orb_engine::tr909::{BD, CC, CH, CP, OH, RC, SD};
+use orb_engine::tr909::{BD, CC, CH, CP, HT, LT, MT, OH, RC, RS, SD};
 
 use crate::model::SampleRef;
 
 /// The kit's lanes, in lane order: (lane 0..=10, file name, WAV bytes).
 /// Lane is the 909 column minus one (`sampler_samples` is indexed 0..=10).
-pub const KIT: [(usize, &str, &[u8]); 7] = [
+pub const KIT: [(usize, &str, &[u8]); 11] = [
     (
         BD - 1,
         "BD.wav",
@@ -39,6 +37,26 @@ pub const KIT: [(usize, &str, &[u8]); 7] = [
         SD - 1,
         "SD.wav",
         include_bytes!("../../../assets/samples/default-kit/SD.wav"),
+    ),
+    (
+        LT - 1,
+        "LT.wav",
+        include_bytes!("../../../assets/samples/default-kit/LT.wav"),
+    ),
+    (
+        MT - 1,
+        "MT.wav",
+        include_bytes!("../../../assets/samples/default-kit/MT.wav"),
+    ),
+    (
+        HT - 1,
+        "HT.wav",
+        include_bytes!("../../../assets/samples/default-kit/HT.wav"),
+    ),
+    (
+        RS - 1,
+        "RS.wav",
+        include_bytes!("../../../assets/samples/default-kit/RS.wav"),
     ),
     (
         CP - 1,
@@ -68,7 +86,7 @@ pub const KIT: [(usize, &str, &[u8]); 7] = [
 ];
 
 /// The kit as the panel's lane map: (lane, [`SampleRef`]).
-pub fn samples() -> [(usize, SampleRef); 7] {
+pub fn samples() -> [(usize, SampleRef); 11] {
     KIT.map(|(lane, name, bytes)| {
         (
             lane,
@@ -88,20 +106,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn kit_has_seven_lanes_on_the_right_columns() {
+    fn kit_has_eleven_lanes_on_the_right_columns() {
         let lanes: Vec<usize> = KIT.iter().map(|(lane, _, _)| *lane).collect();
-        assert_eq!(lanes, vec![0, 1, 6, 7, 8, 9, 10], "BD SD CP CH OH CC RC");
+        assert_eq!(
+            lanes,
+            vec![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            "BD SD LT MT HT RS CP CH OH CC RC"
+        );
         let names: Vec<&str> = KIT.iter().map(|(_, name, _)| *name).collect();
         assert_eq!(
             names,
             [
-                "BD.wav", "SD.wav", "CP.wav", "CH.wav", "OH.wav", "CC.wav", "RC.wav"
+                "BD.wav", "SD.wav", "LT.wav", "MT.wav", "HT.wav", "RS.wav", "CP.wav", "CH.wav",
+                "OH.wav", "CC.wav", "RC.wav"
             ]
         );
-        // LT (2), MT (3), HT (4) and RS (5) stay empty: no one-shot in the library.
-        for empty in [2, 3, 4, 5] {
-            assert!(!lanes.contains(&empty), "lane {empty} must stay empty");
-        }
     }
 
     #[test]

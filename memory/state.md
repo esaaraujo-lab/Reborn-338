@@ -14,6 +14,13 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   biblioteca (verificado pelo agente do kit em ~20 packs + buscas globais);
   ficam sem sample (silêncio, como lane sem sample hoje) até o Elton mandar
   os toms/rimshot do PC dele. NADA foi inventado para elas.
+- **KIT COMPLETADO (Elton, 05/12 19:51):** o kit inicial agora tem 11 lanes —
+  LT (kortex-tom-004, 3,44s), MT (kortex-tom-008, 2,76s), HT (kortex-tom-001,
+  1,55s) e RS (rimshot-004, 1,28s), todos do repo reborn-338-samples, WAV
+  estéreo 24-bit 44,1 kHz; toms escolhidos por duração (mais longo = mais
+  grave), não por audição (registrado no KIT.md, 11 de 11). Total do kit
+  ~4,3 MB, ainda folgado no teto SMPL de 16 MiB. O gap das 4 lanes vazias
+  está FECHADO — `default_kit.rs` e o teste de música nova passam a 11 lanes.
 - **Onde entra:** `App::fresh()` (menu.rs — o caminho único de música nova:
   `App::start` sem song + File > New) carrega o kit depois do reset do
   painel (`Link::load_new` / `Panel::new()`); as ondas vão ao player por

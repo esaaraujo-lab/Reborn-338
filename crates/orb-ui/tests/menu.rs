@@ -765,8 +765,8 @@ fn adopting_a_song_with_smpl_loads_its_patterns_and_samples() {
     drop(audio);
 }
 
-/// A new song opens with the default kit on the sampler's lanes (BD SD CP CH
-/// OH CC RC), and LT/MT/HT/RS stay empty — no one-shot for them in the library.
+/// A new song opens with the default kit on all eleven sampler lanes
+/// (BD SD LT MT HT RS CP CH OH CC RC).
 #[test]
 fn a_new_song_opens_with_the_default_kit() {
     let mut h = Harness::new();
@@ -774,6 +774,10 @@ fn a_new_song_opens_with_the_default_kit() {
     let kit = [
         (0, "BD.wav"),
         (1, "SD.wav"),
+        (2, "LT.wav"),
+        (3, "MT.wav"),
+        (4, "HT.wav"),
+        (5, "RS.wav"),
         (6, "CP.wav"),
         (7, "CH.wav"),
         (8, "OH.wav"),
@@ -787,12 +791,6 @@ fn a_new_song_opens_with_the_default_kit() {
         assert_eq!(sample.name, name, "lane {lane}");
         assert_eq!(sample.format, "wav", "lane {lane}");
         assert!(!sample.bytes.is_empty(), "lane {lane}");
-    }
-    for lane in [2, 3, 4, 5] {
-        assert!(
-            h.app.panel.sampler_samples[lane].is_none(),
-            "lane {lane} (LT/MT/HT/RS) must stay empty"
-        );
     }
     assert!(
         orb_ui::document::smpl_of(&h.app.panel).is_some(),
