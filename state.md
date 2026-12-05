@@ -85,10 +85,23 @@ Ordem do Elton (05/12 16:12): commit + push no branch a cada passo concluído
       Teste engine 05/12 ~21:55 (re-rodado após restart do runtime que
       interrompeu a 1ª tentativa sem deixar resultado; log vazio): **1 passed**
       — `meters_clip_and_release` OK.
-      Teste orb-ui `master_window` ainda em build (proc_8fb74e31037a) quando
-      commitei o passo 2 (regra do Elton: commit+push por passo, não perder
-      progresso se a VM resetar); resultado a registrar em seguida.
-      → commit + push após os testes + corpus_golden.
+      Teste orb-ui `master_window` (proc_8fb74e31037a): build do binário de
+      teste ainda em curso ao fechar este relatório (05/12 ~23:40, 108 min,
+      370 rlibs em cache, último crate `moxcms`; a VM ficou carregada por
+      outras frentes a maior parte do tempo — load 7–11). O build NÃO foi
+      morto: se a sessão persistir ele pode terminar e entregar; senão, o
+      re-run retoma do cache quente.
+      → commit 44c3994 + push (passo 2).
+- [ ] PENDENTE (bloqueio de VM, não de código): `cargo test -p orb-ui --lib
+      master_window`, `cargo test -p orb-engine --test corpus_golden` (4/4),
+      clippy. Comandos para o integrador, com a VM quieta, no worktree
+      `~/workspace/src/Reborn-338-bitcrusher-meters` (branch
+      `bestofthree-p0-bitcrusher-meters`): `CARGO_INCREMENTAL=0
+      CARGO_BUILD_JOBS=1 cargo test -p orb-ui --lib master_window`,
+      `CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1 cargo test -p orb-engine
+      --test corpus_golden`, `cargo clippy -p orb-engine -p orb-player
+      -p orb-ui --all-targets -- -D warnings`. `scripts/qc.sh --ui` não
+      roda nesta VM (sem headers ALSA) — já registrado.
       Nota: `studio/meter.rs` JÁ implementa a semântica do P0-8 (release
       24 dB/s, hold 1 s, latch CLIP 3 s, NaN/Inf acende clip) e o Studio já
       alimenta 8 medidores — mas só quando há Studio, e a UI nunca lê
