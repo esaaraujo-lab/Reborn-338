@@ -484,6 +484,12 @@ pub struct Snapshot {
     /// The bitcrusher's crushed-signal peak of the last block (linear), for its
     /// LED display (0.0 when the unit is off or has not run).
     pub crush_peak: f32,
+    /// The Master Rack's peak-meter readings of the last block (best-of-three
+    /// P0-8): master L/R, with peak, hold and the CLIP latch.
+    pub master_peak: [orb_engine::studio::meter::Reading; 2],
+    /// The per-channel peak-meter readings of the last block (best-of-three
+    /// P0-8): 303-1, 303-2, 808, 909.
+    pub channel_peak: [orb_engine::studio::meter::Reading; 4],
     /// The sampler's playing bar (0..32) and sixteenth (0..16), 0, 0 when stopped.
     pub sampler_bar: u8,
     pub sampler_step: u8,
@@ -1231,6 +1237,8 @@ impl Audio {
         }
         s.master_meters = f.state.master_meter;
         s.crush_peak = f.crush_peak();
+        s.master_peak = f.master_meter();
+        s.channel_peak = f.channel_meter();
         s.sampler_bar = f.state.sampler_bar;
         s.sampler_step = f.state.sampler_step;
         for (p, d) in s.patterns.iter_mut().zip(&f.devices.channels) {

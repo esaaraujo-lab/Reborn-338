@@ -2134,4 +2134,47 @@ mod routing {
         assert!(crushed.1.iter().all(|&x| x == 1.0));
         assert_eq!(peak, 1.0);
     }
+
+    /// Best-of-three P0-8: the per-sample peak meters light CLIP on a hot
+    /// block, hold the peak for a second, and release the latch after three
+    /// seconds of silence.
+    #[test]
+    fn meters_clip_and_release() {
+        let mut d = Devices::placeholders();
+        d.channels[0] = Box::new(Const(1.5));
+        let mut s = quiet_state();
+        s.mixer.channels[0].target_l = 1.0;
+        s.mixer.channels[0].target_r = 1.0;
+        s.mixer.channels[0].gain_l = 1.0;
+        s.mixer.channels[0].gain_r = 1.0;
+        let mut e = engine_with(d, s);
+        block_once(&mut e);
+        let ch = e.frame.channel_meter()[0];
+        let master = e.frame.master_meter();
+        assert!(ch.clip);
+        assert!(master[0].clip && master[1].clip);
+        assert!((ch.hold - 1.5).abs() < 1e-6);
+        assert!((master[0].hold - 1.5).abs() < 1e-6);
+        // The channel meter reads the bus before the gain, so silence it at
+        // the device, not at the fader.
+        e.frame.devices.channels[0] = Box::new(Const(0.0));
+        // A second is 689.06 blocks; the hold (44,100 frames) only starts
+        // decaying once the counter runs out, after 690 blocks.
+        for _ in 0..700 {
+            block_once(&mut e);
+        }
+        // Just over a second of silence: the latch is still up, the hold has
+        // decayed.
+        let ch = e.frame.channel_meter()[0];
+        assert!(ch.clip);
+        assert!(ch.hold < 1.5);
+        // Three seconds is 2067.19 blocks; the latch (132,300 frames) only
+        // releases once the counter runs out, after 2068 blocks.
+        for _ in 0..(2070 - 700) {
+            block_once(&mut e);
+        }
+        // Three seconds of silence: the latch has released.
+        assert!(!e.frame.channel_meter()[0].clip);
+        assert!(!e.frame.master_meter()[0].clip);
+    }
 }

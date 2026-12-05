@@ -1081,6 +1081,13 @@ pub struct Frame {
     /// The bitcrusher's DSP state: the held samples, the hold phase, the high
     /// crush's crossover low-pass.
     bitcrush: crate::bitcrush::Bitcrusher,
+    /// The Master Rack's peak meters (best-of-three P0-8): the per-sample
+    /// peak/hold/clip meters the Master window shows. Display-only; they
+    /// never change the audio.
+    master_meter: [crate::studio::meter::Meter; 2],
+    /// The per-channel peak meters (best-of-three P0-8): one per mixer
+    /// channel, fed at the channel's peak-meter point.
+    channel_meter: [crate::studio::meter::Meter; 4],
     /// Optional TR-triggered ducking (the sampler's sidechain tool); the default state is
     /// disabled and preserves the original rendering exactly.
     pub sidechain: crate::sidechain::Ducker,
@@ -1288,6 +1295,18 @@ impl Frame {
         self.bitcrush.peak()
     }
 
+    /// The Master Rack's peak-meter readings of the last block (best-of-three
+    /// P0-8): master L/R.
+    pub fn master_meter(&self) -> [crate::studio::meter::Reading; 2] {
+        self.master_meter.map(|m| m.reading())
+    }
+
+    /// The per-channel peak-meter readings of the last block (best-of-three
+    /// P0-8): 303-1, 303-2, 808, 909.
+    pub fn channel_meter(&self) -> [crate::studio::meter::Reading; 4] {
+        self.channel_meter.map(|m| m.reading())
+    }
+
     /// Enqueue one note for a module by id (the player's `Command::ModuleMidi`
     /// arm). False when there is no such module; a full queue drops the event
     /// and counts it, never blocks.
@@ -1318,6 +1337,8 @@ impl Frame {
             dedicated_state: std::collections::HashMap::new(),
             bitcrush_settings: Default::default(),
             bitcrush: Default::default(),
+            master_meter: Default::default(),
+            channel_meter: Default::default(),
             sidechain: crate::sidechain::Ducker::default(),
             devices,
             seq: Sequencer::default(),
@@ -1582,6 +1603,13 @@ impl Frame {
             if let Some(studio) = &mut self.studio {
                 studio.trim_drum(c, bus);
             }
+            // The Master Rack's per-channel peak meter (best-of-three P0-8):
+            // per-sample, at the same point as the channel's peak meter
+            // (after inserts and the drum trim), finished once per block.
+            for &x in bus.iter() {
+                self.channel_meter[c].sample(f64::from(x));
+            }
+            self.channel_meter[c].finish();
             // 0x100135FA: the channel's peak meter
             let v = abs_bits(bus[mi]);
             if v > ch.peak {
@@ -1740,6 +1768,15 @@ impl Frame {
         if self.bitcrush_settings.enabled {
             let settings = self.bitcrush_settings;
             self.bitcrush.process(&settings, l, r);
+        }
+        // The Master Rack's peak meters (best-of-three P0-8): per-sample,
+        // after the master gain and the bitcrusher, so they show what is
+        // heard. Finished once per block.
+        for (m, buf) in self.master_meter.iter_mut().zip([&*l, &*r]) {
+            for &x in buf.iter() {
+                m.sample(f64::from(x));
+            }
+            m.finish();
         }
         // 0x10013960: the master peak meters
         if let Some(studio) = &mut self.studio {
