@@ -834,7 +834,6 @@ fn tr909_flip(b: &mut Builder) {
 /// The 3-M4T1C's step keys: their left edges are 6 + 21 i, their tops 98 — the row's
 /// sixteen keys span the plate under the two knob rows, the 909's keys at the
 /// machines' 21, in the sampler's own plate.
-
 pub const STEP_X0_S3M: f32 = 6.0;
 /// The 3-M4T1C's step keys' spacing (the 909's keys at the machines' 21).
 pub const STEP_DX_S3M: f32 = 21.0;
