@@ -81,7 +81,7 @@ pub struct RackLayout {
 }
 
 /// A module band's height in skin units: one row, like the fixed rows (`skin::ROW_H`).
-pub const BAND_H: f32 = 115.0;
+pub const BAND_H: f32 = crate::skin::ROW_H;
 
 /// A collapsed row or band's height in skin units: only its bar (Module 5,
 /// Passo 3) — the bar the plan fixes at 24 px.
