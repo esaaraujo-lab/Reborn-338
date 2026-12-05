@@ -68,12 +68,27 @@ Ordem do Elton (05/12 16:12): commit + push no branch a cada passo concluído
       (8 unitários do bitcrusher + teste de frame; o 2º comando filtrou 0
       testes — o teste de frame vive em `frame::tests::routing::`, não em
       `frame::tests::`).
-- [ ] PASSO 2 — Medidores: rascunho de aplicação em `/tmp/step2/draft.md`
-      (aplicar SÓ após o re-teste terminar — editar o engine antes corrompe
-      o build em curso). Reusa `studio::meter::Meter` (tornar `pub`); Frame
-      ganha `master_meter` + `channel_meter`; Snapshot ganha `master_peak` +
-      `channel_peak`; janela Master ganha 6 medidores de 10 segmentos + CLIP.
-      → commit + push.
+- [x] PASSO 2 — Medidores: rascunho de aplicação em `/tmp/step2/draft.md`
+      APLICADO: `studio::meter::Meter` tornado `pub`; Frame ganha
+      `master_meter` + `channel_meter` (feed por sample no `block()`, master
+      pós-crush, canais no ponto do `ch.peak`); Snapshot ganha `master_peak`
+      + `channel_peak`; janela Master ganha 6 medidores de 10 segmentos
+      (L/R/303-1/303-2/808/909) + CLIP; teste `meters_clip_and_release`
+      (CLIP em bloco 1.5, hold 1.5, latch solto após 3 s de silêncio).
+      ACHADO DO CHECK (05/12 ~21:30): a UI do passo 1 NUNCA tinha compilado
+      (o passo 1 só rodou `check -p orb-engine`) — 5 erros E0502/E0503/E0596
+      em `master_window.rs` (labels dos sliders pegando `bc.*` emprestado
+      junto com `&mut bc.*`; `link.player()` precisa de `&mut`) + 1 warning
+      (import `BitcrushSettings` não usado). Corrigidos: labels pré-computados
+      antes do slider, `as_ref()` → `as_mut()`, import removido.
+      `cargo check -p orb-engine -p orb-player -p orb-ui`: OK (1m11s).
+      Teste engine 05/12 ~21:55 (re-rodado após restart do runtime que
+      interrompeu a 1ª tentativa sem deixar resultado; log vazio): **1 passed**
+      — `meters_clip_and_release` OK.
+      Teste orb-ui `master_window` ainda em build (proc_8fb74e31037a) quando
+      commitei o passo 2 (regra do Elton: commit+push por passo, não perder
+      progresso se a VM resetar); resultado a registrar em seguida.
+      → commit + push após os testes + corpus_golden.
       Nota: `studio/meter.rs` JÁ implementa a semântica do P0-8 (release
       24 dB/s, hold 1 s, latch CLIP 3 s, NaN/Inf acende clip) e o Studio já
       alimenta 8 medidores — mas só quando há Studio, e a UI nunca lê
