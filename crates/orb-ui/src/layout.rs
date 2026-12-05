@@ -56,15 +56,17 @@ mod tests {
     #[test]
     fn layout_has_every_control() {
         let c = controls();
-        // 813: the transport (20), the master (4), the four pattern columns
+        // 780: the transport (20), the master (4), the four pattern columns
         // (17 each), the two 303 rows (79 each) with their MIX columns (41
         // each), the 808 (67 — its mod window is gone, the plaque the ORB
         // layout never had) and 909 (69) rows with their FLIP faces (56
-        // each) and MIX columns (41 each), the top FX strip (comp 13, pcf
-        // 10, delay 8, dist 4) with its mixer strips (8 each, mixer1-4), and
-        // the sampler row (84: pattern_s3m 17, ondamoler 54 — no wave screen
-        // — mixs3m 13). The rack is fixed: no `+` button.
-        assert_eq!(c.len(), 813);
+        // each) and MIX columns (8 for the 808 — mixer only, Elton 05/12:
+        // the FX knobs live in the top rack — and 41 for the 909), the top
+        // FX strip (comp 13, pcf 10, delay 8, dist 4) with its mixer strips
+        // (8 each, mixer1-4), and the sampler row (84: pattern_s3m 17,
+        // ondamoler 54 — no wave screen — mixs3m 13). The rack is fixed: no
+        // `+` button.
+        assert_eq!(c.len(), 780);
         assert!(c.iter().all(|c| c.w > 0.0 && c.h > 0.0));
         let play = c.iter().find(|c| c.id == "transport.play").unwrap();
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));

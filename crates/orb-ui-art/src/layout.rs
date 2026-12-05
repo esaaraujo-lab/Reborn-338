@@ -522,7 +522,20 @@ fn tb303(b: &mut Builder, r: usize) {
 /// decision 11: vertical, inside each row): the channel's activity/solo LEDs and
 /// meter, PAN and the level fader, a small knob per effects slot under its label,
 /// then the EQ's HI, MID and LO knobs.
-fn mix_column(b: &mut Builder, section: &str, bg: &str, oy: f32, meter: u8, delay: f32, pcf: f32) {
+///
+/// `fx` is false for the 808 (Elton 05/12): its MIX column is the mixer only —
+/// no DELAY/DIST/PCF/COMP knobs, no second-instance or shared-FX sends, no C
+/// key — those effects already live in the top FX rack.
+fn mix_column(
+    b: &mut Builder,
+    section: &str,
+    bg: &str,
+    oy: f32,
+    meter: u8,
+    delay: f32,
+    pcf: f32,
+    fx: bool,
+) {
     b.section(section, bg, 538.0, oy);
     // The header: the green LED (green while the channel sounds; a click mutes the
     // channel), the amber SOLO LED, MIX and the meter.
@@ -534,18 +547,20 @@ fn mix_column(b: &mut Builder, section: &str, bg: &str, oy: f32, meter: u8, dela
     // and COMP: DELAY's knob is the send, DIST's, PCF's and COMP's are on above 0.
     b.knob("pan", KNOB_22, 8.0, 26.0, 0.5);
     b.fader("level", 11.5, 58.0, 0.7);
-    for (k, (id, v)) in [("delay", delay), ("dist", 0.0), ("pcf", pcf), ("comp", 0.0)]
-        .into_iter()
-        .enumerate()
-    {
-        b.part(
-            &format!("{id}_label"),
-            "label",
-            &format!("mixlbl_{id}"),
-            31.5,
-            40.0 + 22.0 * k as f32,
-        );
-        b.knob(id, KNOB_SMALL, 34.5, 25.0 + 22.0 * k as f32, v);
+    if fx {
+        for (k, (id, v)) in [("delay", delay), ("dist", 0.0), ("pcf", pcf), ("comp", 0.0)]
+            .into_iter()
+            .enumerate()
+        {
+            b.part(
+                &format!("{id}_label"),
+                "label",
+                &format!("mixlbl_{id}"),
+                31.5,
+                40.0 + 22.0 * k as f32,
+            );
+            b.knob(id, KNOB_SMALL, 34.5, 25.0 + 22.0 * k as f32, v);
+        }
     }
     // the EQ's HI, MID and LO knobs, 0 dB in the middle
     for (k, band) in ["hi", "mid", "lo"].into_iter().enumerate() {
@@ -557,41 +572,45 @@ fn mix_column(b: &mut Builder, section: &str, bg: &str, oy: f32, meter: u8, dela
             0.5,
         );
     }
-    // the second effects' knobs (the delay's send, the others' wet amounts, 0 off),
-    // shown when two slots hold the effect
-    for id in ["rvrb", "rvrb_b"] {
-        b.part(&format!("{id}_label"), "label", "mixlbl_rvrb", 31.5, 40.0);
-        b.knob(id, KNOB_SMALL, 34.5, 25.0, 0.0);
-    }
-    // the chorus's, the flanger's and the phaser's sends, shown when a slot holds the
-    // effect
-    for id in ["cho", "fla", "pha", "cho_b", "fla_b", "pha_b"] {
-        b.part(
-            &format!("{id}_label"),
-            "label",
-            &format!("mixlbl_{}", id.trim_end_matches("_b")),
-            31.5,
-            84.0,
-        );
-        b.knob(id, KNOB_SMALL, 34.5, 69.0, 0.0);
+    if fx {
+        // the second effects' knobs (the delay's send, the others' wet amounts, 0 off),
+        // shown when two slots hold the effect
+        for id in ["rvrb", "rvrb_b"] {
+            b.part(&format!("{id}_label"), "label", "mixlbl_rvrb", 31.5, 40.0);
+            b.knob(id, KNOB_SMALL, 34.5, 25.0, 0.0);
+        }
+        // the chorus's, the flanger's and the phaser's sends, shown when a slot holds the
+        // effect
+        for id in ["cho", "fla", "pha", "cho_b", "fla_b", "pha_b"] {
+            b.part(
+                &format!("{id}_label"),
+                "label",
+                &format!("mixlbl_{}", id.trim_end_matches("_b")),
+                31.5,
+                84.0,
+            );
+            b.knob(id, KNOB_SMALL, 34.5, 69.0, 0.0);
+        }
     }
     // the C key under LO: opens the channel's COMP face, lit while its compressor is on
-    b.part("c", "ccompkey", "mixc_off", 54.5, 100.0);
-    for (k, id) in ["delay", "dist", "pcf", "comp"].into_iter().enumerate() {
-        b.part(
-            &format!("{id}_b_label"),
-            "label",
-            &format!("mixlbl_{id}"),
-            31.5,
-            40.0 + 22.0 * k as f32,
-        );
-        b.knob(
-            &format!("{id}_b"),
-            KNOB_SMALL,
-            34.5,
-            25.0 + 22.0 * k as f32,
-            0.0,
-        );
+    if fx {
+        b.part("c", "ccompkey", "mixc_off", 54.5, 100.0);
+        for (k, id) in ["delay", "dist", "pcf", "comp"].into_iter().enumerate() {
+            b.part(
+                &format!("{id}_b_label"),
+                "label",
+                &format!("mixlbl_{id}"),
+                31.5,
+                40.0 + 22.0 * k as f32,
+            );
+            b.knob(
+                &format!("{id}_b"),
+                KNOB_SMALL,
+                34.5,
+                25.0 + 22.0 * k as f32,
+                0.0,
+            );
+        }
     }
 }
 
@@ -605,19 +624,21 @@ fn mix303(b: &mut Builder, r: usize) {
         [6, 5][r],
         [0.0, 0.25][r],
         if r == 1 { 1.0 } else { 0.0 },
+        true,
     );
 }
 
 /// The 808 row's MIX column (the ORB-338X mixer's channel 3, meter 8 like the
-/// ORB's mixer3; no slot engaged by default).
+/// ORB's mixer3): the mixer only, no effects slots (Elton 05/12 — the effects
+/// already live in the top FX rack).
 fn mix808(b: &mut Builder) {
-    mix_column(b, "mix808", "bg_mix808", 395.0, 8, 0.0, 0.0);
+    mix_column(b, "mix808", "bg_mix808", 395.0, 8, 0.0, 0.0, false);
 }
 
 /// The 909 row's MIX column (the ORB-338X mixer's channel 4, meter 3 like the
 /// ORB's mixer4; no slot engaged by default).
 fn mix909(b: &mut Builder) {
-    mix_column(b, "mix909", "bg_mix909", 510.0, 3, 0.0, 0.0);
+    mix_column(b, "mix909", "bg_mix909", 510.0, 3, 0.0, 0.0, true);
 }
 
 fn mixs3m(b: &mut Builder) {
