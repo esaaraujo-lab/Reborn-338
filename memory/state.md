@@ -21,6 +21,15 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   grave), não por audição (registrado no KIT.md, 11 de 11). Total do kit
   ~4,3 MB, ainda folgado no teto SMPL de 16 MiB. O gap das 4 lanes vazias
   está FECHADO — `default_kit.rs` e o teste de música nova passam a 11 lanes.
+- **Correção do teste `file_new_gives_the_state_of_a_fresh_start`:** o kit
+  deixava 11 `StudioSample` no backlog (send_extension não dá flush), e o
+  flush do `sync()` do frame seguinte movia o `mark` para frente — a primeira
+  adoção dos valores do motor (`follow_values`: comp on, ratio 551, delay on,
+  feedback 630) caía depois da primeira captura do teste no File > New, mas
+  antes dela no start (o `mod_opened()` do primeiro `settle` dava flush de
+  graça via startup sound). Correção: `Link::flush_backlog()` (flush sem
+  mover o mark) no fim de `load_default_kit()` — as ondas vão postadas na
+  hora e a adoção volta ao ritmo do main. Menu completo: 82 passed, 0 failed.
 - **Onde entra:** `App::fresh()` (menu.rs — o caminho único de música nova:
   `App::start` sem song + File > New) carrega o kit depois do reset do
   painel (`Link::load_new` / `Panel::new()`); as ondas vão ao player por
