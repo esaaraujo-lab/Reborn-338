@@ -63,6 +63,46 @@ pub struct DedicatedFxSettings {
     pub comp: OwnCompSettings,
 }
 
+/// A dedicated rack's knob the Reborn MIDI extension addresses (the D10 CCs,
+/// `docs/midi.md` §5): the four knobs the full-song export writes and the
+/// Standard Mapping input reads. The rack's other knobs (the PCF's Q/decay/
+/// pattern, the delay's steps/pan, the distortion's shape, the compressor)
+/// have no CC yet — the extension covers the four that move the sound most.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DedicatedKnob {
+    /// The PCF's frequency, 0..1.
+    PcfFreq,
+    /// The PCF's amount, 0..1.
+    PcfAmt,
+    /// The delay's feedback, 0..1.
+    DelayFeedback,
+    /// The distortion's amount, 0..1.
+    DistAmount,
+}
+
+impl DedicatedFxSettings {
+    /// Sets one extension knob, clamped to 0..1.
+    pub fn set_knob(&mut self, knob: DedicatedKnob, value: f64) {
+        let v = value.clamp(0.0, 1.0);
+        match knob {
+            DedicatedKnob::PcfFreq => self.pcf.freq = v,
+            DedicatedKnob::PcfAmt => self.pcf.amt = v,
+            DedicatedKnob::DelayFeedback => self.delay.feedback = v,
+            DedicatedKnob::DistAmount => self.dist.amount = v,
+        }
+    }
+
+    /// One extension knob's value, 0..1.
+    pub fn knob(&self, knob: DedicatedKnob) -> f64 {
+        match knob {
+            DedicatedKnob::PcfFreq => self.pcf.freq,
+            DedicatedKnob::PcfAmt => self.pcf.amt,
+            DedicatedKnob::DelayFeedback => self.delay.feedback,
+            DedicatedKnob::DistAmount => self.dist.amount,
+        }
+    }
+}
+
 impl Default for DedicatedFxSettings {
     fn default() -> Self {
         Self {
