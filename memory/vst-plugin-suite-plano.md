@@ -760,7 +760,18 @@ repo: To Do → Done no seu único commit; assunto `<area>: <what>` ≤ 72 chars
 9. **Entrega.** `fmt` + clippy + `cargo test --workspace`; commit único por
    task; registrar em `memory/state.md` + ROADMAP (a seção T11 vira "feito",
    fase a fase); espelhar no Drive
-   (`bash ~/workspace/tools/backup-drive/sync_drive.sh` — regra permanente).
+   (`bash ~/workspace/tools/backup-drive/sync_repo.sh` — regra permanente).
+
+**Estado da implementação (frente `vst3-suite`, 06/12/2026, branch `vst3-suite`, commits
+`c9e3e34`, `a6db6ed`, `5e6d5c1`, `768d4ed`, `319b210`):** Fase 0 feita (a feature-gating
+serve: um crate, 4 features, 1 plugin por build — o risco 11 está respondido por construção);
+Fase 1 feita em código (os 4 singles + o rack, lado a lado; falta pôr os 5 bundles no REAPER);
+Fase 2 feita em código (o filtro + o picker D7; o teste S-4 e o "Import de um clique" são
+follow-ups); Fase 4 feita em código com os valores estáticos (o botão Converter + o
+`full_song` + a extensão D10; D9 e D10 seguem como Decides propostos — o gravador é a
+Fase 4b; os testes S-6/S-10 num host real são follow-ups); Fase 3 (arrastar o instrumento
+do rack), Fase 5 (o instalador com os 5) e Fase 6 (`.rbm` de ponta a ponta) NÃO feitas.
+Gates e QC da frente ainda por correr (a build de testes foi morta por SIGTERM na VM).
 
 ## 14. O que NÃO fazer agora
 
