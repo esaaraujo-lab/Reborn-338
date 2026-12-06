@@ -55,9 +55,12 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
 - Orb-ui: `cargo test -p orb-ui` VERIFICADO — exatamente as 9 conhecidas, sem crescer:
   part_textures 1 (`the_textures_of_a_size_left_behind_are_dropped`), skin 2, wired 6
   (nomes conferidos com `~/workspace/ui-known9.log`); lib 246/0/1.
-- A CORRER antes do commit: `scripts/qc.sh --ui`, QC skill,
-  commit + push da branch. NÃO merge, NÃO Pages, NÃO release — integração com o supervisor
-  (revisor independente primeiro).
+- Commit `b3e6ccd` (branch `vst3-suite`, push `5fa12ff..b3e6ccd`): Fluxo A + docs +
+  os 7 fixes pré-existentes acima. QC: o trabalho da frente está verde (todos os gates
+  da frente); o conjunto de gates fica vermelho só nos 7 pré-existentes listados acima
+  (web_loopback 4, no_alloc 2, texture_free 1) — nenhum é do Converter; cada um precisa
+  de uma frente de diagnóstico própria. NÃO merge, NÃO Pages, NÃO release — integração
+  com o supervisor (revisor independente primeiro).
 
 ## 2026-12-06 (Integração do bitcrusher + medidores no main — item 8)
 
