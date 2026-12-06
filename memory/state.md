@@ -11,10 +11,16 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   A/B): o painel volta ao fit uniforme (`View::fit_size`, uma escala nos
   dois eixos, centralizado, desk em cima/embaixo). Commits `ab5a05f`
   (remoção) + `e17ced6` (`ROW_H`/`ROW_COUNT` mantidos usados).
-- Gates: `cargo check -p orb-ui` OK (default e `rack-modular`, zero
-  warnings), fmt nightly pinado OK. Clippy `--all-targets -D warnings`
-  falha em `orb-ui-art/src/layout.rs:836` (linha vazia após doc comment) —
-  PRÉ-EXISTENTE no main (idêntico em `origin/main`), não é desta frente.
+- Gates (finais): `cargo check -p orb-ui` OK (default e `rack-modular`, zero
+  warnings), fmt nightly pinado OK, clippy `-p orb-ui --all-targets
+  -D warnings` OK, `cargo test -p orb-ui --lib` 235 passed / 0 failed /
+  1 ignored (237 do main menos os 2 testes do stretch removidos),
+  `tall_window` 3 passed (incl. o novo `a_tall_phone_window_fits_the_
+  panel_uniformly`, 390x844), `classic` 9 passed, `collapse`
+  (`rack-modular`) 6 passed, `corpus_golden` 4/4. O clippy falhava em
+  `orb-ui-art/src/layout.rs:836` (linha vazia após doc comment) —
+  PRÉ-EXISTENTE no main; corrigido nesta branch (commit `793f4f7`, 1
+  linha) para destrancar o gate, registrado aqui.
 - Takeaway para o integrador: nada no main; branch pronta para revisão
   independente e merge; o deploy cobre webapp e APK (o APK carrega o
   webapp ao vivo).
