@@ -2906,3 +2906,55 @@ Nada neste branch muda a decisão: o teste passa com os tetos novos.
 
 **Veredito: APROVADO — PRONTO PARA INTEGRAÇÃO** (revisor independente
 antes do merge, conforme a regra).
+
+## 2026-12-06 (Integração no main — item 3 do plano sequencial)
+
+Rebase de `layout-review-sampler-909` sobre o main `466ec3b` (placa 808 fora)
+no worktree `~/workspace/src/Reborn-338-layout-review`, HEAD `e0cc519`
+(7 commits do rebase + 1 correção). Merge `--no-ff` no main + push; deploy
+do Pages fica com o supervisor (não rodado aqui).
+
+Rebase (`e53798e`, `--onto origin/main 73cc8d4` — só os 6 commits do layout,
+o histórico do sampler-mix já estava no main): conflitos 1a4f2c3 (spread:
+valores do branch; gerados do branch, menos a linha `tr808.mod_view`
+apagada para manter a placa fora; state.md com as duas entradas), 8b60485
+(previews do branch), 679e27b (state.md; a entrada de gates da integração
+do sampler caiu por acidente e foi restaurada), 32a86d3 (teste de trim
+descartado — o main não tem trim), 43e2c32 (remoção dos flancos; count do
+layout.rs corrigido 814 → 813 — main 839 − 26 controles de flanco, contado
+no layout.tsv com a regra do header; model.rs com o texto do branch),
+2acc40b (reversão do trim: código no-op vs main, só state.md — as duas
+entradas mantidas). Diff final vs main: 42 arquivos +869/−702; flancos 0
+no layout.tsv; 0 linhas tr808 no diff (painel da 808 intocado); 909 step16
+termina 527,4, mix909 em 538; sampler pattern_s3m 16/625, ondamoler
+90/625 518×115, mixs3m 538/625; controles 813.
+
+Correção do rebase (`e0cc519`): a resolução de 1a4f2c3 tomou o `parts.rs` /
+`layout.rs` do branch e reintroduziu o `mod_view`/`mod_view_glass` da placa
+(gerador ainda os emitia; `gen` recriou os 2 SVGs e a linha no layout.tsv).
+O teste da lib falhou por isso (`PARTS` 402 vs gerado 404). Reaplicada a
+remoção da placa no gerador (os mesmos 5 trechos de `67a10f7`:
+MOD_VIEW_808/MOD_PICTURE/MOD_NAME + bloco tr808 + 2 `Part::push`), arte
+regenerada (402 partes × 3, 0 problemas; layout.tsv 0 `mod_view`).
+
+Gates (VM quieta, `CARGO_BUILD_JOBS=1`, um alvo por vez): fmt pinado
+(`nightly-2026-10-18`) limpo; `cargo check -p orb-ui` limpo; clippy
+`-D warnings` (orb-ui + orb-ui-art) limpo; art check 402×3 0 problemas;
+`cargo check -p orb-ui --lib --target wasm32-unknown-unknown` limpo (gate
+do build web, lição do deploy do MIDI); lib 242/0/1 (= main); menu 80/80;
+interaction 23/23; rbsx 2/2; corpus_golden 4/4; wired 39/6, skin 0/2,
+part_textures 1/1 (os 9 conhecidos, sem aumento); classic 9/9; plugin
+editor 40/2 (os 2 de altura do painel, pré-existentes) — rodado com
+`--features orb-ui/app` (sem ele o alvo não compila: `generate.rs` usa
+eframe sem gate e o plugin toma orb-ui sem a feature `app`; pré-existente
+no main, fora do escopo); frame_cost 1/0 (passa com os tetos elevados pelo
+worker em `32a86d3` — o Decide continua aberto).
+
+QC (skill `qc-reborn-338`): APROVADO — item 3 do plano; gates acima com
+evidência; compatibilidade corpus_golden 4/4, SMPL v1 (trim revertido,
+chunk byte-idêntico ao do main); só a moderna muda; clássica 9/9.
+
+Decides abertos (não decididos aqui): `frame_cost` (elevar o teto ou
+reduzir shapes); PATTERN esquerda/direita (ordem ambígua do Elton 14:38);
+re-chaveamento `mixer5.*` → `mixs3m.*` (limpeza futura); capacidade de FX
+dedicado da 808 (só os knobs saem no item 4, não a capacidade — Módulo 5).
