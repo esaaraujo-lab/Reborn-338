@@ -1219,6 +1219,17 @@ impl Link {
         }
     }
 
+    /// Posts the backlog's commands at once, without moving the mark: the
+    /// commands are applied by the next engine calls, and the panel takes the
+    /// engine's values on the same schedule as without them. A bulk send that
+    /// leaves its commands in the backlog (the default kit's eleven waves)
+    /// would instead be flushed by the next frame's [`Link::sync`], which
+    /// moves the mark forward and so delays the first adoption past the
+    /// frames a start or File > New samples.
+    pub(crate) fn flush_backlog(&mut self) {
+        self.flush();
+    }
+
     /// Sends the panel's pending events to the player.
     pub fn forward(&mut self, panel: &mut Panel) {
         let mut events = std::mem::take(&mut panel.events);

@@ -1333,6 +1333,12 @@ impl App {
                 }
             }
         }
+        // post the kit's waves at once, without moving the mark: left in the
+        // backlog, the next frame's sync would flush them and delay the first
+        // adoption of the engine's knob values past the sampled frames
+        if let Some(link) = &mut self.link {
+            link.flush_backlog();
+        }
     }
 
     /// The whole settings box the row's state builds: the pattern bank, the per-instrument
