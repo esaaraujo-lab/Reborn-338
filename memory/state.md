@@ -214,6 +214,48 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   nem no sampler por dentro; o mapa adaptativo mora em `orb-player/src/midi.rs`
   para o VST reutilizar depois.
 
+## 2026-12-06 (Volta da revisão — DEVOLVER corrigido, trim/SMPL v2 revertido)
+
+- Revisor independente DEVOLVEU (`43e2c32`): 1 defeito bloqueante — o branch
+  reintroduzia o trim do editor de wave do commit intermediário `b4831c5`
+  (via `28273fc`) com bump SMPL v1→v2, versão que o merge final `fc6d30c`
+  descartou pela ordem do Elton de 14:56 (SEM janela de wave); um `.rbse`
+  salvo com v2 abriria o sampler vazio no build ao vivo — + 1 defeito na ata
+  do QC (ponto 4 dizia "sem mudança de motor", falso).
+- Correção: trim revertido. `crates/rbs/src/lib.rs`,
+  `crates/orb-engine/src/studio/sampler.rs`,
+  `crates/orb-engine/src/studio/mod.rs` e
+  `crates/orb-engine/src/studio/sampler/tests.rs` restaurados de `fc6d30c`
+  (diff zero vs o main); `orb-ui/src/model.rs`, `document.rs` e `app.rs`
+  com remoção cirúrgica do trim (campo, init, `apply_smpl`, `clear_sampler`,
+  `smpl_of`, `sampler_settings`) + restauração das palavras do `fc6d30c`
+  herdadas do intermediário (doc duplicado do SOLO, docs de `mix_fx`/
+  `mix_target`, exclusões `s != "mixs3m"` do delay/PCF). O `sampler_enabled`
+  (on switch da coluna, com UI) FICA — só o trim e o `= smpl.enabled` saem.
+  Verificação: Smpl `VERSION` = 1; grep zero `sampler_trim`/`default_trim`;
+  diff vs `fc6d30c` nos 4 arquivos restaurados = 0, e em `model.rs`/`app.rs`
+  só o trabalho de layout (o `document.rs` voltou idêntico ao main).
+- Ata do QC corrigida (ponto 4, abaixo): registra que a afirmação anterior
+  era falsa quando escrita e que agora é verdadeira (chunk byte-idêntico
+  ao do main).
+- Gates (VM quieta, `CARGO_BUILD_JOBS=1`, um alvo por vez): fmt pinado
+  limpo; `cargo check -p orb-ui` ok; clippy `-p orb-ui -p orb-ui-art
+  --all-targets -D warnings` limpo; arte **404 parts × 3 scales, 0
+  problemas**; rbs **40 lib + 4** (era 41+4 — menos o teste v2 removido);
+  engine sampler **18/18** (era 19 — menos o teste de trim removido); lib
+  `orb-ui` **237/0/1**; menu **80/80**; interaction **23/23**; rbsx **2/2**;
+  corpus_golden **4/4**; classic **9/9**; part_textures **1/1**, skin
+  **0/2**, wired **39/6** (os 9 conhecidos, sem crescer). `scripts/qc.sh
+  --ui` NÃO roda nesta VM (sem headers ALSA), como nas frentes anteriores.
+- QC (skill `qc-reborn-338`) — **APROVADO** (re-rodado após a correção):
+  roadmap ok; os 2 defeitos do revisor corrigidos com evidência acima;
+  gates verdes exceto os 9 conhecidos; compatibilidade corpus 4/4 + SMPL
+  v1 só; só a moderna muda (clássica 9/9); sem regressões; Decides
+  (`frame_cost`, PATTERN, re-chaveamento `mixer5.*`) registrados, não
+  decididos.
+- **PRONTO PARA RE-REVISÃO** — o revisor independente re-confere antes do
+  merge, conforme a regra. Não mergeado, não deployado.
+
 ## 2026-12-05 (Merge do clone ORB-808/909 no main)
 
 - Merge `--no-ff` de `origin/orb-808-909-clone` (`a890dfc`, 12 commits) no main
@@ -2554,12 +2596,365 @@ o main nem deploya).
   art 407×3 0 problemas (assets/ idênticos ao estado verificado; b261c1f só muda
   comentário em orb-ui-art/layout.rs). Testes-alvo + corpus_golden rodando.
 
-- Gates no resultado do rebase (HEAD `b261c1f`): fmt pinado OK, `cargo check
-  -p orb-ui` OK, art 407×3 0 problemas, rbs 40+4, engine sampler 18,
-  interaction 23/23, menu 80/80, rbsx 2/2, corpus_golden 4/4. Lib 236/0/1 +
-  1 falha: `layout_has_every_control` — minha conta 841 estava errada; a
-  contagem verdadeira é 840 (a fileira antiga do sampler tinha 97 controles,
-  não 96 — o comentário do clone dizia "ondamoler 70", o TSV tem 71; 827 + 13
-  = 840, i.e. 730 + 110). Corrigido o teste (840, contagem por seção) —
-  lib 237/0/1. As falhas conhecidas não cresceram (as mesmas 9 + teto
-  frame_cost, por nome: wired, skin, part_textures).
+Ordem do Elton 05/12 14:38 (espaços vazios; sampler no modelo antigo, cópia fiel
+da 909 com os botões; S·DLY/S·PCF laterais fora; visual interligado) + reforço
+14:50 (zero vãos no rack inteiro; o que sobrar depois de espalhar, preencher no
+mesmo padrão, não deixar vazio) + 14:51 (seguir o padrão da 808: a fileira da
+808 é a referência de preenchimento, controles até o MIX; NÃO tocar na 808) +
+14:56 (o sampler NÃO precisa da janela de Wave: sem display de wave no painel e
+sem janela do editor; o espaço fica com os botões) + 15:03 (KNOBS: o sampler é
+réplica fiel da 909 — as duas fileiras de knobs por lane, TUNE/LEVEL + DEC,
+cabem junto com os 16 steps, PATTERN e MIX; nada de cortar os knobs; LOAD por
+botão/lane continua, cada sample no seu lugar).
+
+- **Merge de `origin/sampler-mix-column` @ b4831c5 + @ 0886ddf.** Mergeado
+  nesta branch (base main 197b566; commits 28273fc e 73cc8d4); 12 arquivos em
+  conflito no primeiro merge, resolvidos como união dos dois lados (clone
+  808/909 + sampler-mix): `row_of_section` (arte + skin) com `mix808`/
+  `mix909`/`tr808f`/`tr909f` e `pattern_s3m`/`mixs3m`; `mix_channel` 0..=4
+  (`mixs3m` = canal 4) com `mix_target` especial para o sampler (só
+  PAN/level/DIST/COMP, sem DELAY/PCF); `solo: [bool; 5]` + `drum_mute`/
+  `drum_solo`/`flip`/`pan`/`lamps` no `Panel` e no `GenState`; `bg_mixs3m` na
+  face partilhada `mix_column_bg`. O segundo merge traz o 0886ddf (rack
+  dedicado do sampler só DIST/COMP — `s3m_pcf`/`s3m_delay` fora da banda e
+  das branches de `press`); resolveu 2 conflitos (o teste de contagem e o
+  doc de `mix_target`, ambos mantidos do lado do clone). Bug achado na
+  resolução do primeiro merge e corrigido no segundo: `layout()` chamava
+  `tr909()` duas vezes e duplicava 69 controles no `layout.tsv`; o teste de
+  contagem foi corrigido para o número verdadeiro, 840. Arte regenerada pelo
+  `gen` (nunca editada à mão). Integração final: sampler-mix primeiro,
+  depois esta branch — ou só esta, pois ela já contém o sampler-mix até
+  0886ddf; decisão do supervisor.
+- **Vazio 1 — a 909 (frente) — CONFIRMADO pelo render do Elton (05/12
+  21:12).** `tr909`: conteúdo até x=452 (último step
+  450,4; `rc_level`/`rc_tune` até 446), MIX em 538: ~86 px de painel
+  perfurado vazio à direita da lane RC. Causa: o clone alargou o painel para
+  518 e manteve as coordenadas de conteúdo do ORB (painel 366). O Elton viu
+  o render `~/workspace/your_files/painel-completo-sampler-mix.jpg`
+  (frente sampler-mix, base 2c919a1, 909 creme pré-clone) e apontou o vazio
+  entre o Mixer e a Drum machine: área creme enorme vazia à direita da lane
+  RC, exatamente acima do MIX do sampler — o mesmo Vazio 1 (lá maior, pois
+  a 909 é pré-clone). Esta branch já o corrige com o espalhamento (último
+  step 527,4; MIX 538): nada a refazer.
+- **Vazio 2 — o retângulo preto da 808 — CONFIRMADO (05/12 21:12, pedido
+  do supervisor; NÃO editado aqui — o painel da 808 é do agente
+  fix-808-placa).** No render a fileira da 808 tem um grande retângulo
+  preto vazio à direita, depois do step sequencer colorido, até a beira;
+  no screenshot do ORB a 808 NÃO tem esse retângulo: os steps dela vão até
+  o MIX. Medido no `layout.tsv` DESTA branch (o mesmo do main 197b566, a
+  808 não foi tocada): `tr808.bg` (90,395,518,115), `mix808.bg`
+  (538,395,70,115); steps `tr808.step1..16` de x=106 a x=346 (passo 16,
+  w 12,6 — último termina em **358,6**); knobs LEVEL até `ch_level`
+  (346+13 = **359**); `tr808.strip` 104..360; `tr808.mod_view`
+  (367,2,399,2,84,4,106) — janela do mod, vidro com a imagem do mod —
+  termina em **451,6**; depois dela, painel nu 451,6..538 (**86,4 px**).
+  Ou seja: do fim do conteúdo interativo (358,6) ao MIX (538) são
+  **179,4 px**, dos quais 367,2..451,6 são o vidro do `mod_view` (com o
+  mod Standard, sem imagem: preto/vazio) e 451,6..538 painel preto nu —
+  juntos leem-se como um só retângulo preto. No ORB
+  (`~/workspace/src/ORB-338X/assets/ui/layout.tsv`): steps 99,5+22i w 17
+  (último termina **446,5**), LEVEL 104+29,5j w 13 (último termina
+  **441,5**), mute/solo até 449,5, e **nenhum `mod_view`** na fileira.
+  **Correção da ordem 14:51:** a 808 NÃO é a referência de preenchimento
+  — ela tem sim um vão; o padrão a copiar é a 808 DO ORB (steps até o
+  MIX). **O conserto (para o supervisor encaminhar ao fix-808-placa,
+  NÃO feito aqui):** re-derivar as fileiras da 808 a partir da geometria
+  da 808 do ORB, com a mesma escala canônica 448/366 = 1,224 do
+  espalhamento da 909 (NÃO ×1,224 sobre as coordenadas atuais — elas já
+  não são as do ORB: passo 16 vs 22): steps 99,5+22i w 17 → 101,6+26,9i
+  w 20,8 (último termina **526,4**); LEVEL 104+29,5j w 13 →
+  107,1+36,1j w 15,9 (último termina **520,3**); mute/solo, rótulos,
+  strip e face FLIP no mesmo ×1,224 sobre as coords do ORB; conteúdo
+  termina ~520–530, MIX em 538 — zero vão, como a 909. Sobre o
+  `mod_view`: o ORB não o tem na fileira e a spec (best-of-three 13:30)
+  diz "808 BLACK sem placa de Mod" — o destino dele (sair da fileira ou
+  mudar de lugar) é do agente da placa / decisão do supervisor, não
+  desta frente. A face FLIP da 808 (`tr808f`, até 364,5) segue com o
+  mesmo agente.
+- **Vazio 2 — a face FLIP/KIT da 909 (`tr909f`).** Conteúdo até x=452
+  (`pan11` 446, `fx11_*` 452), MIX em 538: os mesmos ~86 px vazios, mesma
+  causa, face distinta não nomeada na revisão (o briefing mandava conferir as
+  duas faces). O mesmo espalhamento corrige as duas faces de uma vez
+  (`FLIP_X_909` move os pares MUTE/SOLO da frente e os PAN/lamps do FLIP).
+  Medido em `assets/ui/layout.tsv` do main 197b566; as 303s foram medidas e
+  NÃO são o segundo vazio (conteúdo até 517, banda do teclado até 526 abs,
+  MIX em 538: 12 px de margem com parafuso, não vão); a 808 NÃO é a
+  referência de preenchimento — ver "Vazio 2" abaixo (correção da ordem
+  14:51).
+- **Espalhamento canônico (padrão da 808) — FEITO (commit do espalhamento).**
+  No ORB as fileiras de bateria preenchem o painel: as colunas e os step keys
+  se espalham por toda a largura até o MIX. O clone manteve as coordenadas do
+  ORB (painel 366) no painel de 518. Correção aplicada: escala uniforme
+  448/366 = 1,224 em todas as coordenadas x do conteúdo da 909 e do sampler
+  (448 = início do MIX em coords relativas; 366 = largura do painel do ORB):
+  `KNOBS_909`, `FLIP_X_909`, `chip_909`, `led_909`, chips/nomes/faixas do
+  `bg_909_face`, `STRIP_909` (31,8; 411,2 = 16 × 25,7), segmentos
+  `tr909.legend`/`names`, `STEP_X0_909`/`STEP_DX_909` (29→35,5; 21→25,7),
+  `LEVEL_S3M`/`TUNE_S3M`, pads e LOAD do sampler. Medido no `layout.tsv`
+  regenerado (commit 1a4f2c3): último knob (RC) termina em 523,1 abs; último
+  step em 527,4 abs; face FLIP em 530,4; MIX em 538; 840 controles. Nenhum
+  preenchimento avulso foi preciso: o
+  espalhamento bastou nas duas fileiras (nenhum painel/controle de
+  preenchimento adicionado). Testes de hit atualizados junto (`behavior.rs`
+  `before::tr909_hit`/`tr909_step` com a mesma matemática float dos
+  segmentos, `instrument_selection`, `interaction.rs`, `wired.rs`) e
+  `docs/ui_spec.md`.
+- **Sampler sem wave (Elton 14:56 — reverte o refinamento de 12:53 e o D1 do
+  plano sampler-mix).** Removidos: `crates/orb-ui/src/wave_editor.rs` e
+  `crates/orb-ui/tests/wave_editor.rs` (módulo + testes), `pub mod
+  wave_editor`, o campo `App::wave_editor`, o item Edit > 3-M4T1C Wave
+  Editor... (`Cmd::WaveEditor`), o duplo-clique no display de wave, o
+  controle `ondamoler.wave` do `layout.tsv`, o inset da wave no `bg_ondamoler`,
+  `paint_wave` + os campos `Frame::{wave, wave_slices, wave_region}` +
+  `wave_for_paint`/`wave_region`/`envelope_of` + `sampler_waves`/
+  `sampler_wave_len`, e o parágrafo "The wave editor" de `docs/ui_spec.md`
+  §19. Nenhum menu/botão abre a janela removida. O Clear de lane vivia só na
+  janela (sem outra UI de Clear): uma lane agora só é substituída por LOAD.
+- **Trim (SMPL v2) sem UI — Decide para o Elton.** O trim não-destrutivo
+  (`Settings.sampler_trim`, voz com start/end, SMPL v2 com trim + on da
+  coluna, leitor v1 compatível) foi feito para o editor de wave e ficou sem
+  nenhuma UI que o ajuste (nada o altera; o padrão é a faixa total). NÃO
+  removido aqui: manter a persistência ou remover o trim é decisão do Elton.
+  Divergência a reconciliar na integração: o agente do sampler-mix está
+  removendo a wave POR COMPLETO no trabalho não commitado dele (inclui o trim
+  e o SMPL v2 no motor/`rbs`); esta branch mantém trim + SMPL v2 por ordem
+  (Decide) — se a remoção completa dele entrar primeiro, esta branch conflita
+  nesse ponto e o supervisor decide.
+- **KNOBS por lane (Elton 15:03) — FEITO, junto com o espalhamento.** As
+  fileiras LEVEL (y 28) e TUNE/DECAY (y 49) do plano sampler-mix NÃO estavam no
+  resultado do merge como planejado: o emissor mergeado as tinha em y 64/84
+  (para desviar da wave). Com a wave fora, voltaram para y 28/49 (plano) e os
+  steps para y 85,4 (o da 909); nada foi cortado: knobs + 16 steps + PATTERN +
+  MIX cabem juntos. LOAD por botão/lane continua (duplo-clique no pad + pill
+  LOAD, agora em x 374,6 com o rótulo em 401,5).
+- **Decide — PATTERN à esquerda ou à direita.** O Elton disse "os paterns
+  ficam no painel direito" (14:38), ambíguo. A 909 clonada e a ordem dele de
+  04/12 põem o PATTERN na coluna ESQUERDA de cada fileira, inclusive o
+  sampler — mantido à esquerda (`pattern_s3m` 16..86). Fica como Decide para
+  ele confirmar.
+- **Pendente (fora desta frente).** As placas `s3m_pcf`/`s3m_delay` saíram
+  da BANDA de FX dedicado com o merge do 0886ddf (`emit_fx_band` agora clona
+  só `s3m_dist`/`s3m_comp` para a banda do sampler): a fileira do sampler é
+  só `pattern_s3m` + `ondamoler` + `mixs3m` e nenhum `s3m_delay`/`s3m_pcf`
+  renderiza no nível da fileira nem na banda. **REMOVIDAS do `layout.tsv`
+  na finalização (ver seção "Finalização 06/12" abaixo):** as seções-template
+  `mixer5`/`s3m_pcf`/`s3m_delay` NÃO estão mais na tabela — o relatório do
+  coordenador ("flancos fora") não se confirmava no `layout.tsv` e o site ao
+  vivo provava que elas ainda renderizavam (a exclusão do `rack_layout` só
+  cobria a montagem da banda, não o caminho de pintura do painel principal).
+- **Não tocado.** 808 (placa de outro agente), 303s (só leitura como
+  referência; medidas: sem vão), rack de efeitos superior, motor (só
+  layout/arte/fiação de UI).
+- **Gates (05/12, após o espalhamento).** Art `gen`+`check`: 407 parts × 3
+  scales, 0 problemas. fmt pinado `nightly-2026-10-18`: ok. `cargo check
+  -p orb-ui`: ok (1 warning de imports não usados, corrigido em 8b60485).
+  Testes mirados: menu 80/80, interaction 23/23, rbsx 2/2; lib 234/237
+  (1 ignorado) + 3 falhas DO espalhamento, corrigidas nesta branch: (1)
+  `the_modern_skin_hits_as_the_constants_did` — 31,8/25,7 não são exatos
+  em f32 e o quarto de pixel 57,5 arredondava para um lado no skin e para
+  o outro no `before` (step 0 vs 1); o `before` passou a calcular nas
+  coordenadas absolutas do skin (strip 121,8; segmentos 121,8/378,9), que
+  continuam fixando a geometria pretendida; (2)(3) `the_focused_skin_holds_one_row`
+  e `the_tall_panel_grows_its_rows` — expectativas com as coordenadas
+  antigas (`tr909.step1` 119,0→125,5; `ondamoler.load` 396,0→464,6).
+  **Pré-existentes no main (não desta branch):** `wired` falha igual no
+  main 197b566 e nesta branch — 39 passed, 6 failed, os MESMOS 6 testes
+  (verificado rodando o binário `wired` do main numa worktree temporária
+  `Reborn-338-main-check`, removida depois): contagem de knobs 95 vs 210
+  no main (216 aqui, +6 `mixs3m` do merge), duplo-clique no
+  `tb303_1.cutoff`, `knob_default` sem default para um knob, display
+  `pcf.pattern` 0 vs 24, loop da música nova 4 compassos vs 1 esperado
+  (transport + wind bar). Não corrigidos aqui — fora do escopo de layout;
+
+- Gates no resultado do rebase do sampler (HEAD `b261c1f`, preservado do
+  main): fmt pinado OK, `cargo check -p orb-ui` OK, art 407×3 0 problemas,
+  rbs 40+4, engine sampler 18, interaction 23/23, menu 80/80, rbsx 2/2,
+  corpus_golden 4/4. Lib 237/0/1 (contagem 840 corrigida no rebase). As falhas
+  conhecidas não cresceram (as mesmas 9 + teto frame_cost).
+  decisão do supervisor (frente separada ou aceitar como débito do main).
+
+## Finalização 06/12 — remoção dos flancos do sampler + gates + QC
+
+### O achado (site ao vivo, 05/12 23:40)
+O merge do sampler (`fc6d30c`) estava no ar e a MIX nova (`mixs3m`, sem
+DELAY/PCF) existia — mas a fileira ainda mostrava "3·DLY" à esquerda, a
+coluna PCF separada e DELAY/PCF na MIX. Causa: três seções obsoletas
+continuavam no `layout.tsv` da fileira do sampler (y 625–740), tanto no main
+quanto neste branch — `mixer5` (9 entradas, bg 456,625), `s3m_pcf` (11
+entradas, bg 526,625) e `s3m_delay` (9 entradas, bg 16,625). O relatório do
+coordenador ("flancos fora") NÃO se confirmava no `layout.tsv`: a exclusão
+do `rack_layout` só cobria a montagem da banda, não o caminho de pintura do
+painel principal, que pinta a tabela inteira.
+
+### O que foi removido (nesta finalização)
+- `crates/orb-ui-art/src/layout.rs`: chamada `mixer(&mut b, 4)` + ramo
+  `c == 4` de `mixer()` (a MIX do sampler é `mixs3m`, não `mixer5`); bloco
+  `s3m_pcf`/`s3m_delay` de `effects()` (com o `fg_pcf` da PCF do sampler —
+  o do topo fica); as três seções da lista `order` de `tsv()` e de
+  `row_of_section`.
+- `crates/orb-ui-art/src/parts.rs`: ramo `c == 4` do laço `bg_mixer_*`
+  (`0..5` → `0..4`); partes `bg_s3m_pcf` e `bg_s3m_delay`.
+- `crates/orb-ui/src/`: `skin/mod.rs` `row_of_section`, `app.rs`
+  `owner_for_section`, `rack_layout.rs` (filtro de exclusão + teste
+  `no_modules_is_the_base_panel` agora `base.len()` + doc do `build()`);
+  `layout.rs` contagem 840 → 814 (fileira do sampler 110 → 84: pattern 17 +
+  ondamoler 54 + mixs3m 13); `tests/classic.rs` (doc + filtros, agora
+  no-ops).
+- Arte regenerada: `gen` removeu `bg_mixer_5.svg`, `bg_s3m_delay.svg`,
+  `bg_s3m_pcf.svg`; `layout.tsv` 909 linhas, 0 ocorrências de
+  `mixer5`/`s3m_pcf`/`s3m_delay`; `panel.svg` + previews atualizados.
+- `tests/rack.rs`: o teste `the_samplers_dedicated_rack_moves_its_plates_to_the_band`
+  estava OBSOLETO — afirmava `s3m_pcf.freq` na banda, o que o 0886ddf já
+  tinha removido do desenho (banda do sampler é DIST/COMP só). Reescrito
+  como `the_samplers_dedicated_rack_is_dist_and_comp_only`, espelhando o
+  teste de unidade do `rack_layout.rs` (posições `s3m_dist.amount`
+  (292, 788), `s3m_comp.ratio` (374, 797), sem `s3m_pcf` na banda).
+- `model.rs` `every_switch_value_draws_an_existing_part_by_the_engine_rule`:
+  contagem 12 → 10 — os 2 switches removidos eram `s3m_pcf.mode` e
+  `s3m_delay.triplet` (vswitches dos flancos). Restam: `transport.mode`,
+  `tb303_1/2.wave`, `pcf.mode`, `delay.triplet`, `tr808.slot3..7_switch`.
+
+### Uso verificado antes de remover (não removido às cegas)
+- A banda do rack NÃO usa as seções: `emit_fx_band` (sampler) clona só
+  `dist`→`s3m_dist` e `comp`→`s3m_comp` do topo; `fixed_row(4)` é só
+  `pattern_s3m`/`ondamoler`/`mixs3m`.
+- A fiação da MIX continua apontando para ids `mixer5.*` como CHAVES DE
+  ARMAZENAMENTO (`mix_target`: `mixs3m.pan`→`mixer5.pan`,
+  `mixs3m.level`→`mixer5.level`; `app.rs` `sampler_settings` lê
+  `mixer5.mute/level/pan/dist/pcf/comp/delay`; `toggle_on` tem o braço
+  `("mixer5", _)`): `stored_fader`/`stored_knob`/`toggle_on` leem os mapas
+  com defaults (level 800, pan 500, toggles false) e NÃO precisam de
+  entradas no layout — a coluna `mixs3m` continua funcionando via
+  armazenamento em mapa; bus dist/pcf/comp/delay ficam permanentemente
+  false/0, exatamente como ordenado (sem delay/PCF no sampler).
+  **Follow-up (não decidido aqui):** re-chavear esses ids para `mixs3m.*`
+  numa limpeza futura; os handlers mortos (`s3m_pcf_pattern`,
+  `s3m_delay_steps`, `set_knob`/`set_fader`/`press`/`display` das seções)
+  ficaram como código morto inofensivo — o revisor decide se pede a
+  remoção.
+- `wired` segue com os MESMOS 6 conhecidos (contagem de knobs 95 vs 210
+  no main; aqui a contagem muda 216 → 212, sem falha nova).
+
+### Clippy (achado, corrigido)
+`cargo clippy -p orb-ui --all-targets -- -D warnings` falhava com
+`clippy::single_match` em `model.rs:1694` (`"s3m_dist" | "s3m_comp" =>
+match name { "on" => {...}, _ => {}}`), introduzido pelo 0886ddf.
+Corrigido para a forma com guarda (`"s3m_dist" | "s3m_comp" if name ==
+"on" => {...}`), igual ao `bde7af0` (sampler-mix, já no main). Clippy
+verde agora.
+
+### Gates (06/12, após a remoção — VM quieta, `CARGO_BUILD_JOBS=1`)
+- fmt pinado `nightly-2026-10-18`: limpo.
+- `cargo check -p orb-ui`: ok. Clippy `-D warnings`: verde.
+- Arte `gen` + `check`: **404 parts × 3 scales, 0 problemas** (era 407;
+  −3 partes removidas).
+- lib `orb-ui`: **237 passed, 0 failed, 1 ignored**.
+- menu **80/80**, interaction **23/23**, rbsx **2/2**, frame_cost **1 passed**,
+  classic **9/9**.
+- part_textures **1 passed / 1 failed** (conhecida:
+  `the_textures_of_a_size_left_behind_are_dropped`); skin **0/2**
+  (conhecidas); wired **39 passed / 6 failed** (os MESMOS 6 conhecidos).
+- rack (`--features rack-modular`): **10 passed / 2 failed** — era 9/3
+  antes desta finalização; o teste do sampler agora passa. As 2 restantes
+  são PRÉ-EXISTENTES neste branch e FORA deste escopo (bandas de 808/303):
+  `a_dedicated_rack_on_a_fixed_row_adds_a_band_below_it`
+  (`fx_tr808.label` ausente) e `adding_a_dedicated_rack_adds_its_band`
+  (`fx_tb303_3.label` ausente). Este branch não toca a emissão do rótulo
+  da banda — o integrador deve conferir contra o main.
+- corpus_golden **4/4**; engine sampler lib **19/19**; rbs **41 + 4**.
+- `scripts/qc.sh --ui` NÃO roda nesta VM (sem headers ALSA) — gates
+  rodados peça por peça, como nas finalizações anteriores.
+
+### ATENÇÃO — Decide `frame_cost` NÃO decidido
+O worker subiu SOZINHO os tetos do teste `frame_cost.rs` no `32a86d3`
+(shapes 1000→1100, meshes 950→1000; medido 1041 shapes, 965/984 meshes
+após o merge do sampler-mix; números no comentário). O Decide do
+`frame_cost` (aberto para o Elton desde 10:11: subir o teto ou reduzir
+shapes) NÃO foi tocado — só o teste de integração, com os números medidos
+no comentário. **Não decidi o Decide sozinho; o revisor deve verificar.**
+Nada neste branch muda a decisão: o teste passa com os tetos novos.
+
+### Decides ainda abertos (para o revisor / Elton)
+- PATTERN à esquerda vs "os paterns ficam no painel direito" (Elton
+  14:38, ambíguo vs a ordem dele de 04/12) — sampler mantido à esquerda.
+- Vão 2 (retângulo preto da 808, conteúdo termina 358,6, MIX em 538) —
+  frente `808-preenchimento-orb` (agente 755cc216).
+- Re-chaveamento `mixer5.*` → `mixs3m.*` (follow-up de limpeza, acima).
+
+### QC (skill `qc-reborn-338`) — APROVADO
+1. Roadmap: frente de layout/skin da fase atual; nada de fase posterior.
+2. Plano: remoção dos flancos + gates + QC — evidência acima (layout.tsv
+   0 ocorrências; arte 404×3 0 problemas; gates verdes exceto conhecidos).
+3. Gates: lista das 9 falhas conhecidas NÃO aumentou (rack melhorou 9/3
+   → 10/2); fmt pinado limpo; clippy verde; engine + orb-ui verdes.
+4. Compatibilidade: corpus_golden 4/4 (músicas antigas byte-idênticas);
+   o motor NÃO muda neste branch — CORRIGIDO na volta da revisão: o
+   trim/SMPL v2 herdado do merge intermediário (`b4831c5`, via `28273fc`)
+   foi revertido (Smpl volta a v1 só; `crates/rbs`, `orb-engine/studio` e
+   `orb-ui` sem trim; os 4 arquivos restaurados de `fc6d30c`). A ata
+   anterior ("sem mudança de motor") era FALSA quando escrita — o branch
+   então escrevia SMPL v2 e mudava o motor (`sampler.rs` +61); agora a
+   afirmação é verdadeira: o chunk escrito é byte-idêntico ao do main, e
+   um `.rbse` com sampler salvo por este branch parseia no build ao vivo
+   (`fc6d30c`, v1 só).
+5. Skins: só a moderna muda; clássica 9/9, sem fileira de sampler.
+6. Regras do repo: um commit por tarefa; assunto `<área>: <o quê>` ≤72;
+   sem push no main, sem deploy; `state.md` atualizado aqui.
+7. Sem regressões: nenhuma falha nova; contagens mudadas documentadas
+   (814 controles, 10 switches, 404 partes).
+8. Decisões: `frame_cost` e PATTERN registrados acima, não decididos.
+
+**Veredito: APROVADO — PRONTO PARA INTEGRAÇÃO** (revisor independente
+antes do merge, conforme a regra).
+
+## 2026-12-06 (Integração no main — item 3 do plano sequencial)
+
+Rebase de `layout-review-sampler-909` sobre o main `466ec3b` (placa 808 fora)
+no worktree `~/workspace/src/Reborn-338-layout-review`, HEAD `e0cc519`
+(7 commits do rebase + 1 correção). Merge `--no-ff` no main + push; deploy
+do Pages fica com o supervisor (não rodado aqui).
+
+Rebase (`e53798e`, `--onto origin/main 73cc8d4` — só os 6 commits do layout,
+o histórico do sampler-mix já estava no main): conflitos 1a4f2c3 (spread:
+valores do branch; gerados do branch, menos a linha `tr808.mod_view`
+apagada para manter a placa fora; state.md com as duas entradas), 8b60485
+(previews do branch), 679e27b (state.md; a entrada de gates da integração
+do sampler caiu por acidente e foi restaurada), 32a86d3 (teste de trim
+descartado — o main não tem trim), 43e2c32 (remoção dos flancos; count do
+layout.rs corrigido 814 → 813 — main 839 − 26 controles de flanco, contado
+no layout.tsv com a regra do header; model.rs com o texto do branch),
+2acc40b (reversão do trim: código no-op vs main, só state.md — as duas
+entradas mantidas). Diff final vs main: 42 arquivos +869/−702; flancos 0
+no layout.tsv; 0 linhas tr808 no diff (painel da 808 intocado); 909 step16
+termina 527,4, mix909 em 538; sampler pattern_s3m 16/625, ondamoler
+90/625 518×115, mixs3m 538/625; controles 813.
+
+Correção do rebase (`e0cc519`): a resolução de 1a4f2c3 tomou o `parts.rs` /
+`layout.rs` do branch e reintroduziu o `mod_view`/`mod_view_glass` da placa
+(gerador ainda os emitia; `gen` recriou os 2 SVGs e a linha no layout.tsv).
+O teste da lib falhou por isso (`PARTS` 402 vs gerado 404). Reaplicada a
+remoção da placa no gerador (os mesmos 5 trechos de `67a10f7`:
+MOD_VIEW_808/MOD_PICTURE/MOD_NAME + bloco tr808 + 2 `Part::push`), arte
+regenerada (402 partes × 3, 0 problemas; layout.tsv 0 `mod_view`).
+
+Gates (VM quieta, `CARGO_BUILD_JOBS=1`, um alvo por vez): fmt pinado
+(`nightly-2026-10-18`) limpo; `cargo check -p orb-ui` limpo; clippy
+`-D warnings` (orb-ui + orb-ui-art) limpo; art check 402×3 0 problemas;
+`cargo check -p orb-ui --lib --target wasm32-unknown-unknown` limpo (gate
+do build web, lição do deploy do MIDI); lib 242/0/1 (= main); menu 80/80;
+interaction 23/23; rbsx 2/2; corpus_golden 4/4; wired 39/6, skin 0/2,
+part_textures 1/1 (os 9 conhecidos, sem aumento); classic 9/9; plugin
+editor 40/2 (os 2 de altura do painel, pré-existentes) — rodado com
+`--features orb-ui/app` (sem ele o alvo não compila: `generate.rs` usa
+eframe sem gate e o plugin toma orb-ui sem a feature `app`; pré-existente
+no main, fora do escopo); frame_cost 1/0 (passa com os tetos elevados pelo
+worker em `32a86d3` — o Decide continua aberto).
+
+QC (skill `qc-reborn-338`): APROVADO — item 3 do plano; gates acima com
+evidência; compatibilidade corpus_golden 4/4, SMPL v1 (trim revertido,
+chunk byte-idêntico ao do main); só a moderna muda; clássica 9/9.
+
+Decides abertos (não decididos aqui): `frame_cost` (elevar o teto ou
+reduzir shapes); PATTERN esquerda/direita (ordem ambígua do Elton 14:38);
+re-chaveamento `mixer5.*` → `mixs3m.*` (limpeza futura); capacidade de FX
+dedicado da 808 (só os knobs saem no item 4, não a capacidade — Módulo 5).
