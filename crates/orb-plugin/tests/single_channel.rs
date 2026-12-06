@@ -39,6 +39,16 @@ fn channel_1_plays_the_single_808_and_the_other_section_channels_are_dropped() {
     // channel 1 (index 0) as the 808's channel: the bass drum sounds
     let out = call(&p, &mut core, 8192, &t, &[on(0, 0, 36, 100)]);
     assert!(peak(&out) > 0.01, "channel 1 plays the 808's bass drum");
+    // the first note's tail must die out before the dropped channel's call, else its
+    // decay reads as the dropped note sounding
+    let mut silent = false;
+    for _ in 0..64 {
+        if peak(&call(&p, &mut core, 8192, &t, &[])) == 0.0 {
+            silent = true;
+            break;
+        }
+    }
+    assert!(silent, "the bass drum's tail never died out");
     // channel 2 (index 1, the second 303's) is another machine's: silence
     let out = call(&p, &mut core, 8192, &t, &[on(0, 1, 36, 100)]);
     assert_eq!(peak(&out), 0.0, "channel 2 is dropped");

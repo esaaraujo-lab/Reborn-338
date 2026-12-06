@@ -53,8 +53,9 @@
 //! - in pattern mode while the host plays, the position follows the host's, 192 ticks per quarter
 //!   note: when the host starts (or pattern mode or the preview's end comes while it plays) the
 //!   song is stopped, located to the host's tick and played again; when the position jumps (a seek,
-//!   a loop) by a tick or more from where the last block's position and the tempo put it, the song
-//!   is located there; otherwise only the position is set (`Command::Position`), as the original's
+//!   a loop) by a step or more ([`HOST_TICK_DEADBAND`]) from where the last block's position and
+//!   the tempo put it, the song is located there; otherwise only the position is set
+//!   (`Command::Position`), as the original's
 //!   TopHat sync does in every audio call (`sub_1001C2F4`, `docs/plugin.md` section 8);
 //! - while the host is stopped the song is stopped (no sound in pattern mode);
 //! - in note mode the song is stopped, and the note-mode clock (`Command::NoteClock`, task-242)
@@ -123,6 +124,13 @@ pub struct BlockOut<'a> {
 }
 /// The engine's ticks per quarter note (`docs/initial_investigation.md` section 5).
 pub const TICKS_PER_BEAT: f64 = 192.0;
+/// The host clock's deadband, in ticks: a jump smaller than one step (48 ticks at 192 a
+/// quarter note) only sets the position, it does not relocate the song (the PR #8 clock's
+/// `clock.rs:48`). A host whose reported position wobbles by a few ticks a block (PPQ
+/// rounding, transport smoothing) would otherwise relocate every block, restarting the
+/// devices and taking a pattern waiting for the bar line at once
+/// (`tests/sync.rs: jitter_below_one_step_does_not_relocate`).
+pub const HOST_TICK_DEADBAND: f64 = 48.0;
 /// The transport records kept: more than the calls one block can lie back (a call has at least
 /// one frame, and a block is at most the latency behind the call that renders it).
 const RECORDS: usize = 1024;
@@ -501,7 +509,7 @@ impl Engine {
             self.send(Command::Play);
         } else {
             let expected = self.last_tick + tempo as f64 * TEMPO_STEP;
-            if (tick - expected).abs() >= 1.0 {
+            if (tick - expected).abs() >= HOST_TICK_DEADBAND {
                 self.send(Command::Locate(at));
             }
         }

@@ -974,7 +974,7 @@ impl Default for OrbParams {
 impl OrbParams {
     pub fn new() -> Self {
         let params = SPECS.iter().map(HostParam::new).collect();
-        OrbParams {
+        let mut p = OrbParams {
             params,
             ids: SPECS.iter().map(|s| params::id(s.target)).collect(),
             main: Mutex::new(Main {
@@ -989,7 +989,31 @@ impl OrbParams {
             revision: AtomicU64::new(0),
             restored: AtomicBool::new(false),
             intro_played: AtomicBool::new(false),
+        };
+        p.load_env_song();
+        p
+    }
+
+    /// Dev only: `REBORN_VST_SONG` loads a song at construction (the PR #8 `ORB_VST_SONG`'s
+    /// equivalent, `memory/vst-pr8-comparacao.md` proposal 3) — no UI, no state: a state the
+    /// host restores later replaces it. A path that cannot be read, or bytes that do not
+    /// parse, are ignored with a diagnostic on stderr.
+    fn load_env_song(&mut self) {
+        let Ok(path) = std::env::var("REBORN_VST_SONG") else {
+            return;
+        };
+        let bytes = match std::fs::read(&path) {
+            Ok(b) => b,
+            Err(e) => {
+                eprintln!("REBORN_VST_SONG: cannot read {path}: {e}");
+                return;
+            }
+        };
+        if let Err(e) = parse_song(&bytes) {
+            eprintln!("REBORN_VST_SONG: {path}: {e}");
+            return;
         }
+        self.main().doc.song = Some(bytes);
     }
 
     /// The parameters of a single-machine plugin (suite plan §2): the same 119 parameters,
