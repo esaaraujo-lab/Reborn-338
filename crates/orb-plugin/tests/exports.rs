@@ -25,8 +25,20 @@ fn library() -> &'static PathBuf {
         let root = common::root();
         let release = !cfg!(debug_assertions);
         let mut cmd = std::process::Command::new(env!("CARGO"));
-        cmd.args(["build", "-p", "orb-plugin", "--lib"])
-            .current_dir(&root);
+        // `orb-ui/app` (eframe): the plugin depends on orb-ui with default features off, but
+        // orb-ui cannot build without eframe — `generate.rs` and `app.rs` use it
+        // unconditionally — so the library only builds when something else unifies the feature
+        // in (the app, `-p orb-ui`, the release build "in Docker with the app"). The isolated
+        // `-p orb-plugin` build has nothing to unify it, hence the extra feature here.
+        cmd.args([
+            "build",
+            "-p",
+            "orb-plugin",
+            "--lib",
+            "--features",
+            "orb-ui/app",
+        ])
+        .current_dir(&root);
         if release {
             cmd.arg("--release");
         }
@@ -459,7 +471,7 @@ fn the_vst3_factory_has_the_identity() {
         let vt = &*(*f).vtbl;
         let mut fi: PFactoryInfo = std::mem::zeroed();
         assert_eq!((vt.getFactoryInfo)(f, &mut fi), kResultOk);
-        assert_eq!(chars(&fi.vendor), "OpenRB-338");
+        assert_eq!(chars(&fi.vendor), "Reborn 338");
         assert_eq!(chars(&fi.url), "https://pingw33n.github.io/OpenRB-338/");
         assert!((vt.countClasses)(f) >= 1);
         let mut f2: *mut c_void = null_mut();
@@ -482,10 +494,10 @@ fn the_vst3_factory_has_the_identity() {
         if !cfg!(windows) {
             assert_eq!(cid, guid);
         }
-        assert_eq!(chars(&ci.name), "OpenRB-338");
+        assert_eq!(chars(&ci.name), "Reborn 338");
         assert_eq!(chars(&ci.category), "Audio Module Class");
         assert_eq!(chars(&ci.subCategories), "Instrument|Synth");
-        assert_eq!(chars(&ci.vendor), "OpenRB-338");
+        assert_eq!(chars(&ci.vendor), "Reborn 338");
         // the About box's version string, not Cargo's 0.1.0 (task-291). The date and minute are
         // not compared with the About box's: the cdylib and this test binary are built at
         // different times, so their build minutes differ. The shape and the git part are.

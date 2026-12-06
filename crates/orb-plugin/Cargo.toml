@@ -11,6 +11,13 @@ name = "orb_plugin"
 # The plugin library the bundles hold (cdylib), and a lib for the tests.
 crate-type = ["cdylib", "lib"]
 
+[features]
+# The VST3 entry points (`GetPluginFactory`, `ModuleEntry`, `ModuleExit`): on by default, so
+# the rack bundle exports them; orb-plugin-single turns them off, so its own export (for the
+# single plugin) is the only one in its cdylib — two exports in one library do not link.
+default = ["export"]
+export = []
+
 [dependencies]
 orb-engine = { path = "../orb-engine" }
 # The lock-free Player/Audio split, run in 64-frame calls (task-197).

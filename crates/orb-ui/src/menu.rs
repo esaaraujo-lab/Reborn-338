@@ -1410,12 +1410,10 @@ impl App {
     /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
     /// The plugin never runs on the web, so there is no web branch.
     fn convert_full_midi(&mut self) {
-        let sampler_patterns = *self.panel.sampler_patterns.clone();
-        let sampler_pattern = self.panel.sampler_pattern;
         let Some(e) = self.embed() else {
             return;
         };
-        let bytes = match e.convert_full_song(&sampler_patterns, sampler_pattern) {
+        let bytes = match e.convert_full_song() {
             Ok(bytes) => bytes,
             Err(e) => {
                 self.fail(e);

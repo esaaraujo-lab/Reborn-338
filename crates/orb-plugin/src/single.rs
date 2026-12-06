@@ -166,10 +166,10 @@ pub fn filter(song: &rbs::Song, kind: Kind, instance: Single) -> rbs::Song {
         }
         song.mixer.channels[3].enabled = 0;
     }
-    if kind != Kind::Sampler {
-        if let Some(smpl) = &mut song.smpl {
-            smpl.patterns = [0; 32 * 194];
-        }
+    if kind != Kind::Sampler
+        && let Some(smpl) = &mut song.smpl
+    {
+        smpl.patterns = [0; 32 * 194];
     }
     song
 }
@@ -247,7 +247,7 @@ mod tests {
         song.smpl = Some(rbs::Smpl {
             patterns: [1; 32 * 194],
             params: [0; 33],
-            lanes: [None; 11],
+            lanes: [const { None }; 11],
         });
         let kept = filter(&song, Kind::Sampler, Single::Fixed(0));
         assert_eq!(kept.smpl.as_ref().unwrap().patterns[0], 1);

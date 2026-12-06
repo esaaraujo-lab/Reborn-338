@@ -335,4 +335,5 @@ impl Vst3Plugin for OrbPlugin {
         &[Vst3SubCategory::Instrument, Vst3SubCategory::Synth];
 }
 
+#[cfg(feature = "export")]
 nice_export_vst3!(OrbPlugin);

@@ -144,6 +144,10 @@ struct ParsedTrack {
     notes: Vec<Note>,
     /// (tick, channel, CC, value).
     ccs: Vec<(u32, u8, u8, u8)>,
+    /// The Set Tempo meta's microseconds per quarter note, if any.
+    tempo: Option<u32>,
+    /// (tick, text) Marker metas.
+    markers: Vec<(u32, String)>,
     end: u32,
 }
 
@@ -166,6 +170,8 @@ fn parse1(f: &[u8]) -> (u16, Vec<ParsedTrack>) {
         let mut open: Vec<Note> = Vec::new();
         let mut notes = Vec::new();
         let mut ccs = Vec::new();
+        let mut tempo = None;
+        let mut markers = Vec::new();
         loop {
             now += read_vlq(t, &mut j);
             let status = t[j];
@@ -178,6 +184,11 @@ fn parse1(f: &[u8]) -> (u16, Vec<ParsedTrack>) {
                 j += n;
                 match kind {
                     0x03 => name = String::from_utf8(data.to_vec()).unwrap(),
+                    0x06 => markers.push((now, String::from_utf8(data.to_vec()).unwrap())),
+                    0x51 => {
+                        assert_eq!(n, 3, "a Set Tempo is 3 bytes");
+                        tempo = Some(u32::from_be_bytes([0, data[0], data[1], data[2]]));
+                    }
                     0x58 => assert_eq!(data, [4, 2, 24, 8], "4/4"),
                     0x2F => {
                         assert_eq!(j, t.len(), "the end of track is last");
@@ -221,6 +232,8 @@ fn parse1(f: &[u8]) -> (u16, Vec<ParsedTrack>) {
             channels,
             notes,
             ccs,
+            tempo,
+            markers,
             end: now,
         });
     }
@@ -230,19 +243,25 @@ fn parse1(f: &[u8]) -> (u16, Vec<ParsedTrack>) {
 
 /// The four sections' pattern arrays of empty patterns (32 each).
 fn empty_patterns() -> [Vec<u8>; 4] {
-    let p303: Vec<u8> = std::iter::repeat(pattern_303(false, &[]))
-        .take(32)
+    let p303: Vec<u8> = std::iter::repeat_n(pattern_303(false, &[]), 32)
         .flatten()
         .collect();
-    let pdrum: Vec<u8> = std::iter::repeat(pattern_drums(false, &[]))
-        .take(32)
+    let pdrum: Vec<u8> = std::iter::repeat_n(pattern_drums(false, &[]), 32)
         .flatten()
         .collect();
     [p303.clone(), p303, pdrum.clone(), pdrum]
 }
 
-fn song_and_patterns() -> (rbs::Song, [Vec<u8>; 4], [u8; 32 * LEN_DRUM]) {
-    (rbs::Song::empty(), empty_patterns(), [0u8; 32 * LEN_DRUM])
+/// An empty song (pattern mode, one bar, no events) with empty pattern banks and all four
+/// devices enabled: a real song's DEVL has `enabled` 1 for the machines in the arrangement,
+/// while `Song::empty` leaves them 0, which the `enabled` gate would silence.
+fn song_and_patterns() -> (rbs::Song, [Vec<u8>; 4]) {
+    let mut song = rbs::Song::empty();
+    song.tb303[0].params[0] = 1;
+    song.tb303[1].params[0] = 1;
+    song.tr808.params[0] = 1;
+    song.tr909.params[0] = 1;
+    (song, empty_patterns())
 }
 
 /// `{note, slide, accent, up, down, rest}`.
@@ -707,14 +726,18 @@ fn the_temporary_files_are_swept() {
     sweep(&base.path().join("none"), Duration::ZERO);
 }
 
+/// A 16-step 303 pattern with one sounding step (the note at step 0) and rests elsewhere.
+fn pattern_303_note(note: u8) -> Vec<u8> {
+    let mut steps = vec![st(note, false, false, false, false, false)];
+    steps.extend([[0, 0, 0, 0, 0, 1]; 15]);
+    pattern_303(false, &steps)
+}
+
 #[test]
-fn full_song_pattern_mode_has_six_tracks_with_notes_and_cc_lanes() {
-    let (mut song, mut patterns, sampler) = song_and_patterns();
+fn full_song_pattern_mode_has_seven_tracks_with_notes_and_cc_lanes() {
+    let (mut song, mut patterns) = song_and_patterns();
     // 303-1 plays one note in A1, with its cutoff at 90
-    patterns[0][..LEN_303].copy_from_slice(&pattern_303(
-        false,
-        &[st(12, false, false, false, false, false)],
-    ));
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303_note(12));
     song.tb303[0].params[1] = 0;
     song.tb303[0].params[3] = 90;
     song.mixer.master = 100;
@@ -725,33 +748,50 @@ fn full_song_pattern_mode_has_six_tracks_with_notes_and_cc_lanes() {
     let f = FullSong {
         song: &song,
         patterns: &patterns,
-        sampler_patterns: &sampler,
-        sampler_pattern: 0,
         remote_channel: 15,
     };
     let (format, tracks) = parse1(&full_song(&f));
     assert_eq!(format, 1);
     assert_eq!(
         tracks.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(),
-        ["303-1", "303-2", "808", "909", "3-M4T1C", "Master"]
+        [
+            "Reborn 338",
+            "303-1",
+            "303-2",
+            "808",
+            "909",
+            "3-M4T1C",
+            "Master"
+        ]
     );
-    let t303 = &tracks[0];
+    // the conductor carries the song's tempo (140 BPM) and no loop markers (the loop is off)
+    assert_eq!(tracks[0].tempo, Some(428571));
+    assert!(tracks[0].markers.is_empty());
+    let t303 = &tracks[1];
     assert_eq!(t303.notes, [n(0, 24, 48, 80)]);
-    assert_eq!(t303.channels, [0]);
-    // the mixer channel and the cutoff ride the remote channel (16)
-    assert!(t303.ccs.contains(&(0, 15, 11, 80)), "level {:?}", t303.ccs);
+    // the note rides channel 1 (0): one entry per note-on and note-off
+    assert!(t303.channels.iter().all(|&c| c == 0));
+    // the cutoff rides the remote channel (16)
     assert!(t303.ccs.contains(&(0, 15, 25, 90)), "cutoff {:?}", t303.ccs);
     // no dedicated rack: the extension CCs carry the engine's defaults (all zero)
     for cc in [109, 110, 111, 112] {
         assert!(t303.ccs.contains(&(0, 15, cc, 0)), "CC {cc} {:?}", t303.ccs);
     }
-    assert!(tracks[1].notes.is_empty() && tracks[2].notes.is_empty());
-    assert!(tracks[3].notes.is_empty() && tracks[4].notes.is_empty());
-    let master = &tracks[5];
+    assert!(tracks[2].notes.is_empty() && tracks[3].notes.is_empty());
+    assert!(tracks[4].notes.is_empty() && tracks[5].notes.is_empty());
+    // the sampler track is empty, only named
+    assert!(tracks[5].ccs.is_empty() && tracks[5].channels.is_empty());
+    let master = &tracks[6];
     assert!(master.notes.is_empty());
     assert!(
         master.ccs.contains(&(0, 15, 7, 100)),
         "master {:?}",
+        master.ccs
+    );
+    // the mixer channel rides the Master track (the spec's table)
+    assert!(
+        master.ccs.contains(&(0, 15, 11, 80)),
+        "level {:?}",
         master.ccs
     );
     assert!(
@@ -773,7 +813,7 @@ fn full_song_pattern_mode_has_six_tracks_with_notes_and_cc_lanes() {
 
 #[test]
 fn full_song_song_mode_walks_the_arrangement_bar_by_bar() {
-    let (mut song, mut patterns, sampler) = song_and_patterns();
+    let (mut song, mut patterns) = song_and_patterns();
     song.glob.song_mode = 1;
     // bar 0: A1 (note 12), bar 1: A2 (note 14)
     song.tracks[1].events.push(rbs::Event {
@@ -786,29 +826,21 @@ fn full_song_song_mode_walks_the_arrangement_bar_by_bar() {
         ctrl: 1,
         value: 1,
     });
-    patterns[0][..LEN_303].copy_from_slice(&pattern_303(
-        false,
-        &[st(12, false, false, false, false, false)],
-    ));
-    patterns[0][LEN_303..2 * LEN_303].copy_from_slice(&pattern_303(
-        false,
-        &[st(14, false, false, false, false, false)],
-    ));
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303_note(12));
+    patterns[0][LEN_303..2 * LEN_303].copy_from_slice(&pattern_303_note(14));
     let f = FullSong {
         song: &song,
         patterns: &patterns,
-        sampler_patterns: &sampler,
-        sampler_pattern: 0,
         remote_channel: 15,
     };
     let (_, tracks) = parse1(&full_song(&f));
-    assert_eq!(tracks[0].notes, [n(0, 24, 48, 80), n(768, 792, 50, 80)]);
-    assert_eq!(tracks[0].end, 792);
+    assert_eq!(tracks[1].notes, [n(0, 24, 48, 80), n(768, 792, 50, 80)]);
+    assert_eq!(tracks[1].end, 792);
 }
 
 #[test]
 fn full_song_dedicated_rack_knobs_ride_the_extension_ccs() {
-    let (mut song, patterns, sampler) = song_and_patterns();
+    let (mut song, patterns) = song_and_patterns();
     song.rfxd = Some(rbs::Rfxd {
         entries: vec![rbs::RfxdEntry {
             owner: 0,
@@ -824,52 +856,357 @@ fn full_song_dedicated_rack_knobs_ride_the_extension_ccs() {
     let f = FullSong {
         song: &song,
         patterns: &patterns,
-        sampler_patterns: &sampler,
-        sampler_pattern: 0,
         remote_channel: 15,
     };
     let (_, tracks) = parse1(&full_song(&f));
     // 500/999, 1000/999, 250/1000, 750/1000 of 127
     for (cc, want) in [(109, 64), (110, 127), (111, 32), (112, 95)] {
         assert!(
-            tracks[0].ccs.contains(&(0, 15, cc, want)),
+            tracks[1].ccs.contains(&(0, 15, cc, want)),
             "CC {cc} = {want}: {:?}",
-            tracks[0].ccs
+            tracks[1].ccs
         );
     }
 }
 
 #[test]
-fn full_song_sampler_track_plays_its_lanes_on_36_to_46() {
-    let (song, patterns, mut sampler) = song_and_patterns();
-    // pattern A1, step 0: lane 0 (BD) hit, value 2 (high, no flam, no accent)
-    sampler[1] = 16;
-    sampler[2 + 1] = 2;
+fn full_song_sampler_track_is_empty_only_named() {
+    let (song, patterns) = song_and_patterns();
     let f = FullSong {
         song: &song,
         patterns: &patterns,
-        sampler_patterns: &sampler,
-        sampler_pattern: 0,
         remote_channel: 15,
     };
     let (_, tracks) = parse1(&full_song(&f));
-    assert_eq!(tracks[4].notes, [n(0, 24, 36, 80)]);
-    assert_eq!(tracks[4].channels, [4]);
+    // the .rbs has no 5th device: the sampler track is empty, only named, so the host creates
+    // the track
+    assert_eq!(tracks[5].name, "3-M4T1C");
+    assert!(tracks[5].notes.is_empty());
+    assert!(tracks[5].ccs.is_empty());
+    assert!(tracks[5].channels.is_empty());
 }
 
 #[test]
 fn full_song_loop_end_is_capped_at_1000_bars() {
-    let (mut song, patterns, sampler) = song_and_patterns();
+    let (mut song, patterns) = song_and_patterns();
     song.glob.song_mode = 1;
     song.glob.loop_on = 1;
     song.glob.loop_end = 0xFFFF_FFF0;
     let f = FullSong {
         song: &song,
         patterns: &patterns,
-        sampler_patterns: &sampler,
-        sampler_pattern: 0,
         remote_channel: 15,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert!(tracks.iter().all(|t| t.notes.is_empty()));
+}
+
+#[test]
+fn full_song_trak_events_become_cc_lanes_with_tick0_initial_state() {
+    let (mut song, mut patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303_note(12));
+    // the DEVL cutoff (90) loses to the tick-0 TRAK event (31)
+    song.tb303[0].params[3] = 90;
+    song.tracks[1].events.push(rbs::Event {
+        pos: 0,
+        ctrl: 3,
+        value: 31,
+    });
+    // a later cutoff sweep and a tune move at bar 1
+    song.tracks[1].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 3,
+        value: 100,
+    });
+    song.tracks[1].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 2,
+        value: 70,
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    let t303 = &tracks[1];
+    assert!(t303.ccs.contains(&(0, 15, 25, 31)), "cutoff {:?}", t303.ccs);
+    assert!(
+        !t303.ccs.contains(&(0, 15, 25, 90)),
+        "DEVL loses {:?}",
+        t303.ccs
+    );
+    assert!(
+        t303.ccs.contains(&(768, 15, 25, 100)),
+        "sweep {:?}",
+        t303.ccs
+    );
+    assert!(t303.ccs.contains(&(768, 15, 24, 70)), "tune {:?}", t303.ccs);
+}
+
+#[test]
+fn full_song_enabled_gates_notes_bar_by_bar() {
+    let (mut song, mut patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303_note(12));
+    // 303-1 off from the start, on at bar 1
+    song.tracks[1].events.push(rbs::Event {
+        pos: 0,
+        ctrl: 0,
+        value: 0,
+    });
+    song.tracks[1].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 0,
+        value: 1,
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert_eq!(tracks[1].notes, [n(768, 792, 48, 80)]);
+}
+
+#[test]
+fn full_song_short_pattern_repeats_inside_the_bar() {
+    let (mut song, mut patterns) = song_and_patterns();
+    // a length-1 pattern, shuffle on: the step plays at every bar step, the odd steps moved
+    // by shuffle/6 (glob.shuffle 60 -> 10 ticks)
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303(
+        true,
+        &[st(12, false, false, false, false, false)],
+    ));
+    song.glob.shuffle = 60;
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    let want: Vec<Note> = (0..16)
+        .map(|k| {
+            let s = 48 * k + if k % 2 == 1 { 10 } else { 0 };
+            // the even steps ring 10 ticks longer: the next (odd) step starts 10 ticks late
+            n(s, s + if k % 2 == 0 { 34 } else { 24 }, 48, 80)
+        })
+        .collect();
+    assert_eq!(tracks[1].notes, want);
+    // a length-0 pattern plays nothing (the engine skips the step)
+    let (song, patterns) = song_and_patterns();
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert!(tracks[1].notes.is_empty());
+}
+
+#[test]
+fn full_song_tempo_and_loop_markers_on_the_conductor() {
+    let (mut song, patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    song.glob.tempo = 176_000;
+    song.glob.loop_on = 1;
+    song.glob.loop_start = 0;
+    song.glob.loop_end = 235 * 768;
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert_eq!(tracks[0].tempo, Some(340909));
+    assert_eq!(
+        tracks[0].markers,
+        [
+            (0, "loop start".to_string()),
+            (235 * 768, "loop end".to_string())
+        ]
+    );
+}
+
+#[test]
+fn full_song_range_is_the_whole_arrangement_not_the_loop() {
+    let (mut song, mut patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    song.glob.loop_on = 1;
+    song.glob.loop_end = 235 * 768;
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303_note(12));
+    // a mixer event at bar 380, past the loop end (235 bars)
+    song.tracks[0].events.push(rbs::Event {
+        pos: 380 * 32,
+        ctrl: 6,
+        value: 90,
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    // the last bar's note still plays, and the late CC is in the file
+    assert!(
+        tracks[1]
+            .notes
+            .contains(&n(380 * 768, 380 * 768 + 24, 48, 80)),
+        "last bar {:?}",
+        tracks[1].notes.last()
+    );
+    assert!(
+        tracks[6].ccs.contains(&(380 * 768, 15, 11, 90)),
+        "late CC {:?}",
+        tracks[6].ccs.last()
+    );
+}
+
+#[test]
+fn full_song_mixer_routing_travels_as_toggle_notes() {
+    let (mut song, patterns) = song_and_patterns();
+    // 303-2 dist on, PCF on channel 1, the master compressor on, the delay on
+    song.mixer.channels[1].dist = 1;
+    song.mixer.pcf_id = 2;
+    song.mixer.comp_id = 1;
+    song.delay.values[0] = 1;
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    let master = &tracks[6];
+    assert_eq!(
+        master.notes,
+        [
+            n(0, 24, 75, 127),
+            n(0, 24, 83, 127),
+            n(0, 24, 84, 127),
+            n(0, 24, 94, 127),
+        ]
+    );
+    assert!(master.channels.iter().all(|&c| c == 15));
+}
+
+#[test]
+fn full_song_mixer_routing_toggles_follow_trak_events() {
+    let (mut song, patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    // channel 0 dist on at bar 1, off at bar 2
+    song.tracks[0].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 9,
+        value: 1,
+    });
+    song.tracks[0].events.push(rbs::Event {
+        pos: 64,
+        ctrl: 9,
+        value: 0,
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert_eq!(
+        tracks[6].notes,
+        [n(768, 792, 79, 127), n(1536, 1560, 79, 127)]
+    );
+}
+
+#[test]
+fn full_song_909_flam_is_a_grace_note_after_the_hit() {
+    let (mut song, mut patterns) = song_and_patterns();
+    song.tr909.params[29] = 64; // flam interval: d = 64 * 140000 / 700000 = 12
+    // step 0: BD low flam; step 1: SD high flam
+    let mut steps = [[0u8; 12]; 16];
+    steps[0][tr909::BD] = 3;
+    steps[1][tr909::SD] = 4;
+    patterns[3][..LEN_DRUM].copy_from_slice(&pattern_drums(false, &steps));
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert_eq!(
+        tracks[4].notes,
+        [
+            n(0, 24, 36, 40),
+            n(13, 37, 36, 4),
+            n(48, 72, 38, 80),
+            n(61, 85, 38, 52),
+        ]
+    );
+}
+
+#[test]
+fn full_song_events_past_pos_32000_are_dropped() {
+    let (mut song, patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    song.tracks[1].events.push(rbs::Event {
+        pos: 31999,
+        ctrl: 3,
+        value: 100,
+    });
+    song.tracks[1].events.push(rbs::Event {
+        pos: 32000,
+        ctrl: 3,
+        value: 50,
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert!(
+        tracks[1].ccs.contains(&(31999 * 24, 15, 25, 100)),
+        "kept {:?}",
+        tracks[1].ccs.last()
+    );
+    assert!(
+        !tracks[1].ccs.iter().any(|&(t, _, _, _)| t >= 32000 * 24),
+        "dropped {:?}",
+        tracks[1].ccs.last()
+    );
+}
+
+#[test]
+fn full_song_old808_tom_tuning() {
+    let (mut song, patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    song.head.minor = 1; // 4.1: the tom tunings are v/2 + 32
+    song.tr808.params[10] = 100; // low tom tuning: 100/2 + 32 = 82
+    song.tracks[3].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 10,
+        value: 190, // 190/2 + 32 = 127, kept
+    });
+    song.tracks[3].events.push(rbs::Event {
+        pos: 64,
+        ctrl: 10,
+        value: 200, // 200/2 + 32 = 132, dropped
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    let t808 = &tracks[3];
+    assert!(t808.ccs.contains(&(0, 15, 45, 82)), "tuned {:?}", t808.ccs);
+    assert!(
+        t808.ccs.contains(&(768, 15, 45, 127)),
+        "tuned event {:?}",
+        t808.ccs
+    );
+    assert!(
+        !t808.ccs.iter().any(|&(t, _, _, _)| t == 1536),
+        "out of range dropped {:?}",
+        t808.ccs
+    );
 }

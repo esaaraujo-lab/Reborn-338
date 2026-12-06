@@ -71,6 +71,61 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   verificar ao vivo: aba Linux com x64 e ARM64 + ALL DOWNLOADS com os dois
   `.tar.gz` e as versões 2026.1206.1732 ao lado dos tamanhos.
 
+## 2026-12-06 (Suíte VST3 — Fluxo A "Converter para MIDI" pela spec .RBS→MIDI, frente `vst3-suite`, continua)
+
+- `clip::full_song` reescrito pela spec `memory/rbs-para-midi-ableton.md` (dump no
+  `Arrogancia.rbs` real): 7 tracks (conductor "Reborn 338" com Set Tempo + marcadores de loop
+  0x06, 303-1, 303-2, 808, 909, 3-M4T1C vazia só com o nome, Master); alcance = o arranjo
+  inteiro, não o loop (o loop vira só os marcadores); estado inicial = TRAK tick-0, não o
+  DEVL (no arquivo real o DEVL diverge: `tr808 bass_level` 113 vs 0, `tb303_1 cutoff` 0 vs
+  31; `master level` só existe no DEVL); `enabled` como gate das notas barra a barra;
+  patterns curtos repetem dentro do compasso (passo k mod L, período 48·len); descarte só
+  pos ≥ 32000; tuning de tom 808 pré-4.2 (v/2+32, fora de 0..127 some) + remap do mixer 4.0;
+  mixer routing e FX on/off como notas de toggle §4 no remote channel (74–77 FX, 78+4c
+  channel on, 79+4c dist, 80+4c PCF id, 81+4c comp id, 94 master comp, com as notas de
+  tick-0 do estado inicial); flam 909 como grace note DEPOIS do hit (T+d+1, o motor); as
+  timelines são cortadas em bars×768, então em pattern mode a automação posterior não vaza.
+- CORREÇÃO à spec no flam: a spec dizia a grace note ANTES do hit, o motor toca DEPOIS
+  (`tr909::note_flams`); o Converter segue o motor — sinalizar na reconciliação da spec.
+- Docs: `docs/standard_midi_mapping.md` §11 (mixer routing como notas §4; o espaço de CC
+  está esgotado — CCs livres 2..6, 109..119 são os knobs dedicados, 8..10 reservados; a
+  alternativa packed-CC em 8/9/10 fica como Decide proposto, follow-up do D10) e
+  `docs/plugin.md` §14 (o parágrafo do Converter reescrito: TRAK como lanes, alcance
+  total, sampler vazio; D9 agora só cobre performance NOVA dentro do Reborn).
+- Decide proposto (D10 follow-up): packed-CC 8 = dist mask, 9 = PCF id + 6 * comp id,
+  10 = FX-enabled mask — menos legível que as notas e precisa dos CCs reservados; precisa
+  da confirmação do Elton.
+- Gates (VM quieta, `CARGO_BUILD_JOBS=1`): clip lib 26/26; exports do single 3/3 em cada
+  feature (303, 808, 909, sampler); `cargo check -p orb-plugin -p orb-plugin-single -p orb-ui`
+  OK; wasm lib gate OK; clippy `-D warnings` nos crates tocados OK (4 erros do front
+  corrigidos: `clamp`, `repeat_n`, let-chain); fmt pinado OK.
+- Defeitos achados e corrigidos nesta frente (todos pré-existentes, fora do escopo do
+  Converter, com evidência no log): (1) o link do single falhava — `orb-plugin` exportava
+  os entry points VST3 também como dependência: novo feature `export` (default on) em
+  `orb-plugin` + `default-features = false` no single; (2) o build isolado `-p
+  orb-plugin[-single]` não compila — `orb-ui` precisa de eframe (`generate.rs`/`app.rs`
+  usam-no sem gate) e só compila por unificação de features: os testes de exports passam
+  `orb-ui/app` no build interno e externo (workaround; o fix de raiz é gatar os módulos
+  eframe do orb-ui, fora desta frente); (3) `cargo test -p orb-plugin-single` precisa de
+  EXATAMENTE UMA feature (o gate do plano listava as 4 juntas — corrigido: 1 run por
+  feature); (4) o teste de exports do single tinha imports errados (`Path`, `IComponent`
+  em `Steinberg::Vst`); (5) testes stale do rename (VENDOR/NAME "Reborn 338" já na base,
+  testes esperavam "OpenRB-338"): `exports.rs` (3 asserts) + 14 fixtures RPP
+  regeneradas (só o nome muda); (6) `rack::tests::settings_json_round_trip...` stale
+  (o merge do bitcrusher acrescentou o campo `bitcrush` ao fim do JSON); (7) editor
+  stale (PANEL_H 740, testes esperavam 647).
+- Gates que FICAM VERMELHOS, pré-existentes, NÃO desta frente (código não tocado pelo
+  branch; verificado por rerun determinístico): `orb-player` web_loopback 4/10 (os picos
+  do snapshot divergem entre os dois caminhos — 0.0 vs ≠0.0); `orb-plugin` no_alloc 2
+  (process aloca/libera 409 vezes); `orb-plugin` texture_free 1 (`cargo metadata` falha
+  offline — `camino` fora do cache). Nenhum deles é do Converter; cada um precisa de
+  uma frente de diagnóstico própria.
+- Orb-ui: `cargo test -p orb-ui` VERIFICADO — exatamente as 9 conhecidas, sem crescer:
+  part_textures 1 (`the_textures_of_a_size_left_behind_are_dropped`), skin 2, wired 6
+  (nomes conferidos com `~/workspace/ui-known9.log`); lib 246/0/1.
+- A CORRER antes do commit: `scripts/qc.sh --ui`, QC skill,
+  commit + push da branch. NÃO merge, NÃO Pages, NÃO release — integração com o supervisor
+  (revisor independente primeiro).
 
 ## 2026-12-06 (Integração do bitcrusher + medidores no main — item 8)
 

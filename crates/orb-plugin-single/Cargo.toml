@@ -19,7 +19,7 @@ default = []
 sampler = []
 
 [dependencies]
-orb-plugin = { path = "../orb-plugin" }
+orb-plugin = { path = "../orb-plugin", default-features = false }
 orb-ui = { path = "../orb-ui", default-features = false }
 # The plugin framework (ISC), the community fork of nih-plug; its VST3 bindings are the `vst3`
 # crate (MIT OR Apache-2.0). No logger.

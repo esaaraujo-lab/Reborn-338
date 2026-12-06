@@ -1298,12 +1298,8 @@ impl Embed for EditorEmbed {
     }
 
     /// The whole song as a type-1 MIDI file (the "Converter para MIDI" button, suite plan
-    /// §6.1): the song's patterns as edited, its sampler's patterns and selected pattern.
-    fn convert_full_song(
-        &mut self,
-        sampler_patterns: &[u8],
-        sampler_pattern: u8,
-    ) -> Result<Vec<u8>, String> {
+    /// §6.1): the song's patterns as edited.
+    fn convert_full_song(&mut self) -> Result<Vec<u8>, String> {
         let Some(bytes) = self.params.song() else {
             return Err("no song loaded".into());
         };
@@ -1325,8 +1321,6 @@ impl Embed for EditorEmbed {
         let f = crate::clip::FullSong {
             song: &song,
             patterns: &patterns,
-            sampler_patterns,
-            sampler_pattern,
             remote_channel: self.params.shared().remote_channel(),
         };
         Ok(crate::clip::full_song(&f))
