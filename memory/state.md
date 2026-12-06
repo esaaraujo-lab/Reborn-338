@@ -62,7 +62,13 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   (condicional no shell — `CARGO_BUILD_JOBS=0` dá erro no cargo ("jobs may
   not be 0"), então não dá para zerar no macOS por matriz). macOS intocado.
   `release.yml` intocado. YAML validado.
-- Prova: (TODO: run do workflow na branch.)
+- Prova: tentativa 1 — run `47663801923` (workflow_dispatch na branch):
+  FALHOU de novo no Windows, mesmo erro, mesmo lugar (orb-engine, LLVM OOM
+  15:01:00). O log prova que o jobs=1 estava em efeito ("Compiling" seriais,
+  um por vez) e que o OOM é DENTRO do processo único do rustc (codegen do
+  orb-engine sozinho por ~3,5 min antes de morrer) — não é pressão agregada.
+  Tentativa 2: somar `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256` (módulos LLVM
+  ~16× menores) nos dois passos de build, só no Windows.
 
 ## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
 
