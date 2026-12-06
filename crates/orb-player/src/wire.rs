@@ -1040,6 +1040,22 @@ fn read_mixer(r: &mut Rd) -> R<MixerParams> {
     Ok(m)
 }
 
+/// A peak-meter reading (best-of-three P0-8): the Master window's meters
+/// ride the snapshot as peak/hold/clip.
+fn write_reading(w: &mut W, r: &orb_engine::studio::meter::Reading) {
+    w.f32(r.peak);
+    w.f32(r.hold);
+    w.bool(r.clip);
+}
+
+fn read_reading(r: &mut Rd) -> R<orb_engine::studio::meter::Reading> {
+    Ok(orb_engine::studio::meter::Reading {
+        peak: r.f32()?,
+        hold: r.f32()?,
+        clip: r.bool()?,
+    })
+}
+
 fn write_snapshot(w: &mut W, s: &Snapshot) {
     w.u64(s.frames);
     w.u32(s.generation);
@@ -1059,6 +1075,15 @@ fn write_snapshot(w: &mut W, s: &Snapshot) {
     w.0.extend_from_slice(&s.master_meters);
     w.u8(s.sampler_bar);
     w.u8(s.sampler_step);
+    // the Master window's meters and crush LED (best-of-three P0-7/P0-8):
+    // without them the web window reads zeros from the snapshot's default
+    w.f32(s.crush_peak);
+    for m in &s.master_peak {
+        write_reading(w, m);
+    }
+    for m in &s.channel_peak {
+        write_reading(w, m);
+    }
     for p in &s.patterns {
         match p {
             None => w.u8(0),
@@ -1110,6 +1135,13 @@ fn read_snapshot(r: &mut Rd) -> R<Snapshot> {
         sampler_step: r.u8()?,
         ..Snapshot::default()
     };
+    s.crush_peak = r.f32()?;
+    for m in &mut s.master_peak {
+        *m = read_reading(r)?;
+    }
+    for m in &mut s.channel_peak {
+        *m = read_reading(r)?;
+    }
     for p in &mut s.patterns {
         *p = match r.u8()? {
             0 => None,
@@ -1527,6 +1559,11 @@ mod tests {
 
     #[test]
     fn snapshot_round_trip() {
+        let reading = |peak: f32, hold: f32, clip: bool| orb_engine::studio::meter::Reading {
+            peak,
+            hold,
+            clip,
+        };
         let mut s = Snapshot {
             frames: 1 << 40,
             generation: 3,
@@ -1543,6 +1580,14 @@ mod tests {
             vintage: true,
             channel_meters: [1, 2, 3, 4],
             master_meters: [5, 6],
+            crush_peak: 0.75,
+            master_peak: [reading(0.5, 0.9, true), reading(0.25, 0.3, false)],
+            channel_peak: [
+                reading(1.0, 1.0, true),
+                reading(0.0, 0.0, false),
+                reading(0.125, 0.5, false),
+                reading(2.0, 2.0, true),
+            ],
             patterns: [None, Some(0), Some(31), Some(7)],
             gate_closed: [true, false, true, false],
             faulted_calls: 2,
