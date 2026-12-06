@@ -569,11 +569,19 @@ fn the_same_input_gives_the_same_state_in_both_skins() {
         assert_eq!(state(&m.app.panel), state(&c.app.panel), "{section} strip");
     }
     // the instrument selection: the 808's CP on its legend, the 909's SD on its legend, in
-    // each skin's row (the columns are the original's in both)
-    for (section, x, inst) in [("tr808", 100.0 + 22.0 * 7.5, 7), ("tr909", 116.0 + 63.0, 2)] {
+    // each skin's own columns (the modern 808's are spread by 448/366, the classic's are the
+    // original's)
+    for (section, inst) in [("tr808", 7), ("tr909", 2)] {
         for h in [&mut m, &mut c] {
             let l = h.app.skin().layout().clone();
             let a = l.selects.iter().find(|s| s.section == section).unwrap();
+            let segs = a.segments();
+            let seg = segs
+                .iter()
+                .rev()
+                .find(|s| s.first as usize <= inst)
+                .unwrap();
+            let x = seg.x0 + (inst as f32 - seg.first as f32 + 0.5) * seg.w;
             h.click_at(Pos2::new(x, a.y + a.h / 2.0));
         }
         let (pm, pc) = (&m.app.panel, &c.app.panel);

@@ -537,7 +537,7 @@ mod tests {
         );
         assert_eq!(
             at("tr808.bd_level"),
-            (126.0, 165.0 + 230.0 * 2.0 + 9.0 * 2.0, 13.0, 26.0)
+            (143.2, 165.0 + 230.0 * 2.0 + 9.0 * 2.0, 13.0, 26.0)
         );
         assert_eq!(
             at("tr909.step1"),
@@ -595,11 +595,11 @@ mod tests {
         let at = |id: &str| f808.layout().control(id).map(|c| (c.x, c.y, c.w, c.h));
         assert_eq!(
             at("tr808.bd_level"),
-            Some((126.0 - 16.0, 404.0 - 395.0, 13.0, 13.0))
+            Some((143.2 - 16.0, 404.0 - 395.0, 13.0, 13.0))
         );
         assert_eq!(
             at("tr808.step1"),
-            Some((106.0 - 16.0, 485.2 - 395.0, 12.6, 19.0))
+            Some((101.6 - 16.0, 485.2 - 395.0, 20.8, 19.0))
         );
         assert_eq!(at("transport.play"), None);
         assert_eq!(at("tb303_1.tune"), None);

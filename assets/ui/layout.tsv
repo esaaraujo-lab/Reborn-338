@@ -443,129 +443,129 @@ mix303_2.pcf_b_label	mix303_2	label	mixlbl_pcf	569.5	364	20	4
 mix303_2.pcf_b	mix303_2	knob	knob_small	572.5	349	14	14	span=64
 mix303_2.comp_b_label	mix303_2	label	mixlbl_comp	569.5	386	20	4
 mix303_2.comp_b	mix303_2	knob	knob_small	572.5	371	14	14	span=64
-tr808.ac_level	tr808	knob	knob_808_red	104	404	13	13	span=36
-tr808.bd_level	tr808	knob	knob_808_red	126	404	13	13	span=36
-tr808.bd_tone	tr808	knob	knob_808_white	126	426	13	13	span=36
-tr808.bd_decay	tr808	knob	knob_808_white	126	449	13	13	span=36
-tr808.sd_level	tr808	knob	knob_808_red	148	404	13	13	span=36
-tr808.sd_tone	tr808	knob	knob_808_white	148	426	13	13	span=36
-tr808.sd_snappy	tr808	knob	knob_808_white	148	449	13	13	span=36
-tr808.lt_level	tr808	knob	knob_808_red	170	404	13	13	span=36
-tr808.lt_tuning	tr808	knob	knob_808_white	170	426	13	13	span=36
-tr808.mt_level	tr808	knob	knob_808_red	192	404	13	13	span=36
-tr808.mt_tuning	tr808	knob	knob_808_white	192	426	13	13	span=36
-tr808.ht_level	tr808	knob	knob_808_red	214	404	13	13	span=36
-tr808.ht_tuning	tr808	knob	knob_808_white	214	426	13	13	span=36
-tr808.rs_level	tr808	knob	knob_808_red	236	404	13	13	span=36
-tr808.cp_level	tr808	knob	knob_808_red	258	404	13	13	span=36
-tr808.cb_level	tr808	knob	knob_808_red	280	404	13	13	span=36
-tr808.cy_level	tr808	knob	knob_808_red	302	404	13	13	span=36
-tr808.cy_tone	tr808	knob	knob_808_white	302	426	13	13	span=36
-tr808.cy_decay	tr808	knob	knob_808_white	302	449	13	13	span=36
-tr808.oh_level	tr808	knob	knob_808_red	324	404	13	13	span=36
-tr808.oh_decay	tr808	knob	knob_808_white	324	449	13	13	span=36
-tr808.ch_level	tr808	knob	knob_808_red	346	404	13	13	span=36
-tr808.slot3_switch	tr808	vswitch	switch_808_1	171	450	11	17
-tr808.slot4_switch	tr808	vswitch	switch_808_1	193	450	11	17
-tr808.slot5_switch	tr808	vswitch	switch_808_1	215	450	11	17
-tr808.slot6_switch	tr808	vswitch	switch_808_0	236	450	11	17
-tr808.slot7_switch	tr808	vswitch	switch_808_0	259	450	11	17
-tr808.flip	tr808	toggle	flip_off	102	425.5	17	14
-tr808.mute1	tr808	sololed	drum808mute_off	140.5	403	7	7
-tr808.solo1	tr808	sololed	drum808solo_off	140.5	410	7	7
-tr808.mute2	tr808	sololed	drum808mute_off	162.5	403	7	7
-tr808.solo2	tr808	sololed	drum808solo_off	162.5	410	7	7
-tr808.mute3	tr808	sololed	drum808mute_off	184.5	403	7	7
-tr808.solo3	tr808	sololed	drum808solo_off	184.5	410	7	7
-tr808.mute4	tr808	sololed	drum808mute_off	206.5	403	7	7
-tr808.solo4	tr808	sololed	drum808solo_off	206.5	410	7	7
-tr808.mute5	tr808	sololed	drum808mute_off	228.5	403	7	7
-tr808.solo5	tr808	sololed	drum808solo_off	228.5	410	7	7
-tr808.mute6	tr808	sololed	drum808mute_off	250.5	403	7	7
-tr808.solo6	tr808	sololed	drum808solo_off	250.5	410	7	7
-tr808.mute7	tr808	sololed	drum808mute_off	272.5	403	7	7
-tr808.solo7	tr808	sololed	drum808solo_off	272.5	410	7	7
-tr808.mute8	tr808	sololed	drum808mute_off	294.5	403	7	7
-tr808.solo8	tr808	sololed	drum808solo_off	294.5	410	7	7
-tr808.mute9	tr808	sololed	drum808mute_off	316.5	403	7	7
-tr808.solo9	tr808	sololed	drum808solo_off	316.5	410	7	7
-tr808.mute10	tr808	sololed	drum808mute_off	338.5	403	7	7
-tr808.solo10	tr808	sololed	drum808solo_off	338.5	410	7	7
-tr808.mute11	tr808	sololed	drum808mute_off	360.5	403	7	7
-tr808.solo11	tr808	sololed	drum808solo_off	360.5	410	7	7
-tr808.select_bd	tr808	area	sel808_BD	123.6	467.6	17.8	9.2
-tr808.step1	tr808	steps	step808_red_on	106	485.2	12.6	19
-tr808.step2	tr808	steps	step808_red_off	122	485.2	12.6	19
-tr808.step3	tr808	steps	step808_red_off	138	485.2	12.6	19
-tr808.step4	tr808	steps	step808_red_off	154	485.2	12.6	19
-tr808.step5	tr808	steps	step808_orange_on	170	485.2	12.6	19
-tr808.step6	tr808	steps	step808_orange_off	186	485.2	12.6	19
-tr808.step7	tr808	steps	step808_orange_off	202	485.2	12.6	19
-tr808.step8	tr808	steps	step808_orange_off	218	485.2	12.6	19
-tr808.step9	tr808	steps	step808_yellow_on	234	485.2	12.6	19
-tr808.step10	tr808	steps	step808_yellow_off	250	485.2	12.6	19
-tr808.step11	tr808	steps	step808_yellow_off	266	485.2	12.6	19
-tr808.step12	tr808	steps	step808_yellow_off	282	485.2	12.6	19
-tr808.step13	tr808	steps	step808_white_on	298	485.2	12.6	19
-tr808.step14	tr808	steps	step808_white_off	314	485.2	12.6	19
-tr808.step15	tr808	steps	step808_white_off	330	485.2	12.6	19
-tr808.step16	tr808	steps	step808_white_off	346	485.2	12.6	19
-tr808f.kit	tr808f	kit	sel_22x14	99.5	396	22	14
-tr808f.pan1	tr808f	knob	knob_808_red	126	404	13	13	span=64
-tr808f.fx1_0	tr808f	toggle	flip808lamp_on	120.5	427.5	24	7
-tr808f.fx1_1	tr808f	toggle	flip808lamp_on	120.5	434.5	24	7
-tr808f.fx1_2	tr808f	toggle	flip808lamp_on	120.5	441.5	24	7
-tr808f.fx1_3	tr808f	toggle	flip808lamp_on	120.5	448.5	24	7
-tr808f.pan2	tr808f	knob	knob_808_red	148	404	13	13	span=64
-tr808f.fx2_0	tr808f	toggle	flip808lamp_on	142.5	427.5	24	7
-tr808f.fx2_1	tr808f	toggle	flip808lamp_on	142.5	434.5	24	7
-tr808f.fx2_2	tr808f	toggle	flip808lamp_on	142.5	441.5	24	7
-tr808f.fx2_3	tr808f	toggle	flip808lamp_on	142.5	448.5	24	7
-tr808f.pan3	tr808f	knob	knob_808_red	170	404	13	13	span=64
-tr808f.fx3_0	tr808f	toggle	flip808lamp_on	164.5	427.5	24	7
-tr808f.fx3_1	tr808f	toggle	flip808lamp_on	164.5	434.5	24	7
-tr808f.fx3_2	tr808f	toggle	flip808lamp_on	164.5	441.5	24	7
-tr808f.fx3_3	tr808f	toggle	flip808lamp_on	164.5	448.5	24	7
-tr808f.pan4	tr808f	knob	knob_808_red	192	404	13	13	span=64
-tr808f.fx4_0	tr808f	toggle	flip808lamp_on	186.5	427.5	24	7
-tr808f.fx4_1	tr808f	toggle	flip808lamp_on	186.5	434.5	24	7
-tr808f.fx4_2	tr808f	toggle	flip808lamp_on	186.5	441.5	24	7
-tr808f.fx4_3	tr808f	toggle	flip808lamp_on	186.5	448.5	24	7
-tr808f.pan5	tr808f	knob	knob_808_red	214	404	13	13	span=64
-tr808f.fx5_0	tr808f	toggle	flip808lamp_on	208.5	427.5	24	7
-tr808f.fx5_1	tr808f	toggle	flip808lamp_on	208.5	434.5	24	7
-tr808f.fx5_2	tr808f	toggle	flip808lamp_on	208.5	441.5	24	7
-tr808f.fx5_3	tr808f	toggle	flip808lamp_on	208.5	448.5	24	7
-tr808f.pan6	tr808f	knob	knob_808_red	236	404	13	13	span=64
-tr808f.fx6_0	tr808f	toggle	flip808lamp_on	230.5	427.5	24	7
-tr808f.fx6_1	tr808f	toggle	flip808lamp_on	230.5	434.5	24	7
-tr808f.fx6_2	tr808f	toggle	flip808lamp_on	230.5	441.5	24	7
-tr808f.fx6_3	tr808f	toggle	flip808lamp_on	230.5	448.5	24	7
-tr808f.pan7	tr808f	knob	knob_808_red	258	404	13	13	span=64
-tr808f.fx7_0	tr808f	toggle	flip808lamp_on	252.5	427.5	24	7
-tr808f.fx7_1	tr808f	toggle	flip808lamp_on	252.5	434.5	24	7
-tr808f.fx7_2	tr808f	toggle	flip808lamp_on	252.5	441.5	24	7
-tr808f.fx7_3	tr808f	toggle	flip808lamp_on	252.5	448.5	24	7
-tr808f.pan8	tr808f	knob	knob_808_red	280	404	13	13	span=64
-tr808f.fx8_0	tr808f	toggle	flip808lamp_on	274.5	427.5	24	7
-tr808f.fx8_1	tr808f	toggle	flip808lamp_on	274.5	434.5	24	7
-tr808f.fx8_2	tr808f	toggle	flip808lamp_on	274.5	441.5	24	7
-tr808f.fx8_3	tr808f	toggle	flip808lamp_on	274.5	448.5	24	7
-tr808f.pan9	tr808f	knob	knob_808_red	302	404	13	13	span=64
-tr808f.fx9_0	tr808f	toggle	flip808lamp_on	296.5	427.5	24	7
-tr808f.fx9_1	tr808f	toggle	flip808lamp_on	296.5	434.5	24	7
-tr808f.fx9_2	tr808f	toggle	flip808lamp_on	296.5	441.5	24	7
-tr808f.fx9_3	tr808f	toggle	flip808lamp_on	296.5	448.5	24	7
-tr808f.pan10	tr808f	knob	knob_808_red	324	404	13	13	span=64
-tr808f.fx10_0	tr808f	toggle	flip808lamp_on	318.5	427.5	24	7
-tr808f.fx10_1	tr808f	toggle	flip808lamp_on	318.5	434.5	24	7
-tr808f.fx10_2	tr808f	toggle	flip808lamp_on	318.5	441.5	24	7
-tr808f.fx10_3	tr808f	toggle	flip808lamp_on	318.5	448.5	24	7
-tr808f.pan11	tr808f	knob	knob_808_red	346	404	13	13	span=64
-tr808f.fx11_0	tr808f	toggle	flip808lamp_on	340.5	427.5	24	7
-tr808f.fx11_1	tr808f	toggle	flip808lamp_on	340.5	434.5	24	7
-tr808f.fx11_2	tr808f	toggle	flip808lamp_on	340.5	441.5	24	7
-tr808f.fx11_3	tr808f	toggle	flip808lamp_on	340.5	448.5	24	7
+tr808.ac_level	tr808	knob	knob_808_red	107.1	404	13	13	span=36
+tr808.bd_level	tr808	knob	knob_808_red	143.2	404	13	13	span=36
+tr808.bd_tone	tr808	knob	knob_808_white	143.2	426	13	13	span=36
+tr808.bd_decay	tr808	knob	knob_808_white	143.2	449	13	13	span=36
+tr808.sd_level	tr808	knob	knob_808_red	179.4	404	13	13	span=36
+tr808.sd_tone	tr808	knob	knob_808_white	179.4	426	13	13	span=36
+tr808.sd_snappy	tr808	knob	knob_808_white	179.4	449	13	13	span=36
+tr808.lt_level	tr808	knob	knob_808_red	215.5	404	13	13	span=36
+tr808.lt_tuning	tr808	knob	knob_808_white	215.5	426	13	13	span=36
+tr808.mt_level	tr808	knob	knob_808_red	251.6	404	13	13	span=36
+tr808.mt_tuning	tr808	knob	knob_808_white	251.6	426	13	13	span=36
+tr808.ht_level	tr808	knob	knob_808_red	287.7	404	13	13	span=36
+tr808.ht_tuning	tr808	knob	knob_808_white	287.7	426	13	13	span=36
+tr808.rs_level	tr808	knob	knob_808_red	323.8	404	13	13	span=36
+tr808.cp_level	tr808	knob	knob_808_red	359.9	404	13	13	span=36
+tr808.cb_level	tr808	knob	knob_808_red	396	404	13	13	span=36
+tr808.cy_level	tr808	knob	knob_808_red	432.1	404	13	13	span=36
+tr808.cy_tone	tr808	knob	knob_808_white	432.1	426	13	13	span=36
+tr808.cy_decay	tr808	knob	knob_808_white	432.1	449	13	13	span=36
+tr808.oh_level	tr808	knob	knob_808_red	468.2	404	13	13	span=36
+tr808.oh_decay	tr808	knob	knob_808_white	468.2	449	13	13	span=36
+tr808.ch_level	tr808	knob	knob_808_red	504.3	404	13	13	span=36
+tr808.slot3_switch	tr808	vswitch	switch_808_1	217.1	450	11	17
+tr808.slot4_switch	tr808	vswitch	switch_808_1	253.2	450	11	17
+tr808.slot5_switch	tr808	vswitch	switch_808_1	289.2	450	11	17
+tr808.slot6_switch	tr808	vswitch	switch_808_0	325.3	450	11	17
+tr808.slot7_switch	tr808	vswitch	switch_808_0	361.4	450	11	17
+tr808.flip	tr808	toggle	flip_off	104.7	425.5	17	14
+tr808.mute1	tr808	sololed	drum808mute_off	160.4	403	7	7
+tr808.solo1	tr808	sololed	drum808solo_off	160.4	410	7	7
+tr808.mute2	tr808	sololed	drum808mute_off	196.5	403	7	7
+tr808.solo2	tr808	sololed	drum808solo_off	196.5	410	7	7
+tr808.mute3	tr808	sololed	drum808mute_off	232.6	403	7	7
+tr808.solo3	tr808	sololed	drum808solo_off	232.6	410	7	7
+tr808.mute4	tr808	sololed	drum808mute_off	268.7	403	7	7
+tr808.solo4	tr808	sololed	drum808solo_off	268.7	410	7	7
+tr808.mute5	tr808	sololed	drum808mute_off	304.8	403	7	7
+tr808.solo5	tr808	sololed	drum808solo_off	304.8	410	7	7
+tr808.mute6	tr808	sololed	drum808mute_off	340.9	403	7	7
+tr808.solo6	tr808	sololed	drum808solo_off	340.9	410	7	7
+tr808.mute7	tr808	sololed	drum808mute_off	377	403	7	7
+tr808.solo7	tr808	sololed	drum808solo_off	377	410	7	7
+tr808.mute8	tr808	sololed	drum808mute_off	413.1	403	7	7
+tr808.solo8	tr808	sololed	drum808solo_off	413.1	410	7	7
+tr808.mute9	tr808	sololed	drum808mute_off	449.2	403	7	7
+tr808.solo9	tr808	sololed	drum808solo_off	449.2	410	7	7
+tr808.mute10	tr808	sololed	drum808mute_off	485.3	403	7	7
+tr808.solo10	tr808	sololed	drum808solo_off	485.3	410	7	7
+tr808.mute11	tr808	sololed	drum808mute_off	521.4	403	7	7
+tr808.solo11	tr808	sololed	drum808solo_off	521.4	410	7	7
+tr808.select_bd	tr808	area	sel808_BD	140.3	467.6	21.8	9.2
+tr808.step1	tr808	steps	step808_red_on	101.6	485.2	20.8	19
+tr808.step2	tr808	steps	step808_red_off	128.5	485.2	20.8	19
+tr808.step3	tr808	steps	step808_red_off	155.4	485.2	20.8	19
+tr808.step4	tr808	steps	step808_red_off	182.3	485.2	20.8	19
+tr808.step5	tr808	steps	step808_orange_on	209.2	485.2	20.8	19
+tr808.step6	tr808	steps	step808_orange_off	236.1	485.2	20.8	19
+tr808.step7	tr808	steps	step808_orange_off	263	485.2	20.8	19
+tr808.step8	tr808	steps	step808_orange_off	289.9	485.2	20.8	19
+tr808.step9	tr808	steps	step808_yellow_on	316.8	485.2	20.8	19
+tr808.step10	tr808	steps	step808_yellow_off	343.7	485.2	20.8	19
+tr808.step11	tr808	steps	step808_yellow_off	370.6	485.2	20.8	19
+tr808.step12	tr808	steps	step808_yellow_off	397.5	485.2	20.8	19
+tr808.step13	tr808	steps	step808_white_on	424.4	485.2	20.8	19
+tr808.step14	tr808	steps	step808_white_off	451.3	485.2	20.8	19
+tr808.step15	tr808	steps	step808_white_off	478.2	485.2	20.8	19
+tr808.step16	tr808	steps	step808_white_off	505.1	485.2	20.8	19
+tr808f.kit	tr808f	kit	sel_22x14	101.9	396	22	14
+tr808f.pan1	tr808f	knob	knob_808_red	143.2	404	13	13	span=64
+tr808f.fx1_0	tr808f	toggle	flip808lamp_on	134.6	427.5	24	7
+tr808f.fx1_1	tr808f	toggle	flip808lamp_on	134.6	434.5	24	7
+tr808f.fx1_2	tr808f	toggle	flip808lamp_on	134.6	441.5	24	7
+tr808f.fx1_3	tr808f	toggle	flip808lamp_on	134.6	448.5	24	7
+tr808f.pan2	tr808f	knob	knob_808_red	179.3	404	13	13	span=64
+tr808f.fx2_0	tr808f	toggle	flip808lamp_on	170.7	427.5	24	7
+tr808f.fx2_1	tr808f	toggle	flip808lamp_on	170.7	434.5	24	7
+tr808f.fx2_2	tr808f	toggle	flip808lamp_on	170.7	441.5	24	7
+tr808f.fx2_3	tr808f	toggle	flip808lamp_on	170.7	448.5	24	7
+tr808f.pan3	tr808f	knob	knob_808_red	215.4	404	13	13	span=64
+tr808f.fx3_0	tr808f	toggle	flip808lamp_on	206.8	427.5	24	7
+tr808f.fx3_1	tr808f	toggle	flip808lamp_on	206.8	434.5	24	7
+tr808f.fx3_2	tr808f	toggle	flip808lamp_on	206.8	441.5	24	7
+tr808f.fx3_3	tr808f	toggle	flip808lamp_on	206.8	448.5	24	7
+tr808f.pan4	tr808f	knob	knob_808_red	251.5	404	13	13	span=64
+tr808f.fx4_0	tr808f	toggle	flip808lamp_on	242.9	427.5	24	7
+tr808f.fx4_1	tr808f	toggle	flip808lamp_on	242.9	434.5	24	7
+tr808f.fx4_2	tr808f	toggle	flip808lamp_on	242.9	441.5	24	7
+tr808f.fx4_3	tr808f	toggle	flip808lamp_on	242.9	448.5	24	7
+tr808f.pan5	tr808f	knob	knob_808_red	287.6	404	13	13	span=64
+tr808f.fx5_0	tr808f	toggle	flip808lamp_on	279	427.5	24	7
+tr808f.fx5_1	tr808f	toggle	flip808lamp_on	279	434.5	24	7
+tr808f.fx5_2	tr808f	toggle	flip808lamp_on	279	441.5	24	7
+tr808f.fx5_3	tr808f	toggle	flip808lamp_on	279	448.5	24	7
+tr808f.pan6	tr808f	knob	knob_808_red	323.7	404	13	13	span=64
+tr808f.fx6_0	tr808f	toggle	flip808lamp_on	315.1	427.5	24	7
+tr808f.fx6_1	tr808f	toggle	flip808lamp_on	315.1	434.5	24	7
+tr808f.fx6_2	tr808f	toggle	flip808lamp_on	315.1	441.5	24	7
+tr808f.fx6_3	tr808f	toggle	flip808lamp_on	315.1	448.5	24	7
+tr808f.pan7	tr808f	knob	knob_808_red	359.8	404	13	13	span=64
+tr808f.fx7_0	tr808f	toggle	flip808lamp_on	351.2	427.5	24	7
+tr808f.fx7_1	tr808f	toggle	flip808lamp_on	351.2	434.5	24	7
+tr808f.fx7_2	tr808f	toggle	flip808lamp_on	351.2	441.5	24	7
+tr808f.fx7_3	tr808f	toggle	flip808lamp_on	351.2	448.5	24	7
+tr808f.pan8	tr808f	knob	knob_808_red	395.9	404	13	13	span=64
+tr808f.fx8_0	tr808f	toggle	flip808lamp_on	387.3	427.5	24	7
+tr808f.fx8_1	tr808f	toggle	flip808lamp_on	387.3	434.5	24	7
+tr808f.fx8_2	tr808f	toggle	flip808lamp_on	387.3	441.5	24	7
+tr808f.fx8_3	tr808f	toggle	flip808lamp_on	387.3	448.5	24	7
+tr808f.pan9	tr808f	knob	knob_808_red	432	404	13	13	span=64
+tr808f.fx9_0	tr808f	toggle	flip808lamp_on	423.4	427.5	24	7
+tr808f.fx9_1	tr808f	toggle	flip808lamp_on	423.4	434.5	24	7
+tr808f.fx9_2	tr808f	toggle	flip808lamp_on	423.4	441.5	24	7
+tr808f.fx9_3	tr808f	toggle	flip808lamp_on	423.4	448.5	24	7
+tr808f.pan10	tr808f	knob	knob_808_red	468.1	404	13	13	span=64
+tr808f.fx10_0	tr808f	toggle	flip808lamp_on	459.5	427.5	24	7
+tr808f.fx10_1	tr808f	toggle	flip808lamp_on	459.5	434.5	24	7
+tr808f.fx10_2	tr808f	toggle	flip808lamp_on	459.5	441.5	24	7
+tr808f.fx10_3	tr808f	toggle	flip808lamp_on	459.5	448.5	24	7
+tr808f.pan11	tr808f	knob	knob_808_red	504.2	404	13	13	span=64
+tr808f.fx11_0	tr808f	toggle	flip808lamp_on	495.6	427.5	24	7
+tr808f.fx11_1	tr808f	toggle	flip808lamp_on	495.6	434.5	24	7
+tr808f.fx11_2	tr808f	toggle	flip808lamp_on	495.6	441.5	24	7
+tr808f.fx11_3	tr808f	toggle	flip808lamp_on	495.6	448.5	24	7
 mix808.activity	mix808	chanled	power_14x14_off	542	398	14	14
 mix808.solo	mix808	toggle	solo_14x14_off	553	398	14	14
 mix808.meter	mix808	meter	meter_8x12_8	596	399	8	12
@@ -858,30 +858,30 @@ mixs3m.eq_mid	mixs3m	knob	knob_small	590.5	682.42	14	14	span=64
 mixs3m.eq_lo	mixs3m	knob	knob_small	590.5	704.42	14	14	span=64
 mixs3m.c	mixs3m	ccompkey	mixc_off	592.5	725	10	12
 pcf.fg	pcf	fg	fg_pcf	270	153	76	7
-tr808.fg	tr808	fg	fg_tr808	168	439	107	10
-tr808.strip	tr808	strip	-	104	485	256	20	cells=16
+tr808.fg	tr808	fg	fg_tr808	213.1	439	167.6	10
+tr808.strip	tr808	strip	-	99.6	485	430.4	20	cells=16
 tr909.strip	tr909	strip	-	121.8	595	411.2	18	cells=16
-tr808.legend	tr808	select	-	100	466	264	14	cells=100:22:0 count=12
-tr808.upper	tr808	select	-	168	438	106	12	cells=168:22:3 count=12
+tr808.legend	tr808	select	-	102.2	466	433.2	14	cells=102.2:36.1:0 count=12
+tr808.upper	tr808	select	-	213.1	438	180.5	12	cells=213.1:36.1:3 count=12
 tr909.legend	tr909	select	-	94.9	514	438.2	14	cells=94.9:26.9:0,121.8:51.4:1,378.9:25.7:6 count=12 open=1
 tr909.names	tr909	select	-	121.8	584	411.3	10	cells=94.9:26.9:0,121.8:51.4:1,378.9:25.7:6 count=12 open=1
-tr808.mark_AC	tr808	mark	sel808_AC	101.6	467.6	17.8	9.2	slot=0 lit=lit808_AC litsel=litsel808_AC
-tr808.mark_BD	tr808	mark	sel808_BD	123.6	467.6	17.8	9.2	slot=1 lit=lit808_BD litsel=litsel808_BD
-tr808.mark_SD	tr808	mark	sel808_SD	145.6	467.6	17.8	9.2	slot=2 lit=lit808_SD litsel=litsel808_SD
-tr808.mark_LT	tr808	mark	sel808_LT	167.6	467.6	17.8	9.2	slot=3 lit=lit808_LT litsel=litsel808_LT
-tr808.mark_MT	tr808	mark	sel808_MT	189.6	467.6	17.8	9.2	slot=4 lit=lit808_MT litsel=litsel808_MT
-tr808.mark_HT	tr808	mark	sel808_HT	211.6	467.6	17.8	9.2	slot=5 lit=lit808_HT litsel=litsel808_HT
-tr808.mark_RS	tr808	mark	sel808_RS	233.6	467.6	17.8	9.2	slot=6 lit=lit808_RS litsel=litsel808_RS
-tr808.mark_CP	tr808	mark	sel808_CP	255.6	467.6	17.8	9.2	slot=7 lit=lit808_CP litsel=litsel808_CP
-tr808.mark_CB	tr808	mark	sel808_CB	277.6	467.6	17.8	9.2	slot=8 lit=lit808_CB litsel=litsel808_CB
-tr808.mark_CY	tr808	mark	sel808_CY	299.6	467.6	17.8	9.2	slot=9 lit=lit808_CY litsel=litsel808_CY
-tr808.mark_OH	tr808	mark	sel808_OH	321.6	467.6	17.8	9.2	slot=10 lit=lit808_OH litsel=litsel808_OH
-tr808.mark_CH	tr808	mark	sel808_CH	343.6	467.6	17.8	9.2	slot=11 lit=lit808_CH litsel=litsel808_CH
-tr808.mark_LC	tr808	mark	sel808_LC	168.6	439.4	17.8	8.8	slot=0 upper=1 lit=lit808_LC litsel=litsel808_LC
-tr808.mark_MC	tr808	mark	sel808_MC	190.6	439.4	17.8	8.8	slot=1 upper=1 lit=lit808_MC litsel=litsel808_MC
-tr808.mark_HC	tr808	mark	sel808_HC	212.6	439.4	17.8	8.8	slot=2 upper=1 lit=lit808_HC litsel=litsel808_HC
-tr808.mark_CL	tr808	mark	sel808_CL	234.6	439.4	17.8	8.8	slot=3 upper=1 lit=lit808_CL litsel=litsel808_CL
-tr808.mark_MA	tr808	mark	sel808_MA	256.6	439.4	17.8	8.8	slot=4 upper=1 lit=lit808_MA litsel=litsel808_MA
+tr808.mark_AC	tr808	mark	sel808_AC	104.2	467.6	21.8	9.2	slot=0 lit=lit808_AC litsel=litsel808_AC
+tr808.mark_BD	tr808	mark	sel808_BD	140.3	467.6	21.8	9.2	slot=1 lit=lit808_BD litsel=litsel808_BD
+tr808.mark_SD	tr808	mark	sel808_SD	176.4	467.6	21.8	9.2	slot=2 lit=lit808_SD litsel=litsel808_SD
+tr808.mark_LT	tr808	mark	sel808_LT	212.5	467.6	21.8	9.2	slot=3 lit=lit808_LT litsel=litsel808_LT
+tr808.mark_MT	tr808	mark	sel808_MT	248.6	467.6	21.8	9.2	slot=4 lit=lit808_MT litsel=litsel808_MT
+tr808.mark_HT	tr808	mark	sel808_HT	284.7	467.6	21.8	9.2	slot=5 lit=lit808_HT litsel=litsel808_HT
+tr808.mark_RS	tr808	mark	sel808_RS	320.8	467.6	21.8	9.2	slot=6 lit=lit808_RS litsel=litsel808_RS
+tr808.mark_CP	tr808	mark	sel808_CP	356.9	467.6	21.8	9.2	slot=7 lit=lit808_CP litsel=litsel808_CP
+tr808.mark_CB	tr808	mark	sel808_CB	393	467.6	21.8	9.2	slot=8 lit=lit808_CB litsel=litsel808_CB
+tr808.mark_CY	tr808	mark	sel808_CY	429.1	467.6	21.8	9.2	slot=9 lit=lit808_CY litsel=litsel808_CY
+tr808.mark_OH	tr808	mark	sel808_OH	465.2	467.6	21.8	9.2	slot=10 lit=lit808_OH litsel=litsel808_OH
+tr808.mark_CH	tr808	mark	sel808_CH	501.3	467.6	21.8	9.2	slot=11 lit=lit808_CH litsel=litsel808_CH
+tr808.mark_LC	tr808	mark	sel808_LC	213.8	439.4	21.8	8.8	slot=0 upper=1 lit=lit808_LC litsel=litsel808_LC
+tr808.mark_MC	tr808	mark	sel808_MC	249.9	439.4	21.8	8.8	slot=1 upper=1 lit=lit808_MC litsel=litsel808_MC
+tr808.mark_HC	tr808	mark	sel808_HC	286	439.4	21.8	8.8	slot=2 upper=1 lit=lit808_HC litsel=litsel808_HC
+tr808.mark_CL	tr808	mark	sel808_CL	322.1	439.4	21.8	8.8	slot=3 upper=1 lit=lit808_CL litsel=litsel808_CL
+tr808.mark_MA	tr808	mark	sel808_MA	358.2	439.4	21.8	8.8	slot=4 upper=1 lit=lit808_MA litsel=litsel808_MA
 tr909.mark_AC	tr909	mark	sel909_AC	97.8	514.6	22.5	9.2	slot=0 lit=- litsel=sel909_AC
 tr909.mark_BD	tr909	mark	sel909_BD	122.8	514.6	48.5	9.2	slot=1 lit=- litsel=sel909_BD
 tr909.mark_SD	tr909	mark	sel909_SD	174.2	514.6	48.5	9.2	slot=2 lit=- litsel=sel909_SD
