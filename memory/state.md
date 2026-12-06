@@ -3,6 +3,17 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+
+## 2026-12-06 (Merge do fix do standalone Windows — Linux/macOS/Windows verdes no main)
+
+- Merge do branch `standalone-windows-oom-fix` no main: `03eb291..b293a13` (fast-forward, a partir de detached HEAD, `HEAD:main`). Branch rebasado `f9b4e54` → `b293a13` sobre o novo main `03eb291` (item 8): 2 conflitos, ambos só em `memory/state.md`, adjacência sem decisão de escopo — resolvidos mantendo as duas entradas (a do item 8 do main primeiro, a da frente depois). Arquivos de CI/scripts byte-idênticos a `f9b4e54`; diff vs main = 4 arquivos só, nenhuma mudança de código Rust.
+- Run do `standalone.yml` no main: `47679622871` SUCCESS — os 6 jobs verdes (Windows x86_64, Linux x86_64/aarch64, macOS x86_64/aarch64, rolling release).
+- Rolling release `standalone-latest` com os 10 assets novos (2026.1206.1732 Linux/macOS, 2026.1206.1733 Windows; zip Windows 34,3 MB, Linux x86_64 31,5 MB, aarch64 30,3 MB, macOS 48,8/49,9 MB).
+- Landing page: ainda mostra Release 2026.1206.1622 (a do deploy das 14:23) — precisa de rebuild do Pages para refletir 1732/1733; sem links Linux visíveis no texto rastreado (a aba pode ser JS). Rebuild fica com o supervisor — NÃO deployado aqui.
+- QC APROVADO (escopo CI só; sem código Rust, gates cargo N/A).
+- Follow-up do revisor: `scripts/build.sh` ramo xwin sem `CARGO_PROFILE_DIST_LTO=off` (só o nativo tem) — alinhar antes de uso futuro. Tradeoff O0 no Windows mantido (motor bit-exato).
+
+
 ## 2026-12-06 (Integração do bitcrusher + medidores no main — item 8)
 
 - Best-of-three Fase 2, P0-7/P0-8: Master Rack com bitcrusher (F38-BCSH: 3 modos,
