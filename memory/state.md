@@ -3675,3 +3675,85 @@ Decides abertos (não decididos aqui): `frame_cost` (elevar o teto ou
 reduzir shapes); PATTERN esquerda/direita (ordem ambígua do Elton 14:38);
 re-chaveamento `mixer5.*` → `mixs3m.*` (limpeza futura); capacidade de FX
 dedicado da 808 (só os knobs saem no item 4, não a capacidade — Módulo 5).
+
+## 2026-12-06 (Modo foco no mobile — item 26 do plano, branch `fix-focus-mobile`)
+
+Ordem do Elton 15:25, screenshot `~/workspace/user/files/1000476163_0_gfam.jpg`:
+o modo foco no celular corta a fileira do sampler — a coluna MIX estoura a
+largura da tela (knobs DIST/COMP/LO pela metade, botão "C" na beira) — e
+deveria ficar em tela cheia. Base: main `8510516`, worktree
+`~/workspace/src/Reborn-338-focus-mobile`. NÃO reutilizado o branch pausado
+`web-focus-fullscreen` (`133a726`, 40+ commits atrás).
+
+### Causa (medida no screenshot, não adivinhada)
+
+O fit do foco estava correto como código, mas enchia a área de ponta a ponta:
+`App::show` (`crates/orb-ui/src/app.rs`, ramo do foco) fazia
+`View::fit_size(area, ppp, layout.size)` — escala uniforme, centralizado,
+sem nenhuma margem. A fileira focada do sampler mede 592×115
+(`focused_skin`, `crates/orb-ui/src/skin/svg.rs:82`; x 16→608, y 625→740 no
+`layout.tsv`).
+
+Medidas no arquivo (2048×921 px de dispositivo): pitch dos 16 steps 85,5 px
+para 25,7 unidades do layout → escala 3,327 px/unidade; origem.x ≈ 82,7 px;
+borda direita da fileira em 82,7 + 592×3,327 ≈ 2052 px — 4 px além da tela
+de 2048; os knobs EQ (os mais à direita) terminam a ~2041 px, 7 px da borda.
+O botão "‹ Back" (x 107–327) dá `avail.min.x` ≈ 36–41 pontos: o canvas que o
+egui enxerga começa ~36 pontos dentro da borda esquerda da tela (inset do
+viewport — o mais provável é o recorte da câmera em paisagem, `viewport-fit`
+padrão do Chrome) e vai até/past a borda direita. O módulo saía deslocado
+para a direita: margem de ~36 pontos à esquerda, ~0 à direita — a coluna MIX
+colada na borda, com o fundo do painel cortado. A página é inocente
+(`crates/orb-web/index.html`: viewport `width=device-width, initial-scale=1`,
+canvas 100%×100%, sem margem).
+
+### Mudança (só o modo foco)
+
+- `crates/orb-ui/src/app.rs`: nova constante `FOCUS_MARGIN = 16.0` pontos —
+  a mesma margem de mesa do painel do plugin (`embed::MARGIN_X`, task-234) —
+  e o ramo do foco passa a `View::fit_size(area.shrink(FOCUS_MARGIN), ppp,
+  layout.size)`. O fit continua uniforme (sem deformar) e centralizado; o
+  módulo fica inteiro na tela, em retrato e paisagem, com mesa em volta.
+  A margem não recentraliza no visor físico (o app só conhece o canvas),
+  mas garante mesa à direita de 16 pontos menos o excesso (~2) em qualquer
+  deslocamento do canvas. Efeito colateral bom: o botão "‹ Back" deixava de
+  encostar no canto superior do módulo (encavalava ~6 pontos no screenshot).
+- `crates/orb-ui/tests/interaction.rs`: `focus_center` passa a usar o mesmo
+  fit com margem (o teste de foco existente usava o fit antigo sem margem).
+- `crates/orb-ui/tests/focus_mobile.rs` (novo, 3 testes): a fileira focada
+  do sampler é 592×115; num celular em paisagem 914×411 (a tela do
+  screenshot, em pontos) e num retrato 390×844, o módulo fica inteiro com a
+  margem em volta e o knob mais à direita (EQ LO da MIX) aceita um arrasto
+  no lugar calculado — o fit antigo o deixava fora da tela.
+
+### Gates (VM quieta, `CARGO_BUILD_JOBS=1`, `df -h` antes: 73G livres)
+
+- fmt pinado (`nightly-2026-10-18`): limpo.
+- `cargo check -p orb-ui`: limpo (16m11s).
+- `cargo check -p orb-ui --lib --target wasm32-unknown-unknown`: limpo (23m).
+- `focus_mobile`: 3/3 passam. `interaction`: 23/23 passam.
+- lib orb-ui: 246/0/1.
+- As 9 falhas conhecidas, NOMES IDÊNTICOS à base (`~/workspace/ui-known9.log`):
+  wired 39/6, skin 0/2, part_textures 1/1 — nenhuma falha nova.
+- A 1ª tentativa de compilar os testes morreu por SIGTERM (a VM reiniciou no
+  meio do build, uptime 1 min ao checar); recompilado em 2 passos
+  (`--no-run` e depois o binário direto), padrão já visto no item 8.
+- Não rodados (fora da lista de gates desta frente): `scripts/qc.sh --ui`
+  (não roda nesta VM, sem headers ALSA — limitação conhecida) e clippy
+  (não listado no brief; o revisor pode rodar antes do merge).
+
+### QC (skill `qc-reborn-338`) — APROVADO
+
+Item 26 do plano, só o modo foco; critérios do brief com evidência acima;
+compatibilidade: nenhuma mudança de motor ou formato (só a matemática do
+fit da view + testes) — corpus/render não tocados; só a moderna muda na
+prática (a clássica nunca entra em foco); sem regressões; sem Decide novo
+(a margem de 16 segue a constante estabelecida `MARGIN_X`, não é decisão
+nova). Sem merge no main, sem deploy — ficam com o supervisor.
+
+### Como verificar no celular (quando o deploy sair)
+
+Abrir o webapp, dar dois toques na fileira do sampler: o módulo inteiro tem
+que caber na tela — o knob EQ LO e o botão "C" da coluna MIX visíveis com
+mesa à direita, sem nada cortado — em retrato e em paisagem. Sair com "‹
+Back" ou dois toques.
