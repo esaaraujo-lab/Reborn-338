@@ -101,6 +101,29 @@ Ordem do Elton (05/12 16:12): commit + push no branch a cada passo concluído
       --test corpus_golden`, `cargo clippy -p orb-engine -p orb-player
       -p orb-ui --all-targets -- -D warnings`. `scripts/qc.sh --ui` não
       roda nesta VM (sem headers ALSA) — já registrado.
+- [x] GATES VERDES (06/12/2026, frente de gates, HEAD `2ee1392` — re-run no
+      worktree original, cache quente, `CARGO_BUILD_JOBS=1`, um alvo por vez):
+      fmt pinado limpo; `cargo check -p orb-ui` limpo; wasm lib check limpo
+      (5m); clippy `-p orb-engine -p orb-player -p orb-ui --all-targets
+      -D warnings` limpo; art check 405 parts × 3 escalas, 0 problemas;
+      lib orb-ui **241 passed, 0 failed, 1 ignored**; `master_window` **4/4**;
+      engine bitcrush 9/9 + meters 1/1; rbs bcsh 1/1; `corpus_golden` **4/4**;
+      menu **80/80**, interaction **23/23**, rbsx **2/2**, classic **9/9**;
+      wired **39/6**, skin **0/2**, part_textures **1/1** — exatamente as 9
+      conhecidas, nomes conferidos com `~/workspace/ui-known9.log`, sem
+      crescer. `frame_cost` falha com 1018 shapes — PRÉ-EXISTENTE na base
+      `197b566` (mesmo número medido pelo revisor do 808-fill), Decide aberto;
+      o main já tem os tetos elevados pelo layout, o rebase reconcilia.
+      4 defeitos reais achados pelos gates e corrigidos (commits no branch):
+      fmt dos sliders da Master (`dd8bf11`); blank line pós-doc-comment em
+      `orb-ui-art/layout.rs:838` — pré-existente na base, diff zero do branch
+      (`a5d9036`); 6 call sites de `compose` em `tests/menu.rs` sem o 9º arg
+      `bcsh` — o alvo `menu` NEM COMPILAVA (`803b1dd`); literal `0.063_095_734`
+      com precisão excessiva para f32 em `bitcrush.rs:331` (`1b37e47`); boundary
+      do teste do medidor — f32 0.001 está acima de -60 dB, `lit_segments`
+      devolve 1, não 0 (`2ee1392`). QC skill rodada: **APROVADO** (caveats:
+      `qc.sh --ui` não roda nesta VM; `frame_cost` pré-existente na base).
+      PRONTO PARA REVISÃO (o revisor independente vem depois, por mim).
       Nota: `studio/meter.rs` JÁ implementa a semântica do P0-8 (release
       24 dB/s, hold 1 s, latch CLIP 3 s, NaN/Inf acende clip) e o Studio já
       alimenta 8 medidores — mas só quando há Studio, e a UI nunca lê
