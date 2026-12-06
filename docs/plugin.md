@@ -2022,3 +2022,56 @@ a device out of the Mix; a drum instrument out of its bus. `src/routing.rs`: the
 keys and the saved routing. `tests/state.rs`: the round trip and a state without `routing`.
 `tests/exports.rs`: the 27 VST3 buses and their names. `tests/no_alloc.rs`: routing changes
 and every bus pattern while playing.
+
+## 14. The single-machine plugins (the VST3 suite)
+
+Five plugins: the rack (this document) and four singles — `orb-plugin-single`, one feature
+per plugin (`303`, `808`, `909`, `sampler`), one build each (`cargo xtask bundle
+orb-plugin-single --features 303`). Each single has its own name (Reborn 303, Reborn 808,
+Reborn 909, Reborn 3-M4T1C) and its own VST3 class id (fresh GUIDs, never the rack's
+`EFAB08AF-B39D-4399-8A80-3DC1F84ED3D6`), and delegates to the rack's instance and process
+side (`OrbPlugin::new_single`, `activate_core`, `process_events`, `collect_events`): the
+same 119 parameters, the same engine, the same editor, the same I/O layouts (the other
+machines' buses stay silent). The editor shows the full panel for now; the filtered
+single-row editor is Phase 1b.
+
+**Loading a song (D7).** A single loads only its own machine from a song file: the other
+machines' patterns are emptied (length 0, silence) and their mixer channels muted
+(`orb-plugin/src/single.rs`: `filter`); the file bytes are preserved — the filter applies
+to the song the engine loads, never to the file (`Song::parse` followed by `Song::write`
+reproduces the input exactly), and the document keeps the file's bytes for the round-trip.
+Opening a song in a 303 plugin asks which 303 to load when the song has two (always ask
+with two or more instances of the kind, the first pre-selected; one instance loads
+straight in). The picker is an editor window ("Qual 303 carregar?"); the choice is kept
+for the restores, which re-filter the same way. Channel 1 plays as the picked instance's
+section channel (`docs/midi.md` section 5.1); the other section channels are dropped.
+
+**The song's Studio in the plugin (D5).** A song's sampler and dedicated racks reach the
+plugin's engine: on every load, at activation and at a restore, the plugin derives the
+Studio settings and waves from the song file (the SMPL chunk's patterns, parameters and
+decoded lanes; the RFXD chunk and the RACK entries' dedicated racks) and sends them after
+the Load; a new song loads the default kit's waves. The editor's panel shows them too
+(`adopt_as`' plugin branch applies SMPL and the racks). The interactive LOAD button in the
+plugin editor is still unwired — it needs an `OrbParams` path for `StudioSample`, a
+follow-up. A lane whose bytes do not decode stays empty, silently in the plugin (the
+standalone warns in its status bar; surfacing the skipped lanes in the editor is a
+follow-up).
+
+**Converter para MIDI (Fase 4).** File > Converter para MIDI... writes the whole song as a
+type-1 MIDI file (`Reborn-338-full.mid`, through the native save dialog): one track per
+instrument plus Master, walking the arrangement bar by bar in song mode (the selected
+patterns once in pattern mode); the notes ride the device channels, the CC lanes ride the
+remote channel (the Standard Mapping's CCs plus the dedicated-FX extension,
+`docs/standard_midi_mapping.md` section 11). Only the song's static values are exported: a
+`.rbs` has no per-step automation lanes, so a live performance only becomes CCs with an
+automation recorder, which does not exist yet (Decide D9, Fase 4b). What does not travel:
+the kits and mods, the dedicated enabled flags, the mixer routing — and the sampler has no
+arrangement track in the song file, so its selected pattern loops over the song's bars.
+
+**Tests.** `crates/orb-plugin/tests/single_channel.rs`: channel 1 plays the single 808's
+bass drum, channel 2 is silent. `crates/orb-plugin-single/tests/exports.rs`: the factory
+identity per feature (own name and class id, never the rack's) and an instance that
+creates. `crates/orb-plugin/src/clip/tests.rs`: the type-1 parse-back (pattern mode, the
+song-mode arrangement walk, the dedicated CCs, the sampler track, the loop-end cap).
+`crates/orb-plugin/src/single.rs`: the filter and the picker (two 303s ask, one 909 loads
+straight in, extra modules ask).

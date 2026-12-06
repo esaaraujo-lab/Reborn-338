@@ -697,10 +697,19 @@ testes com `ORB_CD_ISO`).
     Mapping cobre os controlos originais (CC 7, 14–22, 23–36, 37–63, 64,
     65–82) mas NÃO o PCF/Delay/Dist/Comp dedicado por instrumento nem o
     Master FX (não existiam no ReBirth original). Que CCs dar a cada um,
-    sem colidir com o mapa nem com CC 120/123? Recomendação: alocar a
-    faixa livre acima de 82 (evitar 120–127) e registar a tabela em
-    `docs/midi.md` §5. **Pedir ao Elton antes da Fase 4** (a tabela é
-    pública: muda como a DAW mostra as lanes).
+    sem colidir com o mapa nem com CC 120/123? **CORREÇÃO da frente de
+    implementação (06/12, com evidência): a "faixa livre acima de 82" NÃO
+    está livre — CC 83..92 são os controlos 20..29 da 909
+    (`docs/standard_midi_mapping.md` §2.4) e CC 94..108 são o Master FX +
+    shuffle (§3); o Master FX JÁ existe no mapa (CC 94..107), só o FX
+    dedicado precisa de CCs novos. Livres de fato: CC 0..6, 8..10, 109..119
+    (evitar 120..127, mensagens de modo de canal; 0 = bank select, 1 = mod
+    wheel, 7 = Master level). Tabela proposta e implementada (4 knobs por
+    máquina — PCF freq, PCF amount, delay feedback, dist amount):
+    303-1: 109..112; 303-2: 113..116; 808: 117..119 + 2; 909: 3..6; CC
+    8..10 reservados para os próximos knobs. Registada em
+    `docs/standard_midi_mapping.md` §11. **Pedir ao Elton antes da Fase 4**
+    (a tabela é pública: muda como a DAW mostra as lanes).
 9. **Risco — o host importar o `.mid` tipo 1 de forma diferente.** O REAPER
    cria uma track por track MIDI ao soltar no arrange vazio; outros hosts
    podem importar tudo para uma track ou perguntar. O teste S-6 verifica o

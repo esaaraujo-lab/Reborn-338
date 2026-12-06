@@ -298,6 +298,35 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   que o item 8 pousar. Revisor independente ainda pendente antes do merge.
 
 
+
+## 2026-12-06 (Suíte VST3 — implementação, frente `vst3-suite`, continua)
+
+- Commit `a6db6ed` (plugin: the full-song MIDI export and the dedicated-FX CCs): `clip::full_song`
+  (type-1, 6 tracks, arranjo barra a barra, CCs do Standard Mapping + extensão D10) + input
+  D10 (`Action::DedicatedFx`, `Command::DedicatedFx`, wire 38) + testes (orb-player midi/wire
+  58/0; clip tests ainda por correr — a build foi morta por SIGTERM na VM).
+- Commit `5e6d5c1` (plugin: the song's Studio path and the single-machine filter — D5, D7):
+  `OrbParams::send_studio` (SMPL + RFXD/RACK → StudioSettings + StudioSample; kit padrão
+  para song nova; em Load, activate e reload) + `adopt_as` plugin aplica SMPL/dedicado no
+  painel + `single::{Kind, Single, Pick, instances_of, pick, filter}` + `OrbParams::new_single`
+  / `pick_for` / `load_song_single` + janela do picker no editor (`Embed::show_windows`).
+- Commit `768d4ed` (plugin: the four single-machine plugins, channel 1 and the Converter):
+  crate `orb-plugin-single` (features 303/808/909/sampler; nomes + GUIDs próprios; delega a
+  `OrbPlugin::new_single`/`activate_core`/`process_events`/`collect_events`) + channel 1
+  como o canal da secção da instância (`Shared::single_channel`, lido ao vivo; `single_channel`
+  test) + File > Converter para MIDI... (`Embed::convert_full_song`, save dialog nativo).
+- Docs: `docs/standard_midi_mapping.md` §11 (tabela D10 + gaps), `docs/midi.md` §5.1 (channel 1
+  nos singles), `docs/plugin.md` §14 (a suíte). Plano: D10 corrigido (§12 item 10).
+- Follow-ups registados (não feitos nesta frente): LOAD interativo do sampler no editor do
+  plugin (precisa de um caminho `OrbParams` para `StudioSample`); lanes skipped sem decode
+  silenciosas no plugin (o standalone avisa na status bar); instância Module sem canal de
+  secção (notas ao vivo não tocam o módulo; só o arranjo); sampler single sem notas ao vivo
+  (falta o `midi_event` do sampler, canal 5); editor mostra o painel completo (single-row é
+  a Fase 1b); instalador com 5 componentes (Fase 5) e `pluginval` por bundle — não feito.
+- Gates por correr (a build de testes do orb-plugin foi morta por SIGTERM na VM, ver abaixo):
+  fmt pinned, clippy nos crates tocados, `cargo test -p orb-plugin -p orb-plugin-single
+  -p orb-player -p rbs -p orb-engine` (+ `corpus_golden`), wasm lib gate se orb-ui tocado
+  (foi: `cargo check -p orb-ui --lib --target wasm32-unknown-unknown`), QC skill.
 ## 2026-12-06 (Suíte VST3, item 13 do plano sequencial — frente `vst3-suite`)
 
 - Spec do Elton (06/12 12:32, confirmada "Tá correto" 12:37): 5 plugins — 4
@@ -314,8 +343,9 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   94..108 são o Master FX + shuffle (`docs/standard_midi_mapping.md` §2.4/§3,
   `crates/orb-player/src/midi.rs:870` `control_change`). Livres de fato:
   CC 0..6, 8..10, 109..119 (evitar 120..127, mensagens de modo de canal).
-  A tabela D10 proposta usa CC 109..119 + 2..6 + 8..10 (ver `docs/midi.md`
-  §5). O Master FX JÁ existe no mapa (CC 94..107) — só o FX dedicado
+  A tabela D10 proposta usa CC 109..119 + 2..6 + 8..10 (registada em
+  `docs/standard_midi_mapping.md` §11; a nota de channel 1 nos singles
+  em `docs/midi.md` §5.1). O Master FX JÁ existe no mapa (CC 94..107) — só o FX dedicado
   precisa de CCs novos.
 - Fundação: branch `vst-plugin-4-canais` (HEAD `e04b115`, base `0d7d8ea`)
   traz o caminho Studio no plugin (`Doc.dedicated`, `drum_gain`, `gen_state`
