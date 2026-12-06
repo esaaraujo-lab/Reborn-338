@@ -9,9 +9,9 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   contínuo (`standalone-latest`) com só 4 triplas (mac arm64/x64, Windows x64/arm64)
   — nenhuma do Linux. Os assets Linux existiam no release
   (`Rebirth-2026.1206.1732-{x86_64,aarch64}-unknown-linux-gnu.tar.gz`, 31,5/30,3 MB)
-  e o regex os parseava, mas a tabela nunca os emitia: sem painel `os-linux` (as
-  abas são geradas pelo JS a partir dos painéis, `site/app.js:18`) e sem linhas no
-  ALL DOWNLOADS. Verificação ao vivo 14:48 confirmou a aba vazia.
+  e o regex os parseava, mas a tabela nunca os emitia: sem painel `os-linux` e sem
+  linhas no ALL DOWNLOADS (o JS cria as 3 abas incondicionalmente; o que faltava
+  era o painel e as linhas). Verificação ao vivo 14:48 confirmou a aba vazia.
 - Correção: linhas do Linux na tabela (`linux-x64-tar`, `linux-arm64-tar`, ids que
   `panels()` já procurava), e cada asset do rolling guarda a sua versão
   (`asset(..., version)`), mostrada ao lado do tamanho em botões e na lista — o
