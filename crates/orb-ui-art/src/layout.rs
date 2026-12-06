@@ -526,6 +526,7 @@ fn tb303(b: &mut Builder, r: usize) {
 /// `fx` is false for the 808 (Elton 05/12): its MIX column is the mixer only —
 /// no DELAY/DIST/PCF/COMP knobs, no second-instance or shared-FX sends, no C
 /// key — those effects already live in the top FX rack.
+#[allow(clippy::too_many_arguments)]
 fn mix_column(
     b: &mut Builder,
     section: &str,
