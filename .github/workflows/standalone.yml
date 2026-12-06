@@ -14,27 +14,28 @@
 #
 # Windows x86_64 builds cross-compiled on a Linux runner with cargo-xwin
 # (attempt 5), serialized (CARGO_BUILD_JOBS=1) with a single codegen unit and
-# opt-level 2 (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1,
-# CARGO_PROFILE_RELEASE_OPT_LEVEL=2), both build steps below: the Windows
+# opt-level 0 (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1,
+# CARGO_PROFILE_RELEASE_OPT_LEVEL=0), both build steps below: the Windows
 # runner OOMs rustc compiling orb-engine (rustc-LLVM ERROR: out of memory,
 # run 47661856098). Attempts 1-4 all OOM'd at the same point — jobs=1 only
 # (run 47663801923), + 256 units (47664463145, FASTER, ~46 s vs ~3.5 min: more
 # units means more parallel codegen threads, so the peak grows with the unit
 # count), + 1 unit (47666060596, ~2.8 min of single-threaded codegen), + O2
-# (47667246389, ~3.4 min) — the OOM is invariant to jobs, units and opt-level,
-# so it is the single rustc process on the Windows runner, not a codegen
-# setting. The cross-build keeps the jobs=1 / 1-unit / O2 mitigations and
-# dodges the Windows runner entirely (cargo-xwin downloads the MSVC CRT/SDK;
-# clang + lld + llvm + libclang-dev come from apt: clang-cl for the C parts,
-# lld-link, llvm-rc for the exe icon/resource in orb-ui/build.rs, libclang for
-# asio-sys bindgen). The engine stays bit-exact (f64, no FMA, operand order
-# from source; opt-level changes speed, not results). macOS and Linux builds
-# unchanged (parallel, 16 units, O3, as before).
+# (47667246389, ~3.4 min) — and the cross-build (attempt 5, run 47669007875)
+# died the same way (SIGTERM 143, ~35 s into orb-engine). Local repro on the
+# Windows target (jobs=1, 1 unit): O2 needs >5.9 GB in one rustc process
+# (SIGKILL), O1 the same (5.8 GB, SIGKILL), O0 passes in ~52 s at 677 MB —
+# the cliff is between O0 and O1, so only O0 serves on Windows. O0 applies
+# to every crate of the Windows job (no per-crate env override exists); the
+# engine stays bit-exact (f64, no FMA, operand order from source; opt-level
+# changes speed, not results). macOS and Linux builds unchanged (parallel,
+# 16 units, O3, as before).
 #
 # The same OOM class blocks release.yml's Windows package job (dist profile:
 # fat LTO, one unit — the whole-program LTO module is the memory hog there):
 # scripts/build.sh serializes the native Windows build, turns LTO off and drops
-# opt-level to 2 on that target, so the fix covers both workflows.
+# opt-level to 0 on that target (and on the xwin branch too), so the fix covers
+# both workflows.
 name: standalone
 
 on:
@@ -98,7 +99,7 @@ jobs:
           if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
             export CARGO_BUILD_JOBS=1
             export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
-            export CARGO_PROFILE_RELEASE_OPT_LEVEL=2
+            export CARGO_PROFILE_RELEASE_OPT_LEVEL=0
             export XWIN_ACCEPT_LICENSE=1
             export VCINSTALLDIR=/xwin
             export CL=-Wno-incompatible-pointer-types
@@ -116,7 +117,7 @@ jobs:
           if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
             export CARGO_BUILD_JOBS=1
             export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
-            export CARGO_PROFILE_RELEASE_OPT_LEVEL=2
+            export CARGO_PROFILE_RELEASE_OPT_LEVEL=0
             export XWIN_ACCEPT_LICENSE=1
             export VCINSTALLDIR=/xwin
             export CL=-Wno-incompatible-pointer-types

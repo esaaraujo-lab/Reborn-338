@@ -110,10 +110,12 @@ case $os in
             # standalone workflow (one codegen unit already, so the remaining
             # levers are the whole-program LTO module and the optimization
             # level): serialize the build, turn fat LTO off and drop opt-level
-            # to 2 on this target only; macOS/Linux keep LTO and O3.
+            # to 0 on this target only (local repro: O2 needs >5.9 GB in one
+            # rustc process, O1 the same, O0 passes at 677 MB); macOS/Linux
+            # keep LTO and O3.
             export CARGO_BUILD_JOBS=1
             export CARGO_PROFILE_DIST_LTO=off
-            export CARGO_PROFILE_DIST_OPT_LEVEL=2
+            export CARGO_PROFILE_DIST_OPT_LEVEL=0
             cargo build "${cargo_args[@]}"
         else
             command -v cargo-xwin >/dev/null || {
@@ -129,6 +131,10 @@ case $os in
             # Windows host unless VCINSTALLDIR is set; cargo-xwin has the headers and libraries
             # already, so any value does
             export VCINSTALLDIR=${VCINSTALLDIR:-/xwin}
+            # Same OOM class as the native Windows build (local repro: O2/O1 need
+            # >5.8 GB in one rustc process for orb-engine, O0 passes at 677 MB):
+            # drop opt-level to 0 on this target only; macOS/Linux keep O3.
+            export CARGO_PROFILE_DIST_OPT_LEVEL=0
             # the first run downloads the Microsoft CRT and SDK into the cargo-xwin cache
             # (~/Library/Caches/cargo-xwin on macOS, ~/.cache/cargo-xwin on Linux)
             XWIN_ACCEPT_LICENSE=1 cargo xwin build "${cargo_args[@]}"
