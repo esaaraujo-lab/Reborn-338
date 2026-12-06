@@ -28,6 +28,41 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
 - Merge da `merge-bitcrusher-meters` sobre o main `90d7d66`. Deploy do Pages
   fica com o supervisor (não foi feito aqui).
 
+
+## 2026-12-06 (Suíte VST3, item 13 do plano sequencial — frente `vst3-suite`)
+
+- Spec do Elton (06/12 12:32, confirmada "Tá correto" 12:37): 5 plugins — 4
+  separados (só 303, só 808, só 909, só sampler) + 1 rack completo; separados
+  também COM rack de FX; todos com botão MIDI; `.rbs` no separado carrega só
+  aquela máquina (filtrado, resto preservado byte a byte); abrir `.rbs` num
+  plugin 303 PERGUNTA em qual 303 carregar (UM tipo de plugin 303 instanciado
+  2x); botão Converter para MIDI = faixa completa com automações.
+- Plano atualizado para a spec 06/12 pela frente de skills (commit abaixo):
+  `memory/vst-plugin-suite-plano.md` §0 item 8, §6.1 Fluxo A, D7 DECIDIDO,
+  D9 (gravador de automação) e D10 (CCs do FX dedicado) abertos.
+- CORREÇÃO ao plano/D10 (esta frente, com evidência): a "faixa livre acima
+  de 82" NÃO está livre — CC 83..92 são os controles 20..29 da 909 e CC
+  94..108 são o Master FX + shuffle (`docs/standard_midi_mapping.md` §2.4/§3,
+  `crates/orb-player/src/midi.rs:870` `control_change`). Livres de fato:
+  CC 0..6, 8..10, 109..119 (evitar 120..127, mensagens de modo de canal).
+  A tabela D10 proposta usa CC 109..119 + 2..6 + 8..10 (ver `docs/midi.md`
+  §5). O Master FX JÁ existe no mapa (CC 94..107) — só o FX dedicado
+  precisa de CCs novos.
+- Fundação: branch `vst-plugin-4-canais` (HEAD `e04b115`, base `0d7d8ea`)
+  traz o caminho Studio no plugin (`Doc.dedicated`, `drum_gain`, `gen_state`
+  em `instance.rs`) — NÃO está no main; o main já tem o `studio::Settings`
+  com `dedicated: Vec<DedicatedFxSpec>` + SMPL v1 (Módulo 5 passo 5, merge
+  `2c919a1`), então esta frente porta só o fio plugin (StudioSettings a
+  partir dos bytes da song), não o modelo.
+- Escopo desta frente (Fases 0/1/2/4-núcleo): `orb-plugin-single` (1 crate,
+  1 feature por instrumento, class IDs próprios); filtro `.rbs` por
+  instrumento + pergunta qual instância (D7); Studio no plugin (SMPL + RFXD
+  da song → engine, D5; kit padrão quando não há SMPL); exportar MIDI
+  completo tipo-1 (arranjo barra a barra + lanes de CC, estáticos — D9 fica
+  como Decide proposto, gravador = Fase 4b). Fora: editor filtrado a 1
+  fileira (o separado mostra o painel inteiro por enquanto), instalador
+  (Fase 5, só o `cargo xtask bundle` por feature), arrastar multi-ficheiro
+  (Fase 3), input dos CCs novos sem o `Command::DedicatedFx` (entra aqui).
 ## 2026-12-06 (Integração da landing page com o rack atual no main)
 
 - Ordem do Elton (06/12/2026 11:51): atualizar a página do gh Pages com a nossa
