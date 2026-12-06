@@ -464,7 +464,76 @@ pub fn load_kit(bytes: Vec<u8>) -> Result<(Kit, Arc<SampleSet>), String> {
     ))
 }
 
-/// The engine bytes `e` holds for every parameter, as parameter values.
+/// The dedicated racks of a song file's fixed machines (its RFXD chunk) and modules (its RACK
+/// entries with a rack): the Studio settings' list, in the file's order.
+fn dedicated_specs(song: &rbs::Song) -> Vec<orb_engine::studio::DedicatedFxSpec> {
+    use orb_engine::studio::{DedicatedFxSettings, DedicatedFxSpec, DedicatedOwner};
+    let mut specs = Vec::new();
+    if let Some(rfxd) = &song.rfxd {
+        for e in &rfxd.entries {
+            specs.push(DedicatedFxSpec {
+                owner: DedicatedOwner::Fixed(e.owner),
+                settings: DedicatedFxSettings::from(&e.fx),
+            });
+        }
+    }
+    if let Some(rack) = &song.rack {
+        for e in &rack.entries {
+            if let Some(fx) = &e.dedicated {
+                specs.push(DedicatedFxSpec {
+                    owner: DedicatedOwner::Module(e.id),
+                    settings: DedicatedFxSettings::from(fx),
+                });
+            }
+        }
+    }
+    specs
+}
+
+/// The document's Studio settings and sampler waves: the song file's SMPL chunk (patterns,
+/// parameters, decoded waves) and its dedicated racks, or the default kit's waves for a new
+/// song. A song without an SMPL chunk loads the sampler empty, as the standalone does; a lane
+/// whose bytes do not decode stays empty (the load never fails for it). No settings when the
+/// song file does not parse.
+fn studio_of_doc(
+    doc: &Doc,
+) -> (
+    Option<Box<orb_engine::studio::Settings>>,
+    Vec<(u8, orb_engine::studio::audio_file::Wave)>,
+) {
+    use orb_engine::studio::audio_file::Wave;
+    let mut settings = Box::new(orb_engine::studio::Settings::default());
+    let mut waves = Vec::new();
+    match &doc.song {
+        Some(bytes) => {
+            let Ok(song) = rbs::Song::parse(bytes) else {
+                return (None, waves);
+            };
+            if let Some(smpl) = &song.smpl {
+                settings.sampler_patterns = Box::new(smpl.patterns);
+                settings.sampler_params = smpl.params;
+                for (lane, sample) in smpl.lanes.iter().enumerate() {
+                    let Some(sample) = sample else {
+                        continue;
+                    };
+                    if let Ok(wave) = Wave::decode(&sample.bytes) {
+                        waves.push((lane as u8, wave));
+                    }
+                }
+            }
+            settings.dedicated = dedicated_specs(&song);
+            (Some(settings), waves)
+        }
+        None => {
+            for (lane, _name, bytes) in orb_ui::default_kit::KIT {
+                if let Ok(wave) = Wave::decode(bytes) {
+                    waves.push((lane as u8, wave));
+                }
+            }
+            (Some(settings), waves)
+        }
+    }
+}
 pub fn values_of(e: &Engine) -> [i32; COUNT] {
     let mut v = [0; COUNT];
     for (x, s) in v.iter_mut().zip(&SPECS) {
@@ -577,6 +646,48 @@ pub struct Main {
     samples: Option<Arc<SampleSet>>,
     /// The last error of a build from the state (the song or the mod could not be loaded).
     pub last_error: Option<String>,
+    /// The machine this plugin is, when it is a single-machine plugin (`None`: the full
+    /// rack). The engine loads only this machine; the document keeps the whole song.
+    kind: Option<crate::single::Kind>,
+    /// The instance the picker chose for the loaded song (`None`: the song was not picked,
+    /// or it is new). Kept for the restores, which re-filter the same way.
+    instance: Option<crate::single::Single>,
+}
+
+/// The bytes the engine loads for `song`: the song filtered to the plugin's machine (its
+/// kind and chosen instance), or the song itself for the full rack. A song that does not
+/// parse, or a filter that does not write, loads whole rather than failing.
+fn engine_song_of(
+    kind: Option<crate::single::Kind>,
+    instance: Option<crate::single::Single>,
+    song: &Option<Vec<u8>>,
+) -> Option<Vec<u8>> {
+    let (Some(kind), Some(instance), Some(bytes)) = (kind, instance, song.as_ref()) else {
+        return song.clone();
+    };
+    let Ok(parsed) = parse_song(bytes) else {
+        return song.clone();
+    };
+    let filtered = crate::single::filter(&parsed, kind, instance);
+    filtered.write().ok().map_or_else(|| song.clone(), Some)
+}
+
+/// Builds the engine from the document, with the single-machine filter applied: the engine
+/// loads only this plugin's machine, the document keeps the file's bytes (for the
+/// byte-for-byte round-trip).
+fn build_filtered(
+    kind: Option<crate::single::Kind>,
+    instance: Option<crate::single::Single>,
+    player: &Player,
+    doc: &mut Doc,
+    samples: &Arc<SampleSet>,
+    values: Option<&[i32; COUNT]>,
+) -> Result<Box<Engine>, String> {
+    let engine_song = engine_song_of(kind, instance, &doc.song);
+    let file_song = std::mem::replace(&mut doc.song, engine_song);
+    let e = build(player, doc, samples, values);
+    doc.song = file_song;
+    e
 }
 
 impl Main {
@@ -602,7 +713,14 @@ impl Main {
     /// (and [`Main::last_error`]).
     fn build_doc(&mut self, player: &Player, values: &[i32; COUNT]) -> Box<Engine> {
         let samples = self.samples();
-        match build(player, &mut self.doc, &samples, Some(values)) {
+        match build_filtered(
+            self.kind,
+            self.instance,
+            player,
+            &mut self.doc,
+            &samples,
+            Some(values),
+        ) {
             Ok(e) => e,
             Err(err) => {
                 self.last_error = Some(err);
@@ -620,6 +738,7 @@ impl Main {
         let e = self.build_doc(&player, values);
         assert!(player.send(Command::Load(e)).is_ok(), "an empty queue");
         self.player = Some(player);
+        self.send_studio();
         audio
     }
 
@@ -637,6 +756,30 @@ impl Main {
         }
     }
 
+    /// Sends the document's Studio settings and sampler waves after a Load: the sampler's
+    /// patterns, parameters and waves and the dedicated racks, from the song file (the default
+    /// kit's waves for a new song). Nothing when the instance has no player yet — activation
+    /// sends them. A full queue drops the rest: the engine keeps its old Studio.
+    fn send_studio(&mut self) {
+        let (settings, waves) = studio_of_doc(&self.doc);
+        if let Some(settings) = settings
+            && self.send(Command::StudioSettings(settings)).is_err()
+        {
+            return;
+        }
+        for (lane, wave) in waves {
+            if self
+                .send(Command::StudioSample {
+                    lane,
+                    wave: Some(Box::new(wave)),
+                })
+                .is_err()
+            {
+                return;
+            }
+        }
+    }
+
     /// Rebuilds the engine from the document after a state restore.
     fn reload(&mut self, values: &[i32; COUNT]) {
         self.samples = None;
@@ -646,6 +789,7 @@ impl Main {
             if let Err(err) = self.send(Command::Load(e)) {
                 self.last_error = Some(err);
             }
+            self.send_studio();
         }
     }
 
@@ -670,10 +814,10 @@ impl Main {
         };
         let samples = self.samples();
         let e = match &self.player {
-            Some(p) => build(p, &mut doc, &samples, None)?,
+            Some(p) => build_filtered(self.kind, self.instance, p, &mut doc, &samples, None)?,
             None => {
                 let (p, _) = Player::new(tables(), None);
-                build(&p, &mut doc, &samples, None)?
+                build_filtered(self.kind, self.instance, &p, &mut doc, &samples, None)?
             }
         };
         Ok((e, doc))
@@ -800,12 +944,50 @@ impl OrbParams {
                 player: None,
                 samples: None,
                 last_error: None,
+                kind: None,
+                instance: None,
             }),
             shared: Arc::new(Shared::default()),
             revision: AtomicU64::new(0),
             restored: AtomicBool::new(false),
             intro_played: AtomicBool::new(false),
         }
+    }
+
+    /// The parameters of a single-machine plugin (suite plan §2): the same 119 parameters,
+    /// but the song loads filtered to `kind` (its other machines emptied, their mixer
+    /// channels muted; the file bytes are preserved).
+    pub fn new_single(kind: crate::single::Kind) -> Self {
+        let params = Self::new();
+        params.main().kind = Some(kind);
+        params
+    }
+
+    /// The machine this plugin is, when it is a single-machine plugin (`None`: the full rack).
+    pub fn kind(&self) -> Option<crate::single::Kind> {
+        self.main().kind
+    }
+
+    /// What loading `data` into this plugin does (D7): the full rack loads straight in
+    /// (`None`); a single-machine plugin asks which instance when the song has two or more
+    /// of its kind, the first pre-selected.
+    pub fn pick_for(&self, data: &[u8]) -> Result<Option<crate::single::Pick>, String> {
+        let Some(kind) = self.kind() else {
+            return Ok(None);
+        };
+        let song = parse_song(data)?;
+        Ok(Some(crate::single::pick(kind, &song)))
+    }
+
+    /// Loads `data` into this single-machine plugin as `instance` (the picker's choice):
+    /// the instance is kept for the restores, which re-filter the same way.
+    pub fn load_song_single(
+        &self,
+        data: Vec<u8>,
+        instance: crate::single::Single,
+    ) -> Result<Vec<(String, i32)>, String> {
+        self.main().instance = Some(instance);
+        self.load_song(data)
     }
 
     /// Whether the editor that opens now plays the logo animation (task-219, docs/plugin.md
@@ -829,6 +1011,8 @@ impl OrbParams {
         let mut m = self.main();
         let samples = m.samples();
         let mut doc = m.doc.clone();
+        // the throwaway engine shows the song the plugin loads: filtered, for a single
+        doc.song = engine_song_of(m.kind, m.instance, &doc.song);
         drop(m);
         let (mut player, mut audio) = Player::with_call_frames(tables(), None, BLOCK);
         let e = match build(&player, &mut doc, &samples, Some(values)) {
@@ -860,6 +1044,12 @@ impl OrbParams {
     /// The last error of a build from the state, once (the editor shows it).
     pub fn take_error(&self) -> Option<String> {
         self.main().last_error.take()
+    }
+
+    /// A load error from the editor (the picker's choice failed): the editor shows it at
+    /// the next refresh, as a build error.
+    pub fn fail_load(&self, e: String) {
+        self.main().last_error = Some(e);
     }
 
     /// The instance's kit (the built-in kit or the embedded mod).
@@ -1076,6 +1266,9 @@ impl OrbParams {
 
     fn load(&self, song: Option<Vec<u8>>) -> Result<Vec<(String, i32)>, String> {
         let mut m = self.main();
+        if song.is_none() {
+            m.instance = None;
+        }
         let (e, doc) = m.build_song(song)?;
         let values = values_of(&e);
         m.send(Command::Load(e))?;
@@ -1087,6 +1280,7 @@ impl OrbParams {
             self.shared.set_preview_values(&values);
         }
         m.doc = doc;
+        m.send_studio();
         drop(m);
         self.bump();
         Ok(self.ids.iter().cloned().zip(values).collect())

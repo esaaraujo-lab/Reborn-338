@@ -72,6 +72,11 @@ pub trait Embed: Send {
     fn take_error(&mut self) -> Option<String> {
         None
     }
+    /// A window the plugin draws over the panel each frame (the single-machine picker's
+    /// question); the default draws nothing.
+    fn show_windows(&mut self, ui: &mut Ui) {
+        let _ = ui;
+    }
     /// The resize corner: asks the host for a window of `size` points (VST3
     /// `IPlugFrame::resizeView`); the host then sizes the window.
     /// The plugin makes the request after the frame, not from this call (a host may resize the
