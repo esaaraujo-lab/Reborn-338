@@ -30,7 +30,7 @@ pub struct KnobDesign {
     pub bleed: f32,
 }
 
-pub const KNOBS: [KnobDesign; 9] = [
+pub const KNOBS: [KnobDesign; 14] = [
     KnobDesign {
         // the ORB-338X 303's knob (27 px, a light cap on a dark rim, the pointer
         // black): ported from the ORB clone, not the mockup's black machined knob
@@ -111,6 +111,52 @@ pub const KNOBS: [KnobDesign; 9] = [
         cx: 7.0,
         cy: 7.0,
         bleed: 1.0,
+    },
+    // The RBR 707's knobs (12 px): the 909's dark body, the pointer in the lane's
+    // color (the 707's sliders are color-coded per lane); the neutral one is
+    // white, the TUNE/DEC/FLAM rows' pointer. The LEVEL row colors the pointer
+    // per lane: AC/BD orange, SD/RS/CP yellow, toms green, hats/cymbals blue.
+    // At the end of the table: the knobs are indexed by the KNOB_* constants,
+    // so a new design never shifts the old ones.
+    KnobDesign {
+        name: "knob_707",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+        bleed: 2.0,
+    },
+    KnobDesign {
+        name: "knob_707o",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+        bleed: 2.0,
+    },
+    KnobDesign {
+        name: "knob_707y",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+        bleed: 2.0,
+    },
+    KnobDesign {
+        name: "knob_707g",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+        bleed: 2.0,
+    },
+    KnobDesign {
+        name: "knob_707b",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+        bleed: 2.0,
     },
 ];
 
@@ -419,6 +465,13 @@ fn knobs(out: &mut Vec<Part>) {
                 "knob_808_red" => pointer(s, cx, cy, -2.1, -4.8, "#210403", 1.2, false),
                 "knob_808_white" => pointer(s, cx, cy, -2.1, -4.8, "#101112", 1.2, false),
                 "knob_909" => pointer(s, cx, cy, -1.9, -4.4, "#ff7a1c", 1.25, false),
+                // the RBR 707's knobs: the pointer in the lane's color (the
+                // neutral one white); the body is the 909's dark one
+                "knob_707" => pointer(s, cx, cy, -1.9, -4.4, "#fbfbf8", 1.25, false),
+                "knob_707o" => pointer(s, cx, cy, -1.9, -4.4, "#e8722a", 1.25, false),
+                "knob_707y" => pointer(s, cx, cy, -1.9, -4.4, "#e8b73a", 1.25, false),
+                "knob_707g" => pointer(s, cx, cy, -1.9, -4.4, "#3f9e4d", 1.25, false),
+                "knob_707b" => pointer(s, cx, cy, -1.9, -4.4, "#3a7bd5", 1.25, false),
                 // the ORB-338X LFO knobs: a white pointer; the mixer's: a light one
                 "knob_lfo" => pointer(s, cx, cy, -1.3, -3.5, "#fbfbf8", 1.2, false),
                 "knob_22" => pointer(s, cx, cy, -2.4, -6.7, "#e6ecef", 1.5, false),
@@ -524,9 +577,10 @@ fn knob_body(s: &mut Svg, k: &KnobDesign) {
             circle(s, 0.0, 0.0, t - 0.2, "none", &rim(0.4));
             s.end_g();
         }
-        "knob_909" => {
+        "knob_909" | "knob_707" | "knob_707o" | "knob_707y" | "knob_707g" | "knob_707b" => {
             // a dark knob on the dark panel: its ticks are light, its body darker than the
-            // panel's mid-gray was
+            // panel's mid-gray was (the RBR 707's knobs are the same body on the
+            // light panel, the pointer carrying the lane's color)
             knob_ticks(s, cx, cy, 5.7, 7.0, 11, "#d8d6d0", 0.5, 0.9);
             let (r, t) = (5.25, 4.55);
             s.g_at(cx, cy);
@@ -729,6 +783,46 @@ fn keycap(s: &mut Svg, cx: f32, cy: f32, size: f32, label_: &str, lit: bool) {
     if !label_.is_empty() {
         let fs = 7.4;
         let ink = if lit { "#a8251b" } else { "#3c4046" };
+        text(s, cx, cy + fs * 0.36, label_, fs, St::plain(ink), "");
+    }
+}
+
+/// A black keycap of the RBR 707's pattern and bank keys, `size` wide, centered
+/// at (cx, cy); the selected one glows red.
+fn keycap707(s: &mut Svg, cx: f32, cy: f32, size: f32, label_: &str, lit: bool) {
+    let (x, y) = (cx - size / 2.0, cy - size / 2.0);
+    if lit {
+        rect(
+            s,
+            x - 1.0,
+            y - 1.0,
+            size + 2.0,
+            size + 2.0,
+            3.2,
+            "#ff3a2a",
+            r#"opacity="0.8" filter="url(#b1)""#,
+        );
+    }
+    let (fill, stroke) = if lit {
+        ("#3a1512", r##"stroke="#e53b2d" stroke-width="0.6""##)
+    } else {
+        ("#1a1a1a", r##"stroke="#000" stroke-width="0.3""##)
+    };
+    rect(s, x, y, size, size, 2.4, fill, stroke);
+    let op = if lit { "0.2" } else { "0.12" };
+    rect(
+        s,
+        x + 1.3,
+        y + 1.0,
+        size - 2.6,
+        size * 0.36,
+        1.8,
+        "#fff",
+        &format!(r#"opacity="{op}""#),
+    );
+    if !label_.is_empty() {
+        let fs = 7.4;
+        let ink = if lit { "#ff8a7a" } else { "#fbfbf8" };
         text(s, cx, cy + fs * 0.36, label_, fs, St::plain(ink), "");
     }
 }
@@ -1626,6 +1720,38 @@ fn pattern_bg(out: &mut Vec<Part>) {
             },
         ));
     }
+    // the RBR 707's pattern plate, 70 x 115: the 707's light panel with a dark
+    // header bar; the black keycaps sit on the plate, no wells behind them,
+    // and the labels are dark. The shuffle toggle keeps its dark well (its
+    // keycap is light) and so do the steps display and the arrows.
+    out.push(Part::new("bg_pattern_707", 70.0, 115.0, |s| {
+        plate(s, 0.0, 0.0, 70.0, 115.0, "#D8D9D3");
+        grain(s, (0.0, 0.0, 70.0, 115.0), 16.0, 165.0, &GRAIN_GRAY);
+        plate_edges(s, 0.0, 0.0, 70.0, 115.0);
+        header_tinted(
+            s, 4.0, 4.0, 62.0, 13.6, "g909hdr", "PATTERN", 39.5, 8.4, 0.35, "#fbfbf8",
+        );
+        let dark = St::label().start().w(700).fill("#1A1A1A");
+        text(s, 5.0, 63.0, "BANK:", 6.0, dark, "");
+        let well = |s: &mut Svg, x: f32, y: f32, w: f32, h: f32| {
+            rect(s, x, y, w, h, 3.0, "#0d0e0f", "");
+            rect(
+                s,
+                x,
+                y,
+                w,
+                h,
+                3.0,
+                "none",
+                r##"stroke="#fff" stroke-opacity="0.18" stroke-width="0.35""##,
+            );
+        };
+        well(s, 3.7, 93.9, 16.6, 16.6);
+        text(s, 5.0, 91.6, "SHUFFLE", 5.4, dark.ls(0.0), "");
+        text(s, 36.5, 91.6, "STEPS", 5.4, dark.ls(0.2), "");
+        display_frame(s, 36.0, 95.0, 19.0, 16.0);
+        arrows_frame(s, 56.0, 94.0);
+    }));
     // the row's focus bar, right of the section (4 x 115 at (86, 50 + 115 r) of the panel)
     for (name, on) in [("focus_off", false), ("focus_on", true)] {
         out.push(Part::with_bleed(name, 4.0, 115.0, 2.0, |s| {
@@ -1673,6 +1799,30 @@ fn pattern_bg(out: &mut Vec<Part>) {
                 KEYCAP,
                 3.0,
                 |s| keycap(s, KEYCAP / 2.0, KEYCAP / 2.0, KEYCAP, bank, on),
+            ));
+        }
+    }
+    // the RBR 707's pattern and bank keys: black keycaps, white labels, the
+    // selected one glowing red
+    for k in 1..=8 {
+        for (state, on) in [("off", false), ("on", true)] {
+            out.push(Part::with_bleed(
+                format!("pat707_{k}_{state}"),
+                KEYCAP,
+                KEYCAP,
+                3.0,
+                |s| keycap707(s, KEYCAP / 2.0, KEYCAP / 2.0, KEYCAP, &k.to_string(), on),
+            ));
+        }
+    }
+    for bank in ["A", "B", "C", "D"] {
+        for (state, on) in [("off", false), ("on", true)] {
+            out.push(Part::with_bleed(
+                format!("bank707_{bank}_{state}"),
+                KEYCAP,
+                KEYCAP,
+                3.0,
+                |s| keycap707(s, KEYCAP / 2.0, KEYCAP / 2.0, KEYCAP, bank, on),
             ));
         }
     }
@@ -3064,6 +3214,61 @@ fn tr909_controls(out: &mut Vec<Part>) {
             },
         ));
     }
+    // the RBR 707's step keys, 16.4 x 16.8: a dark key when off, a white key
+    // when hit, the accent (2) amber and the flam (3) green like the 909's
+    for (v, col) in [
+        (0, None),
+        (1, None),
+        (2, Some(("#ffb02e", "Y"))),
+        (3, Some(("#49e03c", "G"))),
+    ] {
+        out.push(Part::with_bleed(
+            format!("step707_{v}"),
+            16.4,
+            16.8,
+            3.0,
+            |s| {
+                rect(
+                    s,
+                    0.9,
+                    1.2,
+                    16.2,
+                    16.6,
+                    1.8,
+                    "#000",
+                    r#"opacity="0.5" filter="url(#b05)""#,
+                );
+                rect(s, 0.0, 0.0, 16.4, 16.8, 1.7, "#2c2c2a", "");
+                let face = if v == 0 { "#1f1f1e" } else { "#fbfbf8" };
+                rect(s, 1.0, 1.0, 14.4, 14.8, 1.2, face, "");
+                if v == 0 {
+                    rect(s, 2.2, 2.0, 12.0, 2.0, 1.0, "#fff", r#"opacity="0.08""#);
+                } else {
+                    rect(s, 2.2, 12.0, 12.0, 2.8, 1.0, "#000", r#"opacity="0.06""#);
+                }
+                if let Some((_, h)) = col {
+                    s.raw(&format!(
+                        r#"<ellipse cx="8.2" cy="3.8" rx="7" ry="4" fill="url(#halo{h})"/>"#
+                    ));
+                }
+                let fill = match (v, col) {
+                    (0, _) => "#3a3a38",
+                    (_, Some((c, _))) => c,
+                    _ => return,
+                };
+                rect(
+                    s,
+                    4.6,
+                    2.4,
+                    7.2,
+                    2.8,
+                    0.7,
+                    fill,
+                    r##"stroke="#2a0a07" stroke-width="0.3""##,
+                );
+            },
+        ));
+    }
     // the flam button, 14.8 x 14.8; lit, red with a glow
     for (state, on) in [("off", false), ("on", true)] {
         out.push(Part::with_bleed(
@@ -3309,6 +3514,132 @@ fn ondamoler_bg(out: &mut Vec<Part>) {
     }));
 }
 
+/// The RBR 707's sampler plate, 518 x 115: the 707's light panel, dark text,
+/// the step keys in a sage window, and the five function buttons the 707
+/// prints under them (FLAM, LAST STEP, WEAK, ALT, SUB STEP); the functions
+/// themselves come in F2/F3, the buttons are drawn now.
+fn bg_ondamoler_707(out: &mut Vec<Part>) {
+    out.push(Part::new("bg_ondamoler_707", 518.0, 115.0, |s| {
+        plate(s, 0.0, 0.0, 518.0, 115.0, "#D8D9D3");
+        grain(s, (0.0, 0.0, 518.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+        plate_edges(s, 0.0, 0.0, 518.0, 115.0);
+        let frame = format!(r#"{} opacity="0.7""#, sk("#8f8f8a", 0.4));
+        rect(s, 2.4, 2.4, 513.2, 110.2, 1.0, "none", &frame);
+        // the name, dark on the light plate
+        text(s, 42.0, 11.0, "RBR 707", 8.0, St::plain("#1A1A1A"), "");
+        text(
+            s,
+            42.0,
+            19.0,
+            "SAMPLER",
+            4.6,
+            St::plain("#1A1A1A").ls(0.2),
+            "",
+        );
+        // the lane pads' names, dark, over the step keys
+        for (i, name) in NAMES_909.into_iter().enumerate() {
+            let x = 80.8 + 23.3 * i as f32;
+            text(s, x + 4.7, 12.9, name, 5.2, St::plain("#1A1A1A"), "");
+        }
+        // the load pill's label, at its right
+        text(
+            s,
+            401.5,
+            11.4,
+            "LOAD",
+            4.6,
+            St::plain("#1A1A1A").ls(0.1),
+            "",
+        );
+        // the level row's color bar under each knob, in the lane's color
+        for (x, col) in [
+            (11.0, "#e8722a"),
+            (61.2, "#e8722a"),
+            (112.6, "#e8b73a"),
+            (164.0, "#3f9e4d"),
+            (215.4, "#3f9e4d"),
+            (266.8, "#3f9e4d"),
+            (293.8, "#e8b73a"),
+            (318.3, "#e8b73a"),
+            (369.7, "#3a7bd5"),
+            (396.6, "#3a7bd5"),
+            (421.1, "#3a7bd5"),
+        ] {
+            rect(s, x - 5.0, 41.5, 10.0, 2.0, 0.5, col, "");
+        }
+        // the knob rows' divider and the instruments' names over the level row
+        rect(
+            s,
+            6.0,
+            72.0,
+            512.0,
+            0.5,
+            0.0,
+            "#1A1A1A",
+            r#"opacity="0.25""#,
+        );
+        for (x, name) in [
+            (11.0, "AC"),
+            (61.2, "BD"),
+            (112.6, "SD"),
+            (164.0, "LT"),
+            (215.4, "MT"),
+            (266.8, "HT"),
+            (293.8, "RS"),
+            (318.3, "CP"),
+            (369.7, "HH"),
+            (396.6, "CC"),
+            (421.1, "RC"),
+        ] {
+            text(s, x, 26.5, name, 4.2, St::plain("#1A1A1A"), "");
+        }
+        // the tune/decay row's titles, over each knob that has one
+        let titles: [(f32, &str); 14] = [
+            (11.0, "FLAM"),
+            (36.7, "TUNE"),
+            (61.2, "DEC"),
+            (88.1, "TUNE"),
+            (139.5, "TUNE"),
+            (164.0, "DEC"),
+            (191.0, "TUNE"),
+            (215.4, "DEC"),
+            (242.4, "TUNE"),
+            (266.8, "DEC"),
+            (345.2, "DEC"),
+            (369.7, "DEC"),
+            (396.6, "TUNE"),
+            (421.1, "TUNE"),
+        ];
+        for (x, name) in titles {
+            text(s, x, 47.5, name, 4.2, St::plain("#1A1A1A"), "");
+        }
+        // the step keys' sage window
+        rect(s, 28.0, 80.0, 418.0, 22.0, 2.0, "#9CA99E", "");
+        rect(
+            s,
+            28.0,
+            80.0,
+            418.0,
+            22.0,
+            2.0,
+            "none",
+            r##"stroke="#8B978C" stroke-width="0.4""##,
+        );
+        // the five function buttons under the step keys
+        for (i, label) in [
+            (0, "FLAM"),
+            (1, "LAST STEP"),
+            (2, "WEAK"),
+            (3, "ALT"),
+            (4, "SUB STEP"),
+        ] {
+            let x = 35.0 + 86.0 * i as f32;
+            rect(s, x, 103.5, 58.0, 11.0, 1.5, "#1a1a1a", "");
+            text(s, x + 29.0, 111.0, label, 5.5, St::plain("#fbfbf8"), "");
+        }
+    }));
+}
+
 fn mixer_bg(out: &mut Vec<Part>) {
     for c in 0..4 {
         // the top strip's channel, 44 x 115: mute and meter on top, the pan and
@@ -3385,10 +3716,34 @@ fn mix_column_bg(s: &mut Svg) {
     }
 }
 
+/// The RBR 707's MIX column, 70 x 115: the 707's light panel with a dark
+/// header bar holding MIX, the labels dark.
+fn mix_column_bg_707(s: &mut Svg) {
+    plate(s, 0.0, 0.0, 70.0, 115.0, "#D8D9D3");
+    grain(s, (0.0, 0.0, 70.0, 115.0), 538.0, 625.0, &GRAIN_GRAY);
+    plate_edges(s, 0.0, 0.0, 70.0, 115.0);
+    rect(s, 2.0, 2.0, 66.0, 18.0, 2.0, "#20242a", "");
+    text(s, 43.0, 13.2, "MIX", 6.0, St::plain("#fbfbf8"), "");
+    text(s, 19.0, 54.0, "PAN", 4.1, St::plain("#1A1A1A"), "");
+    // the EQ's labels, left of its HI, MID and LO knobs
+    for (i, name) in ["HI", "MID", "LO"].into_iter().enumerate() {
+        text(
+            s,
+            50.0,
+            43.9 + 22.0 * i as f32,
+            name,
+            4.1,
+            St::plain("#1A1A1A").end(),
+            "",
+        );
+    }
+}
+
 fn mix303_parts(out: &mut Vec<Part>) {
     for name in ["bg_mix303", "bg_mix808", "bg_mix909", "bg_mixs3m"] {
         out.push(Part::new(name, 70.0, 115.0, mix_column_bg));
     }
+    out.push(Part::new("bg_mixs3m_707", 70.0, 115.0, mix_column_bg_707));
     // the channel's activity LED (green while the channel sounds; a click mutes it)
     // and its SOLO LED (amber)
     for (state, on) in [("off", false), ("on", true)] {
@@ -3435,6 +3790,12 @@ fn mix303_parts(out: &mut Vec<Part>) {
     ] {
         out.push(Part::new(format!("mixlbl_{kind}"), 20.0, 4.0, |s| {
             text(s, 10.0, 3.5, label_, 4.1, St::plain("#9aa7b8"), "");
+        }));
+    }
+    // the RBR 707's effects slots' labels, 20 x 4: dark text on the light MIX
+    for (kind, label_) in [("dist", "DIST"), ("comp", "COMP")] {
+        out.push(Part::new(format!("mixlbl707_{kind}"), 20.0, 4.0, |s| {
+            text(s, 10.0, 3.5, label_, 4.1, St::plain("#1A1A1A"), "");
         }));
     }
     // the C key under LO: opens the channel's COMP face, its letter green while the
@@ -3700,6 +4061,103 @@ fn digits(out: &mut Vec<Part>) {
     }
 }
 
+/// The RBR 707's dot-matrix digits, 9 x 16: 0..9 and blank, a 5 x 7 dot grid
+/// in the 707's pale-green LCD color; the unlit dots stay faintly visible.
+fn lcd707(out: &mut Vec<Part>) {
+    const DOTS: [(char, [u16; 7]); 11] = [
+        (
+            '0',
+            [
+                0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110,
+            ],
+        ),
+        (
+            '1',
+            [
+                0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110,
+            ],
+        ),
+        (
+            '2',
+            [
+                0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b01000, 0b11111,
+            ],
+        ),
+        (
+            '3',
+            [
+                0b11111, 0b00010, 0b00100, 0b00010, 0b00001, 0b10001, 0b01110,
+            ],
+        ),
+        (
+            '4',
+            [
+                0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010,
+            ],
+        ),
+        (
+            '5',
+            [
+                0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110,
+            ],
+        ),
+        (
+            '6',
+            [
+                0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110,
+            ],
+        ),
+        (
+            '7',
+            [
+                0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000,
+            ],
+        ),
+        (
+            '8',
+            [
+                0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110,
+            ],
+        ),
+        (
+            '9',
+            [
+                0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100,
+            ],
+        ),
+        (' ', [0, 0, 0, 0, 0, 0, 0]),
+    ];
+    for (c, rows) in DOTS {
+        let name = if c == ' ' {
+            "lcd707_blank".to_string()
+        } else {
+            format!("lcd707_{c}")
+        };
+        out.push(Part::with_bleed(name, 9.0, 16.0, 2.0, |s| {
+            let (mut off, mut on) = (Vec::new(), Vec::new());
+            for (r, bits) in rows.iter().enumerate() {
+                for col in 0..5 {
+                    let cx = 0.6 + 1.7 * col as f32;
+                    let cy = 2.3 + 1.7 * r as f32;
+                    let d = format!(r#"<circle cx="{}" cy="{}" r="0.55"/>"#, n(cx), n(cy));
+                    if bits & (1u16 << (4 - col)) != 0 {
+                        on.push(d);
+                    } else {
+                        off.push(d);
+                    }
+                }
+            }
+            s.raw(&format!(
+                r##"<g fill="#5a6a5a" opacity="0.35">{}</g>"##,
+                off.join("")
+            ));
+            if !on.is_empty() {
+                s.raw(&format!(r##"<g fill="#cfe0c8">{}</g>"##, on.join("")));
+            }
+        }));
+    }
+}
+
 /// The four colors of the 808's steps, which the app icon reuses (task-115).
 const STEP_COLORS: [&str; 4] = [pal::RED, pal::ORANGE, pal::YELLOW, pal::WHITE];
 
@@ -3777,6 +4235,7 @@ pub fn all_parts() -> Vec<Part> {
     tr808_bg(&mut v);
     tr909_bg(&mut v);
     ondamoler_bg(&mut v);
+    bg_ondamoler_707(&mut v);
     mixer_bg(&mut v);
     mix303_parts(&mut v);
     master_bg(&mut v);
@@ -3792,6 +4251,7 @@ pub fn all_parts() -> Vec<Part> {
     tr909_controls(&mut v);
     foregrounds(&mut v);
     digits(&mut v);
+    lcd707(&mut v);
     about_plate(&mut v);
     desk_tile(&mut v);
     app_icon(&mut v);

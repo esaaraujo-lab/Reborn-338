@@ -24,7 +24,7 @@ fn committed_assets_match_the_generator() {
     }
     for e in fs::read_dir(&dir).unwrap().flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
-        if name.ends_with(".svg") || name == "layout.tsv" {
+        if name.ends_with(".svg") || name == "layout.tsv" || name == "layout-707.tsv" {
             assert!(
                 files.iter().any(|(f, _)| *f == name),
                 "{name} is not generated"

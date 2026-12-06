@@ -1,7 +1,9 @@
 //! The generic SVG skin (task-266, docs/ui_spec.md section 22): one layout table and one part
 //! set, drawn by this renderer. The modern panel ([`modern`]) is `assets/ui/layout.tsv` and the
 //! embedded `assets/ui`; the classic panel ([`classic`]) is `assets/ui/classic.tsv` and the
-//! frozen `assets/ui-classic` (the modern skin of the original build, no sampler row).
+//! frozen `assets/ui-classic` (the modern skin of the original build, no sampler row); the RBR
+//! 707 panel ([`sampler707`]) is `assets/ui/layout-707.tsv` and the embedded `assets/ui` (the
+//! sampler's row in the 707's look, the other rows the modern panel's).
 //! Another SVG theme is another table and part set, no code.
 //!
 //! The renderer knows no part by name: every part it draws is named by the table (a row's
@@ -435,6 +437,17 @@ pub fn classic() -> Arc<SvgSkin> {
     .clone()
 }
 
+/// The RBR 707 skin: `assets/ui/layout-707.tsv` and the embedded parts (the
+/// sampler's row in the 707's look, the other rows the modern panel's).
+pub fn sampler707() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let skin = SvgSkin::new(crate::layout::LAYOUT_707_TSV, PartSet::embedded().clone());
+        Arc::new(skin.expect("the RBR 707 skin's layout-707.tsv"))
+    })
+    .clone()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -480,6 +493,35 @@ mod tests {
     #[test]
     fn the_classic_table_names_only_parts_of_its_set() {
         table_names_only_parts_of_its_set(&classic(), CLASSIC_TSV);
+    }
+
+    /// Every part the RBR 707 table names is in the embedded set, and its
+    /// sampler row is the 707's: the same controls in the same places, the
+    /// 707's parts.
+    #[test]
+    fn the_707_table_names_only_parts_of_its_set() {
+        table_names_only_parts_of_its_set(&sampler707(), crate::layout::LAYOUT_707_TSV);
+        let skin = sampler707();
+        // The spot checks are controls only: the backgrounds are geometry
+        // (`bg`), which the skin's layout drops — their parts are checked
+        // against the table in `layout_707_has_the_same_controls`.
+        let at = |id: &str| {
+            skin.layout()
+                .control(id)
+                .map(|c| (c.part.clone(), c.x, c.y))
+        };
+        assert_eq!(
+            at("ondamoler.bd_level"),
+            Some(("knob_707o".to_string(), 151.2, 653.0))
+        );
+        assert_eq!(
+            at("pattern_s3m.pattern1"),
+            Some(("pat707_1_on".to_string(), 20.3, 648.6))
+        );
+        assert_eq!(
+            at("pattern_s3m.steps"),
+            Some(("lcd707_0..9,lcd707_blank".to_string(), 52.0, 720.0))
+        );
     }
 
     /// The focus mode's one row alone: only its sections, rebased to their bounding box

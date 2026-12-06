@@ -409,6 +409,13 @@ dispatching `visibilitychange`).
 build is `scripts/build-web.sh` (`docs/building.md`, "The web page"); what the user sees differ
 from the desktop app is in `docs/ui_spec.md` section 26.
 
+- **The RBR 707 page.** `scripts/build-web.sh` also writes `dist/web-707/`: the same build, its
+  `index.html` carrying `<meta name="orb-skin" content="sampler-707">` and the title
+  "Reborn 338 — RBR 707", so the page opens with the sampler's row in the 707's look (View >
+  RBR 707). The query still wins over the meta tag (`Theme::from_load`: `?skin=` first, the meta
+  tag second, the saved setting last). The landing page links it as a second button
+  (`site/index.html`, `#web-707-link`); Pages serves it at `.../web-707/` (`tools/build_site.py
+  --web-707`, `.github/workflows/pages.yml`).
 - **Start.** eframe's `WebRunner` (its panic handler first), then orb-ui's panic hook, the
   settings from `localStorage`, `WebOutput::start` with the worklet's module URL (relative to
   the page), a `remote::Player` over its transport with the built-in kit, and a `Link` over it
@@ -972,16 +979,17 @@ The user's requests of 2026-11-27 for the page. Code: `crates/orb-ui/src/web.rs`
     path the index does not list, a song or mod it could not read, a mod with no demo song, or
     an index that failed to load shows a message in the error box, the link is removed and the
     page is usable.
-- **`?skin=classic` / `?skin=modern`.** The page starts in that skin as if View had chosen it, for
+- **`?skin=classic` / `?skin=modern` / `?skin=sampler-707`.** The page starts in that skin as if View had chosen it, for
   that load only: `Settings::set_theme_for_session` sets the theme and its base, so no save
   writes it; the saved `theme` changes only when the user switches in View. A value that is
   neither is ignored with a console warning. The address bar always names the skin shown: on
   load `?skin=` is set (replaceState) to the actual skin, a View switch replaces it (no history
-  entry), and every `?song=` / `?mod=` entry carries it. Parsed by `Theme::from_query`,
+  entry), and every `?song=` / `?mod=` entry carries it. Parsed by `Theme::from_load` (the query
+  first, the page's `orb-skin` meta tag second),
   written by `collection::with_skin` (other parameters, as `?debug-panic`, are kept).
 - **Tests.** `collection.rs` (`random_picks_only_songs_that_can_open_and_not_the_open_one`,
   `links_parse_and_write`, `the_index_finds_a_song_and_a_mod_by_path`), `settings.rs`
-  (`the_skin_parameter_is_read`), `shortcuts.rs` (`an_extra_alt_or_shift_is_not_the_plain_shortcut`,
+  (`the_skin_parameter_is_read`, `the_load_prefers_the_query_over_the_meta_tag`), `shortcuts.rs` (`an_extra_alt_or_shift_is_not_the_plain_shortcut`,
   `open_random_is_shift_y`), `tests/menu.rs` (`alt_is_exact_and_the_page_title_has_the_song_first`).
 
 **Known limitations** (task-326):

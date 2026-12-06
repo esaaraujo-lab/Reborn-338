@@ -202,6 +202,15 @@ fn location_search() -> String {
         .unwrap_or_default()
 }
 
+/// The page's `orb-skin` meta tag (`<meta name="orb-skin" content="sampler-707">`), or none:
+/// the RBR 707 page's skin (`web-707/`), which the query may still override.
+fn meta_skin() -> Option<String> {
+    document()?
+        .query_selector("meta[name=\"orb-skin\"]")
+        .ok()?
+        .and_then(|el| el.get_attribute("content"))
+}
+
 fn state_n(state: &JsValue) -> i64 {
     js_sys::Reflect::get(state, &"n".into())
         .ok()
@@ -1139,15 +1148,17 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
         .and_then(|w| w.location().search().ok())
         .is_some_and(|q| q.split(['?', '&']).any(|p| p == "debug-panic"));
     let mut settings = crate::settings::Settings::load();
-    // ?skin=classic or ?skin=modern: this load's skin, not the saved setting (task-326)
+    // ?skin=classic, ?skin=modern or ?skin=sampler-707, else the page's `orb-skin` meta tag (the
+    // RBR 707 page's): this load's skin, not the saved setting (task-326)
     let search = location_search();
-    match crate::settings::Theme::from_query(&search) {
+    match crate::settings::Theme::from_load(&search, meta_skin().as_deref()) {
         Ok(Some(t)) => {
             settings.set_theme_for_session(t);
         }
         Ok(None) => {}
         Err(v) => web_sys::console::warn_1(
-            &format!("OpenRB-338: ?skin={v}: not a skin (classic or modern), ignored").into(),
+            &format!("OpenRB-338: ?skin={v}: not a skin (classic, modern or sampler-707), ignored")
+                .into(),
         ),
     }
     let initial_link = crate::collection::Link::parse(&search);

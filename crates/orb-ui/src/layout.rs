@@ -25,9 +25,28 @@ pub const MIN_WINDOW_H: f32 = 485.0;
 /// The modern skin's layout table.
 pub const LAYOUT_TSV: &str = include_str!("../../../assets/ui/layout.tsv");
 
+/// The RBR 707 skin's layout table (`assets/ui/layout-707.tsv`, written by
+/// orb-ui-art): the modern table with only the sampler's row repointed at the
+/// 707's parts.
+pub const LAYOUT_707_TSV: &str = include_str!("../../../assets/ui/layout-707.tsv");
+
 /// The modern skin's layout table, every row (controls and geometry).
 pub fn rows() -> Vec<Ctl> {
     crate::skin::table::parse(LAYOUT_TSV).expect("layout.tsv parses")
+}
+
+/// The RBR 707 skin's layout table, every row (controls and geometry).
+pub fn rows_707() -> Vec<Ctl> {
+    crate::skin::table::parse(LAYOUT_707_TSV).expect("layout-707.tsv parses")
+}
+
+/// The RBR 707 skin's controls (the table's rows that are controls, in its
+/// order): the same ids as the modern skin's.
+pub fn controls_707() -> Vec<Ctl> {
+    rows_707()
+        .into_iter()
+        .filter(|c| crate::skin::table::is_control(&c.kind))
+        .collect()
 }
 
 /// The modern skin's controls (the table's rows that are controls, in its order): the ids the
@@ -72,6 +91,42 @@ mod tests {
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));
         assert_eq!(play.family(), "btn_play_");
         assert_eq!(play.name(), "play");
+    }
+
+    /// The RBR 707 table is the modern table's geometry: the same 780 controls
+    /// in the same places, only the sampler's row repointed at the 707's parts.
+    #[test]
+    fn layout_707_has_the_same_controls() {
+        let modern = controls();
+        let variant = controls_707();
+        assert_eq!(modern.len(), variant.len());
+        for (m, v) in modern.iter().zip(variant.iter()) {
+            assert_eq!(m.id, v.id, "{}", m.id);
+            assert_eq!((m.x, m.y, m.w, m.h), (v.x, v.y, v.w, v.h), "{}", m.id);
+            if matches!(m.section.as_str(), "pattern_s3m" | "ondamoler" | "mixs3m") {
+                assert!(
+                    v.part.contains("707") || m.part == v.part,
+                    "{}: {} -> {}",
+                    m.id,
+                    m.part,
+                    v.part
+                );
+            } else {
+                assert_eq!(m.part, v.part, "{}", m.id);
+            }
+        }
+        // The spot checks read the table's rows, not its controls: the
+        // backgrounds are geometry (`bg`), not controls.
+        let rows = rows_707();
+        let at = |id: &str| rows.iter().find(|c| c.id == id).unwrap().part.clone();
+        assert_eq!(at("ondamoler.bg"), "bg_ondamoler_707");
+        assert_eq!(at("ondamoler.step1"), "step707_0");
+        assert_eq!(at("ondamoler.bd_level"), "knob_707o");
+        assert_eq!(at("ondamoler.bd_tune"), "knob_707");
+        assert_eq!(at("pattern_s3m.bg"), "bg_pattern_707");
+        assert_eq!(at("pattern_s3m.steps"), "lcd707_0..9,lcd707_blank");
+        assert_eq!(at("mixs3m.bg"), "bg_mixs3m_707");
+        assert_eq!(at("mixs3m.dist_label"), "mixlbl707_dist");
     }
 
     /// The rows meet after each row's top: no row but the panel's own and the

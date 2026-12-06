@@ -3,6 +3,48 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (RBR 707 sampler skin — F1 visual, item 28)
+
+- O quê: variante visual do sampler com o visual da TR-707, nome no painel "RBR 707"
+  (Elton 16:07), rota própria `/web-707/` (opção B, Elton 16:05). Motor do sampler
+  intocado; F2 (sequenciador) e F3 (motor + SMPL v2) NÃO estão aqui — os botões
+  FLAM / LAST STEP / WEAK / ALT / SUB STEP estão desenhados no painel, sem função.
+- Arte: `Theme::Sampler707` (`crates/orb-ui/src/settings.rs`, `skin/svg.rs`,
+  `layout.rs`, `app.rs`, `menu.rs`, `web.rs`), 55 arquivos novos em `assets/ui/`
+  (3 fundos, 5 knobs, 8 bank, 11 LCD, 2 mixlbl, 16 pat, 4 step, `layout-707.tsv`),
+  todos em vetor, nenhuma imagem Roland no repo. `layout-707.tsv` deriva da tabela
+  moderna e só re-aponta as 3 fileiras do sampler (71 de 90 linhas; `layout.tsv`
+  sem diff). Rota: `scripts/build-web.sh` escreve `dist/web-707/` (meta `orb-skin`
+  + título "Reborn 338 — RBR 707"), `tools/build_site.py --web-707`,
+  `site/index.html` com o segundo botão, `pages.yml` com o build e o size check.
+- Bug encontrado no `gen`: inserir os 5 desenhos de knob depois de `knob_909`
+  deslocou os índices `KNOB_*` e o gerador resolveu `mixs3m.pan` como `knob_707g`
+  (panic). Correção: os 5 desenhos vão no FIM do array (índices 9–13), com
+  comentário de que desenho novo nunca desloca os antigos; `orb-ui/src/art.rs`
+  `KNOBS` espelha a tabela (14 entradas).
+- Falhas de teste encontradas e dispostas: (1) `orb-ui-art`
+  `every_section_has_its_row` (linha 2: 5 vs 3) é PRÉ-EXISTENTE — reproduzida no
+  checkout sem modificação `1083fd4` com os mesmos números, e o diff não toca
+  nenhum builder de seção (só `swap_707`/`tsv_707` + teste); não corrigida aqui,
+  fora do escopo da F1. (2) Os 2 testes novos da lib falharam primeiro porque as
+  linhas `bg` são geometria, não controles (`is_control` exclui `bg`): os
+  spot-checks agora leem `rows_707()` (teste de layout) e só ids de controle
+  (teste do svg). (3) O teste `tsv_707` primeiro falhou porque a parte de um knob
+  é o desenho (`knob_707o`), não o arquivo: o teste agora verifica `_body` /
+  `_pointer` para knobs.
+- Testes: fmt limpo; `cargo check -p orb-ui` limpo; check wasm lib limpo; clippy
+  wasm `orb-web` limpo; `orb-ui-art` lib 1/1 (só a pré-existente falha) +
+  integração 6/0/1; `orb-ui` lib 249/0/1 (247 + 2 novos); classic 9/0,
+  frame_cost 1/0, menu 82/0, theme 1/0, part_textures 1/1, skin 0/2, wired 39/6
+  — as 9 conhecidas inalteradas; `corpus_golden` 4/4. Rota verificada sem build
+  wasm: derivação do `index.html` em /tmp (meta + título) e `build_site.py
+  --web-707` gerando `_site/web-707/index.html` + link na landing.
+- Branch `sampler-707-visual` (base main `8510516`). Sem merge no main, sem
+  deploy — ficam com o supervisor. Atenção: o main andou para `969f797`
+  (medidores, LED do sampler, foco mobile) — o rebase é do supervisor na
+  integração. Depois do deploy, verificar ao vivo: View > RBR 707,
+  `?skin=sampler-707` e `/web-707/`.
+
 ## 2026-12-06 (Aba Linux vazia na landing page — correção)
 
 - Causa raiz: `tools/build_site.py:rolling_version_items` montava a lista do release

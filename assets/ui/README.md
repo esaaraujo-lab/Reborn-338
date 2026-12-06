@@ -334,6 +334,28 @@ control), drawn in the table's order. Its parameters: `n` (frames), `v=1` (a ver
 is `base=` plus the index of the first `of=` control that is on: the pattern grid, the bank
 row). It is written by hand, not by orb-ui-art; edits to `layout.tsv` do not touch it.
 
+## The RBR 707 table
+
+`layout-707.tsv` is the RBR 707 skin's table: the modern table with only the sampler's row
+(`pattern_s3m`, `ondamoler`, `mixs3m`) repointed at the 707's parts — the same 780 controls in
+the same places, so the app reads it the same way. It is written by orb-ui-art
+(`layout::tsv_707`, derived from the modern table, not by hand): the sampler's backgrounds
+become `bg_pattern_707`, `bg_ondamoler_707` and `bg_mixs3m_707` (the 707's light panel
+`#D8D9D3`, dark text, the step keys in a sage `#9CA99E` window, the five function buttons
+FLAM / LAST STEP / WEAK / ALT / SUB STEP drawn under the steps — the functions themselves come
+in F2/F3); the pattern and bank keys become the black `pat707_N` / `bank707_X` keycaps; the
+steps display becomes the dot-matrix `lcd707_0..9,lcd707_blank`; the lane toggles and step keys
+become `step707_0..3` (a dark key off, a white key hit, amber for the accent, green for the
+flam); the knobs become `knob_707` (white pointer) except the LEVEL row's, whose pointer is the
+lane's color (`knob_707o` AC/BD orange, `knob_707y` SD/RS/CP yellow, `knob_707g` toms green,
+`knob_707b` hats/cymbals blue); the MIX labels become `mixlbl707_dist` / `mixlbl707_comp`
+(dark text). Everything else in the row — the load pill, the shuffle toggle, the LEDs, the
+meter, the fader, the C key — is the modern row's, unchanged. A sampler row whose part the
+variant does not know fails the generator loudly (`swap_707` panics), so a new sampler control
+cannot slip into the variant unpainted. The skin is `skin::svg::sampler707` (View > RBR 707,
+`?skin=sampler-707`, the `web-707/` page's `orb-skin` meta tag); the panel's name plate reads
+"RBR 707".
+
 ## Notes
 
 - The tall panel (a portrait phone, a tall standalone window): when the area is

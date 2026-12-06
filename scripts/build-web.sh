@@ -6,9 +6,15 @@
 #
 #   index.html  img/ (the icons and the logo plate)  orb_worklet.wasm  pkg/orb_web.js  pkg/orb_web_bg.wasm
 #
+# and the RBR 707 page to dist/web-707/: the same build, its index.html carrying
+# `<meta name="orb-skin" content="sampler-707">` and the title "Reborn 338 — RBR 707", so the
+# page opens with the sampler's row in the 707's look (option B, the Elton's decision of
+# 2026-12-06; the current web app is untouched).
+#
 # Every URL in it is relative, so it can be served from any path (GitHub Pages serves the
 # project site under /OpenRB-338/). With --serve it then serves dist/web/ at
-# http://localhost:PORT/OpenRB-338/web/ (default port 8338) until interrupted, through a folder
+# http://localhost:PORT/OpenRB-338/web/ (default port 8338) and dist/web-707/ at
+# http://localhost:PORT/OpenRB-338/web-707/ until interrupted, through a folder
 # of links that puts the site under that sub-path.
 #
 #   scripts/build-web.sh [--index FILE] [--serve [PORT]]
@@ -83,8 +89,35 @@ cp site/img/favicon.svg site/img/favicon-32.png site/img/apple-touch-icon.png si
 if [[ -n "$index" ]]; then
     cp "$index" "$out/index.json"
 fi
+# the RBR 707 page: the same build, its index.html derived (the skin meta tag after the
+# viewport meta, the RBR 707 title); the script fails loudly when either pattern is absent,
+# so a changed index.html cannot ship a web-707 page that opens as the modern one
+out707="$root/dist/web-707"
+rm -rf "$out707"
+cp -r "$out" "$out707"
+python3 - "$out707/index.html" <<'PYEOF'
+import sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+meta = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+skin = '<meta name="orb-skin" content="sampler-707">'
+if meta not in text:
+    sys.exit("web-707: the viewport meta is gone from index.html, cannot add the skin tag")
+if skin in text:
+    sys.exit("web-707: the skin meta is already in index.html, refusing to double it")
+text = text.replace(meta, meta + "\n" + skin, 1)
+title = "<title>Reborn 338</title>"
+if title not in text:
+    sys.exit("web-707: the title is gone from index.html, cannot retitle the page")
+text = text.replace(title, "<title>Reborn 338 — RBR 707</title>", 1)
+open(path, "w", encoding="utf-8").write(text)
+PYEOF
 echo "built $out:"
 (cd "$out" && find . -type f | sort | while read -r f; do
+    printf '  %-24s %8d bytes\n' "${f#./}" "$(wc -c < "$f")"
+done)
+echo "built $out707:"
+(cd "$out707" && find . -type f | sort | while read -r f; do
     printf '  %-24s %8d bytes\n' "${f#./}" "$(wc -c < "$f")"
 done)
 
@@ -93,6 +126,7 @@ if [[ -n "$serve" ]]; then
     rm -rf "$serve"
     mkdir -p "$serve/OpenRB-338"
     ln -s "$out" "$serve/OpenRB-338/web"
-    echo "serving http://localhost:$port/OpenRB-338/web/ (Ctrl-C stops)"
+    ln -s "$out707" "$serve/OpenRB-338/web-707"
+    echo "serving http://localhost:$port/OpenRB-338/web/ and http://localhost:$port/OpenRB-338/web-707/ (Ctrl-C stops)"
     exec python3 -m http.server --bind 127.0.0.1 --directory "$serve" "$port"
 fi
