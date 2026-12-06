@@ -2394,6 +2394,10 @@ impl App {
             // the first frame draws no part (`track_resize`): the second is the first complete
             start_stats("first complete frame");
         }
+        // a plugin's own windows over the panel (the single-machine picker's question)
+        if let Some(e) = self.embed() {
+            e.show_windows(ui);
+        }
     }
 
     /// Notes a change of the panel's pixel scale (a resize, a move to another display): until

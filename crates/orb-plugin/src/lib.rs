@@ -26,6 +26,7 @@ pub mod params;
 pub mod plugin_log;
 pub mod resample;
 pub mod routing;
+pub mod single;
 
 use std::num::NonZeroU32;
 use std::sync::Arc;

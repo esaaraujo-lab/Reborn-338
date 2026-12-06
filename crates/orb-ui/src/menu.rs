@@ -728,6 +728,22 @@ impl App {
         self.action(|s| s.adopt_as(Some(path.to_path_buf()), opened, None));
     }
 
+    /// The panel prefix of a fixed machine's dedicated rack in the plugin's editor: the
+    /// plugin's orb-ui has no `rack-modular` feature, so the standalone's
+    /// `App::dedicated_prefix` does not exist here; a module's rack has no plate in the editor
+    /// and is skipped.
+    fn plugin_dedicated_prefix(owner: crate::rack_layout::Owner) -> Option<&'static str> {
+        use crate::rack_layout::Owner;
+        Some(match owner {
+            Owner::Fixed(0) => "fx_tb303_1",
+            Owner::Fixed(1) => "fx_tb303_2",
+            Owner::Fixed(2) => "fx_tr808",
+            Owner::Fixed(3) => "fx_tr909",
+            Owner::Fixed(4) => "s3m",
+            _ => return None,
+        })
+    }
+
     /// [`App::adopt`] for a song that may have no file (`path` is `None`: Untitled) and may be
     /// given its mod (`forced`: the mod's INFO name and kit) instead of the one it names.
     pub(crate) fn adopt_as(
@@ -760,6 +776,27 @@ impl App {
                     self.embed_refresh();
                     if self.doc.kit != before {
                         self.mod_opened();
+                    }
+                    // the 3-M4T1C and the dedicated racks come with the song too (its SMPL
+                    // and RACK/RFXD chunks): the panel shows them, as the standalone does.
+                    // The engine gets them from the plugin (OrbParams::load -> send_studio);
+                    // the panel's own decode into the player is the standalone's (its link),
+                    // which the plugin does not have.
+                    let mut skipped: Vec<String> = Vec::new();
+                    match &opened.source.smpl {
+                        Some(smpl) => skipped.extend(self.panel.apply_smpl(smpl)),
+                        None => self.panel.clear_sampler(),
+                    }
+                    for (owner, fx) in document::dedicated_fx_of(&opened.source) {
+                        if let Some(prefix) = Self::plugin_dedicated_prefix(owner) {
+                            self.panel.apply_dedicated(prefix, &fx);
+                        }
+                    }
+                    if !skipped.is_empty() {
+                        self.status = Some(format!(
+                            "Samples skipped (over the 16 MiB cap or undecodable): {}",
+                            skipped.join(", ")
+                        ));
                     }
                 }
                 Some(Err(e)) => self.fail(e),

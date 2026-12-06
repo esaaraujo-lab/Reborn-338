@@ -1153,6 +1153,9 @@ pub struct EditorEmbed {
     /// The parameter values of the last load, until the panel has shown them (the host may
     /// apply the editor's changes later).
     pending: Option<Vec<(String, i32)>>,
+    /// A song waiting for the single-machine picker (D7): the file's bytes, the instances
+    /// of this plugin's kind in it, and the selected one (the first, pre-selected).
+    pending_single: Option<(Vec<u8>, Vec<crate::single::Single>, usize)>,
     /// The way to the host's resize request.
     route: Option<HostRoute>,
     /// Where a pattern drag-out leaves its clip for the native drag (`None`: no drag-out).
@@ -1165,6 +1168,7 @@ impl EditorEmbed {
             params,
             gui,
             pending: None,
+            pending_single: None,
             route: None,
             drag: None,
         }
@@ -1265,16 +1269,32 @@ impl Embed for EditorEmbed {
 
     fn load_song(&mut self, file: Option<Vec<u8>>) -> Result<(), String> {
         let changes = match file {
-            Some(b) => self.params.load_song(b)?,
+            Some(b) => {
+                // a single-machine plugin asks which instance to load (D7): one instance
+                // loads straight in; two or more wait for the picker's answer
+                match self.params.pick_for(&b)? {
+                    None => self.params.load_song(b)?,
+                    Some(crate::single::Pick::Load(i)) => self.params.load_song_single(b, i)?,
+                    Some(crate::single::Pick::Ask(instances)) => {
+                        self.pending_single = Some((b, instances, 0));
+                        return Ok(());
+                    }
+                }
+            }
             None => self.params.new_song()?,
         };
+        self.sync_params(changes);
+        Ok(())
+    }
+
+    /// The parameter values of a load, to the host (and the panel, at the next refresh).
+    fn sync_params(&mut self, changes: Vec<(String, i32)>) {
         for (id, v) in &changes {
             if let Some(i) = self.params.ids().iter().position(|x| x == id) {
                 set_param(&self.params, &self.gui, i, *v);
             }
         }
         self.pending = Some(changes);
-        Ok(())
     }
 
     fn set_mod(&mut self, file: Option<&Path>) -> Result<(), String> {
@@ -1291,6 +1311,63 @@ impl Embed for EditorEmbed {
 
     fn take_error(&mut self) -> Option<String> {
         self.params.take_error()
+    }
+
+    /// The single-machine picker's question (D7): which instance of this plugin's kind to
+    /// load from the song that waits. The first is pre-selected; Carregar loads it, Cancelar
+    /// keeps the song that plays.
+    fn show_windows(&mut self, ui: &mut egui::Ui) {
+        let Some((_bytes, instances, selected)) = &mut self.pending_single else {
+            return;
+        };
+        let kind = match self.params.kind() {
+            Some(k) => k,
+            None => {
+                self.pending_single = None;
+                return;
+            }
+        };
+        let mut load: Option<crate::single::Single> = None;
+        let mut cancel = false;
+        egui::Window::new(format!("Qual {} carregar?", kind.name()))
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .show(ui.ctx(), |ui| {
+                ui.label(format!(
+                    "A música tem {} {} — escolha qual carregar neste plugin:",
+                    instances.len(),
+                    kind.name()
+                ));
+                for (i, instance) in instances.iter().enumerate() {
+                    if ui
+                        .radio(*selected == i, instance.name(kind))
+                        .clicked()
+                    {
+                        *selected = i;
+                    }
+                }
+                ui.horizontal(|ui| {
+                    if ui.button("Carregar").clicked() {
+                        load = Some(instances[*selected]);
+                    }
+                    if ui.button("Cancelar").clicked() {
+                        cancel = true;
+                    }
+                });
+            });
+        if cancel {
+            self.pending_single = None;
+        } else if let Some(instance) = load {
+            let (bytes, _, _) = self.pending_single.take().unwrap();
+            match self.params.load_song_single(bytes, instance) {
+                Ok(changes) => self.sync_params(changes),
+                Err(e) => {
+                    // the panel shows the error at the next refresh (take_error)
+                    self.params.fail_load(e);
+                }
+            }
+        }
     }
 
     fn request_size(&mut self, size: egui::Vec2) -> Option<bool> {
