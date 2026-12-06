@@ -185,6 +185,27 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   Windows não foi executado (sem Windows aqui); o conteúdo do `.zip`
   confere. Próximo: QC de novo (a HEAD mudou desde o QC anterior) e o
   merge fica com o supervisor (revisor pendente + item 8 na frente).
+- QC (06/12 13:36, skill `qc-reborn-338`, HEAD `d04b28c`): **APROVADO**.
+  Checklist: (1) roadmap — fix do deploy standalone, nada de fase
+  posterior; (2) plano — todos os critérios com evidência (comparação
+  em `state.md`, 24 runs apagadas com 0 falhas restantes verificadas via
+  API, hipótese antes da mudança, run verde `47672492608`, executáveis
+  verificados por download + execução do `orb` Linux); (3) gates —
+  `qc.sh --ui` N/A (nenhuma mudança de código Rust; YAML válido,
+  `bash -n` OK nos scripts; lista das 9 falhas intocada por construção);
+  (4) compatibilidade — nenhum código tocado, motor bit-exato por
+  construção (opt-level muda velocidade, não resultados); (5) skins —
+  intocadas; (6) regras — assuntos `ci:`/`docs:`, ≤72 caracteres, sem
+  `#N`, nenhum push no main, nenhum dispatch de `release.yml`, nenhuma
+  tag, `state.md` atualizado; (7) sem regressões — árvore limpa, diff vs
+  main = 4 arquivos só (`standalone.yml`, `build.sh`,
+  `package-standalone.sh`, `state.md`); (8) decisões — nenhuma decisão
+  do Elton tomada aqui; o tradeoff do O0 (binários Windows sem otimização
+  LLVM; investigar o gatilho do LLVM em O1+ ou dividir o crate fica
+  para um front futuro) está registrado acima. Observação: o job
+  `rolling release` publica em todo `workflow_dispatch` por desenho do
+  workflow — os 10 assets novos já estão no `standalone-latest` antes
+  do merge; o merge faz o workflow produzi-los em todo push no main.
 
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
