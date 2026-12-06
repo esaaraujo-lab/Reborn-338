@@ -55,6 +55,38 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   controle de UI; os parâmetros `fx_tr808_*` persistem no `.rbse` e a banda opt-in
   continua existindo).
 
+
+- **Gates (final, 05–06/12):** fmt pinado ok; `orb-ui-art gen` ok (405 arquivos);
+  `orb-ui-art check` ok — **403 parts × 3 escalas, 0 problemas** (2ª tentativa,
+  ~57 min sob carga; a 1ª morreu com SIGTERM). `cargo check -p orb-ui` ok (retry
+  de 2m48s com target aquecido; a 1ª tentativa morreu com SIGTERM aos ~56 min).
+  Clippy `-p orb-ui -p orb-ui-art --all-targets` ok (5m41s) — exigiu 2 correções:
+  `#[allow(clippy::too_many_arguments)]` no `mix_column` (o 8º parâmetro `fx`
+  estourou o teto de 7; o allow segue o precedente do crate — `font.rs`,
+  `svg.rs`, `parts.rs`) e a remoção de uma linha em branco após doc comment em
+  `STEP_X0_S3M` (pré-existente no main, commit `e00bd4d`).
+- **Testes-alvo (binários diretos em `target/debug/deps`, logs em `/tmp/test-808/`):**
+  lib 237 passed 0 failed 1 ignored; menu 80/80; interaction 23/23; rbsx 2/2;
+  classic 9/9; `corpus_golden` 4/4. Falhas restantes = SÓ as 9 pré-existentes do
+  main, lista inalterada: wired 39/6, skin 0/2, part_textures 1/1.
+- **Dois testes quebraram pela remoção da placa (não pelo MIX) e foram atualizados
+  (commit `64af921`) — a frente da placa (`083a8b3`) não os tinha coberto:**
+  (1) menu task-309 `the_mod_window_falls_back_to_the_standard_splash...` →
+  reescrito (nome do main mantido na integração,
+  `the_mod_info_says_no_splash_picture_for_mods_without_one`, com os asserts
+  mais fortes deste branch, `splash_in_frame_size() == None`, acrescentados)
+  (sem janela, `splash_in_frame_size()` é None; Mods > Info continua distinguindo
+  sem/quebrado/próprio splash); (2) classic `the_classic_skin_has_the_modern_controls`
+  → `tr808.mod_view` excluído do lado classic (a classic congelada mantém a janela;
+  a modern não) + assert pré-fade do crossfade (task-268) invertido
+  (`splash_in_frame()` é falso sem fade e sem modview; durante o fade continua
+  verdadeiro, asserts mantidos). Maquinaria do splash MANTIDA (serve o fade classic
+  e Mods > Info).
+- **Verificação visual:** preview `panel_1x.png` regenerado — MIX da 808 = activity/
+  solo/meter + PAN + fader + EQ HI/MID/LO; sem knobs/labels de FX, sem tecla C,
+  sem placa; PATTERN, painel central e steps intocados.
+- **Não feito:** `scripts/qc.sh --ui` (VM sem ALSA headers — fica para o parent).
+  Deploy no Pages NÃO feito (integração + deploy com o parent).
 ## 2026-12-06 (Integração do preenchimento da 808 no main — item 3b)
 
 - **O que é:** rebase do `808-preenchimento-orb` (`8da07d7`, 1 commit, revisor MERGE 02:19,
