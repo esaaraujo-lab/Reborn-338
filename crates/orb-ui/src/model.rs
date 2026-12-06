@@ -1964,11 +1964,21 @@ impl Panel {
         }
     }
 
-    /// Whether the mixer's channel `c` (0..=3) sounds: on, and either no SOLO is
+    /// Whether the mixer's channel `c` (0..=4) sounds: on, and either no SOLO is
     /// held anywhere or this channel is soloed.
     pub fn channel_active(&self, c: usize) -> bool {
-        self.toggle_on(&format!("mixer{}.mute", c + 1))
-            && (self.solo.iter().all(|s| !s) || self.solo[c])
+        // The sampler's bus (channel 4) has no engine channel: its `mixer5.mute`
+        // is a UI mute flag, not the enabled byte the other channels adopt from
+        // the engine's mixer — so its on state is the bus enable itself (the
+        // pattern column's on switch, and its own mute), as `App::sampler_settings`
+        // computes it. Reading `mixer5.mute` as an enabled byte kept the sampler's
+        // activity LED dark while the sampler played.
+        let on = if c == 4 {
+            self.sampler_enabled && !self.toggle_on("mixer5.mute")
+        } else {
+            self.toggle_on(&format!("mixer{}.mute", c + 1))
+        };
+        on && (self.solo.iter().all(|s| !s) || self.solo[c])
     }
 
     // ---- the drum machines' FLIP faces (the ORB-338X fork's) ----------------------------
@@ -3148,6 +3158,29 @@ mod tests {
         p.events.clear();
         p.press("mix808.activity", 0.0);
         assert!(!p.toggle_on("mixer3.mute"));
+    }
+
+    #[test]
+    fn the_sampler_mix_activity_led_follows_the_sampler_bus() {
+        let mut p = Panel::new();
+        let activity = |p: &Panel| p.look(&ctl("mixs3m.activity", "mixs3m", "chanled"), 0.0);
+        // a fresh panel has the sampler enabled: its MIX activity LED is lit
+        assert_eq!(activity(&p), Look::OnOff(true));
+        // the pattern column's on switch turns the bus — and the LED — off, and on again
+        p.press("pattern_s3m.on", 0.0);
+        assert_eq!(activity(&p), Look::OnOff(false));
+        p.press("pattern_s3m.on", 0.0);
+        assert_eq!(activity(&p), Look::OnOff(true));
+        // pressing the activity LED itself mutes the bus: LED dark, and back on
+        p.press("mixs3m.activity", 0.0);
+        assert_eq!(activity(&p), Look::OnOff(false));
+        p.press("mixs3m.activity", 0.0);
+        assert_eq!(activity(&p), Look::OnOff(true));
+        // soloing another channel darkens it; soloing the sampler lights it again
+        p.press("mix808.solo", 0.0);
+        assert_eq!(activity(&p), Look::OnOff(false));
+        p.press("mixs3m.solo", 0.0);
+        assert_eq!(activity(&p), Look::OnOff(true));
     }
 
     #[test]
