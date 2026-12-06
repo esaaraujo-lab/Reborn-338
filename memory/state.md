@@ -68,7 +68,27 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   um por vez) e que o OOM é DENTRO do processo único do rustc (codegen do
   orb-engine sozinho por ~3,5 min antes de morrer) — não é pressão agregada.
   Tentativa 2: somar `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256` (módulos LLVM
-  ~16× menores) nos dois passos de build, só no Windows.
+  ~16× menores) nos dois passos de build, só no Windows. Run `47664463145`:
+  FALHOU de novo, mesmo erro — e MAIS RÁPIDO (~46 s de codegen vs ~3,5 min).
+  O `-C codegen-units=256` aparece no comando rustc que falhou, então a env
+  pegou: mais unidades = mais threads de codegen em paralelo, cada uma com
+  seu contexto LLVM — o pico CRESCE com o nº de unidades. Conclusão: o
+  mínimo é UMA unidade (codegen single-thread, um módulo LLVM).
+- Adendo do Elton (12:11, "Corrigir e deployar os zip os instaladores"):
+  tentativa 3 = `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1` (troca o 256 por 1)
+  nos dois passos do standalone.yml, só no Windows. O mesmo OOM bloquearia
+  o `release.yml` (perfil dist: LTO fat + 1 unidade — o módulo LTO do
+  programa inteiro é o devorador de memória lá): `scripts/build.sh` agora
+  serializa o build nativo Windows (`CARGO_BUILD_JOBS=1`) e desliga o LTO
+  fat só nesse target (`CARGO_PROFILE_DIST_LTO=off`), então o fix vale para
+  os DOIS workflows. `release.yml` NÃO foi disparado (proibido) — a parte
+  dist/LTO fica sem prova até o deploy da release.
+- Linux no rolling release: o `standalone.yml` só tinha Windows + macOS —
+  por isso a aba Linux da landing page não tinha download. Adicionados os
+  targets `x86_64-unknown-linux-gnu` (ubuntu-22.04) e
+  `aarch64-unknown-linux-gnu` (ubuntu-22.04-arm) + passo de instalar os
+  headers ALSA (`libasound2-dev`, igual ao `release.yml`). Prova nova: a run
+  do `standalone.yml` tem que ficar verde nos 3 SOs + rolling release.
 
 ## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
 
