@@ -88,7 +88,13 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   targets `x86_64-unknown-linux-gnu` (ubuntu-22.04) e
   `aarch64-unknown-linux-gnu` (ubuntu-22.04-arm) + passo de instalar os
   headers ALSA (`libasound2-dev`, igual ao `release.yml`). Prova nova: a run
-  do `standalone.yml` tem que ficar verde nos 3 SOs + rolling release.
+  do `standalone.yml` tem que ficar verde nos 3 SOs + rolling release. Run
+  `47666060596` (tentativa 3): Linux x86_64 e aarch64 VERDES, macOS VERDES,
+  rolling release VERDE — só o Windows falhou de novo (mesmo OOM, codegen
+  de 1 unidade por ~2,8 min antes de morrer). Tentativa 4: somar
+  `CARGO_PROFILE_RELEASE_OPT_LEVEL=2` (O2 em vez de O3) nos dois passos do
+  standalone.yml + `CARGO_PROFILE_DIST_OPT_LEVEL=2` no `build.sh` (Windows
+  nativo).
 
 ## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
 

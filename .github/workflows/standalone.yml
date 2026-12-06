@@ -13,20 +13,24 @@
 # release.yml on a `v*` tag; this workflow is the lighter standalone-only deploy.
 #
 # Windows x86_64 builds serialized (CARGO_BUILD_JOBS=1) with a single codegen unit
-# (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1), both build steps below: the Windows
+# and opt-level 2 (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1,
+# CARGO_PROFILE_RELEASE_OPT_LEVEL=2), both build steps below: the Windows
 # runner OOMs rustc compiling orb-engine at opt-level 3 (rustc-LLVM ERROR: out
 # of memory, run 47661856098). Attempt 1 (jobs=1 only, run 47663801923) still
-# OOM'd — the log proves it is inside the single rustc process. Attempt 2
-# (jobs=1 + 256 units, run 47664463145) still OOM'd, FASTER (~46 s vs ~3.5 min):
-# more units means more parallel codegen threads, each with its own LLVM
-# context, so the peak grows with the unit count. One unit is the minimum:
-# single-threaded codegen, one LLVM module. macOS and Linux builds unchanged
-# (parallel, 16 units, as before).
+# OOM'd — inside the single rustc process. Attempt 2 (jobs=1 + 256 units, run
+# 47664463145) still OOM'd, FASTER (~46 s vs ~3.5 min): more units means more
+# parallel codegen threads, so the peak grows with the unit count. Attempt 3
+# (jobs=1 + 1 unit, run 47666060596) still OOM'd (~2.8 min of single-threaded
+# codegen): the peak is invariant to jobs and units, so the remaining lever is
+# the optimization level — O2 runs far less aggressive inlining/vectorization
+# than O3. The engine stays bit-exact (f64, no FMA, operand order from source;
+# opt-level changes speed, not results). macOS and Linux builds unchanged
+# (parallel, 16 units, O3, as before).
 #
 # The same OOM class blocks release.yml's Windows package job (dist profile:
 # fat LTO, one unit — the whole-program LTO module is the memory hog there):
-# scripts/build.sh serializes the native Windows build and turns LTO off on
-# that target, so the fix covers both workflows.
+# scripts/build.sh serializes the native Windows build, turns LTO off and drops
+# opt-level to 2 on that target, so the fix covers both workflows.
 name: standalone
 
 on:
@@ -83,6 +87,7 @@ jobs:
           if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
             export CARGO_BUILD_JOBS=1
             export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+            export CARGO_PROFILE_RELEASE_OPT_LEVEL=2
           fi
           cargo build --release --locked --target "${{ matrix.target }}" --bin orb --bin orb-play --bin OpenRB-338
       - name: Package (stable)
@@ -95,6 +100,7 @@ jobs:
           if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
             export CARGO_BUILD_JOBS=1
             export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+            export CARGO_PROFILE_RELEASE_OPT_LEVEL=2
           fi
           cargo build --release --locked --target "${{ matrix.target }}" -p orb-ui --features rack-modular,skin-nova,fx-dedicado,vst-host --bin OpenRB-338
       - name: Package (experimental)

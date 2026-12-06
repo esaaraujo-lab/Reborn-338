@@ -106,12 +106,14 @@ case $os in
             rustup target add "$target"
             # Native Windows build: the runner OOMs rustc compiling orb-engine at
             # opt-level 3 (rustc-LLVM ERROR: out of memory, standalone runs
-            # 47661856098/47663801923/47664463145). Same OOM class as the
+            # 47661856098/47663801923/47664463145/47666060596). Same OOM class as the
             # standalone workflow (one codegen unit already, so the remaining
-            # lever is the whole-program LTO module): serialize the build and
-            # turn fat LTO off on this target only; macOS/Linux keep LTO.
+            # levers are the whole-program LTO module and the optimization
+            # level): serialize the build, turn fat LTO off and drop opt-level
+            # to 2 on this target only; macOS/Linux keep LTO and O3.
             export CARGO_BUILD_JOBS=1
             export CARGO_PROFILE_DIST_LTO=off
+            export CARGO_PROFILE_DIST_OPT_LEVEL=2
             cargo build "${cargo_args[@]}"
         else
             command -v cargo-xwin >/dev/null || {
