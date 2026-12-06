@@ -3,6 +3,32 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração do kit padrão de 11 lanes no sampler — item 6)
+
+- Rebase do branch `sampler-default-kit` sobre o main `260b241` (base
+  original `197b566`): conflitos SÓ em `memory/state.md` (log compartilhado,
+  resolvidos com a versão do main; a entrada da frente volta aqui). Diff
+  final vs main: SÓ o kit — 11 WAVs em `assets/samples/default-kit/`
+  (4,31 MiB), `default_kit.rs` novo, `App::fresh()` carrega o kit
+  (`load_default_kit` + `Link::flush_backlog`), `lib.rs` +1, `menu.rs`,
+  `tests/menu.rs` +46. Layout, 808/909/303, arte e motor intocados.
+- Gates: fmt pinado ok; `check -p orb-ui` ok; wasm lib check ok; clippy
+  `-D warnings` ok; art 402 parts × 3 scales, 0 problems; lib 244/0/1
+  (242 + 2 do kit); menu 82/82; interaction 23/23; rbsx 2/2;
+  corpus_golden 4/4; classic 9/9; frame_cost 1/1; plugin editor
+  (unificado) 40/2 (os 2 pré-existentes de altura). Os 9 conhecidos
+  conferidos por nome com `~/workspace/ui-known9.log`, sem crescer.
+  QC APROVADO.
+- Bloqueio encontrado e resolvido no caminho: a suíte lib morria com
+  `futures-util` sem diagnóstico — causa raiz era cota de disco
+  ("Disk quota exceeded" ao escrever em `target/`); liberei ~32 GiB
+  apagando `target/` dos worktrees já mergeados (placa, layout,
+  808fill, 808mix, 303fundo, fix-midi-wasm) e a suíte passou na
+  retomada. Lição: antes de um gate pesado, conferir a cota; os
+  `target/` dos merges concluídos são descartáveis.
+- Decides abertos, não decididos: `frame_cost`, PATTERN esquerda/direita,
+  re-chaveamento `mixer5.*` para `mixs3m.*`, plugin VST não carrega o
+  kit (começa com o sampler vazio — item 13).
 
 ## 2026-12-06 (Integração do fundo industrial das 303 no main — item 5)
 
