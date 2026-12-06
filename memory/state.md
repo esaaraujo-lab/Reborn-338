@@ -3,6 +3,102 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+
+# 808-preenchimento-orb — preencher a 808 (Vazio 2), re-derivando do ORB (Elton 05/12 19:57)
+
+Ordem: "o 808 e 909 vc não ajustou e preencheu o sistema na horizontal" — zero
+vãos. A frente layout-review (branch `layout-review-sampler-909`, HEAD
+`32a86d3`) confirmou: Vazio 2 = retângulo preto da 808 (conteúdo interativo
+termina 358,6, MIX em 538 → vão de 179,4 px). Correção da ordem 14:51: a 808
+NÃO é a referência — o padrão é a **808 do ORB**.
+
+## Derivação (tudo ×448/366 = 1,224 sobre a geometria do ORB, NUNCA sobre as
+## coords atuais — elas já não são as do ORB)
+
+- LEVEL: ORB local 14+29,5j → 17,1+36,1j (último 414,3, termina 520,3 abs).
+- Steps: ORB local 9,5+22i, w 17 → x0 11,6, dx 26,9, **parte alargada
+  12,6→20,8** (17×1,224, igual ao ORB; sem alargar o último terminaria
+  517,7 e os vãos entre teclas seriam 14,3 px contra 5 px no ORB) — último
+  termina ~526 abs.
+- Mute/solo: ORB 57,5+29,5(k−1) → 70,4+36,1(k−1); último termina 528,5 abs.
+- Slot switches: ORB 103,86..221,68 → 127,1..271,4; FLIP 12→14,7; face FLIP:
+  KIT 9,75→11,9, PAN = LEVEL, lâmpadas FX = PAN−8,6.
+- Chips: legenda 11,6→14,2 (w 17,8→21,8), superior 78,6→123,8; FG_TR808
+  (78,0,107,0)→(123,1,167,6); grelha (14,338)→(17,1,413,7); rótulos nos
+  centros dos knobs/botões (LEVEL 23,6+36,1j; FLIP 23,2; KIT 23,6);
+  "STEP SEQUENCER" no centro dos steps (224,0).
+- Strip: (14,256)→(9,6,430,4) (x0 = step x0−2, w = 16×dx — NÃO escala
+  uniforme do atual). Células legenda (12,2, 36,1, 0), superior (123,1, 36,1, 3).
+- Placa removida junto (espelho exato de `fix-808-placa` `6f413b9`): `mod_view`
+  sai do builder, partes `mod_view`/`mod_view_glass` e consts
+  `MOD_VIEW_808`/`MOD_PICTURE`/`MOD_NAME*` somem; painter/splash ficam
+  (clássica + Mods > Info). Contagem 827→826.
+- Hit maths (`before::`) em coords ABSOLUTAS (origem 90,0), como o spread da
+  909 na branch layout-review: 12,2/36,1/9,6/26,9 não são exatos em f32 e a
+  conta relativa arredonda um quarto de pixel de fronteira ao contrário da
+  skin. Sweep do teste estendido a 518+100 (a seção tem 518 px).
+- NÃO tocar: 909, sampler, 303s, rack superior. NÃO mergear no main, não
+  deployar. Tetos do `frame_cost` NÃO mexer (Decide do Elton aberto).
+
+## Verificação do `gen` (05/12 ~23:35)
+
+`orb-ui-art gen` ok: 405 arquivos, `mod_view.svg`/`mod_view_glass.svg`
+removidos. `layout.tsv` confere: `mod_view` 0 ocorrências; step16
+(505,1 + 20,8) termina 525,9 abs; ch_level 504,3+13 = 517,3 abs; mute11
+521,4+7 = 528,4 abs; strip (99,6, 430,4); legenda (102,2, 433,2,
+cells=102.2:36.1:0); superior (213,1, 180,5, cells=213.1:36.1:3);
+select_bd (140,3, 21,8); kit FLIP 101,9; pan11 504,2; fx11_0 495,6.
+Correção ao número da spec: LEVEL termina **517,3** abs, não 520,3 — a
+spec espalhou a borda direita do knob; o precedente da 909 mantém o tamanho
+da parte fixo (13 px), então o fim é borda esquerda espalhada + 13. O
+conteúdo mais à direita é o mute11 (528,4), a 9,6 px do MIX (538): zero vão.
+
+## Gates finais (06/12 ~05:00, todos na worktree, CARGO_INCREMENTAL=0, JOBS=1)
+
+- fmt pinado (`cargo +nightly-2026-10-18 fmt --all --check`): LIMPO.
+- `cargo check -p orb-ui`: LIMPO (8m04s).
+- art check: 403 partes × 3 escalas, 0 problemas.
+- lib orb-ui: **237 passed, 0 failed, 1 ignored**.
+- menu: **80/80**. rbsx: **2/2**. classic: **9/9**. interaction: **23/23**.
+- wired: **39 passed, 6 failed** — exatamente as 6 conhecidas (3 double-click,
+  effect arrows, transport msg 35, wind bar).
+- part_textures: 1 passed, 1 failed (a conhecida). skin: 0 passed, 2 failed
+  (as 2 conhecidas). Lista das 9 **inalterada**.
+- `frame_cost`: falha pré-existente, **melhor** que a base: 1014 shapes /
+  926 meshes (nativo) e 1016/962 (2x) contra base `197b566` medida no mesmo
+  binário: 1018/928 e 1020/969. O comentário do teste ("975 shapes") está
+  desatualizado — a base já falha. Tetos NÃO mexidos (Decide do Elton aberto).
+  Contagem de elementos no `panel.svg` confirma: arte perdeu 7 elementos
+  (mod_view), não ganhou nenhum.
+- corpus_golden (orb-engine): **4/4**.
+- clippy: orb-ui lib 0 warnings; orb-ui-art 1 warning pré-existente
+  (`layout.rs:818`, linha vazia após doc comment — mesmo da base, só mudou
+  o número da linha; área do sampler, não tocada aqui).
+- plugin editor (`cargo test -p orb-plugin -p orb-ui --test editor`, unificação
+  de features): **40 passed, 2 failed** — as 2 pré-existentes de altura do
+  painel (espera 647, painel tem 762 — PANEL_H 740, 5 fileiras), achado do
+  fix-808-placa, fora de escopo. Nota: `cargo test -p orb-plugin --test editor`
+  SOZINHO não compila nem na base (`generate.rs:37` usa `eframe` sem gate,
+  e orb-plugin constrói orb-ui com `default-features = false`) — pré-existente,
+  `generate.rs`/Cargo.tomls intocados por este diff; o QC/revisor roda com
+  unificação de features como acima.
+- 3 testes corrigidos após a primeira rodada (interaction drag, wired step
+  buttons, classic instrument selection — todos geometria hard-coded da 808
+  antiga) e re-rodados: os 3 passam; suítes completas re-rodadas confirmam
+  os números acima.
+
+## QC (skill qc-reborn-338, 06/12)
+
+APROVADO: roadmap (Fase 1 Skin, item 3 do plano sequencial), plano com
+evidência (layout.tsv + gates acima), gates verdes exceto as 9 conhecidas +
+frame_cost/editor pré-existentes (ambos melhores ou iguais à base),
+compatibilidade (corpus_golden 4/4, sem mudança de engine/formato), skins
+(moderna só; asset clássico intocado), regras do repo (1 commit, assunto
+59 caracteres, sem push ao main, sem deploy), sem regressões, Decides
+registrados (PATTERN Decide segue aberto; correção 520,3→517,3 documentada
+como consequência do tamanho fixo da parte, precedente da 909).
+
+
 ## 2026-12-06 (Integração da placa da 808 no main)
 
 - **O que é:** rebase do `fix-808-placa` (`6f413b9`, 1 commit, revisor MERGE 22:44,

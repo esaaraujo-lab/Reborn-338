@@ -1993,10 +1993,11 @@ Propellerhead mark).
   loop toggle 15 x 18 at (317, 3) (the bat toggle and its LED).
 - The 909's step keys are 16.4 x 16.8 at (35.5 + 25.7 i, 85.4) — the ORB's
   (29 + 21 i) spread by 448/366, so the keys run to the MIX column — and the
-  808's 12.6 x 19 at (16 + 16 i, 90.2); the step strips' cells (16 px from
-  x 14 for the 808, 25.7 px from x 31.8 for the 909) are unchanged in shape,
-  their rows are y 90..110 (808) and 85..103 (909), and the 909's name row selects in
-  y 74..84 (the step keys start below it).
+  808's 20.8 x 19 at (11.6 + 26.9 i, 90.2) — the ORB's (9.5 + 22 i) spread by
+  448/366, so its keys run to the MIX column too; the step strips' cells
+  (26.9 px from x 9.6 for the 808, 25.7 px from x 31.8 for the 909) are
+  unchanged in shape, their rows are y 90..110 (808) and 85..103 (909), and
+  the 909's name row selects in y 74..84 (the step keys start below it).
 - The 303 has the original's Rest LED again (control `tb303_N.rest_led`, lit when the edit step
   rests), beside the Note LED.
 

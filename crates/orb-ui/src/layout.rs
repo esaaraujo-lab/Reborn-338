@@ -233,7 +233,7 @@ mod tests {
         for (k, name) in art::NAMES_808.into_iter().enumerate() {
             let m = mark(&format!("tr808.mark_{name}"));
             let (x, y, w, h) = art::LEGEND_808;
-            assert!(close(m.x, o8.0 + x + 22.0 * k as f32) && close(m.y, o8.1 + y));
+            assert!(close(m.x, o8.0 + x + 36.1 * k as f32) && close(m.y, o8.1 + y));
             assert_eq!(
                 (m.w, m.h, m.part.as_str()),
                 (w, h, format!("sel808_{name}").as_str())
@@ -242,7 +242,7 @@ mod tests {
         for (k, name) in art::UPPER_808.into_iter().enumerate() {
             let m = mark(&format!("tr808.mark_{name}"));
             let (x, y, _, _) = art::UPPER_CHIP_808;
-            assert!(close(m.x, o8.0 + x + 22.0 * k as f32) && close(m.y, o8.1 + y));
+            assert!(close(m.x, o8.0 + x + 36.1 * k as f32) && close(m.y, o8.1 + y));
             assert_eq!(m.param("upper"), Some("1"));
         }
         for (i, name) in art::NAMES_909.into_iter().enumerate() {

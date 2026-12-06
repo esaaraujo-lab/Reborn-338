@@ -808,7 +808,7 @@ fn the_303_step_editor_edits_the_pattern_as_the_original() {
 fn the_808_step_buttons_edit_the_selected_instrument_live() {
     let mut h = Harness::new();
     let o = layout::TR808_ORIGIN;
-    let strip = |step: usize| Pos2::new(o.0 + 16.0 + 16.0 * step as f32 + 8.0, o.1 + 91.0 + 8.0);
+    let strip = |step: usize| Pos2::new(o.0 + 11.6 + 26.9 * step as f32 + 10.4, o.1 + 91.0 + 8.0);
     // BD is selected at start: instrument 1. Drag over steps 1..4 from an empty step lights all.
     h.move_to(strip(0));
     h.down(Modifiers::NONE);
@@ -820,8 +820,8 @@ fn the_808_step_buttons_edit_the_selected_instrument_live() {
             .map(|s| dev(Device::Tr808, 62, &[0, s, 1, 1]))
             .collect::<Vec<_>>()
     );
-    // select the snare from the legend row (x 10 + 22 i) and set step 5
-    h.click_at(Pos2::new(o.0 + 10.0 + 22.0 * 2.0 + 11.0, o.1 + 78.0));
+    // select the snare from the legend row (x 12.2 + 36.1 i) and set step 5
+    h.click_at(Pos2::new(o.0 + 12.2 + 36.1 * 2.0 + 18.0, o.1 + 78.0));
     h.click_at(strip(4));
     assert_eq!(h.take_log(), vec![dev(Device::Tr808, 62, &[0, 4, 2, 1])]);
     // a click on a lit step erases it

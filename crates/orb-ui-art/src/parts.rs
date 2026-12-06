@@ -2336,10 +2336,11 @@ pub const NAMES_808: [&str; 12] = [
     "AC", "BD", "SD", "LT", "MT", "HT", "RS", "CP", "CB", "CY", "OH", "CH",
 ];
 pub const UPPER_808: [&str; 5] = ["LC", "MC", "HC", "CL", "MA"];
-/// The 808's chips: the legend row's at (11.6 + 22 i, 72.6), 17.8 x 9.2; the upper labels' at
-/// (78.6 + 22 k, 44.4), 17.8 x 8.8.
-pub const LEGEND_808: (f32, f32, f32, f32) = (11.6, 72.6, 17.8, 9.2);
-pub const UPPER_CHIP_808: (f32, f32, f32, f32) = (78.6, 44.4, 17.8, 8.8);
+/// The 808's chips: the legend row's at (14.2 + 36.1 i, 72.6), 21.8 x 9.2; the upper labels'
+/// at (123.8 + 36.1 k, 44.4), 21.8 x 8.8 — the ORB's spread by 448/366, so the row runs to
+/// the MIX column.
+pub const LEGEND_808: (f32, f32, f32, f32) = (14.2, 72.6, 21.8, 9.2);
+pub const UPPER_CHIP_808: (f32, f32, f32, f32) = (123.8, 44.4, 21.8, 8.8);
 
 /// An 808 chip of w x h at (x, y) with its label; selected, lighter with an orange ring.
 fn chip808(s: &mut Svg, x: f32, y: f32, w: f32, h: f32, label_: &str, sel: bool, shadow: bool) {
@@ -2474,11 +2475,11 @@ fn bg_808_face(s: &mut Svg, flip: bool) {
             circle(s, sx, sy, 2.2, "#3a3c40", "");
         }
         // the perforated grille strip between the knobs and the step keys, from
-        // the approved background (14..352 of its 366 px; the legend chips paint
-        // over its middle)
+        // the approved background, spread by 448/366 with the row (17.1..430.8
+        // of the 518 px panel; the legend chips paint over its middle)
         let grille = s.uid("meshB808");
         s.raw(&format!(
-            r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="#000000" fill-opacity="0.55"/><circle cx="3.2" cy="3.2" r="0.6" fill="#ffffff" fill-opacity="0.15"/></pattern></defs><rect x="14" y="74" width="338" height="9" fill="#1b1d1f"/><rect x="14" y="74" width="338" height="9" fill="url(#{grille})"/><rect x="14" y="74" width="338" height="9" fill="none" stroke="#3a3d41" stroke-width="0.7"/>"##
+            r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="#000000" fill-opacity="0.55"/><circle cx="3.2" cy="3.2" r="0.6" fill="#ffffff" fill-opacity="0.15"/></pattern></defs><rect x="17.1" y="74" width="413.7" height="9" fill="#1b1d1f"/><rect x="17.1" y="74" width="413.7" height="9" fill="url(#{grille})"/><rect x="17.1" y="74" width="413.7" height="9" fill="none" stroke="#3a3d41" stroke-width="0.7"/>"##
         ));
         // the labels stay the ORB's scheme (the approved background's names-on-top
         // would duplicate the legend pills and collide with the LEVEL row): LEVEL
@@ -2487,18 +2488,18 @@ fn bg_808_face(s: &mut Svg, flip: bool) {
         // over each sound's column and FX over the lamps' rows instead.
         let lab = St::plain(LAB_808).w(500).ls(0.1);
         if flip {
-            text(s, 20.5, 7.9, "KIT", 5.3, lab, "");
+            text(s, 23.6, 7.9, "KIT", 5.3, lab, "");
             for i in 1..12 {
-                let x = 20.5 + 22.0 * i as f32;
+                let x = 23.6 + 36.1 * i as f32;
                 text(s, x, 7.9, "PAN", 5.3, lab, "");
                 text(s, x, 29.6, "FX", 5.3, lab, "");
             }
             // FLIP's label, on the second row's label line (the AC column has no
             // second-row knob), over its button
-            text(s, 20.5, 29.6, "FLIP", 5.3, lab, "");
+            text(s, 23.2, 29.6, "FLIP", 5.3, lab, "");
         } else {
             for i in 0..12 {
-                text(s, 20.5 + 22.0 * i as f32, 7.9, "LEVEL", 5.3, lab, "");
+                text(s, 23.6 + 36.1 * i as f32, 7.9, "LEVEL", 5.3, lab, "");
             }
             let row2 = [
                 (1, "TONE"),
@@ -2509,24 +2510,24 @@ fn bg_808_face(s: &mut Svg, flip: bool) {
                 (9, "TONE"),
             ];
             for (i, name) in row2 {
-                text(s, 20.5 + 22.0 * i as f32, 29.6, name, 5.3, lab, "");
+                text(s, 23.6 + 36.1 * i as f32, 29.6, name, 5.3, lab, "");
             }
             // FLIP's label, on the second row's label line (the AC column has no
             // second-row knob), over its button
-            text(s, 20.5, 29.6, "FLIP", 5.3, lab, "");
+            text(s, 23.2, 29.6, "FLIP", 5.3, lab, "");
             for (i, name) in [(1, "DECAY"), (2, "SNAPPY"), (9, "DECAY"), (10, "DECAY")] {
                 let (size, st) = if name == "SNAPPY" {
                     (5.0, lab.ls(0.0))
                 } else {
                     (5.3, lab)
                 };
-                text(s, 20.5 + 22.0 * i as f32, 52.3, name, size, st, "");
+                text(s, 23.6 + 36.1 * i as f32, 52.3, name, size, st, "");
             }
         }
         // "STEP SEQUENCER" over the step keys, orange like the approved background
         text(
             s,
-            144.0,
+            224.0,
             88.0,
             "STEP SEQUENCER",
             5.0,
@@ -2536,14 +2537,14 @@ fn bg_808_face(s: &mut Svg, flip: bool) {
         // (the upper labels' chips lie over the tone knobs' shadows: `fg_tr808`)
         let (lx, ly, lw, lh) = LEGEND_808;
         for (i, name) in NAMES_808.into_iter().enumerate() {
-            chip808(s, lx + 22.0 * i as f32, ly, lw, lh, name, false, true);
+            chip808(s, lx + 36.1 * i as f32, ly, lw, lh, name, false, true);
         }
     }
 }
 
 /// The foregrounds: static art drawn over the controls, where a control's shadow or handle
 /// would otherwise lie over it (part, its rectangle in the section).
-pub const FG_TR808: (f32, f32, f32, f32) = (78.0, 44.0, 107.0, 10.0);
+pub const FG_TR808: (f32, f32, f32, f32) = (123.1, 44.0, 167.6, 10.0);
 pub const FG_PCF: (f32, f32, f32, f32) = (4.0, 103.0, 76.0, 7.0);
 
 fn foregrounds(out: &mut Vec<Part>) {
@@ -2554,7 +2555,7 @@ fn foregrounds(out: &mut Vec<Part>) {
         for (k, name) in UPPER_808.into_iter().enumerate() {
             chip808(
                 s,
-                ux + 22.0 * k as f32 - fx,
+                ux + 36.1 * k as f32 - fx,
                 uy - fy,
                 uw,
                 uh,
@@ -2585,7 +2586,8 @@ fn tr808_controls(out: &mut Vec<Part>) {
             |s| slide_v(s, 0.0, 0.0, 11.0, 17.0, pos),
         ));
     }
-    // the step keys, 12.6 x 19, with their LED at the top
+    // the step keys, 20.8 x 19, with their LED at the top — the ORB's 17 wide
+    // spread by 448/366, so the keys run to the MIX column with the ORB's gaps
     for (color, c) in [
         ("red", "R"),
         ("orange", "O"),
@@ -2595,7 +2597,7 @@ fn tr808_controls(out: &mut Vec<Part>) {
         for (state, on) in [("off", false), ("on", true)] {
             out.push(Part::with_bleed(
                 format!("step808_{color}_{state}"),
-                12.6,
+                20.8,
                 19.0,
                 3.0,
                 |s| {
@@ -2603,7 +2605,7 @@ fn tr808_controls(out: &mut Vec<Part>) {
                         s,
                         0.8,
                         1.0,
-                        12.6,
+                        20.8,
                         18.6,
                         1.2,
                         "#000",
@@ -2613,14 +2615,14 @@ fn tr808_controls(out: &mut Vec<Part>) {
                         s,
                         0.0,
                         0.0,
-                        12.6,
+                        20.8,
                         19.0,
                         1.0,
                         &format!("url(#g808k{c})"),
                         r##"stroke="#0b0b0a" stroke-width="0.45""##,
                     );
-                    rect(s, 0.7, 0.6, 11.2, 0.6, 0.3, "#fff", r#"opacity="0.6""#);
-                    led_round(s, 6.3, 3.2, 1.15, "R", on);
+                    rect(s, 0.7, 0.6, 19.4, 0.6, 0.3, "#fff", r#"opacity="0.6""#);
+                    led_round(s, 10.4, 3.2, 1.15, "R", on);
                 },
             ));
         }
