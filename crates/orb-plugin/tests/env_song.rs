@@ -53,12 +53,7 @@ fn no_env_song_is_a_new_song() {
 #[test]
 fn an_unreadable_env_song_is_ignored() {
     let _guard = lock();
-    unsafe {
-        std::env::set_var(
-            "REBORN_VST_SONG",
-            "/does/not/exist/reborn-vst-song.rbs",
-        )
-    };
+    unsafe { std::env::set_var("REBORN_VST_SONG", "/does/not/exist/reborn-vst-song.rbs") };
     let p = OrbParams::new();
     unsafe { std::env::remove_var("REBORN_VST_SONG") };
     assert!(p.main().doc.song.is_none());

@@ -361,7 +361,11 @@ fn jitter_below_one_step_does_not_relocate() {
         },
     );
     // the pattern waits for the bar line: still not taken at the run's end
-    assert_ne!(at[&44_928], Some(12), "jitter took the pending pattern early");
+    assert_ne!(
+        at[&44_928],
+        Some(12),
+        "jitter took the pending pattern early"
+    );
     // ... and the position still tracks the host exactly (the deadband skips only the locate)
     let (h, after) = host_ticks(&core, &tl);
     assert!(
