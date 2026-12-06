@@ -3715,6 +3715,15 @@ QC (skill `qc-reborn-338`): APROVADO — correção do item 8; sem mudança
 de formato de música (o wire é só o transporte ao vivo do web; nada de
 `.rbs`/`.rbse`); sem arte; sem regressões.
 
+Integração (06/12/2026): rebase sobre main `8510516` sem conflitos (novo
+HEAD `36eca20`, diff vs main só `wire.rs` +45 e este `state.md`); gates
+re-rodados na integração na VM quieta (`CARGO_BUILD_JOBS=1`): fmt pinado
+(`nightly-2026-10-18`) limpo; `cargo check -p orb-ui` limpo; wasm lib
+check limpo; clippy orb-player limpo; orb-player lib 97/97; orb-ui lib
+246/0/1; wired 39/6, skin 0/2, part_textures 1/1, frame_cost 1/0 — os 9
+conhecidos, sem aumento. Merge no main por fast-forward deste branch;
+deploy Pages e verificação ao vivo ficam com o supervisor.
+
 Verificação ao vivo pendente (pai, após merge + deploy): Options >
 Master com som tocando — os 6 medidores (L, R, 303-1, 303-2, 808, 909)
 acendem por segmento conforme o nível, CLIP acende no overload, e o LED
