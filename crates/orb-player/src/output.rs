@@ -19,6 +19,7 @@ use std::time::Instant;
 
 use crate::devices;
 pub use crate::devices::Request;
+use crate::dj::DjMix;
 use crate::resample::Resample;
 use crate::{Audio, RATE};
 use cpal::traits::{DeviceTrait, StreamTrait};
@@ -389,16 +390,27 @@ const NO_LOG: u64 = u64::MAX;
 /// stream's callback, usable without a device.
 pub struct Output {
     audio: Audio,
+    /// The DJ LIVE second deck (`None` outside DJ mode): rendered in the
+    /// same callback block as deck A and mixed by [`DjMix`], one stream,
+    /// one clock, no drift between decks (spec §1.2).
+    deck_b: Option<Audio>,
+    /// The DJ mix (crossfader, per-deck gains, master, split cue).
+    dj_mix: DjMix,
     channels: usize,
+    /// The device's rate in Hz (44.1 kHz when there is no resampler): the
+    /// second deck's resampler is built from it.
+    rate: u32,
     resampler: Option<Resample>,
+    resampler_b: Option<Resample>,
     scratch: Box<[f32; 2 * SCRATCH_FRAMES]>,
+    scratch_b: Box<[f32; 2 * SCRATCH_FRAMES]>,
 }
 
 impl Output {
     /// `audio` for a device of `channels` channels at `rate` Hz (resampled unless 44100).
     pub fn new(audio: Audio, channels: usize, rate: u32) -> Result<Self, Error> {
         let resampler = Self::resampler(channels, rate)?;
-        Ok(Self::with(audio, channels, resampler))
+        Ok(Self::with(audio, channels, rate, resampler))
     }
 
     /// The resampler a device of `channels` channels at `rate` Hz needs (`None` at 44100): the
@@ -417,17 +429,43 @@ impl Output {
         }
     }
 
-    fn with(audio: Audio, channels: usize, resampler: Option<Resample>) -> Self {
+    fn with(audio: Audio, channels: usize, rate: u32, resampler: Option<Resample>) -> Self {
         Output {
             audio,
+            deck_b: None,
+            dj_mix: DjMix::default(),
             channels,
+            rate,
             resampler,
+            resampler_b: None,
             scratch: Box::new([0.0; 2 * SCRATCH_FRAMES]),
+            scratch_b: Box::new([0.0; 2 * SCRATCH_FRAMES]),
         }
+    }
+
+    /// The DJ LIVE second deck's engine (`None`: take it back out). The
+    /// caller builds the deck's [`Audio`] from its engine and hands it over;
+    /// the callback renders it next to deck A from the next block on. A
+    /// device that resamples gets a second resampler for the deck.
+    pub fn set_deck_b(&mut self, deck_b: Option<Audio>) {
+        if deck_b.is_some() && self.resampler.is_some() {
+            self.resampler_b = Resample::new(self.rate).ok();
+        } else {
+            self.resampler_b = None;
+        }
+        self.deck_b = deck_b;
+    }
+
+    /// The DJ mix the callback applies while a second deck is set.
+    pub fn set_dj_mix(&mut self, mix: DjMix) {
+        self.dj_mix = mix;
     }
 
     /// The callback: fills `data` (interleaved, the device's channels). A resampler error makes
     /// the rest of this callback silent and is counted ([`crate::Snapshot::output_errors`]).
+    /// With a second deck set ([`Output::set_deck_b`]), both decks render in the same block
+    /// and are mixed by [`DjMix`] before the write (spec §1.2); without one, the path is the
+    /// rack's own, unchanged.
     pub fn fill<T: SizedSample + FromSample<f32>>(&mut self, data: &mut [T]) {
         let ch = self.channels;
         let silent = T::from_sample(0.0f32);
@@ -449,6 +487,23 @@ impl Output {
                         continue;
                     }
                 }
+            }
+            if self.deck_b.is_some() {
+                let sb = &mut self.scratch_b[..2 * frames];
+                match &mut self.resampler_b {
+                    None => self.deck_b.as_mut().expect("deck_b is some").render_f32(sb),
+                    Some(r) => {
+                        if !r.pull(self.deck_b.as_mut().expect("deck_b is some"), sb) {
+                            failed = true;
+                            self.deck_b.as_mut().expect("deck_b is some").output_error();
+                            chunk.fill(silent);
+                            continue;
+                        }
+                    }
+                }
+                // Mix in place: each output sample reads only its own index of both decks.
+                let mix = self.dj_mix;
+                mix.mix_in_place(s, sb);
             }
             for (f, lr) in chunk.chunks_exact_mut(ch).zip(s.as_chunks::<2>().0) {
                 if ch == 1 {

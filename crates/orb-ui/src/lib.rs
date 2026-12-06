@@ -21,6 +21,7 @@ pub mod collection;
 pub mod controller;
 pub mod crash;
 pub mod default_kit;
+pub mod dj;
 pub mod document;
 pub mod drum_editor;
 pub mod editor_frame;

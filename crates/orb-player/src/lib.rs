@@ -103,6 +103,7 @@
 pub mod control;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod devices;
+pub mod dj;
 pub mod midi;
 /// Native MIDI input/output (midir), the standalone app's MIDI source and the master clock output
 /// (task-188, task-184). Behind the `midi` feature, native only.

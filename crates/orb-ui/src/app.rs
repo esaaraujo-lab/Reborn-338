@@ -364,6 +364,11 @@ pub struct App {
     focus_cached: Option<FocusCached>,
     /// Where the focus mode's back button was drawn last (None: not in focus mode).
     pub focus_back: Option<Rect>,
+    /// The DJ LIVE state (two decks, crossfader, sync, cue): inactive by
+    /// default; the DJ view (P3) turns it on. The rack's document is never
+    /// touched by it — entering DJ mode copies the rack's song into deck A,
+    /// leaving drops the decks and the rack comes back untouched.
+    pub dj: crate::dj::DjState,
     /// The crossfade between the skins in progress (task-268) and the classic overlay's alpha
     /// of the last frame (1 with the classic skin alone, 0 with the modern one alone).
     fade: Option<crate::skin::fade::Fade>,
@@ -552,6 +557,7 @@ impl App {
             focus: None,
             focus_cached: None,
             focus_back: None,
+            dj: Default::default(),
             fade: None,
             overlay_alpha: 0.0,
             splash_in_frame: None,
@@ -2272,6 +2278,15 @@ impl App {
                     s.learn = crate::settings::LearnedSettings::from_map(midi.learned_map());
                     self.settings.set_midi(s);
                     let _ = self.settings.save();
+                }
+                // DJ LIVE (P1–P2): with DJ mode on, the router's DJ actions
+                // (a learned DJ CC, or a note of the active controller) go
+                // to the DJ state; what needs a deck's engine queues there
+                // for the DJ view to drain (P3).
+                if self.dj.active {
+                    for a in midi.take_dj_actions() {
+                        self.dj.apply_action(a.event);
+                    }
                 }
             }
             link.sync(&mut self.panel);

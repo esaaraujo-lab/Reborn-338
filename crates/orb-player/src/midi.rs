@@ -37,6 +37,7 @@
 
 use orb_engine::song::Device;
 
+use crate::dj::DjControl;
 use crate::{Command, Snapshot};
 
 /// The last bar start in ticks (bar 999), the original's locate clamp (`sub_429DBF`).
@@ -320,19 +321,26 @@ pub enum LearnedTarget {
     Knob { device: Device, ctrl: u8 },
     /// A switch: a CC value 64 and up drives the controller to 1, else 0.
     Button { device: Device, ctrl: u8 },
+    /// A DJ control (DJ LIVE mode): the CC value 0..127 drives it, a button
+    /// acting on the press (value 64 and up for a CC-learned button).
+    Dj(DjControl),
 }
 
 impl LearnedTarget {
     /// The mapping's action for a CC value, as [`control_change`] builds it.
     pub fn action(self, value: u8) -> Action {
-        let (device, ctrl, value) = match self {
-            Self::Knob { device, ctrl } => (device, ctrl, value),
-            Self::Button { device, ctrl } => (device, ctrl, u8::from(value >= 64)),
-        };
-        Action::DeviceParam {
-            device,
-            ctrl,
-            value,
+        match self {
+            Self::Dj(control) => Action::Dj { control, value },
+            Self::Knob { device, ctrl } => Action::DeviceParam {
+                device,
+                ctrl,
+                value,
+            },
+            Self::Button { device, ctrl } => Action::DeviceParam {
+                device,
+                ctrl,
+                value: u8::from(value >= 64),
+            },
         }
     }
 }
@@ -509,6 +517,13 @@ pub enum Action {
     },
     /// The keyboard mode changes; no command.
     KeyMode(KeyMode),
+    /// A DJ LIVE control ([`DjControl`]): a knob's CC value 0..127, or a
+    /// button's press (127) / release (0). No command: the DJ state applies
+    /// it to its own deck, not to the rack's engine.
+    Dj {
+        control: DjControl,
+        value: u8,
+    },
 }
 
 impl Action {
@@ -542,7 +557,8 @@ impl Action {
             Action::Bank { .. }
             | Action::Focus(_)
             | Action::Instrument { .. }
-            | Action::KeyMode(_) => {
+            | Action::KeyMode(_)
+            | Action::Dj { .. } => {
                 return None;
             }
         })
@@ -1856,6 +1872,10 @@ pub struct MidiRouter {
     live: Vec<Timed<LiveNote>>,
     /// The learned map (D5/D6): the adaptive anchors and the CC bindings.
     learned: LearnedMap,
+    /// The DJ LIVE note map (note → DJ control) of the active controller,
+    /// empty when DJ mode is off: a note on the mapping channel that matches
+    /// becomes an [`Action::Dj`] instead of a live note or a mapping note.
+    dj_note_map: Vec<(u8, DjControl)>,
     /// What Learn is armed to bind, if the UI armed it.
     learn_armed: Option<LearnTarget>,
     /// The binding Learn just made, for the UI's "last learned" field.
@@ -1882,6 +1902,7 @@ impl Default for MidiRouter {
             learned_actions: Vec::new(),
             live: Vec::new(),
             learned: LearnedMap::default(),
+            dj_note_map: Vec::new(),
             learn_armed: None,
             last_learned: None,
             learned_changed: false,
@@ -1932,6 +1953,26 @@ impl MidiRouter {
         self.learned = map;
     }
 
+    /// Replace the DJ LIVE note map (the active controller's note → control
+    /// pairs; empty turns the DJ note diversion off). The caller (the app,
+    /// on entering DJ mode) sets the map of the chosen controller and clears
+    /// it on leaving, so the rack never sees a DJ button as a live note.
+    pub fn set_dj_note_map(&mut self, map: Vec<(u8, DjControl)>) {
+        self.dj_note_map = map;
+    }
+
+    /// The DJ LIVE [`Action`]s the router kept (a learned DJ CC, or a DJ
+    /// note of the active controller), in input order. Only DJ actions are
+    /// drained; the other view actions stay queued for the panel.
+    pub fn take_dj_actions(&mut self) -> Vec<Timed<Action>> {
+        let (dj, rest): (Vec<Timed<Action>>, Vec<Timed<Action>>) =
+            std::mem::take(&mut self.actions)
+                .into_iter()
+                .partition(|a| matches!(a.event, Action::Dj { .. }));
+        self.actions = rest;
+        dj
+    }
+
     /// Whether the map changed since the caller last asked (a Learn bind or a Clear):
     /// the caller persists it then. Asking clears the flag.
     pub fn take_learned_changed(&mut self) -> bool {
@@ -1974,6 +2015,33 @@ impl MidiRouter {
             let m = self.messages[i];
             self.clock.message(m.time, &m.event);
             if self.learn_feed(m.time, &m.event) {
+                continue;
+            }
+            // A DJ note of the active controller wins over the live notes and
+            // the Standard Mapping, on the mapping channel: the DJ state
+            // applies it to its own deck. The map is empty outside DJ mode.
+            let dj = match m.event {
+                Message::NoteOn {
+                    channel,
+                    note,
+                    velocity,
+                } if channel == self.mapping.channel && velocity > 0 => self
+                    .dj_note_map
+                    .iter()
+                    .find(|(n, _)| *n == note)
+                    .map(|(_, c)| (*c, velocity)),
+                Message::NoteOff { channel, note, .. } if channel == self.mapping.channel => self
+                    .dj_note_map
+                    .iter()
+                    .find(|(n, _)| *n == note)
+                    .map(|(_, c)| (*c, 0u8)),
+                _ => None,
+            };
+            if let Some((control, value)) = dj {
+                self.actions.push(Timed {
+                    time: m.time,
+                    event: Action::Dj { control, value },
+                });
                 continue;
             }
             // a learned CC wins over the Standard Mapping, even with remote off: it is the
@@ -2093,8 +2161,10 @@ impl MidiRouter {
             self.clock.tick(now, snap, out);
         }
         for a in self.learned_actions.drain(..) {
-            if let Some(c) = a.event.command() {
-                out.push(c);
+            match a.event.command() {
+                Some(c) => out.push(c),
+                // a view action (a learned DJ control): keep for the panel
+                None => self.actions.push(a),
             }
         }
         if self.remote {
