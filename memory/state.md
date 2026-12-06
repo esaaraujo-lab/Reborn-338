@@ -3,6 +3,28 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Hotfix do build web: `App::midi` sem gate no wasm32)
+
+- **O que é:** o deploy Pages do merge do MIDI standalone (run 47607371878)
+  FALHOU no build web com `error[E0609]: no field 'midi' on type '&mut app::App'`
+  em `crates/orb-ui/src/app.rs:2189`. Causa: o campo `App::midi` é
+  `#[cfg(not(target_arch = "wasm32"))]`, mas a linha do trava-tempo usava
+  `self.midi` sem o gate — o único uso sem gate no arquivo (os outros, ex.
+  `:2285`, já têm o gate). Os gates da integração não rodaram o build web.
+- **A correção (1 arquivo, +3/−1):** o statement inteiro do trava-tempo passou
+  a ter `#[cfg(not(target_arch = "wasm32"))]`, no padrão do arquivo. No wasm
+  não há runtime MIDI, então pular a chamada é o comportamento correto — o
+  tempo nunca trava por lá. Nada mais mudou (motor MIDI intocado).
+- **Gates:** `cargo check -p orb-ui` (nativo) ok (17m21s); `cargo check
+  --target wasm32-unknown-unknown -p orb-web` ok (9m58s) — o passo exato que
+  falhava no Pages; fmt pinado `nightly-2026-10-18` ok. O `scripts/build-web.sh`
+  completo (release) NÃO foi rodado aqui — o check wasm acima cobre o passo que
+  quebrou; o deploy do Pages (que roda o build completo) é o gate final e fica
+  com o supervisor.
+- **Lição:** todo merge precisa do gate do build web (check wasm de `orb-web`,
+  no mínimo) antes de integrar — o check nativo não pega erros cfg-gated de
+  wasm32. O site ao vivo continua no `fc6d30c` (nada quebrou no ar).
+
 ## 2026-12-06 (Integração do MIDI standalone no main)
 
 - **O que é:** rebase dos 9 commits do `midi-standalone` (`2d54b5e`, base `0d7d8ea`)
