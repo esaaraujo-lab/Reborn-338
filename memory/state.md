@@ -62,6 +62,15 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   - Verdes (NÃO apagar): `47478689247`, `47467461216`, `47423385774`,
     `47388929481`, `47346888776`, `47324874939`, `47324510982`,
     `47323837944`, `47323814003`, `47320510512`, `47310286317`.
+  - Restante (levantamento 06/12 13:11, 5 runs mais antigas, causas
+    diferentes — nenhuma é OOM do Windows): `47274347428` (`ed42641`,
+    04/12 05:30Z, failure — job `rolling release`), `47274167413`
+    (`4514cb2`, 04/12 05:28Z, failure — job `rolling release`),
+    `47221878509` (`a6e787d`, 03/12 22:52Z, failure — job
+    `x86_64-apple-darwin` cancelled), `47216447501` (`15b3197`, 03/12
+    22:21Z, failure — job `aarch64-apple-darwin` cancelled),
+    `47207610932` (`16a4f74`, 03/12 21:31Z, failure — job
+    `aarch64-apple-darwin` cancelled). Também apagadas (registro acima).
   - Exceção verificada no log da tentativa 5 (job `146143504967`):
     `Compiling orb-engine` 15:52:49Z → 15:53:24Z `The runner has received a
     shutdown signal` + exit 143 — sem mensagem de OOM do rustc (diferente
