@@ -76,8 +76,8 @@ impl SvgSkin {
 
     /// The skin of only the row `row` (None: no such row): the focus mode's one module
     /// alone — the row's sections of the layout and of every layer, rebased to their
-    /// bounding box (the pattern bars and the row's focus area widen rows 0..=3 to
-    /// 510, the sampler's mixer to 592), the logo left out. The row's focus area
+    /// bounding box (every row is 592 x 115: the pattern bars and the row's focus
+    /// area span the panel's width), the logo left out. The row's focus area
     /// keeps the row's own index, so the controller's row focus stays the row.
     pub fn focused_skin(&self, row: usize) -> Option<Arc<SvgSkin>> {
         let keep = |c: &Ctl| super::row_of_section(&c.section) == Some(row);
@@ -135,6 +135,73 @@ impl SvgSkin {
             marks: rebase(&self.marks),
         }))
     }
+
+    /// The skin of the rows `rows` side by side: the focus mode's strip of modules
+    /// on a wide screen. Each row's focused skin, rebased to its place in the
+    /// strip: the modules in rack order, [`crate::app::FOCUS_MARGIN`] of desk
+    /// between them, each centered vertically in the strip (the rows are all
+    /// 592 x 115, so the centering is a no-op until a row's size changes). None
+    /// when a row has no focused skin.
+    pub fn focused_strip(&self, rows: &[usize]) -> Option<Arc<SvgSkin>> {
+        if rows.is_empty() {
+            return None;
+        }
+        let modules: Vec<Arc<SvgSkin>> = rows
+            .iter()
+            .map(|&r| self.focused_skin(r))
+            .collect::<Option<Vec<_>>>()?;
+        let gap = crate::app::FOCUS_MARGIN;
+        let width =
+            modules.iter().map(|m| m.layout.size.x).sum::<f32>() + gap * (modules.len() - 1) as f32;
+        let height = modules.iter().map(|m| m.layout.size.y).fold(0.0, f32::max);
+        let shift = |rows: &[Ctl], dx: f32, dy: f32| -> Vec<Ctl> {
+            rows.iter()
+                .map(|c| {
+                    let mut c = c.clone();
+                    c.x += dx;
+                    c.y += dy;
+                    c
+                })
+                .collect()
+        };
+        let mut x = 0.0;
+        let mut controls = Vec::new();
+        let mut strips = Vec::new();
+        let mut selects = Vec::new();
+        let mut rows_out = Vec::new();
+        let mut under = Vec::new();
+        let mut focus = Vec::new();
+        let mut over = Vec::new();
+        let mut marks = Vec::new();
+        for m in &modules {
+            let y = (height - m.layout.size.y) / 2.0;
+            controls.extend(shift(&m.layout.controls, x, y));
+            strips.extend(shift(&m.layout.strips, x, y));
+            selects.extend(shift(&m.layout.selects, x, y));
+            rows_out.extend(shift(&m.layout.rows, x, y));
+            under.extend(shift(&m.under, x, y));
+            focus.extend(shift(&m.focus, x, y));
+            over.extend(shift(&m.over, x, y));
+            marks.extend(shift(&m.marks, x, y));
+            x += m.layout.size.x + gap;
+        }
+        Some(Arc::new(Self {
+            layout: Layout {
+                size: Vec2::new(width, height),
+                controls,
+                strips,
+                selects,
+                rows: rows_out,
+                logo: None,
+            },
+            parts: self.parts.clone(),
+            under,
+            focus,
+            over,
+            marks,
+        }))
+    }
+
     /// The part this skin draws for a control in its current state (`pressed`: the mouse or a
     /// computer key holds it; `now` the time in seconds). Not for knobs, faders and displays,
     /// which are composed (their row's part is returned).
@@ -338,6 +405,13 @@ impl Skin for SvgSkin {
 
     fn focused(&self, row: usize) -> Option<Arc<dyn Skin>> {
         self.focused_skin(row).map(|s| {
+            let s: Arc<dyn Skin> = s;
+            s
+        })
+    }
+
+    fn focused_rows(&self, rows: &[usize]) -> Option<Arc<dyn Skin>> {
+        self.focused_strip(rows).map(|s| {
             let s: Arc<dyn Skin> = s;
             s
         })

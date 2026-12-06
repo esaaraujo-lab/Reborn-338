@@ -51,6 +51,12 @@ pub struct View {
 /// stays uniform, so the module never deforms.
 pub const FOCUS_MARGIN: f32 = 16.0;
 
+/// The smallest scale a module in the focus mode's strip is shown at: below it
+/// the strip shows fewer modules instead of shrinking them. At this scale a knob
+/// is still a finger's width on screen, so every visible module stays usable; a
+/// narrower window shows one module alone, as on a phone.
+pub const FOCUS_MIN_SCALE: f32 = 1.0;
+
 impl View {
     /// The largest panel-shaped area centered in `avail`, snapped to whole pixels. An empty or
     /// inverted `avail` (a plugin window the host made shorter than the menu bar, task-234)
@@ -114,8 +120,11 @@ impl Shot {
     }
 }
 
-/// The focused skin's cache: its base skin, the row, the focused skin.
-type FocusCached = (Arc<dyn Skin>, usize, Arc<dyn Skin>);
+/// The focused skin's cache: its base skin, the rows, the focused skin.
+type FocusCached = (Arc<dyn Skin>, Vec<usize>, Arc<dyn Skin>);
+
+/// The focused size of every row, by its base skin.
+type FocusSizes = (Arc<dyn Skin>, Vec<Option<Vec2>>);
 
 pub struct App {
     pub panel: Panel,
@@ -365,12 +374,16 @@ pub struct App {
     pub(crate) holds: Vec<crate::controller::Hold>,
     /// The look of the main window's panel (task-266): the modern skin unless set.
     skin: Arc<dyn Skin>,
-    /// The row open alone in the focus mode (None: the whole rack): set by a double-click
-    /// on a row, cleared by a double-click again or the back button. Session-only: the
+    /// The row open in the focus mode (None: the whole rack): the row and its
+    /// neighbours, as many as fit side by side. Set by a double-click on a row,
+    /// cleared by a double-click again or the back button. Session-only: the
     /// rack, the song and the row focus are untouched.
     pub focus: Option<usize>,
-    /// The focused skin of the last frame, by its base skin and row.
+    /// The focused skin of the last frame, by its base skin and rows.
     focus_cached: Option<FocusCached>,
+    /// The focused size of every row, by its base skin: the strip's row choice
+    /// needs every row's size without building five focused skins a frame.
+    focus_sizes: Option<FocusSizes>,
     /// Where the focus mode's back button was drawn last (None: not in focus mode).
     pub focus_back: Option<Rect>,
     /// The crossfade between the skins in progress (task-268) and the classic overlay's alpha
@@ -560,6 +573,7 @@ impl App {
             skin: crate::skin::svg::modern(),
             focus: None,
             focus_cached: None,
+            focus_sizes: None,
             focus_back: None,
             fade: None,
             overlay_alpha: 0.0,
@@ -905,18 +919,90 @@ impl App {
         }
     }
 
-    /// The skin of only the row `row`, from the cache when the skin and the row are the
-    /// last ones asked for (None: the skin does not focus).
-    fn focus_skin(&mut self, skin: &Arc<dyn Skin>, row: usize) -> Option<Arc<dyn Skin>> {
+    /// The rows the focus mode shows for the focused row `focus`, in rack order:
+    /// the focused row and its neighbours, as many as fit side by side in `avail`
+    /// (already shrunk by [`FOCUS_MARGIN`]) at a scale of at least
+    /// [`FOCUS_MIN_SCALE`]. One row on a narrow screen (a phone), two or three on
+    /// a wide one (a PC or notebook); the focused row stays in the strip, with the
+    /// next row after it, or the previous one when it is the last, and the row
+    /// before it when three fit. `sizes` is every row's focused size, in rack
+    /// order; a row without one (a skin that does not focus it) never joins.
+    pub fn focus_rows(focus: usize, sizes: &[Option<Vec2>], avail: Rect) -> Vec<usize> {
+        if !matches!(sizes.get(focus), Some(Some(_))) {
+            return Vec::new();
+        }
+        let sized = |rows: &[usize]| rows.iter().all(|&r| matches!(sizes.get(r), Some(Some(_))));
+        let strip = |rows: &[usize]| -> (f32, f32) {
+            let w = rows
+                .iter()
+                .map(|&r| sizes.get(r).and_then(|s| *s).map_or(0.0, |s| s.x))
+                .sum::<f32>()
+                + FOCUS_MARGIN * (rows.len() - 1) as f32;
+            let h = rows
+                .iter()
+                .map(|&r| sizes.get(r).and_then(|s| *s).map_or(0.0, |s| s.y))
+                .fold(0.0, f32::max);
+            (w, h)
+        };
+        let fits = |rows: &[usize]| -> bool {
+            sized(rows) && {
+                let (w, h) = strip(rows);
+                w > 0.0 && h > 0.0 && (avail.width() / w).min(avail.height() / h) >= FOCUS_MIN_SCALE
+            }
+        };
+        let count = sizes.len();
+        let mut rows = vec![focus];
+        let two: Vec<usize> = if focus + 1 < count {
+            vec![focus, focus + 1]
+        } else if focus > 0 {
+            vec![focus - 1, focus]
+        } else {
+            Vec::new()
+        };
+        if !two.is_empty() && fits(&two) {
+            rows = two;
+            let start = focus.saturating_sub(1).min(count.saturating_sub(3));
+            let three: Vec<usize> = (start..start + 3).collect();
+            if fits(&three) {
+                rows = three;
+            }
+        }
+        rows
+    }
+
+    /// The focused size of every row, from the cache when the skin is the last
+    /// one asked for: the strip's row choice needs every row's size.
+    fn focus_sizes(&mut self, skin: &Arc<dyn Skin>) -> Vec<Option<Vec2>> {
+        if let Some((base, sizes)) = &self.focus_sizes
+            && Arc::ptr_eq(base, skin)
+        {
+            return sizes.clone();
+        }
+        let sizes: Vec<Option<Vec2>> = (0..5)
+            .map(|r| skin.focused(r).map(|s| s.layout().size))
+            .collect();
+        self.focus_sizes = Some((skin.clone(), sizes.clone()));
+        sizes
+    }
+
+    /// The skin of the rows `rows`, from the cache when the skin and the rows are
+    /// the last ones asked for (None: the skin does not focus them).
+    fn focus_rows_skin(&mut self, skin: &Arc<dyn Skin>, rows: &[usize]) -> Option<Arc<dyn Skin>> {
         if let Some((base, r, s)) = &self.focus_cached
             && Arc::ptr_eq(base, skin)
-            && *r == row
+            && r.as_slice() == rows
         {
             return Some(s.clone());
         }
-        let s = skin.focused(row);
-        self.focus_cached = s.clone().map(|s| (skin.clone(), row, s));
+        let s = skin.focused_rows(rows);
+        self.focus_cached = s.clone().map(|s| (skin.clone(), rows.to_vec(), s));
         s
+    }
+
+    /// The skin of only the row `row`, from the cache when the skin and the row are the
+    /// last ones asked for (None: the skin does not focus).
+    fn focus_skin(&mut self, skin: &Arc<dyn Skin>, row: usize) -> Option<Arc<dyn Skin>> {
+        self.focus_rows_skin(skin, &[row])
     }
 
     /// The focus mode's double-click: in the rack, a double-click on a row's plate opens
@@ -2056,25 +2142,35 @@ impl App {
         // The focus mode's double-click: a row opens alone (its skin is built from the
         // rack's), a double-click again closes it.
         self.focus_toggle(ui, &view, layout, &skin);
-        // The focus mode: only the focused row is shown, big, on the desk; the rack
-        // returns as it was. A skin that cannot focus (the classic's bitmaps, after a
-        // theme switch while focused) leaves the focus and the rack shows instead.
-        let mut focus_skin: Option<Arc<dyn Skin>> = None;
+        // The focus mode: the focused row and its neighbours, as many as fit side
+        // by side at a usable scale, big on the desk; the rack returns as it was.
+        // A skin that cannot focus (the classic's bitmaps, after a theme switch
+        // while focused) leaves the focus and the rack shows instead.
+        let mut focus_strip: Option<Arc<dyn Skin>> = None;
         if let Some(row) = self.focus {
-            match self.focus_skin(&skin, row) {
-                Some(f) => focus_skin = Some(f),
+            let sizes = self.focus_sizes(&skin);
+            let rows = Self::focus_rows(row, &sizes, area.shrink(FOCUS_MARGIN));
+            let mut strip = self.focus_rows_skin(&skin, &rows);
+            if strip.is_none() && rows.len() > 1 {
+                // a neighbour that does not focus leaves the strip with the focused
+                // row alone rather than closing the focus mode
+                strip = self.focus_rows_skin(&skin, &[row]);
+            }
+            match strip {
+                Some(s) => focus_strip = Some(s),
                 None => self.focus = None,
             }
         }
-        let (skin, layout, view) = match &focus_skin {
-            Some(focused) => {
-                let layout = focused.layout();
+        let (skin, layout, view) = match &focus_strip {
+            Some(strip) => {
+                let layout = strip.layout();
                 (
-                    focused.clone(),
+                    strip.clone(),
                     layout,
-                    // the focused module keeps a margin of desk on every side
-                    // ([`FOCUS_MARGIN`]), so it fits whole on a phone instead of
-                    // filling the area edge to edge and cutting its right column
+                    // the strip keeps a margin of desk on every side
+                    // ([`FOCUS_MARGIN`]), and the same margin between its modules,
+                    // so it fits whole on a phone instead of filling the area edge
+                    // to edge and cutting its right column
                     View::fit_size(area.shrink(FOCUS_MARGIN), ppp, layout.size),
                 )
             }
@@ -2216,7 +2312,7 @@ impl App {
                 classic.paint_over(ui, &cview, &frame, *alpha);
                 ui.ctx().request_repaint();
             } else {
-                // in focus the crossfade stays out: only the focused row is drawn
+                // in focus the crossfade stays out: only the focused strip is drawn
                 skin.paint(ui, &view, &frame);
             }
         }

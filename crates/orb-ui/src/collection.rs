@@ -835,6 +835,8 @@ mod tests {
             mods: orb_cli::webindex::Source::Dir(&mods),
             songs_commit: Some("abc"),
             mods_commit: Some("def"),
+            owner: "pingw33n",
+            exclude_dirs: &[],
         })
         .unwrap();
         let i = Index::parse(&text).unwrap();

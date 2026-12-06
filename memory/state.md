@@ -3846,3 +3846,46 @@ Back" ou dois toques.
 ## Integração (06/12/2026): fix do foco no mobile — branch fix-focus-mobile
 
 Rebase sobre main `2f8bd4d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `fecab7c` (diff vs main só os 4 arquivos do fix: `app.rs`, `interaction.rs`, `focus_mobile.rs`, `state.md`). Revisor independente MERGE sem defeitos (causa raiz confirmada no screenshot e no código — fileira 592×115, borda direita ~2052 px numa tela de 2048; `FOCUS_MARGIN = 16.0` = `embed::MARGIN_X`, mesma constante; gates reconciliados: lib 246/0/1, 9 conhecidos idênticos à base). QC APROVADO. Observação de processo: o registro de QC no branch cita só `qc-reborn-338`, sem menção à skill de dev — a substância dos gates é a da lista da skill de dev, falta a citação; anotado aqui. Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo no celular (retrato e paisagem) ficam com o supervisor.
+
+## 2026-12-06 (Modo foco adaptativo no PC/notebook — branch `focus-adaptive-n`)
+
+Ordem do Elton (06/12/2026 19:38): "O modo foco no Pc notebook pode carregar duas ou 3 máquinas de acordo com o tamanho da tela". Branch `focus-adaptive-n`, base main `969f797`, worktree `~/workspace/src/Reborn-338-focus-n`.
+
+### O que muda
+
+- O foco deixa de mostrar uma máquina só: mostra a máquina em foco + as vizinhas na ordem do rack (303-1, 303-2, 808, 909, sampler), lado a lado, quantas couberem na largura — 1 em tela estreita (celular, comportamento atual, sem tocar), 2 ou 3 em tela larga (PC/notebook).
+- Regra de N (pura, `App::focus_rows`, `app.rs`): o maior N em 1..=3 cuja tira caiba na área (já com `FOCUS_MARGIN`) numa escala >= `FOCUS_MIN_SCALE = 1.0`. As 5 fileiras focadas medem 592 x 115 (medido da `layout.tsv` com o mesmo filtro do `focused_skin`, confirmado pelo teste do sampler), então 2 módulos pedem 1200 pt de largura e 3 pedem 1808 pt: retrato 390 e paisagem 914 dão 1; notebook 1366 dá 2; PC 1920 dá 3.
+- A tira é uma skin só (`SvgSkin::focused_strip`, `skin/svg.rs`): cada fileira focada rebased para o seu lugar na tira, `FOCUS_MARGIN` de mesa entre os módulos, cada uma centrada verticalmente; o resto do `show` (input, desenho, botão Back) não muda — vê uma skin, um layout, uma view. `Skin::focused_rows` no trait (padrão: uma fileira só, sem tira; a clássica continua sem focar).
+- Interação: `panel_input`/`focus_click` rodam sobre o layout da tira, então o drag nos knobs funciona em cada módulo visível (o egui só acerta o controle sob o ponteiro); clicar num vizinho move o foco do painel para a fileira dele (`row_at` keeps the row's own index).
+- Sem Decide novo: a proposta do brief (foco + vizinhas, mesma margem, escala uniforme) foi implementada como está; o olho do Elton decide na verificação ao vivo. Correção de comentário: o `focused_skin` dizia que as fileiras 0..=3 tinham 510 de largura — medido, todas têm 592 (o teste do sampler já afirmava 592 x 115).
+
+### Testes novos (`crates/orb-ui/tests/focus_wide.rs`)
+
+- `focus_rows` com tamanhos sintéticos: 1 no celular (retrato/paisagem), 1 num notebook estreito (1024), 2 no notebook 1366 (foco 0 -> [0,1], foco 4 -> [3,4], foco 2 -> [2,3]), 3 no PC 1920 (foco 0 -> [0,1,2], foco 4 -> [2,3,4], foco 2 -> [1,2,3]), limiares exatos (1200 e 1808), fileira sem skin focada nunca entra.
+- Integração com a skin real: notebook 1366 mostra [0,1] e os knobs `tb303_1.cutoff` e `mix303_2.eq_lo` tomam drag; PC 1920 mostra [0,1,2] (`tb303_1.cutoff` + `mix808.eq_lo`); PC 1920 com foco no sampler mostra [2,3,4] (`mix808.eq_lo` + `mixs3m.eq_lo`); a tira cabe na janela com a margem de mesa em todos os lados.
+
+### Quebra pré-existente encontrada (não é desta frente)
+
+`cargo test -p orb-ui --lib` e `cargo clippy --all-targets` não compilam no main `969f797`: o teste `reads_what_orb_web_index_writes` (`crates/orb-ui/src/collection.rs:833`) constrói `webindex::Options` sem os campos `owner` e `exclude_dirs`, que a frente das coleções (`3233e8f`) tornou obrigatórios sem atualizar o teste (o `collection.rs` é de `e09ce14`, anterior). Corrigido aqui de passagem (2 linhas, só o teste: `owner: "pingw33n"` — o mesmo que o teste já afirma na URL esperada — e `exclude_dirs: &[]`), para os gates rodarem; o revisor vê no diff.
+
+### Gates — VERDES (07/12/2026 ~01:30, `CARGO_INCREMENTAL=0`, `CARGO_BUILD_JOBS=1`, um alvo por vez; 3 restarts da VM no caminho, o cache quente retomou)
+
+- `cargo +nightly-2026-10-18 fmt --all --check` limpo (re-checado após as 3 correções).
+- `cargo check -p orb-ui` limpo; check wasm lib (`cargo check -p orb-ui --lib --target wasm32-unknown-unknown`) limpo.
+- `cargo clippy --all-targets -- -D warnings` limpo (2 correções no caminho: `E0282` — faltava o tipo de `sizes` em `app.rs:978`; `clippy::type_complexity` — o campo `focus_sizes` virou o alias `FocusSizes`, como o `FocusCached`).
+- `cargo test -p rbs` 4/4.
+- `cargo test -p orb-ui` — suíte inteira, alvo por alvo (o run completo morre de SIGTERM sob carga; ver `reborn-qc-gates`, muro da VM): lib 247/0/1, `focus_wide` 10/10 (novo), `focus_mobile` 3/3 (celular sem mudança), `interaction` 23/23, e os demais 33 alvos verdes — **só as 9 falhas conhecidas, idênticas à base, conferidas nome a nome contra `~/workspace/ui-known9.log`** (`part_textures` 1, `skin` 2, `wired` 6). `frame_cost` passa (1/1).
+- `cargo test -p orb-engine --test corpus_golden` 4/4.
+- `scripts/qc.sh --ui` N/A nesta VM (sem ALSA), como no brief.
+- Incidente no caminho: 4 alvos falharam com `Disk quota exceeded` (os error 122) ao escrever fingerprints — o disco tinha 48G livres, mas a cota estourou; removi o `target/` de 5 worktrees de frentes concluídas/integração (`merge-bitcrusher`, `merge-fullscreen`, `merge-kit`, `sampler-707`, `focus`), 103G -> 92G usados, e os 4 alvos passaram no re-run. O `target/` da frente do RBR 909 (em andamento) não foi tocado.
+
+### QC — APROVADO (skill `qc-reborn-338` + `skill-master-desenvolvimento` via `reborn-qc-gates` como referência)
+
+1. Roadmap: ordem direta do Elton (19:38), que está acima do roadmap; nada de fase posterior contrabandeado; mudança só no modo foco. 2. Plano: cada critério com evidência — N por largura (10 testes `focus_wide`, limiares 1200/1808, 1366 -> 2, 1920 -> 3, 390/914 -> 1); drag em cada máquina visível (integração arrasta o knob mais à direita da 2ª/3ª fileira); `focus_center` coberto pelo mesmo layout da tira. 3. Gates: todos verdes acima; 9 conhecidas sem crescer. 4. Compatibilidade: `corpus_golden` 4/4; nenhum formato `.rbs`/`.rbse` tocado. 5. Skins: só a moderna muda (`SvgSkin::focused_strip`); a clássica continua sem focar (padrão de `focused_rows`); escala uniforme, sem SVG esticado. 6. Regras do repo: um commit só (`94ccb3e`, assunto `ui: ...` com 57 caracteres, sem `#N`); sem push no main, sem deploy; `state.md` atualizado. 7. Sem regressões: 9 conhecidas idênticas; nenhum arquivo não commitado (`git status` limpo). 8. Decisões: sem Decide novo — a proposta do brief foi implementada como está; o olho do Elton decide na verificação ao vivo. Falta: revisor independente (fica com o supervisor) -> merge -> deploy -> verificação ao vivo. Nota: o main avançou desde a base `969f797` (`02db6f6` -> `0fb500d`); o rebase é na integração.
+
+### Como verificar no webapp (quando o deploy sair)
+
+- PC/notebook 1366x768: dois toques numa fileira mostram ela + a vizinha lado a lado; os knobs das duas respondem ao drag.
+- PC 1920x1080: três fileiras lado a lado; a do meio é a que estava em foco.
+- Celular: sem mudança — uma fileira só, como antes (a verificação ao vivo do foco no celular ainda está pendente; sem regressão).
+- Sair com "‹ Back" ou dois toques.

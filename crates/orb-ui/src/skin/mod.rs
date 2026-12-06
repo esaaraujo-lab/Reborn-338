@@ -161,6 +161,18 @@ pub trait Skin: Send + Sync {
         None
     }
 
+    /// The skin of the rows `rows` side by side (None: the skin does not focus, or
+    /// has no such rows): the focus mode's strip of modules on a wide screen — the
+    /// focused row and its neighbours, in rack order, with the desk margin between
+    /// them. The default shows one row alone, and no strip.
+    fn focused_rows(&self, rows: &[usize]) -> Option<Arc<dyn Skin>> {
+        if rows.len() == 1 {
+            self.focused(rows[0])
+        } else {
+            None
+        }
+    }
+
     /// Draws the panel's state at `view` (the skin's rectangle on screen).
     fn paint(&self, ui: &mut Ui, view: &View, frame: &Frame);
 
