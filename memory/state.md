@@ -3842,3 +3842,7 @@ Abrir o webapp, dar dois toques na fileira do sampler: o módulo inteiro tem
 que caber na tela — o knob EQ LO e o botão "C" da coluna MIX visíveis com
 mesa à direita, sem nada cortado — em retrato e em paisagem. Sair com "‹
 Back" ou dois toques.
+
+## Integração (06/12/2026): fix do foco no mobile — branch fix-focus-mobile
+
+Rebase sobre main `2f8bd4d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `fecab7c` (diff vs main só os 4 arquivos do fix: `app.rs`, `interaction.rs`, `focus_mobile.rs`, `state.md`). Revisor independente MERGE sem defeitos (causa raiz confirmada no screenshot e no código — fileira 592×115, borda direita ~2052 px numa tela de 2048; `FOCUS_MARGIN = 16.0` = `embed::MARGIN_X`, mesma constante; gates reconciliados: lib 246/0/1, 9 conhecidos idênticos à base). QC APROVADO. Observação de processo: o registro de QC no branch cita só `qc-reborn-338`, sem menção à skill de dev — a substância dos gates é a da lista da skill de dev, falta a citação; anotado aqui. Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo no celular (retrato e paisagem) ficam com o supervisor.
