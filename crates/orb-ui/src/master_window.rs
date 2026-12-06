@@ -129,22 +129,13 @@ impl App {
                         // The slider labels are built before the slider
                         // borrows the setting mutably.
                         let rate_label = format!("RATE ({})", rate_text(bc.rate_hz()));
-                        ui.add(
-                            egui::Slider::new(&mut bc.rate, 0.0..=1.0).text(rate_label),
-                        );
+                        ui.add(egui::Slider::new(&mut bc.rate, 0.0..=1.0).text(rate_label));
                         let bits_label = format!("BITS ({:.1})", bc.bits);
-                        ui.add(
-                            egui::Slider::new(&mut bc.bits, 1.0..=16.0).text(bits_label),
-                        );
+                        ui.add(egui::Slider::new(&mut bc.bits, 1.0..=16.0).text(bits_label));
                         let mix_label = format!("MIX ({:.0}%)", bc.mix * 100.0);
-                        ui.add(
-                            egui::Slider::new(&mut bc.mix, 0.0..=1.0).text(mix_label),
-                        );
+                        ui.add(egui::Slider::new(&mut bc.mix, 0.0..=1.0).text(mix_label));
                         let level_label = format!("LEVEL ({:.1} dB)", bc.level_db);
-                        ui.add(
-                            egui::Slider::new(&mut bc.level_db, -24.0..=6.0)
-                                .text(level_label),
-                        );
+                        ui.add(egui::Slider::new(&mut bc.level_db, -24.0..=6.0).text(level_label));
                         // the crushed signal's LED display
                         ui.horizontal(|ui| {
                             ui.label("CRUSH");
