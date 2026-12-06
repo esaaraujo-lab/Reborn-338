@@ -989,12 +989,10 @@ pub fn control_change(cc: u8, v: u8) -> Option<Action> {
         // `sub_429CF7`
         108 => Some(Action::Shuffle(v)),
         // The Reborn extension: the dedicated racks' knobs (`DEDICATED_CC`)
-        2..=6 | 109..=119 => dedicated_cc(cc).map(|(channel, knob)| {
-            Action::DedicatedFx {
-                channel,
-                knob,
-                value: v,
-            }
+        2..=6 | 109..=119 => dedicated_cc(cc).map(|(channel, knob)| Action::DedicatedFx {
+            channel,
+            knob,
+            value: v,
         }),
         _ => None,
     }
@@ -1218,7 +1216,11 @@ mod tests {
                 })
                 .command()
                 {
-                    Some(Command::DedicatedFx { owner, knob: k, value }) => {
+                    Some(Command::DedicatedFx {
+                        owner,
+                        knob: k,
+                        value,
+                    }) => {
                         assert_eq!(owner, DedicatedOwner::Fixed(ch as u8));
                         assert_eq!(k, knob);
                         assert_eq!(value, 1.0);
@@ -1232,7 +1234,9 @@ mod tests {
         all.sort_unstable();
         assert_eq!(
             all,
-            [2, 3, 4, 5, 6, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
+            [
+                2, 3, 4, 5, 6, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119
+            ]
         );
     }
 

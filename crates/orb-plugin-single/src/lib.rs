@@ -13,7 +13,7 @@ use std::sync::Arc;
 use nice_plug::prelude::*;
 use orb_plugin::core::HostEvent;
 use orb_plugin::single::Kind;
-use orb_plugin::{collect_events, OrbPlugin, MAX_EVENTS, URL, VENDOR};
+use orb_plugin::{MAX_EVENTS, OrbPlugin, URL, VENDOR, collect_events};
 
 /// The machine this build is, from the one feature enabled.
 #[cfg(feature = "303")]

@@ -1362,10 +1362,7 @@ impl Embed for EditorEmbed {
                     kind.name()
                 ));
                 for (i, instance) in instances.iter().enumerate() {
-                    if ui
-                        .radio(*selected == i, instance.name(kind))
-                        .clicked()
-                    {
+                    if ui.radio(*selected == i, instance.name(kind)).clicked() {
                         *selected = i;
                     }
                 }

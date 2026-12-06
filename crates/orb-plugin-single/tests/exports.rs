@@ -13,7 +13,7 @@ use std::ptr::null_mut;
 use std::sync::{Mutex, OnceLock};
 
 use nice_plug::prelude::Vst3Plugin;
-use orb_plugin_single::{SinglePlugin, NAME, VST3_CLASS_ID};
+use orb_plugin_single::{NAME, SinglePlugin, VST3_CLASS_ID};
 
 /// The feature this test build enables (exactly one).
 fn feature() -> &'static str {
@@ -49,7 +49,10 @@ fn library() -> &'static PathBuf {
         if release {
             cmd.arg("--release");
         }
-        assert!(cmd.status().unwrap().success(), "cargo build -p orb-plugin-single");
+        assert!(
+            cmd.status().unwrap().success(),
+            "cargo build -p orb-plugin-single"
+        );
         let target = std::env::var_os("CARGO_TARGET_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|| root.join("target"));
@@ -97,7 +100,11 @@ unsafe fn create_instance(
 }
 
 fn chars(b: &[c_char]) -> String {
-    let bytes: Vec<u8> = b.iter().take_while(|&&c| c != 0).map(|&c| c as u8).collect();
+    let bytes: Vec<u8> = b
+        .iter()
+        .take_while(|&&c| c != 0)
+        .map(|&c| c as u8)
+        .collect();
     String::from_utf8(bytes).expect("the name is UTF-8")
 }
 

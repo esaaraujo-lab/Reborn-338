@@ -1114,11 +1114,7 @@ impl Audio {
                 };
                 self.throw(Garbage::Settings(old));
             }
-            Command::DedicatedFx {
-                owner,
-                knob,
-                value,
-            } => {
+            Command::DedicatedFx { owner, knob, value } => {
                 let specs = match self.target().frame.studio.as_mut() {
                     None => None,
                     Some(studio) => {

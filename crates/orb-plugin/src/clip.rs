@@ -502,7 +502,12 @@ fn tiled_notes(row: usize, pattern: &[u8], c: &Controls, bar_start: u32) -> Vec<
 fn sampler_notes(pattern: &[u8], c: &Controls, bar_start: u32) -> Vec<Note> {
     use orb_engine::song::TICKS_PER_BAR;
     let len = length(pattern);
-    let base = notes_drums(pattern, c, |i, _| Some(SAMPLER_C + (i - 1) as u8), velocity_909);
+    let base = notes_drums(
+        pattern,
+        c,
+        |i, _| Some(SAMPLER_C + (i - 1) as u8),
+        velocity_909,
+    );
     let mut out = Vec::new();
     let mut off = 0;
     while off < TICKS_PER_BAR {
@@ -637,7 +642,11 @@ pub fn smf1(tracks: &[FullTrack], remote_channel: u8) -> Vec<u8> {
             ev.push((
                 n.start,
                 3,
-                vec![0x90 | (t.channel & 15), n.key & 127, n.velocity.clamp(1, 127)],
+                vec![
+                    0x90 | (t.channel & 15),
+                    n.key & 127,
+                    n.velocity.clamp(1, 127),
+                ],
             ));
             ev.push((
                 n.end.max(n.start + 1),
