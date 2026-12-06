@@ -1,3 +1,28 @@
+# state — the running log (newest first)
+
+One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
+next agent's takeaway. Read this file at session start; do not re-derive what is here.
+
+
+## 2026-12-06 (Integração do fundo industrial das 303 no main — item 5)
+
+- Rebase do branch `303-fundo-industrial` sobre o main `5bf57c5` (base
+  original `197b566`): conflitos só em arte gerada (`panel.svg` +
+  previews 1x/2x, resolvidos com a versão do main) e no `state.md`
+  (entrada da frente re-inserida no topo). Commit `8222758` (só
+  regeneração 3x) pulado no rebase; arte regenerada com `orb-ui-art
+  gen` + `check` (402 parts × 3 scales, 0 problems) e commitada
+  (`29f17bc` panel.svg, `2f2a7b4` previews).
+- Diff final vs main: SÓ o fundo das 303 (`bg_tb303.svg`, `panel.svg`,
+  6 previews, `parts.rs`, `svg.rs`, `state.md`); `layout.tsv` intocado,
+  808/909/sampler intocados, 0 `mod_view`/flancos no layout.
+- Gates: fmt pinado ok; `check -p orb-ui` ok; clippy ok; wasm lib
+  check ok; lib 242/0/1; menu 80/80; interaction 23/23; rbsx 2/2;
+  corpus_golden 4/4; wired 39/6, skin 0/2, part_textures 1/1 (9
+  conhecidos, sem crescer); classic 9/9; frame_cost 1/1. QC APROVADO.
+- Decides abertos, não decididos: `frame_cost`, PATTERN esquerda/direita,
+  re-chaveamento `mixer5.*` para `mixs3m.*`.
+
 ## 2026-12-05 (Fundo industrial nas duas TB-303 — branch 303-fundo-industrial)
 
 - Fundo metal claro da 303 substituído pelo industrial (gunmetal escovado +
@@ -16,13 +41,6 @@
 - Atenção: a VM resetou no meio da tarefa (uptime 0) e matou 2 rodadas de
   testes por SIGTERM — o progresso já estava no remoto (ordem do Elton
   16:12). Testes longos: rodar um alvo por vez, com `CARGO_BUILD_JOBS=1`.
-
-# state — the running log (newest first)
-
-One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
-next agent's takeaway. Read this file at session start; do not re-derive what is here.
-
-
 ## 2026-12-06 (Integração do 808 MIX-only no main — item 4)
 
 - **Continuação:** a frente anterior parou porque o sistema bloqueou a consulta
