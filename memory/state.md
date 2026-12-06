@@ -3,6 +3,38 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração da placa da 808 no main)
+
+- **O que é:** rebase do `fix-808-placa` (`6f413b9`, 1 commit, revisor MERGE 22:44,
+  QC APROVADO) sobre o main `a39d37b` (merge do MIDI + hotfix wasm32). Conflitos:
+  `layout.rs` (contagem 840→839 — a placa é −1 controle; comentário do main
+  mantido + nota da placa), `panel.svg` + previews (binários — peguei a versão do
+  main e regenerei a arte com `orb-ui-art gen`), `state.md` (mantive o main +
+  re-inseri a entrada da placa). Nada do clone nem do sampler revertido; diff
+  final idêntico ao da frente original (18 arquivos).
+- **Gates (VM, `CARGO_BUILD_JOBS=1`, um alvo por vez):** fmt pinado
+  `nightly-2026-10-18` ok; `cargo check -p orb-ui` ok; clippy `-p orb-ui
+  -p orb-ui-art --all-targets -D warnings` ok; art check **405 parts × 3
+  escalas, 0 problemas**; `cargo check -p orb-ui --lib --target
+  wasm32-unknown-unknown` ok (gate novo — lição do deploy do MIDI: o check
+  sem `--lib` falha no bin desktop com 20 erros pré-existentes em `main.rs`,
+  que nunca é compilado para wasm — o gate certo é o `--lib`); lib **242/0/1**;
+  menu **80/0**, interaction **23/0**, rbsx **2/2**; `corpus_golden` **4/4**;
+  wired **39/6**, skin **0/2**, part_textures **1/1**, classic **9/9** (os 9
+  conhecidos, nomes conferidos com `~/workspace/ui-known9.log`, sem crescer);
+  plugin `--test editor` (unificado `-p orb-plugin -p orb-ui`) **40/2** (os 2
+  pré-existentes do painel de 4 fileiras). `scripts/qc.sh --ui` NÃO roda nesta
+  VM (sem headers ALSA) — mesmo caveat de todas as frentes.
+- **QC (skill qc-reborn-338): APROVADO** — item 2 do plano sequencial; só a
+  moderna muda (`classic.tsv` intocado, classic 9/9); sem mudança de formato
+  (`corpus_golden` 4/4); 1 commit, subject `<área>: <o quê>`.
+- **Nota para a frente 808-skin-acid (item 4):** este merge traz a remoção da
+  placa; o branch dela contém a mesma remoção via cherry-pick (`f70c616`) — no
+  rebase dela, descartar o cherry-pick e manter as asserts mais fortes dela
+  (`splash_in_frame_size() == None`).
+- **Integração:** merge `--no-ff` de `origin/fix-808-placa` no main + push
+  (deploy do Pages fica com o principal).
+
 ## 2026-12-06 (Hotfix do build web: `App::midi` sem gate no wasm32)
 
 - **O que é:** o deploy Pages do merge do MIDI standalone (run 47607371878)
@@ -54,6 +86,67 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   própria (frente sampler-909), não desta integração.
 - **Integração:** merge `--no-ff` de `origin/midi-standalone` no main + push
   (deploy do Pages fica com o principal).
+
+## 2026-12-05 (Fix: tirar a placa da 808; branch fix-808-placa)
+
+- **A placa era a janela de mod da 808 (`tr808.mod_view`).** Um controle só,
+  seção `tr808`, kind `modview`, parte `mod_view` + `mod_view_glass`
+  (`assets/ui/layout.tsv:516`, retângulo 367.2,399.2 84.4×106, à direita do
+  painel). `paint_mod_view` (`crates/orb-ui/src/skin/svg.rs:373`) pinta a
+  splash do kit (`f.splash`, do `Standard.rbm` embutido — a splash original
+  com "ReBirth RB-338 2.0 Original Edition" + logo propellerhead) e o nome do
+  kit ("Standard ReBirth"). Resto do layout pré-clone: o `layout.tsv` do
+  ORB-338X não tem nenhuma entrada `modview`. Aparecia nas DUAS faces porque
+  `Panel::hidden` (`crates/orb-ui/src/model.rs`) só esconde `knob`/`vswitch`
+  da seção `tr808` com FLIP ligado — `modview` nunca era escondido.
+- **Removido (só a placa, nada mais da 808):** o `b.part("mod_view", ...)` +
+  params + overlay do builder em `crates/orb-ui-art/src/layout.rs` (e as
+  consts `MOD_NAME`/`MOD_NAME_FONT`/`MOD_NAME_INK`); as partes `mod_view` +
+  `mod_view_glass` e as consts `MOD_VIEW_808`/`MOD_PICTURE` em
+  `crates/orb-ui-art/src/parts.rs`. `orb-ui-art gen` reescreveu `layout.tsv`
+  (saiu só a linha do `mod_view`), `panel.svg` + previews, e apagou os 2
+  SVGs; `check`: **403 parts × 3 escalas, 0 problemas** (eram 405).
+  Testes atualizados: asserção do `modview` em `crates/orb-ui/src/layout.rs`,
+  `"tr808.mod_view"` fora do `OTHER` e o teste do flam renomeado em
+  `tests/wired.rs`, teste `the_mod_window_is_no_link_in_the_plugin` removido
+  de `crates/orb-plugin/tests/editor.rs`.
+- **Ficou de propósito:** o painter `modview` + a maquinaria de splash
+  (`App::splash`, `session::splash_image`) — servem também o Mods > Info; o
+  `classic.tsv` NÃO foi tocado (clássica congelada no `15b3197`, mantém a
+  janela); 909, sampler e 303s intactos.
+- **Consequência:** sem a janela, a direita da fileira 808 (x 367..538) fica
+  fundo industrial puro — espaço vazio da mesma classe que o da 909; o
+  layout disso é da frente layout-review (ordem do Elton 14:38), não desta.
+- **Gates:** fmt nightly pinado ok; `cargo check -p orb-ui` ok (17m57s);
+  lib `cargo test -p orb-ui --lib` **237 passed 0 failed 1 ignored** — a
+  primeira corrida deu 236/1 (só `layout_has_every_control`: a contagem de
+  controlos 827→826 com a remoção; asserção atualizada para 826 com o
+  comentário da conta, commit amendado); suíte mirada `--no-fail-fast`:
+  **menu 80/80, classic 9/9, rbsx 2/2, wired 39/6** (os 6 são os conhecidos
+  de sempre — nomes conferidos com `~/workspace/ui-known9.log`);
+  `corpus_golden` **4/4**; lista das 9 falhas conhecidas NÃO cresceu:
+  `part_textures` 1/1 (a mesma), `skin` 0/2 (as mesmas 2), `wired` 39/6
+  (os 6 mesmos, nomes conferidos com `~/workspace/ui-known9.log`); plugin
+  `--test editor` (unificado
+  `-p orb-plugin -p orb-ui`, sem o unificado nem compila — falta o eframe)
+  **40 passed, 2 failed** — os 2 são PRÉ-EXISTENTES no main `197b566`, não
+  desta mudança: `the_panel_is_letterboxed_in_a_window_of_any_shape` e
+  `the_size_is_kept_in_the_state_and_the_host_gets_sizes_of_the_rule`
+  esperam o painel de 4 fileiras (625 = 165 + 4×115), mas o painel já tem 5
+  (`PANEL_H` 740, `DEFAULT_SIZE` (656, 762) no main; o teste fixa 647).
+  A remoção da janela não mexe em `PANEL_H` nem em `DEFAULT_SIZE`.
+  Commit + push por ordem do Elton 16:12 (não perder progresso se a VM
+  resetar). **QC (skill qc-reborn-338): APROVADO** — caveat honesto: o
+  `scripts/qc.sh --ui` completo não roda nesta VM (sem headers ALSA), o
+  mesmo caveat dos merges do sampler e do clone 808/909.
+- **Testes que a remoção quebrou e foram adaptados (não é regressão, é a
+  janela que sumiu):** `menu.rs` task-309 — a metade da janela virou o teste
+  `the_mod_info_says_no_splash_picture_for_mods_without_one` (só o Mods >
+  Info); `classic.rs` — o crossfade agora afirma que o painel moderno NÃO
+  tem splash em quadro sem fade, e `the_classic_skin_has_the_modern_controls`
+  exclui `tr808.mod_view` do lado clássico (a clássica mantém a janela,
+  congelada no `15b3197`). `mod_name.rs` não precisou de nada (só testa o
+  `centered_in`).
 
 ## 2026-12-05 (MIDI standalone R1 — passos 1–7; branch midi-standalone)
 
