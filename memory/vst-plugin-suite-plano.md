@@ -1,6 +1,9 @@
 # Plano — suíte de plugins VST3: rack completo + instrumentos separados (T11)
 
-Data: 2026-12-03. Estado: **plano, nada implementado**. Branch main. Regra deste plano:
+Data: 2026-12-03. Atualizado 2026-12-06 com a especificação nova do Elton
+(12:32): pergunta qual 303, racks dedicados interligados, botão Converter
+para MIDI com automações. Estado: **plano, nada implementado**. Branch main.
+Regra deste plano:
 ler código e documentos apenas; nenhum `cargo` foi rodado aqui; nenhum
 arquivo-fonte foi editado; só este plano + a seção T11 no ROADMAP.
 
@@ -12,7 +15,9 @@ arquivo-fonte foi editado; só este plano + a seção T11 no ROADMAP.
    **todos com o rack Master com os efeitos**.
 2. **Carregar .rbs no rack completo E nos módulos separados** (o módulo
    separado abre o .rbs e assume só o seu instrumento/pattern).
-3. **Um botão para criar a trilha MIDI completa na DAW.**
+3. **Um botão para criar a trilha MIDI completa na DAW** (§6.1 — agora o
+   botão "Converter para MIDI", com as automações completas; especificação
+   nova 06/12, item 8 abaixo).
 4. **Um único clique no botão de import do instrumento separado já cria a
    trilha MIDI já desenhada** (o pattern do instrumento vira notas MIDI na
    track).
@@ -27,6 +32,15 @@ arquivo-fonte foi editado; só este plano + a seção T11 no ROADMAP.
    referenciado por caminho + sha, como o plugin já faz), e se o .rbm não
    estiver instalado na máquina que abre o projeto há fallback para o
    Standard, com aviso.
+8. **Modularização como o Elton pediu (06/12/2026 12:32, palavras dele):**
+   cada máquina separada por plugin (303, 808, 909, sampler), cada um com
+   seu rack de efeitos dedicado **interligado**. Ao abrir um `.rbs` num
+   plugin 303, ele PERGUNTA em qual 303 carregar (o `.rbs` tem dois 303s);
+   abrindo um segundo plugin 303 e carregando o mesmo `.rbs` de novo,
+   escolhe-se o segundo 303. O mesmo para 808 e 909. E um botão para
+   converter a música em trilha MIDI — uma faixa completa com as automações
+   completas em MIDI. (Detalhe: é UM tipo de plugin 303, instanciado duas
+   vezes — não dois bundles 303 diferentes. Ver §4.2 e §6.1.)
 
 ## 1. Honestidade técnica — o que um VST3 pode e não pode fazer
 
@@ -44,6 +58,7 @@ direta:
 | Import de um clique desenha a trilha (§6.2) | O botão gera o **clip MIDI do pattern do módulo** (a mesma conversão de `clip.rs`) e inicia o arrastar do SO. **Um clique = um arrastar**: o botão não escreve notas na track sem o drop. Soltar o clip na track cria o item MIDI já desenhado. A variante ficheiro é o botão "Exportar .mid", que grava o `.mid` (para hosts onde o arrastar não funciona). |
 | Arrastar o instrumento do rack completo para uma faixa MIDI, com o rack de efeitos colado (§6.3) | O arrastar carrega **dois ficheiros**: o clip `.mid` do instrumento (vira o item MIDI na track) + um ficheiro de **estado do módulo** (`.rbse` de um só módulo: pattern + kit/mod + FX dedicado). O `.mid` não consegue carregar settings de FX — um ficheiro MIDI só tem notas. O FX colado chega ao destino pelo **segundo gesto**: um clique no botão Import do plugin separado já inserido naquela track, que lê o ficheiro de estado do módulo. **Dois gestos, não um** (arrastar + um clique) — é o limite do VST3, registado como tal; ver §6.3 e o `Decide` D3. |
 | "Exportar o MIDI com o botão" (§6.3) | Botão que grava o `.mid` do pattern (ou dos patterns) num ficheiro, via seletor de ficheiro do SO ou pasta por defeito. Isto o plugin faz sozinho, sem o host. |
+| Botão "Converter para MIDI" — a faixa completa COM as automações (§6.1, **NOVO 06/12**) | O plugin gera o ficheiro tipo 1 com notas + **lanes de CC** (o mapa de CCs do Standard Mapping para os controlos originais + CCs novos para o FX dedicado — `Decide` D10). O que o plugin **não** pode exportar: as automações do host (ficam na DAW) e a performance ao vivo (só vira CC se houver um gravador de automação — não existe — `Decide` D9). O que o plugin sabe (valores da song + performance gravada) vira CC; o resto não. |
 
 **Consequências que o plano assume (não esconder):**
 - Inserir o plugin separado na track de destino é um passo manual da DAW
@@ -138,13 +153,24 @@ Master (volume + nível), Mixer do instrumento, PCF, Delay, Distortion,
 Compressor — os mesmos DSPs do `orb-engine`, com os mesmos parâmetros e
 escalas. O que muda por plugin é quantos instrumentos lá estão dentro.
 
+**Racks dedicados INTERLIGADOS (especificação 06/12):** o rack dedicado de
+cada instrumento é o MESMO no rack completo e no plugin separado — lê-se do
+mesmo `.rbse` (`RACK` v2 / `RFXD`) — por isso o som com FX é idêntico nos
+dois lados, e o FX viaja no ficheiro de estado do módulo (§6.3) e volta pelo
+Import. O Master continua a ser de cada plugin (não viaja — `Decide` D2).
+**Pré-requisito:** o caminho Studio no plugin (a fundação 4 canais,
+`memory/vst-4canais-plano.md` §0) — hoje o motor do plugin NÃO tem Studio:
+nenhum `Command::StudioSettings` sai do `orb-plugin`, por isso o rack
+dedicado, o sampler e o `drum_gain_db` existem no engine/standalone mas são
+inalcançáveis no plugin. Sem essa fundação não há rack dedicado que viaje.
+
 | Plugin (bundle) | Class ID | O que lá está dentro | Canais MIDI (note mode) | Editor |
 |---|---|---|---|---|
 | **Reborn 338 Rack** (`Reborn-338-Rack.vst3`) | o atual `EFAB08AF-…-D3D6` | O rack completo: 2× 303, 808, 909, 3-M4T1C + módulos do rack (incl. VSTi, quando o host existir) + Master | 1..4 (303-1, 303-2, 808, 909) + sampler | o painel atual (`orb-ui`) |
 | **Reborn 338 TB-303** (`Reborn-338-303.vst3`) | novo UUID | Uma 303 + Master | 1 (a 303 é o canal 1 do plugin) | o painel da 303 + Master |
 | **Reborn 338 TR-808** (`Reborn-338-808.vst3`) | novo UUID | Uma 808 + Master | 1 | o painel da 808 + Master |
 | **Reborn 338 TR-909** (`Reborn-338-909.vst3`) | novo UUID | Uma 909 + Master | 1 | o painel da 909 + Master |
-| **Reborn 338 3-M4T1C** (`Reborn-338-3M4T1C.vst3`) | novo UUID | O sampler (8 lanes, slices 8/16/32/64) + Master | 1 (lanes → notas, §3.2) | o painel do sampler + Master |
+| **Reborn 338 3-M4T1C** (`Reborn-338-3M4T1C.vst3`) | novo UUID | O sampler 3-M4T1C (11 lanes + AC, motor da 909, sem janela de wave, sem slices — corrigido 06/12; o plano dizia "8 lanes, slices") + Master | 1 (lanes → notas, §3.2) | o painel do sampler + Master |
 
 ### 3.1 Como se constrói um plugin separado (uma base, não 4 reescritas)
 
@@ -178,13 +204,14 @@ escalas. O que muda por plugin é quantos instrumentos lá estão dentro.
 
 ### 3.2 O sampler separado — o mapa de notas (decisão deste plano)
 
-O sampler tem 8 lanes, não teclas. Para o clip MIDI e o note mode, cada lane
-é uma nota: **lane i → nota MIDI 36+i (C1..G1)**, velocity = nível/acento da
-lane. É o mapa mais simples e o único que cabe no clip tipo 0 sem inventar
-um formato novo. (Alternativa considerada: notas GM de bateria por lane —
-rejeitada, porque as lanes do sampler não são bateria GM; o utilizador
-carrega o que quiser em cada lane.) O mapa fica em `docs/midi.md` §5 junto
-aos outros, na implementação.
+O sampler tem **11 lanes** (BD, SD, LT, MT, HT, RS, CP, CH, OH, CC, RC) +
+AC, não teclas. Para o clip MIDI e o note mode, cada lane é uma nota: **lane
+i → nota MIDI 36+i (C1..A#1)**, velocity = nível/acento da lane. O AC é o
+accent (velocity), não uma nota. É o mapa mais simples e o único que cabe no
+clip tipo 0 sem inventar um formato novo. (Alternativa considerada: notas GM
+de bateria por lane — rejeitada, porque as lanes do sampler não são bateria
+GM; o utilizador carrega o que quiser em cada lane.) O mapa fica em
+`docs/midi.md` §5 junto aos outros, na implementação.
 
 ### 3.3 Instrumentos futuros — a regra de extensão
 
@@ -232,22 +259,22 @@ instrumento**:
 | Tempo / shuffle | Carrega-os (o tempo da song; o shuffle do instrumento). |
 | Módulos extra do rack (um segundo 808, um VSTi…) | Ignora-os; o módulo separado é um instrumento, não um rack. |
 
-- **O seletor de instrumento no abrir:** se a song tem **dois** 303s (ou
-  dois 808s) e o módulo aberto é o TB-303, qual dos dois ele assume? Por
-  defeito, o **primeiro** da lista do rack (id mais baixo). Se o utilizador
-  quiser o segundo, o File > Open do módulo separado mostra um seletor
-  ("esta song tem 303-1 e 303-2 — qual carregar?") quando há mais de uma
-  instância do kind. É um `Decide` pequeno (D7) só sobre o default; a regra
-  "primeiro por defeito + seletor quando há mais de um" é a recomendação
-  deste plano.
+- **O seletor de instrumento no abrir — DECIDIDO pelo Elton (06/12/2026
+  12:32, `Decide` D7 fechado):** se a song tem **dois** 303s (ou dois 808s)
+  e o módulo aberto é o TB-303, o plugin **PERGUNTA** qual carregar ("esta
+  song tem 303-1 e 303-2 — qual carregar?"), com o primeiro pré-selecionado.
+  Abrindo um segundo plugin 303 e carregando o mesmo `.rbs` de novo,
+  escolhe-se o segundo 303. O mesmo vale para 808 e 909 quando o rack tem
+  duas instâncias do kind. É UM tipo de plugin 303, instanciado duas vezes
+  — não dois bundles 303 diferentes. Sem duas instâncias, não há pergunta:
+  carrega direto o único.
 - **O sampler separado:** carrega as lanes, slices, waves e settings do
-  sampler. **Risco aberto:** a persistência do estado do 3-M4T1C no `.rbs`
-  é um item aberto do T8 (`memory/state.md`: "the RBS persistence of the
-  3-M4T1C state (T3 covers it)") — as waves das lanes podem não viajar no
-  `.rbs`. O módulo separado do sampler depende desse trabalho; até ele
-  existir, o sampler separado carrega patterns/settings mas **não garante
-  as waves** (`Decide` D5: confirmar com o Elton se o sampler separado
-  espera por esse trabalho ou se vai sem waves persistidas).
+  sampler. **Atualização 06/12:** a persistência do estado do 3-M4T1C no
+  `.rbse` EXISTE desde o rework do sampler (chunk `SMPL` v1, merge
+  `2c919a1`): 32 patterns + parâmetros + samples embutidos, teto 16 MiB —
+  as waves viajam no `.rbse`. O `Decide` D5 fica assim: o sampler separado
+  usa o `SMPL` v1; falta só o `adopt_as` do plugin aplicar o SMPL (hoje
+  retorna antes — gap registado no `state.md`), a fechar na implementação.
 
 ### 4.3 Guardar de volta — não destruir os outros instrumentos
 
@@ -357,38 +384,76 @@ ROADMAP §5.2).
 
 ## 6. Os três fluxos exatos
 
-### 6.1 Fluxo A — o botão "Criar trilha MIDI completa" (no rack completo)
+### 6.1 Fluxo A — o botão "Converter para MIDI" (no rack completo)
 
 **O que o utilizador faz:** abre o rack completo na DAW, clica no botão
-"Criar trilha MIDI" (na barra do rack, ao lado do botão de exportar MIDI).
+**"Converter para MIDI"** (na barra do rack, ao lado do botão de exportar
+MIDI). **Uma faixa completa com as automações completas em MIDI** — é o
+pedido do Elton (06/12/2026 12:32). No plugin separado, o mesmo botão
+converte só o seu instrumento (a sua track, com notas + CCs).
 
 **O que o plugin faz:**
-1. Gera um **ficheiro MIDI tipo 1** (multi-track): uma track por instrumento
-   — `303-1`, `303-2`, `808`, `909`, `3-M4T1C` — cada uma com o pattern
-   selecionado desse instrumento, convertido por `clip.rs` (a mesma
-   conversão do drag-out: 192 ticks/semínima, notas no canal do instrumento
-   dentro da sua track, shuffle embutido, nome da track
+1. **Percorre o arranjo da song (NOVO):** em song mode, anda barra a barra
+   e emite as notas do pattern de cada barra (o `.mid` final é a música
+   inteira, não só o pattern selecionado). Em pattern mode, exporta o
+   pattern selecionado. **Isto é trabalho novo:** o `clip.rs` hoje só
+   converte UM pattern (`clip(row, pattern, bytes, c)`); não há
+   percorrer-arranjo nenhum.
+2. Gera um **ficheiro MIDI tipo 1** (multi-track): uma track por instrumento
+   — `303-1`, `303-2`, `808`, `909`, `3-M4T1C` — cada uma com as notas do
+   instrumento (a mesma conversão do drag-out: 192 ticks/semínima, notas no
+   canal do instrumento dentro da sua track, shuffle embutido, nome da track
    `<secção> <pattern>`). O tempo não vai no ficheiro (o da DAW manda).
-   Instrumentos sem pattern (pattern vazio) geram uma track vazia com o nome
-   — ou nenhuma track? **Decisão deste plano:** gera a track vazia com o
-   nome, para a DAW criar a track correspondente mesmo sem notas (o
-   utilizador vê as 5 tracks; se não quiser uma, apaga-a na DAW).
-2. Escreve o ficheiro em `OpenRB-338/clips/<pid>-<ms>-<n>/Reborn-338-full.mid`
+   Instrumentos sem pattern (pattern vazio) geram uma track vazia com o nome,
+   para a DAW criar a track correspondente mesmo sem notas (o utilizador vê
+   as 5 tracks; se não quiser uma, apaga-a na DAW).
+3. **Escreve as automações como lanes de CC (NOVO):** cada track leva, além
+   das notas, os CCs dos parâmetros do instrumento — **os valores dos
+   controlos da song como CCs no tick 0** (sempre disponíveis) + **a
+   performance gravada, se houver** (ver abaixo). O mapa de CCs é o do
+   **Standard Mapping** (`docs/standard_midi_mapping.md`, o do ReBirth
+   original, que o plugin já lê na entrada): CC 7 Master level; CC 14–22
+   level/pan/delay por instrumento; CC 23–36 as 303s; CC 37–63 a 808; CC
+   65–82 a 909; CC 64 Instrument Selection; CC 120/123 reservados (All Sound/
+   Notes Off). **Falta mapear:** os parâmetros do FX dedicado (PCF/Delay/
+   Dist/Comp por instrumento) e do Master FX não existem no mapa original —
+   precisam de CCs novos sem colidir com os acima (`Decide` D10). O Master
+   leva a sua própria track (`Master`) no ficheiro tipo 1, com os CCs do
+   Master. Exportar com o mesmo mapa da entrada faz o round-trip funcionar:
+   o `.mid` exportado, solto numa track com o plugin em note mode + Standard
+   Mapping ligado, toca igual (teste S-10).
+4. Escreve o ficheiro em `OpenRB-338/clips/<pid>-<ms>-<n>/Reborn-338-full.mid`
    (a mesma pasta temporária do drag-out, com o mesmo `sweep` de 10 minutos).
-3. Inicia o **arrastar do SO** desse ficheiro (`drag::start`, o mecanismo da
+5. Inicia o **arrastar do SO** desse ficheiro (`drag::start`, o mecanismo da
    task-203).
 
 **O que a DAW faz (não é o plugin):** ao soltar o ficheiro no arrange, o
 host importa-o e cria **uma track por track MIDI**, cada uma com o seu item
-já desenhado. O REAPER faz isto ao soltar no espaço vazio do arrange; outros
-hosts podem importar tudo para uma só track ou perguntar — **verificar por
-host nos testes** (§11, teste S-6: REAPER + pelo menos mais um host).
+já desenhado e as lanes de CC como automação MIDI da track. O REAPER faz
+isto ao soltar no espaço vazio do arrange; outros hosts podem importar tudo
+para uma só track ou perguntar — **verificar por host nos testes** (§11,
+teste S-6: REAPER + pelo menos mais um host).
 
-**O que viaja:** só as notas (patterns). Não viajam kits/mods, FX dedicado
-nem Master — a trilha MIDI completa é notas; o som continua a vir do rack
-completo (o utilizador mete o plugin separado em cada track se quiser o som
-por track — ver §6.3). **Isto é deliberado:** o botão cria a trilha MIDI,
-não duplica o rack.
+**O que viaja:** as notas (a música inteira, com o arranjo) + as automações
+como CCs. **Não viajam** kits/mods, os settings do FX dedicado nem do
+Master (só as suas automações, como CCs) — a trilha MIDI completa é notas +
+CCs; o som continua a vir do rack completo (o utilizador mete o plugin
+separado em cada track se quiser o som por track — ver §6.3). **Isto é
+deliberado:** o botão cria a trilha MIDI, não duplica o rack.
+
+**A honestidade sobre "automações completas":** o `.rbs` NÃO tem lanes de
+automação por passo — tem patterns + os valores dos controlos (estáticos).
+"Completo", para o botão, são três fontes, e só duas estão no plugin:
+- (a) **Os valores dos controlos da song** → CCs no tick 0. Sempre.
+- (b) **A performance ao vivo (mexer nos knobs enquanto toca)** → só vira
+  CC se existir um **gravador de automação** no plugin (gravar mudanças de
+  parâmetro com timestamp durante o playback). **Não existe** — é trabalho
+  novo (`Decide` D9: construir o gravador, ou exportar só os valores
+  estáticos?). Sem ele, o botão exporta (a) e a música fica "direita" nos
+  valores, sem os movimentos.
+- (c) **As automações do host** (as lanes que a DAW gravou dos 119
+  parâmetros VST3) → **o plugin NÃO as pode exportar**: pertencem à DAW,
+  não ao plugin. Ficam na DAW. O plano não promete isto.
 
 **Variante ficheiro:** o mesmo botão, com um segundo item no menu
 ("Exportar MIDI completo…"), grava o `.mid` onde o utilizador escolher
@@ -482,6 +547,8 @@ arrastar sem seletor de ficheiro — o clique fica, o seletor sai).
 | Dado | Fluxo A (MIDI completo) | Fluxo B (Import 1 clique) | Fluxo C (arrastar instrumento) |
 |---|---|---|---|
 | Patterns (notas) | Todos, um por track | O selecionado | O selecionado (clip) + os 32 (estado do módulo) |
+| Arranjo (song mode) | **Sim — barra a barra (NOVO 06/12)** | Não (só o pattern selecionado) | Não (só o pattern selecionado) |
+| Automações (CCs) | **Sim — valores da song + performance gravada, se houver (NOVO 06/12)** | Não | Não |
 | Pattern selecionado | Sim (por track) | Sim | Sim |
 | Kit/mod por instância (.rbm) | Não | Já está no módulo | Sim, por referência (§5.3) |
 | Rack de FX dedicado | Não | Já está no módulo | **Sim — o rack colado** |
@@ -549,7 +616,7 @@ faça sentido; sem o `RACK` v2 não há FX dedicado que viaje.
 | **1 — Os 4 separados + o rack completo lado a lado** | Features `303`/`808`/`909`/`sampler` + o rack completo sem regressões; cada separado com o seu editor filtrado e o seu Master. | Os 5 bundles carregam no REAPER; cada separado toca o seu instrumento em note mode; o rack completo continua byte-idêntico (`corpus_golden` + `reaper.rs` verdes); um projeto com os 5 plugins renderiza. |
 | **2 — Carregar .rbs nos separados + Import de um clique** | §4.2 (filtrar a song) + §6.2 (botão Import → clip → arrastar) + "Exportar .mid" em cada separado. | Abrir um `.rbse` completo na 808 separada dá os patterns/controlos/kit da 808; o Import de um clique + drop desenha o item MIDI na track do REAPER (teste `reaper.rs` novo: o `.mid` gerado é o clip certo — notas, canal, nome, shuffle); o teste S-4 (§11) prova que guardar no separado não destrói os outros instrumentos. |
 | **3 — Arrastar o instrumento do rack completo** | §6.3: arrastar multi-ficheiro (`.mid` + `.rbse` do módulo) + o Import do separado a ler a pasta do último arrastar + o FX dedicado a viajar. | Arrastar a 808 do rack completo para uma track do REAPER cria o item MIDI; um clique no Import da 808 separada nessa track repõe patterns + kit (ou Standard + aviso sem o `.rbm`) + FX dedicado (o áudio com o dedicado difere do sem ele); o `.rbse` do módulo abre no rack completo como um módulo só. |
-| **4 — O botão do MIDI completo** | §6.1: o botão no rack completo (ficheiro tipo 1 + arrastar) + "Exportar MIDI completo…". | O `.mid` gerado tem 5 tracks com os nomes certos e as notas certas (teste de `clip.rs` estendido); soltar no REAPER cria 5 tracks com os itens desenhados (teste S-6). |
+| **4 — O botão do MIDI completo** | §6.1: o botão no rack completo (ficheiro tipo 1 + arrastar) + "Exportar MIDI completo…" + **o percorrer do arranjo + as lanes de CC (valores da song; performance gravada se o D9 construir o gravador)** + o mapa de CCs do FX dedicado (D10). | O `.mid` gerado tem 5 tracks (+ `Master`) com os nomes certos, as notas certas **do arranjo inteiro** e as lanes de CC certas (teste de `clip.rs` estendido); soltar no REAPER cria 5 tracks com os itens desenhados e as CCs como automação (teste S-6); o round-trip (exportar → importar com Standard Mapping ligado → render) soa igual (teste S-10). |
 | **5 — O instalador único** | §9: NSIS com 5 componentes + `.pkg` macOS com 5 bundles + `pluginval` por bundle. | O instalador instala os 5 bundles no sítio certo numa máquina limpa (teste de fumo do CI, como o `appimage-smoke.sh`); o desinstalador remove os 5 + os velhos; um `v*` release tem os 5 bundles. |
 | **6 — .rbm de ponta a ponta** | §5: a setting de pasta de mods + a resolução por SHA + o fallback Standard + aviso em cada fluxo. | Cada fluxo (§6.1–6.3) com um mod: com o `.rbm` na pasta, o som é o do mod; sem ele, Standard + aviso visível; o projeto da DAW com o estado embutido abre igual noutra máquina sem a pasta de mods. |
 | **7 — Instrumentos futuros** | §3.3: a regra de extensão aplicada ao primeiro instrumento novo (TR-707, quando o rack o tiver). | Um instrumento novo do rack vira plugin separado só com +1 feature + 1 class ID + 1 entrada no instalador; nenhum outro ficheiro muda. |
@@ -563,8 +630,9 @@ faça sentido; sem o `RACK` v2 não há FX dedicado que viaje.
 | S-3 | Carregar .rbs filtra ao instrumento | `orb-plugin-single` + `rbs`: abrir um `.rbse` completo na 808 → patterns/controlos/kit da 808; os outros ignorados; abrir no rack completo depois dá a song intacta. |
 | S-4 | Guardar no separado não destrói os outros | `rbs` + `document.rs`: abrir `.rbse` completo na 808 → mexer no pattern → guardar → abrir no rack completo → os outros instrumentos byte-idênticos. |
 | S-5 | O Import de um clique desenha a trilha | `clip.rs` estendido + `reaper.rs`: o `.mid` gerado pelo Import tem as notas certas (pitch, gate, velocity, shuffle, nome `808 C2`); o drop no REAPER cria o item com essas notas. |
-| S-6 | O MIDI completo cria as tracks | `clip.rs` (tipo 1, 5 tracks, nomes) + `reaper.rs`: soltar o ficheiro no REAPER cria as tracks com os itens; registar o comportamento de um segundo host (a verificar). |
+| S-6 | O MIDI completo cria as tracks | `clip.rs` (tipo 1, 5 tracks + `Master`, nomes) + `reaper.rs`: soltar o ficheiro no REAPER cria as tracks com os itens; **o arranjo inteiro (barra a barra) e as lanes de CC** (valores da song no tick 0 + performance gravada, se houver) conferidos nota a nota e CC a CC; registar o comportamento de um segundo host (a verificar). |
 | S-7 | O arrastar do instrumento leva o FX colado | Engine + UI + `reaper.rs`: o `.rbse` do módulo tem o dedicado; o Import repõe-no; o áudio com o dedicado difere do sem ele; sem o `.rbm`, Standard + aviso. |
+| S-10 | O MIDI exportado com automações toca igual (round-trip) | `clip.rs` + `reaper.rs`: exportar o `.mid` completo do rack → importar numa track com o plugin separado em note mode + Standard Mapping ligado → render → igual ao render do rack (tolerância do `corpus_golden`). Prova que o mapa de CCs da exportação é o da entrada. |
 | S-8 | O instalador instala os 5 e desinstala os 5 | CI (fumo, como o `appimage-smoke.sh`): instalar numa máquina limpa → os 5 bundles no sítio certo; desinstalar → nada fica (nem os velhos). |
 | S-9 | Sem regressões no rack completo | `cargo test -p orb-plugin` + `reaper.rs` + `corpus_golden` verdes; o `standalone-latest` continua a publicar. |
 
@@ -597,13 +665,18 @@ testes com `ORB_CD_ISO`).
 4. **D4 — A forma do nome em ficheiros.** Proposta: `Reborn-338-303.vst3`
    etc. A renomeação deixou a forma por decidir ("Reborn-338"? "Reborn338"?).
    Confirmar antes da Fase 5 (o instalador grava os nomes).
-5. **D5 — O sampler separado e as waves.** A persistência do estado do
-   3-M4T1C no `.rbs` é um item aberto do T8. O sampler separado espera por
-   esse trabalho, ou vai sem waves persistidas (só patterns/settings)?
+5. **D5 — O sampler separado e as waves.** **Atualizado 06/12:** o chunk
+   `SMPL` v1 existe (rework do sampler, merge `2c919a1`) — as waves viajam
+   embutidas no `.rbse` (teto 16 MiB). Falta só o `adopt_as` do plugin
+   aplicar o SMPL (retorna antes — gap no `state.md`), a fechar na
+   implementação. Não há decisão para o Elton aqui.
 6. **D6 — Um VSTi como plugin separado.** Só depois do host T10 (o plugin
    separado teria de hospedar o VSTi). Até lá, fora da suíte.
-7. **D7 — Dois 303s na song, qual o módulo carrega?** Recomendação: o
-   primeiro por defeito + seletor quando há mais de um (§4.2).
+7. **D7 — Dois 303s na song, qual o módulo carrega?** **DECIDIDO pelo Elton
+   (06/12/2026 12:32): PERGUNTA SEMPRE** quando a song tem 2+ instâncias do
+   kind (primeiro pré-selecionado). Segundo plugin 303 + mesmo `.rbs` →
+   escolhe-se o segundo 303. O mesmo para 808 e 909. Sem duas instâncias,
+   carrega direto.
 8. **D8 — O ficheiro de estado do módulo embute o `.rbm` ou referencia-o?**
    Recomendação: referência por SHA (§5.3). Embutir deixa o ficheiro
    autocontido mas com +2,6–9,4 MB por módulo.
@@ -612,6 +685,22 @@ testes com `ORB_CD_ISO`).
    por instrumento (não só os embutidos); o módulo referencia-o por INFO
    name + SHA-256 e resolve-o na pasta de mods do plugin, com fallback
    para o Standard + aviso visível se o ficheiro não estiver na máquina.
+9. **D9 — Gravador de automação no plugin (NOVO 06/12).** O botão Converter
+   exporta os valores estáticos da song como CCs; a performance ao vivo
+   (mexer nos knobs enquanto toca) só vira CC se o plugin gravar as mudanças
+   de parâmetro com timestamp. Construir o gravador (trabalho novo, antes da
+   Fase 4), ou o botão exporta só os valores estáticos? Recomendação deste
+   plano: **Fase 4 com os valores estáticos + o gravador como Fase 4b** —
+   o botão fica útil já, e a performance gravada entra depois sem mudar o
+   formato. **Pedir ao Elton antes da Fase 4.**
+10. **D10 — Os CCs do FX dedicado e do Master FX (NOVO 06/12).** O Standard
+    Mapping cobre os controlos originais (CC 7, 14–22, 23–36, 37–63, 64,
+    65–82) mas NÃO o PCF/Delay/Dist/Comp dedicado por instrumento nem o
+    Master FX (não existiam no ReBirth original). Que CCs dar a cada um,
+    sem colidir com o mapa nem com CC 120/123? Recomendação: alocar a
+    faixa livre acima de 82 (evitar 120–127) e registar a tabela em
+    `docs/midi.md` §5. **Pedir ao Elton antes da Fase 4** (a tabela é
+    pública: muda como a DAW mostra as lanes).
 9. **Risco — o host importar o `.mid` tipo 1 de forma diferente.** O REAPER
    cria uma track por track MIDI ao soltar no arrange vazio; outros hosts
    podem importar tudo para uma track ou perguntar. O teste S-6 verifica o
@@ -649,8 +738,9 @@ repo: To Do → Done no seu único commit; assunto `<area>: <what>` ≤ 72 chars
    + o rack dedicado (plano de interação §5) + `RACK` v2. Entrega: o FX
    colado viaja e volta pelo Import.
 5. **Fase 4 — o botão do MIDI completo.** Depende de: Fase 1 (o `clip.rs`
-   multi-track não precisa do resto). Entrega: o `.mid` tipo 1 + o arrastar
-   + o teste S-6.
+   multi-track não precisa do resto) + os `Decide`s D9 (gravador) e D10
+   (CCs do FX) respondidos. Entrega: o `.mid` tipo 1 + o arrastar + o
+   teste S-6 + o round-trip S-10.
 6. **Fase 5 — o instalador único.** Depende de: Fases 1–4 (os bundles têm
    de existir). Entrega: NSIS + `.pkg` com os 5, `pluginval` por bundle.
 7. **Fase 6 — .rbm de ponta a ponta.** Depende de: Fase 2 (a resolução por
@@ -667,6 +757,10 @@ repo: To Do → Done no seu único commit; assunto `<area>: <what>` ≤ 72 chars
 
 - Criar tracks ou instanciar plugins a partir do plugin (impossível em VST3
   — ver §1; não prometer, não tentar por truques de host).
+- **Exportar as automation lanes do host** (são da DAW, não do plugin —
+  §6.1c; o botão exporta o que o plugin sabe).
+- **Prometer que o botão Converter grava a performance ao vivo sem o
+  gravador de automação** (D9 — sem ele, só os valores estáticos viram CC).
 - VST2 (descontinuado; decisão fechada). AU / AAX / CLAP como formato da
   suíte (só VST3; o CLAP foi descartado 2026-11-22).
 - Efeitos VST3 como inserts no rack (só instrumentos — é o T10 que decide
