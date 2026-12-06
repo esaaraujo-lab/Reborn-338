@@ -852,6 +852,27 @@ impl Link {
         Ok(())
     }
 
+    /// Copy-patterns: one machine's data block from another song, mirrored into the panel
+    /// and the pattern arrays as [`Link::load`] mirrors a whole song: the 32 patterns, the
+    /// selected pattern and bank, the device's controls, and the pattern views of the row
+    /// (its `shown` is cleared, so [`Link::fill_views`] refills them from the new patterns).
+    pub fn set_machine_payload(&mut self, row: usize, payload: &[u8], panel: &mut Panel) {
+        let d = ROW_DEVICES[row];
+        let (base, plen, _) = layout(row);
+        self.patterns[row] = payload[base..base + 32 * plen].to_vec();
+        let sel = payload[1].min(31);
+        self.row_pattern[row] = sel;
+        panel.rows[row].pattern = sel;
+        panel.rows[row].bank = sel / 8;
+        self.shown[row] = None;
+        for (id, &(dev, c)) in &self.controls {
+            if dev == d {
+                panel.adopt(id, payload[c as usize] as i32);
+            }
+        }
+        self.fill_views(panel);
+    }
+
     /// The open song built again for a new audio worklet ([`Port::reconnect`], task-329):
     /// `song`, the open song as Save writes it, with the open song's kit. Nothing is sent: the
     /// caller reconnects only when this succeeds, then queues the engine with [`Link::reload`].

@@ -128,7 +128,7 @@ use orb_engine::frame::{
 use orb_engine::process::ProcessState;
 use orb_engine::samples::{Retired, STARTUP_ID, Sample, SampleSet};
 use orb_engine::seq::Pool;
-use orb_engine::song::{Device, LoadSource, Song};
+use orb_engine::song::{Device, LoadSource, Song, TrackEvent};
 use orb_engine::studio::audio_file::Wave;
 use orb_engine::studio::{self, convolution};
 use orb_engine::tables::Tables;
@@ -183,6 +183,15 @@ impl std::fmt::Display for LoadError {
 pub struct TimedMidi {
     pub frame: u32,
     pub message: crate::midi::Message,
+}
+
+/// One machine of [`Command::CopyMachine`]: the destination device, its new data block
+/// (patterns + params), and the source track's events when the sequence is copied (`None`
+/// leaves the destination track alone).
+pub struct CopyMachine {
+    pub device: Device,
+    pub payload: Box<[u8]>,
+    pub events: Option<Vec<TrackEvent>>,
 }
 
 /// What the UI sends to the newest song (current, or pending: see the crate doc). Each variant
@@ -250,6 +259,17 @@ pub enum Command {
     /// original's): the kept lists come back in one swap; the lists it lets go of go back
     /// through the garbage queue.
     UndoInit,
+    /// Copy one pattern machine from another song into the open one (the File menu's
+    /// copy-patterns command, [`Engine::copy_machine`]): the machine's data block (patterns
+    /// + params, as song msg 41) and, when `events` is `Some`, its whole track (a replace).
+    /// `snapshot` is the Undo snapshot, made off the audio thread and carried by the first
+    /// of the copy's commands when any machine replaces its track (`None` otherwise and on
+    /// the later machines); the engine keeps it for [`Command::UndoInit`], as
+    /// [`Command::InitSong`] does.
+    CopyMachine {
+        machine: CopyMachine,
+        snapshot: Option<Box<Pool>>,
+    },
     /// A device controller as a track event sets it (slot 11; [`Engine::set_param`]); for the
     /// controllers it takes, the same store as the panel's messages ([`Command::DeviceParam`],
     /// [`Command::MixerGlobal`] ids 1 and 2, [`Command::MixerChannel`] fields 1..4). The pattern
@@ -729,6 +749,14 @@ impl Player {
         {
             return Err(c);
         }
+        if let Command::CopyMachine { machine, .. } = &c
+            && (!matches!(
+                machine.device,
+                Device::Tb303_1 | Device::Tb303_2 | Device::Tr808 | Device::Tr909
+            ) || machine.payload.len() != machine.device.data_len())
+        {
+            return Err(c);
+        }
         if let Command::Pattern { device, bytes, .. } = &c
             && PatternShape::of(*device).map(|s| s.len) != Some(bytes.len())
         {
@@ -855,6 +883,7 @@ impl Audio {
             | Command::InitSong(_)
             | Command::InitLoop(_)
             | Command::UndoInit
+            | Command::CopyMachine { .. }
             | Command::Load(_)
             | Command::StudioSettings(_)
             | Command::StudioSample { .. } => GARBAGE_PER_COMMAND + pending,
@@ -973,6 +1002,21 @@ impl Audio {
                 if let Some(old) = self.target().undo_init() {
                     self.throw(Garbage::Pool(old));
                 }
+            }
+            Command::CopyMachine { machine, snapshot } => {
+                if let Some(s) = snapshot {
+                    if let Some(old) = self.target().keep_undo(s) {
+                        self.throw(Garbage::Pool(old));
+                    }
+                }
+                // a refused track leaves the machine as it was; the machines already
+                // copied stay, and Edit > Undo puts the whole copy back
+                let _ = self.target().copy_machine(
+                    machine.device,
+                    &machine.payload,
+                    machine.events.as_deref(),
+                );
+                self.throw(Garbage::Bytes(machine.payload));
             }
             Command::Param {
                 device,

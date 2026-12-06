@@ -1214,6 +1214,32 @@ impl Sequencer {
         self.revision += 1;
         true
     }
+
+    /// Replace the events of track `track` with `events`, whole: the old list goes, tick-0
+    /// nodes included, the new events go in through the track's insert (same tick and
+    /// controller as [`Sequencer::add_events`], so a source track lands as a load lands it),
+    /// and the applied pointer goes to the first node after the current tick, as
+    /// [`Sequencer::swap_pool`] does. Not a message of the original's: the copy-patterns
+    /// command's whole-track replace. False when the pool cannot hold `events` after the old
+    /// list goes — nothing changes then; the insert keeps one node spare
+    /// (`sub_10014434`), so `events.len() + 1` must fit the freed pool.
+    #[must_use]
+    pub fn replace_track(&mut self, track: usize, events: &[song::TrackEvent]) -> bool {
+        let k = self.tracks[track].list;
+        let old = self.pool.list(k).len();
+        if events.len() + 1 > self.pool.free() + old {
+            return false;
+        }
+        self.pool.clear(k);
+        self.tracks[track].next = 0;
+        for e in events {
+            self.tracks[track].insert_pooled(&mut self.pool, e.tick as i32, e.ctrl, e.value);
+        }
+        let now = self.tick_pos();
+        self.tracks[track].next = self.tracks[track].state_at(&self.pool, now).1;
+        self.revision += 1;
+        true
+    }
 }
 
 /// The unit tests' track: one track with a pool of its own.

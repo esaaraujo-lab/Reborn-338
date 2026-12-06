@@ -131,3 +131,42 @@ Ordem do Elton (05/12 16:12): commit + push no branch a cada passo concluído
       (tornar `pub`), para todo frame ter medidor, e expõe no Snapshot.
 - [ ] Gates: fmt nightly-2026-10-18, clippy, testes-alvo, corpus_golden.
       QC skill antes de reportar.
+
+## Copiar patterns entre músicas RBS (branch `rbs-copy-patterns`, base main `e6f5ca4`)
+
+Ordem do Elton (06/12 18:00): "Aprovar e implementar" — os 6 Decides com os propostos
+(D-CP-1 substituir; D-CP-2 as 4 máquinas; D-CP-3 arranjo junto com checkbox;
+D-CP-4 sem BPM/shuffle; D-CP-5 sampler na v2; D-CP-6 escolha do usuário, default
+1→1, 2→2). Design em `memory/rbs-copiar-patterns-design.md` (checkout principal,
+§5 com os Decides aprovados). NENHUM merge no main, nenhum deploy.
+
+- [x] `Sequencer::replace_track` (`crates/orb-engine/src/seq.rs`): troca a trilha
+      inteira — a lista velha vai toda (incl. os nós tick-0), os eventos novos entram
+      pelo insert da trilha (reproduz o comportamento do load, quant incluído).
+- [x] `Engine::copy_machine` (`crates/orb-engine/src/frame/mod.rs`): guarda (trilha
+      que não cabe no pool é recusada inteira, nada muda, `load_refused`) antes de
+      tocar em nada, depois `device_data`, `replace_track` quando há eventos e
+      `relocate()` (o chase aplica a trilha copiada, como no load).
+- [x] `Command::CopyMachine` + `CopyMachine` (`crates/orb-player/src/lib.rs`): um
+      comando por máquina (o snapshot de Undo vai só no primeiro); `send()` valida
+      máquina (só as 4 de patterns) e tamanho do payload; o drain devolve no máximo
+      2 caixas (o payload + o snapshot substituído), sem alocar no callback.
+- [x] Wire web (`crates/orb-player/src/wire.rs`): tag 38 `COPY_MACHINE` (device,
+      payload, track opcional, flag de snapshot; o snapshot vira um `Pool` vazio no
+      worklet, como `InitSong`); caso novo no `commands_round_trip`.
+- [x] Teste do engine (`crates/orb-engine/tests/copy_machine.rs`): copiar traz
+      patterns + trilha + params ao vivo (oráculo: um engine carregado com a origem);
+      sem trilha a trilha destino não muda; trilha que não cabe é recusada inteira;
+      Undo repõe as trilhas (os patterns precisam do `DeviceData` da UI).
+- [x] UI: `Link::set_machine_payload` (`link.rs`, espelha o load para a linha);
+      diálogo novo `crates/orb-ui/src/copy_patterns.rs` (4 máquinas, sequência,
+      troca dos 303s, prévia de conflitos: patterns sobrescritos, eventos além do
+      fim, estimativa do pool — o Copy desabilita sem room); File > Copy Patterns
+      from Another Song... (`Cmd::CopyPatterns`, `Mode::CopyPatterns` nativo,
+      `Pick::CopySong`/`Picked::CopySong` na web); `App::copy_dialog` + render em
+      `show()`; `menu::Undo` com os blocos anteriores (`machines`) — o Undo manda
+      `UndoInit` + `DeviceData` por máquina + restaura o espelho.
+- [ ] Gates (VM ocupada pelas outras frentes em 06/12 ~21:20 — NÃO rodar em paralelo):
+      fmt nightly-2026-10-18, clippy, `cargo test -p orb-engine --test copy_machine`,
+      `cargo test -p orb-player --lib` (wire), `cargo test -p orb-ui --lib`,
+      wasm lib check. QC skill (`qc-reborn-338` + skill de dev) antes de reportar.

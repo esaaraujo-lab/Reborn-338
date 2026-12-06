@@ -19,6 +19,7 @@ pub mod browser;
 pub mod clipboard;
 pub mod collection;
 pub mod controller;
+pub mod copy_patterns;
 pub mod crash;
 pub mod default_kit;
 pub mod document;

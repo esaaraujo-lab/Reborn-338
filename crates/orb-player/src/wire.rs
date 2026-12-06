@@ -14,6 +14,9 @@
 //!   ([`ToWorklet::Kit`]); a preview sample of no kit goes as its audio;
 //! - [`Command::InitSong`] and [`Command::InitLoop`]: nothing, their box is an empty [`Pool`] made
 //!   in the worklet.
+//! - [`Command::CopyMachine`]: the machine (device, data block, track events) and whether it
+//!   carries the Undo snapshot — the snapshot itself is an empty [`Pool`] made in the worklet, as
+//!   for [`Command::InitSong`].
 //!
 //! The worklet answers with [`FromWorklet`]: a snapshot after every engine call, the tracks when
 //! they change.
@@ -27,7 +30,7 @@ use orb_engine::seq::{Event, Pool};
 use orb_engine::song::{Batch, Device, Globals, LoadForm, LoadSource, Song, TrackEvent};
 use orb_engine::studio::audio_file::Wave;
 
-use crate::{Command, LiveBlock, Preview, Snapshot, Tracks};
+use crate::{Command, CopyMachine, LiveBlock, Preview, Snapshot, Tracks};
 
 /// The tracks of a song (the lists of [`Tracks::events`] that hold events).
 const TRACKS: usize = 9;
@@ -369,6 +372,7 @@ mod c {
     pub const STUDIO_SAMPLE: u8 = 35;
     pub const STUDIO_AUDITION: u8 = 36;
     pub const MODULE_MIDI: u8 = 37;
+    pub const COPY_MACHINE: u8 = 38;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -501,6 +505,24 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
         Command::InitSong(_) => w.u8(c::INIT_SONG),
         Command::InitLoop(_) => w.u8(c::INIT_LOOP),
         Command::UndoInit => w.u8(c::UNDO_INIT),
+        Command::CopyMachine { machine, snapshot } => {
+            w.u8(c::COPY_MACHINE);
+            w.bool(snapshot.is_some());
+            w.device(machine.device);
+            w.bytes(&machine.payload);
+            match &machine.events {
+                None => w.bool(false),
+                Some(events) => {
+                    w.bool(true);
+                    w.len(events.len());
+                    for e in events {
+                        w.u32(e.tick);
+                        w.u8(e.ctrl);
+                        w.u8(e.value);
+                    }
+                }
+            }
+        }
         Command::Param {
             device,
             ctrl,
@@ -706,6 +728,31 @@ fn read_command(r: &mut Rd) -> R<Command> {
         c::INIT_SONG => Command::InitSong(Box::new(Pool::new())),
         c::INIT_LOOP => Command::InitLoop(Box::new(Pool::new())),
         c::UNDO_INIT => Command::UndoInit,
+        c::COPY_MACHINE => {
+            let snapshot = r.bool()?;
+            let machine = CopyMachine {
+                device: r.device()?,
+                payload: r.bytes()?.into(),
+                events: if r.bool()? {
+                    let count = r.u32()? as usize;
+                    let mut events = Vec::with_capacity(count);
+                    for _ in 0..count {
+                        events.push(TrackEvent {
+                            tick: r.u32()?,
+                            ctrl: r.u8()?,
+                            value: r.u8()?,
+                        });
+                    }
+                    Some(events)
+                } else {
+                    None
+                },
+            };
+            Command::CopyMachine {
+                machine,
+                snapshot: snapshot.then(|| Box::new(Pool::new())),
+            }
+        }
         c::PARAM => Command::Param {
             device: r.device()?,
             ctrl: r.u8()?,
@@ -1310,6 +1357,33 @@ mod tests {
             Command::InitSong(Box::new(Pool::new())),
             Command::InitLoop(Box::new(Pool::new())),
             Command::UndoInit,
+            Command::CopyMachine {
+                machine: CopyMachine {
+                    device: Device::Tb303_1,
+                    payload: vec![0; Device::Tb303_1.data_len()].into(),
+                    events: Some(vec![
+                        TrackEvent {
+                            tick: 0,
+                            ctrl: 1,
+                            value: 5,
+                        },
+                        TrackEvent {
+                            tick: 768,
+                            ctrl: 3,
+                            value: 90,
+                        },
+                    ]),
+                },
+                snapshot: Some(Box::new(Pool::new())),
+            },
+            Command::CopyMachine {
+                machine: CopyMachine {
+                    device: Device::Tr909,
+                    payload: vec![0; Device::Tr909.data_len()].into(),
+                    events: None,
+                },
+                snapshot: None,
+            },
             Command::Param {
                 device: Device::Delay,
                 ctrl: 3,

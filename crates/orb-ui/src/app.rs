@@ -275,6 +275,9 @@ pub struct App {
     /// The question of Edit > Initialize Song from Pattern Mode is open
     /// ([`App::init_song_ui`]).
     pub(crate) confirm_init: bool,
+    /// File > Copy Patterns from Another Song...: the dialog, when open
+    /// ([`App::copy_patterns_ui`]).
+    pub(crate) copy_dialog: Option<crate::copy_patterns::CopyDialog>,
     /// The unsaved-changes prompt's rectangle as last drawn (for tests).
     pub(crate) prompt_rect: Option<Rect>,
     pub(crate) after_save: Option<Then>,
@@ -502,6 +505,7 @@ impl App {
             menu: false,
             prompt: None,
             confirm_init: false,
+            copy_dialog: None,
             prompt_rect: None,
             after_save: None,
             export: None,
@@ -2318,6 +2322,7 @@ impl App {
         self.browse(&ctx);
         self.prompt_ui(&ctx);
         self.init_song_ui(&ctx);
+        self.copy_patterns_ui(&ctx);
         self.info_ui(&ctx);
         self.pattern_editors_ui(&ctx);
         self.drum_editors_ui(&ctx);
