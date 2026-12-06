@@ -63,6 +63,12 @@ pub struct Options<'a> {
     pub mods: Source<'a>,
     pub songs_commit: Option<&'a str>,
     pub mods_commit: Option<&'a str>,
+    /// The GitHub owner of the collection repositories (`rb-songs`, `rb-mods`): the raw_base
+    /// of the index is `https://raw.githubusercontent.com/<owner>/<name>/<commit>/`.
+    pub owner: &'a str,
+    /// Folders of the songs, relative to the repository's root (`songs/...`), that the index
+    /// leaves out: a folder here is not walked, so its songs are not listed.
+    pub exclude_dirs: &'a [&'a str],
 }
 
 /// What the index derives from the rb-songs collection alone (task-322): the song rows without
@@ -109,8 +115,23 @@ fn top_name(dir: &Path) -> Result<String, Fail> {
 /// The files of `dir` with the extension `ext` (ASCII case ignored), and with `deep` those of
 /// the folders below it too, sorted by the bytes of their paths. The mods are not deep:
 /// [`mods::scan`] reads the top level of the mod folder only, and so does the web page.
-fn walk(dir: &Path, ext: &str, deep: bool) -> Result<Vec<Entry>, Fail> {
-    fn rec(dir: &Path, rel: &str, ext: &str, deep: bool, out: &mut Vec<Entry>) -> Result<(), Fail> {
+/// A folder whose path relative to the repository's root is in `exclude` is not walked, and
+/// is reported back as skipped, so the caller can fail when an excluded folder does not exist.
+fn walk(
+    dir: &Path,
+    ext: &str,
+    deep: bool,
+    exclude: &[&str],
+) -> Result<(Vec<Entry>, Vec<String>), Fail> {
+    fn rec(
+        dir: &Path,
+        rel: &str,
+        ext: &str,
+        deep: bool,
+        exclude: &[&str],
+        skipped: &mut Vec<String>,
+        out: &mut Vec<Entry>,
+    ) -> Result<(), Fail> {
         let rd = crate::fs::read_dir(dir)
             .map_err(|e| fail(1, format!("{}: cannot read the folder: {e}", dir.display())))?;
         for p in rd {
@@ -120,7 +141,12 @@ fn walk(dir: &Path, ext: &str, deep: bool) -> Result<Vec<Entry>, Fail> {
                 .ok_or_else(|| fail(1, format!("{}: the name is not UTF-8", p.display())))?;
             if crate::fs::is_dir(&p) {
                 if deep {
-                    rec(&p, &format!("{rel}/{name}"), ext, deep, out)?;
+                    let child = format!("{rel}/{name}");
+                    if exclude.contains(&child.as_str()) {
+                        skipped.push(child);
+                    } else {
+                        rec(&p, &child, ext, deep, exclude, skipped, out)?;
+                    }
                 }
             } else if crate::fs::is_file(&p)
                 && p.extension().is_some_and(|x| x.eq_ignore_ascii_case(ext))
@@ -135,9 +161,18 @@ fn walk(dir: &Path, ext: &str, deep: bool) -> Result<Vec<Entry>, Fail> {
         Ok(())
     }
     let mut out = Vec::new();
-    rec(dir, &top_name(dir)?, ext, deep, &mut out)?;
+    let mut skipped = Vec::new();
+    rec(
+        dir,
+        &top_name(dir)?,
+        ext,
+        deep,
+        exclude,
+        &mut skipped,
+        &mut out,
+    )?;
     out.sort_by(|a, b| (a.dir.as_bytes(), &a.file).cmp(&(b.dir.as_bytes(), &b.file)));
-    Ok(out)
+    Ok((out, skipped))
 }
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -154,11 +189,11 @@ fn base64url(bytes: &[u8]) -> String {
     s
 }
 
-fn repo(name: &str, commit: Option<&str>) -> Value {
+fn repo(name: &str, commit: Option<&str>, owner: &str) -> Value {
     json!({
         "name": name,
         "commit": commit,
-        "raw_base": commit.map(|c| format!("{RAW}/pingw33n/{name}/{c}/")),
+        "raw_base": commit.map(|c| format!("{RAW}/{owner}/{name}/{c}/")),
     })
 }
 
@@ -234,16 +269,27 @@ fn song_row(e: &Entry, dirs: &BTreeSet<&str>) -> Vec<Value> {
 
 /// The part of the mods in the folder `dir`.
 pub fn mods_part(dir: &Path) -> Result<ModsPart, Fail> {
-    let files = walk(dir, "rbm", false)?;
+    let (files, _) = walk(dir, "rbm", false, &[])?;
     Ok(ModsPart {
         dir: top_name(dir)?,
         rows: files.iter().map(mod_row).collect(),
     })
 }
 
-/// The part of the songs in the folder `dir` and all the folders below it.
-pub fn songs_part(dir: &Path) -> Result<SongsPart, Fail> {
-    let files = walk(dir, "rbs", true)?;
+/// The part of the songs in the folder `dir` and all the folders below it, except the folders
+/// in `exclude` (paths relative to the repository's root, `songs/...`): a folder there that
+/// does not exist under `dir` fails the run, so a typo never silently lists it.
+pub fn songs_part(dir: &Path, exclude: &[&str]) -> Result<SongsPart, Fail> {
+    let (files, skipped) = walk(dir, "rbs", true, exclude)?;
+    for d in exclude {
+        let d = d.trim_end_matches('/');
+        if !skipped.iter().any(|s| s == d) {
+            return Err(fail(
+                1,
+                format!("--exclude-dir {d}: no such folder under {}", dir.display()),
+            ));
+        }
+    }
     let dirs: BTreeSet<&str> = files.iter().map(|e| e.dir.as_str()).collect();
     Ok(SongsPart {
         rows: files.iter().map(|e| song_row(e, &dirs)).collect(),
@@ -314,6 +360,7 @@ pub fn combine(
     mods: ModsPart,
     songs_commit: Option<&str>,
     mods_commit: Option<&str>,
+    owner: &str,
 ) -> String {
     let names: Vec<Option<&str>> = mods.rows.iter().map(|r| r[3].as_str()).collect();
     let file = |i: usize| mods.rows[i][0].as_str().unwrap_or("");
@@ -348,8 +395,8 @@ pub fn combine(
     let index = json!({
         "format": "orb-web-index",
         "version": VERSION,
-        "songs_repo": repo("rb-songs", songs_commit),
-        "mods_repo": repo("rb-mods", mods_commit),
+        "songs_repo": repo("rb-songs", songs_commit, owner),
+        "mods_repo": repo("rb-mods", mods_commit, owner),
         "mods_dir": mods.dir,
         "song_dirs": songs.dirs,
         "song_columns": SONG_COLUMNS,
@@ -369,8 +416,8 @@ pub fn build(o: &Options) -> Result<String, Fail> {
         Source::Part(p) => ModsPart::read(p)?,
     };
     let songs = match o.songs {
-        Source::Dir(d) => songs_part(d)?,
+        Source::Dir(d) => songs_part(d, o.exclude_dirs)?,
         Source::Part(p) => SongsPart::read(p)?,
     };
-    Ok(combine(songs, mods, o.songs_commit, o.mods_commit))
+    Ok(combine(songs, mods, o.songs_commit, o.mods_commit, o.owner))
 }

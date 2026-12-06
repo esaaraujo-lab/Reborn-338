@@ -664,7 +664,15 @@ and the page fetches `index.json`, then only the song and the mod it needs, from
 `path` (raw.githubusercontent.com sends `Access-Control-Allow-Origin: *`; a path is the file's
 name as git stores it, so the page percent-encodes it). The subcommand is a developer tool,
 hidden from `orb --help` (task-137). The Pages workflow does not run it in one piece: it caches
-one part per collection and combines them (8.4). Code: `crates/orb-cli/src/webindex.rs`; test:
+one part per collection and combines them (8.4).
+
+The collections are the user's forks (esaaraujo-lab/rb-songs, esaaraujo-lab/rb-mods), not the
+upstream's: `--owner` names the GitHub owner of both repositories (default `pingw33n`), so
+`raw_base` is `https://raw.githubusercontent.com/<owner>/<name>/<commit>/`. `--exclude-dir
+songs/propellerheads.se/1999` (repeatable, a folder relative to the repository's root) leaves
+a folder out of the listing: it is not walked, so its songs are not listed and its folder is
+not in `song_dirs`. The run fails when an excluded folder does not exist under `--songs`, so a
+rename never silently lists it again. Code: `crates/orb-cli/src/webindex.rs`; test:
 `crates/orb-cli/tests/web_index.rs`.
 
 **The output is deterministic**: compact JSON on one line, tables sorted by the bytes of the
@@ -685,7 +693,7 @@ arrays (no key names per entry), folders and mods are numbers, a hash is base64u
 |---|---|
 | `format` | `"orb-web-index"` |
 | `version` | `2` (task-338); a change of a key's meaning, or a removed key or column, raises it; a column added at the end does not. Version 2 added four columns before `mod_variants` (which `combine` appends to the part rows), so the cached parts of version 1 are not read |
-| `songs_repo`, `mods_repo` | `{name, commit, raw_base}`: `name` is `"rb-songs"` / `"rb-mods"`, `commit` the `--songs-commit` / `--mods-commit` text or null, `raw_base` `https://raw.githubusercontent.com/pingw33n/<name>/<commit>/` (pinned to the commit, so a later push never mismatches the index) or null without the commit |
+| `songs_repo`, `mods_repo` | `{name, commit, raw_base}`: `name` is `"rb-songs"` / `"rb-mods"`, `commit` the `--songs-commit` / `--mods-commit` text or null, `raw_base` `https://raw.githubusercontent.com/<owner>/<name>/<commit>/` (`--owner`, default `pingw33n`) (pinned to the commit, so a later push never mismatches the index) or null without the commit |
 | `mods_dir` | the mods' folder in `rb-mods` (`"mods"`) |
 | `song_dirs` | the songs' folders, sorted, each relative to the repository root (`"songs"`, `"songs/Some/Folder"`) |
 | `song_columns`, `songs` | the columns of a song row, and the rows, sorted by folder path then file name |

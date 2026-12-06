@@ -102,8 +102,10 @@ jobs:
       # of the runner's size. The log shows what is left on each run.
       - name: Free disk space
         run: df -h
-      # The collections (task-322). The current commit of each is asked with `git ls-remote`
-      # (no download). What `orb web-index` derives from a collection alone, its part, is
+      # The collections (task-322): the forks of the upstream collections in the user's
+      # account (esaaraujo-lab/rb-songs, esaaraujo-lab/rb-mods), not pingw33n's. The current
+      # commit of each is asked with `git ls-remote` (no download). What `orb web-index`
+      # derives from a collection alone, its part, is
       # cached under a key of the commit and of the code that makes the part: the web-index code
       # and what it reads (info.rs, mods.rs, render.rs, fs.rs, lib.rs of orb-cli, and the engine, rbs and rbm sources that load a song and a mod, Cargo.lock), which holds the index format
       # version (webindex.rs VERSION). A change to any of them, or a new commit, is a miss and
@@ -112,8 +114,8 @@ jobs:
       # entry unused for 7 days; the next run then clones once again (docs/building.md).
       - name: Current commits of the collections
         run: |
-          SONGS_COMMIT=$(git ls-remote https://github.com/pingw33n/rb-songs.git refs/heads/main | cut -f1)
-          MODS_COMMIT=$(git ls-remote https://github.com/pingw33n/rb-mods.git refs/heads/main | cut -f1)
+          SONGS_COMMIT=$(git ls-remote https://github.com/esaaraujo-lab/rb-songs.git refs/heads/main | cut -f1)
+          MODS_COMMIT=$(git ls-remote https://github.com/esaaraujo-lab/rb-mods.git refs/heads/main | cut -f1)
           for v in SONGS_COMMIT MODS_COMMIT; do
             printf '%s' "${!v}" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::$v is empty or not a commit"; exit 1; }
           done
@@ -145,15 +147,18 @@ jobs:
         if: steps.songs-cache.outputs.cache-hit != 'true'
         run: |
           echo "rb-songs $SONGS_COMMIT: cache miss, cloning"
-          scripts/clone-collection.sh rb-songs "$SONGS_COMMIT" "$RUNNER_TEMP/collections"
+          scripts/clone-collection.sh esaaraujo-lab rb-songs "$SONGS_COMMIT" "$RUNNER_TEMP/collections"
           mkdir -p "$RUNNER_TEMP/web-index"
+          # songs/propellerheads.se/1999 is not listed (the user's 1999 folder): the run
+          # fails when the folder is gone, so a rename never silently lists it again
           target/release/orb web-index --songs "$RUNNER_TEMP/collections/rb-songs/songs" \
+            --exclude-dir songs/propellerheads.se/1999 \
             --write-songs-part "$RUNNER_TEMP/web-index/songs.part"
       - name: Part of rb-mods from a clone
         if: steps.mods-cache.outputs.cache-hit != 'true'
         run: |
           echo "rb-mods $MODS_COMMIT: cache miss, cloning"
-          scripts/clone-collection.sh rb-mods "$MODS_COMMIT" "$RUNNER_TEMP/collections"
+          scripts/clone-collection.sh esaaraujo-lab rb-mods "$MODS_COMMIT" "$RUNNER_TEMP/collections"
           mkdir -p "$RUNNER_TEMP/web-index"
           target/release/orb web-index --mods "$RUNNER_TEMP/collections/rb-mods/mods" \
             --write-mods-part "$RUNNER_TEMP/web-index/mods.part"
@@ -165,6 +170,7 @@ jobs:
           echo "rb-songs $SONGS_COMMIT: $([ "$SONGS_HIT" = true ] && echo 'part from the cache, not cloned' || echo 'cloned, part made')"
           echo "rb-mods $MODS_COMMIT: $([ "$MODS_HIT" = true ] && echo 'part from the cache, not cloned' || echo 'cloned, part made')"
           target/release/orb web-index \
+            --owner esaaraujo-lab \
             --songs-part "$RUNNER_TEMP/web-index/songs.part" \
             --mods-part "$RUNNER_TEMP/web-index/mods.part" \
             --songs-commit "$SONGS_COMMIT" --mods-commit "$MODS_COMMIT" \

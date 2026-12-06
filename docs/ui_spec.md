@@ -2830,8 +2830,8 @@ the keyboard are the standalone app's. What differs:
   until the page is closed or reloaded; a picked Mods folder is for its session only: after a
   reload the Mods folder is the mod collection again (below).
 - **The collections** (task-174; the user's design of 2026-11-27; how: `docs/web.md` section 9).
-  The page lists the songs of github.com/pingw33n/rb-songs and the mods of
-  github.com/pingw33n/rb-mods from an index deployed next to it, and downloads a file only when
+  The page lists the songs of github.com/esaaraujo-lab/rb-songs and the mods of
+  github.com/esaaraujo-lab/rb-mods from an index deployed next to it, and downloads a file only when
   it is used, from the collections' commit the index names.
   - **File > Open from Collection... (Ctrl+Shift+O, Cmd+Shift+O on macOS; task-324)** opens the
     in-app browser (section 17) on the song

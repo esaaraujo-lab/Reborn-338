@@ -98,6 +98,22 @@ fn run(dir: &Path, out: &Path, commits: bool) -> Output {
     c.arg("-o").arg(out).output().unwrap()
 }
 
+/// `orb web-index` on the fixture with extra arguments, with both commits pinned.
+fn run_extra(dir: &Path, out: &Path, extra: &[&str]) -> Output {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_orb"));
+    c.arg("web-index")
+        .arg("--songs")
+        .arg(dir.join("songs"))
+        .arg("--mods")
+        .arg(dir.join("mods"))
+        .args(["--songs-commit", SONGS_COMMIT, "--mods-commit", MODS_COMMIT])
+        .args(extra)
+        .arg("-o")
+        .arg(out)
+        .output()
+        .unwrap()
+}
+
 /// The rows of the table `rows` as maps from the column names of `cols`.
 fn table(v: &Value, cols: &str, rows: &str) -> Vec<HashMap<String, Value>> {
     let cols: Vec<&str> = v[cols]
@@ -289,6 +305,92 @@ fn index_of_a_fixture() {
     assert_eq!(w["songs_repo"]["raw_base"], Value::Null);
     assert_eq!(w["songs"], v["songs"]);
     assert_eq!(w["mods"], v["mods"]);
+}
+
+/// The collections come from the user's forks, and a folder can be left out of the listing:
+/// `--owner` pins raw_base to that owner, `--exclude-dir` drops a folder (and its songs)
+/// from the part and the index, and an unknown exclude dir fails the run.
+#[test]
+fn owner_and_excluded_dir() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    fixture(d);
+    let out = d.join("o.json");
+    let o = run_extra(
+        d,
+        &out,
+        &[
+            "--owner",
+            "esaaraujo-lab",
+            "--exclude-dir",
+            "songs/sub folder",
+        ],
+    );
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let v: Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
+    assert_eq!(
+        v["songs_repo"]["raw_base"],
+        format!("https://raw.githubusercontent.com/esaaraujo-lab/rb-songs/{SONGS_COMMIT}/")
+    );
+    assert_eq!(
+        v["mods_repo"]["raw_base"],
+        format!("https://raw.githubusercontent.com/esaaraujo-lab/rb-mods/{MODS_COMMIT}/")
+    );
+    assert_eq!(v["song_dirs"], serde_json::json!(["songs"]));
+    let songs = table(&v, "song_columns", "songs");
+    let files: Vec<&str> = songs.iter().map(|s| s["file"].as_str().unwrap()).collect();
+    assert!(
+        !files.contains(&"Upper.RBS") && !files.contains(&"Gone.rbs"),
+        "{files:?}"
+    );
+    assert!(files.contains(&"Calm.rbs"));
+
+    // the same exclusion in the cached part, combined, is the full run's index
+    let p = d.join("songs.part");
+    web_index(&[
+        OsStr::new("--songs"),
+        d.join("songs").as_os_str(),
+        OsStr::new("--exclude-dir"),
+        OsStr::new("songs/sub folder"),
+        OsStr::new("--write-songs-part"),
+        p.as_os_str(),
+    ])
+    .unwrap();
+    let m = d.join("mods.part");
+    web_index(&[
+        OsStr::new("--mods"),
+        d.join("mods").as_os_str(),
+        OsStr::new("--write-mods-part"),
+        m.as_os_str(),
+    ])
+    .unwrap();
+    let c = d.join("c.json");
+    let mut a: Vec<&OsStr> = vec![OsStr::new("--owner"), OsStr::new("esaaraujo-lab")];
+    a.extend([OsStr::new("--songs-part"), p.as_os_str()]);
+    a.extend([OsStr::new("--mods-part"), m.as_os_str()]);
+    a.extend([OsStr::new("--songs-commit"), OsStr::new(SONGS_COMMIT)]);
+    a.extend([OsStr::new("--mods-commit"), OsStr::new(MODS_COMMIT)]);
+    a.extend([OsStr::new("-o"), c.as_os_str()]);
+    web_index(&a).unwrap();
+    assert_eq!(
+        std::fs::read(&c).unwrap(),
+        std::fs::read(&out).unwrap(),
+        "part + combine is the full run"
+    );
+
+    // an exclude dir that does not exist fails, so a typo never silently lists it
+    let err = web_index(&[
+        OsStr::new("--songs"),
+        d.join("songs").as_os_str(),
+        OsStr::new("--mods"),
+        d.join("mods").as_os_str(),
+        OsStr::new("--exclude-dir"),
+        OsStr::new("songs/nope"),
+        OsStr::new("-o"),
+        d.join("x.json").as_os_str(),
+    ])
+    .unwrap_err();
+    assert!(err.contains("songs/nope"), "{err}");
 }
 
 #[test]
