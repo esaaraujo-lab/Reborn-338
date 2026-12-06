@@ -26,6 +26,42 @@ class Names(unittest.TestCase):
         self.assertEqual(len(expected), 14)
 
 
+class Rolling(unittest.TestCase):
+    # the rolling release's assets as of 2026-12-06: macOS and Linux at 1732, Windows at
+    # 1733, plus an -experimental twin that must not shadow the plain package
+    ASSETS = [
+        {"name": "Rebirth-2026.1206.1732-x86_64-apple-darwin.tar.gz", "size": 49922629},
+        {"name": "Rebirth-2026.1206.1732-aarch64-apple-darwin.tar.gz", "size": 48819662},
+        {"name": "Rebirth-2026.1206.1732-x86_64-unknown-linux-gnu.tar.gz", "size": 31496039},
+        {"name": "Rebirth-2026.1206.1732-aarch64-unknown-linux-gnu.tar.gz", "size": 30263703},
+        {"name": "Rebirth-2026.1206.1732-x86_64-unknown-linux-gnu-experimental.tar.gz",
+         "size": 31903154},
+        {"name": "Rebirth-2026.1206.1733-x86_64-pc-windows-msvc.zip", "size": 34284173},
+    ]
+
+    def test_rolling_release_has_linux(self):
+        version, items = build_site.rolling_version_items(self.ASSETS)
+        self.assertEqual(version, "2026.1206.1733")
+        by_id = {a["id"]: a for a in items}
+        self.assertEqual(by_id["linux-x64-tar"]["name"],
+                         "Rebirth-2026.1206.1732-x86_64-unknown-linux-gnu.tar.gz")
+        self.assertEqual(by_id["linux-arm64-tar"]["name"],
+                         "Rebirth-2026.1206.1732-aarch64-unknown-linux-gnu.tar.gz")
+        # the -experimental twin is a different triple and does not replace the plain one
+        self.assertNotIn("experimental", by_id["linux-x64-tar"]["name"])
+        # the header version is the newest batch; each asset keeps its own version
+        self.assertEqual(by_id["mac-x64-tar"]["version"], "2026.1206.1732")
+        self.assertEqual(by_id["windows-x64-zip"]["version"], "2026.1206.1733")
+        # the Linux panel renders, with both arch groups, and the list names Linux
+        page = build_site.panels("standalone-latest", items)
+        self.assertIn('<div class="os" id="os-linux" data-os="linux">', page)
+        self.assertIn('data-arch="x64"', page)
+        self.assertIn('data-arch="arm64"', page)
+        rows = build_site.rows(items, "standalone-latest")
+        self.assertEqual(rows.count('<use href="#i-linux"/>'), 2)
+        self.assertIn("standalone, .tar.gz, 2026.1206.1732", rows)
+
+
 class Build(unittest.TestCase):
     def test_build(self):
         with tempfile.TemporaryDirectory() as d:

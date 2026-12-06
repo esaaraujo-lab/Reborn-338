@@ -46,8 +46,9 @@ MAC_LABEL = {"arm64": "Apple silicon", "x64": "Intel"}
 LINUX_APPIMAGE = {"arm64": "aarch64", "x64": "x86_64"}
 
 
-def asset(id, os_, arch, roles, label, note, name):
-    return dict(id=id, os=os_, arch=arch, roles=roles, label=label, note=note, name=name)
+def asset(id, os_, arch, roles, label, note, name, version=None):
+    return dict(id=id, os=os_, arch=arch, roles=roles, label=label, note=note, name=name,
+                version=version)
 
 
 def assets(version):
@@ -108,7 +109,11 @@ def size_text(size):
 
 
 def with_size(text, a):
-    return f"{text}, {size_text(a['size'])}" if a.get("size") else text
+    if a.get("size"):
+        text = f"{text}, {size_text(a['size'])}"
+    if a.get("version"):
+        text = f"{text}, {a['version']}"
+    return text
 
 
 def release_sizes(tag):
@@ -138,7 +143,9 @@ def release_assets(tag):
 def rolling_version_items(all_assets):
     """The fork's rolling release (standalone-latest, refreshed by every push) carries plain
     packages named Rebirth-<v>-<triple>.tar.gz/.zip, one batch per push. The page's downloads
-    are the newest package per platform, and the version is the newest one they carry."""
+    are the newest package per platform, and the version is the newest one they carry. Each
+    asset keeps its own version, shown next to its size, because one push's batch may be
+    newer than another platform's."""
     newest = {}
     for x in all_assets:
         m = re.fullmatch(r"Rebirth-(\d{4}\.\d{4}\.\d{4})-(.+?)\.(tar\.gz|zip)", x["name"])
@@ -158,9 +165,14 @@ def rolling_version_items(all_assets):
             (WIN["x64"], "windows", "x64", ARCH_LABEL["x64"], "portable archive, .zip",
              "windows-x64-zip", ["app", "plugin", "archive"]),
             (WIN["arm64"], "windows", "arm64", ARCH_LABEL["arm64"], "portable archive, .zip",
-             "windows-arm64-zip", ["app", "plugin", "archive"])):
+             "windows-arm64-zip", ["app", "plugin", "archive"]),
+            (LIN["x64"], "linux", "x64", ARCH_LABEL["x64"], "standalone, .tar.gz",
+             "linux-x64-tar", ["app", "archive"]),
+            (LIN["arm64"], "linux", "arm64", ARCH_LABEL["arm64"], "standalone, .tar.gz",
+             "linux-arm64-tar", ["app", "archive"])):
         if triple in newest:
-            out.append(asset(aid, os_, arch, roles, label, note, newest[triple][1]))
+            out.append(asset(aid, os_, arch, roles, label, note, newest[triple][1],
+                             newest[triple][0]))
     return version, out
 
 

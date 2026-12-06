@@ -3,6 +3,33 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Aba Linux vazia na landing page — correção)
+
+- Causa raiz: `tools/build_site.py:rolling_version_items` montava a lista do release
+  contínuo (`standalone-latest`) com só 4 triplas (mac arm64/x64, Windows x64/arm64)
+  — nenhuma do Linux. Os assets Linux existiam no release
+  (`Rebirth-2026.1206.1732-{x86_64,aarch64}-unknown-linux-gnu.tar.gz`, 31,5/30,3 MB)
+  e o regex os parseava, mas a tabela nunca os emitia: sem painel `os-linux` (as
+  abas são geradas pelo JS a partir dos painéis, `site/app.js:18`) e sem linhas no
+  ALL DOWNLOADS. Verificação ao vivo 14:48 confirmou a aba vazia.
+- Correção: linhas do Linux na tabela (`linux-x64-tar`, `linux-arm64-tar`, ids que
+  `panels()` já procurava), e cada asset do rolling guarda a sua versão
+  (`asset(..., version)`), mostrada ao lado do tamanho em botões e na lista — o
+  cabeçalho mostra a versão do lote mais novo (2026.1206.1733, do Windows), mas os
+  arquivos de macOS/Linux são do lote 1732 (mesmo código, outro horário de build);
+  antes o visitante só via o 1733 no cabeçalho e o 1732 no nome do arquivo.
+- Testes: `tools/build_site_test.py` 5/5 (4 existentes + novo `Rolling`
+  `test_rolling_release_has_linux`: Linux nos dois arches, `-experimental` não
+  sombreia o pacote simples, versão por asset, painel e lista). Build real contra
+  o release ao vivo (`--tag standalone-latest --release-sizes`): 5 assets ligados
+  (eram 3), painel `os-linux` presente, links Linux e versões por asset conferidos
+  no HTML gerado.
+- Branch `landing-linux-tab` (base main `b293a13`). Sem mudança no motor, sem
+  merge no main, sem deploy de Pages — ficam com o supervisor. Depois do deploy,
+  verificar ao vivo: aba Linux com x64 e ARM64 + ALL DOWNLOADS com os dois
+  `.tar.gz` e as versões 2026.1206.1732 ao lado dos tamanhos.
+
+
 ## 2026-12-06 (Integração do bitcrusher + medidores no main — item 8)
 
 - Best-of-three Fase 2, P0-7/P0-8: Master Rack com bitcrusher (F38-BCSH: 3 modos,
