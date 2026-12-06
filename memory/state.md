@@ -4,6 +4,46 @@ One entry per delivered change or diagnosed problem. Format: date, what, the com
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
 
+## 2026-12-06 (Integração do preenchimento da 808 no main — item 3b)
+
+- **O que é:** rebase do `808-preenchimento-orb` (`8da07d7`, 1 commit, revisor MERGE 02:19,
+  QC APROVADO) sobre o main `090e2b8` (merge do layout). Branch de integração
+  `merge-808fill`. O rebase teve conflitos (ao contrário do teste de merge-tree do
+  revisor, que era contra um main mais antigo): `layout.tsv` (2 hunks — o da 808
+  resolvido com a geometria do branch, o das marcas com tr808.* do branch +
+  tr909.* do main, `pcf.fg` do branch descartado: é flanco do sampler, fora no
+  main), `orb-ui-art/layout.rs` (STRIP_808 do branch + STRIP_909 do main;
+  função `mixs3m` do main + comentário do `KNOBS_808` do branch),
+  `orb-ui-art/parts.rs` (chips LEGEND/UPPER do branch), `orb-ui/behavior.rs`
+  (asserts tr808_step do branch + tr909_step do main), `orb-ui/layout.rs`
+  (contagem 813 do main), `docs/ui_spec.md` (808 do branch + 909 do main),
+  `state.md` (main + entrada da frente re-inserida no topo),
+  `panel.svg` + previews (peguei o main e regenerei com `orb-ui-art gen` +
+  `check`). Nada do sampler nem da 909 revertido: diff vs main só mexe em
+  tr808/tr808f no `layout.tsv` (144 linhas) + geometria 808 nos .rs.
+- **Gates (VM quieta, `CARGO_BUILD_JOBS=1`, um alvo por vez):** fmt pinado
+  `nightly-2026-10-18` ok; `cargo check -p orb-ui` ok; wasm lib check
+  `cargo check -p orb-ui --lib --target wasm32-unknown-unknown` ok (gate do
+  MIDI); clippy `-p orb-ui -p orb-ui-art --all-targets` ok; art check **402
+  parts × 3 escalas, 0 problemas**; lib **242/0/1**; menu **80/80**;
+  interaction **23/23**; rbsx **2/2**; `corpus_golden` **4/4**; classic
+  **9/9**; frame_cost **1/1** (tetos 1100/1000 do worker — Decide segue
+  aberto); wired **39/6**, skin **0/2**, part_textures **1/1** — os 9
+  conhecidos, nomes conferidos com `~/workspace/ui-known9.log`, sem crescer;
+  plugin editor (unificado `-p orb-plugin -p orb-ui`) **40/2** (os 2
+  pré-existentes de altura do painel). `scripts/qc.sh --ui` não roda nesta VM
+  (sem headers ALSA) — mesma limitação de todas as frentes.
+- **QC (skill `qc-reborn-338`): APROVADO.** Contagem 813 (a placa já estava
+  fora no main, então o espalhamento não muda a contagem); `mod_view` 0
+  ocorrências no `layout.tsv` e no gerador; clássica intocada (só o teste
+  `classic.rs`, já validado pelo revisor).
+- **Decides abertos, NÃO decididos aqui:** `frame_cost` (teto 1100/1000
+  subido pelo worker; subir o teto ou reduzir as formas é do Elton);
+  PATTERN esquerda/direita; re-chaveamento `mixer5.*` → `mixs3m.*`.
+- **Próximo da fila:** item 4 (`808-skin-acid`) — no rebase dela, descartar o
+  cherry-pick da placa e manter as asserts mais fortes dela
+  (`splash_in_frame_size() == None`).
+
 # 808-preenchimento-orb — preencher a 808 (Vazio 2), re-derivando do ORB (Elton 05/12 19:57)
 
 Ordem: "o 808 e 909 vc não ajustou e preencheu o sistema na horizontal" — zero
