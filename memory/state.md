@@ -2239,3 +2239,116 @@ implementing:
   não cresceu. (O "wired 12/12" do relatório do clone era uma corrida filtrada;
   o alvo cheio falha os mesmos 6 no branch e no main.) Suíte completa do
   `orb-ui` não rodada (VM); `scripts/qc.sh --ui` fica para o parent.
+
+## Sampler MIX + clone da 909, sem janela de wave (branch `sampler-mix-column`)
+
+Ordem do Elton 05/12 12:46 (sampler = clone da 909, toda a extensão do rack, Mixer
+na faixa) + refinamento 12:53 (sampler É a 909; pattern igual ao da 909
+padrão; LOAD de sample por botão/lane, direto no botão do instrumento) + 13:39 (SEM
+delay nem PCF no sampler) + 14:56 (SEM janela de wave — sem ela os botões não cabem;
+o espaço fica com os botões) + 15:03 (KNOBS por lane como a 909 — TUNE/LEVEL e DEC
+por lane — COM LOAD por lane). Plano em
+`memory/sampler-mix-plano.md`. Deploy da correção pré-autorizado pelo Elton em
+12:54 ("Pode deployar") — quando integrar, deployar sem pedir de novo (a
+integração e o deploy ficam com o agente principal; esta frente NÃO empurra para
+o main nem deploya).
+
+- **Decisões.** D1/D2/D3 originais (janela de wave separada, trim não-destrutivo,
+  SMPL v2) REVOGADAS pelo Elton em 14:56 — a janela saiu do projeto, o trim morreu
+  com ela e o SMPL voltou a v1. D4: pattern sai de
+  dentro do painel e vira a coluna `pattern_s3m` à esquerda (igual à `pattern4`
+  da 909). D5: LOAD por lane = duplo-clique no pad da lane. D6: `mixs3m` só com
+  o conjunto primário (sem variantes `*_b`/`rvrb`/`cho`/`fla`/`pha` — o sampler
+  não tem faces FLIP) e SEM delay nem PCF (o sampler não tem nenhum dos dois: o padrão da 909, Elton 05/12 13:39 — a MIX tem só dist/comp). D7: fileira = `["pattern_s3m", "ondamoler", "mixs3m"]`;
+  `mixer5` sai da fileira; `s3m_pcf`/`s3m_delay` saem da fileira E do rack dedicado
+  (D12). D8: `solo` → 5 entradas. D9: o medidor da MIX fica escuro (0) — o player só
+  reporta 4 channel meters; estender para 5 é outra frente. D10: identidade do
+  sampler mantida (dark + verde). D11: `frame_cost` fora de escopo (o Elton
+  ainda não decidiu: subir o teto ou reduzir shapes). D12: sem delay nem PCF no
+  sampler, em lugar nenhum (Elton 05/12 13:39) — a proposta original (placas como
+  templates do rack dedicado, pendente do Elton) foi SUPERSEDEDA: o revisor
+  independente devolveu o branch por isso (1 defeito) e a remoção foi feita em
+  0886ddf (rack dedicado = DIST e COMP só). D13: sem janela de wave (Elton 05/12
+  14:56) — ver D1/D2/D3. D14: KNOBS por lane como a 909 (Elton 05/12 15:03) — já
+  atendido: LEVEL em y 28, TUNE/DECAY em y 54 (flam 76), 11 + 14 knobs, os mesmos
+  controles por lane que a 909 (sem ATTACK/TONE/SNAPPY, síntese da 909, sem sentido
+  para samples), COM LOAD por lane (D5). Follow-up fora do branch: a biblioteca
+  própria de samples do Elton (15:07) — LOAD por lane é o caminho; one-shots ainda
+  não localizados, possível navegador de biblioteca depois.
+
+- **Progresso (passos 2–4).** Arte refeita e verificada: `ondamoler` 366→518×115
+  (wave 428 de largura, sem grade de pattern), `bg_mixs3m` e `bg_pattern_5`
+  novos; `orb-ui-art check` 386 parts × 3 scales, 0 problemas. Fiação: `mix_target`/
+  `mix_channel` generalizados (303s + `mixs3m`→canal 4, alvos `mixer5.*`/`s3m_*`);
+  `solo` → 5 entradas; fileira 4 = `["pattern_s3m", "ondamoler", "mixs3m"]`;
+  `press_sampler_pattern`/`sampler_enabled` (on da coluna) + `sampler_settings`
+  (bus mudo quando off); testes `interaction`/`classic` atualizados. `cargo check
+  -p orb-ui` em andamento (VM carregada — o parent roda os gates do main em
+  paralelo). Commits c79bfe9 (arte) + 91ae113 (fiação), push do branch feito. Sem delay nem PCF na
+  MIX (D12, Elton 05/12 13:39).
+
+- **Progresso (passos 5-6).** Janela de wave feita em b4831c5 (`wave_editor.rs`,
+  trim no motor, SMPL v2, `tests/wave_editor.rs`, §19) e REVERTIDA por ordem do
+  Elton em 14:56 (sem janela de wave): módulo/menu/testes apagados, trim e SMPL v2
+  removidos (SMPL volta a v1), display de wave e `paint_wave` removidos. O painel
+  voltou a ser a cópia fiel da 909: LEVEL em y 28, TUNE/DECAY em y 54 (flam 76),
+  steps em y 85.4 com a faixa de números 1–16, sem wave screen; LOAD por
+  duplo-clique no pad da lane (`focus_toggle`) mantido. Revisor independente:
+  DEVOLVER (1 defeito — delay/PCF no rack dedicado); corrigido em 0886ddf
+  (rack dedicado = DIST e COMP só), lib 234/0/1. Remoção da wave commitada e
+  empurrada em 264bf35 (29 arquivos, +203/−1074). Gates no 264bf35: fmt pinado OK,
+  check OK, art 386×3 0 problemas, rbs 40+4, engine sampler 18, lib 234/0/1,
+  interaction 23/23, menu 80/80, rbsx 2/2, corpus_golden 4/4. Regressões
+  confirmadas POR NOME, lista sem crescer: wired 39/6, skin 0/2, part_textures
+  1/1, frame_cost 0/1 (os mesmos 9 conhecidos + o teto), classic 9/0. Revisor
+  independente (2ª volta): DEVOLVER, 1 defeito — o painel de demonstração
+  (`panel.svg` + previews) desenhava as seções mortas `mixer5`/`s3m_pcf`/
+  `s3m_delay` sobre a fileira (o `compose()` desenhava tudo, sem o filtro do
+  rack do app); corrigido com o filtro no `compose()` + `gen` (0 grupos mortos
+  no `panel.svg`, step1 desenhado). Revisor (3ª volta): DEVOLVER, 1 defeito —
+  as legendas da placa morta S·PCF ("FREQ/Q/AMT/DEC", `fg_pcf` a 530,728)
+  continuavam desenhadas: o `effects()` empurrava o foreground da placa morta
+  e o filtro do `compose()` só cobria backgrounds/controles; o vazamento estava
+  no app ao vivo também (a skin pinta todas as linhas `fg` como overlay).
+  Corrigido removendo o push do foreground da placa morta (o `fg_pcf` do topo
+  fica); `gen` refeito: 1 linha `pcf.fg` (270,153, topo), 0× `translate(530 728)`
+  no `panel.svg`, art 386×3 0 problemas, lib 234/0/1, clippy --all-targets 0
+  warnings. Revisor (3ª volta): **MERGE, nenhum defeito** (HEAD `3a51b87`) —
+  ordens 1–5 conferidas com evidência; `s3m_pcf`/`s3m_delay` no TSV/Panel são
+  compat inofensiva (templates nunca desenhados, inalcançáveis no áudio).
+  Observação não bloqueante (comentários obsoletos "wave screen") corrigida
+  depois do veredito. **QC: APROVADO** (skill `qc-reborn-338`, 8 itens com
+  evidência). **PRONTO PARA INTEGRAÇÃO** — merge + deploy com o agente principal.
+
+## Integração no main (agente de integração, 05/12 ~20:00–01:30)
+- Ordem direta do Elton (19:58): "Commita no main e deploy" (deploy pré-autorizado 12:54).
+- Rebase de `sampler-mix-column` sobre o main `197b566` (clone 808/909): 10 commits
+  `03f88fd` → `bde7af0` reescritos como `4030516` → `b261c1f`. Conflitos resolvidos
+  mantendo a fileira nova do sampler (624, pattern_s3m + ondamoler + mixs3m, sem
+  delay/PCF) e os painéis 808/909 clonados:
+  - `c79bfe9`: layout.rs (row_of_section + pattern_s3m), parts.rs (mix_column_bg),
+    layout.tsv, panel.svg (regenerados via `gen`); STEP_X0_S3M 29.0 / STEP_Y 85.4
+    (valores do branch); art 407×3 0 problemas.
+  - `91ae113`: model.rs/rgen.rs/skin — `solo` [bool; 5] + campos FLIP/drum do clone
+    (flip, drum_solo, drum_mute, pan, lamps); `mix_channel` unificado (mix303/mix808/
+    mix909/mixs3m), `mix_target` com caso especial mixs3m (PAN/level/DIST/COMP só).
+  - `0886ddf`: contagem de controles 842 (827 do main − 96 sampler antigo + 111 novo).
+  - `264bf35`: wave removida → 841 controles (ondamoler 54); tr909_flip do clone mantido.
+  - `f3a90d1`: filtro do `compose()` une FLIP (tr808f/tr909f) + templates mortos
+    (mixer5/s3m_pcf/s3m_delay).
+  - `bde7af0`: comentários obsoletos removidos; `| "kit"` mantido no braço display-only
+    do controller.rs (o KIT do clone é display-only; o branch o perderia).
+- Branch rebased empurrado: origin/sampler-mix-column = `b261c1f` (force-with-lease).
+- Gates no resultado (em andamento): fmt pinado OK, `cargo check -p orb-ui` OK,
+  art 407×3 0 problemas (assets/ idênticos ao estado verificado; b261c1f só muda
+  comentário em orb-ui-art/layout.rs). Testes-alvo + corpus_golden rodando.
+
+- Gates no resultado do rebase (HEAD `b261c1f`): fmt pinado OK, `cargo check
+  -p orb-ui` OK, art 407×3 0 problemas, rbs 40+4, engine sampler 18,
+  interaction 23/23, menu 80/80, rbsx 2/2, corpus_golden 4/4. Lib 236/0/1 +
+  1 falha: `layout_has_every_control` — minha conta 841 estava errada; a
+  contagem verdadeira é 840 (a fileira antiga do sampler tinha 97 controles,
+  não 96 — o comentário do clone dizia "ondamoler 70", o TSV tem 71; 827 + 13
+  = 840, i.e. 730 + 110). Corrigido o teste (840, contagem por seção) —
+  lib 237/0/1. As falhas conhecidas não cresceram (as mesmas 9 + teto
+  frame_cost, por nome: wired, skin, part_textures).

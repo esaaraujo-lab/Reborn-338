@@ -1396,8 +1396,8 @@ pub struct SmplLane {
 /// length + format, a `u32` little-endian length + the original sample bytes.
 /// Absent, the sampler loads empty, and a song without it writes back
 /// unchanged. A parse failure (a bad version, a short body, a bad flag, a bad
-/// name or format, trailing bytes) does not fail the song: `Song::parse`
-/// keeps the chunk as an [`Unknown`].
+/// name or format, trailing bytes) does not fail the song: `Song::parse` keeps
+/// the chunk as an [`Unknown`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Smpl {
     pub patterns: [u8; SMPL_PATTERNS_LEN],
@@ -1406,7 +1406,7 @@ pub struct Smpl {
 }
 
 impl Smpl {
-    /// The only version written and read so far.
+    /// The version written.
     pub const VERSION: u16 = 1;
 
     fn parse(c: &RawChunk) -> Result<Self, Error> {
@@ -1415,7 +1415,8 @@ impl Smpl {
         if body.len() < 2 + SMPL_PATTERNS_LEN + SMPL_PARAMS_LEN {
             return err("SMPL", start, "chunk too short for patterns and params");
         }
-        if u16::from_le_bytes(body[..2].try_into().unwrap()) != Self::VERSION {
+        let version = u16::from_le_bytes(body[..2].try_into().unwrap());
+        if version != Self::VERSION {
             return err("SMPL", start, "unsupported version");
         }
         let mut patterns = [0u8; SMPL_PATTERNS_LEN];

@@ -185,7 +185,7 @@ impl Lane {
     }
 }
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 struct Voice {
     active: bool,
     position: f64,
@@ -195,6 +195,19 @@ struct Voice {
     /// The decay envelope's current multiplier.
     env: f64,
     last: [f64; 2],
+}
+
+impl Default for Voice {
+    fn default() -> Self {
+        Self {
+            active: false,
+            position: 0.0,
+            age: 0,
+            gain: 0.0,
+            env: 0.0,
+            last: [0.0; 2],
+        }
+    }
 }
 
 pub struct Sampler {
@@ -293,7 +306,7 @@ impl Sampler {
         std::mem::replace(&mut self.waves[lane], wave)
     }
 
-    /// A pad hit on lane `lane`: it plays the whole sample at once.
+    /// A pad hit on lane `lane`: it plays the lane's sample at once.
     pub fn audition(&mut self, lane: usize, _step: u8) {
         if lane < LANES {
             self.audition[lane] = true;
@@ -375,7 +388,7 @@ impl Sampler {
 
     /// Triggers lane `lane` at the accent multiplier `gain`; a lane without a sample is
     /// silence. A full pool ignores the excess trigger: a one-shot already playing is
-    /// never stolen by a later sequencer trigger.
+    /// never stolen by a later sequencer trigger. The voice plays the whole sample.
     fn trigger(&mut self, lane: usize, gain: f32, lanes: &[Lane; LANES]) {
         if self.waves[lane].is_none() {
             return;
@@ -390,6 +403,7 @@ impl Sampler {
         };
         self.voices[lane][index] = Voice {
             active: true,
+            position: 0.0,
             gain,
             env: 1.0,
             ..Voice::default()
