@@ -508,6 +508,7 @@ fn saving_an_unedited_corpus_song_writes_the_engine_tracks() {
             &[],
             None,
             None,
+            None,
         );
         let bytes = song.write().unwrap();
         let mut a = read_rbs(path);
@@ -601,7 +602,7 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         },
     ];
     let mod_name = opened.engine.mod_name.clone();
-    let song = compose(&base, &panel, &link, &mod_name, &modules, &[], None, None);
+    let song = compose(&base, &panel, &link, &mod_name, &modules, &[], None, None, None);
     assert_eq!(song.rkit, base.rkit);
     let entries = &song.rack.as_ref().unwrap().entries;
     assert_eq!(entries.len(), 3);
@@ -618,7 +619,7 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
     assert_eq!(back.rkit, song.rkit);
     assert_eq!(back.rack, song.rack);
     // a changed mod rewrites RKIT from the new mod, both machines on it
-    let song = compose(&base, &panel, &link, "Other Mod", &modules, &[], None, None);
+    let song = compose(&base, &panel, &link, "Other Mod", &modules, &[], None, None, None);
     assert_eq!(
         song.rkit,
         Some(rbs::Rkit {
@@ -631,7 +632,7 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         })
     );
     // an empty module list writes no RACK chunk
-    let song = compose(&base, &panel, &link, &mod_name, &[], &[], None, None);
+    let song = compose(&base, &panel, &link, &mod_name, &[], &[], None, None, None);
     assert_eq!(song.rack, None);
     assert_eq!(song.rkit, base.rkit);
 }
@@ -672,6 +673,7 @@ fn standard_rbs_strips_every_fork_chunk_but_keeps_the_devices() {
             lines: b"scale=IONIAN\n".to_vec(),
         }),
         orb_ui::document::smpl_of(&panel),
+        None,
     );
     assert!(song.rkit.is_some());
     assert!(song.rack.is_some());
@@ -741,6 +743,7 @@ fn adopting_a_song_with_smpl_loads_its_patterns_and_samples() {
         &[],
         None,
         orb_ui::document::smpl_of(&panel),
+        None,
     );
     assert!(song.smpl.is_some());
     let bytes = song.write().unwrap();
