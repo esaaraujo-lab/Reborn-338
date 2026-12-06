@@ -3,6 +3,36 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração do MIDI standalone no main)
+
+- **O que é:** rebase dos 9 commits do `midi-standalone` (`2d54b5e`, base `0d7d8ea`)
+  sobre o main `fc6d30c` (clone 808/909 + sampler MIX). Um só conflito,
+  `memory/state.md` (entrada do plano vs entradas do main) — resolvido mantendo
+  o conteúdo do main + a entrada do plano no topo. Nada do clone nem do sampler
+  foi revertido: o diff final é o mesmo da frente original (20 arquivos,
+  +2558/−73).
+- **Gates (VM, `CARGO_BUILD_JOBS=1`, um alvo por vez):** fmt pinado
+  `nightly-2026-10-18` ok; `cargo check -p orb-engine -p orb-player -p orb-ui`
+  ok; clippy `-p orb-engine -p orb-player -p orb-ui --all-targets -D warnings`
+  ok; `orb-player --lib midi` **50/0**; `orb-engine --lib note` **35/0**;
+  `orb-ui --test midi` **4/0**; `corpus_golden` **4/4**; `orb-ui --lib`
+  **242/0/1** (main 237 + 5 testes novos de MIDI, 0 falhas); menu **80/0**,
+  interaction **23/0**, rbsx **2/2**. `scripts/qc.sh --ui` NÃO roda nesta VM
+  (sem headers ALSA) — mesma limitação de todas as frentes; os gates
+  direcionados acima cobrem o que a frente tocou. A lista das 9 falhas
+  conhecidas (`part_textures`/`skin`/`wired`) não foi re-medida aqui — o diff
+  não toca arte/skin/layout, e o clippy `--all-targets` prova que todos os
+  alvos de teste compilam; fica para o integrador/revisor.
+- **QC (skill qc-reborn-338): APROVADO** — m-7 (MIDI) no roadmap; `corpus_golden`
+  4/4 (músicas antigas byte-idênticas); sem mudança de formato (só live play);
+  skins/art intocados; 9 commits da frente com subjects `<área>: <o quê>`.
+- **Follow-up (NÃO feito aqui, por ordem):** o sampler NÃO tem `midi_event` —
+  notas do canal 5 são descartadas (roteamento pronto, `MidiRuntime` traduz
+  para `Command::ModuleMidi`). Implementar o `midi_event` do sampler é frente
+  própria (frente sampler-909), não desta integração.
+- **Integração:** merge `--no-ff` de `origin/midi-standalone` no main + push
+  (deploy do Pages fica com o principal).
+
 ## 2026-12-05 (MIDI standalone R1 — passos 1–7; branch midi-standalone)
 
 - **O que é:** MIDI do standalone, R1 completa (plano `memory/midi-standalone-plano.md`,
