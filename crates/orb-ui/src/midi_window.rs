@@ -95,9 +95,13 @@ fn learnable_controls() -> Vec<(Device, Vec<(String, u8)>)> {
 
 /// A learned target's text for the window: the control's name and its kind.
 fn target_text(target: LearnedTarget, controls: &[(Device, Vec<(String, u8)>)]) -> String {
+    if let LearnedTarget::Dj(control) = target {
+        return format!("DJ {} (knob)", control.name());
+    }
     let (device, ctrl, kind) = match target {
         LearnedTarget::Knob { device, ctrl } => (device, ctrl, "knob"),
         LearnedTarget::Button { device, ctrl } => (device, ctrl, "button"),
+        LearnedTarget::Dj(_) => unreachable!(),
     };
     let name = controls
         .iter()

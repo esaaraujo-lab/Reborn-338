@@ -65,6 +65,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::Serialize;
 
 use orb_engine::song::Device;
+use orb_player::dj::DjControl;
 use orb_player::midi::{LearnedMap, LearnedTarget};
 
 use crate::portable::FILE_NAME;
@@ -350,9 +351,32 @@ impl LearnedSettings {
         };
         for entry in &self.cc {
             let mut parts = entry.split(':');
-            let (Some(cc), Some(device), Some(ctrl), Some(kind)) = (
+            let (Some(cc), Some(second)) = (
                 parts.next().and_then(|s| s.parse::<u8>().ok()),
-                parts.next().and_then(device_named),
+                parts.next(),
+            ) else {
+                continue;
+            };
+            // A DJ binding names its control, not a device controller:
+            // "{cc}:dj:{control}:knob|button".
+            if second == "dj" {
+                let (Some(control), Some(kind)) =
+                    (parts.next().and_then(DjControl::from_name), parts.next())
+                else {
+                    continue;
+                };
+                if parts.next().is_some() {
+                    continue;
+                }
+                let target = match kind {
+                    "knob" | "button" => LearnedTarget::Dj(control),
+                    _ => continue,
+                };
+                map.bind_cc(cc, target);
+                continue;
+            }
+            let (Some(device), Some(ctrl), Some(kind)) = (
+                device_named(second),
                 parts.next().and_then(|s| s.parse::<u8>().ok()),
                 parts.next(),
             ) else {
@@ -382,11 +406,17 @@ impl LearnedSettings {
             cc: Vec::new(),
         };
         for (cc, target) in &map.cc {
-            let (device, ctrl, kind) = match *target {
-                LearnedTarget::Knob { device, ctrl } => (device, ctrl, "knob"),
-                LearnedTarget::Button { device, ctrl } => (device, ctrl, "button"),
-            };
-            s.cc.push(format!("{cc}:{}:{ctrl}:{kind}", device_name(device)));
+            match *target {
+                LearnedTarget::Dj(control) => {
+                    s.cc.push(format!("{cc}:dj:{}:knob", control.name()));
+                }
+                LearnedTarget::Knob { device, ctrl } => {
+                    s.cc.push(format!("{cc}:{}:{ctrl}:knob", device_name(device)));
+                }
+                LearnedTarget::Button { device, ctrl } => {
+                    s.cc.push(format!("{cc}:{}:{ctrl}:button", device_name(device)));
+                }
+            }
         }
         s
     }

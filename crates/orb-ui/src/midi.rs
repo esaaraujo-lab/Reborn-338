@@ -19,7 +19,10 @@
 
 use std::time::Instant;
 
-use orb_player::midi::{ClockMaster, LearnTarget, LearnedBinding, LearnedMap, MidiRouter};
+use orb_player::dj::DjControl;
+use orb_player::midi::{
+    Action, ClockMaster, LearnTarget, LearnedBinding, LearnedMap, MidiRouter, Timed,
+};
 use orb_player::midi_io::{MidiInputPort, MidiOutputPort};
 use orb_player::{Command, Snapshot};
 
@@ -242,6 +245,20 @@ impl MidiRuntime {
     /// the App persists it then. Asking clears the flag.
     pub fn take_learned_changed(&mut self) -> bool {
         self.router.take_learned_changed()
+    }
+
+    /// The DJ LIVE [`Action`]s the router kept (a learned DJ CC, or a DJ note
+    /// of the active controller), in input order. The App drains them while
+    /// DJ mode is on and applies them to its DJ state.
+    pub fn take_dj_actions(&mut self) -> Vec<Timed<Action>> {
+        self.router.take_dj_actions()
+    }
+
+    /// The DJ LIVE note map of the active controller (empty turns the DJ note
+    /// diversion off). The App sets it on entering DJ mode and clears it on
+    /// leaving.
+    pub fn set_dj_note_map(&mut self, map: Vec<(u8, DjControl)>) {
+        self.router.set_dj_note_map(map);
     }
 
     /// Arm Learn for a target (`None`: disarm).
