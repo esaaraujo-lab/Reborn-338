@@ -3675,3 +3675,47 @@ Decides abertos (não decididos aqui): `frame_cost` (elevar o teto ou
 reduzir shapes); PATTERN esquerda/direita (ordem ambígua do Elton 14:38);
 re-chaveamento `mixer5.*` → `mixs3m.*` (limpeza futura); capacidade de FX
 dedicado da 808 (só os knobs saem no item 4, não a capacidade — Módulo 5).
+
+## Fix: medidores do diálogo Master (web) — branch fix-master-dialog-meters
+
+Causa raiz: o formato do worklet (`crates/orb-player/src/wire.rs`,
+`write_snapshot`/`read_snapshot`) nunca carregou os três campos que o
+item 8 acrescentou ao `Snapshot`: `crush_peak`, `master_peak` e
+`channel_peak`. O `read_snapshot` preenche o resto com
+`..Snapshot::default()`, então no web (remote player) os três ficam
+sempre em zero: a seção Meters do diálogo lia `s.master_peak` /
+`s.channel_peak` zerados (`master_window.rs:105,162-199`) e o LED CRUSH
+lia `s.crush_peak` zerado (`master_window.rs:104`). Os medidores MASTER
+do topo funcionam porque usam `master_meters`/`channel_meters` (bytes
+u8), que o wire já transmitia (`wire.rs:1059-1060`). No desktop/plugin o
+triple buffer entrega os campos (`lib.rs:1239-1241`, `publish()`), então
+o defeito é só web. O motor está certo: `Frame::master_meter()` /
+`channel_meter()` (`frame/mod.rs:1300-1308`) leem os `Meter`s alimentados
+a cada bloco (`frame/mod.rs:1610-1612` canais, `1775-1782` master).
+
+Fix (`wire.rs`, +45): `write_reading`/`read_reading` (peak/hold/clip) e
+os três campos no `write_snapshot`/`read_snapshot`, na mesma ordem; o
+teste `snapshot_round_trip` agora usa valores não-default nos três
+campos. Os dois lados do wire são o mesmo crate, sem campo de versão —
+UI e worklet saem do mesmo build.
+
+Gates (VM com a frente VST3 construindo em paralelo;
+`CARGO_BUILD_JOBS=1`): fmt pinado (`nightly-2026-10-18`) limpo (1
+correção de formato no teste); `cargo test -p orb-player --lib` 97/97
+(inclui `snapshot_round_trip`); `cargo check -p orb-ui` limpo; wasm lib
+check limpo; clippy orb-player `-D warnings` limpo; lib orb-ui 246/0/1
+(= main 03eb291); wired 39/6, skin 0/2, part_textures 1/1 (os 9
+conhecidos, mesmos nomes, sem aumento); frame_cost 1/0 (passa; Decide do
+teto segue aberto). `scripts/qc.sh --ui` N/A nesta VM (sem headers
+ALSA), como nas integrações anteriores. A suíte lib orb-ui precisou de
+re-run: a primeira tentativa morreu no restart da VM (log 0 bytes,
+binário de teste não gerado); a segunda passou.
+
+QC (skill `qc-reborn-338`): APROVADO — correção do item 8; sem mudança
+de formato de música (o wire é só o transporte ao vivo do web; nada de
+`.rbs`/`.rbse`); sem arte; sem regressões.
+
+Verificação ao vivo pendente (pai, após merge + deploy): Options >
+Master com som tocando — os 6 medidores (L, R, 303-1, 303-2, 808, 909)
+acendem por segmento conforme o nível, CLIP acende no overload, e o LED
+CRUSH acende com o bitcrusher ligado.
