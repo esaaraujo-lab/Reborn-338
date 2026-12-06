@@ -3746,4 +3746,6 @@ QC (skill `qc-reborn-338` + `skill-master-desenvolvimento`/`reborn-qc-gates`): A
 
 Nota para a integração: o branch nasceu do main `8510516`; o main andou para `52ac32d` (medidores do diálogo Master, 06/12 16:49) — rebase esperado sem conflito (este fix só toca `model.rs`; o outro só `wire.rs`).
 
+Integração (06/12/2026): rebase sobre main `52ac32d` — sem conflito de código (só `model.rs` aqui, só `wire.rs` lá); `state.md` deu conflito trivial de docs (as duas pontas acrescentaram seções) e foi resolvido mantendo as duas. Gates já rodados no branch (lib 247/0/1, 9 conhecidos sem aumento); revisor independente MERGE sem defeitos. Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo no celular ficam com o supervisor.
+
 Como verificar no celular após o deploy: abrir o app, tocar play — o LED verde no topo da coluna MIX da fileira do sampler (à esquerda do fader LEVEL, o pontinho que hoje fica apagado) tem que acender junto com os das outras máquinas; desligar o sampler no LED da coluna PATTERN apaga o LED do MIX; tocar no LED do MIX muta o sampler e apaga o LED.
