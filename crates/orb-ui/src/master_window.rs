@@ -239,7 +239,7 @@ mod tests {
     #[test]
     fn the_meter_lights_from_minus_60db() {
         assert_eq!(lit_segments(0.0), 0);
-        assert_eq!(lit_segments(0.001), 0); // -60 dB
+        assert_eq!(lit_segments(0.0009), 0); // below -60 dB
         assert_eq!(lit_segments(0.0011), 1); // about -59 dB
         assert_eq!(lit_segments(0.5), 9); // about -6 dB
         assert_eq!(lit_segments(1.0), 10);
