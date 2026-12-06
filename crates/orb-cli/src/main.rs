@@ -195,7 +195,7 @@ enum Cmd {
     /// repository's root (they start with the folder's own name, `songs/` or `mods/`), so
     /// `raw_base` + path is the URL.
     ///
-    /// Top-level keys: format ("orb-web-index"), version (1), songs_repo and mods_repo
+    /// Top-level keys: format ("orb-web-index"), version (2), songs_repo and mods_repo
     /// (name, commit, raw_base; null without --songs-commit / --mods-commit), mods_dir,
     /// song_dirs, song_columns, songs, mod_columns, mods. A table's rows are arrays in the order
     /// of its columns: songs dir (index in song_dirs), file, size, sha256 (base64url), error
@@ -229,6 +229,16 @@ enum Cmd {
         /// The commit of rb-mods the files are at (pins raw_base).
         #[arg(long, value_name = "SHA")]
         mods_commit: Option<String>,
+        /// The GitHub owner of the collection repositories (rb-songs, rb-mods): the raw_base
+        /// of the index is https://raw.githubusercontent.com/<owner>/<name>/<commit>/.
+        #[arg(long, value_name = "OWNER", default_value = "pingw33n")]
+        owner: String,
+        /// A folder of the songs, relative to the repository's root (`songs/...`), that the
+        /// index leaves out (repeatable): the folder is not walked, so its songs are not
+        /// listed. The run fails when one does not exist under --songs; with --songs-part it
+        /// is already baked into the part, so it conflicts with it.
+        #[arg(long, value_name = "DIR", conflicts_with = "songs_part")]
+        exclude_dir: Vec<String>,
         /// Take the songs from this part (made by --write-songs-part) instead of --songs.
         #[arg(long, value_name = "FILE", conflicts_with = "songs")]
         songs_part: Option<PathBuf>,
@@ -487,20 +497,26 @@ fn main() -> ExitCode {
             mods,
             songs_commit,
             mods_commit,
+            owner,
+            exclude_dir,
             songs_part,
             mods_part,
             write_songs_part,
             write_mods_part,
             output,
-        } => web_index(
+        } => web_index(WebIndexArgs {
             songs,
             mods,
+            songs_commit,
+            mods_commit,
+            owner,
+            exclude_dir,
             songs_part,
             mods_part,
-            (write_songs_part, write_mods_part),
-            (songs_commit, mods_commit),
+            write_songs_part,
+            write_mods_part,
             output,
-        ),
+        }),
         Cmd::Mod(ModCmd::Recrypt {
             inputs,
             output,
@@ -802,27 +818,36 @@ fn recrypt(
     }
 }
 
-/// `orb web-index` (docs/web.md section 8): the index, or with a `--write-*-part` option the part
-/// of one collection that the Pages workflow caches (task-322).
-fn web_index(
+/// What `orb web-index` is given: the fields of `Cmd::WebIndex`, one struct so the call below
+/// stays under clippy's argument count.
+struct WebIndexArgs {
     songs: Option<PathBuf>,
     mods: Option<PathBuf>,
     songs_part: Option<PathBuf>,
     mods_part: Option<PathBuf>,
-    write: (Option<PathBuf>, Option<PathBuf>),
-    commits: (Option<String>, Option<String>),
+    write_songs_part: Option<PathBuf>,
+    write_mods_part: Option<PathBuf>,
+    songs_commit: Option<String>,
+    mods_commit: Option<String>,
+    owner: String,
+    exclude_dir: Vec<String>,
     output: Option<PathBuf>,
-) -> Result<(), Fail> {
+}
+
+/// `orb web-index` (docs/web.md section 8): the index, or with a `--write-*-part` option the part
+/// of one collection that the Pages workflow caches (task-322).
+fn web_index(a: WebIndexArgs) -> Result<(), Fail> {
     use orb_cli::webindex::{self, Source};
     let put = |path: &PathBuf, text: String| {
         std::fs::write(path, text)
             .map_err(|e| fail(1, format!("{}: cannot write: {e}", path.display())))
     };
-    if write.0.is_some() || write.1.is_some() {
-        if let (Some(dir), Some(out)) = (&songs, &write.0) {
-            put(out, webindex::songs_part(dir)?.to_json())?;
+    let exclude: Vec<&str> = a.exclude_dir.iter().map(String::as_str).collect();
+    if a.write_songs_part.is_some() || a.write_mods_part.is_some() {
+        if let (Some(dir), Some(out)) = (&a.songs, &a.write_songs_part) {
+            put(out, webindex::songs_part(dir, &exclude)?.to_json())?;
         }
-        if let (Some(dir), Some(out)) = (&mods, &write.1) {
+        if let (Some(dir), Some(out)) = (&a.mods, &a.write_mods_part) {
             put(out, webindex::mods_part(dir)?.to_json())?;
         }
         return Ok(());
@@ -835,11 +860,13 @@ fn web_index(
         }
     }
     let out = webindex::build(&webindex::Options {
-        songs: source(&songs, &songs_part),
-        mods: source(&mods, &mods_part),
-        songs_commit: commits.0.as_deref(),
-        mods_commit: commits.1.as_deref(),
+        songs: source(&a.songs, &a.songs_part),
+        mods: source(&a.mods, &a.mods_part),
+        songs_commit: a.songs_commit.as_deref(),
+        mods_commit: a.mods_commit.as_deref(),
+        owner: &a.owner,
+        exclude_dirs: &exclude,
     })?;
-    let output = output.expect("clap requires --output");
+    let output = a.output.expect("clap requires --output");
     put(&output, out)
 }
