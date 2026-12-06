@@ -144,6 +144,25 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   memória do LLVM no target Windows; O0 não. Em curso: mesma medida com
   O1 — se o O1 também for leve, ele é o candidato para o CI (mantém parte
   da otimização no motor de áudio em tempo real); se explodir, vai O0.
+- Medida O1 (06/12 13:19): mesmo comando com `OPT_LEVEL=1` — MORREU
+  igual ao O2: SIGKILL, pico de RSS **5.832 MB** (1 OOM kill). O penhasco
+  é entre O0 (677 MB, passa) e O1 (5.832 MB, morre). Só O0 serve no
+  target Windows.
+- Hipótese da tentativa 6 (escrita antes da mudança):
+  `CARGO_PROFILE_RELEASE_OPT_LEVEL=0` nos dois passos de build do job
+  Windows do `standalone.yml` (mantendo jobs=1 / CGU=1), e
+  `CARGO_PROFILE_DIST_OPT_LEVEL=0` no `scripts/build.sh` (ramo Windows
+  nativo 2→0 + ramo xwin, que não fixava nada) — mesma alavanca no perfil
+  `dist`, para o fix valer nos dois workflows. O O0 vale para TODOS os
+  crates do job Windows (não dá para mirar só o `orb-engine` por env var;
+  o override por pacote no `Cargo.toml` valeria para todos os targets e
+  tiraria a otimização do motor no Linux/macOS, onde ele passa em O3).
+  Tradeoff registrado: os binários Windows saem sem otimização LLVM (o
+  motor continua bit-exato — opt-level muda velocidade, não resultados —
+  mas pode renderizar mais devagar em tempo real); um front futuro pode
+  investigar o que no `orb-engine` dispara o LLVM em O1+ (ou dividir o
+  crate) para devolver O2/O3 ao Windows. Controle Linux O2/CGU1
+  dispensado: não muda a decisão (O0 é a alavanca de qualquer forma).
 
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
