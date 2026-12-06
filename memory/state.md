@@ -3749,3 +3749,15 @@ Nota para a integração: o branch nasceu do main `8510516`; o main andou para `
 Integração (06/12/2026): rebase sobre main `52ac32d` — sem conflito de código (só `model.rs` aqui, só `wire.rs` lá); `state.md` deu conflito trivial de docs (as duas pontas acrescentaram seções) e foi resolvido mantendo as duas. Gates já rodados no branch (lib 247/0/1, 9 conhecidos sem aumento); revisor independente MERGE sem defeitos. Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo no celular ficam com o supervisor.
 
 Como verificar no celular após o deploy: abrir o app, tocar play — o LED verde no topo da coluna MIX da fileira do sampler (à esquerda do fader LEVEL, o pontinho que hoje fica apagado) tem que acender junto com os das outras máquinas; desligar o sampler no LED da coluna PATTERN apaga o LED do MIX; tocar no LED do MIX muta o sampler e apaga o LED.
+
+## Coleções: mods e banco de RBS do repositório do Elton (branch `collections-elton-repos`, 06/12/2026)
+
+Ordem do Elton (06/12 17:27): linkar os mods e o banco de RBS do repositório dele no sistema; listar todos os RBS exceto a pasta de 1999 da Steinberg.
+
+Mods em `esaaraujo-lab/rb-mods` (395 `.rbm`, pasta `mods/`); banco de RBS em `esaaraujo-lab/rb-songs` (6.496 `.rbs`, pasta `songs/`). Link pelo mecanismo de sempre: `orb web-index` gera o `index.json` no deploy (Pages) e a página baixa só o arquivo usado de raw.githubusercontent.com com o commit pinado — sem cópia em massa. Novo `--owner` no `orb web-index` (padrão `pingw33n`); `pages.yml` clona os forks do Elton e combina com `--owner esaaraujo-lab`; `clone-collection.sh` aceita o dono como 1º arg opcional.
+
+Exclusão: `songs/propellerheads.se/1999` (104 arquivos) via novo `--exclude-dir` (repetível); a pasta não é percorrida e a corrida falha se ela sumir. Listados: 6.392 RBS + 395 mods. Ressalva: nada chamado "Steinberg" existe no Drive nem nos repos — a exclusão aplicada é a pasta de 1999, a única plausível; se o Elton quis dizer outra, ele precisa apontar. Gap (fora deste branch): os 19 `.rbs` pessoais dele no Drive ("Elton Matic") não estão no rb-songs — proposta registrada: `songs/Elton Matic/` no repo.
+
+Gates no branch: `cargo test -p orb-cli` 109/109 (inclui o novo `owner_and_excluded_dir`); clippy limpo; fmt pinado OK. QC APROVADO. Revisor independente MERGE sem defeitos (confirmou repos e contagens na API do GitHub; gates não re-rodados por ele — verificação de risco bloqueou a execução no branch — lógica do teste novo conferida por leitura; QC sem registro escrito no branch, observação de processo).
+
+Integração (06/12/2026): rebase sobre main `e6f5ca4` sem conflitos (novo HEAD `3233e8f`, diff vs main só os 7 arquivos da maquinaria do web-index + docs + workflow + clone script). Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo ficam com o supervisor.
