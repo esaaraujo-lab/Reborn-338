@@ -11,6 +11,11 @@
 #
 # The full release (all six targets, the plugin, the .dmg and the NSIS installer) is still
 # release.yml on a `v*` tag; this workflow is the lighter standalone-only deploy.
+#
+# Windows x86_64 builds serialized (CARGO_BUILD_JOBS=1, both build steps below): the
+# Windows runner OOMs rustc compiling orb-engine at opt-level 3 when several large
+# crates build in parallel (rustc-LLVM ERROR: out of memory, run 47661856098).
+# macOS builds unchanged (parallel, as before).
 name: standalone
 
 on:
@@ -56,14 +61,22 @@ jobs:
         # share the version string and differ only by the -experimental suffix.
         run: echo "SOURCE_DATE_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - name: Build the standalone binaries (stable)
-        run: cargo build --release --locked --target "${{ matrix.target }}" --bin orb --bin orb-play --bin OpenRB-338
+        run: |
+          if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
+            export CARGO_BUILD_JOBS=1
+          fi
+          cargo build --release --locked --target "${{ matrix.target }}" --bin orb --bin orb-play --bin OpenRB-338
       - name: Package (stable)
         run: scripts/package-standalone.sh "${{ matrix.target }}"
       - name: Build the app with every flag on (experimental)
         # Only the app binary changes: the flags live on orb-ui (docs/building.md
         # "Build flags"), so orb and orb-play are the stable ones. It overwrites the
         # stable OpenRB-338 in the target dir; the stable package is already made.
-        run: cargo build --release --locked --target "${{ matrix.target }}" -p orb-ui --features rack-modular,skin-nova,fx-dedicado,vst-host --bin OpenRB-338
+        run: |
+          if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
+            export CARGO_BUILD_JOBS=1
+          fi
+          cargo build --release --locked --target "${{ matrix.target }}" -p orb-ui --features rack-modular,skin-nova,fx-dedicado,vst-host --bin OpenRB-338
       - name: Package (experimental)
         env:
           SUFFIX: -experimental

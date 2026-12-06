@@ -45,6 +45,25 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   Deploy do Pages fica com o supervisor (não foi feito aqui).
 - Diff final vs main: 3 arquivos (`site/index.html` 14+/17-, 2 webp novos).
 
+## 2026-12-06 (Fix do build Windows do standalone.yml — OOM do rustc)
+
+- Causa: as últimas 5 runs do `standalone.yml` no main falham SÓ no job
+  `build (x86_64-pc-windows-msvc)`: `rustc-LLVM ERROR: out of memory` /
+  `Allocation failed` compilando `orb-engine` (lib) em opt-level 3, depois
+  `STATUS_ILLEGAL_INSTRUCTION (0xc000001d)`. Última run com falha:
+  `47661856098` (merge da tela cheia, e5f33ae). O log mostra o OOM com
+  `orb-cli` e `orb-player` compilando em paralelo no mesmo instante —
+  pressão agregada de memória, não um único crate. macOS passa e o job
+  `rolling release` passa — o `standalone-latest` já tem os macOS do main
+  atual (2026.1206.1437), mas o `.zip` Windows está velho (2026.1205.0427).
+- Correção (branch `standalone-windows-oom-fix`): só no job Windows, nos
+  dois passos de `cargo build` (stable + experimental): `export
+  CARGO_BUILD_JOBS=1` quando `matrix.target` é `x86_64-pc-windows-msvc`
+  (condicional no shell — `CARGO_BUILD_JOBS=0` dá erro no cargo ("jobs may
+  not be 0"), então não dá para zerar no macOS por matriz). macOS intocado.
+  `release.yml` intocado. YAML validado.
+- Prova: (TODO: run do workflow na branch.)
+
 ## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
 
 - Ordem do Elton (05/12/2026 16:30): o modo tela cheia no APK não pode deformar
