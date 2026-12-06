@@ -369,6 +369,11 @@ pub struct App {
     /// touched by it — entering DJ mode copies the rack's song into deck A,
     /// leaving drops the decks and the rack comes back untouched.
     pub dj: crate::dj::DjState,
+    /// The BCD3000's live focus: the instrument the FX Data bank and the
+    /// SEARCH / SET CUE / SET LOOP / RELOOP buttons act on while DJ mode is
+    /// off (design §5). In DJ mode each deck has its own focus
+    /// ([`crate::dj::DjState::focus`]).
+    pub bcd_focus: crate::bcd::BcdFocus,
     /// The crossfade between the skins in progress (task-268) and the classic overlay's alpha
     /// of the last frame (1 with the classic skin alone, 0 with the modern one alone).
     fade: Option<crate::skin::fade::Fade>,
@@ -558,6 +563,7 @@ impl App {
             focus_cached: None,
             focus_back: None,
             dj: Default::default(),
+            bcd_focus: Default::default(),
             fade: None,
             overlay_alpha: 0.0,
             splash_in_frame: None,
@@ -2248,6 +2254,10 @@ impl App {
         self.note_edits();
         #[cfg(not(target_arch = "wasm32"))]
         let mut midi_err: Option<String> = None;
+        // Whether the DJ note map changed this frame (the LED block below
+        // forces a full refresh on it).
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut map_changed = false;
         if let Some(link) = &mut self.link {
             let before = link.recorded_revision();
             // MIDI input (task-188, task-184): drain the port, run the router (Standard Mapping
@@ -2256,6 +2266,16 @@ impl App {
             // inside `tick`. Applied before `sync` so the panel follows this frame's moves.
             #[cfg(not(target_arch = "wasm32"))]
             if let Some(midi) = self.midi.as_mut() {
+                // The note map is the tick's authority: install the mode's
+                // map every frame (the DJ map, the BCD3000's live map, or
+                // none) — a mode or controller change takes effect on the
+                // next frame's input. A change also forces a full LED
+                // refresh below.
+                let want_map = self.dj.note_map_for();
+                map_changed = midi.dj_note_map() != want_map.as_slice();
+                if map_changed {
+                    midi.set_dj_note_map(want_map);
+                }
                 let snap = *link.player().snapshot();
                 let cmds = midi.tick(&snap);
                 if !cmds.is_empty() {
@@ -2279,17 +2299,67 @@ impl App {
                     self.settings.set_midi(s);
                     let _ = self.settings.save();
                 }
-                // DJ LIVE (P1–P2): with DJ mode on, the router's DJ actions
-                // (a learned DJ CC, or a note of the active controller) go
-                // to the DJ state; what needs a deck's engine queues there
-                // for the DJ view to drain (P3).
+                // DJ LIVE (P1–P2) + BCD3000 live (design §8): with DJ mode
+                // on, the router's DJ actions go to the DJ state; with it
+                // off and a BCD3000 selected, they drive the rack (the
+                // BCD3000's live meaning — `bcd::apply_live`); anything
+                // that needs the engine goes through the link as the
+                // panel's own commands. Without a BCD3000 the actions stay
+                // queued (the old behavior).
                 if self.dj.active {
                     for a in midi.take_dj_actions() {
                         self.dj.apply_action(a.event);
                     }
+                } else if matches!(self.dj.controller, Some(crate::dj::DjController::Bcd3000)) {
+                    let tap_now = std::time::Instant::now();
+                    for a in midi.take_dj_actions() {
+                        let cmds = crate::bcd::apply_live(
+                            &mut self.panel,
+                            &snap,
+                            &mut self.bcd_focus,
+                            &mut self.key_mode,
+                            a.event,
+                            tap_now,
+                            now,
+                        );
+                        if !cmds.is_empty() {
+                            link.send(cmds);
+                        }
+                    }
                 }
             }
             link.sync(&mut self.panel);
+            // The BCD3000's LED feedback (design §7): the output port opens
+            // when a BCD3000 is selected — its name is the active input
+            // port's — and closes without one; the LEDs follow the live
+            // state (or the selected deck's focus in DJ mode), forced on
+            // connect, (de)selection and mode change.
+            #[cfg(not(target_arch = "wasm32"))]
+            if let Some(midi) = self.midi.as_mut() {
+                let want_bcd =
+                    if matches!(self.dj.controller, Some(crate::dj::DjController::Bcd3000)) {
+                        midi.active_input_port().map(str::to_string)
+                    } else {
+                        None
+                    };
+                let just_connected = midi.set_bcd_output(want_bcd.as_deref());
+                if just_connected {
+                    midi.bcd_connect();
+                }
+                let snap = *link.player().snapshot();
+                midi.bcd_led_tick(
+                    &snap,
+                    &self.panel,
+                    &self.dj,
+                    &self.bcd_focus,
+                    self.key_mode,
+                    std::time::Instant::now(),
+                    just_connected || map_changed,
+                );
+                if let Some(e) = midi.error.take() {
+                    midi_err = Some(e);
+                }
+            }
             // a plugin's Play light is its preview, not the engine's play state: the host's
             // transport does not light it (task-217)
             if let Some(on) = self.plugin.as_ref().and_then(|p| p.embed.previewing()) {

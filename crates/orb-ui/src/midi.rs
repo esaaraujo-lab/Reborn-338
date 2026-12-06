@@ -26,6 +26,10 @@ use orb_player::midi::{
 use orb_player::midi_io::{MidiInputPort, MidiOutputPort};
 use orb_player::{Command, Snapshot};
 
+use crate::bcd::{BcdFocus, BcdLeds};
+use crate::dj::DjState;
+use crate::keys::KeyMode;
+use crate::model::Panel;
 use crate::settings::MidiSettings;
 
 /// The names of the virtual ports the app creates when no real port is chosen.
@@ -106,6 +110,23 @@ pub struct MidiRuntime {
     /// Whether an input error was already reported (the App shows it once per event).
     input_error_reported: bool,
     output: Option<MidiOutputPort>,
+    /// The BCD3000's output port (the LED feedback): opened when a BCD
+    /// controller is selected, closed otherwise — never the master clock's
+    /// port (see [`MidiRuntime::set_bcd_output`]).
+    bcd_output: Option<MidiOutputPort>,
+    /// The open BCD output port's name (`None`: no BCD output).
+    bcd_output_name: Option<String>,
+    /// The BCD LED sender (the last value sent per CC, the 30 ms throttle).
+    bcd_leds: BcdLeds,
+    /// The mapping channel (0-based, from the settings): the BCD LED CCs go
+    /// out on it.
+    channel: u8,
+    /// Whether the master clock goes out through the BCD output (the clock
+    /// and the BCD want the same port — one handle, not two).
+    clock_on_bcd: bool,
+    /// The clock output port's name, from the settings (for
+    /// [`MidiRuntime::set_bcd_output`] to reopen it when the BCD leaves).
+    clock_port: Option<String>,
     router: MidiRouter,
     master: ClockMaster,
     start: Instant,
@@ -134,6 +155,12 @@ impl Default for MidiRuntime {
             chosen_input: None,
             input_error_reported: false,
             output: None,
+            bcd_output: None,
+            bcd_output_name: None,
+            bcd_leds: BcdLeds::default(),
+            channel: 0,
+            clock_on_bcd: false,
+            clock_port: None,
             router: MidiRouter::new(),
             master: ClockMaster::new(),
             start: Instant::now(),
@@ -261,6 +288,120 @@ impl MidiRuntime {
         self.router.set_dj_note_map(map);
     }
 
+    /// The installed DJ LIVE note map, for the App's tick (the authority
+    /// over which map is live).
+    pub fn dj_note_map(&self) -> &[(u8, DjControl)] {
+        self.router.dj_note_map()
+    }
+
+    /// Send one CC on the BCD output port (the LED feedback): a no-op
+    /// without a BCD output.
+    pub fn send_cc(&mut self, channel: u8, cc: u8, value: u8) {
+        if let Some(out) = &mut self.bcd_output
+            && let Err(e) = out.send(&[0xB0 | (channel & 0x0F), cc, value & 0x7F])
+            && self.error.is_none()
+        {
+            self.error = Some(format!("MIDI output: {e}"));
+        }
+    }
+
+    /// Open (or close) the BCD output port: the named port when `want` is
+    /// `Some(name)`, closed when `None`. Returns whether the port just
+    /// connected — the caller then forces a full LED refresh. A missing
+    /// port is an error, shown once (the App surfaces it); the next call
+    /// retries (the controller may have been plugged in since). When the
+    /// BCD takes the clock's port, the clock moves onto the BCD handle
+    /// (one handle, not two); when it leaves, the clock port reopens.
+    pub fn set_bcd_output(&mut self, want: Option<&str>) -> bool {
+        if want == self.bcd_output_name.as_deref() {
+            return false;
+        }
+        match want {
+            Some(name) => match MidiOutputPort::open(Some(name), VIRTUAL_OUT) {
+                Ok(p) => {
+                    self.bcd_output = Some(p);
+                    self.bcd_output_name = Some(name.to_string());
+                    self.bcd_leds.reset();
+                    if self.send_clock && self.clock_port.as_deref() == Some(name) {
+                        self.output = None;
+                        self.master.reset();
+                        self.clock_on_bcd = true;
+                    }
+                    true
+                }
+                Err(e) => {
+                    self.bcd_output = None;
+                    if self.error.is_none() {
+                        self.error = Some(format!("MIDI output: {e}"));
+                    }
+                    false
+                }
+            },
+            None => {
+                let was_clock = self.clock_on_bcd;
+                self.bcd_output = None;
+                self.bcd_output_name = None;
+                self.bcd_leds.reset();
+                self.clock_on_bcd = false;
+                if was_clock && self.send_clock {
+                    self.open_clock_output();
+                }
+                false
+            }
+        }
+    }
+
+    /// Open the master clock's output port (from [`MidiRuntime::clock_port`]).
+    fn open_clock_output(&mut self) {
+        match MidiOutputPort::open(self.clock_port.as_deref(), VIRTUAL_OUT) {
+            Ok(p) => self.output = Some(p),
+            Err(e) => {
+                if self.error.is_none() {
+                    self.error = Some(format!("MIDI output: {e}"));
+                }
+            }
+        }
+    }
+
+    /// The BCD3000's connect sequence (design §7): jog acceleration on
+    /// (CC 99 = 127), then a data request (CC 100) — the device answers
+    /// with its knob/fader state through the normal map. The caller sends
+    /// the full LED refresh after it.
+    pub fn bcd_connect(&mut self) {
+        let channel = self.channel;
+        self.send_cc(channel, 99, 127);
+        self.send_cc(channel, 100, 127);
+    }
+
+    /// The BCD3000's LED feedback for this frame: compute the 25 LED states
+    /// from the live state and send what changed (or all 25 when `force` —
+    /// the connect and the controller's (de)selection). Throttled to 30 ms
+    /// unless forced. A no-op without a BCD output. The seven inputs are
+    /// the LED's sources (snapshot, panel, DJ state, live focus, key mode,
+    /// clock, force) — bundling them would hide the call.
+    #[allow(clippy::too_many_arguments)]
+    pub fn bcd_led_tick(
+        &mut self,
+        snap: &Snapshot,
+        panel: &Panel,
+        dj: &DjState,
+        focus: &BcdFocus,
+        key_mode: KeyMode,
+        now: Instant,
+        force: bool,
+    ) {
+        if self.bcd_output.is_none() {
+            return;
+        }
+        let leds = crate::bcd::compute_leds(&crate::bcd::led_inputs(
+            snap, panel, dj, focus, key_mode, now,
+        ));
+        let channel = self.channel;
+        for (cc, value) in self.bcd_leds.flush(&leds, now, force) {
+            self.send_cc(channel, cc, value);
+        }
+    }
+
     /// Arm Learn for a target (`None`: disarm).
     pub fn arm_learn(&mut self, target: Option<LearnTarget>) {
         self.router.arm_learn(target);
@@ -312,17 +453,18 @@ impl MidiRuntime {
         }
         // output port (master clock)
         self.send_clock = s.send_clock;
-        let want_out = s.send_clock;
+        self.channel = s.channel0();
+        self.clock_port = s.output_port.clone();
+        // The BCD output owns its port: when the clock wants the same port,
+        // no second handle is opened — the tick sends the clock through the
+        // BCD output instead.
+        self.clock_on_bcd = s.send_clock
+            && self.bcd_output_name.is_some()
+            && self.bcd_output_name.as_deref() == s.output_port.as_deref();
+        let want_out = s.send_clock && !self.clock_on_bcd;
         let have_out = self.output.is_some();
         match (want_out, have_out) {
-            (true, false) => match MidiOutputPort::open(s.output_port.as_deref(), VIRTUAL_OUT) {
-                Ok(p) => self.output = Some(p),
-                Err(e) => {
-                    if self.error.is_none() {
-                        self.error = Some(format!("MIDI output: {e}"));
-                    }
-                }
-            },
+            (true, false) => self.open_clock_output(),
             (false, true) => {
                 self.output = None;
                 self.master.reset();
@@ -362,20 +504,26 @@ impl MidiRuntime {
             }
         }
         // the master side: emit clock pulses and transport at the engine's own tempo, on a
-        // clock delayed by the OUT delay (D8)
-        if self.send_clock
-            && let Some(out) = &mut self.output
-        {
+        // clock delayed by the OUT delay (D8) — through the BCD output when the clock and
+        // the BCD want the same port (one handle, not two)
+        if self.send_clock {
             let bytes = self.master.tick(
                 now.saturating_sub(self.output_delay_us),
                 snap.tempo,
                 snap.playing,
             );
-            if !bytes.is_empty()
-                && let Err(e) = out.send(&bytes)
-                && self.error.is_none()
-            {
-                self.error = Some(format!("MIDI output: {e}"));
+            if !bytes.is_empty() {
+                let out = if self.clock_on_bcd {
+                    self.bcd_output.as_mut()
+                } else {
+                    self.output.as_mut()
+                };
+                if let Some(out) = out
+                    && let Err(e) = out.send(&bytes)
+                    && self.error.is_none()
+                {
+                    self.error = Some(format!("MIDI output: {e}"));
+                }
             }
         }
         commands
@@ -474,5 +622,41 @@ mod tests {
             rescan_decision(&open, Some("Keys"), &ports(&[])),
             InputChoice::Virtual
         );
+    }
+
+    #[test]
+    fn bcd_output_without_hardware_is_a_noop() {
+        let mut rt = MidiRuntime::default();
+        // No BCD output: the LED tick and a CC send do nothing, no error.
+        let snap = Snapshot::default();
+        let panel = Panel::default();
+        let dj = DjState::default();
+        let focus = BcdFocus::default();
+        rt.bcd_led_tick(
+            &snap,
+            &panel,
+            &dj,
+            &focus,
+            KeyMode::Patterns,
+            Instant::now(),
+            false,
+        );
+        rt.send_cc(0, 18, 127);
+        assert!(rt.error.is_none());
+        // Closing what is not open changes nothing.
+        assert!(!rt.set_bcd_output(None));
+        assert!(rt.error.is_none());
+    }
+
+    #[test]
+    fn bcd_output_missing_port_fails_once_and_retries() {
+        let mut rt = MidiRuntime::default();
+        // A port that does not exist: not connected, one error kept.
+        assert!(!rt.set_bcd_output(Some("no-such-bcd-port")));
+        assert!(rt.error.is_some());
+        // The next call retries (the controller may have been plugged in).
+        rt.error = None;
+        assert!(!rt.set_bcd_output(Some("no-such-bcd-port")));
+        assert!(rt.error.is_some());
     }
 }

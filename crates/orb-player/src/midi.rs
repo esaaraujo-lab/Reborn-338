@@ -1961,6 +1961,12 @@ impl MidiRouter {
         self.dj_note_map = map;
     }
 
+    /// The installed DJ LIVE note map, for the caller that re-installs it
+    /// every frame (the App's tick — the authority over which map is live).
+    pub fn dj_note_map(&self) -> &[(u8, DjControl)] {
+        &self.dj_note_map
+    }
+
     /// The DJ LIVE [`Action`]s the router kept (a learned DJ CC, or a DJ
     /// note of the active controller), in input order. Only DJ actions are
     /// drained; the other view actions stay queued for the panel.

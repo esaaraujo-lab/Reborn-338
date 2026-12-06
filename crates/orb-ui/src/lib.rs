@@ -14,6 +14,7 @@ pub mod art;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio_window;
 pub mod backdrop;
+pub mod bcd;
 pub mod behavior;
 pub mod browser;
 pub mod clipboard;

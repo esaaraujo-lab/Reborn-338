@@ -488,14 +488,14 @@ impl Output {
                     }
                 }
             }
-            if self.deck_b.is_some() {
+            if let Some(deck_b) = self.deck_b.as_mut() {
                 let sb = &mut self.scratch_b[..2 * frames];
                 match &mut self.resampler_b {
-                    None => self.deck_b.as_mut().expect("deck_b is some").render_f32(sb),
+                    None => deck_b.render_f32(sb),
                     Some(r) => {
-                        if !r.pull(self.deck_b.as_mut().expect("deck_b is some"), sb) {
+                        if !r.pull(&mut *deck_b, sb) {
                             failed = true;
-                            self.deck_b.as_mut().expect("deck_b is some").output_error();
+                            deck_b.output_error();
                             chunk.fill(silent);
                             continue;
                         }
@@ -896,7 +896,7 @@ pub fn open(audio: Audio, request: &Request) -> Result<Stream, Box<Refused>> {
             Ok(r) => r,
             Err(e) => return Err(refuse(e, &mut Some(a))),
         };
-        let out = Output::with(a, config.channels as usize, resampler);
+        let out = Output::with(a, config.channels as usize, config.sample_rate, resampler);
         let config = StreamConfig {
             buffer_size,
             ..config

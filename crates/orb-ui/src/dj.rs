@@ -12,9 +12,11 @@
 //! entering DJ mode deck A copies the rack's current song, on leaving the
 //! rack comes back untouched and the decks are dropped.
 
-use orb_engine::song::{Song, TICKS_PER_BAR, TrackEvent};
+use orb_engine::song::{Device, Song, TICKS_PER_BAR, TrackEvent};
 use orb_player::dj::{DeckId, DjControl};
 use orb_player::midi::{Action, LearnedTarget};
+
+use crate::bcd::BcdFocus;
 
 /// Ticks per bar (768): the sequencer's bar grid (`song::TICKS_PER_BAR`).
 const BAR: u32 = TICKS_PER_BAR;
@@ -56,6 +58,12 @@ pub enum DjEngineCmd {
     LoadPrev,
     /// Load the next song of the collection into the deck.
     LoadNext,
+    /// A device parameter of the deck's rack (`Engine::set_param`): the
+    /// FX Data bank of the BCD3000 (CC 13–16) on the focus instrument
+    /// (`DjState::focus`). The view's drain sends it to the deck's engine
+    /// (`dj_audio.rs`); the sampler has no device, so its knobs never
+    /// queue here (they live in the live rack — a DJ limitation).
+    DeviceParam { device: Device, ctrl: u8, value: u8 },
 }
 
 /// One deck: an engine + its song + its state (spec §2.1).
@@ -249,6 +257,12 @@ pub struct DjState {
     pub reborn_mode: bool,
     /// The active controller, if any (its note map drives the decks).
     pub controller: Option<DjController>,
+    /// The BCD focus per deck (the instrument the FX Data bank and the
+    /// SEARCH / SET CUE / SET LOOP / RELOOP buttons act on, design §4).
+    pub focus: [BcdFocus; 2],
+    /// The deck whose focus the BCD3000's focus strip shows — chosen by
+    /// CUE SELECT A/B (design §4: it also sets the PFL).
+    pub focus_deck: DeckId,
 }
 
 impl Default for DjState {
@@ -262,6 +276,8 @@ impl Default for DjState {
             split_cue: false,
             reborn_mode: false,
             controller: None,
+            focus: Default::default(),
+            focus_deck: DeckId::A,
         }
     }
 }
@@ -281,6 +297,55 @@ impl DjState {
             DeckId::A => &self.deck_a,
             DeckId::B => &self.deck_b,
         }
+    }
+
+    /// The focus of the selected deck ([`focus_deck`](Self::focus_deck)).
+    pub fn focus(&self) -> &BcdFocus {
+        match self.focus_deck {
+            DeckId::A => &self.focus[0],
+            DeckId::B => &self.focus[1],
+        }
+    }
+
+    /// The focus of the selected deck, mutably.
+    pub fn focus_mut(&mut self) -> &mut BcdFocus {
+        match self.focus_deck {
+            DeckId::A => &mut self.focus[0],
+            DeckId::B => &mut self.focus[1],
+        }
+    }
+
+    /// The note map to install for the current mode: the DJ map when DJ
+    /// mode is on, the BCD3000's live map when it is off and a BCD3000 is
+    /// selected, nothing otherwise. The App's tick installs it every frame
+    /// — it is the authority; the P3 view's installs on enter/exit stay
+    /// harmless.
+    pub fn note_map_for(&self) -> Vec<(u8, DjControl)> {
+        if self.active {
+            self.note_map()
+        } else if matches!(self.controller, Some(DjController::Bcd3000)) {
+            bcd_live_note_map()
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// One FX Data knob (CC 13–16): the selected deck's focus instrument's
+    /// parameter, queued for that deck's engine. The sampler has no engine
+    /// device — its knobs live in the live rack, so DJ mode cannot drive
+    /// them (a documented limitation; the deck would need its own
+    /// StudioSettings box). `None` slots do nothing.
+    fn fx_data(&mut self, slot: usize, value: u8) {
+        let bank = crate::bcd::fx_bank(self.focus().instrument, self.focus().voice());
+        let Some(crate::bcd::FxParam::Param(device, ctrl)) = bank[slot] else {
+            return;
+        };
+        let deck = self.deck_mut(self.focus_deck);
+        deck.pending_cmds.push(DjEngineCmd::DeviceParam {
+            device,
+            ctrl,
+            value,
+        });
     }
 
     /// The crossfader from a CC value 0..127.
@@ -388,6 +453,60 @@ impl DjState {
             }
             DjControl::Xfade => self.set_xfade_cc(value),
             DjControl::Master => self.set_master_cc(value),
+            DjControl::FxData1 => self.fx_data(0, value),
+            DjControl::FxData2 => self.fx_data(1, value),
+            DjControl::FxData3 => self.fx_data(2, value),
+            DjControl::FxData4 => self.fx_data(3, value),
+            DjControl::FocusPrev => {
+                if value > 0 {
+                    self.focus_mut().prev();
+                }
+            }
+            DjControl::FocusNext => {
+                if value > 0 {
+                    self.focus_mut().next();
+                }
+            }
+            DjControl::FocusHome => {
+                if value > 0 {
+                    self.focus_mut().home();
+                }
+            }
+            // CUE SELECT A/B (design §4): the PFL — split cue on, the
+            // deck cued — and the focus deck (whose focus the strip shows).
+            DjControl::Focus303 => {
+                if value > 0 {
+                    self.focus_deck = DeckId::A;
+                    self.split_cue = true;
+                    self.deck_a.cue = true;
+                    self.deck_b.cue = false;
+                }
+            }
+            DjControl::FocusSampler => {
+                if value > 0 {
+                    self.focus_deck = DeckId::B;
+                    self.split_cue = true;
+                    self.deck_b.cue = true;
+                    self.deck_a.cue = false;
+                }
+            }
+            // The per-deck EQ (P4), the cue mix (P4), the scratch, the
+            // key lock and the §8 buttons (FX ON / SET CUE / SET LOOP /
+            // RELOOP / KILLs): ignored in DJ v1 (design §4).
+            DjControl::RotLow(_)
+            | DjControl::RotMid(_)
+            | DjControl::RotHigh(_)
+            | DjControl::RotGain(_)
+            | DjControl::PhonesMix
+            | DjControl::Key
+            | DjControl::SetCue(_)
+            | DjControl::Reloop(_)
+            | DjControl::KillLow(_)
+            | DjControl::KillMid(_)
+            | DjControl::KillHigh(_)
+            | DjControl::SetLoop(_)
+            | DjControl::Scratch(_)
+            | DjControl::FxOn => {}
         }
     }
 
@@ -431,14 +550,90 @@ fn bcd_note_map(is_3000: bool) -> Vec<(u8, DjControl)> {
     ]
 }
 
+/// The BCD3000's live note map (design §3): the same 37 buttons, wired to
+/// the rack — the transport's play/cue/sync, the pattern navigation, the
+/// focus navigation and the kills. EXT IN A/B (29/30) have no function in
+/// Reborn. The BCD2000 has no live mode.
+fn bcd_live_note_map() -> Vec<(u8, DjControl)> {
+    use DjControl::*;
+    vec![
+        (0, LoadPrev(DeckId::A)),
+        (1, LoadNext(DeckId::A)),
+        (2, NudgeBack(DeckId::A)),
+        (3, NudgeFwd(DeckId::A)),
+        (4, SetCue(DeckId::A)),
+        (5, Reloop(DeckId::A)),
+        (6, LoadPrev(DeckId::B)),
+        (7, LoadNext(DeckId::B)),
+        (8, NudgeBack(DeckId::B)),
+        (9, NudgeFwd(DeckId::B)),
+        (10, SetCue(DeckId::B)),
+        (11, Reloop(DeckId::B)),
+        (12, KillLow(DeckId::A)),
+        (13, KillMid(DeckId::A)),
+        (14, KillHigh(DeckId::A)),
+        (15, SetLoop(DeckId::A)),
+        (16, Sync(DeckId::A)),
+        (17, Scratch(DeckId::A)),
+        (18, Play(DeckId::A)),
+        (19, Cue(DeckId::A)),
+        (20, KillLow(DeckId::B)),
+        (21, KillMid(DeckId::B)),
+        (22, KillHigh(DeckId::B)),
+        (23, SetLoop(DeckId::B)),
+        (24, Sync(DeckId::B)),
+        (25, Scratch(DeckId::B)),
+        (26, Play(DeckId::B)),
+        (27, Cue(DeckId::B)),
+        (28, Key),
+        (31, FxOn),
+        (32, FocusPrev),
+        (33, FocusNext),
+        (34, FocusHome),
+        (35, Focus303),
+        (36, FocusSampler),
+    ]
+}
+
+/// The live-mode crossfader balance (D-BCD-2, decided 06/12/2026): the
+/// fader (CC 0..127) balances the MIX channels of 303-1 and 303-2 — center
+/// both full, the ends one silent. Fader positions 0..999.
+pub fn live_balance(value: u8) -> (i32, i32) {
+    const MAX: i32 = crate::behavior::FADER_MAX;
+    let v = value.min(127) as i32;
+    if v <= 64 {
+        (MAX, MAX * v / 64)
+    } else {
+        (MAX * (127 - v) / 63, MAX)
+    }
+}
+
+/// The BCD PLAY/CUE LED CCs (`memory/dj-live-bcd.md`): the same on both
+/// models — deck A PLAY 18 / CUE 17, deck B PLAY 10 / CUE 9 (the deep
+/// dive's correction, 06/12/2026: the earlier map had them swapped). The
+/// full 25-LED feedback is [`crate::bcd::compute_leds`], sent by
+/// [`crate::midi::MidiRuntime::bcd_led_tick`].
+pub fn bcd_led_cc(control: DjControl) -> Option<u8> {
+    use DjControl::*;
+    match control {
+        Play(DeckId::A) => Some(18),
+        Cue(DeckId::A) => Some(17),
+        Play(DeckId::B) => Some(10),
+        Cue(DeckId::B) => Some(9),
+        _ => None,
+    }
+}
+
 /// The BCD CC defaults (`memory/dj-live-bcd.md`): the faders, the
 /// crossfader and the jog wheels as Learn targets, the same on both models.
 /// The caller binds them into the learned map when the user loads the
 /// controller's default map (Options > DJ, P3); a CC the user re-learns
-/// replaces its default.
-pub fn bcd_cc_defaults() -> Vec<(u8, LearnedTarget)> {
+/// replaces its default. The BCD3000 also gains its 8 rotaries (CC 3–10:
+/// LOW/MID/HIGH/GAIN per deck), the FX Data bank (CC 13–16) and PHONES
+/// MIX (CC 17).
+pub fn bcd_cc_defaults(is_3000: bool) -> Vec<(u8, LearnedTarget)> {
     use DjControl::*;
-    vec![
+    let mut map = vec![
         (11, LearnedTarget::Dj(Pitch(DeckId::A))),
         (12, LearnedTarget::Dj(Pitch(DeckId::B))),
         (0, LearnedTarget::Dj(Gain(DeckId::A))),
@@ -446,12 +641,31 @@ pub fn bcd_cc_defaults() -> Vec<(u8, LearnedTarget)> {
         (1, LearnedTarget::Dj(Xfade)),
         (19, LearnedTarget::Dj(Jog(DeckId::A))),
         (18, LearnedTarget::Dj(Jog(DeckId::B))),
-    ]
+    ];
+    if is_3000 {
+        map.extend([
+            (3, LearnedTarget::Dj(RotLow(DeckId::A))),
+            (4, LearnedTarget::Dj(RotMid(DeckId::A))),
+            (5, LearnedTarget::Dj(RotHigh(DeckId::A))),
+            (6, LearnedTarget::Dj(RotGain(DeckId::A))),
+            (7, LearnedTarget::Dj(RotLow(DeckId::B))),
+            (8, LearnedTarget::Dj(RotMid(DeckId::B))),
+            (9, LearnedTarget::Dj(RotHigh(DeckId::B))),
+            (10, LearnedTarget::Dj(RotGain(DeckId::B))),
+            (13, LearnedTarget::Dj(FxData1)),
+            (14, LearnedTarget::Dj(FxData2)),
+            (15, LearnedTarget::Dj(FxData3)),
+            (16, LearnedTarget::Dj(FxData4)),
+            (17, LearnedTarget::Dj(PhonesMix)),
+        ]);
+    }
+    map
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::bcd::BcdInstrument;
 
     #[test]
     fn deck_total_bars_come_from_the_last_event() {
@@ -555,5 +769,165 @@ mod tests {
         w.push_peak(0.8, 0);
         w.push_peak(0.5, 0);
         assert!((w.peak(0) - 0.8).abs() < 1e-6);
+    }
+
+    #[test]
+    fn live_balance_centers_both_full_and_ends_one_silent() {
+        // D-BCD-2, decided 06/12/2026: crossfader in live mode balances
+        // 303-1 ↔ 303-2 (fader positions 0..999).
+        assert_eq!(live_balance(0), (999, 0));
+        assert_eq!(live_balance(64), (999, 999));
+        assert_eq!(live_balance(127), (0, 999));
+        assert_eq!(live_balance(32), (999, 499));
+        assert_eq!(live_balance(96), (491, 999));
+    }
+
+    #[test]
+    fn bcd_play_cue_led_ccs_are_the_same_on_both_models() {
+        // The deep dive's correction (06/12/2026): PLAY 18 / CUE 17 (A),
+        // PLAY 10 / CUE 9 (B) — the earlier map had them swapped.
+        assert_eq!(bcd_led_cc(DjControl::Play(DeckId::A)), Some(18));
+        assert_eq!(bcd_led_cc(DjControl::Cue(DeckId::A)), Some(17));
+        assert_eq!(bcd_led_cc(DjControl::Play(DeckId::B)), Some(10));
+        assert_eq!(bcd_led_cc(DjControl::Cue(DeckId::B)), Some(9));
+        assert_eq!(bcd_led_cc(DjControl::Sync(DeckId::A)), None);
+    }
+
+    #[test]
+    fn live_note_map_covers_the_buttons() {
+        // 35 entries: the 37 buttons minus EXT IN A/B (29/30, no function).
+        let map = bcd_live_note_map();
+        assert_eq!(map.len(), 35);
+        let find = |n: u8| map.iter().find(|(note, _)| *note == n).unwrap().1;
+        assert_eq!(find(34), DjControl::FocusHome);
+        assert_eq!(find(32), DjControl::FocusPrev);
+        assert_eq!(find(33), DjControl::FocusNext);
+        assert_eq!(find(35), DjControl::Focus303);
+        assert_eq!(find(36), DjControl::FocusSampler);
+        assert_eq!(find(28), DjControl::Key);
+        assert_eq!(find(5), DjControl::Reloop(DeckId::A));
+        assert_eq!(find(11), DjControl::Reloop(DeckId::B));
+        assert_eq!(find(12), DjControl::KillLow(DeckId::A));
+        assert_eq!(find(21), DjControl::KillMid(DeckId::B));
+        assert_eq!(find(22), DjControl::KillHigh(DeckId::B));
+        assert_eq!(find(15), DjControl::SetLoop(DeckId::A));
+        assert_eq!(find(17), DjControl::Scratch(DeckId::A));
+        assert_eq!(find(25), DjControl::Scratch(DeckId::B));
+        // The shared buttons match the DJ map's notes.
+        assert_eq!(find(18), DjControl::Play(DeckId::A));
+        assert_eq!(find(19), DjControl::Cue(DeckId::A));
+        assert_eq!(find(16), DjControl::Sync(DeckId::A));
+    }
+
+    #[test]
+    fn cc_defaults_3000_adds_the_rotaries_fx_data_and_phones() {
+        let map3000 = bcd_cc_defaults(true);
+        let map2000 = bcd_cc_defaults(false);
+        assert_eq!(map2000.len(), 7);
+        assert_eq!(map3000.len(), 20);
+        let find = |m: &[(u8, LearnedTarget)], cc: u8| m.iter().find(|(c, _)| *c == cc).unwrap().1;
+        assert_eq!(
+            find(&map3000, 3),
+            LearnedTarget::Dj(DjControl::RotLow(DeckId::A))
+        );
+        assert_eq!(
+            find(&map3000, 10),
+            LearnedTarget::Dj(DjControl::RotGain(DeckId::B))
+        );
+        assert_eq!(find(&map3000, 13), LearnedTarget::Dj(DjControl::FxData1));
+        assert_eq!(find(&map3000, 16), LearnedTarget::Dj(DjControl::FxData4));
+        assert_eq!(find(&map3000, 17), LearnedTarget::Dj(DjControl::PhonesMix));
+        // The shared 7 are the same on both models.
+        assert_eq!(find(&map2000, 11), find(&map3000, 11));
+        assert_eq!(find(&map2000, 19), find(&map3000, 19));
+    }
+
+    #[test]
+    fn cue_select_sets_the_pfl_and_the_focus_deck() {
+        let mut st = DjState::default();
+        st.apply_action(Action::Dj {
+            control: DjControl::FocusSampler,
+            value: 127,
+        });
+        assert_eq!(st.focus_deck, DeckId::B);
+        assert!(st.split_cue);
+        assert!(st.deck_b.cue);
+        assert!(!st.deck_a.cue);
+        st.apply_action(Action::Dj {
+            control: DjControl::Focus303,
+            value: 127,
+        });
+        assert_eq!(st.focus_deck, DeckId::A);
+        assert!(st.deck_a.cue);
+        assert!(!st.deck_b.cue);
+    }
+
+    #[test]
+    fn fx_data_queues_a_device_param_on_the_focus_deck() {
+        let mut st = DjState::default();
+        // Focus 303-1 (default): Data 1 is Cutoff (ctrl 3), deck A.
+        st.apply_action(Action::Dj {
+            control: DjControl::FxData1,
+            value: 100,
+        });
+        assert_eq!(
+            st.deck_a.pending_cmds,
+            vec![DjEngineCmd::DeviceParam {
+                device: Device::Tb303_1,
+                ctrl: 3,
+                value: 100,
+            }]
+        );
+        // The same knob on deck B (focus deck B, focus 303-2): ctrl 3 of
+        // the second 303.
+        st.focus_deck = DeckId::B;
+        st.focus_mut().jump_to(BcdInstrument::Tb303_2);
+        st.apply_action(Action::Dj {
+            control: DjControl::FxData1,
+            value: 90,
+        });
+        assert_eq!(
+            st.deck_b.pending_cmds,
+            vec![DjEngineCmd::DeviceParam {
+                device: Device::Tb303_2,
+                ctrl: 3,
+                value: 90,
+            }]
+        );
+        // The sampler's knobs live in the live rack: nothing queues.
+        st.focus_mut().jump_to(BcdInstrument::Sampler);
+        st.apply_action(Action::Dj {
+            control: DjControl::FxData1,
+            value: 90,
+        });
+        assert_eq!(st.deck_b.pending_cmds.len(), 1);
+    }
+
+    #[test]
+    fn note_map_for_switches_with_the_mode() {
+        let mut st = DjState {
+            controller: Some(DjController::Bcd3000),
+            ..Default::default()
+        };
+        // Live mode: the live map (ACTION is note 34).
+        let live = st.note_map_for();
+        assert_eq!(
+            live.iter().find(|(n, _)| *n == 34).unwrap().1,
+            DjControl::FocusHome
+        );
+        // DJ mode: the DJ map (note 34 is not a DJ button).
+        st.active = true;
+        let dj = st.note_map_for();
+        assert!(dj.iter().all(|(n, _)| *n != 34));
+        assert_eq!(
+            dj.iter().find(|(n, _)| *n == 18).unwrap().1,
+            DjControl::Play(DeckId::A)
+        );
+        // No BCD3000 in live mode: nothing installed.
+        st.active = false;
+        st.controller = Some(DjController::Bcd2000);
+        assert!(st.note_map_for().is_empty());
+        st.controller = None;
+        assert!(st.note_map_for().is_empty());
     }
 }
