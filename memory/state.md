@@ -138,6 +138,12 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   sem `const fn` com loops, tabelas pequenas) — é o codegen do crate
   inteiro no target Windows. Em curso: mesma medida com O0 (e depois
   controle Linux O2/CGU1 + O1 Windows).
+- Medida O0 (06/12 13:17): mesmo comando com `OPT_LEVEL=0` — PASSOU em
+  51,5 s, pico de RSS **677 MB** (8,7× menos que o O2, que passou de
+  5.889 MB e morreu). O opt-level é a alavanca: O2 dispara o consumo de
+  memória do LLVM no target Windows; O0 não. Em curso: mesma medida com
+  O1 — se o O1 também for leve, ele é o candidato para o CI (mantém parte
+  da otimização no motor de áudio em tempo real); se explodir, vai O0.
 
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
