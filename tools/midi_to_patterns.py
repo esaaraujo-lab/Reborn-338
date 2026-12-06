@@ -487,8 +487,7 @@ def main(argv):
             "entries": [
                 {"slot": f"{device}/{slot}", "device": device,
                  "name": e["name"], "source": e["source"],
-                 "pattern": {"device": device.replace("303-1", "303").replace("303-2", "303"),
-                             **e["pattern"]}}
+                 "pattern": e["pattern"]}
                 for device, slots in curated.items()
                 for slot, e in sorted(slots.items())]}
     (out / "factory-bank-full.json").write_text(json.dumps(bank_full, indent=1))

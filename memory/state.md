@@ -46,6 +46,39 @@
 - **Gates:** fmt (nightly-2026-10-18) + `cargo check -p orb-ui` + testes
   de template em andamento (VM carregada, 8 frentes em paralelo).
 
+## 2026-12-05 — Gates: E0308 + defeito do banco achado e corrigido; harness passa (commits 2667c8e + este)
+
+- **E0308 (achado pelo `cargo check -p orb-ui`, que nunca tinha rodado
+  neste branch):** `template.rs:82` passava `entry.slot` (usize) para
+  `Engine::pattern(d, p: u8, ...)` — o template NUNCA tinha compilado; a
+  verificação da demo usava só rbs/orb-cli. Correção (2667c8e):
+  `entry.slot as u8` (estilo do resto do orb-ui; slot é 0..31 pelo assert
+  A1..D8). Depois do fix: **`cargo check -p orb-ui` PASSOU** (1m03s).
+- **Defeito do banco (achado pelo harness):** o conversor escrevia
+  `"device"` DENTRO do objeto pattern do banco curado
+  (`{"device": "303", "length": 16, ...}`); `read_clipboard` só aceita o
+  objeto bare com chaves length/shuffle/steps/lanes — a chave extra caía
+  em `NotPattern`, e `entries()` daria panic ("the factory bank's
+  patterns parse") ao abrir música nova. Correção: conversor não emite
+  mais a chave (o device continua no nível da entrada); banco regenerado
+  (conversão determinística: full bank, demo e stats byte-idênticos aos
+  commitados; só as 107 linhas `"device"` saíram do factory-bank.json).
+- **Harness** (scratch, depois apagado): `crates/rbs/examples/check_bank.rs`
+  — as MESMAS asserções dos testes unitários do template, contra o
+  `pattern_json.rs` REAL (incluído por path) e o banco REAL, rodado no
+  perfil dev do rbs (o build do perfil teste do orb-ui morre por SIGTERM
+  após 1–2h nesta VM, 3 vezes; o exemplo dev do orb-ui também não
+  terminou em 30+ min). **Resultado: PASSOU** — 32/11/32/32 por linha,
+  os 4 A1 round-trip, "bank OK: 107 entries". O teste unitário real
+  (`cargo test -p orb-ui --lib template`) continua devido numa VM quieta.
+- **Testes rbs: 40 lib + 4 integração PASSARAM** (exit 0; inclui
+  model_equals_rbs_py_json, 178s). `fmt --check` (nightly-2026-10-18)
+  limpo após todas as mudanças.
+- **Não rodado (muralha da VM):** testes menu/interaction/rbsx, suite
+  lib do orb-ui, corpus_golden — precisam do binário de teste do orb-ui
+  (perfil teste, opt-level 3), que não completa nesta VM com 10 frentes
+  em paralelo + restarts ~horários.
+
 # state — the running log (newest first)
 
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the

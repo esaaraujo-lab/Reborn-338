@@ -13,7 +13,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -48,7 +47,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -83,7 +81,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -118,7 +115,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -153,7 +149,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -188,7 +183,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -223,7 +217,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -258,7 +251,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -293,7 +285,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -328,7 +319,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -363,7 +353,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -398,7 +387,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -433,7 +421,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -468,7 +455,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -503,7 +489,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -538,7 +523,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -573,7 +557,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -608,7 +591,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -643,7 +625,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -678,7 +659,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -713,7 +693,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -748,7 +727,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -783,7 +761,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -818,7 +795,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -853,7 +829,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -888,7 +863,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -923,7 +897,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -958,7 +931,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -993,7 +965,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1028,7 +999,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1063,7 +1033,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1098,7 +1067,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1133,7 +1101,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1168,7 +1135,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1203,7 +1169,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1238,7 +1203,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1273,7 +1237,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1308,7 +1271,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1343,7 +1305,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1378,7 +1339,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1413,7 +1373,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1448,7 +1407,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1483,7 +1441,6 @@
     "key": null
    },
    "pattern": {
-    "device": "303",
     "length": 16,
     "shuffle": false,
     "steps": [
@@ -1518,7 +1475,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1549,7 +1505,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1580,7 +1535,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1611,7 +1565,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1642,7 +1595,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1673,7 +1625,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1704,7 +1655,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1735,7 +1685,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1766,7 +1715,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1797,7 +1745,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1828,7 +1775,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1859,7 +1805,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1890,7 +1835,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1921,7 +1865,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1952,7 +1895,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -1983,7 +1925,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2014,7 +1955,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2045,7 +1985,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2076,7 +2015,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2107,7 +2045,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2138,7 +2075,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2169,7 +2105,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2200,7 +2135,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2231,7 +2165,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2262,7 +2195,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2293,7 +2225,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2324,7 +2255,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2355,7 +2285,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2386,7 +2315,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2417,7 +2345,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2448,7 +2375,6 @@
     "key": null
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2479,7 +2405,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "808",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2510,7 +2435,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2541,7 +2465,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2572,7 +2495,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2603,7 +2525,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2634,7 +2555,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2665,7 +2585,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2696,7 +2615,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2727,7 +2645,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2758,7 +2675,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2789,7 +2705,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2820,7 +2735,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2851,7 +2765,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2882,7 +2795,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2913,7 +2825,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2944,7 +2855,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -2975,7 +2885,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3006,7 +2915,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3037,7 +2945,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3068,7 +2975,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3099,7 +3005,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3130,7 +3035,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3161,7 +3065,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3192,7 +3095,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3223,7 +3125,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3254,7 +3155,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3285,7 +3185,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3316,7 +3215,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3347,7 +3245,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3378,7 +3275,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3409,7 +3305,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3440,7 +3335,6 @@
     "key": null
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
@@ -3471,7 +3365,6 @@
     "key": "C"
    },
    "pattern": {
-    "device": "909",
     "length": 16,
     "shuffle": false,
     "lanes": {
