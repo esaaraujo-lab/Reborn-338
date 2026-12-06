@@ -3,6 +3,23 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração da landing page com o rack atual no main)
+
+- Ordem do Elton (06/12/2026 11:51): atualizar a página do gh Pages com a nossa
+  interface. A frente (`pages-nossa-interface`, HEAD `fde2ee1`) trocou as 3
+  figuras antigas (standalone, plugin no REAPER, mockup do rack de efeitos) por
+  um único render do rack atual (`site/img/rack-reborn-338-atual.webp` +
+  `-full.webp`, gerado a partir dos SVGs reais do painel) e atualizou o texto:
+  MIX por fileira, fundo industrial das 303, MIX da 808 sem os FX (PAN, level,
+  EQ, solo e meter — os efeitos vivem no rack superior), sampler 3-M4T1C com
+  kit hard-techno carregado, MIDI standalone, tela cheia sem deformar.
+- Rebase/merge da `pages-nossa-interface` sobre o main `e5f33ae`, sem conflitos
+  (merge `479c58d`); nit do QC corrigido em `061b463` ("only PAN, level and EQ"
+  → inclui solo e meter, merge `5bf57c5`). `python3 tools/build_site_test.py`:
+  4/4 OK. Revisor independente: MERGE, nenhum defeito. QC APROVADO.
+  Deploy do Pages fica com o supervisor (não foi feito aqui).
+- Diff final vs main: 3 arquivos (`site/index.html` 14+/17-, 2 webp novos).
+
 ## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
 
 - Ordem do Elton (05/12/2026 16:30): o modo tela cheia no APK não pode deformar
