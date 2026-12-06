@@ -134,7 +134,13 @@ esac
 mkdir -p "$dist/$target"
 case "$os" in
     windows)
-        (cd "$dist/$target/stage" && 7z a -tzip "$dist/$target/$name.zip" "$name" >/dev/null)
+        # 7z on the Windows runner; plain `zip` when the Windows target is
+        # cross-built on Linux (cargo-xwin), where 7z may not be installed.
+        if command -v 7z >/dev/null; then
+            (cd "$dist/$target/stage" && 7z a -tzip "$dist/$target/$name.zip" "$name" >/dev/null)
+        else
+            (cd "$dist/$target/stage" && zip -r -q "$dist/$target/$name.zip" "$name")
+        fi
         out=$dist/$target/$name.zip
         ;;
     *)
