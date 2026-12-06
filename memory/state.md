@@ -3,6 +3,42 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
+
+- Ordem do Elton (05/12/2026 16:30): o modo tela cheia no APK não pode deformar
+  os instrumentos — hoje deforma para baixo. Corrigir agora o webapp. A frente
+  removeu o esticamento anisotrópico (`Layout::stretched` + `grow_rows` +
+  `tall_height`, Frente A/B): o painel volta ao fit uniforme (`View::fit_size`,
+  uma escala nos dois eixos, centralizado, desk em cima/embaixo). Vale para
+  webapp e APK (o APK carrega o webapp ao vivo). Clássica nunca estica — manter.
+- Rebase do branch `fullscreen-no-deform` (HEAD `df838c3`, base original
+  `197b566`) sobre o main `8403a3e`: 3 commits pulados/resolvidos — `81f05c5`
+  (sobrescrevia o log compartilhado; a restauração `a651e5a` também foi pulada,
+  o log do main já estava intacto; a entrada da frente volta aqui),
+  `a651e5a` (restauração obsoleta) e `df838c3` (registro da frente, obsoleto);
+  `793f4f7` (tira linha vazia após doc comment) resolvido com a versão do
+  main — o trecho já estava atualizado pelo espalhamento do sampler, sem a
+  linha vazia. Conflito real em `skin/svg.rs`: o teste do painel alto
+  (`the_tall_panel_grows_its_rows`, que exercia o `stretched_skin` removido)
+  saiu junto com a remoção. Diff final vs main: SÓ a tela cheia (12 arquivos,
+  +132/−330) — `layout.tsv`, assets, 808/909/sampler, fundo 303 e kit intocados.
+- Gates (VM quieta, `CARGO_BUILD_JOBS=1`): fmt pinado ok; `check -p orb-ui`
+  ok; clippy `-p orb-ui -p orb-ui-art --all-targets -D warnings` ok; art
+  402 parts × 3 scales, 0 problems; wasm lib check ok; lib 242/0/1 (main tem
+  244 — 2 a menos são da própria frente: removeu os testes de stretch
+  `the_tall_height_fills_the_area` e `the_tall_panel_grows_its_rows` e
+  renomeou `the_rows_leave_clean_cuts_for_the_grow` para `..._between_rows`);
+  menu 82/82; interaction 23/23; rbsx 2/2; corpus_golden 4/4; classic 9/9;
+  frame_cost 1/1; tall_window 3/3 (incl. telefone alto 390×844, fit uniforme);
+  collapse 6/6 (com `rack-modular`); wired 39/6, skin 0/2, part_textures 1/1
+  — os 9 conhecidos, nomes conferidos com `~/workspace/ui-known9.log`, sem
+  crescer; plugin editor (unificado) 40/2 — os 2 pré-existentes do painel de
+  4 fileiras (`editor.rs:1172` crava 625; `PANEL_H` é 740,0 no main). A suíte
+  lib morreu 1 vez por SIGTERM (muro da VM); passou na retomada (log em
+  `~/workspace/.gates-fullscreen/lib.log`). QC APROVADO.
+- Decides abertos, não decididos: `frame_cost`, PATTERN esquerda/direita,
+  re-chaveamento `mixer5.*` para `mixs3m.*`.
+
 ## 2026-12-06 (Integração do kit padrão de 11 lanes no sampler — item 6)
 
 - Rebase do branch `sampler-default-kit` sobre o main `260b241` (base
