@@ -1985,6 +1985,46 @@ impl Engine {
         Ok(())
     }
 
+    /// Copy one pattern machine from another song into this one: the device's data block
+    /// (`payload`: patterns + params, as song msg 41) and, when `events` is `Some`, the
+    /// machine's whole track (a replace, [`Sequencer::replace_track`]); `None` leaves the
+    /// destination track alone. The live params follow the copied track at the current tick,
+    /// as a load does ([`Engine::load`]): in pattern mode the block itself goes live, in
+    /// song mode the chase at the end applies the copied track. Not a message of the
+    /// original's: the copy-patterns command. The caller takes the Undo snapshot
+    /// ([`Engine::keep_undo`]) before the call when the track changes, and validates
+    /// `payload.len() == device.data_len()` (the player's `Command::send` does, as for
+    /// `DeviceData`). A track the pool cannot hold is refused whole, as a load's batch is:
+    /// nothing changes and the refusal is kept for [`Engine::load_refused`].
+    pub fn copy_machine(
+        &mut self,
+        device: song::Device,
+        payload: &[u8],
+        events: Option<&[song::TrackEvent]>,
+    ) -> Result<(), LoadRefused> {
+        let t = device.id() as usize;
+        if let Some(events) = events {
+            let old = self.frame.seq.events(t).len();
+            let free = self.frame.seq.free_nodes() + old;
+            if events.len() + 1 > free {
+                let r = LoadRefused {
+                    track: t as u8,
+                    first: 0,
+                    count: events.len() as u32,
+                    free: free as u32,
+                };
+                self.refused = Some(r);
+                return Err(r);
+            }
+        }
+        self.device_data(device, payload);
+        if let Some(events) = events {
+            debug_assert!(self.frame.seq.replace_track(t, events));
+        }
+        self.relocate();
+        Ok(())
+    }
+
     /// Song msg 36, 0x100126B2: the global struct, applied field by field in this order: song
     /// mode, play or stop, record, loop on, tempo, locate, loop start, loop end, shuffle, then
     /// the stores of byte 21 (`+0x16D`, the sound model) and byte 22 (`+0x16E`).

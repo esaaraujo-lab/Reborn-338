@@ -89,6 +89,9 @@ pub enum Answer {
 pub enum Cmd {
     New,
     Open,
+    /// File > Copy Patterns from Another Song...: the patterns of another song into the open
+    /// one ([`crate::copy_patterns`]).
+    CopyPatterns,
     Save,
     SaveAs,
     Export,
@@ -227,6 +230,9 @@ pub struct Undo {
     bytes: Vec<u8>,
     select: Option<u8>,
     tracks: bool,
+    /// Copy-patterns: the former data block of each machine the copy wrote, by row, so
+    /// Edit > Undo puts the patterns and the params back as well as the tracks.
+    machines: Vec<(usize, Vec<u8>)>,
 }
 
 /// The names of the four rows on the status line.
@@ -1733,6 +1739,14 @@ impl App {
             // 2026-11-27)
             #[cfg(target_arch = "wasm32")]
             Cmd::Open => crate::web::pick(crate::web::Pick::Song),
+            Cmd::CopyPatterns => {
+                #[cfg(not(target_arch = "wasm32"))]
+                self.open_browser(Mode::CopyPatterns);
+                // the page cannot list the computer's folders: the browser's own file
+                // picker, as File > Open... does
+                #[cfg(target_arch = "wasm32")]
+                crate::web::pick(crate::web::Pick::CopySong);
+            }
             Cmd::Save => self.save(),
             #[cfg(not(target_arch = "wasm32"))]
             Cmd::SaveAs => self.open_browser(Mode::SaveSong),
@@ -1962,6 +1976,7 @@ impl App {
                 bytes: before,
                 select: None,
                 tracks: false,
+                machines: Vec::new(),
             });
         }
         changed
@@ -1991,7 +2006,19 @@ impl App {
             // orb's own (task-306): the engine swaps the kept track lists back and applies them
             // at the position, as the command did
             if let Some(link) = &mut self.link {
-                link.send([orb_player::Command::UndoInit]);
+                let mut commands = vec![orb_player::Command::UndoInit];
+                for (row, payload) in &u.machines {
+                    commands.push(orb_player::Command::DeviceData {
+                        device: crate::link::ROW_DEVICES[*row],
+                        payload: payload.clone().into(),
+                    });
+                }
+                link.send(commands);
+                // the former blocks back into the mirror and the panel, as the copy put
+                // the new ones there
+                for (row, payload) in &u.machines {
+                    link.set_machine_payload(*row, payload, &mut self.panel);
+                }
                 self.doc.modified = true;
                 self.status = Some(format!("{} undone", u.what));
             }
@@ -2132,6 +2159,7 @@ impl App {
             bytes: before,
             select: Some(p),
             tracks: false,
+            machines: Vec::new(),
         });
         let (from, to) = (pattern_name(p), pattern_name(to));
         self.status = Some(format!("{row}: {from} duplicated to {to}"));
@@ -2209,6 +2237,7 @@ impl App {
             bytes: Vec::new(),
             select: None,
             tracks: true,
+            machines: Vec::new(),
         });
         self.status = Some(
             if song {
@@ -2400,6 +2429,7 @@ impl App {
             Mode::Export => self.export_to(&path),
             Mode::ExportStandardRbs => self.export_standard_rbs_to(&path),
             Mode::ChooseMod => self.choose_mod(path),
+            Mode::CopyPatterns => self.copy_patterns_from(&path),
         }
     }
 
@@ -2793,6 +2823,17 @@ impl App {
             }
             if item(ui, "Export Standard .rbs...", None) {
                 *cmd = Some(Cmd::ExportStandardRbs);
+                ui.close();
+            }
+            if item_if(
+                ui,
+                self.link.is_some(),
+                "Copy Patterns from Another Song...",
+                None,
+            )
+            .clicked()
+            {
+                *cmd = Some(Cmd::CopyPatterns);
                 ui.close();
             }
         });

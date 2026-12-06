@@ -67,6 +67,8 @@ pub enum Mode {
     ExportStandardRbs,
     /// An existing `.rbm` mod.
     ChooseMod,
+    /// A `.rbs` song to copy patterns from (File > Copy Patterns from Another Song...).
+    CopyPatterns,
 }
 
 impl Mode {
@@ -81,12 +83,15 @@ impl Mode {
             Mode::Export => "Export audio",
             Mode::ExportStandardRbs => "Export standard .rbs",
             Mode::ChooseMod => "Choose mod",
+            Mode::CopyPatterns => "Copy patterns from",
         }
     }
 
     fn button(self) -> &'static str {
         match self {
-            Mode::OpenSong | Mode::OpenDeck(_) | Mode::ChooseMod => "Open",
+            Mode::OpenSong | Mode::OpenDeck(_) | Mode::ChooseMod | Mode::CopyPatterns => {
+                "Open"
+            }
             Mode::SaveSong => "Save",
             Mode::Export | Mode::ExportStandardRbs => "Export",
         }
