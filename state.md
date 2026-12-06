@@ -86,11 +86,10 @@ Ordem do Elton (05/12 16:12): commit + push no branch a cada passo concluído
       interrompeu a 1ª tentativa sem deixar resultado; log vazio): **1 passed**
       — `meters_clip_and_release` OK.
       Teste orb-ui `master_window` (proc_8fb74e31037a): build do binário de
-      teste ainda em curso ao fechar este relatório (05/12 ~23:40, 108 min,
-      370 rlibs em cache, último crate `moxcms`; a VM ficou carregada por
-      outras frentes a maior parte do tempo — load 7–11). O build NÃO foi
-      morto: se a sessão persistir ele pode terminar e entregar; senão, o
-      re-run retoma do cache quente.
+      teste MORTO por SIGTERM em 05/12 ~23:52, após 130 min (exit signal 15,
+      oomKills 0 — o muro da VM, não OOM; último crate visto `moxcms`). O
+      teste NUNCA rodou. Re-run necessário, retoma do cache quente (370+
+      rlibs já compilados no target do worktree).
       → commit 44c3994 + push (passo 2).
 - [ ] PENDENTE (bloqueio de VM, não de código): `cargo test -p orb-ui --lib
       master_window`, `cargo test -p orb-engine --test corpus_golden` (4/4),
