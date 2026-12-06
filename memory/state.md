@@ -163,6 +163,9 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   investigar o que no `orb-engine` dispara o LLVM em O1+ (ou dividir o
   crate) para devolver O2/O3 ao Windows. Controle Linux O2/CGU1
   dispensado: não muda a decisão (O0 é a alavanca de qualquer forma).
+- Tentativa 6 despachada (06/12 13:21): run `47672492608`
+  (`workflow_dispatch` no branch, HEAD `de5115b`) — aguardando o
+  resultado (watch em curso).
 
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
