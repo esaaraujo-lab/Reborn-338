@@ -3,6 +3,31 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração do bitcrusher + medidores no main — item 8)
+
+- Best-of-three Fase 2, P0-7/P0-8: Master Rack com bitcrusher (F38-BCSH: 3 modos,
+  rate 44.1 kHz→1 kHz, bits 1–16, mix, level −24..+6 dB, HighCrush só >250 Hz,
+  chunk `BCSH` v1 no `.rbse`) + medidores de pico (6× 10 segmentos + CLIP),
+  janela Options > Master. Frente `bestofthree-p0-bitcrusher-meters`, HEAD
+  `e6ad877` (gates verdes + QC APROVADO na frente). Revisor independente:
+  MERGE, nenhum defeito. QC APROVADO.
+- Rebase sobre o main `90d7d66` (base da frente `197b566`, 11 commits): 2
+  conflitos, ambos adjacência sem decisão de escopo — `app.rs` manteve os
+  campos MIDI (main) + Master (branch) e as duas chamadas (`midi_ui` +
+  `master_ui`); `layout.rs` manteve a geometria nova do main (STEP_X0_S3M
+  35.5, o commit do branch virou no-op). Defeito de rebase achado pelo fmt e
+  corrigido em `6d8fed4` (2 call sites `compose` em `menu.rs` reformatados).
+- Gates (VM quieta, `CARGO_BUILD_JOBS=1`): fmt pinado OK, `cargo check -p
+  orb-ui` OK, wasm lib check OK, clippy `-p orb-engine -p orb-player -p
+  orb-ui --all-targets -D warnings` OK, art 402×3 0 problemas, lib orb-ui
+  **246/0/1** (main 244 + 2), corpus_golden 4/4, menu 82/82, interaction
+  23/23, rbsx 2/2, wired 39/6, skin 0/2, part_textures 1/1 (9 conhecidas,
+  sem crescer, nomes conferidos com `ui-known9.log`), frame_cost 1/1
+  (passa; Decide do teto segue aberto), classic 9/9. A suíte lib morreu 1×
+  por SIGTERM (VM reiniciou no meio do build); passou na 2ª tentativa.
+- Merge da `merge-bitcrusher-meters` sobre o main `90d7d66`. Deploy do Pages
+  fica com o supervisor (não foi feito aqui).
+
 ## 2026-12-06 (Integração da landing page com o rack atual no main)
 
 - Ordem do Elton (06/12/2026 11:51): atualizar a página do gh Pages com a nossa
