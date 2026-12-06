@@ -13,11 +13,13 @@
 //! 3. the default request that fails leaves the panel without sound (an error), and the controller
 //!    tries again on the system default device every two seconds, silently.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::Audio;
 use crate::devices::{self, Request};
-use crate::output::{self, Error, Health, InUse, Stream};
+use crate::dj::DjMix;
+use crate::output::{self, DjSlot, Error, Health, InUse, Stream};
 
 /// How often the system default device is looked at.
 const WATCH_EVERY: Duration = Duration::from_secs(1);
@@ -44,6 +46,9 @@ pub struct Controller {
     checked: Instant,
     /// A stall was reported already: one error box per stream.
     stall_reported: bool,
+    /// The DJ mix (P3): pushed to the live slot whenever it changes, and
+    /// re-pushed when a rebuilt stream brings a new slot.
+    dj_mix: DjMix,
 }
 
 impl Controller {
@@ -55,9 +60,37 @@ impl Controller {
             request: request.clone(),
             checked: Instant::now(),
             stall_reported: false,
+            dj_mix: DjMix::default(),
         };
         let events = c.open_chain(request);
         (c, events)
+    }
+
+    /// The DJ handoff of the running stream (P3): `None` with no stream.
+    /// A rebuilt stream brings a new slot — the caller re-hands the deck
+    /// over when it changes.
+    pub fn dj_slot(&self) -> Option<Arc<DjSlot>> {
+        self.stream.as_ref().map(|s| s.dj_slot())
+    }
+
+    /// The DJ mix the stream applies (P3): pushed to the live slot when it
+    /// changes; a rebuilt stream gets it again on the next call.
+    pub fn set_dj_mix(&mut self, mix: DjMix) {
+        if mix == self.dj_mix {
+            return;
+        }
+        self.dj_mix = mix;
+        if let Some(slot) = self.dj_slot() {
+            slot.set_mix(&mix);
+        }
+    }
+
+    /// The DJ mix the stream applies now (P3): re-pushed to a rebuilt
+    /// stream's new slot, so a device change does not drop the mix.
+    pub fn push_dj_mix(&mut self) {
+        if let Some(slot) = self.dj_slot() {
+            slot.set_mix(&self.dj_mix);
+        }
     }
 
     /// The request in use (after the fallbacks), or the last one that was.

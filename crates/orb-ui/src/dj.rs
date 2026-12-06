@@ -49,8 +49,11 @@ pub enum DjEngineCmd {
     Stop,
     /// `Engine::set_tempo` — BPM × 1000 (the SYNC's tempo copy).
     Tempo(u32),
-    /// `Engine::set_position` — the position in ticks as f64 (the SYNC's
-    /// alignment and the nudge).
+    /// `Engine::locate` — the position in ticks (the SYNC's alignment to
+    /// the master's next bar: chases the tracks and relocates every device).
+    Locate(u32),
+    /// `Engine::set_position` — the position in ticks as f64 (the nudge:
+    /// no chase, no relocate, the last tick kept).
     SetPosition(f64),
     /// Load the previous song of the collection into the deck.
     LoadPrev,
@@ -87,6 +90,10 @@ pub struct Deck {
     pub wave: Waveform,
     /// The commands the deck's engine still needs.
     pub pending_cmds: Vec<DjEngineCmd>,
+    /// The deck's song in the collection (`file.path` of `Index.songs`):
+    /// LoadPrev/LoadNext step from here. `None` for a song loaded from a
+    /// file outside the collection.
+    pub collection_path: Option<String>,
 }
 
 impl Deck {
@@ -105,6 +112,7 @@ impl Deck {
             tick: 0,
             wave: Waveform::new(0),
             pending_cmds: Vec::new(),
+            collection_path: None,
         }
     }
 
@@ -125,6 +133,34 @@ impl Deck {
             tick: 0,
             wave: Waveform::new(total_bars),
             pending_cmds: Vec::new(),
+            collection_path: None,
+        }
+    }
+
+    /// A deck from the rack's live song (P3 §6): the title is the document's
+    /// name, the BPM the panel transport's tempo, the bars the loaded
+    /// tracks' last event — the rack's document is never touched.
+    pub fn live(
+        id: DeckId,
+        title: String,
+        tempo_milli: i32,
+        tracks: &[Vec<TrackEvent>; 9],
+    ) -> Self {
+        let total = total_bars(tracks);
+        Self {
+            id,
+            title: Some(title),
+            file_bpm: tempo_milli as f32 / 1000.0,
+            total_bars: total,
+            pitch: 0.0,
+            gain: 1.0,
+            playing: false,
+            cue: false,
+            synced: false,
+            tick: 0,
+            wave: Waveform::new(total),
+            pending_cmds: Vec::new(),
+            collection_path: None,
         }
     }
 
@@ -323,8 +359,7 @@ impl DjState {
         deck.synced = true;
         deck.tick = tick;
         deck.pending_cmds.push(DjEngineCmd::Tempo(tempo));
-        deck.pending_cmds
-            .push(DjEngineCmd::SetPosition(tick as f64));
+        deck.pending_cmds.push(DjEngineCmd::Locate(tick));
     }
 
     /// Apply one DJ [`Action`] (from MIDI Learn or the controller's note
@@ -431,6 +466,35 @@ fn bcd_note_map(is_3000: bool) -> Vec<(u8, DjControl)> {
     ]
 }
 
+/// The live-mode crossfader balance (D-BCD-2, decided 06/12/2026): the
+/// fader (CC 0..127) balances the MIX channels of 303-1 and 303-2 — center
+/// both full, the ends one silent. Fader positions 0..999.
+pub fn live_balance(value: u8) -> (i32, i32) {
+    const MAX: i32 = crate::behavior::FADER_MAX;
+    let v = value.min(127) as i32;
+    if v <= 64 {
+        (MAX, MAX * v / 64)
+    } else {
+        (MAX * (127 - v) / 63, MAX)
+    }
+}
+
+/// The BCD PLAY/CUE LED CCs (`memory/dj-live-bcd.md`): the same on both
+/// models — deck A PLAY 18 / CUE 17, deck B PLAY 10 / CUE 9 (the deep
+/// dive's correction, 06/12/2026: the earlier map had them swapped). The
+/// app sends 0..63 (off) or 64..127 (on). The LED feedback itself is a
+/// follow-up (P4): it needs the MIDI output the router does not drive yet.
+pub fn bcd_led_cc(control: DjControl) -> Option<u8> {
+    use DjControl::*;
+    match control {
+        Play(DeckId::A) => Some(18),
+        Cue(DeckId::A) => Some(17),
+        Play(DeckId::B) => Some(10),
+        Cue(DeckId::B) => Some(9),
+        _ => None,
+    }
+}
+
 /// The BCD CC defaults (`memory/dj-live-bcd.md`): the faders, the
 /// crossfader and the jog wheels as Learn targets, the same on both models.
 /// The caller binds them into the learned map when the user loads the
@@ -493,10 +557,7 @@ mod tests {
         st.deck_a.tick = 768 + 100; // bar 1, 100 ticks in
         st.sync_deck(DeckId::B);
         assert_eq!(st.deck_b.pending_cmds[0], DjEngineCmd::Tempo(147_000));
-        assert_eq!(
-            st.deck_b.pending_cmds[1],
-            DjEngineCmd::SetPosition((2 * 768) as f64)
-        );
+        assert_eq!(st.deck_b.pending_cmds[1], DjEngineCmd::Locate(2 * 768));
         assert_eq!(st.deck_b.pitch, 0.0);
         assert!(st.deck_b.synced);
     }
@@ -545,6 +606,28 @@ mod tests {
         assert_eq!(find(&m2000, 19), DjControl::Play(DeckId::A));
         assert_eq!(find(&m3000, 26), DjControl::Play(DeckId::B));
         assert_eq!(find(&m2000, 27), DjControl::Play(DeckId::B));
+    }
+
+    #[test]
+    fn live_balance_centers_both_full_and_ends_one_silent() {
+        // D-BCD-2, decided 06/12/2026: crossfader in live mode balances
+        // 303-1 ↔ 303-2 (fader positions 0..999).
+        assert_eq!(live_balance(0), (999, 0));
+        assert_eq!(live_balance(64), (999, 999));
+        assert_eq!(live_balance(127), (0, 999));
+        assert_eq!(live_balance(32), (999, 499));
+        assert_eq!(live_balance(96), (491, 999));
+    }
+
+    #[test]
+    fn bcd_play_cue_led_ccs_are_the_same_on_both_models() {
+        // The deep dive's correction (06/12/2026): PLAY 18 / CUE 17 (A),
+        // PLAY 10 / CUE 9 (B) — the earlier map had them swapped.
+        assert_eq!(bcd_led_cc(DjControl::Play(DeckId::A)), Some(18));
+        assert_eq!(bcd_led_cc(DjControl::Cue(DeckId::A)), Some(17));
+        assert_eq!(bcd_led_cc(DjControl::Play(DeckId::B)), Some(10));
+        assert_eq!(bcd_led_cc(DjControl::Cue(DeckId::B)), Some(9));
+        assert_eq!(bcd_led_cc(DjControl::Sync(DeckId::A)), None);
     }
 
     #[test]

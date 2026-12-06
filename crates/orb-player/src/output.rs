@@ -14,12 +14,13 @@
 //! The offline render does not use any of this: it is [`orb_engine::frame::export`].
 
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::time::Instant;
 
 use crate::devices;
 pub use crate::devices::Request;
-use crate::dj::DjMix;
+use crate::dj::{DjMix, SharedDjMix};
 use crate::resample::Resample;
 use crate::{Audio, RATE};
 use cpal::traits::{DeviceTrait, StreamTrait};
@@ -51,6 +52,8 @@ pub struct Stream {
     stream: cpal::Stream,
     /// The engine, handed back by the callback when the stream is dropped ([`Stream::stop`]).
     recover: rtrb::Consumer<Audio>,
+    /// The DJ handoff (P3): the second deck's engine and the live mix.
+    dj_slot: Arc<DjSlot>,
     /// The driver (cpal host) the stream runs on, e.g. `CoreAudio`.
     pub driver: String,
     /// The device's id ([`devices::device_id`]), the one [`Request::device`] names.
@@ -101,6 +104,13 @@ impl Stream {
             }
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
+    }
+
+    /// The DJ handoff (P3): the second deck's engine and the live mix.
+    /// A new stream (a rebuilt device) brings a new slot — the caller
+    /// re-hands the deck over when the slot changes.
+    pub fn dj_slot(&self) -> Arc<DjSlot> {
+        self.dj_slot.clone()
     }
 
     /// What is in use, for the Audio Output window.
@@ -384,6 +394,59 @@ impl Health {
 }
 
 /// `last_log` before the first line.
+/// The DJ handoff between the UI thread and the audio callback (P3): the
+/// second deck's engine and the live mix. The callback never blocks on it —
+/// it only `try_lock`s the deck slot and reads the mix atomics, so a UI
+/// thread holding the lock delays a swap by one block at most. The UI side
+/// never waits either: it hands the engine over, asks for it back, and
+/// collects it from the slot when the callback returns it a block later.
+pub struct DjSlot {
+    /// The deck B engine, handed to the callback on DJ enter, taken back
+    /// on exit (`take_back`).
+    audio: Mutex<Option<Audio>>,
+    /// The UI asked for the engine back.
+    take_back: AtomicBool,
+    /// The live mix, written by the UI, read by the callback.
+    mix: SharedDjMix,
+}
+
+impl DjSlot {
+    pub fn new() -> Self {
+        Self {
+            audio: Mutex::new(None),
+            take_back: AtomicBool::new(false),
+            mix: SharedDjMix::new(),
+        }
+    }
+
+    /// The UI's write: the mix the callback reads next.
+    pub fn set_mix(&self, mix: &DjMix) {
+        self.mix.store(mix);
+    }
+
+    /// Hand the deck B engine to the callback (it takes it on the next
+    /// block). A displaced engine comes back — the caller owns it then.
+    /// A poisoned lock hands the engine back instead of dropping it.
+    pub fn give(&self, audio: Audio) -> Option<Audio> {
+        match self.audio.lock() {
+            Ok(mut slot) => slot.replace(audio),
+            Err(_) => Some(audio),
+        }
+    }
+
+    /// Ask the callback to return the engine (DJ exit): it lands back in
+    /// the slot on the next block, for [`DjSlot::collect`].
+    pub fn request_take_back(&self) {
+        self.take_back.store(true, Ordering::Release);
+    }
+
+    /// Whatever engine the slot holds now (handed over but never taken, or
+    /// returned after a take-back): `None` while the callback owns it.
+    pub fn collect(&self) -> Option<Audio> {
+        self.audio.lock().ok()?.take()
+    }
+}
+
 const NO_LOG: u64 = u64::MAX;
 
 /// The engine's output at the device's rate, channel count and sample format: the body of the
@@ -396,6 +459,11 @@ pub struct Output {
     deck_b: Option<Audio>,
     /// The DJ mix (crossfader, per-deck gains, master, split cue).
     dj_mix: DjMix,
+    /// The DJ handoff to the UI thread (P3): the second deck's engine and
+    /// the live mix. The callback polls it once per block ([`Output::dj_poll`]).
+    dj: Arc<DjSlot>,
+    /// The mix generation the callback last applied from the slot.
+    dj_mix_generation: u64,
     channels: usize,
     /// The device's rate in Hz (44.1 kHz when there is no resampler): the
     /// second deck's resampler is built from it.
@@ -434,12 +502,42 @@ impl Output {
             audio,
             deck_b: None,
             dj_mix: DjMix::default(),
+            dj: Arc::new(DjSlot::new()),
+            dj_mix_generation: 0,
             channels,
             rate,
             resampler,
             resampler_b: None,
             scratch: Box::new([0.0; 2 * SCRATCH_FRAMES]),
             scratch_b: Box::new([0.0; 2 * SCRATCH_FRAMES]),
+        }
+    }
+
+    /// The DJ handoff to the UI thread (P3): the second deck's engine and
+    /// the live mix travel through it.
+    pub fn dj_slot(&self) -> Arc<DjSlot> {
+        self.dj.clone()
+    }
+
+    /// The DJ handoff, once per block (P3): the mix the UI wrote since the
+    /// last block, and the deck B engine either way. Never blocks: a UI
+    /// thread holding the slot's lock delays a swap by one block at most.
+    fn dj_poll(&mut self) {
+        if let Some((mix, generation)) = self.dj.mix.read_if_new(self.dj_mix_generation) {
+            self.dj_mix = mix;
+            self.dj_mix_generation = generation;
+        }
+        if let Ok(mut slot) = self.dj.audio.try_lock() {
+            if self.deck_b.is_none() {
+                if let Some(audio) = slot.take() {
+                    self.set_deck_b(Some(audio));
+                }
+            }
+            if self.dj.take_back.load(Ordering::Acquire) && self.deck_b.is_some() {
+                *slot = self.deck_b.take();
+                self.resampler_b = None;
+                self.dj.take_back.store(false, Ordering::Release);
+            }
         }
     }
 
@@ -470,6 +568,8 @@ impl Output {
         let ch = self.channels;
         let silent = T::from_sample(0.0f32);
         let mut failed = false;
+        // DJ LIVE (P3): the second deck and the live mix from the UI thread.
+        self.dj_poll();
         for chunk in data.chunks_mut(ch * SCRATCH_FRAMES) {
             if failed {
                 chunk.fill(silent);
@@ -897,6 +997,7 @@ pub fn open(audio: Audio, request: &Request) -> Result<Stream, Box<Refused>> {
             Err(e) => return Err(refuse(e, &mut Some(a))),
         };
         let out = Output::with(a, config.channels as usize, resampler);
+        let dj_slot = out.dj_slot();
         let config = StreamConfig {
             buffer_size,
             ..config
@@ -929,6 +1030,7 @@ pub fn open(audio: Audio, request: &Request) -> Result<Stream, Box<Refused>> {
                 return Ok(Stream {
                     stream,
                     recover,
+                    dj_slot,
                     driver,
                     device_id,
                     follows_default: request.device.is_none(),

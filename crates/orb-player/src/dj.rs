@@ -165,6 +165,17 @@ impl Default for DjMix {
 }
 
 impl DjMix {
+    /// The scalar gain each deck's stereo gets (deck gain × equal-power
+    /// crossfader gain × master): the number `mix_in_place` applies per
+    /// sample, and the web graph applies per `GainNode` (P3).
+    pub fn deck_gains(&self) -> (f32, f32) {
+        let (xa, xb) = xfade_gains(self.xfade);
+        (
+            self.gain_a * xa * self.master,
+            self.gain_b * xb * self.master,
+        )
+    }
+
     /// Mix deck `b` into deck `a`'s buffer, in place: each output sample
     /// reads only its own index of both decks, so writing over `a` is safe.
     /// The callback's path — no third buffer per block.
@@ -236,6 +247,83 @@ impl DjMix {
         for i in 0..n {
             out[i] = (a[i] * ga + b[i] * gb) * m;
         }
+    }
+}
+
+/// The DJ mix shared with the audio callback without a lock (P3): the UI
+/// thread writes it, the callback reads it once per block. Floats travel
+/// as `AtomicU32` bits; the generation counts the writes, so the callback
+/// only applies a mix the UI actually set — a direct `Output::set_dj_mix`
+/// still stands, and a slot the UI never wrote reads as the default mix.
+pub struct SharedDjMix {
+    xfade: std::sync::atomic::AtomicU32,
+    gain_a: std::sync::atomic::AtomicU32,
+    gain_b: std::sync::atomic::AtomicU32,
+    master: std::sync::atomic::AtomicU32,
+    split_cue: std::sync::atomic::AtomicBool,
+    cue_deck: std::sync::atomic::AtomicU8,
+    generation: std::sync::atomic::AtomicU64,
+}
+
+impl SharedDjMix {
+    pub fn new() -> Self {
+        let mix = DjMix::default();
+        Self {
+            xfade: std::sync::atomic::AtomicU32::new(mix.xfade.to_bits()),
+            gain_a: std::sync::atomic::AtomicU32::new(mix.gain_a.to_bits()),
+            gain_b: std::sync::atomic::AtomicU32::new(mix.gain_b.to_bits()),
+            master: std::sync::atomic::AtomicU32::new(mix.master.to_bits()),
+            split_cue: std::sync::atomic::AtomicBool::new(mix.split_cue),
+            cue_deck: std::sync::atomic::AtomicU8::new(match mix.cue_deck {
+                None => 0,
+                Some(DeckId::A) => 1,
+                Some(DeckId::B) => 2,
+            }),
+            generation: std::sync::atomic::AtomicU64::new(0),
+        }
+    }
+
+    /// The UI's write: the mix the callback reads next, one generation on.
+    pub fn store(&self, mix: &DjMix) {
+        use std::sync::atomic::Ordering::Release;
+        self.xfade.store(mix.xfade.to_bits(), Release);
+        self.gain_a.store(mix.gain_a.to_bits(), Release);
+        self.gain_b.store(mix.gain_b.to_bits(), Release);
+        self.master.store(mix.master.to_bits(), Release);
+        self.split_cue.store(mix.split_cue, Release);
+        self.cue_deck.store(
+            match mix.cue_deck {
+                None => 0,
+                Some(DeckId::A) => 1,
+                Some(DeckId::B) => 2,
+            },
+            Release,
+        );
+        self.generation
+            .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+    }
+
+    /// The callback's read: the mix and its generation, when the UI wrote
+    /// since `seen` (else `None` — nothing to apply).
+    pub fn read_if_new(&self, seen: u64) -> Option<(DjMix, u64)> {
+        use std::sync::atomic::Ordering::Acquire;
+        let generation = self.generation.load(Acquire);
+        if generation == seen {
+            return None;
+        }
+        let mix = DjMix {
+            xfade: f32::from_bits(self.xfade.load(Acquire)),
+            gain_a: f32::from_bits(self.gain_a.load(Acquire)),
+            gain_b: f32::from_bits(self.gain_b.load(Acquire)),
+            master: f32::from_bits(self.master.load(Acquire)),
+            split_cue: self.split_cue.load(Acquire),
+            cue_deck: match self.cue_deck.load(Acquire) {
+                1 => Some(DeckId::A),
+                2 => Some(DeckId::B),
+                _ => None,
+            },
+        };
+        Some((mix, generation))
     }
 }
 
@@ -344,5 +432,47 @@ mod tests {
             assert_eq!(DjControl::from_name(c.name()), Some(c));
         }
         assert_eq!(DjControl::from_name("eq_a"), None);
+    }
+
+    #[test]
+    fn deck_gains_are_the_per_sample_gains() {
+        // Center: equal power, both decks at 1/sqrt(2) of master.
+        let m = DjMix {
+            xfade: 0.5,
+            ..Default::default()
+        };
+        let (ga, gb) = m.deck_gains();
+        let half = std::f32::consts::FRAC_1_SQRT_2;
+        assert!((ga - half).abs() < 1e-6);
+        assert!((gb - half).abs() < 1e-6);
+        // All A: deck A at gain_a * master, deck B silent.
+        let m = DjMix {
+            xfade: 0.0,
+            gain_a: 0.5,
+            master: 0.8,
+            ..Default::default()
+        };
+        assert_eq!(m.deck_gains(), (0.4, 0.0));
+    }
+
+    #[test]
+    fn shared_mix_only_reads_after_a_write() {
+        let shared = SharedDjMix::new();
+        assert_eq!(shared.read_if_new(0), None);
+        let mix = DjMix {
+            xfade: 0.25,
+            gain_b: 0.5,
+            split_cue: true,
+            cue_deck: Some(DeckId::B),
+            ..Default::default()
+        };
+        shared.store(&mix);
+        let (read, generation) = shared.read_if_new(0).expect("a write happened");
+        assert_eq!(read, mix);
+        assert_eq!(shared.read_if_new(generation), None);
+        // A second write reads again, with the new values.
+        shared.store(&DjMix::default());
+        let (read, _) = shared.read_if_new(generation).expect("a second write");
+        assert_eq!(read, DjMix::default());
     }
 }

@@ -34,10 +34,11 @@ use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{
     AudioContext, AudioContextOptions, AudioWorkletNode, AudioWorkletNodeOptions, Blob,
-    BlobPropertyBag, MessageEvent, Response, Url, VisibilityState,
+    BlobPropertyBag, GainNode, MessageEvent, Response, Url, VisibilityState,
 };
 
 use crate::RATE;
+use crate::dj::DjMix;
 use crate::recovery::{Action, CtxState, Recovery, TICK_MS};
 use crate::remote::Transport;
 
@@ -89,12 +90,34 @@ struct Inner {
     id: u32,
     ctx: AudioContext,
     node: AudioWorkletNode,
+    /// DJ LIVE (P3): the second deck's node, its mailbox and its listener.
+    /// `None` outside DJ mode; dropped with the context on a rebuild, so
+    /// the owner re-enters DJ after [`WebOutput::poll_recovery`].
+    node_b: Option<AudioWorkletNode>,
+    node_b_id: Option<u32>,
+    _on_message_b: Option<Closure<dyn FnMut(MessageEvent)>>,
+    /// The per-deck gains (P3): each deck feeds the destination through
+    /// its own, so the crossfader lives in the graph, not in the worklets.
+    /// Deck A always runs through `gain_a` (1.0 outside DJ mode); deck B
+    /// starts silent at 0.0.
+    gain_a: GainNode,
+    gain_b: GainNode,
     _on_message: Closure<dyn FnMut(MessageEvent)>,
     _on_state: Closure<dyn FnMut(web_sys::Event)>,
 }
 
 impl Drop for Inner {
     fn drop(&mut self) {
+        if let Some(node_b) = &self.node_b {
+            let _ = node_b.disconnect();
+            if let Ok(port) = node_b.port() {
+                port.set_onmessage(None);
+                port.close();
+            }
+        }
+        if let Some(id) = self.node_b_id {
+            MAILBOXES.with(|m| m.borrow_mut().remove(&id));
+        }
         let _ = self.node.disconnect();
         if let Ok(port) = self.node.port() {
             port.set_onmessage(None);
@@ -214,23 +237,23 @@ impl Shared {
 
 type SharedRc = Rc<RefCell<Shared>>;
 
+/// A worklet node with its port listener and mailbox: what [`Inner::build`]
+/// and the DJ second node ([`Inner::build_second`]) share.
+struct NodeParts {
+    id: u32,
+    node: AudioWorkletNode,
+    on_message: Closure<dyn FnMut(MessageEvent)>,
+}
+
 impl Inner {
-    /// The node on `ctx` with the worklet's module `wasm`, its port and its listeners.
-    async fn build(
-        ctx: AudioContext,
+    /// The node on `ctx` with the worklet's module `wasm`, its port and its
+    /// listeners. No `add_module`: the caller registers the module first
+    /// (the first node), or it is already registered (the DJ second node).
+    fn make_node(
+        ctx: &AudioContext,
         wasm: &ArrayBuffer,
         shared: &SharedRc,
-    ) -> Result<Inner, JsValue> {
-        let parts = Array::of1(&JsValue::from_str(PROCESSOR_JS));
-        let bag = BlobPropertyBag::new();
-        bag.set_type("text/javascript");
-        let blob = Blob::new_with_str_sequence_and_options(&parts, &bag)?;
-        let url = Url::create_object_url_with_blob(&blob)?;
-        let added = ctx.audio_worklet()?.add_module(&url);
-        let added = JsFuture::from(added?).await;
-        Url::revoke_object_url(&url)?;
-        added?;
-
+    ) -> Result<NodeParts, JsValue> {
         let po = Object::new();
         Reflect::set(&po, &"wasm".into(), wasm)?;
         Reflect::set(&po, &"rate".into(), &JsValue::from(ctx.sample_rate()))?;
@@ -239,8 +262,7 @@ impl Inner {
         opts.set_number_of_outputs(1);
         opts.set_output_channel_count(&Array::of1(&JsValue::from(2)));
         opts.set_processor_options(Some(&po));
-        let node = AudioWorkletNode::new_with_options(&ctx, "orb-engine", &opts)?;
-        node.connect_with_audio_node(&ctx.destination())?;
+        let node = AudioWorkletNode::new_with_options(ctx, "orb-engine", &opts)?;
 
         let id = NEXT.with(|n| {
             let mut n = n.borrow_mut();
@@ -286,6 +308,39 @@ impl Inner {
                 },
             )
         });
+        Ok(NodeParts {
+            id,
+            node,
+            on_message,
+        })
+    }
+
+    /// The node on `ctx` with the worklet's module `wasm`, its port and its listeners.
+    async fn build(
+        ctx: AudioContext,
+        wasm: &ArrayBuffer,
+        shared: &SharedRc,
+    ) -> Result<Inner, JsValue> {
+        let parts = Array::of1(&JsValue::from_str(PROCESSOR_JS));
+        let bag = BlobPropertyBag::new();
+        bag.set_type("text/javascript");
+        let blob = Blob::new_with_str_sequence_and_options(&parts, &bag)?;
+        let url = Url::create_object_url_with_blob(&blob)?;
+        let added = ctx.audio_worklet()?.add_module(&url);
+        let added = JsFuture::from(added?).await;
+        Url::revoke_object_url(&url)?;
+        added?;
+
+        let parts = Self::make_node(&ctx, wasm, shared)?;
+        let gain_a = ctx.create_gain()?;
+        gain_a.gain().set_value(1.0);
+        let gain_b = ctx.create_gain()?;
+        gain_b.gain().set_value(0.0);
+        parts.node.connect_with_audio_node(&gain_a)?;
+        gain_a.connect_with_audio_node(&ctx.destination())?;
+        gain_b.connect_with_audio_node(&ctx.destination())?;
+
+        let id = parts.id;
         let sh = shared.clone();
         let on_state = Closure::<dyn FnMut(web_sys::Event)>::new(move |_e: web_sys::Event| {
             if let Ok(mut sh) = sh.try_borrow_mut()
@@ -300,10 +355,26 @@ impl Inner {
         Ok(Inner {
             id,
             ctx,
-            node,
-            _on_message: on_message,
+            node: parts.node,
+            node_b: None,
+            node_b_id: None,
+            _on_message_b: None,
+            gain_a,
+            gain_b,
+            _on_message: parts.on_message,
             _on_state: on_state,
         })
+    }
+
+    /// The DJ second node on an existing context (P3): the worklet module
+    /// is already registered on this context (the first node's
+    /// `add_module`), so no second `add_module` — and no second context.
+    fn build_second(
+        ctx: &AudioContext,
+        wasm: &ArrayBuffer,
+        shared: &SharedRc,
+    ) -> Result<NodeParts, JsValue> {
+        Self::make_node(ctx, wasm, shared)
     }
 }
 
@@ -678,6 +749,64 @@ impl WebOutput {
     /// messages from the worklet go to whichever transport polls first.
     pub fn transport(&self) -> WebTransport {
         WebTransport { id: self.inner.id }
+    }
+
+    /// DJ LIVE enter (P3): the second deck's node on the same context — no
+    /// second `add_module`, no second context — with the per-deck gains
+    /// from the mix. The deck B player connects through
+    /// [`WebOutput::dj_transport`]. A second enter only re-applies the mix.
+    pub fn dj_enter(&mut self, mix: &DjMix) -> Result<(), JsValue> {
+        if self.inner.node_b.is_some() {
+            self.dj_set_gains(mix);
+            return Ok(());
+        }
+        let wasm = self.shared.borrow().wasm.clone();
+        let parts = Inner::build_second(&self.inner.ctx, &wasm, &self.shared)?;
+        parts.node.connect_with_audio_node(&self.inner.gain_b)?;
+        self.inner.node_b_id = Some(parts.id);
+        self.inner.node_b = Some(parts.node);
+        self.inner._on_message_b = Some(parts.on_message);
+        self.dj_set_gains(mix);
+        Ok(())
+    }
+
+    /// The DJ mix's per-deck gains on the graph (P3): the same numbers the
+    /// native callback applies per sample ([`DjMix::deck_gains`]).
+    pub fn dj_set_gains(&self, mix: &DjMix) {
+        let (ga, gb) = mix.deck_gains();
+        self.inner.gain_a.gain().set_value(ga);
+        self.inner.gain_b.gain().set_value(gb);
+    }
+
+    /// The transport of a player to the DJ second deck's worklet (P3):
+    /// `None` outside DJ mode.
+    pub fn dj_transport(&self) -> Option<WebTransport> {
+        self.inner.node_b_id.map(|id| WebTransport { id })
+    }
+
+    /// Whether the DJ second node is up (P3): a rebuild drops it with the
+    /// old context, so the owner re-enters DJ after
+    /// [`WebOutput::poll_recovery`] when this is false but DJ is active.
+    pub fn dj_active(&self) -> bool {
+        self.inner.node_b.is_some()
+    }
+
+    /// DJ LIVE exit (P3): the second node, its port and its mailbox go,
+    /// and deck A is full again (gain 1.0) with deck B silent.
+    pub fn dj_exit(&mut self) {
+        if let Some(node_b) = self.inner.node_b.take() {
+            let _ = node_b.disconnect();
+            if let Ok(port) = node_b.port() {
+                port.set_onmessage(None);
+                port.close();
+            }
+        }
+        if let Some(id) = self.inner.node_b_id.take() {
+            MAILBOXES.with(|m| m.borrow_mut().remove(&id));
+        }
+        self.inner._on_message_b = None;
+        self.inner.gain_a.gain().set_value(1.0);
+        self.inner.gain_b.gain().set_value(0.0);
     }
 
     /// The AudioContext (its state, rate and latencies).

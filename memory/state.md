@@ -4285,6 +4285,28 @@ Back" ou dois toques.
 ## Integração (06/12/2026): fix do foco no mobile — branch fix-focus-mobile
 
 Rebase sobre main `2f8bd4d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `fecab7c` (diff vs main só os 4 arquivos do fix: `app.rs`, `interaction.rs`, `focus_mobile.rs`, `state.md`). Revisor independente MERGE sem defeitos (causa raiz confirmada no screenshot e no código — fileira 592×115, borda direita ~2052 px numa tela de 2048; `FOCUS_MARGIN = 16.0` = `embed::MARGIN_X`, mesma constante; gates reconciliados: lib 246/0/1, 9 conhecidos idênticos à base). QC APROVADO. Observação de processo: o registro de QC no branch cita só `qc-reborn-338`, sem menção à skill de dev — a substância dos gates é a da lista da skill de dev, falta a citação; anotado aqui. Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo no celular (retrato e paisagem) ficam com o supervisor.
+## DJ LIVE fase P3 — visão DJ (branch `dj-live`, a partir de `31c2c8f`)
+
+A frente anterior fez só o layout do pitch (§2.3/§7 do spec) + o rebase
+sobre o main `e6f5ca4` e terminou; esta frente implementa a visão
+(spec `memory/dj-live-plano.md` §7, desenho em
+`memory/dj-live-integracao.md` §P3). Escopo: ponte nativa (`DjSlot` em
+`output.rs` + `Controller`, pois o `Output` mora no closure do stream),
+ponte web (segundo nó worklet + `GainNode`s, sem fechar o contexto),
+`dj_audio.rs` (motores dos decks, enter/exit, dreno de `pending_cmds`,
+LOAD por deck), `dj_view.rs` (ondas empilhadas, decks lado a lado /
+empilhados, pitch vertical na lateral externa com BPM + bar, Simples
+completo, Reborn com racks ao vivo + entrada focada nos controles),
+entrada View > DJ LIVE + `‹ Back`, `Mode::OpenDeck` no browser.
+Gates da P0–P2 nunca rodados + os da P3, na VM quieta.
+
+Implementado (esta frente): `dj_view.rs` (visão completa — ondas,
+Simples com visor/progresso/SYNC/‹ › coleção/ganho vertical, Reborn com
+racks ao vivo + `deck_panel_input` com D-BCD-1 por toque) + fiação
+(`dj_frame` em `show()`, `Cmd::DjToggle`, `Mode::OpenDeck`,
+`open_deck_b`/`web_fetch_and_open_deck`, `web_link`/`with_output`/
+`collection_step`, `Pick::DeckSong`) + guarda New/Open em DJ. Detalhes
+e o que ficou para depois em `memory/dj-live-integracao.md` §P3.6.
 
 ## Integração (06/12/2026): RBR 707 F1 (visual) — branch sampler-707-visual
 

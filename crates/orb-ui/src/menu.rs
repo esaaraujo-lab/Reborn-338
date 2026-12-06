@@ -163,6 +163,9 @@ pub enum Cmd {
     /// View > Classic or View > Modern: the main window's skin (task-267,
     /// [`App::set_theme`]; nothing in a plugin's editor).
     SetTheme(Theme),
+    /// View > DJ LIVE (P3 §6): enter or exit DJ mode — the decks replace
+    /// the rack, deck A copying the rack's song.
+    DjToggle,
     ToggleVintage,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
@@ -598,7 +601,8 @@ impl App {
 
     /// The kit a song names: the standard kit, or the mod of that name in the Mods folder.
     /// A mod that is not there gives the standard kit and an error.
-    fn kit_for(&mut self, mod_name: &str) -> Kit {
+    /// (`pub(crate)`: the deck loader resolves its kit the same way.)
+    pub(crate) fn kit_for(&mut self, mod_name: &str) -> Kit {
         if mod_name == STANDARD {
             return Kit::Standard;
         }
@@ -658,7 +662,12 @@ impl App {
     /// (the 808 half from one kit, the 909 half from the other); otherwise the song's
     /// single kit plays, as before. A kit that cannot be loaded falls back to the
     /// built-in kit, and the document keeps the named mod either way.
-    fn samples_for(&mut self, source: &rbs::Song, kit: Kit) -> (Kit, Option<Arc<SampleSet>>) {
+    /// (`pub(crate)`: the deck loader resolves its samples the same way.)
+    pub(crate) fn samples_for(
+        &mut self,
+        source: &rbs::Song,
+        kit: Kit,
+    ) -> (Kit, Option<Arc<SampleSet>>) {
         let load = |s: &mut Self, kit: &Kit| match s.kit_samples(kit) {
             Ok(samples) => Some(samples),
             Err(e) => {
@@ -724,6 +733,39 @@ impl App {
         }
         match session::open_song(path) {
             Ok(opened) => self.adopt(path, opened),
+            Err(e) => self.fail(e),
+        }
+    }
+
+    /// Loads the song at `path` into deck B (P3): it reads like `open_song`, takes its kit
+    /// like `adopt_as`, and hands the engine to `DjEngines`. A failure goes to the message
+    /// box and leaves deck B as it was. Deck A keeps playing: the rack is untouched.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn open_deck_b(&mut self, path: &Path) {
+        if self.link.is_none() {
+            self.fail("There is no player to open the song in.");
+            return;
+        }
+        match session::open_song(path) {
+            Ok(opened) => {
+                let title = path
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| "Deck B".into());
+                let kit = self.kit_for(&opened.engine.mod_name);
+                let (_, samples) = self.samples_for(&opened.source, kit);
+                let slot = self.audio.as_ref().and_then(|c| c.dj_slot());
+                if let Err(e) = self.dj_engines.load_deck_b(
+                    opened.engine,
+                    samples,
+                    title,
+                    None,
+                    &mut self.dj,
+                    slot,
+                ) {
+                    self.fail(e);
+                }
+            }
             Err(e) => self.fail(e),
         }
     }
@@ -1669,6 +1711,19 @@ impl App {
         {
             return;
         }
+        // DJ LIVE (P3 §6): with DJ mode on, the rack's song is deck A — a
+        // new song would leave the deck stale, so the song-changing
+        // commands ask to leave DJ mode first. Save stays allowed.
+        if self.dj.active
+            && matches!(
+                cmd,
+                Cmd::New | Cmd::Open | Cmd::OpenCollection | Cmd::OpenRandom
+            )
+        {
+            self.status =
+                Some("Leave DJ mode first (View > DJ LIVE): the rack's song is deck A.".into());
+            return;
+        }
         match cmd {
             Cmd::New => self.new_song(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -1742,6 +1797,13 @@ impl App {
                 }
             }
             Cmd::OutputRouting => self.show_routing(),
+            Cmd::DjToggle => {
+                if self.dj.active {
+                    self.dj_exit();
+                } else {
+                    self.dj_enter();
+                }
+            }
             Cmd::About => self.show_about(),
             #[cfg(not(target_arch = "wasm32"))]
             Cmd::ChooseModFile => self.open_browser(Mode::ChooseMod),
@@ -2326,6 +2388,14 @@ impl App {
             // (task-174)
             #[cfg(target_arch = "wasm32")]
             Mode::OpenSong => self.web_open_song(&path),
+            #[cfg(not(target_arch = "wasm32"))]
+            Mode::OpenDeck(orb_player::dj::DeckId::A) => self.open_song(&path),
+            #[cfg(not(target_arch = "wasm32"))]
+            Mode::OpenDeck(orb_player::dj::DeckId::B) => self.open_deck_b(&path),
+            #[cfg(target_arch = "wasm32")]
+            Mode::OpenDeck(orb_player::dj::DeckId::A) => self.web_open_song(&path),
+            #[cfg(target_arch = "wasm32")]
+            Mode::OpenDeck(orb_player::dj::DeckId::B) => self.web_fetch_and_open_deck(&path),
             Mode::SaveSong => self.save_to(&path),
             Mode::Export => self.export_to(&path),
             Mode::ExportStandardRbs => self.export_standard_rbs_to(&path),
@@ -2803,6 +2873,11 @@ impl App {
                         *cmd = Some(Cmd::SetTheme(t));
                         ui.close();
                     }
+                }
+                ui.separator();
+                if ui.selectable_label(self.dj.active, "DJ LIVE").clicked() {
+                    *cmd = Some(Cmd::DjToggle);
+                    ui.close();
                 }
             });
         }

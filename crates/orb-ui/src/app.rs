@@ -388,6 +388,9 @@ pub struct App {
     /// touched by it — entering DJ mode copies the rack's song into deck A,
     /// leaving drops the decks and the rack comes back untouched.
     pub dj: crate::dj::DjState,
+    /// Deck B's engine, panel and transport (P3): the second engine, its
+    /// rack, its samples and the take-back with the audio callback.
+    pub dj_engines: crate::dj_audio::DjEngines,
     /// The crossfade between the skins in progress (task-268) and the classic overlay's alpha
     /// of the last frame (1 with the classic skin alone, 0 with the modern one alone).
     fade: Option<crate::skin::fade::Fade>,
@@ -580,6 +583,7 @@ impl App {
             focus_cached: None,
             focus_back: None,
             dj: Default::default(),
+            dj_engines: Default::default(),
             fade: None,
             overlay_alpha: 0.0,
             splash_in_frame: None,
@@ -2118,6 +2122,10 @@ impl App {
             self.status = Some(n);
         }
         self.check_audio(ui.ctx());
+        // DJ LIVE (P3): the decks' per-frame work — the snapshots, the
+        // drain of `pending_cmds`, the mix and the transport — before the
+        // view paints. A no-op with DJ mode off.
+        self.dj_frame();
         // The theme is always dark (task-127): the colors of the windows assume it. Set on
         // every frame, so a system theme that changes at run time cannot switch it back.
         if ui.ctx().options(|o| o.theme_preference) != egui::ThemePreference::Dark {
@@ -2164,8 +2172,11 @@ impl App {
         let layout = skin.layout();
         let view = View::fit_size(area, ppp, layout.size);
         // The focus mode's double-click: a row opens alone (its skin is built from the
-        // rack's), a double-click again closes it.
-        self.focus_toggle(ui, &view, layout, &skin);
+        // rack's), a double-click again closes it. Not in DJ mode: the DJ view owns
+        // the clicks there (its decks handle their own focus).
+        if !self.dj.active {
+            self.focus_toggle(ui, &view, layout, &skin);
+        }
         // The focus mode: only the focused row is shown, big, on the desk; the rack
         // returns as it was. A skin that cannot focus (the classic's bitmaps, after a
         // theme switch while focused) leaves the focus and the rack shows instead.
@@ -2201,7 +2212,7 @@ impl App {
         if self.is_plugin() {
             // a plugin's editor has no keyboard at all (task-201): the host keeps its keys
             self.holds.clear();
-            if self.browser.is_none() && !self.asking() && !self.error_open() {
+            if self.browser.is_none() && !self.asking() && !self.error_open() && !self.dj.active {
                 self.focus_click(ui, &view, layout);
             }
         } else if self.browser.is_none() && !self.asking() && !self.error_open() {
@@ -2249,7 +2260,11 @@ impl App {
                     self.pattern_keys(ui);
                     self.keyboard(ui);
                 }
-                self.focus_click(ui, &view, layout);
+                // in DJ mode the decks handle their own focus (dj_rack); the
+                // rack's view would map the press to the hidden rack
+                if !self.dj.active {
+                    self.focus_click(ui, &view, layout);
+                }
             }
         } else {
             self.holds.clear();
@@ -2279,86 +2294,95 @@ impl App {
         if let Some(link) = &mut self.link {
             link.set_tempo_locked(self.midi.as_ref().is_some_and(|m| m.syncing()));
         }
-        let pressed = self.panel_input(ui, &view, layout);
-        let lit = self.note_lights(ui, now);
-        if layout.logo.is_some() && self.logo_anim && self.logo_start.is_none() {
-            // once per app start, from the first frame the logo is drawn
-            self.logo_start = Some(now);
-        }
-        let logo_t = logo_anim::time_now(now, self.logo_start.filter(|_| self.logo_anim));
-        // (during a fade the modern skin is drawn under the classic one, so the picture
-        // stays in the frame, task-268)
-        let splash = if self.fade.is_some() || layout.controls.iter().any(|c| c.kind == "modview") {
-            self.panel_splash_texture(ui.ctx())
+        if self.dj.active {
+            // DJ LIVE (P3): the decks replace the rack — the header, the
+            // stacked waveforms, the decks (Simple or Reborn) — while the
+            // rest of the frame (the MIDI tick, the link sync, the menu
+            // bar, the windows) runs as in the rack below.
+            self.dj_show(ui, area, ppp, &skin, layout, now);
         } else {
-            None
-        };
-        self.splash_in_frame = splash.as_ref().map(|t| t.size());
-        // the crossfade's alpha of this frame and the classic skin it fades (task-268)
-        let fading = match (self.fade.as_mut(), self.classic.as_ref()) {
-            (Some(fade), Some(classic)) => Some((fade.alpha(now), classic.clone())),
-            _ => None,
-        };
-        {
-            let hidden = |c: &crate::skin::Ctl| self.hidden(&c.id) || self.panel.hidden(c);
-            let frame = Frame {
-                panel: &self.panel,
-                pressed: &pressed,
-                now,
-                lit: &lit,
-                plugin: self.is_plugin(),
-                hidden: &hidden,
-                logo_t,
-                mod_name: &self.doc.mod_name,
-                splash: splash.as_ref(),
+            let pressed = self.panel_input(ui, &view, layout);
+            let lit = self.note_lights(ui, now);
+            if layout.logo.is_some() && self.logo_anim && self.logo_start.is_none() {
+                // once per app start, from the first frame the logo is drawn
+                self.logo_start = Some(now);
+            }
+            let logo_t = logo_anim::time_now(now, self.logo_start.filter(|_| self.logo_anim));
+            // (during a fade the modern skin is drawn under the classic one, so the picture
+            // stays in the frame, task-268)
+            let splash =
+                if self.fade.is_some() || layout.controls.iter().any(|c| c.kind == "modview") {
+                    self.panel_splash_texture(ui.ctx())
+                } else {
+                    None
+                };
+            self.splash_in_frame = splash.as_ref().map(|t| t.size());
+            // the crossfade's alpha of this frame and the classic skin it fades (task-268)
+            let fading = match (self.fade.as_mut(), self.classic.as_ref()) {
+                (Some(fade), Some(classic)) => Some((fade.alpha(now), classic.clone())),
+                _ => None,
             };
-            if self.focus.is_none()
-                && let Some((alpha, classic)) = &fading
             {
-                // The crossfade (task-268): the modern skin, then the classic image over it.
-                // Both are live; the desk and the shadows above are the target skin's. The
-                // modern skin is the same size as the main view, so it stays
-                // aligned with it.
-                let modern = fade_modern.as_ref().expect("a switch is in progress");
-                let mview = View::fit_size(area, ppp, modern.layout().size);
-                modern.paint(ui, &mview, &frame);
-                let cview = View::fit_size(area, ppp, classic.layout().size);
-                classic.paint_over(ui, &cview, &frame, *alpha);
-                ui.ctx().request_repaint();
+                let hidden = |c: &crate::skin::Ctl| self.hidden(&c.id) || self.panel.hidden(c);
+                let frame = Frame {
+                    panel: &self.panel,
+                    pressed: &pressed,
+                    now,
+                    lit: &lit,
+                    plugin: self.is_plugin(),
+                    hidden: &hidden,
+                    logo_t,
+                    mod_name: &self.doc.mod_name,
+                    splash: splash.as_ref(),
+                };
+                if self.focus.is_none()
+                    && let Some((alpha, classic)) = &fading
+                {
+                    // The crossfade (task-268): the modern skin, then the classic image over it.
+                    // Both are live; the desk and the shadows above are the target skin's. The
+                    // modern skin is the same size as the main view, so it stays
+                    // aligned with it.
+                    let modern = fade_modern.as_ref().expect("a switch is in progress");
+                    let mview = View::fit_size(area, ppp, modern.layout().size);
+                    modern.paint(ui, &mview, &frame);
+                    let cview = View::fit_size(area, ppp, classic.layout().size);
+                    classic.paint_over(ui, &cview, &frame, *alpha);
+                    ui.ctx().request_repaint();
+                } else {
+                    // in focus the crossfade stays out: only the focused row is drawn
+                    skin.paint(ui, &view, &frame);
+                }
+            }
+            // The GENERATE menu, above the panel and after its controls (a press of the RNDM
+            // button has already opened or closed it this frame).
+            self.generate_ui(ui, &view, layout);
+            // The focus mode's way back: a button at the desk's top-left, below the menu
+            // bar, never over the module (the module is centered; the button sits in the
+            // desk above it).
+            if self.focus.is_some() {
+                let rect =
+                    Rect::from_min_size(avail.min + Vec2::new(12.0, 12.0), Vec2::new(96.0, 28.0));
+                self.focus_back = Some(rect);
+                if ui.put(rect, egui::Button::new("‹ Back")).clicked() {
+                    self.focus = None;
+                }
             } else {
-                // in focus the crossfade stays out: only the focused row is drawn
-                skin.paint(ui, &view, &frame);
+                self.focus_back = None;
             }
-        }
-        // The GENERATE menu, above the panel and after its controls (a press of the RNDM
-        // button has already opened or closed it this frame).
-        self.generate_ui(ui, &view, layout);
-        // The focus mode's way back: a button at the desk's top-left, below the menu
-        // bar, never over the module (the module is centered; the button sits in the
-        // desk above it).
-        if self.focus.is_some() {
-            let rect =
-                Rect::from_min_size(avail.min + Vec2::new(12.0, 12.0), Vec2::new(96.0, 28.0));
-            self.focus_back = Some(rect);
-            if ui.put(rect, egui::Button::new("‹ Back")).clicked() {
-                self.focus = None;
+            self.overlay_alpha = match &fading {
+                Some((alpha, _)) => *alpha,
+                None => f32::from(self.theme() == crate::settings::Theme::Classic),
+            };
+            if self.fade.is_some_and(|f| f.done(now)) {
+                let to = self.fade.take().map_or(0.0, |f| f.to);
+                if to == 0.0 {
+                    self.classic = None;
+                }
+                self.overlay_alpha = to;
             }
-        } else {
-            self.focus_back = None;
+            // a plugin's LEDs, menus and resize corner (task-201)
+            self.plugin_ui(ui, &view, layout.size, now);
         }
-        self.overlay_alpha = match &fading {
-            Some((alpha, _)) => *alpha,
-            None => f32::from(self.theme() == crate::settings::Theme::Classic),
-        };
-        if self.fade.is_some_and(|f| f.done(now)) {
-            let to = self.fade.take().map_or(0.0, |f| f.to);
-            if to == 0.0 {
-                self.classic = None;
-            }
-            self.overlay_alpha = to;
-        }
-        // a plugin's LEDs, menus and resize corner (task-201)
-        self.plugin_ui(ui, &view, layout.size, now);
 
         // Send what was done, take what the engine did (the panel follows playback).
         self.note_edits();
@@ -2402,6 +2426,37 @@ impl App {
                 if self.dj.active {
                     for a in midi.take_dj_actions() {
                         self.dj.apply_action(a.event);
+                    }
+                } else {
+                    // Live mode (D-BCD-2, D-BCD-3, decided 06/12/2026): the
+                    // DJ controls keep their live meanings — the crossfader
+                    // balances 303-1 ↔ 303-2, jog B moves the song by bars.
+                    // The rest is dropped: it belongs to the decks.
+                    for a in midi.take_dj_actions() {
+                        let orb_player::midi::Action::Dj { control, value } = a.event else {
+                            continue;
+                        };
+                        match control {
+                            orb_player::dj::DjControl::Xfade => {
+                                let (l1, l2) = crate::dj::live_balance(value);
+                                self.panel.set_fader("mixer1.level", l1);
+                                self.panel.set_fader("mixer2.level", l2);
+                            }
+                            orb_player::dj::DjControl::Jog(orb_player::dj::DeckId::B) => {
+                                let steps = match value {
+                                    65..=127 => 1,
+                                    1..=63 => -1,
+                                    _ => 0,
+                                };
+                                if steps != 0 {
+                                    let tick = link.player().snapshot().tick;
+                                    let bar = orb_engine::song::TICKS_PER_BAR as i32;
+                                    let to = (tick + steps * bar).max(0) as u32;
+                                    link.send([orb_player::Command::Locate(to)]);
+                                }
+                            }
+                            _ => {}
+                        }
                     }
                 }
             }
