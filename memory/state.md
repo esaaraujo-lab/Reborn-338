@@ -126,6 +126,18 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
     (O2/CGU1 → O1/O0 → CGU16) e achar o que no `orb-engine` explode o
     LLVM no target Windows; o precedente do Acid (`--release` puro,
     `-p` separado) é a primeira hipótese de CI se o O0/O1 local aliviar.
+- Repro local (06/12 13:13, VM 6,4 GB): `cargo build -p orb-engine
+  --release --target x86_64-pc-windows-msvc` (jobs=1, CGU=1, O2) —
+  REPRODUZIU: rustc morto com SIGKILL (signal 9), pico de RSS **5.889 MB**
+  e subindo quando morreu (2 OOM kills no comando; `oomKills=2`). O
+  comando rustc mostra `-C opt-level=2 -C embed-bitcode=no
+  -C codegen-units=1 -C strip=debuginfo`. Ou seja: o codegen do
+  `orb-engine` no target Windows precisa de >5,9 GB num único processo
+  rustc — acima dos 7 GB do runner quando soma o resto do job. Não há
+  construto patológico no código (sem `match` gigante, sem `macro_rules`,
+  sem `const fn` com loops, tabelas pequenas) — é o codegen do crate
+  inteiro no target Windows. Em curso: mesma medida com O0 (e depois
+  controle Linux O2/CGU1 + O1 Windows).
 
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
