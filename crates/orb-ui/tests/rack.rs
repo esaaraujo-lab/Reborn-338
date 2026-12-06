@@ -225,21 +225,28 @@ fn a_dedicated_rack_on_a_fixed_row_adds_a_band_below_it() {
 }
 
 #[test]
-fn the_samplers_dedicated_rack_moves_its_plates_to_the_band() {
+fn the_samplers_dedicated_rack_is_dist_and_comp_only() {
     let mut h = Harness::new();
     h.app.command(Cmd::ToggleDedicatedFx(Owner::Fixed(4)));
     h.frame(vec![]);
     assert_eq!(h.panel_height(), PANEL_H + 115.0);
-    // its own plates moved down, ids unchanged, and gained DIST and COMP
-    let freq = h
+    // DIST and COMP only, cloned from the top strip (the sampler has no delay
+    // or PCF, Elton 05/12 13:39): no PCF plate in the band
+    assert!(!h.layout_has("s3m_pcf.freq"));
+    let amount = h
         .app
         .skin()
         .layout()
-        .control("s3m_pcf.freq")
-        .expect("the sampler's pcf freq fader");
-    assert_eq!((freq.x, freq.y), (284.0, 790.0));
-    assert!(h.layout_has("s3m_dist.amount"));
-    assert!(h.layout_has("s3m_comp.ratio"));
+        .control("s3m_dist.amount")
+        .expect("the sampler's dist amount knob");
+    assert_eq!((amount.x, amount.y), (292.0, 788.0));
+    let ratio = h
+        .app
+        .skin()
+        .layout()
+        .control("s3m_comp.ratio")
+        .expect("the sampler's comp ratio knob");
+    assert_eq!((ratio.x, ratio.y), (374.0, 797.0));
     // its DIST/COMP knobs reach the sampler bus's own inserts
     h.app.panel.set_knob("s3m_dist.amount", 750);
     h.app.panel.set_knob("s3m_comp.ratio", 250);

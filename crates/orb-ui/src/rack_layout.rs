@@ -137,9 +137,10 @@ fn fixed_row(row: usize) -> Option<(&'static [&'static str], &'static str, Modul
 /// A dedicated FX rack (Passo 5) adds one 115 band directly below its owner's row
 /// or band: the label plate (`FX — <owner>`, `→ MASTER`) and the four plates
 /// (PCF, Delay, Dist, Comp), cloned from the top strip — or, for the sampler,
-/// its own plates moved down, plus its DIST and COMP. A collapsed row hides its
-/// band with it. The band is not a focus row: no pattern section, no mixer strip,
-/// no focus bar, no `row` area, so `row_at` finds nothing on it.
+/// DIST and COMP only (the sampler has no delay or PCF, Elton 05/12 13:39).
+/// A collapsed row hides its band with it. The band is not a focus row: no
+/// pattern section, no mixer strip, no focus bar, no `row` area, so `row_at`
+/// finds nothing on it.
 pub fn build(
     base: &[Ctl],
     modules: &[ModuleSpec],
@@ -206,9 +207,7 @@ pub fn build(
     }
     // everything that is not a machine row: the transport, the top strip, the
     // wood, the panel and the `+` button (the panel and the wood are resized
-    // below, the `+` is repositioned after the bands). The sampler's own plates
-    // are not here (they moved to its band), and neither is their foreground
-    // (filed under the top strip's section in the base table, it moves with them).
+    // below, the `+` is repositioned after the bands).
     for c in base.iter().filter(|c| {
         !matches!(
             c.section.as_str(),
@@ -223,13 +222,7 @@ pub fn build(
                 | "tr909"
                 | "ondamoler"
                 | "mixs3m"
-                | "mixer5"
-                | "s3m_pcf"
-                | "s3m_delay"
-        ) && !(sampler_dedicated
-            && c.section == "pcf"
-            && c.kind == "fg"
-            && c.y >= crate::skin::ROW_TOP)
+        )
     }) {
         rows.push(c.clone());
     }
@@ -624,14 +617,8 @@ mod tests {
         let l = build(&base, &[], &HashSet::new(), &HashSet::new());
         assert_eq!(l.height, PANEL_H);
         assert!(l.bands.is_empty());
-        // the base panel is the base table minus the sampler's template sections
-        // (`mixer5`, `s3m_pcf`, `s3m_delay`): they are not drawn in the rack, only
-        // cloned into the sampler's dedicated band when it has one
-        let want = base
-            .iter()
-            .filter(|c| !matches!(c.section.as_str(), "mixer5" | "s3m_pcf" | "s3m_delay"))
-            .count();
-        assert_eq!(l.rows.len(), want);
+        // the base panel is the whole base table: no section is a template any more
+        assert_eq!(l.rows.len(), base.len());
     }
 
     #[test]

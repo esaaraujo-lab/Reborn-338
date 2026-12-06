@@ -62,9 +62,8 @@ fn ctl<'a>(cs: &'a [Ctl], id: &str, kind: &str) -> &'a Ctl {
 }
 
 /// The classic skin has every control of the modern skin but the sampler row's (the fork's
-/// 3-M4T1C row with its pattern column and its MIX column, its mixer strip and its own
-/// FX plates, `pattern_s3m.*`, `ondamoler.*`, `mixs3m.*`, `mixer5.*`, `s3m_pcf.*`,
-/// `s3m_delay.*`), the modular rack's (`rack.*`) and the dedicated racks'
+/// 3-M4T1C row with its pattern column and its MIX column, `pattern_s3m.*`, `ondamoler.*`,
+/// `mixs3m.*`), the modular rack's (`rack.*`) and the dedicated racks'
 /// (`fx_*`, runtime-only bands — neither base table carries them); the ORB-338X clone's
 /// 303 rows and MIX columns (`tb303_N.sub`, the `*_lfo`, `*_amt` and `*_lfo_mode` knobs
 /// and buttons, the `stepled*` LEDs, `generate` and the `mix303_*` column) are modern-only
@@ -108,9 +107,6 @@ fn the_classic_skin_has_the_modern_controls() {
             !c.id.starts_with("pattern_s3m.")
                 && !c.id.starts_with("ondamoler.")
                 && !c.id.starts_with("mixs3m.")
-                && !c.id.starts_with("mixer5.")
-                && !c.id.starts_with("s3m_pcf.")
-                && !c.id.starts_with("s3m_delay.")
                 && !c.id.starts_with("s3m_dist.")
                 && !c.id.starts_with("s3m_comp.")
                 && !c.id.starts_with("rack.")
@@ -160,10 +156,7 @@ fn the_classic_panel_is_624_by_625_with_no_sampler_row() {
     assert_eq!(l.size, Vec2::new(624.0, 625.0));
     assert!(l.controls.iter().all(|c| !c.id.starts_with("pattern_s3m.")
         && !c.id.starts_with("ondamoler.")
-        && !c.id.starts_with("mixs3m.")
-        && !c.id.starts_with("mixer5.")
-        && !c.id.starts_with("s3m_pcf.")
-        && !c.id.starts_with("s3m_delay.")));
+        && !c.id.starts_with("mixs3m.")));
     assert_eq!(l.rows.len(), 4);
     assert!(l.rows.iter().all(|r| r.row() != Some(4)));
 }

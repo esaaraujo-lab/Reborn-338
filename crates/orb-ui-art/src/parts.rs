@@ -3327,45 +3327,23 @@ fn ondamoler_bg(out: &mut Vec<Part>) {
 }
 
 fn mixer_bg(out: &mut Vec<Part>) {
-    for c in 0..5 {
-        if c < 4 {
-            // the top strip's channel, 44 x 115: mute and meter on top, the pan and
-            // delay knobs, the level fader and the three routing keys down the right
-            // side; the keys' labels sit in the gaps below their keys, the knobs'
-            // titles in the gap above the fader. The channel's name sits at the
-            // plate's foot: the header bar holds only the mute lamp and the meter
-            // (the "CHn" title does not fit between them in 44 px)
-            out.push(Part::new(format!("bg_mixer_{}", c + 1), 44.0, 115.0, |s| {
-                fx_plate(s, 44.0, 115.0, 86.0 + 44.0 * c as f32, 50.0);
-                header(s, 2.0, 4.0, 40.0, 13.0, "gHdrMix", "", 22.0, 8.4, 0.5);
-                let l = St::label();
-                stext(s, 11.0, 48.5, "PAN", 5.2, l);
-                stext(s, 33.0, 48.5, "DLY", 5.2, l);
-                stext(s, 31.0, 66.5, "DIST", 5.2, l);
-                stext(s, 31.0, 84.5, "PCF", 5.2, l);
-                stext(s, 31.0, 102.5, "COMP", 5.2, l);
-                stext(s, 22.0, 112.0, &format!("CH{}", c + 1), 6.2, l);
-            }));
-            continue;
-        }
-        // the sampler's channel stays in its row at the mixers' x, 70 px wide as before
-        let oy = 625.0;
-        out.push(Part::new(format!("bg_mixer_{}", c + 1), 70.0, 115.0, |s| {
-            gray_plate(s, 70.0, 115.0, 456.0, oy);
-            header(s, 3.0, 4.0, 64.0, 14.0, "gHdrMix", "MIX", 35.0, 9.2, 1.2);
-            knob_scale(s, 10.0, 25.0, "L", "R", "PAN");
-            for (i, name) in ["DIST", "PCF", "COMP"].into_iter().enumerate() {
-                let ls = if name == "PCF" { 0.5 } else { 0.2 };
-                stext(
-                    s,
-                    44.3,
-                    36.0 + 18.0 * i as f32,
-                    name,
-                    6.2,
-                    St::label().start().ls(ls),
-                );
-            }
-            knob_scale(s, 42.0, 79.0, "0", "10", "DELAY");
+    for c in 0..4 {
+        // the top strip's channel, 44 x 115: mute and meter on top, the pan and
+        // delay knobs, the level fader and the three routing keys down the right
+        // side; the keys' labels sit in the gaps below their keys, the knobs'
+        // titles in the gap above the fader. The channel's name sits at the
+        // plate's foot: the header bar holds only the mute lamp and the meter
+        // (the "CHn" title does not fit between them in 44 px)
+        out.push(Part::new(format!("bg_mixer_{}", c + 1), 44.0, 115.0, |s| {
+            fx_plate(s, 44.0, 115.0, 86.0 + 44.0 * c as f32, 50.0);
+            header(s, 2.0, 4.0, 40.0, 13.0, "gHdrMix", "", 22.0, 8.4, 0.5);
+            let l = St::label();
+            stext(s, 11.0, 48.5, "PAN", 5.2, l);
+            stext(s, 33.0, 48.5, "DLY", 5.2, l);
+            stext(s, 31.0, 66.5, "DIST", 5.2, l);
+            stext(s, 31.0, 84.5, "PCF", 5.2, l);
+            stext(s, 31.0, 102.5, "COMP", 5.2, l);
+            stext(s, 22.0, 112.0, &format!("CH{}", c + 1), 6.2, l);
         }));
     }
     // the routing keys (DIST, PCF, COMP, the master's COMP), 24 x 11: a key that shows pressed
@@ -3610,37 +3588,6 @@ fn fx_bg(out: &mut Vec<Part>) {
         }
         knob_scale(s, 12.0, 57.0, "0", "10", "RATIO");
         knob_scale(s, 53.0, 57.0, "0", "10", "THRES");
-    }));
-    // the 3-M4T1C row's own FX: faithful copies of the originals — the PCF full height
-    // with its faders (its captions are the second `fg_pcf`), the delay 70 wide like the
-    // pattern sections, with the triplet glyph shifted left to fit
-    out.push(Part::new("bg_s3m_pcf", 82.0, 111.0, |s| {
-        fx_plate(s, 82.0, 111.0, 526.0, 625.0);
-        fx_header(s, "S·PCF", 2.5, 3.2, 76.0);
-        display_frame(s, 10.0, 23.0, 18.0, 16.0);
-        arrows_frame(s, 29.0, 22.0);
-        let l = St::label();
-        stext(s, 61.0, 28.2, "BP", 5.8, l.start());
-        stext(s, 61.0, 37.6, "LP", 5.8, l.start());
-        stext(s, 24.5, 46.8, "PATTERN", 6.0, l);
-        stext(s, 63.0, 46.8, "MODE", 6.0, l);
-        // (the fader captions are `fg_pcf`)
-    }));
-    out.push(Part::new("bg_s3m_delay", 70.0, 115.0, |s| {
-        fx_plate(s, 70.0, 115.0, 16.0, 625.0);
-        fx_header(s, "S·DLY", 2.5, 3.2, 64.0);
-        display_frame(s, 9.0, 23.0, 19.0, 16.0);
-        arrows_frame(s, 29.0, 22.0);
-        // the triplet sign and a note, shifted 4.6 px left of the master's
-        s.raw(concat!(
-            r##"<path d="M56.0 26.6 Q56.8 23.6 59.6 23.4 M64.0 23.4 Q66.8 23.6 67.6 26.6" "##,
-            r##"fill="none" stroke="#edf1f3" stroke-width="0.6" stroke-linecap="round"/>"##
-        ));
-        stext(s, 61.8, 26.4, "3", 5.6, St::label().ls(0.0));
-        note_icon(s, 61.4, 39.2, 0.62, "#edf1f3");
-        stext(s, 18.5, 46.6, "STEPS", 6.0, St::label());
-        knob_scale(s, 6.0, 78.0, "L", "R", "PAN");
-        knob_scale(s, 38.0, 78.0, "0", "10", "F.BCK");
     }));
     // the PCF's BP / LP and the delay's triplet / sixteenth switch, 9 x 18
     for pos in 0..2 {

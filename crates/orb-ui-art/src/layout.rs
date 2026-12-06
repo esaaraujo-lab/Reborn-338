@@ -232,8 +232,7 @@ pub fn row_of_section(section: &str) -> Option<usize> {
         "pattern2" | "focus2" | "tb303_2" | "mix303_2" => Some(1),
         "pattern3" | "focus3" | "tr808" | "mix808" | "tr808f" => Some(2),
         "pattern4" | "focus4" | "tr909" | "mix909" | "tr909f" => Some(3),
-        "pattern_s3m" | "focus_s3m" | "ondamoler" | "mixs3m" | "mixer5" | "s3m_pcf"
-        | "s3m_delay" => Some(4),
+        "pattern_s3m" | "focus_s3m" | "ondamoler" | "mixs3m" => Some(4),
         _ => None,
     }
 }
@@ -288,9 +287,6 @@ pub fn layout(parts: &[Part]) -> Layout {
     pattern_named(&mut b, 4, "pattern_s3m");
     ondamoler(&mut b);
     mixs3m(&mut b);
-    // the sampler's old mixer strip stays in the table (its canonical ids are the
-    // MIX column's targets), but the row does not draw it anymore
-    mixer(&mut b, 4);
     b.layout
 }
 
@@ -978,54 +974,30 @@ fn ondamoler(b: &mut Builder) {
 }
 
 fn mixer(b: &mut Builder, c: usize) {
-    // channels 1..4 live in the top strip, 44 px wide each; channel 5 (the sampler's)
-    // stays in the sampler's row at the mixers' x, 70 px wide as before
-    let (ox, oy) = if c < 4 {
-        (86.0 + 44.0 * c as f32, 50.0)
-    } else {
-        (456.0, 625.0)
-    };
+    // channels 1..4 live in the top strip, 44 px wide each
+    let (ox, oy) = (86.0 + 44.0 * c as f32, 50.0);
     b.section(
         &format!("mixer{}", c + 1),
         &format!("bg_mixer_{}", c + 1),
         ox,
         oy,
     );
-    if c < 4 {
-        b.part("mute", "toggle", "power_mix_on", 2.0, 4.0);
-        b.part(
-            "meter",
-            "meter",
-            &format!("meter_14x14_{}", [2, 2, 3, 1][c]),
-            28.0,
-            4.0,
-        );
-        b.params(header_meter_params());
-        b.knob("pan", KNOB_GRAY, 2.0, 24.0, 0.5);
-        b.knob("delay", KNOB_GRAY, 24.0, 24.0, 0.2);
-        b.fader("level", 2.0, 50.0, 0.72);
-        let dist = if c == 1 { "mixsw_on" } else { "mixsw_off" };
-        b.part("dist", "toggle", dist, 19.0, 50.0);
-        b.part("pcf", "radio", "mixsw_off", 19.0, 68.0);
-        b.part("comp", "radio", "mixsw_off", 19.0, 86.0);
-        return;
-    }
-    b.part("mute", "toggle", "power_mix_on", 3.0, 4.0);
+    b.part("mute", "toggle", "power_mix_on", 2.0, 4.0);
     b.part(
         "meter",
         "meter",
-        &format!("meter_14x14_{}", [2, 2, 3, 1, 2][c]),
-        51.0,
+        &format!("meter_14x14_{}", [2, 2, 3, 1][c]),
+        28.0,
         4.0,
     );
     b.params(header_meter_params());
-    b.knob("pan", KNOB_GRAY, 10.0, 25.0, 0.5);
-    b.knob("delay", KNOB_GRAY, 42.0, 79.0, 0.2);
-    b.fader("level", 10.0, 59.0, 0.72);
+    b.knob("pan", KNOB_GRAY, 2.0, 24.0, 0.5);
+    b.knob("delay", KNOB_GRAY, 24.0, 24.0, 0.2);
+    b.fader("level", 2.0, 50.0, 0.72);
     let dist = if c == 1 { "mixsw_on" } else { "mixsw_off" };
-    b.part("dist", "toggle", dist, 42.0, 19.0);
-    b.part("pcf", "radio", "mixsw_off", 42.0, 37.0);
-    b.part("comp", "radio", "mixsw_off", 42.0, 55.0);
+    b.part("dist", "toggle", dist, 19.0, 50.0);
+    b.part("pcf", "radio", "mixsw_off", 19.0, 68.0);
+    b.part("comp", "radio", "mixsw_off", 19.0, 86.0);
 }
 
 fn master(b: &mut Builder) {
@@ -1119,39 +1091,6 @@ fn effects(b: &mut Builder) {
     }
     b.knob("ratio", KNOB_GRAY, 12.0, 57.0, 0.52);
     b.knob("threshold", KNOB_GRAY, 53.0, 57.0, 0.5);
-
-    // the 3-M4T1C row's own FX: faithful copies of the originals now, not half-height
-    // plates — the PCF with its four faders and mode switch, the delay 70 wide like the
-    // pattern sections, with its steps display, triplet switch and only the pan and
-    // feedback knobs; the row's own inserts, wired to the sampler's bus and through it
-    // to the master
-    b.section("s3m_pcf", "bg_s3m_pcf", 526.0, 625.0);
-    fx_header(b, 2.5, true, 0, 63.0);
-    b.display("pattern", 10.0, 23.0, 18.0, 2, "25");
-    b.arrows("pattern", "repeat", 29.0, 22.0);
-    b.part("mode", "vswitch", "switch_fx_1", 49.0, 21.0);
-    for (i, (id, v)) in [("freq", 0.0), ("q", 0.55), ("amt", 1.0), ("dec", 0.3)]
-        .into_iter()
-        .enumerate()
-    {
-        b.fader(id, 4.0 + 19.0 * i as f32, 50.0, v);
-    }
-    let (fx, fy, _, _) = FG_PCF;
-    b.layout
-        .foregrounds
-        .push(("fg_pcf".into(), b.ox + fx, b.oy + fy));
-
-    b.section("s3m_delay", "bg_s3m_delay", 16.0, 625.0);
-    fx_header(b, 2.5, true, 4, 51.0);
-    b.display("steps", 9.0, 23.0, 19.0, 2, " 3");
-    b.arrows("steps", "repeat", 29.0, 22.0);
-    // the triplet switch sits at 45, not 49 like the master's: the triplet glyph
-    // starts at 56 and the switch would cross it
-    b.part("triplet", "vswitch", "switch_fx_1", 45.0, 22.0);
-    // the knobs ride low (y 78): their titles land on the pattern sections' bottom
-    // rhythm instead of leaving dead plate below them
-    b.knob("pan", KNOB_GRAY, 6.0, 78.0, 0.5);
-    b.knob("feedback", KNOB_GRAY, 38.0, 78.0, 0.42);
 }
 
 /// The `layout.tsv` text, the modern skin's layout table (assets/ui/README.md): the panel's
@@ -1231,14 +1170,7 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
     for r in &rows {
         order.extend(r.iter().map(String::as_str));
     }
-    order.extend([
-        "pattern_s3m",
-        "ondamoler",
-        "mixs3m",
-        "mixer5",
-        "s3m_pcf",
-        "s3m_delay",
-    ]);
+    order.extend(["pattern_s3m", "ondamoler", "mixs3m"]);
     for sec in order {
         let i = l
             .sections

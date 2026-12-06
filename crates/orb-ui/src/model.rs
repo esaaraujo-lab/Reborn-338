@@ -1679,8 +1679,9 @@ impl Panel {
                 }
                 _ => {}
             },
-            // the sampler's dedicated rack is DIST and COMP only (no delay, no PCF):
-            // its plates have only the on switch
+            // the sampler's dedicated rack is DIST and COMP only (no delay, no PCF:
+            // the sampler has neither, Elton 05/12 13:39): its plates have only
+            // the on switch
             "s3m_dist" | "s3m_comp" if name == "on" => {
                 let v = !self.toggles.get(id).copied().unwrap_or(false);
                 self.toggles.insert(id.into(), v);
@@ -3262,7 +3263,11 @@ mod tests {
             .into_iter()
             .filter(|c| matches!(c.kind.as_str(), "switch" | "hswitch" | "vswitch"))
             .collect();
-        assert_eq!(switches.len(), 12);
+        // 10 switches: the transport mode, the 303s' waveform switches, the top
+        // strip's PCF mode and delay triplet, and the 808's five slot switches
+        // (the sampler's own PCF mode and delay triplet are gone with its
+        // flanks — the sampler has no delay or PCF).
+        assert_eq!(switches.len(), 10);
         for c in &switches {
             if c.id == "transport.mode" {
                 // the mode switch shows a flag, not a controller value

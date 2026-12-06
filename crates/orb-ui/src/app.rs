@@ -680,8 +680,9 @@ impl App {
             "tb303_2" => Some(Owner::Fixed(1)),
             "tr808" => Some(Owner::Fixed(2)),
             "tr909" => Some(Owner::Fixed(3)),
-            "ondamoler" | "pattern_s3m" | "mixs3m" | "mixer5" | "s3m_pcf" | "s3m_delay"
-            | "s3m_dist" | "s3m_comp" => Some(Owner::Fixed(4)),
+            "ondamoler" | "pattern_s3m" | "mixs3m" | "s3m_dist" | "s3m_comp" => {
+                Some(Owner::Fixed(4))
+            }
             _ if let Some(rest) = section.strip_prefix("fx_") => {
                 // `fx_tb303_3_pcf` belongs to the `tb303_3` band's owner: the
                 // plate is the last `_`-word of the section
