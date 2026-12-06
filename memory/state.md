@@ -3675,3 +3675,23 @@ Decides abertos (não decididos aqui): `frame_cost` (elevar o teto ou
 reduzir shapes); PATTERN esquerda/direita (ordem ambígua do Elton 14:38);
 re-chaveamento `mixer5.*` → `mixs3m.*` (limpeza futura); capacidade de FX
 dedicado da 808 (só os knobs saem no item 4, não a capacidade — Módulo 5).
+
+## Fix LED do sampler 3-M4T1C — MIX activity apagado com o sampler ativo (branch `fix-sampler-led`, 06/12/2026)
+
+Ordem do Elton (06/12 15:45, screenshot `~/workspace/user/files/1000476164_1_13i5.jpg`): o sampler já inicia aberto com o kit padrão — certo — mas o LED indicador dele mostra desativado enquanto ele está ativo e tocando; as outras máquinas mostram o LED verde aceso na mesma tela.
+
+**Correção do local (evidência por pixel, não o que o brief dizia):** o LED apagado NÃO é o da coluna PATTERN. No screenshot (921×2048, escala ≈1,478), o LED PATTERN do sampler (`pattern_s3m.on`, layout x=21) está ACESO (y≈1490, como os das outras fileiras), e o LED apagado é o activity da coluna MIX (`mixs3m.activity`, layout x=542, y≈1490) — os outros quatro (`mix303_1/2`, `mix808`, `mix909`) estão acesos. O LED PATTERN do sampler já estava certo e não foi tocado.
+
+**Causa (provada no código):** `Panel::channel_active` (`crates/orb-ui/src/model.rs:1969`, antes do fix) lia `toggle_on("mixer{c+1}.mute")` como "canal ligado" para todos os canais. Para os canais 1–4 isso é certo: `mixerN.mute` nasce ON (`control_default`, model.rs:757) e é adotado do byte `enabled` do mixer do motor (`link.rs` `follow_values`). Mas o canal 4 (sampler) NÃO tem canal no mixer do `.rbs` (só 4 canais): `mixer5.mute` é um flag de mute da UI — sem controle no `layout.tsv` (não existe `mixer5.mute`), nunca setado, sem fonte no motor — e o enable real do bus é `sampler_enabled && !toggle_on("mixer5.mute")` (`app.rs:1338`, `sampler_settings`). `channel_active(4)` era sempre falso → `look()` (`model.rs:2373`, `"chanled"`) devolvia `OnOff(false)` sempre → `mixs3m.activity` sempre apagado, mesmo com o sampler soando. As duas polaridades colidiam sob o mesmo nome: `mixer1-4.mute` = "canal ligado", `mixer5.mute` = "mutado".
+
+**Mudança (só `crates/orb-ui/src/model.rs`):** `channel_active` usa, para `c == 4`, a mesma expressão do bus (`sampler_enabled && !toggle_on("mixer5.mute")`), mantendo a condição de solo; canais 0–3 intactos. Doc `(0..=3)` → `(0..=4)` com o comentário da inversão. Pressionar o LED do sampler continua mutando o bus (flip de `mixer5.mute` via `press`, model.rs:1652) e agora o LED acompanha: aceso = bus soando, apagado = mutado ou `pattern_s3m.on` desligado ou outro canal em solo. Teste de regressão `the_sampler_mix_activity_led_follows_the_sampler_bus` (model.rs, após `the_808_and_909_mix_columns_are_channels_3_and_4`): LED aceso no painel novo; apaga/acende com `pattern_s3m.on`; apaga/acende com o próprio LED; apaga com solo da 808 e acende com solo do sampler.
+
+**Não é bug (não mexido):** o LED PATTERN da 303-1 apagado no screenshot. `toggle_on("pattern1.on")` = `rows[0].enabled`, adotado do byte live do motor (`link.rs:371`), que o motor trava por seção da TRAK no modo song — o LED segue a música, não o módulo.
+
+Gates (VM com carga das outras frentes, `CARGO_BUILD_JOBS=1`, um alvo por vez; `df -h` 70G livres): fmt pinado (`nightly-2026-10-18`) limpo; `cargo check -p orb-ui` limpo; `cargo check -p orb-ui --lib --target wasm32-unknown-unknown` limpo; clippy `-p orb-ui --all-targets -D warnings` limpo; lib 247/0/1 (era 246/0/1 — +1 é o teste novo); corpus_golden 4/4; part_textures 1/1, skin 0/2, wired 39/6 (os 9 conhecidos, sem aumento). A suite completa `--lib --tests` de uma vez morreu por SIGTERM (muro da VM); re-rodada alvo por alvo com cache quente. `scripts/qc.sh --ui` não roda nesta VM (sem headers ALSA).
+
+QC (skill `qc-reborn-338` + `skill-master-desenvolvimento`/`reborn-qc-gates`): APROVADO — correção de bug no item 1 já integrado, sem mudança de fase, sem tocar no motor/formatos (corpus 4/4), só a moderna muda (a clássica não tem fileira de sampler nem `mixs3m`), sem arte/layout, sem regressões, um commit.
+
+Nota para a integração: o branch nasceu do main `8510516`; o main andou para `52ac32d` (medidores do diálogo Master, 06/12 16:49) — rebase esperado sem conflito (este fix só toca `model.rs`; o outro só `wire.rs`).
+
+Como verificar no celular após o deploy: abrir o app, tocar play — o LED verde no topo da coluna MIX da fileira do sampler (à esquerda do fader LEVEL, o pontinho que hoje fica apagado) tem que acender junto com os das outras máquinas; desligar o sampler no LED da coluna PATTERN apaga o LED do MIX; tocar no LED do MIX muta o sampler e apaga o LED.
