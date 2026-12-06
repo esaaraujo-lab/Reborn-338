@@ -95,6 +95,9 @@ pub enum Cmd {
     /// File > Export Standard .rbs: the song as a plain ReBirth file, every fork
     /// chunk stripped (Step 5 of the 3-M4T1C's 909 rework).
     ExportStandardRbs,
+    /// File > Converter para MIDI... (a plugin's editor only, suite plan §6.1): the whole
+    /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
+    ConvertFullMidi,
     /// File > Info: the current song's information window.
     Info,
     /// Help > Keyboard Shortcuts.
@@ -1403,6 +1406,43 @@ impl App {
         crate::web::write_target(crate::web::SaveFor::StandardRbs, &target, bytes);
     }
 
+    /// File > Converter para MIDI... (a plugin's editor only, suite plan §6.1): the whole
+    /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
+    /// The plugin never runs on the web, so there is no web branch.
+    fn convert_full_midi(&mut self) {
+        let sampler_patterns = *self.panel.sampler_patterns.clone();
+        let sampler_pattern = self.panel.sampler_pattern;
+        let Some(e) = self.embed() else {
+            return;
+        };
+        let bytes = match e.convert_full_song(&sampler_patterns, sampler_pattern) {
+            Ok(bytes) => bytes,
+            Err(e) => {
+                self.fail(e);
+                return;
+            }
+        };
+        // the plugin never runs on the web: the save dialog is native only
+        #[cfg(target_arch = "wasm32")]
+        let _ = bytes;
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let Some(path) = rfd::FileDialog::new()
+                .set_file_name("Reborn-338-full.mid")
+                .add_filter("MIDI", &["mid", "midi"])
+                .save_file()
+            else {
+                return;
+            };
+            match std::fs::write(&path, &bytes) {
+                Ok(()) => {
+                    self.status = Some(format!("Converted to MIDI: {}", path.display()));
+                }
+                Err(e) => self.fail(format!("cannot write {}: {e}", path.display())),
+            }
+        }
+    }
+
     /// File > Export on the web: the browser's save picker for `SONG.flac`, else a download
     /// (`web_export_to` once the browser answers).
     #[cfg(target_arch = "wasm32")]
@@ -1658,6 +1698,7 @@ impl App {
                 #[cfg(target_arch = "wasm32")]
                 self.web_export_standard_rbs();
             }
+            Cmd::ConvertFullMidi => self.convert_full_midi(),
             Cmd::Info => self.show_info(),
             Cmd::KeyHelp => self.show_key_help(),
             Cmd::Master => self.show_master(),
@@ -2640,6 +2681,11 @@ impl App {
             .clicked()
             {
                 *cmd = Some(Cmd::Info);
+            }
+            // the whole song as a type-1 MIDI file (a plugin's editor only, suite plan §6.1)
+            if plugin && item(ui, "Converter para MIDI...", None) {
+                *cmd = Some(Cmd::ConvertFullMidi);
+                ui.close();
             }
             if plugin {
                 return;

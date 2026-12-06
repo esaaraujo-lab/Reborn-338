@@ -216,6 +216,10 @@ pub struct Shared {
     preview_values: [AtomicI32; COUNT],
     /// The output routing ([`OutputRouting::to_bits`]).
     routing: AtomicU32,
+    /// The section channel channel 1 plays as in a single-machine plugin (`u8::MAX`: the
+    /// rack, every section on its own channel). Read live by the process side, so a pick
+    /// after activation takes effect at once.
+    single_channel: AtomicU8,
 }
 
 impl Default for Shared {
@@ -227,6 +231,7 @@ impl Default for Shared {
             preview: AtomicBool::new(false),
             preview_values: std::array::from_fn(|i| AtomicI32::new(SPECS[i].default as i32)),
             routing: AtomicU32::new(OutputRouting::default().to_bits()),
+            single_channel: AtomicU8::new(u8::MAX),
         }
     }
 }
@@ -239,6 +244,20 @@ impl Shared {
 
     fn set_mode(&self, m: Mode) {
         self.mode.store(m.to_u8(), Ordering::Relaxed);
+    }
+
+    /// The section channel channel 1 plays as in a single-machine plugin (`None`: the rack).
+    pub fn single_channel(&self) -> Option<u8> {
+        match self.single_channel.load(Ordering::Relaxed) {
+            u8::MAX => None,
+            c => Some(c),
+        }
+    }
+
+    /// Sets the section channel channel 1 plays as (`None`: the rack).
+    pub fn set_single_channel(&self, channel: Option<u8>) {
+        self.single_channel
+            .store(channel.unwrap_or(u8::MAX), Ordering::Relaxed);
     }
 
     /// Whether the preview runs.
@@ -654,6 +673,23 @@ pub struct Main {
     instance: Option<crate::single::Single>,
 }
 
+/// The section channel channel 1 plays as for a single-machine plugin of `kind` with the
+/// picked `instance` (303-1: 0, 303-2: 1, 808: 2, 909: 3, sampler: 4). A module instance
+/// has no section channel, and the rack has none.
+fn single_channel_of(
+    kind: Option<crate::single::Kind>,
+    instance: Option<crate::single::Single>,
+) -> Option<u8> {
+    use crate::single::{Kind, Single};
+    match (kind, instance) {
+        (Some(Kind::Tb303), Some(Single::Fixed(i))) => Some(i as u8),
+        (Some(Kind::Tr808), Some(Single::Fixed(_))) => Some(2),
+        (Some(Kind::Tr909), Some(Single::Fixed(_))) => Some(3),
+        (Some(Kind::Sampler), Some(Single::Fixed(_))) => Some(4),
+        _ => None,
+    }
+}
+
 /// The bytes the engine loads for `song`: the song filtered to the plugin's machine (its
 /// kind and chosen instance), or the song itself for the full rack. A song that does not
 /// parse, or a filter that does not write, loads whole rather than failing.
@@ -987,7 +1023,14 @@ impl OrbParams {
         instance: crate::single::Single,
     ) -> Result<Vec<(String, i32)>, String> {
         self.main().instance = Some(instance);
+        self.shared
+            .set_single_channel(single_channel_of(self.kind(), Some(instance)));
         self.load_song(data)
+    }
+
+    /// The instance the picker chose for the loaded song (`None`: not picked, or a new song).
+    pub fn instance(&self) -> Option<crate::single::Single> {
+        self.main().instance
     }
 
     /// Whether the editor that opens now plays the logo animation (task-219, docs/plugin.md
@@ -1060,6 +1103,12 @@ impl OrbParams {
     /// The song file as loaded (`None`: a new song).
     pub fn song(&self) -> Option<Vec<u8>> {
         self.main().doc.song.clone()
+    }
+
+    /// The four pattern arrays as the engine holds them (303-1, 303-2, 808, 909; 32 patterns
+    /// each), as edited: the drag-out's and the Converter's source.
+    pub fn patterns(&self) -> [Vec<u8>; 4] {
+        self.main().doc.patterns.clone()
     }
 
     /// Drops what the process side let go of (the editor calls it every frame).
@@ -1268,6 +1317,7 @@ impl OrbParams {
         let mut m = self.main();
         if song.is_none() {
             m.instance = None;
+            self.shared.set_single_channel(None);
         }
         let (e, doc) = m.build_song(song)?;
         let values = values_of(&e);
