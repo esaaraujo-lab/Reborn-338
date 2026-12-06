@@ -81,7 +81,7 @@ pub struct RackLayout {
 }
 
 /// A module band's height in skin units: one row, like the fixed rows (`skin::ROW_H`).
-pub const BAND_H: f32 = 115.0;
+pub const BAND_H: f32 = crate::skin::ROW_H;
 
 /// A collapsed row or band's height in skin units: only its bar (Module 5,
 /// Passo 3) — the bar the plan fixes at 24 px.
@@ -310,8 +310,8 @@ pub fn build(
             cursor += BAND_H;
         }
     }
-    // the panel row grows to the live height; the wood cheeks grow with it, like the
-    // stretched skin's (their grain stretches, as there)
+    // the panel row grows to the live height; the wood cheeks grow with it
+    // (their grain stretches, as the rows do)
     let scale = cursor / PANEL_H;
     for r in &mut rows {
         if r.kind == "panel" {
