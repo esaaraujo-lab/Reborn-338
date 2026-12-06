@@ -732,8 +732,11 @@ the last record that starts at or before `h`, extrapolated at its tempo while th
   starts, pattern mode is chosen or the preview ends while it plays, or a song loaded over the
   playing one is switched to) stops the song (song msg 35 `{1,0}`), locates it to `trunc(tick)` and plays it: the
   devices start clean at the host's position (slot 4, then slot 3). A later block whose tick is
-  a tick or more away from the last one plus the clock's advance (`tempo * TEMPO_STEP`) is a seek
-  or a loop jump: a locate, as the TopHat reposition. Then, in every block, the position is set
+  a step or more (48 ticks) away from the last one plus the clock's advance (`tempo * TEMPO_STEP`) is a seek
+  or a loop jump: a locate, as the TopHat reposition. A smaller jump — a host whose reported
+  position wobbles by a few ticks a block (PPQ rounding, transport smoothing) — only sets the
+  position (the PR #8 clock's 48-tick deadband): relocating on it would restart the devices
+  every block and take a pattern waiting for the bar line at once. Then, in every block, the position is set
   to the host's fractional tick, and the clock adds the block's advance, so after the block it
   equals the host's position at the block's end. The TopHat path's loop-point hold-off (the
   countdown) is not taken: the host's loop is not the song's, and pattern mode has none.

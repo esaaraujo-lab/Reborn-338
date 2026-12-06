@@ -312,6 +312,65 @@ fn a_jump_locates() {
     assert_eq!(at[&(40_000 / 64 * 64 + 128)], Some(12), "taken at the jump");
 }
 
+/// A host whose reported position wobbles by a few ticks a block (PPQ rounding, transport
+/// smoothing) must not relocate the song every block: a relocation restarts the devices and
+/// takes a pattern waiting for the bar line at once. Jitter below one step (48 ticks) is
+/// only a `Position`, so the pending pattern waits for the bar line (the 48-tick deadband,
+/// the PR #8 clock's, `clock.rs:48`).
+#[test]
+fn jitter_below_one_step_does_not_relocate() {
+    // playing from beat 0 at 120 BPM; from frame 10_000 the reported position alternates
+    // +10/-10 ticks every 512 frames (a jump of 20 ticks at each stretch's start)
+    let mut segs = vec![Seg {
+        at: 0,
+        playing: true,
+        tempo: Some(120.0),
+        beats: 0.0,
+    }];
+    let mut at = 10_000;
+    let mut off = 10.0 / 192.0;
+    while at < 45_000 {
+        segs.push(Seg {
+            at,
+            playing: true,
+            tempo: Some(120.0),
+            beats: at as f64 / 22_050.0 + off,
+        });
+        off = -off;
+        at += 512;
+    }
+    let tl = Timeline(segs);
+    let changes = [Change {
+        at: 20_000,
+        id: "d1c1",
+        value: 12,
+    }];
+    let p = with_song("full_mix");
+    let mut core = activate(&p, 44_100);
+    let mut at = BTreeMap::new();
+    run(
+        &p,
+        &mut core,
+        &tl,
+        45_000,
+        64,
+        &[],
+        &changes,
+        |core, end| {
+            at.insert(end, playing(core)[0]);
+        },
+    );
+    // the pattern waits for the bar line: still not taken at the run's end
+    assert_ne!(at[&44_928], Some(12), "jitter took the pending pattern early");
+    // ... and the position still tracks the host exactly (the deadband skips only the locate)
+    let (h, after) = host_ticks(&core, &tl);
+    assert!(
+        (pos(&core) - after).abs() < 1e-6,
+        "pos {} host {h}",
+        pos(&core)
+    );
+}
+
 #[test]
 fn a_host_tempo_change_changes_orbs_and_the_songs_comes_back() {
     let p = with_song("full_mix");
