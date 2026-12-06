@@ -79,7 +79,53 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   - Local: `orb-engine` tem só 24.935 linhas (maior arquivo `frame/mod.rs`,
     2.380) e nenhuma tabela gigante — o OOM não é tamanho do código. Repro
     local em curso: `cargo build -p orb-engine --release --target
-    x86_64-pc-windows-msvc` (jobs=1, 1 unidade, O2, `/usr/bin/time -v`).
+    x86_64-pc-windows-msvc` (jobs=1, 1 unidade, O2, monitor de RSS em
+    `~/workspace/.scratch-winfix/buildmon.sh` — o `/tmp` foi limpo pelo
+    restart do runtime, o script anterior se perdeu).
+- Comparação com os outros repos (frentes 2 e 3, 06/12 13:08–13:12,
+  read-only, nada editado lá; a análise do upstream NÃO existe — ver
+  bloqueio acima):
+  - ORB-338X (`lovkov-ops/ORB-338X`, `ci.yml`/`release.yml`): release run
+    `47578945535` SUCCESS — os 6 `package` verdes, incl. Windows x86_64 e
+    arm64 — com o MESMO `[profile.dist]` (`lto="fat"`, codegen-units=1,
+    `Cargo.toml:23-27`) e `scripts/build.sh:42-43` (`cargo build --profile
+    dist --locked --target <t> -p orb-cli -p orb-ui`). CI `47578943644`
+    success (Windows incluso). Nenhum `CARGO_BUILD_JOBS`, `RUSTFLAGS`,
+    `CARGO_PROFILE_*` ou sccache em workflow nenhum; cache
+    `Swatinem/rust-cache` v2.9.3.
+  - F38 (`deenbee/OpenRB-338`): mesmo desenho 6-target; release
+    `47583061873` failure no geral, mas os 6 `package` SUCCESS (incl.
+    Windows x86_64 e arm64). Mesmo `dist` fat LTO + CGU 1.
+  - Acid-Recall (`smldms/Acid-Recall`): `release.yml` nunca rodou
+    (`total_count: 0`); `ci.yml` Windows success (02/12, run
+    `46914213148`); `midi-windows.yml` (Windows-first) SUCCESS
+    (`46914213270`) com `cargo build --release --locked -p orb-ui` —
+    perfil `release` PURO, não `dist` (sem fat LTO, sem CGU=1). É o
+    precedente concreto de "mesmo código, sem LTO fat, passa no Windows".
+    Também divide por crate (`cargo test -p orb-engine` sozinho etc.) e o
+    VST3 vive em manifest separado (`plugins/windows-vst3`).
+  - WebBuild (`Marcoticx/OpenRB-338-WebBuild`): `ci.yml` run `47545159104`
+    failure, mas o job `clippy and test (windows-latest)` passou — o
+    workspace inteiro compila no Windows sem o perfil `dist`. O job wasm
+    divide por `-p` em 4 invocações. `release.yml` mesma matriz 6-target
+    nativa + `rust-cache` por target + jobs de empacotamento reutilizam o
+    artefato `bin-<target>` com `SKIP_BUILD=1`.
+  - rebirth-vst (`SolidJoke/rebirth-vst`): espelho do WebBuild, menor
+    (`build.sh:43` só `-p orb-cli -p orb-ui`); workflows nunca rodaram.
+  - openrb-338-android: 2 runs failure, ambas no setup do Android SDK,
+    antes de qualquer `cargo build`; build é `-p orb-android --release`
+    (um só `-p`, sem `dist`).
+  - afterbirth: não é Rust (AssemblyScript + Vite); x0x: sem CI (C++/JUCE).
+  - Conclusão da comparação: NENHUM repo mitiga memória do rustc
+    explicitamente, e o controle positivo é forte — ORB e F38 passam no
+    Windows com o MESMO `dist` (fat LTO + CGU 1) que no nosso caso OOMa.
+    O perfil sozinho não OOMa: o diferencial tem de estar no NOSSO
+    `orb-engine` (ou no nosso workspace), não na receita de CI. E o nosso
+    `standalone.yml` já usa `--release` PURO (não `dist`) — mesmo assim
+    OOMa. Próximos passos: medir o pico de RSS local por variante
+    (O2/CGU1 → O1/O0 → CGU16) e achar o que no `orb-engine` explode o
+    LLVM no target Windows; o precedente do Acid (`--release` puro,
+    `-p` separado) é a primeira hipótese de CI se o O0/O1 local aliviar.
 
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
