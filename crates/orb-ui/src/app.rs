@@ -2184,7 +2184,9 @@ impl App {
             self.rack_background_input(ui, &view, layout);
         }
         // While the MIDI Clock is followed, the tempo knob is locked (D8): the clock owns
-        // the tempo, and Link::push drops the panel's tempo messages.
+        // the tempo, and Link::push drops the panel's tempo messages. Native only:
+        // `App::midi` does not exist on wasm32, where there is no MIDI runtime.
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(link) = &mut self.link {
             link.set_tempo_locked(self.midi.as_ref().is_some_and(|m| m.syncing()));
         }
