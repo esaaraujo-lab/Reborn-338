@@ -101,6 +101,15 @@ pub fn pick(kind: Kind, song: &rbs::Song) -> Pick {
     }
 }
 
+/// What loading a ReBirth 1.x song into a plugin of `kind` does (D7): a 1.x song has no
+/// rack modules, so the fixed instances only — the 303 asks, the others load straight in.
+pub fn pick_fixed(kind: Kind) -> Pick {
+    match kind {
+        Kind::Tb303 => Pick::Ask(vec![Single::Fixed(0), Single::Fixed(1)]),
+        _ => Pick::Load(Single::Fixed(0)),
+    }
+}
+
 /// A pattern with no length: the frame plays it as silence (frame/mod.rs: the step
 /// function also handles a pattern of no length).
 fn empty_303() -> rbs::Pattern303 {
@@ -132,6 +141,8 @@ fn empty_drum() -> rbs::PatternDrum {
 /// are emptied and its mixer channel muted, so it neither sounds nor shows in the
 /// editor; the sampler's patterns are emptied the same way when it is not the kind.
 /// The file bytes are untouched — this is the song the engine loads, not the file.
+/// A ReBirth 1.x song cannot be filtered this way (it has no `.rbs` to walk): it loads
+/// whole in a single plugin, see `engine_song_of` — only the live notes are remapped there.
 pub fn filter(song: &rbs::Song, kind: Kind, instance: Single) -> rbs::Song {
     let mut song = song.clone();
     let keep_303 = |i: usize| kind == Kind::Tb303 && instance == Single::Fixed(i);

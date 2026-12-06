@@ -399,11 +399,6 @@ fn cc_switch(v: u8) -> u8 {
     if v >= 64 { 127 } else { 0 }
 }
 
-/// A plate value 0..1000 as a CC value 0..127.
-fn cc_plate(v: u16) -> u8 {
-    ((v as u32 * 127 + 500) / 1000).min(127) as u8
-}
-
 /// The delay's steps 1..32 as CC 100's value, the inverse of the input's `32 * v / 128 + 1`.
 fn cc_delay_steps(steps: u8) -> u8 {
     steps.saturating_sub(1).saturating_mul(4).min(124)
@@ -545,7 +540,7 @@ fn dedicated_of(song: &rbs::Song, row: usize) -> orb_engine::studio::DedicatedFx
 
 /// The CC lanes of one fixed instrument's track at tick 0: its mixer channel, its device
 /// parameters (the Standard Mapping's CCs) and its dedicated rack's four knobs (the Reborn
-/// extension CCs, `docs/midi.md` §5).
+/// extension CCs, `docs/standard_midi_mapping.md` section 11).
 fn instrument_ccs(song: &rbs::Song, row: usize) -> Vec<(u32, u8, u8)> {
     use orb_engine::studio::DedicatedKnob as K;
     let mut out = Vec::new();
@@ -600,8 +595,8 @@ fn instrument_ccs(song: &rbs::Song, row: usize) -> Vec<(u32, u8, u8)> {
 
 /// The Master track's CC lanes at tick 0: the Master level, the Master FX (the Standard
 /// Mapping's CC 94..107) and the shuffle (CC 108). The mixer's CompId/PcfId and the channels'
-/// on/dist switches have no CC in the mapping, so they are not exported (see `docs/midi.md`
-/// §5).
+/// on/dist switches have no CC in the mapping, so they are not exported (see
+/// `docs/standard_midi_mapping.md` section 11).
 fn master_ccs(song: &rbs::Song) -> Vec<(u32, u8, u8)> {
     let at = |p: &rbs::Params, ctrl: usize| p.values.get(ctrl).copied().unwrap_or(0);
     vec![

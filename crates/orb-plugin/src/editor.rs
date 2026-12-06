@@ -1243,6 +1243,16 @@ impl EditorEmbed {
         }
         Some((name, path))
     }
+
+    /// The parameter values of a load, to the host (and the panel, at the next refresh).
+    fn sync_params(&mut self, changes: Vec<(String, i32)>) {
+        for (id, v) in &changes {
+            if let Some(i) = self.params.ids().iter().position(|x| x == id) {
+                set_param(&self.params, &self.gui, i, *v);
+            }
+        }
+        self.pending = Some(changes);
+    }
 }
 
 impl Embed for EditorEmbed {
@@ -1287,16 +1297,6 @@ impl Embed for EditorEmbed {
         Ok(())
     }
 
-    /// The parameter values of a load, to the host (and the panel, at the next refresh).
-    fn sync_params(&mut self, changes: Vec<(String, i32)>) {
-        for (id, v) in &changes {
-            if let Some(i) = self.params.ids().iter().position(|x| x == id) {
-                set_param(&self.params, &self.gui, i, *v);
-            }
-        }
-        self.pending = Some(changes);
-    }
-
     /// The whole song as a type-1 MIDI file (the "Converter para MIDI" button, suite plan
     /// §6.1): the song's patterns as edited, its sampler's patterns and selected pattern.
     fn convert_full_song(
@@ -1307,7 +1307,20 @@ impl Embed for EditorEmbed {
         let Some(bytes) = self.params.song() else {
             return Err("no song loaded".into());
         };
-        let song = crate::instance::parse_song(&bytes)?;
+        // the Converter walks the .rbs file's fields (`clip::FullSong`); a ReBirth 1.x song
+        // has no .rbs to walk, so it cannot be converted yet
+        let song = match rbs::Song::parse(&bytes) {
+            Ok(s) => s,
+            Err(e) => {
+                if rbs::rb1x::is_1x(&bytes) {
+                    return Err(
+                        "the Converter needs a .rbs song; ReBirth 1.x songs cannot be converted yet"
+                            .into(),
+                    );
+                }
+                return Err(format!("not a valid .rbs song: {e}"));
+            }
+        };
         let patterns = self.params.patterns();
         let f = crate::clip::FullSong {
             song: &song,

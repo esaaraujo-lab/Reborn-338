@@ -692,7 +692,9 @@ fn single_channel_of(
 
 /// The bytes the engine loads for `song`: the song filtered to the plugin's machine (its
 /// kind and chosen instance), or the song itself for the full rack. A song that does not
-/// parse, or a filter that does not write, loads whole rather than failing.
+/// parse, or a filter that does not write, loads whole rather than failing. A ReBirth 1.x
+/// song loads whole in a single plugin (it has no `.rbs` to filter: the other machines
+/// sound; only the live notes are remapped) — a known limitation, see `single::filter`.
 fn engine_song_of(
     kind: Option<crate::single::Kind>,
     instance: Option<crate::single::Single>,
@@ -701,7 +703,7 @@ fn engine_song_of(
     let (Some(kind), Some(instance), Some(bytes)) = (kind, instance, song.as_ref()) else {
         return song.clone();
     };
-    let Ok(parsed) = parse_song(bytes) else {
+    let Ok(parsed) = rbs::Song::parse(bytes) else {
         return song.clone();
     };
     let filtered = crate::single::filter(&parsed, kind, instance);
@@ -1006,12 +1008,16 @@ impl OrbParams {
 
     /// What loading `data` into this plugin does (D7): the full rack loads straight in
     /// (`None`); a single-machine plugin asks which instance when the song has two or more
-    /// of its kind, the first pre-selected.
+    /// of its kind, the first pre-selected. A ReBirth 1.x song has no rack modules, so its
+    /// instances are the fixed ones only (the 303 asks, the others load straight in).
     pub fn pick_for(&self, data: &[u8]) -> Result<Option<crate::single::Pick>, String> {
         let Some(kind) = self.kind() else {
             return Ok(None);
         };
-        let song = parse_song(data)?;
+        if rbs::rb1x::is_1x(data) {
+            return Ok(Some(crate::single::pick_fixed(kind)));
+        }
+        let song = rbs::Song::parse(data).map_err(|e| format!("not a valid .rbs song: {e}"))?;
         Ok(Some(crate::single::pick(kind, &song)))
     }
 

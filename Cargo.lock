@@ -3773,6 +3773,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "orb-plugin-single"
+version = "0.1.0"
+dependencies = [
+ "libloading",
+ "nice-plug",
+ "orb-plugin",
+ "orb-ui",
+ "vst3",
+]
+
+[[package]]
 name = "orb-testkit"
 version = "0.1.0"
 dependencies = [
