@@ -28,8 +28,10 @@
 //!
 //! Only the Standard Mapping, on one channel ([`StandardMapping::channel`], default channel 1
 //! as the original's preferences). Quick Mapping, ports, the MIDI LED and recording by MIDI in
-//! the app are task-188's; MIDI clock is task-184's. No note sounds a device: the original has no
-//! live play (`docs/midi.md` section 4; adding it is task-194's decision). The notes
+//! the app are task-188's; MIDI clock is task-184's. A note on a device channel (1..5, the
+//! plugin's channels plus the sampler) plays that device live instead ([`LiveNote`], D2/D3 of
+//! the MIDI standalone plan): the router keeps it out of the Standard Mapping, and the caller
+//! turns it into the player's [`Command`] ([`LiveNote::command`]). The notes
 //! below 64 in "Program Synth from Keyboard" mode (the original's step programming by MIDI) are
 //! not mapped (`docs/standard_midi_mapping.md` section 7; task-189).
 
@@ -214,6 +216,242 @@ impl Parser {
                 }
             }
         })
+    }
+}
+
+/// The five devices a MIDI channel can play live (D2, `docs/midi.md` section 5.1): the
+/// plugin's device channels 1..4 plus the sampler on channel 5.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LiveDevice {
+    Tb303_1,
+    Tb303_2,
+    Tr808,
+    Tr909,
+    Sampler,
+}
+
+impl LiveDevice {
+    /// The device of MIDI channel `ch` (0-based), if it is a device channel.
+    pub fn of_channel(ch: u8) -> Option<Self> {
+        Some(match ch {
+            0 => Self::Tb303_1,
+            1 => Self::Tb303_2,
+            2 => Self::Tr808,
+            3 => Self::Tr909,
+            4 => Self::Sampler,
+            _ => return None,
+        })
+    }
+
+    /// The fixed rack's device, if this is one: the four the plugin's note mode plays
+    /// ([`Command::Note`]). The sampler has none — it is a module.
+    pub fn fixed_device(self) -> Option<Device> {
+        Some(match self {
+            Self::Tb303_1 => Device::Tb303_1,
+            Self::Tb303_2 => Device::Tb303_2,
+            Self::Tr808 => Device::Tr808,
+            Self::Tr909 => Device::Tr909,
+            Self::Sampler => return None,
+        })
+    }
+}
+
+/// A NoteOn/NoteOff on a device channel: the note plays the device live (D3), by the
+/// note-mode conventions of `docs/midi.md` section 5. `velocity` 0 is a note-off, as
+/// [`Command::Note`] reads it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LiveNote {
+    pub device: LiveDevice,
+    pub note: u8,
+    pub velocity: u8,
+    /// True NoteOn, false NoteOff (a velocity-0 NoteOn is a note-off).
+    pub on: bool,
+}
+
+impl LiveNote {
+    /// The player's command for the note: [`Command::Note`] for the fixed devices,
+    /// [`Command::ModuleMidi`] for the sampler when its module `id` is known (`None`:
+    /// the sampler has no module yet — the sampler-909 front's job — and the note is
+    /// dropped).
+    pub fn command(self, sampler_module: Option<u32>) -> Option<Command> {
+        if let Some(device) = self.device.fixed_device() {
+            return Some(Command::Note {
+                device,
+                note: self.note,
+                velocity: if self.on { self.velocity } else { 0 },
+            });
+        }
+        let module = sampler_module?;
+        let message = if self.on {
+            Message::NoteOn {
+                channel: 4,
+                note: self.note,
+                velocity: self.velocity,
+            }
+        } else {
+            Message::NoteOff {
+                channel: 4,
+                note: self.note,
+                velocity: self.velocity,
+            }
+        };
+        Some(Command::ModuleMidi {
+            module,
+            events: vec![crate::TimedMidi { frame: 0, message }],
+        })
+    }
+}
+
+/// What an incoming note becomes under the adaptive map (D5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AdaptedNote {
+    /// Play this note (the pitch, or the lane's General MIDI note).
+    Play(u8),
+    /// The 808's AC key: arm accent for the next hit, play nothing.
+    Accent,
+    /// Outside the learned range: play nothing.
+    Drop,
+}
+
+/// A learned binding for one CC: which panel target the CC drives (D6).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LearnedTarget {
+    /// A knob: the CC value 0..127 drives the device's controller `ctrl`.
+    Knob { device: Device, ctrl: u8 },
+    /// A switch: a CC value 64 and up drives the controller to 1, else 0.
+    Button { device: Device, ctrl: u8 },
+}
+
+impl LearnedTarget {
+    /// The mapping's action for a CC value, as [`control_change`] builds it.
+    pub fn action(self, value: u8) -> Action {
+        let (device, ctrl, value) = match self {
+            Self::Knob { device, ctrl } => (device, ctrl, value),
+            Self::Button { device, ctrl } => (device, ctrl, u8::from(value >= 64)),
+        };
+        Action::DeviceParam {
+            device,
+            ctrl,
+            value,
+        }
+    }
+}
+
+/// What MIDI Learn is armed to bind (D6): the UI arms one target, the next matching message
+/// binds to it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LearnTarget {
+    /// A knob or switch: the next CC on the mapping channel binds to it.
+    Param(LearnedTarget),
+    /// A device's anchor: the next note-on (any channel) binds its note.
+    Anchor(LiveDevice),
+}
+
+/// A binding Learn just made, for the UI's "last learned" field (D6).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LearnedBinding {
+    Cc { cc: u8, target: LearnedTarget },
+    Anchor { device: LiveDevice, note: u8 },
+}
+
+/// The 808's lanes in panel order (D5), as General MIDI notes: `None` is the AC lane, which
+/// arms accent instead of sounding.
+const LANES_808: [Option<u8>; 12] = [
+    None,
+    Some(36),
+    Some(38),
+    Some(43),
+    Some(47),
+    Some(50),
+    Some(37),
+    Some(39),
+    Some(56),
+    Some(49),
+    Some(46),
+    Some(42),
+];
+
+/// The 909's (and the sampler's) lanes in panel order (D5), as General MIDI notes.
+const LANES_909: [u8; 11] = [36, 38, 43, 47, 50, 37, 62, 42, 46, 49, 51];
+
+/// The map MIDI Learn builds (D5/D6): one anchor note per device for the adaptive map, and
+/// the CC bindings for knobs and switches. It lives in the player so the VST reuses it later;
+/// the settings file persists it as `[midi.learn]`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct LearnedMap {
+    /// The anchor note per device (index by [`LiveDevice`] order): the lowest key of the
+    /// device's playing range. `None`: the device plays its notes untranslated (the
+    /// note-mode defaults).
+    pub anchors: [Option<u8>; 5],
+    /// The CC bindings, in binding order (a later bind of the same CC wins).
+    pub cc: Vec<(u8, LearnedTarget)>,
+}
+
+impl LearnedMap {
+    /// Whether nothing was learned yet (for the settings file's skip).
+    pub fn is_empty(&self) -> bool {
+        self.anchors.iter().all(Option::is_none) && self.cc.is_empty()
+    }
+
+    /// Forget everything (the UI's Clear).
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+
+    /// The device's anchor, if learned.
+    pub fn anchor(&self, device: LiveDevice) -> Option<u8> {
+        self.anchors[device as usize]
+    }
+
+    /// Learn the device's anchor: a second key replaces the first (D5).
+    pub fn set_anchor(&mut self, device: LiveDevice, note: u8) {
+        self.anchors[device as usize] = Some(note);
+    }
+
+    /// The target a CC drives, if learned.
+    pub fn cc_target(&self, cc: u8) -> Option<LearnedTarget> {
+        self.cc
+            .iter()
+            .rev()
+            .find(|(c, _)| *c == cc)
+            .map(|(_, t)| *t)
+    }
+
+    /// Bind a CC to a target, replacing any earlier bind of the same CC.
+    pub fn bind_cc(&mut self, cc: u8, target: LearnedTarget) {
+        self.cc.retain(|(c, _)| *c != cc);
+        self.cc.push((cc, target));
+    }
+
+    /// What an incoming note on a device channel becomes: the anchor's window, or the note
+    /// itself with no anchor learned. A 303's anchor is the lowest pitch of its 24-note
+    /// chromatic window; a drum machine's anchor is its lane 0, the following keys the
+    /// lanes in panel order.
+    pub fn adapt(&self, device: LiveDevice, note: u8) -> AdaptedNote {
+        let Some(anchor) = self.anchor(device) else {
+            return AdaptedNote::Play(note);
+        };
+        let Some(i) = note.checked_sub(anchor) else {
+            return AdaptedNote::Drop;
+        };
+        match device {
+            LiveDevice::Tb303_1 | LiveDevice::Tb303_2 => {
+                if i < 24 {
+                    AdaptedNote::Play(note)
+                } else {
+                    AdaptedNote::Drop
+                }
+            }
+            LiveDevice::Tr808 => match LANES_808.get(i as usize) {
+                Some(Some(gm)) => AdaptedNote::Play(*gm),
+                Some(None) => AdaptedNote::Accent,
+                None => AdaptedNote::Drop,
+            },
+            LiveDevice::Tr909 | LiveDevice::Sampler => match LANES_909.get(i as usize) {
+                Some(gm) => AdaptedNote::Play(*gm),
+                None => AdaptedNote::Drop,
+            },
+        }
     }
 }
 
@@ -1207,6 +1445,8 @@ const MAX_TICK: u32 = MAX_POSITION;
 const CHASE_TICKS: f64 = 4.0;
 /// How many pulse intervals the tempo is smoothed over (one beat's worth of pulses).
 const SMOOTH: usize = 24;
+/// The slave stops this long after the last clock activity (D8): 500 ms.
+const SLAVE_TIMEOUT_US: u64 = 500_000;
 /// A tempo floor of 34 BPM (the delay's `length` guard, `delay.rs`): below it the engine faults.
 const MIN_TEMPO: u32 = 34_000;
 /// A tempo ceiling of 300 BPM (well past anything musical).
@@ -1238,6 +1478,9 @@ pub struct ClockSync {
     following: bool,
     /// The timestamp of the previous 0xF8 pulse, to measure the interval.
     last_pulse: Option<u64>,
+    /// The timestamp of the last clock activity (a Start, Continue or pulse): the slave
+    /// stops [`SLAVE_TIMEOUT_US`] after it (D8).
+    last_activity: Option<u64>,
     /// The last `SMOOTH` pulse intervals, in `time` units, for a running mean.
     intervals: std::collections::VecDeque<u64>,
     /// The smoothed tempo, BPM*1000.
@@ -1262,6 +1505,7 @@ impl Default for ClockSync {
         Self {
             following: false,
             last_pulse: None,
+            last_activity: None,
             intervals: std::collections::VecDeque::with_capacity(SMOOTH),
             tempo: 120_000,
             sent_tempo: None,
@@ -1326,6 +1570,7 @@ impl ClockSync {
             }
         }
         self.last_pulse = Some(time);
+        self.last_activity = Some(time);
         if self.following {
             self.pulses = self.pulses.saturating_add(1);
             self.clock_tick = self.anchor_tick as f64 + self.pulses as f64 * TICKS_PER_PULSE as f64;
@@ -1341,9 +1586,9 @@ impl ClockSync {
         self.clock_tick = 0.0;
         self.pos_dirty = true;
         self.last_pulse = None;
+        self.last_activity = Some(time);
         self.intervals.clear();
         self.sent_tempo = None;
-        let _ = time;
         self.pending.clear();
         self.pending.push(Command::Stop);
         self.pending.push(Command::Locate(0));
@@ -1351,10 +1596,11 @@ impl ClockSync {
     }
 
     /// 0xFB Continue: resume from where the engine is, without relocating.
-    fn continue_(&mut self, _time: u64) {
+    fn continue_(&mut self, time: u64) {
         self.following = true;
         // the gap since Stop makes the next interval meaningless: start a fresh one
         self.last_pulse = None;
+        self.last_activity = Some(time);
         self.pending.push(Command::Play);
     }
 
@@ -1379,10 +1625,19 @@ impl ClockSync {
 
     /// Before each engine block (or UI idle tick): emit the pending transport Commands, then the
     /// tempo and position that keep the engine locked to the clock. `snap` is the player's
-    /// current [`Snapshot`] (for the chase).
-    pub fn tick(&mut self, snap: &Snapshot, out: &mut Vec<Command>) {
+    /// current [`Snapshot`] (for the chase). `now` is the same monotonic microsecond clock the
+    /// messages carry: the slave stops [`SLAVE_TIMEOUT_US`] after the last clock activity (D8).
+    pub fn tick(&mut self, now: u64, snap: &Snapshot, out: &mut Vec<Command>) {
         out.append(&mut self.pending);
         if !self.following {
+            return;
+        }
+        if let Some(last) = self.last_activity
+            && now.saturating_sub(last) >= SLAVE_TIMEOUT_US
+        {
+            self.following = false;
+            self.last_activity = None;
+            out.push(Command::Stop);
             return;
         }
         if self.sent_tempo != Some(self.tempo) {
@@ -1423,7 +1678,7 @@ mod clock_tests {
             feed(&mut c, &mut p, i * 20_833, &[0xF8]);
         }
         let mut out = Vec::new();
-        c.tick(&Snapshot::default(), &mut out);
+        c.tick(0, &Snapshot::default(), &mut out);
         assert!(!c.following());
         assert!(out.is_empty(), "expected no commands before Start");
     }
@@ -1441,7 +1696,7 @@ mod clock_tests {
         // 120 BPM -> 120_000 (2_500_000_000 / 20_833 = 120_001, the integer rounding)
         assert!((120_000..=121_000).contains(&c.tempo()), "{}", c.tempo());
         let mut out = Vec::new();
-        c.tick(&Snapshot::default(), &mut out);
+        c.tick(0, &Snapshot::default(), &mut out);
         // Start queued Stop, Locate(0), Play; tick emits them then Tempo + Position
         assert!(out.iter().any(|cmd| matches!(cmd, Command::Stop)));
         assert!(out.iter().any(|cmd| matches!(cmd, Command::Locate(0))));
@@ -1466,19 +1721,53 @@ mod clock_tests {
             feed(&mut c, &mut p, i * 20_833, &[0xF8]);
         }
         let mut out = Vec::new();
-        c.tick(&Snapshot::default(), &mut out);
+        c.tick(0, &Snapshot::default(), &mut out);
         out.clear();
         feed(&mut c, &mut p, 99_999_999, &[0xFC]); // Stop
-        c.tick(&Snapshot::default(), &mut out);
+        c.tick(0, &Snapshot::default(), &mut out);
         assert!(out.iter().any(|cmd| matches!(cmd, Command::Stop)));
         assert!(!c.following());
         out.clear();
         feed(&mut c, &mut p, 100_000_000, &[0xFB]); // Continue
-        c.tick(&Snapshot::default(), &mut out);
+        c.tick(0, &Snapshot::default(), &mut out);
         assert!(out.iter().any(|cmd| matches!(cmd, Command::Play)));
         assert!(c.following());
         // no Locate on Continue
         assert!(!out.iter().any(|cmd| matches!(cmd, Command::Locate(0))));
+    }
+
+    #[test]
+    fn slave_stops_500_ms_after_the_last_pulse() {
+        let mut c = ClockSync::new();
+        let mut p = Parser::default();
+        feed(&mut c, &mut p, 0, &[0xFA]);
+        for i in 1..=24 {
+            feed(&mut c, &mut p, i * 20_833, &[0xF8]);
+        }
+        let last = 24 * 20_833;
+        let mut out = Vec::new();
+        c.tick(last, &Snapshot::default(), &mut out); // drains the Start's pending
+        assert!(c.following());
+        out.clear();
+        // 499_999 us after the last pulse: still following, no Stop
+        c.tick(last + 499_999, &Snapshot::default(), &mut out);
+        assert!(c.following());
+        assert!(!out.iter().any(|cmd| matches!(cmd, Command::Stop)));
+        // 500_000 us after the last pulse: the slave stops, once
+        c.tick(last + 500_000, &Snapshot::default(), &mut out);
+        assert!(!c.following());
+        assert!(out.iter().any(|cmd| matches!(cmd, Command::Stop)));
+        out.clear();
+        c.tick(last + 1_000_000, &Snapshot::default(), &mut out);
+        assert!(out.is_empty());
+        // a Continue re-arms the clock, and the timeout runs from it
+        feed(&mut c, &mut p, last + 2_000_000, &[0xFB]);
+        c.tick(last + 2_000_000, &Snapshot::default(), &mut out);
+        assert!(c.following());
+        out.clear();
+        c.tick(last + 2_000_000 + 500_000, &Snapshot::default(), &mut out);
+        assert!(!c.following());
+        assert!(out.iter().any(|cmd| matches!(cmd, Command::Stop)));
     }
 
     #[test]
@@ -1489,7 +1778,7 @@ mod clock_tests {
         // SPP value 4 -> 4 * 48 = 192 ticks (one beat)
         feed(&mut c, &mut p, 1, &[0xF2, 4, 0]);
         let mut out = Vec::new();
-        c.tick(&Snapshot::default(), &mut out);
+        c.tick(0, &Snapshot::default(), &mut out);
         assert!(out.iter().any(|cmd| matches!(cmd, Command::Locate(192))));
     }
 
@@ -1507,7 +1796,7 @@ mod clock_tests {
             ..Snapshot::default()
         };
         let mut out = Vec::new();
-        c.tick(&snap, &mut out);
+        c.tick(0, &snap, &mut out);
         // a Locate back to the clock's tick (192) is emitted
         assert!(out.iter().any(|cmd| matches!(cmd, Command::Locate(192))));
     }
@@ -1538,11 +1827,14 @@ mod clock_tests {
 /// packets and reads the [`Snapshot`] back.
 ///
 /// [`MidiRouter::feed`] parses each packet's bytes once and routes them: real-time messages and
-/// the Song Position Pointer go to [`ClockSync`]; channel-voice messages (notes, control changes)
-/// go to [`StandardMapping`] when remote control is on. [`MidiRouter::tick`] then emits the
-/// [`Command`]s the engine needs — the clock's transport, tempo and position, and the mapping's
-/// knob/switch/mixer commands — and leaves the mapping's *view* [`Action`]s (bank, focus,
-/// instrument, keyboard mode) in [`MidiRouter::take_actions`] for the panel.
+/// the Song Position Pointer go to [`ClockSync`]; a note on a device channel (1..5) becomes a
+/// [`LiveNote`] — it plays the device live and never reaches the Standard Mapping; other
+/// channel-voice messages (notes, control changes) go to [`StandardMapping`] when remote control
+/// is on. [`MidiRouter::tick`] then emits the [`Command`]s the engine needs — the clock's
+/// transport, tempo and position, and the mapping's knob/switch/mixer commands — and leaves the
+/// mapping's *view* [`Action`]s (bank, focus, instrument, keyboard mode) in
+/// [`MidiRouter::take_actions`] for the panel and the live notes in
+/// [`MidiRouter::take_live_notes`] for the caller to turn into commands.
 ///
 /// When sync is on, the clock owns the transport, so the mapping's transport actions (Play, Stop,
 /// Record, Locate, sent by the Standard Mapping's transport notes 69–73) are dropped — mirroring
@@ -1556,6 +1848,23 @@ pub struct MidiRouter {
     pub mapping: StandardMapping,
     messages: Vec<Timed<Message>>,
     actions: Vec<Timed<Action>>,
+    /// The learned bindings' actions (a learned CC, or the CC that bound one): the
+    /// router emits them even with remote off — they are the user's own bindings,
+    /// not the Standard Mapping's.
+    learned_actions: Vec<Timed<Action>>,
+    /// The live notes [`MidiRouter::feed`] kept, drained by [`MidiRouter::take_live_notes`].
+    live: Vec<Timed<LiveNote>>,
+    /// The learned map (D5/D6): the adaptive anchors and the CC bindings.
+    learned: LearnedMap,
+    /// What Learn is armed to bind, if the UI armed it.
+    learn_armed: Option<LearnTarget>,
+    /// The binding Learn just made, for the UI's "last learned" field.
+    last_learned: Option<LearnedBinding>,
+    /// Whether the map changed since the caller last asked (a Learn bind or a Clear):
+    /// the caller persists it then.
+    learned_changed: bool,
+    /// The 808's AC key armed accent for the next hit, per device.
+    accent_armed: [bool; 5],
     /// Whether the engine follows a MIDI Clock (the clock owns the transport).
     sync: bool,
     /// Whether the Standard Mapping is on (channel-voice messages move the panel).
@@ -1570,6 +1879,13 @@ impl Default for MidiRouter {
             mapping: StandardMapping::new(),
             messages: Vec::new(),
             actions: Vec::new(),
+            learned_actions: Vec::new(),
+            live: Vec::new(),
+            learned: LearnedMap::default(),
+            learn_armed: None,
+            last_learned: None,
+            learned_changed: false,
+            accent_armed: [false; 5],
             sync: false,
             remote: false,
         }
@@ -1606,26 +1922,180 @@ impl MidiRouter {
         self.remote
     }
 
+    /// The learned map (the adaptive anchors and the CC bindings).
+    pub fn learned(&self) -> &LearnedMap {
+        &self.learned
+    }
+
+    /// Replace the learned map (the settings' `[midi.learn]`, at configure).
+    pub fn set_learned(&mut self, map: LearnedMap) {
+        self.learned = map;
+    }
+
+    /// Whether the map changed since the caller last asked (a Learn bind or a Clear):
+    /// the caller persists it then. Asking clears the flag.
+    pub fn take_learned_changed(&mut self) -> bool {
+        std::mem::replace(&mut self.learned_changed, false)
+    }
+
+    /// Arm Learn for a target (`None`: disarm).
+    pub fn arm_learn(&mut self, target: Option<LearnTarget>) {
+        self.learn_armed = target;
+    }
+
+    /// What Learn is armed to bind, if the UI armed it.
+    pub fn learn_armed(&self) -> Option<LearnTarget> {
+        self.learn_armed
+    }
+
+    /// The binding Learn just made, for the UI's "last learned" field.
+    pub fn last_learned(&self) -> Option<LearnedBinding> {
+        self.last_learned
+    }
+
+    /// Forget the whole learned map (the UI's Clear).
+    pub fn clear_learned(&mut self) {
+        self.learned.clear();
+        self.last_learned = None;
+        self.accent_armed = [false; 5];
+        self.learned_changed = true;
+    }
+
     /// Feed one received packet: `time` in microseconds, `bytes` the raw MIDI. Routes real-time
-    /// and SPP to the clock (always, so a Start begins a run even before the first knob move) and
-    /// channel-voice to the mapping when remote is on. The [`Parser`] keeps running status across
-    /// calls, as MIDI requires.
+    /// and SPP to the clock (always, so a Start begins a run even before the first knob move), a
+    /// note on a device channel to the live notes (always, so a keyboard plays without setup —
+    /// the mapping's channel is outside 1..5), and other channel-voice to the mapping when
+    /// remote is on. The [`Parser`] keeps running status across calls, as MIDI requires.
     pub fn feed(&mut self, time: u64, bytes: &[u8]) {
         self.messages.clear();
         self.parser.feed(time, bytes, &mut self.messages);
-        for m in &self.messages {
+        // by index: the loop mutates the router (Learn, the live notes) while it reads
+        for i in 0..self.messages.len() {
+            let m = self.messages[i];
             self.clock.message(m.time, &m.event);
+            if self.learn_feed(m.time, &m.event) {
+                continue;
+            }
+            // a learned CC wins over the Standard Mapping, even with remote off: it is the
+            // user's own binding
+            if let Message::ControlChange {
+                channel,
+                controller,
+                value,
+            } = m.event
+                && channel == self.mapping.channel
+                && let Some(target) = self.learned.cc_target(controller)
+            {
+                self.learned_actions.push(Timed {
+                    time: m.time,
+                    event: target.action(value),
+                });
+                continue;
+            }
+            // a note on a device channel plays the device live, through the adaptive map
+            let live = match m.event {
+                Message::NoteOn {
+                    channel,
+                    note,
+                    velocity,
+                } => LiveDevice::of_channel(channel)
+                    .map(|device| (device, note, velocity, velocity > 0)),
+                Message::NoteOff {
+                    channel,
+                    note,
+                    velocity,
+                } => LiveDevice::of_channel(channel).map(|device| (device, note, velocity, false)),
+                _ => None,
+            };
+            if let Some((device, note, velocity, on)) = live {
+                let i = device as usize;
+                match self.learned.adapt(device, note) {
+                    AdaptedNote::Play(gm) => {
+                        // the 808's AC key armed accent: this hit plays accented, then disarms
+                        let velocity = if on && self.accent_armed[i] {
+                            self.accent_armed[i] = false;
+                            velocity.max(orb_engine::tb303::ACCENT_VELOCITY)
+                        } else {
+                            velocity
+                        };
+                        self.live.push(Timed {
+                            time: m.time,
+                            event: LiveNote {
+                                device,
+                                note: gm,
+                                velocity,
+                                on,
+                            },
+                        });
+                    }
+                    AdaptedNote::Accent => {
+                        self.accent_armed[i] = on;
+                    }
+                    AdaptedNote::Drop => {}
+                }
+                continue;
+            }
             if self.remote {
                 self.mapping.message(m.time, &m.event, &mut self.actions);
             }
         }
     }
 
+    /// What Learn does with one message (D6): with a knob/switch target armed, the next CC
+    /// on the mapping channel binds to it (and drives it at once); with an anchor target
+    /// armed, the next note-on binds its note as the anchor (and does not play). True when
+    /// the message was consumed by Learn.
+    fn learn_feed(&mut self, time: u64, m: &Message) -> bool {
+        let Some(target) = self.learn_armed else {
+            return false;
+        };
+        match (target, *m) {
+            (
+                LearnTarget::Param(learned),
+                Message::ControlChange {
+                    channel,
+                    controller,
+                    value,
+                },
+            ) if channel == self.mapping.channel => {
+                self.learned.bind_cc(controller, learned);
+                self.learned_actions.push(Timed {
+                    time,
+                    event: learned.action(value),
+                });
+                self.last_learned = Some(LearnedBinding::Cc {
+                    cc: controller,
+                    target: learned,
+                });
+                self.learn_armed = None;
+                self.learned_changed = true;
+                true
+            }
+            (LearnTarget::Anchor(device), Message::NoteOn { note, velocity, .. })
+                if velocity > 0 =>
+            {
+                self.learned.set_anchor(device, note);
+                self.last_learned = Some(LearnedBinding::Anchor { device, note });
+                self.learn_armed = None;
+                self.learned_changed = true;
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Before each engine block (or UI idle tick): emit the clock's and the mapping's [`Command`]s
     /// into `out`. `snap` is the player's current [`Snapshot`] (the clock chases against it).
-    pub fn tick(&mut self, snap: &Snapshot, out: &mut Vec<Command>) {
+    /// `now` is the monotonic microsecond clock the messages carry (the clock's 500 ms stop).
+    /// The learned bindings' actions go out even with remote off.
+    pub fn tick(&mut self, now: u64, snap: &Snapshot, out: &mut Vec<Command>) {
         if self.sync {
-            self.clock.tick(snap, out);
+            self.clock.tick(now, snap, out);
+        }
+        for a in self.learned_actions.drain(..) {
+            if let Some(c) = a.event.command() {
+                out.push(c);
+            }
         }
         if self.remote {
             let mut kept = Vec::new();
@@ -1653,6 +2123,12 @@ impl MidiRouter {
     /// applies itself — none carries a [`Command`]. Cleared by the caller after it applies them.
     pub fn take_actions(&mut self) -> Vec<Timed<Action>> {
         std::mem::take(&mut self.actions)
+    }
+
+    /// The live notes [`MidiRouter::feed`] kept, in input order. Cleared by the caller after it
+    /// turns them into commands ([`LiveNote::command`]).
+    pub fn take_live_notes(&mut self) -> Vec<Timed<LiveNote>> {
+        std::mem::take(&mut self.live)
     }
 }
 
@@ -1762,7 +2238,7 @@ mod router_tests {
         // CC 7 value 64 (master level) on channel 1
         r.feed(0, &[0xB0, 7, 64]);
         let mut out = Vec::new();
-        r.tick(&Snapshot::default(), &mut out);
+        r.tick(0, &Snapshot::default(), &mut out);
         assert!(out.is_empty(), "remote off -> no commands");
     }
 
@@ -1771,7 +2247,7 @@ mod router_tests {
         let mut r = router(false, true);
         r.feed(0, &[0xB0, 7, 100]);
         let mut out = Vec::new();
-        r.tick(&Snapshot::default(), &mut out);
+        r.tick(0, &Snapshot::default(), &mut out);
         assert!(
             out.iter()
                 .any(|c| matches!(c, Command::MixerGlobal { id: 0, value: 100 }))
@@ -1781,10 +2257,11 @@ mod router_tests {
     #[test]
     fn sync_on_drops_mapping_transport_actions() {
         let mut r = router(true, true);
-        // note 69 (Play) on channel 1, then a Start from the clock
-        r.feed(0, &[0x90, 69, 100, 0xFA]);
+        // note 69 (Play) on the mapping's channel 16, then a Start from the clock
+        r.configure(true, true, 15);
+        r.feed(0, &[0x9F, 69, 100, 0xFA]);
         let mut out = Vec::new();
-        r.tick(&Snapshot::default(), &mut out);
+        r.tick(0, &Snapshot::default(), &mut out);
         // the clock's Play is there, the mapping's Play (note 69) is not (no double Play)
         let plays = out.iter().filter(|c| matches!(c, Command::Play)).count();
         assert_eq!(plays, 1, "exactly one Play (the clock's)");
@@ -1793,21 +2270,442 @@ mod router_tests {
     #[test]
     fn sync_off_keeps_mapping_transport_actions() {
         let mut r = router(false, true);
-        r.feed(0, &[0x90, 69, 100]); // note 69 = Play
+        // the mapping's channel is outside 1..5 (D2): note 69 (Play) on channel 16
+        r.configure(false, true, 15);
+        r.feed(0, &[0x9F, 69, 100]);
         let mut out = Vec::new();
-        r.tick(&Snapshot::default(), &mut out);
+        r.tick(0, &Snapshot::default(), &mut out);
         assert!(out.iter().any(|c| matches!(c, Command::Play)));
     }
 
     #[test]
     fn view_actions_are_kept_for_the_panel() {
         let mut r = router(false, true);
-        // note 65 on channel 1 -> Focus(0) (no command, a view action)
-        r.feed(0, &[0x90, 65, 100]);
-        r.tick(&Snapshot::default(), &mut Vec::new());
+        // the mapping's channel is outside 1..5 (D2): note 65 on channel 16 -> Focus(0)
+        r.configure(false, true, 15);
+        r.feed(0, &[0x9F, 65, 100]);
+        r.tick(0, &Snapshot::default(), &mut Vec::new());
         let acts = r.take_actions();
         assert!(acts.iter().any(|a| matches!(a.event, Action::Focus(0))));
         assert!(acts.iter().all(|a| a.event.command().is_none()));
+    }
+
+    /// A device-channel note is a live note, never a mapping action: note 69 on channel 1
+    /// would be Play in the mapping, but here it plays 303-1.
+    #[test]
+    fn device_channel_note_is_a_live_note_not_a_mapping_action() {
+        let mut r = router(false, true);
+        r.feed(0, &[0x90, 69, 100]);
+        let live = r.take_live_notes();
+        assert_eq!(
+            live.iter().map(|t| t.event).collect::<Vec<_>>(),
+            [LiveNote {
+                device: LiveDevice::Tb303_1,
+                note: 69,
+                velocity: 100,
+                on: true,
+            }]
+        );
+        let mut out = Vec::new();
+        r.tick(0, &Snapshot::default(), &mut out);
+        assert!(!out.iter().any(|c| matches!(c, Command::Play)));
+        assert!(r.take_actions().is_empty());
+    }
+
+    #[test]
+    fn channels_map_to_the_five_devices() {
+        let mut r = router(false, false);
+        r.feed(0, &[0x91, 60, 90, 0x92, 36, 80, 0x93, 38, 70, 0x94, 40, 60]);
+        let live: Vec<_> = r.take_live_notes().into_iter().map(|t| t.event).collect();
+        assert_eq!(
+            live.iter().map(|n| n.device).collect::<Vec<_>>(),
+            [
+                LiveDevice::Tb303_2,
+                LiveDevice::Tr808,
+                LiveDevice::Tr909,
+                LiveDevice::Sampler,
+            ]
+        );
+        assert_eq!(live[1].note, 36);
+    }
+
+    #[test]
+    fn velocity_zero_note_on_and_note_off_are_note_offs() {
+        let mut r = router(false, false);
+        r.feed(0, &[0x90, 60, 0, 0x80, 61, 64]);
+        let live: Vec<_> = r.take_live_notes().into_iter().map(|t| t.event).collect();
+        assert_eq!(
+            live,
+            [
+                LiveNote {
+                    device: LiveDevice::Tb303_1,
+                    note: 60,
+                    velocity: 0,
+                    on: false,
+                },
+                LiveNote {
+                    device: LiveDevice::Tb303_1,
+                    note: 61,
+                    velocity: 64,
+                    on: false,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn device_notes_play_with_remote_off() {
+        let mut r = router(false, false);
+        r.feed(0, &[0x90, 60, 100]);
+        assert_eq!(r.take_live_notes().len(), 1);
+    }
+
+    #[test]
+    fn mapping_channel_note_still_maps() {
+        let mut r = router(false, true);
+        r.configure(false, true, 15);
+        // note 69 (Play) on channel 16: the mapping's, not a live note
+        r.feed(0, &[0x9F, 69, 100]);
+        assert!(r.take_live_notes().is_empty());
+        let mut out = Vec::new();
+        r.tick(0, &Snapshot::default(), &mut out);
+        assert!(out.iter().any(|c| matches!(c, Command::Play)));
+    }
+
+    #[test]
+    fn live_note_commands() {
+        let on = LiveNote {
+            device: LiveDevice::Tb303_1,
+            note: 60,
+            velocity: 100,
+            on: true,
+        };
+        assert!(matches!(
+            on.command(None),
+            Some(Command::Note {
+                device: Device::Tb303_1,
+                note: 60,
+                velocity: 100,
+            })
+        ));
+        let off = LiveNote { on: false, ..on };
+        assert!(matches!(
+            off.command(None),
+            Some(Command::Note {
+                device: Device::Tb303_1,
+                note: 60,
+                velocity: 0,
+            })
+        ));
+        let sampler = LiveNote {
+            device: LiveDevice::Sampler,
+            note: 36,
+            velocity: 90,
+            on: true,
+        };
+        // no sampler module yet: dropped
+        assert!(sampler.command(None).is_none());
+        assert!(matches!(
+            sampler.command(Some(7)),
+            Some(Command::ModuleMidi { module: 7, .. })
+        ));
+    }
+
+    #[test]
+    fn learned_cc_wins_over_the_mapping() {
+        let mut r = router(false, true);
+        r.configure(false, true, 15);
+        r.set_learned(LearnedMap {
+            anchors: [None; 5],
+            cc: vec![(
+                7,
+                LearnedTarget::Knob {
+                    device: Device::Tb303_1,
+                    ctrl: 2,
+                },
+            )],
+        });
+        // CC 7 is the master level in the Standard Mapping; learned, it drives the knob
+        r.feed(0, &[0xBF, 7, 90]);
+        let mut out = Vec::new();
+        r.tick(0, &Snapshot::default(), &mut out);
+        assert!(out.iter().any(|c| matches!(
+            c,
+            Command::DeviceParam {
+                device: Device::Tb303_1,
+                ctrl: 2,
+                value: 90,
+            }
+        )));
+        assert!(
+            !out.iter()
+                .any(|c| matches!(c, Command::MixerGlobal { id: 0, .. }))
+        );
+    }
+
+    #[test]
+    fn learned_cc_works_with_remote_off() {
+        let mut r = router(false, false);
+        r.configure(false, false, 15);
+        r.set_learned(LearnedMap {
+            anchors: [None; 5],
+            cc: vec![(
+                7,
+                LearnedTarget::Button {
+                    device: Device::Tr808,
+                    ctrl: 0,
+                },
+            )],
+        });
+        r.feed(0, &[0xBF, 7, 100]);
+        let mut out = Vec::new();
+        r.tick(0, &Snapshot::default(), &mut out);
+        assert!(out.iter().any(|c| matches!(
+            c,
+            Command::DeviceParam {
+                device: Device::Tr808,
+                ctrl: 0,
+                value: 1,
+            }
+        )));
+    }
+
+    #[test]
+    fn learn_binds_a_cc_and_an_anchor() {
+        let mut r = router(false, true);
+        r.configure(false, true, 15);
+        r.arm_learn(Some(LearnTarget::Param(LearnedTarget::Knob {
+            device: Device::Tb303_1,
+            ctrl: 2,
+        })));
+        // a CC on another channel does not bind; the mapping's channel does
+        r.feed(0, &[0xB0, 23, 90]);
+        assert!(r.learn_armed().is_some());
+        r.feed(0, &[0xBF, 23, 90]);
+        assert_eq!(r.learn_armed(), None);
+        assert_eq!(
+            r.last_learned(),
+            Some(LearnedBinding::Cc {
+                cc: 23,
+                target: LearnedTarget::Knob {
+                    device: Device::Tb303_1,
+                    ctrl: 2,
+                },
+            })
+        );
+        assert_eq!(
+            r.learned().cc_target(23),
+            Some(LearnedTarget::Knob {
+                device: Device::Tb303_1,
+                ctrl: 2,
+            })
+        );
+        assert!(r.take_learned_changed());
+        // the binding CC also drove the knob at once
+        let mut out = Vec::new();
+        r.tick(0, &Snapshot::default(), &mut out);
+        assert!(out.iter().any(|c| matches!(
+            c,
+            Command::DeviceParam {
+                device: Device::Tb303_1,
+                ctrl: 2,
+                value: 90,
+            }
+        )));
+
+        // an anchor: the note binds and does not play
+        r.arm_learn(Some(LearnTarget::Anchor(LiveDevice::Tr808)));
+        r.feed(0, &[0x92, 48, 100]);
+        assert_eq!(r.learned().anchor(LiveDevice::Tr808), Some(48));
+        assert!(r.take_live_notes().is_empty());
+        assert_eq!(
+            r.last_learned(),
+            Some(LearnedBinding::Anchor {
+                device: LiveDevice::Tr808,
+                note: 48,
+            })
+        );
+    }
+
+    #[test]
+    fn ac_key_arms_accent_for_the_next_hit() {
+        let mut r = router(false, false);
+        r.set_learned(LearnedMap {
+            anchors: [None, None, Some(36), None, None],
+            cc: vec![],
+        });
+        // the AC key (anchor+0) plays nothing but arms accent
+        r.feed(0, &[0x92, 36, 100]);
+        assert!(r.take_live_notes().is_empty());
+        // the next hit (anchor+1 = BD) plays accented
+        r.feed(0, &[0x92, 37, 64]);
+        let live: Vec<_> = r.take_live_notes().into_iter().map(|t| t.event).collect();
+        assert_eq!(
+            live,
+            [LiveNote {
+                device: LiveDevice::Tr808,
+                note: 36,
+                velocity: 100,
+                on: true,
+            }]
+        );
+        // the arm is consumed: the following hit is unaccented
+        r.feed(0, &[0x92, 37, 64]);
+        let live: Vec<_> = r.take_live_notes().into_iter().map(|t| t.event).collect();
+        assert_eq!(
+            live,
+            [LiveNote {
+                device: LiveDevice::Tr808,
+                note: 36,
+                velocity: 64,
+                on: true,
+            }]
+        );
+    }
+
+    #[test]
+    fn clear_learned_resets_the_map() {
+        let mut r = router(false, false);
+        r.set_learned(LearnedMap {
+            anchors: [Some(48), None, None, None, None],
+            cc: vec![(
+                7,
+                LearnedTarget::Knob {
+                    device: Device::Tb303_1,
+                    ctrl: 2,
+                },
+            )],
+        });
+        r.clear_learned();
+        assert!(r.learned().is_empty());
+        assert!(r.take_learned_changed());
+        // and the 303 plays untranslated again
+        r.feed(0, &[0x90, 60, 100]);
+        let live: Vec<_> = r.take_live_notes().into_iter().map(|t| t.event).collect();
+        assert_eq!(
+            live,
+            [LiveNote {
+                device: LiveDevice::Tb303_1,
+                note: 60,
+                velocity: 100,
+                on: true,
+            }]
+        );
+    }
+}
+
+#[cfg(test)]
+mod learn_tests {
+    use super::*;
+
+    #[test]
+    fn anchor_303_is_a_chromatic_window() {
+        let mut map = LearnedMap::default();
+        // no anchor: notes play as-is
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 60), AdaptedNote::Play(60));
+        map.set_anchor(LiveDevice::Tb303_1, 48);
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 48), AdaptedNote::Play(48));
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 71), AdaptedNote::Play(71));
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 72), AdaptedNote::Drop);
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 47), AdaptedNote::Drop);
+        // a second key replaces the anchor
+        map.set_anchor(LiveDevice::Tb303_1, 36);
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 36), AdaptedNote::Play(36));
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 48), AdaptedNote::Play(48));
+        assert_eq!(map.adapt(LiveDevice::Tb303_1, 60), AdaptedNote::Drop);
+        // the other 303 is untouched
+        assert_eq!(map.adapt(LiveDevice::Tb303_2, 60), AdaptedNote::Play(60));
+    }
+
+    #[test]
+    fn anchor_808_maps_lanes_in_panel_order() {
+        let mut map = LearnedMap::default();
+        map.set_anchor(LiveDevice::Tr808, 36);
+        // AC BD SD LT MT HT RS CP CB CY OH CH
+        let want = [
+            AdaptedNote::Accent,
+            AdaptedNote::Play(36),
+            AdaptedNote::Play(38),
+            AdaptedNote::Play(43),
+            AdaptedNote::Play(47),
+            AdaptedNote::Play(50),
+            AdaptedNote::Play(37),
+            AdaptedNote::Play(39),
+            AdaptedNote::Play(56),
+            AdaptedNote::Play(49),
+            AdaptedNote::Play(46),
+            AdaptedNote::Play(42),
+        ];
+        for (i, w) in want.iter().enumerate() {
+            assert_eq!(map.adapt(LiveDevice::Tr808, 36 + i as u8), *w, "lane {i}");
+        }
+        assert_eq!(map.adapt(LiveDevice::Tr808, 48), AdaptedNote::Drop);
+        assert_eq!(map.adapt(LiveDevice::Tr808, 35), AdaptedNote::Drop);
+    }
+
+    #[test]
+    fn anchor_909_maps_lanes_in_panel_order() {
+        let mut map = LearnedMap::default();
+        map.set_anchor(LiveDevice::Tr909, 48);
+        // BD SD LT MT HT RS HC CH OH CR RD
+        let want = [36, 38, 43, 47, 50, 37, 62, 42, 46, 49, 51];
+        for (i, gm) in want.iter().enumerate() {
+            assert_eq!(
+                map.adapt(LiveDevice::Tr909, 48 + i as u8),
+                AdaptedNote::Play(*gm),
+                "lane {i}"
+            );
+        }
+        assert_eq!(map.adapt(LiveDevice::Tr909, 59), AdaptedNote::Drop);
+        // the sampler follows the 909's lanes
+        map.set_anchor(LiveDevice::Sampler, 48);
+        assert_eq!(map.adapt(LiveDevice::Sampler, 48), AdaptedNote::Play(36));
+        assert_eq!(map.adapt(LiveDevice::Sampler, 58), AdaptedNote::Play(51));
+    }
+
+    #[test]
+    fn clear_resets_the_map() {
+        let mut map = LearnedMap::default();
+        map.set_anchor(LiveDevice::Tr909, 48);
+        map.bind_cc(
+            23,
+            LearnedTarget::Knob {
+                device: Device::Tb303_1,
+                ctrl: 2,
+            },
+        );
+        assert!(!map.is_empty());
+        map.clear();
+        assert!(map.is_empty());
+        assert_eq!(map.adapt(LiveDevice::Tr909, 48), AdaptedNote::Play(48));
+        assert_eq!(map.cc_target(23), None);
+    }
+
+    #[test]
+    fn a_later_cc_bind_wins() {
+        let mut map = LearnedMap::default();
+        map.bind_cc(
+            23,
+            LearnedTarget::Knob {
+                device: Device::Tb303_1,
+                ctrl: 2,
+            },
+        );
+        map.bind_cc(
+            23,
+            LearnedTarget::Button {
+                device: Device::Tr808,
+                ctrl: 0,
+            },
+        );
+        assert_eq!(map.cc.len(), 1);
+        assert_eq!(
+            map.cc_target(23),
+            Some(LearnedTarget::Button {
+                device: Device::Tr808,
+                ctrl: 0,
+            })
+        );
     }
 }
 

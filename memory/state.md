@@ -3,6 +3,102 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração do MIDI standalone no main)
+
+- **O que é:** rebase dos 9 commits do `midi-standalone` (`2d54b5e`, base `0d7d8ea`)
+  sobre o main `fc6d30c` (clone 808/909 + sampler MIX). Um só conflito,
+  `memory/state.md` (entrada do plano vs entradas do main) — resolvido mantendo
+  o conteúdo do main + a entrada do plano no topo. Nada do clone nem do sampler
+  foi revertido: o diff final é o mesmo da frente original (20 arquivos,
+  +2558/−73).
+- **Gates (VM, `CARGO_BUILD_JOBS=1`, um alvo por vez):** fmt pinado
+  `nightly-2026-10-18` ok; `cargo check -p orb-engine -p orb-player -p orb-ui`
+  ok; clippy `-p orb-engine -p orb-player -p orb-ui --all-targets -D warnings`
+  ok; `orb-player --lib midi` **50/0**; `orb-engine --lib note` **35/0**;
+  `orb-ui --test midi` **4/0**; `corpus_golden` **4/4**; `orb-ui --lib`
+  **242/0/1** (main 237 + 5 testes novos de MIDI, 0 falhas); menu **80/0**,
+  interaction **23/0**, rbsx **2/2**. `scripts/qc.sh --ui` NÃO roda nesta VM
+  (sem headers ALSA) — mesma limitação de todas as frentes; os gates
+  direcionados acima cobrem o que a frente tocou. A lista das 9 falhas
+  conhecidas (`part_textures`/`skin`/`wired`) não foi re-medida aqui — o diff
+  não toca arte/skin/layout, e o clippy `--all-targets` prova que todos os
+  alvos de teste compilam; fica para o integrador/revisor.
+- **QC (skill qc-reborn-338): APROVADO** — m-7 (MIDI) no roadmap; `corpus_golden`
+  4/4 (músicas antigas byte-idênticas); sem mudança de formato (só live play);
+  skins/art intocados; 9 commits da frente com subjects `<área>: <o quê>`.
+- **Follow-up (NÃO feito aqui, por ordem):** o sampler NÃO tem `midi_event` —
+  notas do canal 5 são descartadas (roteamento pronto, `MidiRuntime` traduz
+  para `Command::ModuleMidi`). Implementar o `midi_event` do sampler é frente
+  própria (frente sampler-909), não desta integração.
+- **Integração:** merge `--no-ff` de `origin/midi-standalone` no main + push
+  (deploy do Pages fica com o principal).
+
+## 2026-12-05 (MIDI standalone R1 — passos 1–7; branch midi-standalone)
+
+- **O que é:** MIDI do standalone, R1 completa (plano `memory/midi-standalone-plano.md`,
+  passos 1–7). Commits: `2708114` (motor), `104e011` (router), `f4b468e` (Learn +
+  adaptativo), `7c19d54` (auto-detect), `8be1490` (clock), `0bc8d40` (UI). Todos
+  no push do branch `midi-standalone`.
+- **Motor:** `Device::midi_event` nas 303/808/909 nativas (delegam a
+  `live_note_on/off`; 808/909: note-off é no-op, as vozes decaem sozinhas). 303:
+  pitch = nota, accent em velocity >= 100, slide em notas sobrepostas.
+- **Router:** notas nos canais de dispositivo (1 = 303-1, 2 = 303-2, 3 = 808,
+  4 = 909, 5 = sampler) viram `LiveNote` e tocam; o canal do mapping passou a
+  16 por padrão (1..5 eram o default antigo; arquivo velho com canal 1..5 carrega
+  como 16). `MidiRuntime` traduz para `Command::Note` (fixos) ou
+  `Command::ModuleMidi` (sampler, quando houver módulo).
+- **Learn + adaptativo:** âncoras + faixa contígua em `orb-player/src/midi.rs`
+  (303 cromático 24 notas; 808/909 por lane; tecla AC da 808 arma accent no próximo
+  hit); CC aprendido vence o Standard Mapping e vale com remote off; persiste em
+  `[midi.learn]` (`"cc:device:ctrl:kind"`), e o runtime é a fonte da verdade —
+  `set_midi_settings` pega o mapa do runtime para não apagar um bind fresco.
+- **Auto-detect (D7):** sem porta escolhida, a primeira porta real vence a virtual;
+  re-scan a cada tick (decisão pura `rescan_decision`, testada sem hardware); porta
+  que some volta para a virtual (ou a próxima real), erro uma vez, sem travar.
+- **Clock (D8):** escravo para 500 ms após a última atividade de clock
+  (`ClockSync::tick`/`MidiRouter::tick` ganharam `now`); offset IN
+  (`input_offset_us`, ±1 s) e delay OUT (`output_delay_us`, 0..1 s) como settings;
+  trava do knob de tempo: `Link::push` descarta `Msg::Global { id: 4 }` quando
+  travado (o `send` do clock não é afetado); a trava não existia antes — o
+  comentário do menu afirmava, mas nada consultava `syncing()`.
+- **UI:** Options > MIDI... abre a janela (padrão da janela de áudio): portas
+  (ativa marcada), sync, offset/delay, remote + canal 6..16, Learn (alvo
+  knob/button/anchor, último aprendido, lista, Clear). A App persiste o mapa
+  após o tick seguinte a um bind/Clear e passa o id do módulo sampler do rack
+  para o runtime a cada frame.
+- **Docs:** `docs/midi.md` §3 (camada agora inclui live play, Learn, adaptativo,
+  clock, auto-detect) e §4.3 (task-194 decidida 2026-12-05, ordem do Elton).
+- **Lacuna que fica (sampler):** o sampler ainda não tem módulo nem `midi_event`
+  (frente sampler-909) — notas do canal 5 são descartadas até lá; o roteamento
+  (`set_sampler_module` a cada frame) já está pronto.
+- **Build:** VM carregada (3 frentes em paralelo): `cargo check -p orb-ui --lib`
+  levou ~14 min; o primeiro build de teste do orb-ui levou ~90 min, os
+  incrementais 2–5 min. Não matar um build lento — ele progride.
+- **Próximo passo:** QC skill + gates finais (fmt, clippy, orb-player midi,
+  orb-ui lib + tests/midi, corpus_golden, suite orb-ui vs baseline) e o merge
+  no main pelo supervisor. Fora do escopo: Quick Mapping editável e Program
+  Synth from Keyboard (próximos passos do R1), VST, DJ.
+
+## 2026-12-05 (MIDI standalone R1 — plano; branch midi-standalone)
+
+- **O que é:** plano da frente MIDI do standalone (`memory/midi-standalone-plano.md`),
+  ordem do Elton 04:00/04:14 — roda em paralelo com o clone 808/909 e o rework do
+  sampler. Escopo: sync master/slave, leitura nativa de teclados, MIDI Learn,
+  mapeamento adaptativo (303 = teclas/notas, 808/909/sampler = batidas por tecla).
+- **Decisão registrada (task-194): tocar ao vivo SIM** — ordem direta do Elton
+  04:00; o original não tocava por nota (`docs/midi.md` §4), o standalone passa a
+  tocar. Canais dos dispositivos = os do plugin (ch 1 = 303-1, ch 2 = 303-2,
+  ch 3 = 808, ch 4 = 909, ch 5 = sampler 3-M4T1C).
+- **Lacunas verificadas no main 0d7d8ea:** `Device::midi_event` é no-op salvo o
+  VSTi (`frame/mod.rs:338`); sem Learn, sem adaptativo, sem auto-detect (a porta
+  virtual é criada quando não há porta nomeada); sem parada do escravo em 500 ms
+  e sem offset IN / delay OUT. O resto existe: Parser/StandardMapping/ClockSync/
+  ClockMaster/MidiRouter, portas midir, MidiRuntime, `Command::ModuleMidi`.
+- **Próximo passo:** implementar os passos 1–7 do plano (motor → router → Learn +
+  adaptativo → auto-detect → clock → UI → docs/gates). Não tocar em skins/layout
+  nem no sampler por dentro; o mapa adaptativo mora em `orb-player/src/midi.rs`
+  para o VST reutilizar depois.
+
 ## 2026-12-05 (Merge do clone ORB-808/909 no main)
 
 - Merge `--no-ff` de `origin/orb-808-909-clone` (`a890dfc`, 12 commits) no main

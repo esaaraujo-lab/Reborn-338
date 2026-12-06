@@ -462,6 +462,9 @@ pub struct Link {
     /// The pattern whose steps the model shows, per section.
     shown: [Option<u8>; 4],
     backlog: VecDeque<Command>,
+    /// While the MIDI Clock is followed, the tempo knob is locked (D8): the clock owns the
+    /// tempo, so [`Link::push`] drops the panel's tempo messages.
+    tempo_locked: bool,
     /// The engine's frame count when the last commands were queued.
     mark: u64,
     /// The `mark` whose engine values the panel took last ([`Link::follow`]).
@@ -569,6 +572,7 @@ impl Link {
             row_pattern: [0; 4],
             shown: [None; 4],
             backlog: VecDeque::new(),
+            tempo_locked: false,
             mark: 0,
             taken: u64::MAX,
             fresh: false,
@@ -1259,8 +1263,19 @@ impl Link {
         self.backlog.push_back(c);
     }
 
-    /// Queues the player's command for `m` behind the backlog and logs `m`.
+    /// Lock (or unlock) the tempo knob: while the MIDI Clock is followed, the clock owns the
+    /// tempo. The App sets it each frame from the runtime. [`Link::send`] (the MIDI clock's
+    /// own Tempo commands) is not affected.
+    pub fn set_tempo_locked(&mut self, locked: bool) {
+        self.tempo_locked = locked;
+    }
+
+    /// Queues the player's command for `m` behind the backlog and logs `m`. While the tempo
+    /// knob is locked, the panel's tempo message is dropped (neither queued nor logged).
     fn push(&mut self, m: Msg) {
+        if self.tempo_locked && matches!(m, Msg::Global { id: 4, .. }) {
+            return;
+        }
         if let Some(c) = Self::command(&m) {
             self.backlog.push_back(c);
         }
@@ -1510,5 +1525,35 @@ mod tests {
                 Some(5)
             );
         }
+    }
+
+    #[test]
+    fn the_tempo_lock_drops_only_tempo_messages() {
+        let (mut link, _audio) = Link::new(Arc::new(Tables::new()), None);
+        let tempo = Msg::Global {
+            id: 4,
+            value: 120_000,
+        };
+        let locate = Msg::Global { id: 8, value: 0 };
+        // unlocked: both queue
+        link.push(tempo.clone());
+        link.push(locate.clone());
+        assert_eq!(link.backlog.len(), 2);
+        link.backlog.clear();
+        // locked: the tempo message is dropped (neither queued nor logged), other
+        // messages still queue
+        link.set_tempo_locked(true);
+        link.log = Some(Vec::new());
+        link.push(tempo.clone());
+        link.push(locate.clone());
+        assert_eq!(link.backlog.len(), 1);
+        assert!(link.backlog.iter().any(|c| matches!(c, Command::Locate(0))));
+        assert!(link.log.as_ref().is_some_and(|l| l.len() == 1));
+        // unlocking lets tempo through again
+        link.set_tempo_locked(false);
+        link.backlog.clear();
+        link.push(tempo);
+        assert!(link.backlog.iter().any(|c| matches!(c, Command::Tempo(_))));
+        assert!(link.log.as_ref().is_some_and(|l| l.len() == 2));
     }
 }
