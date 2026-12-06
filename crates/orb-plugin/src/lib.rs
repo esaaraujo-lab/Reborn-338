@@ -150,9 +150,100 @@ pub fn midi_message(e: &NoteEvent<()>) -> Option<Message> {
 }
 
 impl OrbPlugin {
+    /// One machine alone (suite plan §2): the parameters and main-thread state of a
+    /// single-machine plugin.
+    pub fn new_single(kind: crate::single::Kind) -> Self {
+        // the earliest point of ours inside the host's createInstance (task-304)
+        plugin_log::created();
+        OrbPlugin {
+            params: Arc::new(OrbParams::new_single(kind)),
+            core: None,
+            events: Vec::with_capacity(MAX_EVENTS),
+        }
+    }
+
     /// The parameters and the main thread's calls (the editor's handle).
     pub fn orb_params(&self) -> &Arc<OrbParams> {
         &self.params
+    }
+
+    /// Activates the process side for the host's rate: the core, and the latency to report.
+    /// Shared by the rack plugin and the single-machine plugins.
+    pub fn activate_core(&mut self, rate: u32) -> u32 {
+        // which library runs, for a test that drives a real host (only with the plugin log on;
+        // task-244, task-260)
+        plugin_log::activated(rate);
+        // the old player is dropped here, on the main thread
+        self.core = None;
+        let core = instance::core(&self.params, rate);
+        let latency = core.latency();
+        self.core = Some(core);
+        latency
+    }
+
+    /// One process call with the host's events already collected: the audio half, shared by
+    /// the rack plugin and the single-machine plugins.
+    pub fn process_events(
+        &mut self,
+        buffer: &mut Buffer,
+        aux: &mut AuxiliaryBuffers,
+        transport: &HostTransport,
+        events: &[HostEvent],
+    ) -> ProcessStatus {
+        let values = self.params.values();
+        // the aux outputs the host gave buffers for: nice-plug gives an empty slice for a bus
+        // without one (`wrapper/util/buffer_management.rs`), which is skipped
+        let mut buses: AuxOut = [const { None }; core::AUX_OUTPUTS];
+        for (slot, b) in buses.iter_mut().zip(aux.outputs.iter_mut()) {
+            if let [l, r, ..] = b.as_slice()
+                && !l.is_empty()
+                && !r.is_empty()
+            {
+                *slot = Some([&mut **l, &mut **r]);
+            }
+        }
+        let out = buffer.as_slice();
+        match (&mut self.core, out) {
+            (Some(core), [l, r, ..]) => {
+                core.process_aux(l, r, &mut buses, &values, transport, events)
+            }
+            (_, out) => {
+                for ch in out.iter_mut() {
+                    ch.fill(0.0);
+                }
+                for [l, r] in buses.iter_mut().flatten() {
+                    l.fill(0.0);
+                    r.fill(0.0);
+                }
+            }
+        }
+        ProcessStatus::KeepAlive
+    }
+}
+
+/// The host MIDI messages of one process call, collected into `events` (no allocation past
+/// its capacity), and the transport of the same call. Shared by the rack plugin and the
+/// single-machine plugins, whose contexts differ by plugin type.
+pub fn collect_events<P: Plugin>(
+    events: &mut Vec<HostEvent>,
+    context: &mut impl ProcessContext<P>,
+) -> HostTransport {
+    events.clear();
+    while let Some(e) = context.next_event() {
+        if let Some(m) = midi_message(&e)
+            && events.len() < events.capacity()
+        {
+            events.push(HostEvent {
+                frame: e.timing(),
+                message: m,
+            });
+        }
+    }
+    let t = context.transport();
+    HostTransport {
+        playing: t.playing,
+        tempo: t.tempo,
+        pos_beats: t.pos_beats(),
     }
 }
 
@@ -216,14 +307,7 @@ impl Plugin for OrbPlugin {
         context: &mut impl ActivateContext<Self>,
     ) -> bool {
         let rate = config.sample_rate.round() as u32;
-        // which library runs, for a test that drives a real host (only with the plugin log on;
-        // task-244, task-260)
-        plugin_log::activated(rate);
-        // the old player is dropped here, on the main thread
-        self.core = None;
-        let core = instance::core(&self.params, rate);
-        context.set_latency_samples(core.latency());
-        self.core = Some(core);
+        context.set_latency_samples(self.activate_core(rate));
         true
     }
 
@@ -235,51 +319,8 @@ impl Plugin for OrbPlugin {
     ) -> ProcessStatus {
         // the host's MIDI, into the buffer made at construction (no allocation: a message past
         // its capacity is dropped)
-        self.events.clear();
-        while let Some(e) = context.next_event() {
-            if let Some(m) = midi_message(&e)
-                && self.events.len() < self.events.capacity()
-            {
-                self.events.push(HostEvent {
-                    frame: e.timing(),
-                    message: m,
-                });
-            }
-        }
-        let t = context.transport();
-        let transport = HostTransport {
-            playing: t.playing,
-            tempo: t.tempo,
-            pos_beats: t.pos_beats(),
-        };
-        let values = self.params.values();
-        // the aux outputs the host gave buffers for: nice-plug gives an empty slice for a bus
-        // without one (`wrapper/util/buffer_management.rs`), which is skipped
-        let mut buses: AuxOut = [const { None }; core::AUX_OUTPUTS];
-        for (slot, b) in buses.iter_mut().zip(aux.outputs.iter_mut()) {
-            if let [l, r, ..] = b.as_slice()
-                && !l.is_empty()
-                && !r.is_empty()
-            {
-                *slot = Some([&mut **l, &mut **r]);
-            }
-        }
-        let out = buffer.as_slice();
-        match (&mut self.core, out) {
-            (Some(core), [l, r, ..]) => {
-                core.process_aux(l, r, &mut buses, &values, &transport, &self.events)
-            }
-            (_, out) => {
-                for ch in out.iter_mut() {
-                    ch.fill(0.0);
-                }
-                for [l, r] in buses.iter_mut().flatten() {
-                    l.fill(0.0);
-                    r.fill(0.0);
-                }
-            }
-        }
-        ProcessStatus::KeepAlive
+        let transport = collect_events(&mut self.events, context);
+        self.process_events(buffer, aux, &transport, &self.events)
     }
 }
 

@@ -1,0 +1,32 @@
+[package]
+name = "orb-plugin-single"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Reborn 338 as four single-machine VST3 instrument plugins (nice-plug)"
+
+[lib]
+name = "orb_plugin_single"
+# The plugin library the bundles hold (cdylib), and a lib for the tests.
+crate-type = ["cdylib", "lib"]
+
+[features]
+default = []
+303 = []
+808 = []
+909 = []
+sampler = []
+
+[dependencies]
+orb-plugin = { path = "../orb-plugin" }
+orb-ui = { path = "../orb-ui", default-features = false }
+# The plugin framework (ISC), the community fork of nih-plug; its VST3 bindings are the `vst3`
+# crate (MIT OR Apache-2.0). No logger.
+nice-plug = { version = "0.4.2", default-features = false, features = ["vst3", "editor"] }
+
+[dev-dependencies]
+# tests/exports.rs loads the built plugin library as a host does: the VST3 C API (the
+# versions nice-plug uses; MIT OR Apache-2.0) and the dynamic loader (ISC).
+vst3 = "0.3.0"
+libloading = "0.8.9"

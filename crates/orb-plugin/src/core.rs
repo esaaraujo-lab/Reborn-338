@@ -537,10 +537,76 @@ impl Engine {
         }
     }
 
+    /// The message as a single-machine plugin hears it: channel 1 (index 0) as the instance's
+    /// section channel; the other section channels (another machine's) dropped; every other
+    /// channel untouched. `None` for the rack, and when the message is dropped.
+    fn single_message(&self, m: Message) -> Option<Message> {
+        let Some(target) = self.shared.single_channel() else {
+            return Some(m);
+        };
+        Some(match m {
+            Message::NoteOn {
+                channel: 0,
+                note,
+                velocity,
+            } => Message::NoteOn {
+                channel: target,
+                note,
+                velocity,
+            },
+            Message::NoteOn {
+                channel: 1..=3, ..
+            } => return None,
+            Message::NoteOff {
+                channel: 0,
+                note,
+                velocity,
+            } => Message::NoteOff {
+                channel: target,
+                note,
+                velocity,
+            },
+            Message::NoteOff {
+                channel: 1..=3, ..
+            } => return None,
+            Message::PolyPressure {
+                channel: 0,
+                note,
+                pressure,
+            } => Message::PolyPressure {
+                channel: target,
+                note,
+                pressure,
+            },
+            Message::PolyPressure {
+                channel: 1..=3, ..
+            } => return None,
+            Message::ControlChange {
+                channel: 0,
+                controller,
+                value,
+            } => Message::ControlChange {
+                channel: target,
+                controller,
+                value,
+            },
+            Message::ControlChange {
+                channel: 1..=3, ..
+            } => return None,
+            m => m,
+        })
+    }
+
     /// One host MIDI message.
     fn message(&mut self, m: &Message) {
         // the MIDI LED counts it even in the preview, which ignores it
         self.audio.midi_received(1);
+        // a single-machine plugin hears channel 1 as its instance's section channel; the
+        // other section channels are another machine's and are dropped
+        let Some(m) = self.single_message(*m) else {
+            return;
+        };
+        let m = &m;
         if self.previewing() {
             return;
         }
