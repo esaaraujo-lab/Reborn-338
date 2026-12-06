@@ -498,16 +498,22 @@ mod tests {
             if !((4.0..18.0).contains(&y) || (74.0..84.0).contains(&y)) {
                 return None;
             }
-            // the legend's segments, spread by 448/366: AC 26.9 from 4.9, BD..HT
-            // 51.4 from 31.8, RS..RC 25.7 from 288.9; the row is open to the left
-            // (x < 31.8 is AC). The same float maths as `select_hit` over the
-            // skin's segments, so the two agree on every quarter pixel.
-            let i = if x < 31.8 {
+            // the legend's segments, spread by 448/366, in the absolute
+            // coordinates the skin stores (origin 90.0): AC to 121.8, BD..HT
+            // 51.4 from 121.8, RS..RC 25.7 from 378.9; the row is open to the
+            // left (x < 121.8 is AC). Absolute on purpose: 31.8 and 25.7 are
+            // not exact in f32, so the section-relative maths rounds a
+            // boundary quarter pixel the other way than the skin does (57.5
+            // gave step 0 in the skin and 1 here); the pinned numbers are
+            // still the intended spread, only expressed as the skin stores
+            // them, so the test still fails when the art drifts.
+            let xa = crate::layout::TR909_ORIGIN.0 + x;
+            let i = if xa < 121.8 {
                 0
-            } else if x < 288.9 {
-                1 + ((x - 31.8) / 51.4).floor() as i32
+            } else if xa < 378.9 {
+                1 + ((xa - 121.8) / 51.4).floor() as i32
             } else {
-                6 + ((x - 288.9) / 25.7).floor() as i32
+                6 + ((xa - 378.9) / 25.7).floor() as i32
             };
             (0..=11).contains(&i).then_some(i as usize)
         }
@@ -518,7 +524,11 @@ mod tests {
         }
 
         pub fn tr909_step(x: f32) -> Option<usize> {
-            let i = ((x - 31.8) / 25.7).floor();
+            // the strip the skin stores is absolute (x 121.8 = 90.0 + 31.8,
+            // cell 25.7): the reference uses the same absolute maths, so a
+            // boundary quarter pixel cannot round one way in the skin and
+            // the other here (see `tr909_hit`).
+            let i = ((crate::layout::TR909_ORIGIN.0 + x - 121.8) / 25.7).floor();
             (0.0..16.0).contains(&i).then_some(i as usize)
         }
     }

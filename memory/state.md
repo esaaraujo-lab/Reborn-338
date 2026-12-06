@@ -2657,13 +2657,24 @@ botão/lane continua, cada sample no seu lugar).
 - **Não tocado.** 808 (placa de outro agente), 303s (só leitura como
   referência; medidas: sem vão), rack de efeitos superior, motor (só
   layout/arte/fiação de UI).
-
-- Gates no resultado do rebase (HEAD `b261c1f`): fmt pinado OK, `cargo check
-  -p orb-ui` OK, art 407×3 0 problemas, rbs 40+4, engine sampler 18,
-  interaction 23/23, menu 80/80, rbsx 2/2, corpus_golden 4/4. Lib 236/0/1 +
-  1 falha: `layout_has_every_control` — minha conta 841 estava errada; a
-  contagem verdadeira é 840 (a fileira antiga do sampler tinha 97 controles,
-  não 96 — o comentário do clone dizia "ondamoler 70", o TSV tem 71; 827 + 13
-  = 840, i.e. 730 + 110). Corrigido o teste (840, contagem por seção) —
-  lib 237/0/1. As falhas conhecidas não cresceram (as mesmas 9 + teto
-  frame_cost, por nome: wired, skin, part_textures).
+- **Gates (05/12, após o espalhamento).** Art `gen`+`check`: 407 parts × 3
+  scales, 0 problemas. fmt pinado `nightly-2026-10-18`: ok. `cargo check
+  -p orb-ui`: ok (1 warning de imports não usados, corrigido em 8b60485).
+  Testes mirados: menu 80/80, interaction 23/23, rbsx 2/2; lib 234/237
+  (1 ignorado) + 3 falhas DO espalhamento, corrigidas nesta branch: (1)
+  `the_modern_skin_hits_as_the_constants_did` — 31,8/25,7 não são exatos
+  em f32 e o quarto de pixel 57,5 arredondava para um lado no skin e para
+  o outro no `before` (step 0 vs 1); o `before` passou a calcular nas
+  coordenadas absolutas do skin (strip 121,8; segmentos 121,8/378,9), que
+  continuam fixando a geometria pretendida; (2)(3) `the_focused_skin_holds_one_row`
+  e `the_tall_panel_grows_its_rows` — expectativas com as coordenadas
+  antigas (`tr909.step1` 119,0→125,5; `ondamoler.load` 396,0→464,6).
+  **Pré-existentes no main (não desta branch):** `wired` falha igual no
+  main 197b566 e nesta branch — 39 passed, 6 failed, os MESMOS 6 testes
+  (verificado rodando o binário `wired` do main numa worktree temporária
+  `Reborn-338-main-check`, removida depois): contagem de knobs 95 vs 210
+  no main (216 aqui, +6 `mixs3m` do merge), duplo-clique no
+  `tb303_1.cutoff`, `knob_default` sem default para um knob, display
+  `pcf.pattern` 0 vs 24, loop da música nova 4 compassos vs 1 esperado
+  (transport + wind bar). Não corrigidos aqui — fora do escopo de layout;
+  decisão do supervisor (frente separada ou aceitar como débito do main).
