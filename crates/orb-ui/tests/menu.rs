@@ -602,7 +602,17 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         },
     ];
     let mod_name = opened.engine.mod_name.clone();
-    let song = compose(&base, &panel, &link, &mod_name, &modules, &[], None, None, None);
+    let song = compose(
+        &base,
+        &panel,
+        &link,
+        &mod_name,
+        &modules,
+        &[],
+        None,
+        None,
+        None,
+    );
     assert_eq!(song.rkit, base.rkit);
     let entries = &song.rack.as_ref().unwrap().entries;
     assert_eq!(entries.len(), 3);
@@ -619,7 +629,17 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
     assert_eq!(back.rkit, song.rkit);
     assert_eq!(back.rack, song.rack);
     // a changed mod rewrites RKIT from the new mod, both machines on it
-    let song = compose(&base, &panel, &link, "Other Mod", &modules, &[], None, None, None);
+    let song = compose(
+        &base,
+        &panel,
+        &link,
+        "Other Mod",
+        &modules,
+        &[],
+        None,
+        None,
+        None,
+    );
     assert_eq!(
         song.rkit,
         Some(rbs::Rkit {
