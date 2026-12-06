@@ -4236,11 +4236,12 @@ fn repacked_mod(dir: &Path, name: &str, change: impl Fn(&str, &mut Vec<u8>) -> b
     path
 }
 
-/// task-309: the 808's mod window shows the embedded standard mod's splash for a mod with no
-/// splash picture or one that does not decode, and its own for a mod that has one; Mods > Info
-/// keeps saying "This mod has no splash picture." for those two.
+/// task-309: Mods > Info keeps saying "This mod has no splash picture." for a
+/// mod with no splash picture or one that does not decode. (The 808's mod
+/// window half of this test went with the window: it showed the embedded
+/// standard mod's splash for those two, and its own for a mod that has one.)
 #[test]
-fn the_mod_window_falls_back_to_the_standard_splash_and_info_does_not() {
+fn the_mod_info_says_no_splash_picture_for_mods_without_one() {
     let dir = tempfile::tempdir().unwrap();
     let is_splash = |n: &str| n.eq_ignore_ascii_case("splash.jpg");
     let none = repacked_mod(dir.path(), "NoSplash", |n, _| !is_splash(n));
@@ -4264,27 +4265,13 @@ fn the_mod_window_falls_back_to_the_standard_splash_and_info_does_not() {
     for _ in 0..3 {
         h.frame(vec![]);
     }
-    let standard = h
-        .app
-        .splash_in_frame_size()
-        .expect("the built-in kit's splash");
-    assert_eq!(standard, [256, 256]);
-    for (path, size, info_says_none) in [
-        (&none, standard, true),
-        (&broken, standard, true),
-        (&own, [16, 24], false),
-    ] {
+    for (path, info_says_none) in [(&none, true), (&broken, true), (&own, false)] {
         h.app.use_kit(Kit::Mod(path.clone()));
         let mut shapes = String::new();
         h.app.command(Cmd::ModInfo);
         for _ in 0..8 {
             shapes = h.frame_shapes(vec![]);
         }
-        assert_eq!(
-            h.app.splash_in_frame_size(),
-            Some(size),
-            "{path:?}: the 808's window"
-        );
         assert_eq!(
             shapes.contains("This mod has no splash picture."),
             info_says_none,

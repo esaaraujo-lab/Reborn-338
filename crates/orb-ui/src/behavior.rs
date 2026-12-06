@@ -183,10 +183,11 @@ pub struct SelectArea {
 
 /// The instrument under a point (skin units), tested against a drum machine's hit areas in
 /// order: the first area whose rows hold `y` (and whose columns hold `x`, unless it is open
-/// to the left) answers. The original's numbers (section pixels): the 808's legend row x
-/// 10..274, y 71..85, 12 cells of 22, and upper labels x 78..184, y 43..55, the slots 3..7;
-/// the 909's legend row y 4..18 and name row y 74..84, AC to x 26, BD..HT 42 apart from 26,
-/// RS..RC 21 apart from 236 (docs/ui_spec.md sections 6 and 7).
+/// to the left) answers. The hit areas (section pixels): the 808's legend row x 12.2..445.4,
+/// y 71..85, 12 cells of 36.1, and upper labels x 123.1..303.6, y 43..55, the slots 3..7 —
+/// the ORB's spread by 448/366, so the row runs to the MIX column; the 909's legend row
+/// y 4..18 and name row y 74..84, AC to x 26, BD..HT 42 apart from 26, RS..RC 21 apart from
+/// 236 (docs/ui_spec.md sections 6 and 7).
 pub fn select_hit(areas: &[SelectArea], x: f32, y: f32) -> Option<usize> {
     for a in areas {
         if !(a.y..a.y + a.h).contains(&y) {
@@ -208,8 +209,8 @@ pub fn select_hit(areas: &[SelectArea], x: f32, y: f32) -> Option<usize> {
 }
 
 /// The step under `x` of a step strip starting at `x0` with cells `cell` wide (skin units):
-/// 0..16 (the original's 808: 16 cells of 16 px from x 14 of the section; the 909: of 21 px
-/// from x 26).
+/// 0..16 (the 808: 16 cells of 26.9 px from x 9.6 of the section, the ORB's spread by
+/// 448/366; the 909: of 21 px from x 26).
 pub fn strip_step(x0: f32, cell: f32, x: f32) -> Option<usize> {
     let i = ((x - x0) / cell).floor();
     (0.0..16.0).contains(&i).then_some(i as usize)
@@ -481,15 +482,23 @@ mod tests {
         strip_step(x0, cell, o + x)
     }
 
-    /// The hit maths before the skin layer (task-266), constants of the original in section
+    /// The hit maths before the skin layer (task-266), the reference in section
     /// pixels: the skin's data must give the same answers everywhere.
     mod before {
         pub fn tr808_hit(x: f32, y: f32) -> Option<usize> {
-            if (71.0..85.0).contains(&y) && (10.0..274.0).contains(&x) {
-                return Some(((x - 10.0) / 22.0) as usize);
+            // the legend and upper rows, spread by 448/366, in the absolute
+            // coordinates the skin stores (origin 90.0): legend 102.2..535.4,
+            // 12 cells of 36.1; upper 213.1..393.6, 5 cells of 36.1, slots 3..7.
+            // Absolute on purpose: 12.2 and 36.1 are not exact in f32, so the
+            // section-relative maths rounds a boundary quarter pixel the other
+            // way than the skin does (the 909's spread hit the same; see its
+            // `tr909_hit` on the layout-review branch).
+            let xa = crate::layout::TR808_ORIGIN.0 + x;
+            if (71.0..85.0).contains(&y) && (102.2..535.4).contains(&xa) {
+                return Some(((xa - 102.2) / 36.1) as usize);
             }
-            if (43.0..55.0).contains(&y) && (78.0..184.0).contains(&x) {
-                return Some(((x - 78.0) / 22.0) as usize + 3);
+            if (43.0..55.0).contains(&y) && (213.1..393.6).contains(&xa) {
+                return Some(((xa - 213.1) / 36.1) as usize + 3);
             }
             None
         }
@@ -510,7 +519,10 @@ mod tests {
         }
 
         pub fn tr808_step(x: f32) -> Option<usize> {
-            let i = ((x - 14.0) / 16.0).floor();
+            // the strip the skin stores is absolute (x 99.6 = 90.0 + 9.6, cell
+            // 26.9): the reference uses the same absolute maths, so a boundary
+            // quarter pixel cannot round one way in the skin and the other here.
+            let i = ((crate::layout::TR808_ORIGIN.0 + x - 99.6) / 26.9).floor();
             (0.0..16.0).contains(&i).then_some(i as usize)
         }
 
@@ -530,7 +542,7 @@ mod tests {
         // every quarter pixel of the sections and 100 px around them (a drag leaves the area)
         for yi in -400..(115 + 100) * 4 {
             let y = yi as f32 / 4.0;
-            for xi in -400..(366 + 100) * 4 {
+            for xi in -400..(518 + 100) * 4 {
                 let x = xi as f32 / 4.0;
                 assert_eq!(
                     select_hit(&a8, o8.0 + x, o8.1 + y),
@@ -544,7 +556,7 @@ mod tests {
                 );
             }
         }
-        for xi in -400..(366 + 100) * 4 {
+        for xi in -400..(518 + 100) * 4 {
             let x = xi as f32 / 4.0;
             assert_eq!(
                 strip_step(s8.1, s8.2, s8.0 + x),
@@ -561,11 +573,11 @@ mod tests {
 
     #[test]
     fn instrument_selection() {
-        assert_eq!(tr808_hit(10.0, 75.0), Some(0));
-        assert_eq!(tr808_hit(273.0, 75.0), Some(11));
-        assert_eq!(tr808_hit(274.0, 75.0), None);
-        assert_eq!(tr808_hit(78.0, 50.0), Some(3));
-        assert_eq!(tr808_hit(183.0, 50.0), Some(7));
+        assert_eq!(tr808_hit(12.2, 75.0), Some(0));
+        assert_eq!(tr808_hit(445.3, 75.0), Some(11));
+        assert_eq!(tr808_hit(445.4, 75.0), None);
+        assert_eq!(tr808_hit(123.1, 50.0), Some(3));
+        assert_eq!(tr808_hit(303.5, 50.0), Some(7));
         assert_eq!(tr808_hit(50.0, 100.0), None);
         assert_eq!(tr909_hit(10.0, 10.0), Some(0));
         assert_eq!(tr909_hit(26.0, 10.0), Some(1));
@@ -576,10 +588,10 @@ mod tests {
         assert_eq!(tr909_hit(362.0, 10.0), None);
         assert_eq!(tr909_hit(10.0, 50.0), None);
         assert_eq!(tr909_hit(100.0, 50.0), None);
-        assert_eq!(tr808_step(13.0), None);
-        assert_eq!(tr808_step(14.0), Some(0));
-        assert_eq!(tr808_step(269.0), Some(15));
-        assert_eq!(tr808_step(270.0), None);
+        assert_eq!(tr808_step(9.5), None);
+        assert_eq!(tr808_step(9.6), Some(0));
+        assert_eq!(tr808_step(439.9), Some(15));
+        assert_eq!(tr808_step(440.0), None);
         assert_eq!(tr909_step(26.0), Some(0));
         assert_eq!(tr909_step(361.0), Some(15));
         assert_eq!(tr909_step(362.0), None);

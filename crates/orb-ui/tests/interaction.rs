@@ -429,19 +429,20 @@ fn pattern_buttons_select_and_give_the_row_the_focus() {
 fn tr808_steps_paint_across_a_drag_and_erase_from_a_lit_step() {
     let mut h = Harness::new();
     assert_eq!(h.app.panel.inst808, 1);
-    // Steps 1-4 at x = 106 + 16 i, y = 485 + 8.
-    h.move_to(Pos2::new(106.0 + 8.0, 493.0));
+    // Steps 1-4 at x = 101.6 + 26.9 i, y = 485 + 8.
+    let step = |i: f32| Pos2::new(101.6 + 26.9 * i + 10.4, 493.0);
+    h.move_to(step(0.0));
     h.down(Modifiers::NONE);
-    h.move_to(Pos2::new(106.0 + 16.0 * 3.0 + 8.0, 493.0));
+    h.move_to(step(3.0));
     h.up();
     assert_eq!(
         &h.app.panel.steps808[1][..5],
         &[true, true, true, true, false]
     );
     // Starting on a lit step erases every step crossed.
-    h.move_to(Pos2::new(106.0 + 16.0 * 3.0 + 8.0, 493.0));
+    h.move_to(step(3.0));
     h.down(Modifiers::NONE);
-    h.move_to(Pos2::new(106.0 + 16.0 + 8.0, 493.0));
+    h.move_to(step(1.0));
     h.up();
     assert_eq!(
         &h.app.panel.steps808[1][..5],
@@ -491,11 +492,11 @@ fn tr909_step_click_cycles_and_modifiers_pick_the_value() {
 #[test]
 fn instrument_legends_select_and_drag_keeps_selecting() {
     let mut h = Harness::new();
-    // The 808 legend: 12 cells of 22 px from x 100, y 466..480.
-    h.move_to(Pos2::new(100.0 + 22.0 * 9.0 + 5.0, 473.0));
+    // The 808 legend: 12 cells of 36.1 px from x 102.2, y 466..480.
+    h.move_to(Pos2::new(102.2 + 36.1 * 9.0 + 5.0, 473.0));
     h.down(Modifiers::NONE);
     assert_eq!(h.app.panel.inst808, 9);
-    h.move_to(Pos2::new(100.0 + 22.0 * 11.0 + 5.0, 473.0));
+    h.move_to(Pos2::new(102.2 + 36.1 * 11.0 + 5.0, 473.0));
     assert_eq!(h.app.panel.inst808, 11);
     h.up();
     // The 909 legend, AC included; the area under AC's level knob no longer selects.

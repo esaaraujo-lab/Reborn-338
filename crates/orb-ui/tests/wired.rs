@@ -345,7 +345,6 @@ fn param_controls() -> Vec<(String, Device, u8)> {
 /// The controls with no message: UI state, a display, a meter, or sent by other paths (listed in
 /// the test that checks them).
 const OTHER: &[&str] = &[
-    "tr808.mod_view",
     "tr909.flam_button",
     "tr909.flam",
     // the sub-oscillator's level: no engine controller for it (the original has no
@@ -439,14 +438,13 @@ fn every_knob_fader_and_switch_sends_its_device_message_and_the_engine_takes_it(
 }
 
 #[test]
-fn the_flam_knob_the_mod_view_and_the_flam_button() {
+fn the_flam_knob_and_the_flam_button() {
     let mut h = Harness::new();
     // The 909 flam knob is controller 29 of the 909.
     h.drag("tr909.flam", 10.0);
     let v = orb_ui::behavior::knob_send(h.app.panel.knob("tr909.flam"));
     assert_eq!(h.take_log(), vec![dev(Device::Tr909, 74, &[29, v as u8])]);
-    // The mod's window and the Flam button are UI state: nothing is sent.
-    h.click("tr808.mod_view");
+    // The Flam button is UI state: nothing is sent.
     h.click("tr909.flam_button");
     assert_eq!(h.take_log(), vec![]);
 }
@@ -810,7 +808,7 @@ fn the_303_step_editor_edits_the_pattern_as_the_original() {
 fn the_808_step_buttons_edit_the_selected_instrument_live() {
     let mut h = Harness::new();
     let o = layout::TR808_ORIGIN;
-    let strip = |step: usize| Pos2::new(o.0 + 16.0 + 16.0 * step as f32 + 8.0, o.1 + 91.0 + 8.0);
+    let strip = |step: usize| Pos2::new(o.0 + 11.6 + 26.9 * step as f32 + 10.4, o.1 + 91.0 + 8.0);
     // BD is selected at start: instrument 1. Drag over steps 1..4 from an empty step lights all.
     h.move_to(strip(0));
     h.down(Modifiers::NONE);
@@ -822,8 +820,8 @@ fn the_808_step_buttons_edit_the_selected_instrument_live() {
             .map(|s| dev(Device::Tr808, 62, &[0, s, 1, 1]))
             .collect::<Vec<_>>()
     );
-    // select the snare from the legend row (x 10 + 22 i) and set step 5
-    h.click_at(Pos2::new(o.0 + 10.0 + 22.0 * 2.0 + 11.0, o.1 + 78.0));
+    // select the snare from the legend row (x 12.2 + 36.1 i) and set step 5
+    h.click_at(Pos2::new(o.0 + 12.2 + 36.1 * 2.0 + 18.0, o.1 + 78.0));
     h.click_at(strip(4));
     assert_eq!(h.take_log(), vec![dev(Device::Tr808, 62, &[0, 4, 2, 1])]);
     // a click on a lit step erases it

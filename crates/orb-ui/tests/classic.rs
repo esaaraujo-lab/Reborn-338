@@ -71,7 +71,8 @@ fn ctl<'a>(cs: &'a [Ctl], id: &str, kind: &str) -> &'a Ctl {
 /// (`tr808.flip`, `tr808.mute*`/`solo*`, `tr909.flip`, `tr909.mute*`/`solo*`, `mix808.*`,
 /// `mix909.*`); and the classic skin's own step editor (`tb303_N.edit_step`, `back`, `step`,
 /// `rest_led`) and its accent flag (`tb303_N.accent`, the modern skin's `accent_flag`)
-/// are classic-only; nothing else differs.
+/// are classic-only; the 808's mod window (`tr808.mod_view`) is classic-only
+/// too — the modern skin removed it (the ReBirth plaque); nothing else differs.
 #[test]
 fn the_classic_skin_has_the_modern_controls() {
     let modern = controls(&*orb_ui::skin::svg::modern());
@@ -137,6 +138,9 @@ fn the_classic_skin_has_the_modern_controls() {
                     | "tb303_2.step"
                     | "tb303_1.rest_led"
                     | "tb303_2.rest_led"
+                    // the 808's mod window: the modern skin removed it, the
+                    // classic skin keeps its frozen layout
+                    | "tr808.mod_view"
             )
         })
         .map(key)
@@ -567,11 +571,19 @@ fn the_same_input_gives_the_same_state_in_both_skins() {
         assert_eq!(state(&m.app.panel), state(&c.app.panel), "{section} strip");
     }
     // the instrument selection: the 808's CP on its legend, the 909's SD on its legend, in
-    // each skin's row (the columns are the original's in both)
-    for (section, x, inst) in [("tr808", 100.0 + 22.0 * 7.5, 7), ("tr909", 116.0 + 63.0, 2)] {
+    // each skin's own columns (the modern 808's are spread by 448/366, the classic's are the
+    // original's)
+    for (section, inst) in [("tr808", 7), ("tr909", 2)] {
         for h in [&mut m, &mut c] {
             let l = h.app.skin().layout().clone();
             let a = l.selects.iter().find(|s| s.section == section).unwrap();
+            let segs = a.segments();
+            let seg = segs
+                .iter()
+                .rev()
+                .find(|s| s.first as usize <= inst)
+                .unwrap();
+            let x = seg.x0 + (inst as f32 - seg.first as f32 + 0.5) * seg.w;
             h.click_at(Pos2::new(x, a.y + a.h / 2.0));
         }
         let (pm, pc) = (&m.app.panel, &c.app.panel);
@@ -662,7 +674,10 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
     let mut h = Harness::new(None);
     h.app.settings = Settings::load_from(&file);
     assert_eq!(h.app.fading(), None);
-    assert!(h.app.splash_in_frame(), "the modern panel's mod window");
+    assert!(
+        !h.app.splash_in_frame(),
+        "the modern panel has no mod window"
+    );
     // to Classic: the target's layout takes the input at once, the alpha rises from 0
     h.app.command(Cmd::SetTheme(Theme::Classic));
     assert!(classic_on(&h));
