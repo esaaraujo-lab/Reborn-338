@@ -3,6 +3,25 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-05 (Fundo industrial nas duas TB-303 — branch 303-fundo-industrial)
+
+- Fundo metal claro da 303 substituído pelo industrial (gunmetal escovado +
+  malha fina + grade perfurada com filete laranja + EDIT STEP laranja
+  #f08a24 + rebites nos cantos), re-derivado em Rust como o clone fez:
+  `tb303_bg` em `crates/orb-ui-art/src/parts.rs`, `metal303`/`sheen303`
+  em `svg.rs`; `bg_tb303` regenerado em 518, rótulos como outlines Inter,
+  zero `<text>` no SVG. Nada além do fundo mudou: layout, knobs, LFO,
+  piano, MIX, 808/909/sampler intactos.
+- Commits `b4fb66f` (fundo + previews 1x/2x) e `8222758` (previews 3x),
+  ambos no origin. Gates: `gen` exit 0; `check` 405 parts × 3 scales,
+  0 problems; fmt pinado `nightly-2026-10-18` ok; `cargo check -p orb-ui`
+  ok; menu 80/80, interaction 23/23, rbsx 2/2, corpus_golden 4/4;
+  falhas conhecidas inalteradas (part_textures 1, skin 2, wired 6,
+  frame_cost 1). QC APROVADO.
+- Atenção: a VM resetou no meio da tarefa (uptime 0) e matou 2 rodadas de
+  testes por SIGTERM — o progresso já estava no remoto (ordem do Elton
+  16:12). Testes longos: rodar um alvo por vez, com `CARGO_BUILD_JOBS=1`.
+
 ## 2026-12-05 (Merge do clone ORB-808/909 no main)
 
 - Merge `--no-ff` de `origin/orb-808-909-clone` (`a890dfc`, 12 commits) no main
