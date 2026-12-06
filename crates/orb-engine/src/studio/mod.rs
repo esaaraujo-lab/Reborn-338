@@ -6,8 +6,8 @@ pub use bus::{Effects, OwnDelaySettings, OwnPcfSettings, SamplerBusSettings};
 pub mod convolution;
 pub mod dedicated;
 pub use dedicated::{
-    DedicatedFxSettings, DedicatedFxSpec, DedicatedFxState, DedicatedOwner, OwnCompSettings,
-    OwnDistSettings,
+    DedicatedFxSettings, DedicatedFxSpec, DedicatedFxState, DedicatedKnob, DedicatedOwner,
+    OwnCompSettings, OwnDistSettings,
 };
 pub mod drums;
 mod fft;

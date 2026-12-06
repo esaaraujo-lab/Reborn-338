@@ -136,6 +136,115 @@ fn n(start: u32, end: u32, key: u8, velocity: u8) -> Note {
     }
 }
 
+/// A type-1 file read back: one entry per track.
+#[derive(Debug)]
+struct ParsedTrack {
+    name: String,
+    channels: Vec<u8>,
+    notes: Vec<Note>,
+    /// (tick, channel, CC, value).
+    ccs: Vec<(u32, u8, u8, u8)>,
+    end: u32,
+}
+
+fn parse1(f: &[u8]) -> (u16, Vec<ParsedTrack>) {
+    assert_eq!(&f[0..4], b"MThd");
+    assert_eq!(u32::from_be_bytes(f[4..8].try_into().unwrap()), 6);
+    let format = u16::from_be_bytes([f[8], f[9]]);
+    let ntracks = u16::from_be_bytes([f[10], f[11]]);
+    assert_eq!(u16::from_be_bytes([f[12], f[13]]), 192);
+    let mut i = 14;
+    let mut tracks = Vec::new();
+    for _ in 0..ntracks {
+        assert_eq!(&f[i..i + 4], b"MTrk");
+        let len = u32::from_be_bytes(f[i + 4..i + 8].try_into().unwrap()) as usize;
+        let t = &f[i + 8..i + 8 + len];
+        i += 8 + len;
+        let (mut j, mut now) = (0, 0u32);
+        let mut name = String::new();
+        let mut channels = Vec::new();
+        let mut open: Vec<Note> = Vec::new();
+        let mut notes = Vec::new();
+        let mut ccs = Vec::new();
+        loop {
+            now += read_vlq(t, &mut j);
+            let status = t[j];
+            j += 1;
+            if status == 0xFF {
+                let kind = t[j];
+                j += 1;
+                let n = read_vlq(t, &mut j) as usize;
+                let data = &t[j..j + n];
+                j += n;
+                match kind {
+                    0x03 => name = String::from_utf8(data.to_vec()).unwrap(),
+                    0x58 => assert_eq!(data, [4, 2, 24, 8], "4/4"),
+                    0x2F => {
+                        assert_eq!(j, t.len(), "the end of track is last");
+                        break;
+                    }
+                    k => panic!("meta event {k:#x}"),
+                }
+                continue;
+            }
+            let (d1, d2) = (t[j], t[j + 1]);
+            j += 2;
+            match status & 0xF0 {
+                0x90 => {
+                    assert!(d2 > 0, "a note-on has a velocity");
+                    channels.push(status & 15);
+                    open.push(Note {
+                        start: now,
+                        end: 0,
+                        key: d1,
+                        velocity: d2,
+                    });
+                }
+                0x80 => {
+                    channels.push(status & 15);
+                    let at = open
+                        .iter()
+                        .position(|n| n.key == d1)
+                        .expect("a note-off of an open note");
+                    let mut n = open.remove(at);
+                    n.end = now;
+                    notes.push(n);
+                }
+                0xB0 => ccs.push((now, status & 15, d1, d2)),
+                s => panic!("status {s:#x}"),
+            }
+        }
+        assert!(open.is_empty(), "every note ends");
+        notes.sort_by_key(|n| (n.start, n.key));
+        tracks.push(ParsedTrack {
+            name,
+            channels,
+            notes,
+            ccs,
+            end: now,
+        });
+    }
+    assert_eq!(i, f.len(), "the file ends after the last track");
+    (format, tracks)
+}
+
+/// The four sections' pattern arrays of empty patterns (32 each).
+fn empty_patterns() -> [Vec<u8>; 4] {
+    let p303: Vec<u8> = std::iter::repeat(pattern_303(false, &[]))
+        .take(32)
+        .flatten()
+        .collect();
+    let pdrum: Vec<u8> = std::iter::repeat(pattern_drums(false, &[]))
+        .take(32)
+        .flatten()
+        .collect();
+    [p303.clone(), p303, pdrum.clone(), pdrum]
+}
+
+fn song_and_patterns() -> (rbs::Song, [Vec<u8>; 4], [u8; 32 * LEN_DRUM]) {
+    (rbs::Song::empty(), empty_patterns(), [0u8; 32 * LEN_DRUM])
+}
+
 /// `{note, slide, accent, up, down, rest}`.
 fn st(note: u8, slide: bool, accent: bool, up: bool, down: bool, rest: bool) -> [u8; 6] {
     [
@@ -596,4 +705,139 @@ fn the_temporary_files_are_swept() {
     assert_eq!(std::fs::read_dir(base.path()).unwrap().count(), 0);
     // no folder: nothing to do
     sweep(&base.path().join("none"), Duration::ZERO);
+}
+
+#[test]
+fn full_song_pattern_mode_has_six_tracks_with_notes_and_cc_lanes() {
+    let (mut song, mut patterns, sampler) = song_and_patterns();
+    // 303-1 plays one note in A1, with its cutoff at 90
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303(false, &[st(12, false, false, false, false, false)]));
+    song.tb303[0].params[1] = 0;
+    song.tb303[0].params[3] = 90;
+    song.mixer.master = 100;
+    song.mixer.channels[0].level = 80;
+    song.glob.shuffle = 60;
+    song.delay.values[1] = 5;
+    song.pcf.values[1] = 70;
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        sampler_patterns: &sampler,
+        sampler_pattern: 0,
+        remote_channel: 15,
+    };
+    let (format, tracks) = parse1(&full_song(&f));
+    assert_eq!(format, 1);
+    assert_eq!(
+        tracks.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(),
+        ["303-1", "303-2", "808", "909", "3-M4T1C", "Master"]
+    );
+    let t303 = &tracks[0];
+    assert_eq!(t303.notes, [n(0, 24, 48, 80)]);
+    assert_eq!(t303.channels, [0]);
+    // the mixer channel and the cutoff ride the remote channel (16)
+    assert!(t303.ccs.contains(&(0, 15, 11, 80)), "level {:?}", t303.ccs);
+    assert!(t303.ccs.contains(&(0, 15, 25, 90)), "cutoff {:?}", t303.ccs);
+    // no dedicated rack: the extension CCs carry the engine's defaults (all zero)
+    for cc in [109, 110, 111, 112] {
+        assert!(t303.ccs.contains(&(0, 15, cc, 0)), "CC {cc} {:?}", t303.ccs);
+    }
+    assert!(tracks[1].notes.is_empty() && tracks[2].notes.is_empty());
+    assert!(tracks[3].notes.is_empty() && tracks[4].notes.is_empty());
+    let master = &tracks[5];
+    assert!(master.notes.is_empty());
+    assert!(master.ccs.contains(&(0, 15, 7, 100)), "master {:?}", master.ccs);
+    assert!(master.ccs.contains(&(0, 15, 96, 70)), "pcf freq {:?}", master.ccs);
+    assert!(master.ccs.contains(&(0, 15, 100, 16)), "delay steps {:?}", master.ccs);
+    assert!(master.ccs.contains(&(0, 15, 108, 60)), "shuffle {:?}", master.ccs);
+}
+
+#[test]
+fn full_song_song_mode_walks_the_arrangement_bar_by_bar() {
+    let (mut song, mut patterns, sampler) = song_and_patterns();
+    song.glob.song_mode = 1;
+    // bar 0: A1 (note 12), bar 1: A2 (note 14)
+    song.tracks[1].events.push(rbs::Event { pos: 0, ctrl: 1, value: 0 });
+    song.tracks[1].events.push(rbs::Event { pos: 32, ctrl: 1, value: 1 });
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303(false, &[st(12, false, false, false, false, false)]));
+    patterns[0][LEN_303..2 * LEN_303]
+        .copy_from_slice(&pattern_303(false, &[st(14, false, false, false, false, false)]));
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        sampler_patterns: &sampler,
+        sampler_pattern: 0,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert_eq!(tracks[0].notes, [n(0, 24, 48, 80), n(768, 792, 50, 80)]);
+    assert_eq!(tracks[0].end, 792);
+}
+
+#[test]
+fn full_song_dedicated_rack_knobs_ride_the_extension_ccs() {
+    let (mut song, patterns, sampler) = song_and_patterns();
+    song.rfxd = Some(rbs::Rfxd {
+        entries: vec![rbs::RfxdEntry {
+            owner: 0,
+            fx: rbs::DedicatedFx {
+                pcf_freq: 500,
+                pcf_amt: 1000,
+                delay_feedback: 250,
+                dist_amount: 750,
+                ..Default::default()
+            },
+        }],
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        sampler_patterns: &sampler,
+        sampler_pattern: 0,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    // 500/999, 1000/999, 250/1000, 750/1000 of 127
+    for (cc, want) in [(109, 64), (110, 127), (111, 32), (112, 95)] {
+        assert!(
+            tracks[0].ccs.contains(&(0, 15, cc, want)),
+            "CC {cc} = {want}: {:?}",
+            tracks[0].ccs
+        );
+    }
+}
+
+#[test]
+fn full_song_sampler_track_plays_its_lanes_on_36_to_46() {
+    let (song, patterns, mut sampler) = song_and_patterns();
+    // pattern A1, step 0: lane 0 (BD) hit, value 2 (high, no flam, no accent)
+    sampler[1] = 16;
+    sampler[2 + 1] = 2;
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        sampler_patterns: &sampler,
+        sampler_pattern: 0,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert_eq!(tracks[4].notes, [n(0, 24, 36, 80)]);
+    assert_eq!(tracks[4].channels, [4]);
+}
+
+#[test]
+fn full_song_loop_end_is_capped_at_1000_bars() {
+    let (mut song, patterns, sampler) = song_and_patterns();
+    song.glob.song_mode = 1;
+    song.glob.loop_on = 1;
+    song.glob.loop_end = 0xFFFF_FFF0;
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        sampler_patterns: &sampler,
+        sampler_pattern: 0,
+        remote_channel: 15,
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert!(tracks.iter().all(|t| t.notes.is_empty()));
 }

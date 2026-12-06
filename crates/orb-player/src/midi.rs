@@ -39,6 +39,36 @@ use orb_engine::song::Device;
 
 use crate::{Command, Snapshot};
 
+/// The Reborn extension CCs of the dedicated FX racks (the D10 proposal,
+/// `docs/midi.md` §5): four knobs per fixed instrument — the PCF's frequency,
+/// the PCF's amount, the delay's feedback, the distortion's amount. The
+/// Standard Mapping's own CCs run to 108 (CC 83..92 are the 909's, CC 94..107
+/// the Master FX, CC 108 the shuffle), so the extension lives on the CCs the
+/// original leaves free: 109..119 and 2..6 (CC 0 is bank select, CC 1 the mod
+/// wheel, CC 7 the Master level; CC 8..10 stay reserved for the extension's
+/// next knobs, and 120..127 are the channel-mode messages).
+pub const DEDICATED_CC: [[u8; 4]; 4] = [
+    [109, 110, 111, 112], // 303-1
+    [113, 114, 115, 116], // 303-2
+    [117, 118, 119, 2],   // 808
+    [3, 4, 5, 6],         // 909
+];
+
+/// The dedicated rack's knob a CC of [`DEDICATED_CC`] addresses: the fixed
+/// instrument 0..=3 (303-1, 303-2, 808, 909) and which of its four knobs.
+pub fn dedicated_cc(cc: u8) -> Option<(u8, orb_engine::studio::DedicatedKnob)> {
+    use orb_engine::studio::DedicatedKnob as K;
+    const KNOBS: [K; 4] = [K::PcfFreq, K::PcfAmt, K::DelayFeedback, K::DistAmount];
+    for (channel, row) in DEDICATED_CC.iter().enumerate() {
+        for (k, &c) in row.iter().enumerate() {
+            if c == cc {
+                return Some((channel as u8, KNOBS[k]));
+            }
+        }
+    }
+    None
+}
+
 /// The last bar start in ticks (bar 999), the original's locate clamp (`sub_429DBF`).
 pub const MAX_POSITION: u32 = 766_464;
 /// Ticks per bar.
@@ -490,6 +520,14 @@ pub enum Action {
     },
     /// [`Command::Shuffle`].
     Shuffle(u8),
+    /// One dedicated-FX knob of a fixed instrument (the Reborn extension CCs,
+    /// [`DEDICATED_CC`]): [`Command::DedicatedFx`]. The value is the CC's,
+    /// 0..127.
+    DedicatedFx {
+        channel: u8,
+        knob: orb_engine::studio::DedicatedKnob,
+        value: u8,
+    },
     Play,
     Stop,
     Record(bool),
@@ -535,6 +573,15 @@ impl Action {
                 value,
             },
             Action::Shuffle(v) => Command::Shuffle(v),
+            Action::DedicatedFx {
+                channel,
+                knob,
+                value,
+            } => Command::DedicatedFx {
+                owner: orb_engine::studio::DedicatedOwner::Fixed(channel),
+                knob,
+                value: value as f64 / 127.0,
+            },
             Action::Play => Command::Play,
             Action::Stop => Command::Stop,
             Action::Record(on) => Command::Record(on),
@@ -941,6 +988,14 @@ pub fn control_change(cc: u8, v: u8) -> Option<Action> {
         106 | 107 => param(Device::Compressor, cc - 105, v),
         // `sub_429CF7`
         108 => Some(Action::Shuffle(v)),
+        // The Reborn extension: the dedicated racks' knobs (`DEDICATED_CC`)
+        2..=6 | 109..=119 => dedicated_cc(cc).map(|(channel, knob)| {
+            Action::DedicatedFx {
+                channel,
+                knob,
+                value: v,
+            }
+        }),
         _ => None,
     }
 }
@@ -1139,9 +1194,52 @@ mod tests {
     }
 
     #[test]
+    fn dedicated_fx_extension_ccs() {
+        use orb_engine::studio::{DedicatedKnob as K, DedicatedOwner};
+        // every CC of the table maps to its instrument and knob, and to the
+        // command with the value scaled 0..127 -> 0..1
+        for (ch, row) in DEDICATED_CC.iter().enumerate() {
+            for (k, &cc) in row.iter().enumerate() {
+                let knob = [K::PcfFreq, K::PcfAmt, K::DelayFeedback, K::DistAmount][k];
+                assert_eq!(
+                    one(&[0xB0, cc, 64]),
+                    [Action::DedicatedFx {
+                        channel: ch as u8,
+                        knob,
+                        value: 64,
+                    }]
+                );
+                // and to the command with the value scaled 0..127 -> 0..1
+                // (Command has no PartialEq, so the match, not assert_eq)
+                match (Action::DedicatedFx {
+                    channel: ch as u8,
+                    knob,
+                    value: 127,
+                })
+                .command()
+                {
+                    Some(Command::DedicatedFx { owner, knob: k, value }) => {
+                        assert_eq!(owner, DedicatedOwner::Fixed(ch as u8));
+                        assert_eq!(k, knob);
+                        assert_eq!(value, 1.0);
+                    }
+                    _ => panic!("not the dedicated command"),
+                }
+            }
+        }
+        // the table covers exactly the free CCs: 109..119 and 2..6
+        let mut all: Vec<u8> = DEDICATED_CC.iter().flatten().copied().collect();
+        all.sort_unstable();
+        assert_eq!(
+            all,
+            [2, 3, 4, 5, 6, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
+        );
+    }
+
+    #[test]
     fn unmapped_controllers_and_messages_do_nothing() {
         let mut bytes = vec![];
-        for cc in (0..7).chain(8..=10).chain(109..=127) {
+        for cc in (0..=1).chain(8..=10).chain(120..=127) {
             bytes.extend([0xB0, cc, 64]);
         }
         // pitch bend, aftertouch, program change, real-time, sysex, unmapped notes

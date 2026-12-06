@@ -329,6 +329,17 @@ pub enum Command {
     /// A lane's sample (not a message of the original's): `Some` loads it — the lane's old
     /// wave, if any, goes back through the garbage queue — and `None` unloads it.
     StudioSample { lane: u8, wave: Option<Box<Wave>> },
+    /// One dedicated-FX knob of a fixed instrument (the Reborn extension CCs,
+    /// `docs/midi.md` §5): the process side patches the instrument's rack in the
+    /// frame's Studio settings and applies it; a rack the song has none of is
+    /// created with the defaults (every effect off), so the knob alone never
+    /// changes the sound. No Studio yet: nothing to patch, the knob is dropped
+    /// (the settings box that creates the Studio carries the racks).
+    DedicatedFx {
+        owner: studio::DedicatedOwner,
+        knob: studio::DedicatedKnob,
+        value: f64,
+    },
     /// Audition a lane (its pad pressed; not a message of the original's): the step
     /// plays the AutoCut's slice at that index, 0 the whole region.
     StudioAudition { lane: u8, step: u8 },
@@ -1102,6 +1113,34 @@ impl Audio {
                     old
                 };
                 self.throw(Garbage::Settings(old));
+            }
+            Command::DedicatedFx {
+                owner,
+                knob,
+                value,
+            } => {
+                let specs = match self.target().frame.studio.as_mut() {
+                    None => None,
+                    Some(studio) => {
+                        let mut specs = studio.settings.dedicated.clone();
+                        match specs.iter_mut().find(|s| s.owner == owner) {
+                            Some(spec) => spec.settings.set_knob(knob, value),
+                            None => specs.push(studio::DedicatedFxSpec {
+                                owner,
+                                settings: {
+                                    let mut s = studio::DedicatedFxSettings::default();
+                                    s.set_knob(knob, value);
+                                    s
+                                },
+                            }),
+                        }
+                        studio.settings.dedicated = specs.clone();
+                        Some(specs)
+                    }
+                };
+                if let Some(specs) = specs {
+                    self.target().frame.set_dedicated(&specs);
+                }
             }
             Command::ModuleMidi { module, events } => {
                 let engine = self.target();

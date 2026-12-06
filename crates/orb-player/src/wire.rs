@@ -25,7 +25,7 @@ use orb_engine::frame::{ChannelParams, Gate, MixerParams, NoteClock, Sounding};
 use orb_engine::samples::{COUNT, FIRST_ID, Sample, SampleSet};
 use orb_engine::seq::{Event, Pool};
 use orb_engine::song::{Batch, Device, Globals, LoadForm, LoadSource, Song, TrackEvent};
-use orb_engine::studio::audio_file::Wave;
+use orb_engine::studio::{self, audio_file::Wave};
 
 use crate::{Command, LiveBlock, Preview, Snapshot, Tracks};
 
@@ -369,6 +369,7 @@ mod c {
     pub const STUDIO_SAMPLE: u8 = 35;
     pub const STUDIO_AUDITION: u8 = 36;
     pub const MODULE_MIDI: u8 = 37;
+    pub const DEDICATED_FX: u8 = 38;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -633,6 +634,30 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
             w.u8(*lane);
             w.u8(*step);
         }
+        Command::DedicatedFx {
+            owner,
+            knob,
+            value,
+        } => {
+            w.u8(c::DEDICATED_FX);
+            match owner {
+                studio::DedicatedOwner::Fixed(n) => {
+                    w.u8(0);
+                    w.u8(*n);
+                }
+                studio::DedicatedOwner::Module(id) => {
+                    w.u8(1);
+                    w.u32(*id);
+                }
+            }
+            w.u8(match knob {
+                studio::DedicatedKnob::PcfFreq => 0,
+                studio::DedicatedKnob::PcfAmt => 1,
+                studio::DedicatedKnob::DelayFeedback => 2,
+                studio::DedicatedKnob::DistAmount => 3,
+            });
+            w.f64(*value);
+        }
         // The module's notes as (frame, on, channel, note, velocity) per note: only
         // NoteOn/NoteOff travel, any other message is skipped (the frame is clamped
         // to the 64-frame block).
@@ -783,6 +808,21 @@ fn read_command(r: &mut Rd) -> R<Command> {
         c::STUDIO_AUDITION => Command::StudioAudition {
             lane: r.u8()?,
             step: r.u8()?,
+        },
+        c::DEDICATED_FX => Command::DedicatedFx {
+            owner: match r.u8()? {
+                0 => studio::DedicatedOwner::Fixed(r.u8()?),
+                1 => studio::DedicatedOwner::Module(r.u32()?),
+                _ => return Err(Malformed),
+            },
+            knob: match r.u8()? {
+                0 => studio::DedicatedKnob::PcfFreq,
+                1 => studio::DedicatedKnob::PcfAmt,
+                2 => studio::DedicatedKnob::DelayFeedback,
+                3 => studio::DedicatedKnob::DistAmount,
+                _ => return Err(Malformed),
+            },
+            value: r.f64()?,
         },
         c::MODULE_MIDI => {
             let module = r.u32()?;
@@ -1306,6 +1346,16 @@ mod tests {
             Command::LoopEnd(7680),
             Command::Tempo(133_000),
             Command::Shuffle(64),
+            Command::DedicatedFx {
+                owner: studio::DedicatedOwner::Fixed(2),
+                knob: studio::DedicatedKnob::DelayFeedback,
+                value: 0.5,
+            },
+            Command::DedicatedFx {
+                owner: studio::DedicatedOwner::Module(7),
+                knob: studio::DedicatedKnob::PcfFreq,
+                value: 0.25,
+            },
             Command::Vintage(true),
             Command::InitSong(Box::new(Pool::new())),
             Command::InitLoop(Box::new(Pool::new())),
