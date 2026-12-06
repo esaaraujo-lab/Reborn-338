@@ -286,3 +286,37 @@ pattern-selection table.
 - **The focus note** (65..68) gives orb's view its focus; the original's song msg 35 `{22, row}`
   is not sent (orb's engine has no use for it; the original has no live notes that could need
   it, `docs/midi.md` section 4).
+
+## 11. Reborn's extension: the dedicated FX racks [orb]
+
+The original has no dedicated FX rack per machine (Module 5, Passo 5), so no CC moves its
+knobs. The extension below is Reborn's own, on the CCs the original leaves free — **not**
+the range above 82: CC 83..92 are the 909's controllers 20..29 (section 2.4) and CC
+94..108 are the Master FX and shuffle (section 3). The truly free CCs are 0..6, 8..10 and
+109..119; of those, 0 is bank select, 1 the mod wheel and 7 the Master level, and 120..127
+are the channel-mode messages, so the extension uses 2..6 and 109..119. It is a **proposal**
+(Decide D10 of the VST3 suite plan, `memory/vst-plugin-suite-plano.md` §12): the table is
+public once a release ships it, so it needs Elton's confirmation before it is relied on.
+
+Four knobs per fixed machine — PCF frequency, PCF amount, delay feedback, distortion
+amount — each 0..127 to the knob's 0..1 (`value / 127`). The input side reads them back
+(`orb-player/src/midi.rs`: `DEDICATED_CC`, `Action::DedicatedFx`, `Command::DedicatedFx`,
+wire code 38), so a "Converter para MIDI" export round-trips.
+
+| Machine | PCF freq | PCF amount | Delay feedback | Dist amount |
+|---|---|---|---|---|
+| 303-1 | 109 | 110 | 111 | 112 |
+| 303-2 | 113 | 114 | 115 | 116 |
+| 808 | 117 | 118 | 119 | 2 |
+| 909 | 3 | 4 | 5 | 6 |
+
+CC 8, 9 and 10 are reserved for the extension's next knobs (for example the compressor
+threshold or the dedicated enable). What has no CC yet, and is a gap, not an oversight: the
+rack's other knobs (PCF Q/decay/pattern, delay steps/pan, distortion shape, the
+compressor's ratio/threshold), the enabled flags and the mixer routing (CompId/PcfId, the
+channel on/dist) — none of those travel in MIDI today.
+
+The "Converter para MIDI" button exports only the song's static values (section 2's and
+3's CCs above, plus this table): a `.rbs` has no per-step automation lanes, so a live
+performance only becomes CCs with an automation recorder, which does not exist yet
+(Decide D9, Fase 4b of the suite plan).

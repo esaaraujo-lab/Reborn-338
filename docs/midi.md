@@ -211,6 +211,12 @@ Standard Mapping is off by default in the plugin; turned on, it listens on one c
 earlier 2..5 layout; `docs/plugin.md` 5 and 8.2). A keyboard on its default channel 1 plays
 303-1 without setup.
 
+In a single-machine plugin (the VST3 suite, `docs/plugin.md` section 14) channel 1 plays as
+the picked instance's channel: 303-1's, 303-2's, the 808's or the 909's. The other section
+channels are another machine's and are dropped. The sampler has no live notes yet (its
+`midi_event` is a gap, the MIDI standalone's channel 5), so a single sampler plugin's
+channel 1 plays nothing until that front lands.
+
 ### 5.2 Latch Pattern Mode: pattern selection
 
 Notes 0..31 on a device's channel select that device's pattern n + 1, i.e. banks A-D x patterns
