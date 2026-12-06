@@ -71,7 +71,8 @@ fn ctl<'a>(cs: &'a [Ctl], id: &str, kind: &str) -> &'a Ctl {
 /// (`tr808.flip`, `tr808.mute*`/`solo*`, `tr909.flip`, `tr909.mute*`/`solo*`, `mix808.*`,
 /// `mix909.*`); and the classic skin's own step editor (`tb303_N.edit_step`, `back`, `step`,
 /// `rest_led`) and its accent flag (`tb303_N.accent`, the modern skin's `accent_flag`)
-/// are classic-only; nothing else differs.
+/// are classic-only, as is its frozen 808 mod window (`tr808.mod_view`, removed from
+/// modern by Elton 05/12); nothing else differs.
 #[test]
 fn the_classic_skin_has_the_modern_controls() {
     let modern = controls(&*orb_ui::skin::svg::modern());
@@ -137,6 +138,7 @@ fn the_classic_skin_has_the_modern_controls() {
                     | "tb303_2.step"
                     | "tb303_1.rest_led"
                     | "tb303_2.rest_led"
+                    | "tr808.mod_view"
             )
         })
         .map(key)
@@ -662,7 +664,10 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
     let mut h = Harness::new(None);
     h.app.settings = Settings::load_from(&file);
     assert_eq!(h.app.fading(), None);
-    assert!(h.app.splash_in_frame(), "the modern panel's mod window");
+    assert!(
+        !h.app.splash_in_frame(),
+        "the modern panel has no mod window"
+    );
     // to Classic: the target's layout takes the input at once, the alpha rises from 0
     h.app.command(Cmd::SetTheme(Theme::Classic));
     assert!(classic_on(&h));

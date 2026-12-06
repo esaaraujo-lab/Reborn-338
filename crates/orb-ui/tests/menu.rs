@@ -4236,11 +4236,12 @@ fn repacked_mod(dir: &Path, name: &str, change: impl Fn(&str, &mut Vec<u8>) -> b
     path
 }
 
-/// task-309: the 808's mod window shows the embedded standard mod's splash for a mod with no
-/// splash picture or one that does not decode, and its own for a mod that has one; Mods > Info
-/// keeps saying "This mod has no splash picture." for those two.
+/// task-309 (Elton 05/12: the 808's mod window — the ReBirth plaque — is gone, so no frame
+/// carries a splash anymore): Mods > Info still says "This mod has no splash picture." for a
+/// mod with no splash picture or one that does not decode, and shows the mod's own splash
+/// for a mod that has one.
 #[test]
-fn the_mod_window_falls_back_to_the_standard_splash_and_info_does_not() {
+fn the_808_has_no_mod_window_and_info_still_reports_the_splash() {
     let dir = tempfile::tempdir().unwrap();
     let is_splash = |n: &str| n.eq_ignore_ascii_case("splash.jpg");
     let none = repacked_mod(dir.path(), "NoSplash", |n, _| !is_splash(n));
@@ -4264,16 +4265,12 @@ fn the_mod_window_falls_back_to_the_standard_splash_and_info_does_not() {
     for _ in 0..3 {
         h.frame(vec![]);
     }
-    let standard = h
-        .app
-        .splash_in_frame_size()
-        .expect("the built-in kit's splash");
-    assert_eq!(standard, [256, 256]);
-    for (path, size, info_says_none) in [
-        (&none, standard, true),
-        (&broken, standard, true),
-        (&own, [16, 24], false),
-    ] {
+    assert_eq!(
+        h.app.splash_in_frame_size(),
+        None,
+        "the built-in kit: the 808 has no mod window"
+    );
+    for (path, info_says_none) in [(&none, true), (&broken, true), (&own, false)] {
         h.app.use_kit(Kit::Mod(path.clone()));
         let mut shapes = String::new();
         h.app.command(Cmd::ModInfo);
@@ -4282,8 +4279,8 @@ fn the_mod_window_falls_back_to_the_standard_splash_and_info_does_not() {
         }
         assert_eq!(
             h.app.splash_in_frame_size(),
-            Some(size),
-            "{path:?}: the 808's window"
+            None,
+            "{path:?}: the 808 has no mod window"
         );
         assert_eq!(
             shapes.contains("This mod has no splash picture."),
