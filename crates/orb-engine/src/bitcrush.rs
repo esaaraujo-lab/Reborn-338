@@ -328,7 +328,7 @@ mod tests {
             ..Default::default()
         };
         crush.process(&s, &mut l, &mut r);
-        assert!((l[0] - 0.063_095_734).abs() < 1e-6);
+        assert!((l[0] - 0.063_095_73).abs() < 1e-6);
     }
 
     #[test]
