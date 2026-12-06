@@ -166,6 +166,25 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
 - Tentativa 6 despachada (06/12 13:21): run `47672492608`
   (`workflow_dispatch` no branch, HEAD `de5115b`) — aguardando o
   resultado (watch em curso).
+- Tentativa 6 VERDE (06/12 13:31): run `47672492608` — os 6 jobs SUCCESS:
+  Windows x86_64, Linux x86_64/aarch64, macOS x86_64/aarch64, rolling
+  release. Artefatos da run (5, nada expirado): Windows 68.444.578 B,
+  Linux x86_64 63.247.680 B, Linux aarch64 60.788.595 B, macOS x86_64
+  100.640.554 B, macOS aarch64 98.436.835 B. O rolling release
+  `standalone-latest` já tem os 10 assets novos (versão 2026.1206.1621/
+  1622, estáveis + experimentais) — o job `rolling release` publica em
+  todo `workflow_dispatch`, não só no merge; o `.zip` Windows velho
+  (2026.1205.0427) e a aba Linux vazia estão resolvidos ANTES do merge.
+  Verificação dos executáveis (06/12 13:33, downloads em
+  `~/workspace/.scratch-winfix/verify/`): o `.zip` Windows estável traz
+  `OpenRB-338.exe` (70.388.224 B), `orb-play.exe` (7.136.768 B),
+  `orb.exe` (9.494.016 B), LICENSE e README.txt (o experimental idem,
+  app 72.645.632 B); o `orb` Linux x86_64 RODA — `--help` imprime o uso
+  completo e `render` de `tests/songs/shipped/A Taste of Haste.rbs`
+  gerou WAV 44,1 kHz estéreo com 13.381.200 frames (~5 min). O `.exe`
+  Windows não foi executado (sem Windows aqui); o conteúdo do `.zip`
+  confere. Próximo: QC de novo (a HEAD mudou desde o QC anterior) e o
+  merge fica com o supervisor (revisor pendente + item 8 na frente).
 
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
