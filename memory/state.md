@@ -214,6 +214,48 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   nem no sampler por dentro; o mapa adaptativo mora em `orb-player/src/midi.rs`
   para o VST reutilizar depois.
 
+## 2026-12-06 (Volta da revisão — DEVOLVER corrigido, trim/SMPL v2 revertido)
+
+- Revisor independente DEVOLVEU (`43e2c32`): 1 defeito bloqueante — o branch
+  reintroduzia o trim do editor de wave do commit intermediário `b4831c5`
+  (via `28273fc`) com bump SMPL v1→v2, versão que o merge final `fc6d30c`
+  descartou pela ordem do Elton de 14:56 (SEM janela de wave); um `.rbse`
+  salvo com v2 abriria o sampler vazio no build ao vivo — + 1 defeito na ata
+  do QC (ponto 4 dizia "sem mudança de motor", falso).
+- Correção: trim revertido. `crates/rbs/src/lib.rs`,
+  `crates/orb-engine/src/studio/sampler.rs`,
+  `crates/orb-engine/src/studio/mod.rs` e
+  `crates/orb-engine/src/studio/sampler/tests.rs` restaurados de `fc6d30c`
+  (diff zero vs o main); `orb-ui/src/model.rs`, `document.rs` e `app.rs`
+  com remoção cirúrgica do trim (campo, init, `apply_smpl`, `clear_sampler`,
+  `smpl_of`, `sampler_settings`) + restauração das palavras do `fc6d30c`
+  herdadas do intermediário (doc duplicado do SOLO, docs de `mix_fx`/
+  `mix_target`, exclusões `s != "mixs3m"` do delay/PCF). O `sampler_enabled`
+  (on switch da coluna, com UI) FICA — só o trim e o `= smpl.enabled` saem.
+  Verificação: Smpl `VERSION` = 1; grep zero `sampler_trim`/`default_trim`;
+  diff vs `fc6d30c` nos 4 arquivos restaurados = 0, e em `model.rs`/`app.rs`
+  só o trabalho de layout (o `document.rs` voltou idêntico ao main).
+- Ata do QC corrigida (ponto 4, abaixo): registra que a afirmação anterior
+  era falsa quando escrita e que agora é verdadeira (chunk byte-idêntico
+  ao do main).
+- Gates (VM quieta, `CARGO_BUILD_JOBS=1`, um alvo por vez): fmt pinado
+  limpo; `cargo check -p orb-ui` ok; clippy `-p orb-ui -p orb-ui-art
+  --all-targets -D warnings` limpo; arte **404 parts × 3 scales, 0
+  problemas**; rbs **40 lib + 4** (era 41+4 — menos o teste v2 removido);
+  engine sampler **18/18** (era 19 — menos o teste de trim removido); lib
+  `orb-ui` **237/0/1**; menu **80/80**; interaction **23/23**; rbsx **2/2**;
+  corpus_golden **4/4**; classic **9/9**; part_textures **1/1**, skin
+  **0/2**, wired **39/6** (os 9 conhecidos, sem crescer). `scripts/qc.sh
+  --ui` NÃO roda nesta VM (sem headers ALSA), como nas frentes anteriores.
+- QC (skill `qc-reborn-338`) — **APROVADO** (re-rodado após a correção):
+  roadmap ok; os 2 defeitos do revisor corrigidos com evidência acima;
+  gates verdes exceto os 9 conhecidos; compatibilidade corpus 4/4 + SMPL
+  v1 só; só a moderna muda (clássica 9/9); sem regressões; Decides
+  (`frame_cost`, PATTERN, re-chaveamento `mixer5.*`) registrados, não
+  decididos.
+- **PRONTO PARA RE-REVISÃO** — o revisor independente re-confere antes do
+  merge, conforme a regra. Não mergeado, não deployado.
+
 ## 2026-12-05 (Merge do clone ORB-808/909 no main)
 
 - Merge `--no-ff` de `origin/orb-808-909-clone` (`a890dfc`, 12 commits) no main
@@ -2846,7 +2888,15 @@ Nada neste branch muda a decisão: o teste passa com os tetos novos.
 3. Gates: lista das 9 falhas conhecidas NÃO aumentou (rack melhorou 9/3
    → 10/2); fmt pinado limpo; clippy verde; engine + orb-ui verdes.
 4. Compatibilidade: corpus_golden 4/4 (músicas antigas byte-idênticas);
-   sem mudança de motor; `.rbs`/`.rbse` intocados.
+   o motor NÃO muda neste branch — CORRIGIDO na volta da revisão: o
+   trim/SMPL v2 herdado do merge intermediário (`b4831c5`, via `28273fc`)
+   foi revertido (Smpl volta a v1 só; `crates/rbs`, `orb-engine/studio` e
+   `orb-ui` sem trim; os 4 arquivos restaurados de `fc6d30c`). A ata
+   anterior ("sem mudança de motor") era FALSA quando escrita — o branch
+   então escrevia SMPL v2 e mudava o motor (`sampler.rs` +61); agora a
+   afirmação é verdadeira: o chunk escrito é byte-idêntico ao do main, e
+   um `.rbse` com sampler salvo por este branch parseia no build ao vivo
+   (`fc6d30c`, v1 só).
 5. Skins: só a moderna muda; clássica 9/9, sem fileira de sampler.
 6. Regras do repo: um commit por tarefa; assunto `<área>: <o quê>` ≤72;
    sem push no main, sem deploy; `state.md` atualizado aqui.
