@@ -56,23 +56,25 @@ mod tests {
     #[test]
     fn layout_has_every_control() {
         let c = controls();
-        // 351 before the fork's 3-M4T1C row, which adds 110: the machine panel
+        // 730 before the fork's 3-M4T1C row, which adds 110: the machine panel
         // `ondamoler` 54 (12 lane pads, LOAD, 11 level knobs, 14
         // tune/decay knobs, 16 step keys), the pattern column `pattern_s3m` 17 (on,
         // 8 pattern buttons, 4 bank buttons, shuffle, the steps display and its 2
         // arrows), the MIX column `mixs3m` 13 (activity, solo, meter, pan, the
         // level fader, DIST and COMP with their labels, the EQ's 3 knobs, the C
         // key), and the templates the row keeps for its wiring and its dedicated
-        // rack (`mixer5` 8, `s3m_pcf` 10, `s3m_delay` 8). The ORB-338X clone's 303
-        // rows add 140: 79 per 303 (the 6 knobs, the LFO knobs and mode buttons,
-        // the 16 step LEDs, the RNDM/pitch/clear buttons, the 13 keys and their
-        // LEDs, the flags) minus the 4 removed per 303 (edit_step, back, step,
-        // rest_led), and the two MIX columns' 41 each. The clone's 808/909 rows
-        // add 128: the 808's FLIP and its 22 MUTE/SOLO LEDs (23), the 909's (23),
-        // and the two MIX columns' 41 each (82). The FLIP faces add 112: KIT,
-        // 11 PAN knobs and 44 effects lamps per face (56 each). The rack is
+        // rack (`mixer5` 8, `s3m_pcf` 10, `s3m_delay` 8). The 730: the ORB-338X
+        // clone's 303 rows 240 (79 per 303 — the 6 knobs, the LFO knobs and mode
+        // buttons, the 16 step LEDs, the RNDM/pitch/clear buttons, the 13 keys
+        // and their LEDs, the flags — and the two MIX columns' 41 each), the
+        // clone's 808/909 rows 219 (the 808's 68 and the 909's 69, the 808's FLIP
+        // and its 22 MUTE/SOLO LEDs, the 909's, and the two MIX columns' 41
+        // each), the FLIP faces 112 (KIT, 11 PAN knobs and 44 effects lamps per
+        // face, 56 each), the pattern columns 68 (17 each), the transport 20,
+        // the master 4, and the top FX strip with the mixer channels 67 (COMP
+        // 13, PCF 10, DELAY 8, DIST 4, `mixer1`–`mixer4` 8 each). The rack is
         // fixed: no `+` button.
-        assert_eq!(c.len(), 841);
+        assert_eq!(c.len(), 840);
         assert!(c.iter().all(|c| c.w > 0.0 && c.h > 0.0));
         let play = c.iter().find(|c| c.id == "transport.play").unwrap();
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));

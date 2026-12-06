@@ -2319,3 +2319,36 @@ o main nem deploya).
   Observação não bloqueante (comentários obsoletos "wave screen") corrigida
   depois do veredito. **QC: APROVADO** (skill `qc-reborn-338`, 8 itens com
   evidência). **PRONTO PARA INTEGRAÇÃO** — merge + deploy com o agente principal.
+
+## Integração no main (agente de integração, 05/12 ~20:00–01:30)
+- Ordem direta do Elton (19:58): "Commita no main e deploy" (deploy pré-autorizado 12:54).
+- Rebase de `sampler-mix-column` sobre o main `197b566` (clone 808/909): 10 commits
+  `03f88fd` → `bde7af0` reescritos como `4030516` → `b261c1f`. Conflitos resolvidos
+  mantendo a fileira nova do sampler (624, pattern_s3m + ondamoler + mixs3m, sem
+  delay/PCF) e os painéis 808/909 clonados:
+  - `c79bfe9`: layout.rs (row_of_section + pattern_s3m), parts.rs (mix_column_bg),
+    layout.tsv, panel.svg (regenerados via `gen`); STEP_X0_S3M 29.0 / STEP_Y 85.4
+    (valores do branch); art 407×3 0 problemas.
+  - `91ae113`: model.rs/rgen.rs/skin — `solo` [bool; 5] + campos FLIP/drum do clone
+    (flip, drum_solo, drum_mute, pan, lamps); `mix_channel` unificado (mix303/mix808/
+    mix909/mixs3m), `mix_target` com caso especial mixs3m (PAN/level/DIST/COMP só).
+  - `0886ddf`: contagem de controles 842 (827 do main − 96 sampler antigo + 111 novo).
+  - `264bf35`: wave removida → 841 controles (ondamoler 54); tr909_flip do clone mantido.
+  - `f3a90d1`: filtro do `compose()` une FLIP (tr808f/tr909f) + templates mortos
+    (mixer5/s3m_pcf/s3m_delay).
+  - `bde7af0`: comentários obsoletos removidos; `| "kit"` mantido no braço display-only
+    do controller.rs (o KIT do clone é display-only; o branch o perderia).
+- Branch rebased empurrado: origin/sampler-mix-column = `b261c1f` (force-with-lease).
+- Gates no resultado (em andamento): fmt pinado OK, `cargo check -p orb-ui` OK,
+  art 407×3 0 problemas (assets/ idênticos ao estado verificado; b261c1f só muda
+  comentário em orb-ui-art/layout.rs). Testes-alvo + corpus_golden rodando.
+
+- Gates no resultado do rebase (HEAD `b261c1f`): fmt pinado OK, `cargo check
+  -p orb-ui` OK, art 407×3 0 problemas, rbs 40+4, engine sampler 18,
+  interaction 23/23, menu 80/80, rbsx 2/2, corpus_golden 4/4. Lib 236/0/1 +
+  1 falha: `layout_has_every_control` — minha conta 841 estava errada; a
+  contagem verdadeira é 840 (a fileira antiga do sampler tinha 97 controles,
+  não 96 — o comentário do clone dizia "ondamoler 70", o TSV tem 71; 827 + 13
+  = 840, i.e. 730 + 110). Corrigido o teste (840, contagem por seção) —
+  lib 237/0/1. As falhas conhecidas não cresceram (as mesmas 9 + teto
+  frame_cost, por nome: wired, skin, part_textures).
