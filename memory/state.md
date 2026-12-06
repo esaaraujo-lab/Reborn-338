@@ -2583,10 +2583,52 @@ botão/lane continua, cada sample no seu lugar).
   `gen` (nunca editada à mão). Integração final: sampler-mix primeiro,
   depois esta branch — ou só esta, pois ela já contém o sampler-mix até
   0886ddf; decisão do supervisor.
-- **Vazio 1 — a 909 (frente).** `tr909`: conteúdo até x=452 (último step
+- **Vazio 1 — a 909 (frente) — CONFIRMADO pelo render do Elton (05/12
+  21:12).** `tr909`: conteúdo até x=452 (último step
   450,4; `rc_level`/`rc_tune` até 446), MIX em 538: ~86 px de painel
   perfurado vazio à direita da lane RC. Causa: o clone alargou o painel para
-  518 e manteve as coordenadas de conteúdo do ORB (painel 366).
+  518 e manteve as coordenadas de conteúdo do ORB (painel 366). O Elton viu
+  o render `~/workspace/your_files/painel-completo-sampler-mix.jpg`
+  (frente sampler-mix, base 2c919a1, 909 creme pré-clone) e apontou o vazio
+  entre o Mixer e a Drum machine: área creme enorme vazia à direita da lane
+  RC, exatamente acima do MIX do sampler — o mesmo Vazio 1 (lá maior, pois
+  a 909 é pré-clone). Esta branch já o corrige com o espalhamento (último
+  step 527,4; MIX 538): nada a refazer.
+- **Vazio 2 — o retângulo preto da 808 — CONFIRMADO (05/12 21:12, pedido
+  do supervisor; NÃO editado aqui — o painel da 808 é do agente
+  fix-808-placa).** No render a fileira da 808 tem um grande retângulo
+  preto vazio à direita, depois do step sequencer colorido, até a beira;
+  no screenshot do ORB a 808 NÃO tem esse retângulo: os steps dela vão até
+  o MIX. Medido no `layout.tsv` DESTA branch (o mesmo do main 197b566, a
+  808 não foi tocada): `tr808.bg` (90,395,518,115), `mix808.bg`
+  (538,395,70,115); steps `tr808.step1..16` de x=106 a x=346 (passo 16,
+  w 12,6 — último termina em **358,6**); knobs LEVEL até `ch_level`
+  (346+13 = **359**); `tr808.strip` 104..360; `tr808.mod_view`
+  (367,2,399,2,84,4,106) — janela do mod, vidro com a imagem do mod —
+  termina em **451,6**; depois dela, painel nu 451,6..538 (**86,4 px**).
+  Ou seja: do fim do conteúdo interativo (358,6) ao MIX (538) são
+  **179,4 px**, dos quais 367,2..451,6 são o vidro do `mod_view` (com o
+  mod Standard, sem imagem: preto/vazio) e 451,6..538 painel preto nu —
+  juntos leem-se como um só retângulo preto. No ORB
+  (`~/workspace/src/ORB-338X/assets/ui/layout.tsv`): steps 99,5+22i w 17
+  (último termina **446,5**), LEVEL 104+29,5j w 13 (último termina
+  **441,5**), mute/solo até 449,5, e **nenhum `mod_view`** na fileira.
+  **Correção da ordem 14:51:** a 808 NÃO é a referência de preenchimento
+  — ela tem sim um vão; o padrão a copiar é a 808 DO ORB (steps até o
+  MIX). **O conserto (para o supervisor encaminhar ao fix-808-placa,
+  NÃO feito aqui):** re-derivar as fileiras da 808 a partir da geometria
+  da 808 do ORB, com a mesma escala canônica 448/366 = 1,224 do
+  espalhamento da 909 (NÃO ×1,224 sobre as coordenadas atuais — elas já
+  não são as do ORB: passo 16 vs 22): steps 99,5+22i w 17 → 101,6+26,9i
+  w 20,8 (último termina **526,4**); LEVEL 104+29,5j w 13 →
+  107,1+36,1j w 15,9 (último termina **520,3**); mute/solo, rótulos,
+  strip e face FLIP no mesmo ×1,224 sobre as coords do ORB; conteúdo
+  termina ~520–530, MIX em 538 — zero vão, como a 909. Sobre o
+  `mod_view`: o ORB não o tem na fileira e a spec (best-of-three 13:30)
+  diz "808 BLACK sem placa de Mod" — o destino dele (sair da fileira ou
+  mudar de lugar) é do agente da placa / decisão do supervisor, não
+  desta frente. A face FLIP da 808 (`tr808f`, até 364,5) segue com o
+  mesmo agente.
 - **Vazio 2 — a face FLIP/KIT da 909 (`tr909f`).** Conteúdo até x=452
   (`pan11` 446, `fx11_*` 452), MIX em 538: os mesmos ~86 px vazios, mesma
   causa, face distinta não nomeada na revisão (o briefing mandava conferir as
@@ -2594,8 +2636,9 @@ botão/lane continua, cada sample no seu lugar).
   (`FLIP_X_909` move os pares MUTE/SOLO da frente e os PAN/lamps do FLIP).
   Medido em `assets/ui/layout.tsv` do main 197b566; as 303s foram medidas e
   NÃO são o segundo vazio (conteúdo até 517, banda do teclado até 526 abs,
-  MIX em 538: 12 px de margem com parafuso, não vão); a 808 está fora por
-  ordem (14:51) — sua face FLIP (`tr808f`, até 364,5) não se toca.
+  MIX em 538: 12 px de margem com parafuso, não vão); a 808 NÃO é a
+  referência de preenchimento — ver "Vazio 2" abaixo (correção da ordem
+  14:51).
 - **Espalhamento canônico (padrão da 808) — FEITO (commit do espalhamento).**
   No ORB as fileiras de bateria preenchem o painel: as colunas e os step keys
   se espalham por toda a largura até o MIX. O clone manteve as coordenadas do
@@ -2677,4 +2720,10 @@ botão/lane continua, cada sample no seu lugar).
   `tb303_1.cutoff`, `knob_default` sem default para um knob, display
   `pcf.pattern` 0 vs 24, loop da música nova 4 compassos vs 1 esperado
   (transport + wind bar). Não corrigidos aqui — fora do escopo de layout;
+
+- Gates no resultado do rebase do sampler (HEAD `b261c1f`, preservado do
+  main): fmt pinado OK, `cargo check -p orb-ui` OK, art 407×3 0 problemas,
+  rbs 40+4, engine sampler 18, interaction 23/23, menu 80/80, rbsx 2/2,
+  corpus_golden 4/4. Lib 237/0/1 (contagem 840 corrigida no rebase). As falhas
+  conhecidas não cresceram (as mesmas 9 + teto frame_cost).
   decisão do supervisor (frente separada ou aceitar como débito do main).
