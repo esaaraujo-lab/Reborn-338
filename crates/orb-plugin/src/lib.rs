@@ -223,8 +223,9 @@ impl OrbPlugin {
 
 /// The host MIDI messages of one process call, collected into `events` (no allocation past
 /// its capacity), and the transport of the same call. Shared by the rack plugin and the
-/// single-machine plugins, whose contexts differ by plugin type.
-pub fn collect_events<P: Plugin>(
+/// single-machine plugins, whose contexts differ by plugin type. Both use `SysExMessage = ()`,
+/// so the collected messages are `NoteEvent<()>`s.
+pub fn collect_events<P: Plugin<SysExMessage = ()>>(
     events: &mut Vec<HostEvent>,
     context: &mut impl ProcessContext<P>,
 ) -> HostTransport {
@@ -318,9 +319,13 @@ impl Plugin for OrbPlugin {
         context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
         // the host's MIDI, into the buffer made at construction (no allocation: a message past
-        // its capacity is dropped)
+        // its capacity is dropped). The buffer is taken out for the call and put back after it,
+        // so `process_events` can borrow `self` while it reads the events.
         let transport = collect_events(&mut self.events, context);
-        self.process_events(buffer, aux, &transport, &self.events)
+        let events = std::mem::take(&mut self.events);
+        let status = self.process_events(buffer, aux, &transport, &events);
+        self.events = events;
+        status
     }
 }
 

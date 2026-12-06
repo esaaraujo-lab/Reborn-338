@@ -162,10 +162,15 @@ impl Plugin for SinglePlugin {
         context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
         // the host's MIDI, into the buffer made at construction (no allocation: a message past
-        // its capacity is dropped)
+        // its capacity is dropped). The buffer is taken out for the call and put back after it,
+        // so `process_events` can borrow the inner plugin while it reads the events.
         let transport = collect_events(&mut self.events, context);
-        self.inner
-            .process_events(buffer, aux, &transport, &self.events)
+        let events = std::mem::take(&mut self.events);
+        let status = self
+            .inner
+            .process_events(buffer, aux, &transport, &events);
+        self.events = events;
+        status
     }
 }
 
