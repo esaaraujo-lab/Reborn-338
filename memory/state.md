@@ -105,6 +105,28 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   (plano pago), (4) investigar o que no orb-engine explode a memória do
   LLVM no Windows. Linux + macOS + rolling release VERDES — o branch já
   entrega isso.
+- Tentativa 5 (2026-12-06 ~12:45): cross-build do Windows via cargo-xwin no
+  runner Linux (ubuntu-22.04) — commit `c83a49d`. Mudanças: job Windows do
+  `standalone.yml` sai do `windows-latest` para `ubuntu-22.04`, instala
+  `cargo-xwin --locked` + `clang lld llvm libclang-dev` via apt (clang-cl,
+  lld-link, llvm-rc para o recurso do exe em orb-ui/build.rs, libclang para
+  o bindgen do asio-sys), os dois passos de build usam `cargo xwin build`
+  com `XWIN_ACCEPT_LICENSE=1`, `VCINSTALLDIR=/xwin`,
+  `CL=-Wno-incompatible-pointer-types`, mantendo jobs=1 / 1 unidade / O2;
+  passo ALSA passa a valer só para targets Linux; `package-standalone.sh`
+  cai para `zip` quando não há `7z` no runner Linux. `build.sh` já suportava
+  xwin — intocado. Linux/macOS intocados. Prova: run `47669007875`
+  (workflow_dispatch na branch): FALHOU de novo no Windows — o passo
+  `cargo xwin build` (stable) morreu com exit code 143 (SIGTERM) ~35 s após
+  começar `Compiling orb-engine`, sem mensagem de erro do rustc. O
+  cross-build em si funcionou até ali: cargo-xwin instalado, SDK baixado,
+  todas as partes C compilaram (asio-sys, libvorbis, ring). Linux x86_64 +
+  aarch64, macOS x86_64 + aarch64 e rolling release VERDES. PARADO aqui por
+  ordem: sem mais tweaks nem runs — o próximo passo é decisão (parent/
+  Elton): restam (2) opt-level 1/0, (3) runner maior (plano pago), (4)
+  investigar o que no orb-engine explode a memória do LLVM — o ponto de
+  falha é o mesmo (codegen do orb-engine), agora também fora do runner
+  Windows, então não é específico dele.
 
 ## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
 
