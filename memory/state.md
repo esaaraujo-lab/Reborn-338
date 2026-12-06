@@ -4,6 +4,53 @@ One entry per delivered change or diagnosed problem. Format: date, what, the com
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
 
+## 2026-12-06 (Integração do 808 MIX-only no main — item 4)
+
+- **Continuação:** a frente anterior parou porque o sistema bloqueou a consulta
+  ao resultado em segundo plano do `orb-ui-art gen + check` dela — ela não
+  rodou o check, não commitou a arte regenerada, não rodou os gates e não fez
+  o merge. Estado verificado por fora antes de retomar: branch
+  `merge-808mix` no origin com os 4 commits dela (`d8aaa45` MIX FX fora,
+  `23a82b4` state.md, `dbf3e31` testes da placa, `1d13fc8` gates) e worktree
+  com exatamente 4 arquivos modificados (`panel.svg` + previews 1x/2x/3x).
+- **Rebase (frente anterior, base main `4425be0`):** cherry-pick da placa
+  (`f70c616`) descartado (placa já fora no main); espalhamento da 808 intacto;
+  asserts mais fortes do branch mantidas (`splash_in_frame_size() == None`,
+  commit `dbf3e31`); diff vs main só `layout.tsv` (−33 entradas `mix808.*`),
+  `orb-ui-art/src/layout.rs` (parâmetro `fx` do `mix_column`),
+  `orb-ui/src/layout.rs` (assert 780), `model.rs`, `menu.rs` (+10),
+  `state.md` (+83) + arte. Contagem 813 → 780.
+- **Defeito do rebase, achado pelo clippy e corrigido:** o rebase perdeu o
+  `#[allow(clippy::too_many_arguments)]` do `mix_column` que a frente
+  original tinha (está no `origin/808-skin-acid`, perdido na resolução do
+  conflito em `layout.rs`); clippy falhava com `too_many_arguments (8/7)` em
+  `layout.rs:529`. Reaplicado no commit `5b2dbaf` (o allow segue o precedente
+  do crate — `font.rs`, `svg.rs`, `parts.rs`). A ata da frente ("clippy ok")
+  era verdadeira no branch original, não no branch rebasado.
+- **Arte regenerada commitada (`eb37f35`):** `orb-ui-art check` rodado fresco
+  — **402 parts × 3 escalas, 0 problemas**.
+- **Gates (VM quieta, `CARGO_BUILD_JOBS=1`, um alvo por vez):** fmt pinado
+  `nightly-2026-10-18` ok; `cargo check -p orb-ui` ok; clippy
+  `-p orb-ui -p orb-ui-art --all-targets` ok (após o `5b2dbaf`); wasm lib
+  check `cargo check -p orb-ui --lib --target wasm32-unknown-unknown` ok
+  (gate do MIDI); lib **242/0/1**; menu **80/80**; interaction **23/23**;
+  rbsx **2/2**; `corpus_golden` **4/4**; classic **9/9**; frame_cost **1/1**;
+  wired **39/6**, skin **0/2**, part_textures **1/1** — os 9 conhecidos,
+  nomes conferidos com `~/workspace/ui-known9.log`, sem crescer; plugin
+  editor (unificado `-p orb-plugin -p orb-ui`) **40/2** (os 2 pré-existentes
+  de altura do painel: `the_panel_is_letterboxed_in_a_window_of_any_shape`,
+  `the_size_is_kept_in_the_state_and_the_host_gets_sizes_of_the_rule`).
+  `scripts/qc.sh --ui` não roda nesta VM (sem headers ALSA) — mesma
+  limitação de todas as frentes.
+- **QC (skill `qc-reborn-338`): APROVADO.** Só a moderna muda (clássica
+  intocada, 9/9); sem regressões; Decides registrados, não decididos.
+- **Decides abertos, NÃO decididos aqui:** capacidade de FX dedicado da 808
+  (banda opt-in + RFXD) NÃO removida — só os knobs; `frame_cost` (tetos
+  1100/1000 subidos pelo worker); PATTERN esquerda/direita; re-chaveamento
+  `mixer5.*` → `mixs3m.*`.
+- **Próximo da fila:** item 5 (fundo industrial das 303,
+  `303-fundo-industrial`).
+
 ## 808 MIX-only (Elton 05/12 16:28) — branch `808-skin-acid` (base main `197b566`)
 
 - **Ordem corrigida do Elton (16:28):** a 808 fica IGUAL À NOSSA (clone ORB, painel
