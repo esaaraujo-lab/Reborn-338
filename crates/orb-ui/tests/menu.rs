@@ -4265,6 +4265,11 @@ fn the_mod_info_says_no_splash_picture_for_mods_without_one() {
     for _ in 0..3 {
         h.frame(vec![]);
     }
+    assert_eq!(
+        h.app.splash_in_frame_size(),
+        None,
+        "the built-in kit: the 808 has no mod window"
+    );
     for (path, info_says_none) in [(&none, true), (&broken, true), (&own, false)] {
         h.app.use_kit(Kit::Mod(path.clone()));
         let mut shapes = String::new();
@@ -4272,6 +4277,11 @@ fn the_mod_info_says_no_splash_picture_for_mods_without_one() {
         for _ in 0..8 {
             shapes = h.frame_shapes(vec![]);
         }
+        assert_eq!(
+            h.app.splash_in_frame_size(),
+            None,
+            "{path:?}: the 808 has no mod window"
+        );
         assert_eq!(
             shapes.contains("This mod has no splash picture."),
             info_says_none,

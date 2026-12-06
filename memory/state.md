@@ -4,6 +4,136 @@ One entry per delivered change or diagnosed problem. Format: date, what, the com
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
 
+## 2026-12-06 (Integração do 808 MIX-only no main — item 4)
+
+- **Continuação:** a frente anterior parou porque o sistema bloqueou a consulta
+  ao resultado em segundo plano do `orb-ui-art gen + check` dela — ela não
+  rodou o check, não commitou a arte regenerada, não rodou os gates e não fez
+  o merge. Estado verificado por fora antes de retomar: branch
+  `merge-808mix` no origin com os 4 commits dela (`d8aaa45` MIX FX fora,
+  `23a82b4` state.md, `dbf3e31` testes da placa, `1d13fc8` gates) e worktree
+  com exatamente 4 arquivos modificados (`panel.svg` + previews 1x/2x/3x).
+- **Rebase (frente anterior, base main `4425be0`):** cherry-pick da placa
+  (`f70c616`) descartado (placa já fora no main); espalhamento da 808 intacto;
+  asserts mais fortes do branch mantidas (`splash_in_frame_size() == None`,
+  commit `dbf3e31`); diff vs main só `layout.tsv` (−33 entradas `mix808.*`),
+  `orb-ui-art/src/layout.rs` (parâmetro `fx` do `mix_column`),
+  `orb-ui/src/layout.rs` (assert 780), `model.rs`, `menu.rs` (+10),
+  `state.md` (+83) + arte. Contagem 813 → 780.
+- **Defeito do rebase, achado pelo clippy e corrigido:** o rebase perdeu o
+  `#[allow(clippy::too_many_arguments)]` do `mix_column` que a frente
+  original tinha (está no `origin/808-skin-acid`, perdido na resolução do
+  conflito em `layout.rs`); clippy falhava com `too_many_arguments (8/7)` em
+  `layout.rs:529`. Reaplicado no commit `5b2dbaf` (o allow segue o precedente
+  do crate — `font.rs`, `svg.rs`, `parts.rs`). A ata da frente ("clippy ok")
+  era verdadeira no branch original, não no branch rebasado.
+- **Arte regenerada commitada (`eb37f35`):** `orb-ui-art check` rodado fresco
+  — **402 parts × 3 escalas, 0 problemas**.
+- **Gates (VM quieta, `CARGO_BUILD_JOBS=1`, um alvo por vez):** fmt pinado
+  `nightly-2026-10-18` ok; `cargo check -p orb-ui` ok; clippy
+  `-p orb-ui -p orb-ui-art --all-targets` ok (após o `5b2dbaf`); wasm lib
+  check `cargo check -p orb-ui --lib --target wasm32-unknown-unknown` ok
+  (gate do MIDI); lib **242/0/1**; menu **80/80**; interaction **23/23**;
+  rbsx **2/2**; `corpus_golden` **4/4**; classic **9/9**; frame_cost **1/1**;
+  wired **39/6**, skin **0/2**, part_textures **1/1** — os 9 conhecidos,
+  nomes conferidos com `~/workspace/ui-known9.log`, sem crescer; plugin
+  editor (unificado `-p orb-plugin -p orb-ui`) **40/2** (os 2 pré-existentes
+  de altura do painel: `the_panel_is_letterboxed_in_a_window_of_any_shape`,
+  `the_size_is_kept_in_the_state_and_the_host_gets_sizes_of_the_rule`).
+  `scripts/qc.sh --ui` não roda nesta VM (sem headers ALSA) — mesma
+  limitação de todas as frentes.
+- **QC (skill `qc-reborn-338`): APROVADO.** Só a moderna muda (clássica
+  intocada, 9/9); sem regressões; Decides registrados, não decididos.
+- **Decides abertos, NÃO decididos aqui:** capacidade de FX dedicado da 808
+  (banda opt-in + RFXD) NÃO removida — só os knobs; `frame_cost` (tetos
+  1100/1000 subidos pelo worker); PATTERN esquerda/direita; re-chaveamento
+  `mixer5.*` → `mixs3m.*`.
+- **Próximo da fila:** item 5 (fundo industrial das 303,
+  `303-fundo-industrial`).
+
+## 808 MIX-only (Elton 05/12 16:28) — branch `808-skin-acid` (base main `197b566`)
+
+- **Ordem corrigida do Elton (16:28):** a 808 fica IGUAL À NOSSA (clone ORB, painel
+  industrial), SÓ com o Mixer do lado direito, SEM os efeitos que já tem no rack
+  superior. O visual da Acid (painel preto, knobs vermelhos, steps coloridos)
+  foi CANCELADO pelo Elton às 16:28 — não foi implementado.
+- **Assumido de `fix-808-placa` (lido o `state.md`):** a placa é o `tr808.mod_view`
+  (`layout.tsv:516`, rect 367.2,399.2 84.4×106) pintando o splash do kit; a frente
+  removeu a entrada do builder + as parts `mod_view`/`mod_view_glass` (commit
+  `083a8b3`, art check 403 parts × 3 escalas, 0 problemas). **Reutilizado, não
+  refeito:** cherry-pick de `083a8b3` → commit `f70c616` neste branch (16 arquivos,
+  +43/−74). Painter + splash mantidos (servem Mods > Info); classic intocado.
+- **Assumido de `layout-review-sampler-909` (lido o `state.md`):** não mexeu na 808
+  por ordem (só mediu como referência); espalhou 909/sampler até o MIX (escala
+  448/366 = 1.224, commit `1a4f2c3`); vazios achados: face frontal da 909 + face
+  FLIP/KIT da 909 (~86 px à direita do RC). Nada disso foi tocado aqui.
+- **Inspeção (main `197b566`):** a fileira da 808 (y 395..510) é só `pattern3` +
+  `tr808` + `tr808f` + `mix808` — NÃO há unidades de FX à direita da fileira (as
+  unidades BIT/PCF do screenshot do ORB não foram portadas). O rack superior
+  (y 50..165) tem MASTER, PCF, DELAY, DIST, COMP. A banda de FX dedicado
+  (`dedicated_fx`) é opt-in e vazia por padrão. **Os efeitos duplicados a remover
+  são os knobs de FX da coluna `mix808`** (delay/dist/pcf/comp + sends + tecla C),
+  que alimentam os racks dedicados `fx_tr808_*` via `mix_target` genérico.
+- **Mudança (commit `7a618b9`, push em `origin/808-skin-acid`):** `mix_column` em
+  `crates/orb-ui-art/src/layout.rs:525` ganhou parâmetro `fx: bool`; quando falso,
+  pula os slots DELAY/DIST/PCF/COMP, os sends de segunda instância/FX
+  compartilhado (`rvrb`, `cho`/`fla`/`pha` + variantes `_b`) e a tecla C
+  (`ccompkey`). `mix808` passa `false`; `mix303`/`mix909` passam `true`. EQ hi/mid/lo
+  MANTIDO (EQ de canal, parte do strip do mixer; não existe unidade de EQ no rack
+  superior). `mix808` passa a ter 9 entradas: bg, activity, solo, meter, pan,
+  level, eq_hi, eq_mid, eq_lo. Contagem de controles: 827 → 793 (33 removidos;
+  `layout.rs` + `model.rs:3207` atualizados; teste `mix_target` agora cobre o delay
+  via `mix909.delay` → `fx_tr909_delay.feedback`). `docs/ui_spec.md` não precisou
+  de update (sem descrição de coluna MIX lá).
+- **Verificação visual (preview regenerado):** coluna MIX da 808 = activity/solo/
+  meter + PAN + fader + EQ HI/MID/LO; sem knobs/labels de FX, sem tecla C, sem
+  placa; painel central, PATTERN e steps intocados.
+- **Gates:** fmt pinado ok; `orb-ui-art gen` ok (405 arquivos); `orb-ui-art check`
+  ok — **403 parts × 3 escalas, 0 problemas** (a 1ª tentativa foi morta com SIGTERM
+  pela VM aos ~6 min; a 2ª completou em ~57 min sob carga). `cargo check -p orb-ui`:
+  morto com SIGTERM aos ~56 min (muro da VM; target aquecido em 1.4G, deps do wgpu
+  em compilação) — RETRY PENDENTE. Clippy + testes-alvo (lib, layout, wired,
+  interaction, menu, rbsx) + `corpus_golden` PENDENTES (mesmo muro).
+- **Decide (Elton):** a capacidade de FX dedicado da 808 (banda opt-in + persistência
+  RFXD no `.rbse`) NÃO foi removida — só os knobs da coluna MIX. Remover a
+  capacidade inteira seria decisão do Módulo 5, afetando persistência; não decidido
+  aqui.
+- **Compatibilidade:** sem formato novo; músicas antigas byte-idênticas (só some o
+  controle de UI; os parâmetros `fx_tr808_*` persistem no `.rbse` e a banda opt-in
+  continua existindo).
+
+
+- **Gates (final, 05–06/12):** fmt pinado ok; `orb-ui-art gen` ok (405 arquivos);
+  `orb-ui-art check` ok — **403 parts × 3 escalas, 0 problemas** (2ª tentativa,
+  ~57 min sob carga; a 1ª morreu com SIGTERM). `cargo check -p orb-ui` ok (retry
+  de 2m48s com target aquecido; a 1ª tentativa morreu com SIGTERM aos ~56 min).
+  Clippy `-p orb-ui -p orb-ui-art --all-targets` ok (5m41s) — exigiu 2 correções:
+  `#[allow(clippy::too_many_arguments)]` no `mix_column` (o 8º parâmetro `fx`
+  estourou o teto de 7; o allow segue o precedente do crate — `font.rs`,
+  `svg.rs`, `parts.rs`) e a remoção de uma linha em branco após doc comment em
+  `STEP_X0_S3M` (pré-existente no main, commit `e00bd4d`).
+- **Testes-alvo (binários diretos em `target/debug/deps`, logs em `/tmp/test-808/`):**
+  lib 237 passed 0 failed 1 ignored; menu 80/80; interaction 23/23; rbsx 2/2;
+  classic 9/9; `corpus_golden` 4/4. Falhas restantes = SÓ as 9 pré-existentes do
+  main, lista inalterada: wired 39/6, skin 0/2, part_textures 1/1.
+- **Dois testes quebraram pela remoção da placa (não pelo MIX) e foram atualizados
+  (commit `64af921`) — a frente da placa (`083a8b3`) não os tinha coberto:**
+  (1) menu task-309 `the_mod_window_falls_back_to_the_standard_splash...` →
+  reescrito (nome do main mantido na integração,
+  `the_mod_info_says_no_splash_picture_for_mods_without_one`, com os asserts
+  mais fortes deste branch, `splash_in_frame_size() == None`, acrescentados)
+  (sem janela, `splash_in_frame_size()` é None; Mods > Info continua distinguindo
+  sem/quebrado/próprio splash); (2) classic `the_classic_skin_has_the_modern_controls`
+  → `tr808.mod_view` excluído do lado classic (a classic congelada mantém a janela;
+  a modern não) + assert pré-fade do crossfade (task-268) invertido
+  (`splash_in_frame()` é falso sem fade e sem modview; durante o fade continua
+  verdadeiro, asserts mantidos). Maquinaria do splash MANTIDA (serve o fade classic
+  e Mods > Info).
+- **Verificação visual:** preview `panel_1x.png` regenerado — MIX da 808 = activity/
+  solo/meter + PAN + fader + EQ HI/MID/LO; sem knobs/labels de FX, sem tecla C,
+  sem placa; PATTERN, painel central e steps intocados.
+- **Não feito:** `scripts/qc.sh --ui` (VM sem ALSA headers — fica para o parent).
+  Deploy no Pages NÃO feito (integração + deploy com o parent).
 ## 2026-12-06 (Integração do preenchimento da 808 no main — item 3b)
 
 - **O que é:** rebase do `808-preenchimento-orb` (`8da07d7`, 1 commit, revisor MERGE 02:19,
