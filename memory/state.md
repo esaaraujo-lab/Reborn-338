@@ -3,6 +3,38 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração da placa da 808 no main)
+
+- **O que é:** rebase do `fix-808-placa` (`6f413b9`, 1 commit, revisor MERGE 22:44,
+  QC APROVADO) sobre o main `a39d37b` (merge do MIDI + hotfix wasm32). Conflitos:
+  `layout.rs` (contagem 840→839 — a placa é −1 controle; comentário do main
+  mantido + nota da placa), `panel.svg` + previews (binários — peguei a versão do
+  main e regenerei a arte com `orb-ui-art gen`), `state.md` (mantive o main +
+  re-inseri a entrada da placa). Nada do clone nem do sampler revertido; diff
+  final idêntico ao da frente original (18 arquivos).
+- **Gates (VM, `CARGO_BUILD_JOBS=1`, um alvo por vez):** fmt pinado
+  `nightly-2026-10-18` ok; `cargo check -p orb-ui` ok; clippy `-p orb-ui
+  -p orb-ui-art --all-targets -D warnings` ok; art check **405 parts × 3
+  escalas, 0 problemas**; `cargo check -p orb-ui --lib --target
+  wasm32-unknown-unknown` ok (gate novo — lição do deploy do MIDI: o check
+  sem `--lib` falha no bin desktop com 20 erros pré-existentes em `main.rs`,
+  que nunca é compilado para wasm — o gate certo é o `--lib`); lib **242/0/1**;
+  menu **80/0**, interaction **23/0**, rbsx **2/2**; `corpus_golden` **4/4**;
+  wired **39/6**, skin **0/2**, part_textures **1/1**, classic **9/9** (os 9
+  conhecidos, nomes conferidos com `~/workspace/ui-known9.log`, sem crescer);
+  plugin `--test editor` (unificado `-p orb-plugin -p orb-ui`) **40/2** (os 2
+  pré-existentes do painel de 4 fileiras). `scripts/qc.sh --ui` NÃO roda nesta
+  VM (sem headers ALSA) — mesmo caveat de todas as frentes.
+- **QC (skill qc-reborn-338): APROVADO** — item 2 do plano sequencial; só a
+  moderna muda (`classic.tsv` intocado, classic 9/9); sem mudança de formato
+  (`corpus_golden` 4/4); 1 commit, subject `<área>: <o quê>`.
+- **Nota para a frente 808-skin-acid (item 4):** este merge traz a remoção da
+  placa; o branch dela contém a mesma remoção via cherry-pick (`f70c616`) — no
+  rebase dela, descartar o cherry-pick e manter as asserts mais fortes dela
+  (`splash_in_frame_size() == None`).
+- **Integração:** merge `--no-ff` de `origin/fix-808-placa` no main + push
+  (deploy do Pages fica com o principal).
+
 ## 2026-12-06 (Hotfix do build web: `App::midi` sem gate no wasm32)
 
 - **O que é:** o deploy Pages do merge do MIDI standalone (run 47607371878)
