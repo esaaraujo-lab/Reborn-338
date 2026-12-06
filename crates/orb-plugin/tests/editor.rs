@@ -1132,15 +1132,15 @@ fn the_panel_is_letterboxed_in_a_window_of_any_shape() {
     let m = MARGIN_X;
     for (w, h, dx, dy, scale) in [
         // wide: the height decides, bands left and right
-        (1100.0, 647.0, (1100.0 - PANEL_W) / 2.0, 0.0, 1.0),
+        (1100.0, 762.0, (1100.0 - PANEL_W) / 2.0, 0.0, 1.0),
         // REAPER's own size after a right-edge drag
-        (721.0, 647.0, (721.0 - PANEL_W) / 2.0, 0.0, 1.0),
+        (721.0, 762.0, (721.0 - PANEL_W) / 2.0, 0.0, 1.0),
         // tall: the width decides, bands above and below
         (656.0, 800.0, m, (800.0 - MENU_H - PANEL_H) / 2.0, 1.0),
         // larger and wide: scale 2 by the height
         (
             1600.0,
-            1250.0 + MENU_H,
+            1480.0 + MENU_H,
             (1600.0 - 2.0 * PANEL_W) / 2.0,
             0.0,
             2.0,
@@ -1169,7 +1169,7 @@ fn the_size_is_kept_in_the_state_and_the_host_gets_sizes_of_the_rule() {
     let p = Arc::new(OrbParams::new());
     let e = OrbEditor::new(p.clone());
     assert_eq!(e.logical_size(), DEFAULT_SIZE);
-    assert_eq!(DEFAULT_SIZE, (624 + 32, 625 + MENU_H as u32));
+    assert_eq!(DEFAULT_SIZE, (624 + 32, PANEL_H as u32 + MENU_H as u32));
     assert_eq!(
         window_height(DEFAULT_SIZE.0 as f32),
         DEFAULT_SIZE.1 as f32,

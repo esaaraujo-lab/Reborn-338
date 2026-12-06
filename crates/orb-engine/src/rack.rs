@@ -478,8 +478,10 @@ mod tests {
         assert!(settings.modules.is_empty());
         settings.modules = vec![spec(ModuleKind::Tb303, 1), spec(ModuleKind::Tr808, 2)];
         let json = serde_json::to_string(&settings).unwrap();
+        // the tail pins the struct's shape: `bitcrush` is the last field (the F38-BCSH merge
+        // added it after this test was written, when `dedicated` was last).
         assert!(json.ends_with(
-            "\"modules\":[{\"kind\":\"tb303\",\"id\":1,\"kit\":\"standard\",\"plugin\":null},{\"kind\":\"tr808\",\"id\":2,\"kit\":\"standard\",\"plugin\":null}],\"dedicated\":[]}"
+            "\"modules\":[{\"kind\":\"tb303\",\"id\":1,\"kit\":\"standard\",\"plugin\":null},{\"kind\":\"tr808\",\"id\":2,\"kit\":\"standard\",\"plugin\":null}],\"dedicated\":[],\"bitcrush\":{\"enabled\":false,\"mode\":\"Bitcrush\",\"rate\":0.35,\"bits\":8.0,\"mix\":0.5,\"level_db\":0.0}}"
         ));
         let back: crate::studio::Settings = serde_json::from_str(&json).unwrap();
         assert_eq!(back.modules, settings.modules);

@@ -364,9 +364,6 @@ pub fn smf(channel: u8, name: &str, notes: &[Note], length: u32) -> Vec<u8> {
 
 // --- The full-song export (the "Converter para MIDI" button, suite plan §6.1) ---
 
-/// The 3-M4T1C's note of lane `i` (0..11): C1..A#1 (suite plan §3.2).
-pub const SAMPLER_C: u8 = 36;
-
 /// One track of the full-song export.
 pub struct FullTrack {
     pub name: String,
@@ -375,20 +372,188 @@ pub struct FullTrack {
     pub notes: Vec<Note>,
     /// (tick, CC, value): the CCs ride the remote channel, not `channel`.
     pub ccs: Vec<(u32, u8, u8)>,
+    /// A Set Tempo meta at tick 0 (microseconds per quarter note), on the conductor track only.
+    pub tempo_us: Option<u32>,
+    /// (tick, text) Marker metas (0x06).
+    pub markers: Vec<(u32, String)>,
 }
 
 /// What the full-song export needs, besides the song file itself.
 pub struct FullSong<'a> {
-    /// The song file, parsed (its arrangement, globals, device parameters, effects, RFXD, SMPL).
+    /// The song file, parsed (its arrangement, globals, device parameters, effects, RFXD).
     pub song: &'a rbs::Song,
     /// The four sections' pattern arrays as edited (32 patterns each).
     pub patterns: &'a [Vec<u8>; 4],
-    /// The sampler's pattern bank (32 x 194 bytes, 909 form), as edited.
-    pub sampler_patterns: &'a [u8],
-    /// The sampler's selected pattern.
-    pub sampler_pattern: u8,
     /// The MIDI channel (0-based) the Standard Mapping listens on: the CCs go on it.
     pub remote_channel: u8,
+}
+
+/// The file version as the engine compares it (`orb_engine::load::Version::key`).
+fn version_key(song: &rbs::Song) -> u32 {
+    ((song.head.major as u32) << 16) | ((song.head.minor as u32) << 8) | song.head.revision as u32
+}
+
+/// The 808 tom tuning of files before 4.2, as the engine plays it
+/// (`orb_engine::load::old_tom_tune`): `v/2 + 32` for the tom-tuning controllers 10, 13, 16.
+fn tom_tune(ctrl: u8, value: u8, old808: bool) -> u8 {
+    if old808 && matches!(ctrl, 10 | 13 | 16) {
+        value / 2 + 32
+    } else {
+        value
+    }
+}
+
+/// The range a track's controller accepts (`docs/song_load.md` section 5); an event outside it
+/// is dropped by the engine, and the Converter drops it too.
+fn ctrl_range(track: usize, ctrl: u8) -> Option<(u8, u8)> {
+    match track {
+        0 => match ctrl {
+            1 => Some((0, 5)),
+            2 => Some((0, 4)),
+            6..=29 => {
+                let k = (ctrl - 6) % 6;
+                if k == 3 {
+                    Some((0, 1))
+                } else if k < 3 {
+                    Some((0, 127))
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        },
+        1 | 2 => match ctrl {
+            0 => Some((0, 1)),
+            1 => Some((0, 31)),
+            2..=7 => Some((0, 127)),
+            8 => Some((0, 1)),
+            _ => None,
+        },
+        3 => match ctrl {
+            0 => Some((0, 1)),
+            1 => Some((0, 31)),
+            2..=28 => Some((0, 127)),
+            _ => None,
+        },
+        4 => match ctrl {
+            0 => Some((0, 1)),
+            1 => Some((0, 31)),
+            2..=29 => Some((0, 127)),
+            _ => None,
+        },
+        5 => match ctrl {
+            0 => Some((0, 1)),
+            1 => Some((1, 32)),
+            2 => Some((0, 1)),
+            3 | 4 => Some((0, 127)),
+            _ => None,
+        },
+        6 => match ctrl {
+            0 => Some((0, 1)),
+            1 | 2 => Some((0, 127)),
+            _ => None,
+        },
+        7 => match ctrl {
+            0 => Some((0, 1)),
+            1..=5 => Some((0, 127)),
+            6 => Some((0, 1)),
+            _ => None,
+        },
+        8 => match ctrl {
+            0 => Some((0, 1)),
+            1 | 2 => Some((0, 127)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// The 4.0 mixer track's controller remap (`orb_engine::load::Mixer40`, `docs/song_load.md`
+/// 5.1): the old 8-per-channel numbering to the current one, with the flag-to-id state (a flag
+/// off at or before the last flag on of its group is dropped, as the engine drops it).
+struct Mixer40 {
+    comp_last: i32,
+    pcf_last: i32,
+}
+
+impl Mixer40 {
+    fn convert(&mut self, tick: u32, ctrl: u8, value: u8) -> (u8, u8, bool) {
+        let tick = tick as i32;
+        let flag = |last: &mut i32, new_ctrl: u8, id: u8| {
+            if value != 0 {
+                *last = tick;
+                (new_ctrl, id, true)
+            } else if tick > *last {
+                *last = tick;
+                (new_ctrl, 0, true)
+            } else {
+                (new_ctrl, value, false)
+            }
+        };
+        match ctrl {
+            1 => flag(&mut self.comp_last, 1, 1),
+            10 | 18 | 26 | 34 => flag(&mut self.comp_last, 1, (ctrl - 10) / 8 + 2),
+            9 | 17 | 25 | 33 => flag(&mut self.pcf_last, 2, (ctrl - 9) / 8 + 1),
+            4..=8 | 12..=16 | 20..=24 | 28..=32 => {
+                let (c, k) = ((ctrl - 4) / 8, (ctrl - 4) % 8);
+                (5 + 6 * c + k, value, true)
+            }
+            _ => (ctrl, value, true),
+        }
+    }
+}
+
+/// One track's events as the engine plays them, in tick order: (tick, controller, value). The
+/// position is in 32nd notes (tick = pos * 24); only pos < 32000 survives (tick < 768000, the
+/// engine's only discard, `docs/song_load.md` section 5 — events past the loop end are kept).
+/// The 4.0 mixer remap and the pre-4.2 808 tom tuning are applied, then the range check drops
+/// what the engine drops.
+fn track_ticks(song: &rbs::Song, track: usize) -> Vec<(u32, u8, u8)> {
+    let old808 = version_key(song) < 0x04_02_00;
+    let is40 = version_key(song) == 0x04_00_00;
+    let mut mixer40 = Mixer40 {
+        comp_last: 0,
+        pcf_last: 0,
+    };
+    let mut out = Vec::new();
+    for e in &song.tracks[track].events {
+        if e.pos >= 32000 {
+            continue;
+        }
+        let tick = e.pos * 24;
+        let (ctrl, mut value, mut keep) = if track == 0 && is40 {
+            mixer40.convert(tick, e.ctrl, e.value)
+        } else {
+            (e.ctrl, e.value, true)
+        };
+        if track == 3 {
+            value = tom_tune(ctrl, value, old808);
+        }
+        match ctrl_range(track, ctrl) {
+            Some((lo, hi)) if (lo..=hi).contains(&value) => {}
+            _ => keep = false,
+        }
+        if keep {
+            out.push((tick, ctrl, value));
+        }
+    }
+    out
+}
+
+/// The value of controller `ctrl` of `events` (tick order) at `tick`, else `devl` (the chunk's
+/// static value): the last event at or before the tick wins. The tick-0 state is the last event
+/// at tick 0, else the static value — in song mode the TRAK wins over the DEVL.
+fn value_at(events: &[(u32, u8, u8)], ctrl: u8, tick: u32, devl: u8) -> u8 {
+    let mut v = devl;
+    for &(t, c, val) in events {
+        if t > tick {
+            break;
+        }
+        if c == ctrl {
+            v = val;
+        }
+    }
+    v
 }
 
 /// The file name of the full-song export.
@@ -414,110 +579,144 @@ fn selected_pattern(song: &rbs::Song, row: usize) -> u8 {
     }
 }
 
-/// The song's bars: 1 in pattern mode; in song mode to the loop end, else to the last
-/// pattern event, rounded up to the next bar.
-fn bar_count(song: &rbs::Song) -> u32 {
+/// The song's bars: 1 in pattern mode; in song mode to the end of the bar of the last event of
+/// any of the 9 tracks (the arrangement's whole extent — the loop is not the range). With no
+/// event past tick 0 the loop, if on, else one bar. Capped at 1000 bars (`seq::SONG_END`).
+fn bar_count(timelines: &[Vec<(u32, u8, u8)>; 9], song: &rbs::Song) -> u32 {
     use orb_engine::song::TICKS_PER_BAR;
     if song.glob.song_mode == 0 {
         return 1;
     }
-    if song.glob.loop_on != 0 && song.glob.loop_end > song.glob.loop_start {
-        // the engine ends the song past bar 999 (`seq::SONG_END`); a hand-made loop end
-        // past it would export millions of bars, so the count is capped there
-        return (song.glob.loop_end / TICKS_PER_BAR).min(1000).max(1);
-    }
-    let mut last = 0u32;
-    for t in song.tracks.iter().skip(1).take(4) {
-        for e in &t.events {
-            last = last.max(e.pos * 24);
+    let last = timelines
+        .iter()
+        .flatten()
+        .map(|&(tick, _, _)| tick)
+        .max()
+        .unwrap_or(0);
+    if last == 0 {
+        if song.glob.loop_on != 0 && song.glob.loop_end > song.glob.loop_start {
+            return (song.glob.loop_end / TICKS_PER_BAR).clamp(1, 1000);
         }
+        return 1;
     }
-    (last / TICKS_PER_BAR + 1).min(1000).max(1)
+    (last / TICKS_PER_BAR + 1).clamp(1, 1000)
 }
 
-/// The pattern each section plays in each bar: the last pattern-select event (controller 1)
-/// at or before the bar's start, else the selected pattern as loaded.
-fn arrangement(song: &rbs::Song) -> Vec<[u8; 4]> {
-    let bars = bar_count(song);
+/// The pattern each section plays in each bar: the last pattern-select event (controller 1) at
+/// or before the bar's start, else the selected pattern as loaded (which the tick-0 event
+/// overrides, as the walk consumes it at bar 0).
+fn arrangement(timelines: &[Vec<(u32, u8, u8)>; 9], bars: u32, song: &rbs::Song) -> Vec<[u8; 4]> {
+    use orb_engine::song::TICKS_PER_BAR;
     let mut out = Vec::with_capacity(bars as usize);
+    let mut cur = [0u8; 4];
+    let mut idx = [0usize; 4];
+    for (r, c) in cur.iter_mut().enumerate() {
+        *c = selected_pattern(song, r);
+    }
     for b in 0..bars {
-        let start = b * 32; // the bar's start in 32nd notes
-        let mut pats = [0u8; 4];
+        let start = b * TICKS_PER_BAR;
         for r in 0..4 {
-            let mut p = selected_pattern(song, r);
-            let mut events: Vec<&rbs::Event> = song.tracks[1 + r].events.iter().collect();
-            events.sort_by_key(|e| e.pos);
-            for e in events {
-                if e.ctrl == 1 && e.pos <= start {
-                    p = e.value;
+            let evs = &timelines[1 + r];
+            while idx[r] < evs.len() {
+                let (tick, ctrl, value) = evs[idx[r]];
+                if tick > start {
+                    break;
                 }
+                if ctrl == 1 {
+                    cur[r] = value;
+                }
+                idx[r] += 1;
             }
-            pats[r] = p;
         }
-        out.push(pats);
+        out.push(cur);
     }
     out
 }
 
-/// The 909's velocity of a step's value `v` with the AC column `row` (`docs/midi.md` 5.6),
-/// shared by the 909 and the sampler (the sampler plays its lanes in 909 form).
-fn velocity_909(row: &[u8; 12], v: u8) -> u8 {
-    let high = !matches!(v, 1 | 3);
-    let flam = matches!(v, 3 | 4);
-    VEL_909[flam as usize][high as usize][(row[tr909::AC] != 0) as usize]
-}
-
-/// A pattern's notes tiled across one bar: a pattern shorter than 16 steps loops inside the
-/// bar, as the engine loops it.
-fn tiled_notes(row: usize, pattern: &[u8], c: &Controls, bar_start: u32) -> Vec<Note> {
-    use orb_engine::song::TICKS_PER_BAR;
-    let len = length(pattern);
-    let base = notes(row, pattern, c);
-    let mut out = Vec::new();
-    let mut off = 0;
-    while off < TICKS_PER_BAR {
-        for n in &base {
-            let s = bar_start + off + n.start;
-            if s < bar_start + TICKS_PER_BAR {
-                out.push(Note {
-                    start: s,
-                    end: (bar_start + off + n.end).min(bar_start + TICKS_PER_BAR),
-                    key: n.key,
-                    velocity: n.velocity,
-                });
-            }
+/// One bar of a pattern: the pattern's steps repeated to fill the bar's 16 steps (the engine's
+/// period 48*len: bar step k plays pattern step k mod L, `tb303::step`). A length of 0 plays
+/// nothing (the engine skips the step, OB-27), so the bar is all rests.
+fn bar_pattern(pattern: &[u8], step: usize, rest: &[u8]) -> Vec<u8> {
+    let shuffle = pattern.first().copied().unwrap_or(0);
+    let raw = pattern.get(1).copied().unwrap_or(16) as usize;
+    let mut out = vec![shuffle, 16];
+    if raw == 0 {
+        for _ in 0..16 {
+            out.extend_from_slice(rest);
         }
-        off += len;
+        return out;
     }
-    out.sort_by_key(|n| (n.start, n.key));
+    let len = raw.min(16);
+    for k in 0..16 {
+        let at = 2 + step * (k % len);
+        for i in 0..step {
+            out.push(pattern.get(at + i).copied().unwrap_or(0));
+        }
+    }
     out
 }
 
-/// The sampler's notes of one pattern: its lanes on 36..46, velocities as the 909's.
-fn sampler_notes(pattern: &[u8], c: &Controls, bar_start: u32) -> Vec<Note> {
-    use orb_engine::song::TICKS_PER_BAR;
-    let len = length(pattern);
-    let base = notes_drums(
-        pattern,
-        c,
-        |i, _| Some(SAMPLER_C + (i - 1) as u8),
-        velocity_909,
-    );
+/// One bar's notes of section `row`: the pattern repeated to fill the bar, at `bar_start`.
+fn bar_notes(row: usize, pattern: &[u8], c: &Controls, bar_start: u32) -> Vec<Note> {
+    let (step, rest): (usize, &[u8]) = if row < 2 {
+        (6, &[0, 0, 0, 0, 0, 1])
+    } else {
+        (12, &[0; 12])
+    };
+    let bar = bar_pattern(pattern, step, rest);
+    notes(row, &bar, c)
+        .into_iter()
+        .map(|mut n| {
+            n.start += bar_start;
+            n.end += bar_start;
+            n
+        })
+        .collect()
+}
+
+/// The 909's notes of one bar, with the flam's second hit as a grace note after the main hit:
+/// the engine's flam pass (`tr909::note_flams`) fires the second hit `d + 1` ticks after the
+/// step, `d = flam_interval * tempo / 700000` (the flam interval in force at the bar's start,
+/// `tempo` the song's BPM * 1000). The main hit keeps the non-flam band's velocity, the grace
+/// hit the flam band's (`VEL_909`).
+fn bar_notes_909(
+    pattern: &[u8],
+    c: &Controls,
+    flam_interval: u8,
+    tempo: u32,
+    bar_start: u32,
+) -> Vec<Note> {
+    let bar = bar_pattern(pattern, 12, &[0; 12]);
+    let s = shift(&bar, c);
+    let d = (flam_interval as i32).wrapping_mul(tempo as i32) / 700_000;
     let mut out = Vec::new();
-    let mut off = 0;
-    while off < TICKS_PER_BAR {
-        for n in &base {
-            let s = bar_start + off + n.start;
-            if s < bar_start + TICKS_PER_BAR {
+    for k in 0..steps(&bar) {
+        let row = step_bytes::<12>(&bar, k);
+        let start = bar_start + step_on(k, s);
+        for (i, &v) in row.iter().enumerate().skip(1) {
+            if v == 0 {
+                continue;
+            }
+            let Some(key) = key_909(i) else { continue };
+            let high = !matches!(v, 1 | 3);
+            let flam = matches!(v, 3 | 4);
+            let ac = row[tr909::AC] != 0;
+            out.push(Note {
+                start,
+                end: start + DRUM_LEN,
+                key,
+                velocity: VEL_909[0][high as usize][ac as usize],
+            });
+            if flam {
+                let g = start + (d as u32) + 1;
                 out.push(Note {
-                    start: s,
-                    end: (bar_start + off + n.end).min(bar_start + TICKS_PER_BAR),
-                    key: n.key,
-                    velocity: n.velocity,
+                    start: g,
+                    end: g + DRUM_LEN,
+                    key,
+                    velocity: VEL_909[1][high as usize][ac as usize],
                 });
             }
         }
-        off += len;
     }
     out.sort_by_key(|n| (n.start, n.key));
     out
@@ -538,48 +737,183 @@ fn dedicated_of(song: &rbs::Song, row: usize) -> orb_engine::studio::DedicatedFx
     }
 }
 
-/// The CC lanes of one fixed instrument's track at tick 0: its mixer channel, its device
-/// parameters (the Standard Mapping's CCs) and its dedicated rack's four knobs (the Reborn
-/// extension CCs, `docs/standard_midi_mapping.md` section 11).
-fn instrument_ccs(song: &rbs::Song, row: usize) -> Vec<(u32, u8, u8)> {
+/// A track's CC lane: the initial value (the last event at or before tick 0, else the chunk's
+/// static value) at tick 0, then one CC per later event. `devl` lists the mappable controllers
+/// with their static values; `map` turns a controller and a value into its CC and converted
+/// value, or None for a controller that is not a CC. The values are clamped to 127.
+fn cc_lane(
+    events: &[(u32, u8, u8)],
+    devl: &[(u8, u8)],
+    map: impl Fn(u8, u8) -> Option<(u8, u8)>,
+) -> Vec<(u32, u8, u8)> {
+    let mut out = Vec::new();
+    for &(ctrl, d) in devl {
+        let Some((cc, _)) = map(ctrl, d) else {
+            continue;
+        };
+        let init = value_at(events, ctrl, 0, d);
+        let Some((_, v)) = map(ctrl, init) else {
+            continue;
+        };
+        out.push((0, cc, v.min(127)));
+    }
+    for &(tick, ctrl, value) in events {
+        if tick == 0 {
+            continue;
+        }
+        let Some((cc, v)) = map(ctrl, value) else {
+            continue;
+        };
+        out.push((tick, cc, v.min(127)));
+    }
+    out
+}
+
+/// A 303's controller to its CC (`docs/standard_midi_mapping.md` 2.2): tune..accent on 24..29
+/// (+7 per 303), the waveform switch on 23 (+7).
+fn cc_303(row: usize, ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    let base = 23 + 7 * row as u8;
+    match ctrl {
+        2..=7 => Some((base + ctrl - 1, value)),
+        8 => Some((base, cc_switch(value))),
+        _ => None,
+    }
+}
+
+/// The 808's controller to its CC (2.3): ctrl + 35, the shared-slot selectors (11, 14, 17, 19,
+/// 21) as switches.
+fn cc_808(ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    if (2..=28).contains(&ctrl) {
+        let v = if [11, 14, 17, 19, 21].contains(&ctrl) {
+            cc_switch(value)
+        } else {
+            value
+        };
+        Some((ctrl + 35, v))
+    } else {
+        None
+    }
+}
+
+/// The 909's controller to its CC (2.4): ctrl + 63, with the rim/clap/hihat level swaps
+/// (20 -> 84, 21 -> 85, 22 -> 83).
+fn cc_909(ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    if (2..=29).contains(&ctrl) {
+        let cc = match ctrl {
+            20 => 84,
+            21 => 85,
+            22 => 83,
+            _ => ctrl + 63,
+        };
+        Some((cc, value))
+    } else {
+        None
+    }
+}
+
+/// The delay's controller to its CC: steps 100 (as 1..32), mode 101 (switch), feedback 103,
+/// pan 102.
+fn cc_delay(ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    match ctrl {
+        1 => Some((100, cc_delay_steps(value))),
+        2 => Some((101, cc_switch(value))),
+        3 => Some((103, value)),
+        4 => Some((102, value)),
+        _ => None,
+    }
+}
+
+/// The distortion's controller to its CC: amount 105, shape 104.
+fn cc_dist(ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    match ctrl {
+        1 => Some((105, value)),
+        2 => Some((104, value)),
+        _ => None,
+    }
+}
+
+/// The PCF's controller to its CC: frequency 96, resonance 97, amount 98, wave 94 (0..54),
+/// decay 99, mode 95 (switch).
+fn cc_pcf(ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    match ctrl {
+        1 => Some((96, value)),
+        2 => Some((97, value)),
+        3 => Some((98, value)),
+        4 => Some((94, value.min(54))),
+        5 => Some((99, value)),
+        6 => Some((95, cc_switch(value))),
+        _ => None,
+    }
+}
+
+/// The compressor's controller to its CC: amount 106, threshold 107.
+fn cc_comp(ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    match ctrl {
+        1 => Some((106, value)),
+        2 => Some((107, value)),
+        _ => None,
+    }
+}
+
+/// The mixer's controller to its CC: the channel's level/pan/delay send on 11..22 (3 per
+/// channel). The dist, PCF id and compressor id are toggle notes, not CCs (`master_notes`).
+fn cc_mixer(ctrl: u8, value: u8) -> Option<(u8, u8)> {
+    if (6..=29).contains(&ctrl) {
+        let c = (ctrl - 6) / 6;
+        let k = (ctrl - 6) % 6;
+        if k < 3 {
+            return Some((11 + 3 * c + k, value));
+        }
+    }
+    None
+}
+
+/// The CC lane of one fixed instrument's track: its device parameters (the Standard Mapping's
+/// CCs) and its dedicated rack's four knobs (the Reborn extension CCs,
+/// `docs/standard_midi_mapping.md` section 11). The initial values are the tick-0 TRAK events,
+/// else the chunk's static values; the later TRAK events are the lane.
+fn device_ccs(
+    song: &rbs::Song,
+    timelines: &[Vec<(u32, u8, u8)>; 9],
+    row: usize,
+    old808: bool,
+) -> Vec<(u32, u8, u8)> {
     use orb_engine::studio::DedicatedKnob as K;
     let mut out = Vec::new();
-    let ch = &song.mixer.channels[row];
-    let base = 11 + 3 * row as u8;
-    out.push((0, base, ch.level));
-    out.push((0, base + 1, ch.pan));
-    out.push((0, base + 2, ch.delay_send));
     match row {
         0 | 1 => {
             let p = &song.tb303[row].params;
-            let cc = 23 + 7 * row as u8;
-            out.push((0, cc, cc_switch(p[8])));
-            for k in 0..6 {
-                out.push((0, cc + 1 + k as u8, p[2 + k]));
-            }
+            let devl: Vec<(u8, u8)> = (2..=8).map(|ctrl| (ctrl, p[ctrl as usize])).collect();
+            out.extend(cc_lane(&timelines[1 + row], &devl, |ctrl, v| {
+                cc_303(row, ctrl, v)
+            }));
         }
         2 => {
-            for ctrl in 2..=28u8 {
-                let v = song.tr808.params.get(ctrl as usize).copied().unwrap_or(0);
-                let v = if [11, 14, 17, 19, 21].contains(&ctrl) {
-                    cc_switch(v)
-                } else {
-                    v
-                };
-                out.push((0, ctrl + 35, v));
-            }
+            let devl: Vec<(u8, u8)> = (2..=28)
+                .map(|ctrl| {
+                    (
+                        ctrl,
+                        tom_tune(
+                            ctrl,
+                            song.tr808.params.get(ctrl as usize).copied().unwrap_or(0),
+                            old808,
+                        )
+                        .min(127),
+                    )
+                })
+                .collect();
+            out.extend(cc_lane(&timelines[3], &devl, cc_808));
         }
         _ => {
-            for ctrl in 2..=29u8 {
-                let v = song.tr909.params.get(ctrl as usize).copied().unwrap_or(0);
-                let cc = match ctrl {
-                    20 => 84,
-                    21 => 85,
-                    22 => 83,
-                    _ => ctrl + 63,
-                };
-                out.push((0, cc, v));
-            }
+            let devl: Vec<(u8, u8)> = (2..=29)
+                .map(|ctrl| {
+                    (
+                        ctrl,
+                        song.tr909.params.get(ctrl as usize).copied().unwrap_or(0),
+                    )
+                })
+                .collect();
+            out.extend(cc_lane(&timelines[4], &devl, cc_909));
         }
     }
     let dedicated = dedicated_of(song, row);
@@ -590,39 +924,197 @@ fn instrument_ccs(song: &rbs::Song, row: usize) -> Vec<(u32, u8, u8)> {
         let cc = orb_player::midi::DEDICATED_CC[row][k];
         out.push((0, cc, (dedicated.knob(*knob) * 127.0).round() as u8));
     }
+    out.sort_by_key(|&(tick, _, _)| tick);
     out
 }
 
-/// The Master track's CC lanes at tick 0: the Master level, the Master FX (the Standard
-/// Mapping's CC 94..107) and the shuffle (CC 108). The mixer's CompId/PcfId and the channels'
-/// on/dist switches have no CC in the mapping, so they are not exported (see
-/// `docs/standard_midi_mapping.md` section 11).
-fn master_ccs(song: &rbs::Song) -> Vec<(u32, u8, u8)> {
-    let at = |p: &rbs::Params, ctrl: usize| p.values.get(ctrl).copied().unwrap_or(0);
-    vec![
-        (0, 7, song.mixer.master),
-        (0, 94, at(&song.pcf, 4).min(54)),
-        (0, 95, cc_switch(at(&song.pcf, 6))),
-        (0, 96, at(&song.pcf, 1)),
-        (0, 97, at(&song.pcf, 2)),
-        (0, 98, at(&song.pcf, 3)),
-        (0, 99, at(&song.pcf, 5)),
-        (0, 100, cc_delay_steps(at(&song.delay, 1))),
-        (0, 101, cc_switch(at(&song.delay, 2))),
-        (0, 102, at(&song.delay, 4)),
-        (0, 103, at(&song.delay, 3)),
-        (0, 104, at(&song.dist, 2)),
-        (0, 105, at(&song.dist, 1)),
-        (0, 106, at(&song.comp, 1)),
-        (0, 107, at(&song.comp, 2)),
-        (0, 108, song.glob.shuffle),
-    ]
+/// One toggle note of the Master track: the note-on at `tick`, 24 ticks long (a drum length;
+/// the mapping acts on the note-on only, the note-off does nothing).
+fn toggle_note(tick: u32, key: u8) -> Note {
+    Note {
+        start: tick,
+        end: tick + DRUM_LEN,
+        key,
+        velocity: VEL_ACCENT,
+    }
 }
 
-/// A type-1 Standard MIDI File of `tracks` (one track per instrument, plus the Master): 192
-/// ticks a quarter note, a 4/4 time signature, no tempo (the host's tempo plays it). The notes
-/// ride their track's channel, the CCs the remote channel. At one tick note-offs come before
-/// CCs, CCs before note-ons.
+/// The notes that move the PCF id from `cur` to `to` (the map's notes 80+4c, one per channel):
+/// off first when both are set, then on.
+fn set_pcf_id(cur: &mut u8, to: u8, tick: u32, out: &mut Vec<Note>) {
+    if *cur == to {
+        return;
+    }
+    if *cur != 0 {
+        out.push(toggle_note(tick, 80 + 4 * (*cur - 1)));
+    }
+    if to != 0 {
+        out.push(toggle_note(tick, 80 + 4 * (to - 1)));
+    }
+    *cur = to;
+}
+
+/// The notes that move the compressor id from `cur` to `to`: note 94 for the master (id 1),
+/// 81+4c for channel c (id c+2).
+fn set_comp_id(cur: &mut u8, to: u8, tick: u32, out: &mut Vec<Note>) {
+    if *cur == to {
+        return;
+    }
+    let note = |id: u8| if id == 1 { 94 } else { 81 + 4 * (id - 2) };
+    if *cur != 0 {
+        out.push(toggle_note(tick, note(*cur)));
+    }
+    if to != 0 {
+        out.push(toggle_note(tick, note(to)));
+    }
+    *cur = to;
+}
+
+/// The Master track's toggle notes (the Standard Mapping's section 4): the mixer routing
+/// (dist per channel, PCF id, compressor id) and the FX on/off switches have no CC, so they
+/// travel as the map's notes on the remote channel. The mapping toggles on each note-on
+/// (`orb_player::midi::StandardMapping::note_on`), so a note is emitted only when the value
+/// changes from the importer's initial state (`State::default`: the channels on, dist off,
+/// PCF/compressor id 0, the effects off). `fx` are the delay, distortion, PCF and compressor
+/// timelines, in that order.
+fn master_notes(song: &rbs::Song, mixer: &[(u32, u8, u8)], fx: [&[(u32, u8, u8)]; 4]) -> Vec<Note> {
+    // the importer's initial state
+    let mut effect_on = [false; 4];
+    let mut channel_on = [true; 4];
+    let mut channel_dist = [false; 4];
+    let mut pcf_id = 0u8;
+    let mut comp_id = 0u8;
+    let mut out: Vec<Note> = Vec::new();
+    // the notes of the FX on/off switches: delay 75, distortion 76, PCF 74, compressor 77
+    let fx_note = [75, 76, 74, 77];
+    let fx_devl = [
+        song.delay.values.first().copied().unwrap_or(0),
+        song.dist.values.first().copied().unwrap_or(0),
+        song.pcf.values.first().copied().unwrap_or(0),
+        song.comp.values.first().copied().unwrap_or(0),
+    ];
+    // the song's initial values (the tick-0 event, else the chunk's static value), toggled on
+    // at tick 0 when they differ from the importer's
+    for k in 0..4 {
+        let on = value_at(fx[k], 0, 0, fx_devl[k]) != 0;
+        if on != effect_on[k] {
+            out.push(toggle_note(0, fx_note[k]));
+            effect_on[k] = on;
+        }
+    }
+    for c in 0..4 {
+        let on = song.mixer.channels[c].enabled != 0;
+        if on != channel_on[c] {
+            out.push(toggle_note(0, 78 + 4 * c as u8));
+            channel_on[c] = on;
+        }
+        let dist = value_at(mixer, 9 + 6 * c as u8, 0, song.mixer.channels[c].dist) != 0;
+        if dist != channel_dist[c] {
+            out.push(toggle_note(0, 79 + 4 * c as u8));
+            channel_dist[c] = dist;
+        }
+    }
+    set_pcf_id(
+        &mut pcf_id,
+        value_at(mixer, 2, 0, song.mixer.pcf_id),
+        0,
+        &mut out,
+    );
+    set_comp_id(
+        &mut comp_id,
+        value_at(mixer, 1, 0, song.mixer.comp_id),
+        0,
+        &mut out,
+    );
+    // the later events, in tick order: a note only when the value changes
+    let mut evs: Vec<(u32, u8, u8, u8)> = Vec::new();
+    for &(tick, ctrl, value) in mixer {
+        if tick == 0 {
+            continue;
+        }
+        if matches!(ctrl, 1 | 2) || (9..=27).contains(&ctrl) && (ctrl - 9) % 6 == 0 {
+            evs.push((tick, 0, ctrl, value));
+        }
+    }
+    for (k, f) in fx.iter().enumerate() {
+        for &(tick, ctrl, value) in *f {
+            if tick > 0 && ctrl == 0 {
+                evs.push((tick, 1 + k as u8, ctrl, value));
+            }
+        }
+    }
+    evs.sort_by_key(|&(tick, _, _, _)| tick);
+    for (tick, source, ctrl, value) in evs {
+        match source {
+            0 => match ctrl {
+                1 => set_comp_id(&mut comp_id, value, tick, &mut out),
+                2 => set_pcf_id(&mut pcf_id, value, tick, &mut out),
+                _ => {
+                    let c = ((ctrl - 9) / 6) as usize;
+                    let dist = value != 0;
+                    if dist != channel_dist[c] {
+                        out.push(toggle_note(tick, 79 + 4 * c as u8));
+                        channel_dist[c] = dist;
+                    }
+                }
+            },
+            s => {
+                let k = (s - 1) as usize;
+                let on = value != 0;
+                if on != effect_on[k] {
+                    out.push(toggle_note(tick, fx_note[k]));
+                    effect_on[k] = on;
+                }
+            }
+        }
+    }
+    out.sort_by_key(|n| (n.start, n.key));
+    out
+}
+
+/// The Master track's CC lanes: the Master level (DEVL only — no TRAK event carries it), the
+/// mixer channels (level/pan/delay send), the Master FX (the Standard Mapping's CC 94..107)
+/// and the shuffle (CC 108). The initial values are the tick-0 TRAK events, else the chunk's
+/// static values; the later TRAK events are the lanes.
+fn master_ccs(song: &rbs::Song, timelines: &[Vec<(u32, u8, u8)>; 9]) -> Vec<(u32, u8, u8)> {
+    let mut out = vec![(0, 7, song.mixer.master), (0, 108, song.glob.shuffle)];
+    let devl = |p: &rbs::Params, ctrls: &[u8]| -> Vec<(u8, u8)> {
+        ctrls
+            .iter()
+            .map(|&c| (c, p.values.get(c as usize).copied().unwrap_or(0)))
+            .collect()
+    };
+    let mixer_devl: Vec<(u8, u8)> = (0..4)
+        .flat_map(|c| {
+            [
+                (6 + 6 * c, song.mixer.channels[c as usize].level),
+                (7 + 6 * c, song.mixer.channels[c as usize].pan),
+                (8 + 6 * c, song.mixer.channels[c as usize].delay_send),
+            ]
+        })
+        .collect();
+    out.extend(cc_lane(&timelines[0], &mixer_devl, cc_mixer));
+    out.extend(cc_lane(
+        &timelines[5],
+        &devl(&song.delay, &[1, 2, 3, 4]),
+        cc_delay,
+    ));
+    out.extend(cc_lane(&timelines[6], &devl(&song.dist, &[1, 2]), cc_dist));
+    out.extend(cc_lane(
+        &timelines[7],
+        &devl(&song.pcf, &[1, 2, 3, 4, 5, 6]),
+        cc_pcf,
+    ));
+    out.extend(cc_lane(&timelines[8], &devl(&song.comp, &[1, 2]), cc_comp));
+    out.sort_by_key(|&(tick, _, _)| tick);
+    out
+}
+
+/// A type-1 Standard MIDI File of `tracks` (the conductor first, then one track per
+/// instrument, plus the Master): 192 ticks a quarter note, a 4/4 time signature, the song's
+/// tempo on the conductor track (the file carries its own tempo). The notes ride their track's
+/// channel, the CCs the remote channel. At one tick the meta events come first, then note-offs,
+/// CCs, note-ons.
 pub fn smf1(tracks: &[FullTrack], remote_channel: u8) -> Vec<u8> {
     let mut f = Vec::new();
     f.extend(b"MThd");
@@ -633,6 +1125,26 @@ pub fn smf1(tracks: &[FullTrack], remote_channel: u8) -> Vec<u8> {
     for t in tracks {
         // (tick, order, bytes): order 0 the meta events, 1 note-offs, 2 CCs, 3 note-ons
         let mut ev: Vec<(u32, u8, Vec<u8>)> = Vec::new();
+        if let Some(us) = t.tempo_us {
+            ev.push((
+                0,
+                0,
+                vec![
+                    0xFF,
+                    0x51,
+                    0x03,
+                    ((us >> 16) & 0xFF) as u8,
+                    ((us >> 8) & 0xFF) as u8,
+                    (us & 0xFF) as u8,
+                ],
+            ));
+        }
+        for &(tick, ref text) in &t.markers {
+            let mut b = vec![0xFF, 0x06];
+            vlq(&mut b, text.len() as u32);
+            b.extend(text.as_bytes());
+            ev.push((tick, 0, b));
+        }
         for n in &t.notes {
             ev.push((
                 n.start,
@@ -676,57 +1188,129 @@ pub fn smf1(tracks: &[FullTrack], remote_channel: u8) -> Vec<u8> {
 }
 
 /// The whole song as a type-1 file (the "Converter para MIDI" button): in song mode the
-/// arrangement walked bar by bar, in pattern mode the selected patterns once; one track per
-/// instrument (303-1, 303-2, 808, 909, 3-M4T1C) plus the Master track with the CC lanes. The
-/// sampler has no arrangement track in the song file, so its selected pattern loops over the
-/// song's bars. What does NOT travel: the kits/mods, the dedicated racks' enabled flags and
-/// the mixer routing (they have no CC in the mapping) — only the knobs' values, as CCs; the
-/// live performance's movements need the automation recorder (Decide D9), so only the song's
-/// static values are exported.
+/// arrangement walked bar by bar, in pattern mode the selected patterns once; the conductor
+/// track first (the tempo, the loop markers), then one track per instrument (303-1, 303-2, 808,
+/// 909, the 3-M4T1C empty — the .rbs has no 5th device) plus the Master track with the mixer
+/// and Master FX CC lanes and the routing toggle notes. The recorded performance travels: the
+/// TRAK events become CC lanes (the tick-0 events are the initial state, not the DEVL), the
+/// `enabled` events gate the notes bar by bar, short patterns repeat inside the bar, and the
+/// 909's flam is a grace note after the main hit. What does NOT travel: the kits/mods, the
+/// dedicated racks (only in .rbse), the sampler (no 5th device in .rbs). The live performance
+/// inside Reborn still needs the automation recorder (Decide D9) — the .rbs's own recorded
+/// performance is already in the file.
 pub fn full_song(f: &FullSong) -> Vec<u8> {
     use orb_engine::song::TICKS_PER_BAR;
-    let c = Controls {
-        shuffle: f.song.glob.shuffle,
-        switches_808: [11, 14, 17, 19, 21]
-            .map(|ctrl| f.song.tr808.params.get(ctrl).copied().unwrap_or(0) != 0),
+    let song = f.song;
+    let old808 = version_key(song) < 0x04_02_00;
+    let timelines: [Vec<(u32, u8, u8)>; 9] = std::array::from_fn(|t| track_ticks(song, t));
+    let bars = bar_count(&timelines, song);
+    // the lanes only cover the export's range: in pattern mode the song's later automation
+    // does not play
+    let timelines: [Vec<(u32, u8, u8)>; 9] = timelines.map(|t| {
+        t.into_iter()
+            .filter(|&(tick, _, _)| tick < bars * TICKS_PER_BAR)
+            .collect()
+    });
+    let arr = arrangement(&timelines, bars, song);
+    let mut tracks: Vec<FullTrack> = Vec::with_capacity(7);
+    // the conductor: the tempo (the song's own, so the host need not guess it) and the loop
+    // markers (the loop is not the export's range)
+    let tempo_us = if song.glob.tempo == 0 {
+        None
+    } else {
+        Some(
+            ((60_000_000_000u64 + song.glob.tempo as u64 / 2) / song.glob.tempo as u64)
+                .min(0xFF_FFFF) as u32,
+        )
     };
-    let bars = arrangement(f.song);
-    let mut tracks: Vec<FullTrack> = Vec::with_capacity(6);
+    let mut markers = Vec::new();
+    if song.glob.loop_on != 0
+        && song.glob.loop_end > song.glob.loop_start
+        && song.glob.loop_start < 768_000
+    {
+        markers.push((song.glob.loop_start, "loop start".to_string()));
+        if song.glob.loop_end < 768_000 {
+            markers.push((song.glob.loop_end, "loop end".to_string()));
+        }
+    }
+    tracks.push(FullTrack {
+        name: "Reborn 338".to_string(),
+        channel: 0,
+        notes: Vec::new(),
+        ccs: Vec::new(),
+        tempo_us,
+        markers,
+    });
     for row in 0..4 {
         let len = if row < 2 { LEN_303 } else { LEN_DRUM };
         let mut notes = Vec::new();
-        for (b, pats) in bars.iter().enumerate() {
+        for (b, pats) in arr.iter().enumerate() {
+            let bar_start = b as u32 * TICKS_PER_BAR;
+            // the device's notes stop where its `enabled` is off at the bar's start
+            let devl = match row {
+                0 => song.tb303[0].params[0],
+                1 => song.tb303[1].params[0],
+                2 => song.tr808.params.first().copied().unwrap_or(0),
+                _ => song.tr909.params.first().copied().unwrap_or(0),
+            };
+            if value_at(&timelines[1 + row], 0, bar_start, devl) == 0 {
+                continue;
+            }
+            let c = Controls {
+                shuffle: song.glob.shuffle,
+                switches_808: [11, 14, 17, 19, 21].map(|ctrl| {
+                    value_at(
+                        &timelines[3],
+                        ctrl,
+                        bar_start,
+                        song.tr808.params.get(ctrl as usize).copied().unwrap_or(0),
+                    ) != 0
+                }),
+            };
             let p = pats[row] as usize;
             let bytes = f.patterns[row].get(p * len..(p + 1) * len).unwrap_or(&[]);
-            notes.extend(tiled_notes(row, bytes, &c, b as u32 * TICKS_PER_BAR));
+            if row == 3 {
+                let flam = value_at(
+                    &timelines[4],
+                    29,
+                    bar_start,
+                    song.tr909.params.get(29).copied().unwrap_or(0),
+                );
+                notes.extend(bar_notes_909(bytes, &c, flam, song.glob.tempo, bar_start));
+            } else {
+                notes.extend(bar_notes(row, bytes, &c, bar_start));
+            }
         }
         tracks.push(FullTrack {
             name: SECTIONS[row].to_string(),
             channel: row as u8,
             notes,
-            ccs: instrument_ccs(f.song, row),
+            ccs: device_ccs(song, &timelines, row, old808),
+            tempo_us: None,
+            markers: Vec::new(),
         });
     }
-    let mut notes = Vec::new();
-    for b in 0..bars.len() {
-        let p = f.sampler_pattern as usize;
-        let bytes = f
-            .sampler_patterns
-            .get(p * LEN_DRUM..(p + 1) * LEN_DRUM)
-            .unwrap_or(&[]);
-        notes.extend(sampler_notes(bytes, &c, b as u32 * TICKS_PER_BAR));
-    }
+    // the sampler has no device in the .rbs: its track is empty, only named, so the host
+    // creates the track
     tracks.push(FullTrack {
         name: "3-M4T1C".to_string(),
         channel: 4,
-        notes,
+        notes: Vec::new(),
         ccs: Vec::new(),
+        tempo_us: None,
+        markers: Vec::new(),
     });
     tracks.push(FullTrack {
         name: "Master".to_string(),
         channel: f.remote_channel,
-        notes: Vec::new(),
-        ccs: master_ccs(f.song),
+        notes: master_notes(
+            song,
+            &timelines[0],
+            [&timelines[5], &timelines[6], &timelines[7], &timelines[8]],
+        ),
+        ccs: master_ccs(song, &timelines),
+        tempo_us: None,
+        markers: Vec::new(),
     });
     smf1(&tracks, f.remote_channel)
 }

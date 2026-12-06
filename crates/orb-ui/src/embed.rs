@@ -116,14 +116,9 @@ pub trait Embed: Send {
         false
     }
     /// The whole song as a type-1 MIDI file (the "Converter para MIDI" button, suite plan
-    /// §6.1): the bytes of `Reborn-338-full.mid`, from the song's patterns as edited and its
-    /// sampler's patterns and selected pattern. The default has none.
-    fn convert_full_song(
-        &mut self,
-        sampler_patterns: &[u8],
-        sampler_pattern: u8,
-    ) -> Result<Vec<u8>, String> {
-        let _ = (sampler_patterns, sampler_pattern);
+    /// §6.1): the bytes of `Reborn-338-full.mid`, from the song's patterns as edited. The
+    /// default has none.
+    fn convert_full_song(&mut self) -> Result<Vec<u8>, String> {
         Err("this plugin has no MIDI converter".into())
     }
     /// The plugin's output routing (task-300), which Options > Output Routing... shows and

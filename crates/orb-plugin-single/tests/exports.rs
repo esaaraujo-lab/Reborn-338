@@ -2,13 +2,13 @@
 //! name and class id, never the rack's), and an instance of it creates, loaded through the VST3
 //! C API.
 //!
-//! The test builds the library (`cargo build -p orb-plugin-single --lib --features <kind>`, the
-//! cdylib the bundles hold; `cargo xtask bundle orb-plugin-single --features <kind>` lays out
-//! the bundles from the same file) and loads it with the dynamic loader. It is a minimal host
-//! of its own; loading in Reaper and the validators is task-204's.
+//! The test builds the library (`cargo build -p orb-plugin-single --lib --features
+//! <kind>,orb-ui/app`, the cdylib the bundles hold; `cargo xtask bundle orb-plugin-single
+//! --features <kind>` lays out the bundles from the same file) and loads it with the dynamic
+//! loader. It is a minimal host of its own; loading in Reaper and the validators is task-204's.
 
 use std::ffi::{c_char, c_void};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::ptr::null_mut;
 use std::sync::{Mutex, OnceLock};
 
@@ -37,13 +37,18 @@ fn library() -> &'static PathBuf {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let release = !cfg!(debug_assertions);
         let mut cmd = std::process::Command::new(env!("CARGO"));
+        // `orb-ui/app` (eframe): the plugin depends on orb-ui with default features off, but
+        // orb-ui cannot build without eframe — `generate.rs` and `app.rs` use it
+        // unconditionally — so the library only builds when something else unifies the feature
+        // in (the app, `-p orb-ui`, the release build "in Docker with the app"). The isolated
+        // `-p orb-plugin-single` build has nothing to unify it, hence the extra feature here.
         cmd.args([
             "build",
             "-p",
             "orb-plugin-single",
             "--lib",
             "--features",
-            feature(),
+            &format!("{},orb-ui/app", feature()),
         ])
         .current_dir(&root);
         if release {
@@ -165,7 +170,8 @@ fn the_vst3_factory_has_the_single_plugin_identity() {
 
 #[test]
 fn an_instance_of_the_single_plugin_creates() {
-    use vst3::Steinberg::{IComponent_iid, IPluginFactory, IPluginFactory2, IPluginFactory2_iid};
+    use vst3::Steinberg::Vst::IComponent_iid;
+    use vst3::Steinberg::{IPluginFactory, IPluginFactory2, IPluginFactory2_iid};
     let lib = load();
     let get: libloading::Symbol<unsafe extern "system" fn() -> *mut IPluginFactory> =
         unsafe { lib.get(b"GetPluginFactory\0") }.unwrap();
@@ -184,7 +190,7 @@ fn an_instance_of_the_single_plugin_creates() {
         );
         let obj = create_instance(f, &ci.cid, &IComponent_iid);
         assert!(!obj.is_null());
-        let obj = obj as *mut vst3::Steinberg::IComponent;
+        let obj = obj as *mut vst3::Steinberg::Vst::IComponent;
         ((*(*obj).vtbl).base.base.release)(obj as *mut _);
         ((*(*f2).vtbl).base.base.release)(f2 as *mut _);
         ((*(*f).vtbl).base.release)(f as *mut _);

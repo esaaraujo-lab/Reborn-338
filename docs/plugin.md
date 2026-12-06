@@ -2061,20 +2061,28 @@ standalone warns in its status bar; surfacing the skipped lanes in the editor is
 follow-up).
 
 **Converter para MIDI (Fase 4).** File > Converter para MIDI... writes the whole song as a
-type-1 MIDI file (`Reborn-338-full.mid`, through the native save dialog): one track per
+type-1 MIDI file (`Reborn-338-full.mid`, through the native save dialog): the conductor
+track "Reborn 338" (the tempo as Set Tempo, the loop as two markers), one track per
 instrument plus Master, walking the arrangement bar by bar in song mode (the selected
 patterns once in pattern mode); the notes ride the device channels, the CC lanes ride the
 remote channel (the Standard Mapping's CCs plus the dedicated-FX extension,
-`docs/standard_midi_mapping.md` section 11). Only the song's static values are exported: a
-`.rbs` has no per-step automation lanes, so a live performance only becomes CCs with an
-automation recorder, which does not exist yet (Decide D9, Fase 4b). What does not travel:
-the kits and mods, the dedicated enabled flags, the mixer routing — and the sampler has no
-arrangement track in the song file, so its selected pattern loops over the song's bars.
+`docs/standard_midi_mapping.md` section 11). The `.rbs` carries its recorded performance
+as TRAK events: the Converter emits them as CC lanes — the tick-0 events are the initial
+state, not the DEVL — and gates the notes with the `enabled` events; a short pattern
+repeats inside the bar (step k mod L). The range is the whole arrangement, not the loop
+(the loop is only the two markers); the sampler track is empty, only named, because the
+`.rbs` has no 5th device. The mixer routing and the FX on/off travel as the mapping's own
+toggle notes on the remote channel (section 11); the 909 flam is a grace note after the
+hit. What does not travel: the kits and mods, the dedicated racks' other knobs and enabled
+flags, the vintage. What D9 still covers is only the live performance *new, inside Reborn*:
+an automation recorder for that does not exist yet (Fase 4b).
 
 **Tests.** `crates/orb-plugin/tests/single_channel.rs`: channel 1 plays the single 808's
 bass drum, channel 2 is silent. `crates/orb-plugin-single/tests/exports.rs`: the factory
 identity per feature (own name and class id, never the rack's) and an instance that
 creates. `crates/orb-plugin/src/clip/tests.rs`: the type-1 parse-back (pattern mode, the
-song-mode arrangement walk, the dedicated CCs, the sampler track, the loop-end cap).
-`crates/orb-plugin/src/single.rs`: the filter and the picker (two 303s ask, one 909 loads
-straight in, extra modules ask).
+song-mode arrangement walk, the dedicated CCs, the empty sampler track, the loop-end cap,
+the TRAK lanes with the tick-0 initial state, the `enabled` gate, the short-pattern repeat,
+the tempo and loop markers on the conductor, the whole-arrangement range, the mixer
+routing as toggle notes, the 909 flam as a grace note after the hit, the pos ≥ 32000
+discard, the pre-4.2 808 tom tuning).

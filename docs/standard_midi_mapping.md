@@ -313,10 +313,25 @@ wire code 38), so a "Converter para MIDI" export round-trips.
 CC 8, 9 and 10 are reserved for the extension's next knobs (for example the compressor
 threshold or the dedicated enable). What has no CC yet, and is a gap, not an oversight: the
 rack's other knobs (PCF Q/decay/pattern, delay steps/pan, distortion shape, the
-compressor's ratio/threshold), the enabled flags and the mixer routing (CompId/PcfId, the
-channel on/dist) — none of those travel in MIDI today.
+compressor's ratio/threshold) and the enabled flags — none of those travel in MIDI today.
 
-The "Converter para MIDI" button exports only the song's static values (section 2's and
-3's CCs above, plus this table): a `.rbs` has no per-step automation lanes, so a live
-performance only becomes CCs with an automation recorder, which does not exist yet
-(Decide D9, Fase 4b of the suite plan).
+The mixer routing (CompId/PcfId, the channel on/dist) and the FX on/off switches travel as
+the map's own notes (section 4), not as CCs: there is no free CC left for them (2..6 and
+109..119 are the dedicated knobs above, 8..10 are reserved, 0/1 are bank select and the
+mod wheel). The "Converter para MIDI" button emits them on the remote channel as toggle
+notes — 74..77 for the FX on/off, 78+4c for the channel on/off, 79+4c for the channel dist,
+80+4c for the PCF id (c the channel, id c+1), 81+4c for the compressor id (c the channel,
+id c+2), 94 for the master compressor — one note per change of value, plus the tick-0
+notes that bring the importer from its initial state (`State::default`: the channels on,
+dist off, PCF/compressor id 0, the effects off) to the song's initial state. A packed-CC
+alternative (8 = the dist mask, 9 = PCF id + 6 * compressor id, 10 = the FX-enabled mask)
+would need the reserved CCs and is less legible than the notes; it stays a proposed Decide
+(D10 follow-up) for Elton.
+
+The "Converter para MIDI" button exports the whole song (section 2's and 3's CCs above,
+plus this table, plus the section-4 toggle notes): the `.rbs` carries its recorded
+performance as TRAK events — the Converter emits them as CC lanes (the tick-0 events are
+the initial state, not the DEVL) and gates the notes with the `enabled` events. What D9
+still covers is only the live performance *new, inside Reborn* (moving the knobs in the
+plugin/standalone): there is no automation recorder for that yet (Fase 4b of the suite
+plan).
