@@ -3,6 +3,47 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Plano refeito + atualizador automático — docs/plano-atualizado)
+
+- Plano `memory/plano-sequencial.md` refeito com o estado de hoje (06/12/2026
+  ~15:20), a partir da versão do checkout local (que já tinha as integrações
+  de 1–7, 11 e 13 + landing page como mudanças não commitadas — nada apagado,
+  só status atualizados e itens acrescentados; a história anterior do arquivo
+  vive no branch `docs/plano-sequencial`, `4fc1405`). Base deste branch: main
+  `8510516` (o plano não existe no main — entra como arquivo novo aqui).
+- Status: 1–7 e 11 CONCLUÍDOs (merge + deploy + ao vivo); 8 INTEGRADO —
+  PENDENTE DE CORREÇÃO (medidores do diálogo Master, fix 8b em andamento);
+  9 PRONTO PARA INTEGRAR (gates de VM quieta na integração); 10 EM ANDAMENTO
+  (follow-up: teste Purgatory 12 + 2 testes debug); 13 VST3 EM ANDAMENTO
+  (`vst3-suite` `5fa12ff`); 14–21 PENDENTE; novos 22 fix do sampler (Decides
+  do Elton), 23 varredura M/W/S, 24 APK offline, 25 funções dos plugins
+  Roland (coordenador rodando), 26 foco no mobile (frente de correção
+  lançada 15:25 — screenshot `1000476163_0_gfam.jpg`: sampler cortado à
+  direita e no topo), 27 DJ LIVE (em especificação; Decide: ordem vs VST3).
+  Seção nova "Entregue fora da fila (06/12/2026)": fix OOM Windows + release
+  DRAFT `v2026.1206.1744`, aba Linux, skill manuais-roland, análises
+  909/808/303 + spec `.RBS`→MIDI + dump do Arrogancia. Seção nova "Decides
+  pendentes do Elton" (16 itens, incluindo DJ LIVE e o teste do toque na tela
+  "Starting the audio...").
+- Atualizador automático `memory/update_plano.py` (só stdlib; `python3
+  memory/update_plano.py [--dry-run]`): lê merges no main, runs do Pages e
+  a frase "Verificação ao vivo OK" e só marca CONCLUÍDO com as três
+  evidências juntas; nunca apaga texto manual nem inventa status;
+  divergências vão para o relatório (saída 2). Testado: `--dry-run` limpo
+  (29 itens, 9 concluídos com evidência, 0 atualizações, 0 divergências);
+  teste de upgrade em cópia `/tmp` (item 11 regredido para EM ANDAMENTO →
+  CONCLUÍDO com a evidência do hotfix `a39d37b`); rodada real só reescreveu
+  a linha do cabeçalho. Rodar após cada merge e antes de qualquer relatório
+  de status. Dois bugs achados pelo teste e corrigidos: o corpo do último
+  item engolia o resto do arquivo (agora limita no próximo `##`) e os passos
+  do loop ("1. **CRIAR**...") contavam como itens (agora só a partir de
+  "## A fila (ordem)"); status "CONCLUÍDO (22:42)" agora conta como feito
+  sem perder o parêntese.
+- Divergência registrada (não apagada): `memory/rbs-para-midi-ableton.md` e
+  `memory/plano-standalone-web-midi-proposta.md` continuam untracked no
+  checkout principal — o plano os referencia, mas este branch não os inclui
+  (o supervisor decide onde commitar cada um).
+
 ## 2026-12-06 (Aba Linux vazia na landing page — correção)
 
 - Causa raiz: `tools/build_site.py:rolling_version_items` montava a lista do release
