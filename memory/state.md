@@ -27,6 +27,51 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   por SIGTERM (VM reiniciou no meio do build); passou na 2ª tentativa.
 - Merge da `merge-bitcrusher-meters` sobre o main `90d7d66`. Deploy do Pages
   fica com o supervisor (não foi feito aqui).
+## 2026-12-06 (Análise dos Actions dos outros repos — iterar até os executáveis)
+
+- Ordem do Elton (06/12/2026 13:06): analisar os Actions dos OUTROS repos
+  para deployar Windows/Linux/macOS, apagar as Actions com falha e iterar até
+  entregar os executáveis. Frente sobre o branch
+  `standalone-windows-oom-fix` (HEAD `fc256c9`, QC APROVADO, merge em espera
+  pelo item 8 + revisor). NÃO mergear no main, NÃO disparar `release.yml`,
+  NÃO criar tag, NÃO publicar nada.
+- Bloqueio registrado: a análise do upstream (pingw33n/OpenRB-338) NÃO pôde
+  ser feita — o helper delegado teve a resposta removida pelo classificador
+  de segurança; não re-delegar nem refazer. A comparação usa ORB-338X, F38,
+  Acid-Recall, WebBuild, android, afterbirth, rebirth-vst e x0x (frentes 2 e
+  3 — preencher a comparação quando os relatórios chegarem).
+- Registro das runs com FALHA do `standalone.yml` (levantamento 06/12 13:08,
+  via `gh api`; 19 runs; repo `esaaraujo-lab/Reborn-338`):
+  - Branch `standalone-windows-oom-fix` (`workflow_dispatch`): `47669007875`
+    (`c83a49d`, 06/12 15:46Z, failure — job Windows, SIGTERM 143 no codegen
+    do orb-engine, xwin), `47667246389` (`500ba1a`, 15:29Z, failure — job
+    Windows, LLVM OOM), `47666060596` (`726cdbb`, 15:18Z, failure — job
+    Windows, LLVM OOM), `47664463145` (`2039baa`, 15:02Z, failure — job
+    Windows, LLVM OOM), `47663801923` (`a8bcec6`, 14:56Z, failure — job
+    Windows, LLVM OOM).
+  - Main (`push`): `47664697273` (`90d7d66`, 15:04Z), `47661856098`
+    (`e5f33ae`, 14:36Z), `47653061545` (`8403a3e`, 13:06Z), `47642237048`
+    (`260b241`, 11:09Z), `47635791325` (`5bf57c5`, 09:56Z), `47626899953`
+    (`4425be0`, 08:15Z), `47620620401` (`090e2b8`, 06:59Z), `47616456923`
+    (`466ec3b`, 06:08Z), `47610080596` (`a39d37b`, 04:49Z), `47607324170`
+    (`ad157d5`, 04:15Z), `47598507171` (`fc6d30c`, 02:29Z), `47543883746`
+    (`197b566`, 05/12 16:45Z), `47531462153` (`2c919a1`, 05/12 14:36Z) —
+    todas failure, só o job `build (x86_64-pc-windows-msvc)`; e
+    `47403073501` (`1d0cfc5`, 04/12 18:56Z, failure — job
+    `aarch64-apple-darwin` CANCELLED, Windows VERDE; não é OOM).
+  - Verdes (NÃO apagar): `47478689247`, `47467461216`, `47423385774`,
+    `47388929481`, `47346888776`, `47324874939`, `47324510982`,
+    `47323837944`, `47323814003`, `47320510512`, `47310286317`.
+  - Exceção verificada no log da tentativa 5 (job `146143504967`):
+    `Compiling orb-engine` 15:52:49Z → 15:53:24Z `The runner has received a
+    shutdown signal` + exit 143 — sem mensagem de OOM do rustc (diferente
+    das tentativas 1–4 no Windows, que mostravam `rustc-LLVM ERROR: out of
+    memory`).
+  - Local: `orb-engine` tem só 24.935 linhas (maior arquivo `frame/mod.rs`,
+    2.380) e nenhuma tabela gigante — o OOM não é tamanho do código. Repro
+    local em curso: `cargo build -p orb-engine --release --target
+    x86_64-pc-windows-msvc` (jobs=1, 1 unidade, O2, `/usr/bin/time -v`).
+
 ## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
 
 - Ordem do Elton (06/12/2026 13:03): "Mergear Linux e Mac agora" — o job
