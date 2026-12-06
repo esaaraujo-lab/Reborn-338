@@ -711,7 +711,10 @@ fn the_temporary_files_are_swept() {
 fn full_song_pattern_mode_has_six_tracks_with_notes_and_cc_lanes() {
     let (mut song, mut patterns, sampler) = song_and_patterns();
     // 303-1 plays one note in A1, with its cutoff at 90
-    patterns[0][..LEN_303].copy_from_slice(&pattern_303(false, &[st(12, false, false, false, false, false)]));
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303(
+        false,
+        &[st(12, false, false, false, false, false)],
+    ));
     song.tb303[0].params[1] = 0;
     song.tb303[0].params[3] = 90;
     song.mixer.master = 100;
@@ -746,10 +749,26 @@ fn full_song_pattern_mode_has_six_tracks_with_notes_and_cc_lanes() {
     assert!(tracks[3].notes.is_empty() && tracks[4].notes.is_empty());
     let master = &tracks[5];
     assert!(master.notes.is_empty());
-    assert!(master.ccs.contains(&(0, 15, 7, 100)), "master {:?}", master.ccs);
-    assert!(master.ccs.contains(&(0, 15, 96, 70)), "pcf freq {:?}", master.ccs);
-    assert!(master.ccs.contains(&(0, 15, 100, 16)), "delay steps {:?}", master.ccs);
-    assert!(master.ccs.contains(&(0, 15, 108, 60)), "shuffle {:?}", master.ccs);
+    assert!(
+        master.ccs.contains(&(0, 15, 7, 100)),
+        "master {:?}",
+        master.ccs
+    );
+    assert!(
+        master.ccs.contains(&(0, 15, 96, 70)),
+        "pcf freq {:?}",
+        master.ccs
+    );
+    assert!(
+        master.ccs.contains(&(0, 15, 100, 16)),
+        "delay steps {:?}",
+        master.ccs
+    );
+    assert!(
+        master.ccs.contains(&(0, 15, 108, 60)),
+        "shuffle {:?}",
+        master.ccs
+    );
 }
 
 #[test]
@@ -757,11 +776,24 @@ fn full_song_song_mode_walks_the_arrangement_bar_by_bar() {
     let (mut song, mut patterns, sampler) = song_and_patterns();
     song.glob.song_mode = 1;
     // bar 0: A1 (note 12), bar 1: A2 (note 14)
-    song.tracks[1].events.push(rbs::Event { pos: 0, ctrl: 1, value: 0 });
-    song.tracks[1].events.push(rbs::Event { pos: 32, ctrl: 1, value: 1 });
-    patterns[0][..LEN_303].copy_from_slice(&pattern_303(false, &[st(12, false, false, false, false, false)]));
-    patterns[0][LEN_303..2 * LEN_303]
-        .copy_from_slice(&pattern_303(false, &[st(14, false, false, false, false, false)]));
+    song.tracks[1].events.push(rbs::Event {
+        pos: 0,
+        ctrl: 1,
+        value: 0,
+    });
+    song.tracks[1].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 1,
+        value: 1,
+    });
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303(
+        false,
+        &[st(12, false, false, false, false, false)],
+    ));
+    patterns[0][LEN_303..2 * LEN_303].copy_from_slice(&pattern_303(
+        false,
+        &[st(14, false, false, false, false, false)],
+    ));
     let f = FullSong {
         song: &song,
         patterns: &patterns,

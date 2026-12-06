@@ -634,11 +634,7 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
             w.u8(*lane);
             w.u8(*step);
         }
-        Command::DedicatedFx {
-            owner,
-            knob,
-            value,
-        } => {
+        Command::DedicatedFx { owner, knob, value } => {
             w.u8(c::DEDICATED_FX);
             match owner {
                 studio::DedicatedOwner::Fixed(n) => {

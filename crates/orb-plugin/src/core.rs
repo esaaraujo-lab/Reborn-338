@@ -554,9 +554,7 @@ impl Engine {
                 note,
                 velocity,
             },
-            Message::NoteOn {
-                channel: 1..=3, ..
-            } => return None,
+            Message::NoteOn { channel: 1..=3, .. } => return None,
             Message::NoteOff {
                 channel: 0,
                 note,
@@ -566,9 +564,7 @@ impl Engine {
                 note,
                 velocity,
             },
-            Message::NoteOff {
-                channel: 1..=3, ..
-            } => return None,
+            Message::NoteOff { channel: 1..=3, .. } => return None,
             Message::PolyPressure {
                 channel: 0,
                 note,
@@ -578,9 +574,7 @@ impl Engine {
                 note,
                 pressure,
             },
-            Message::PolyPressure {
-                channel: 1..=3, ..
-            } => return None,
+            Message::PolyPressure { channel: 1..=3, .. } => return None,
             Message::ControlChange {
                 channel: 0,
                 controller,
@@ -590,9 +584,7 @@ impl Engine {
                 controller,
                 value,
             },
-            Message::ControlChange {
-                channel: 1..=3, ..
-            } => return None,
+            Message::ControlChange { channel: 1..=3, .. } => return None,
             m => m,
         })
     }
