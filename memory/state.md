@@ -27,6 +27,26 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   por SIGTERM (VM reiniciou no meio do build); passou na 2ª tentativa.
 - Merge da `merge-bitcrusher-meters` sobre o main `90d7d66`. Deploy do Pages
   fica com o supervisor (não foi feito aqui).
+## 2026-12-06 (Preparo do merge parcial do fix do standalone — Linux + Mac)
+
+- Ordem do Elton (06/12/2026 13:03): "Mergear Linux e Mac agora" — o job
+  Windows fica vermelho até o fix do motor; o merge parcial entrega Linux
+  x86_64/aarch64 + macOS verdes (prova run 47669007875) e o `.zip` Windows
+  continua velho até lá. NÃO tentar consertar o Windows aqui.
+- Rebase do branch `standalone-windows-oom-fix` sobre o main `90d7d66` (base
+  antiga `e5f33ae`): 1 conflito, só em `memory/state.md` — resolvido com a
+  versão do main + a entrada da frente reinserida. HEAD rebasado `e70393f`
+  (7 commits). Nenhum outro conflito.
+- Gates: diff vs main = 4 arquivos só (`.github/workflows/standalone.yml`,
+  `scripts/build.sh`, `scripts/package-standalone.sh`, `memory/state.md`) —
+  NENHUMA mudança de código Rust; YAML do `standalone.yml` válido (python3
+  yaml); `bash -n` OK nos 2 scripts; sem marcadores de conflito. Nenhum
+  workflow disparado; nenhuma suíte cargo rodada (nada de código mudou).
+- QC APROVADO (escopo CI só; `qc.sh --ui` não aplicável — sem mudança de
+  código; compatibilidade/skins/regressões intocadas por construção).
+- Merge EM ESPERA: a integração do item 8 (bitcrusher + medidores) está na
+  frente — um merge por vez. NÃO dar push no main; o push do merge vem depois
+  que o item 8 pousar. Revisor independente ainda pendente antes do merge.
 
 ## 2026-12-06 (Integração da landing page com o rack atual no main)
 
