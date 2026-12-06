@@ -55,8 +55,8 @@
 //!   song is stopped, located to the host's tick and played again; when the position jumps (a seek,
 //!   a loop) by a step or more ([`HOST_TICK_DEADBAND`]) from where the last block's position and
 //!   the tempo put it, the song is located there; otherwise only the position is set
-//!   (`Command::Position`), as the original's
-//!   TopHat sync does in every audio call (`sub_1001C2F4`, `docs/plugin.md` section 8);
+//!   (`Command::Position`), as the original's TopHat sync does in every audio call (`sub_1001C2F4`,
+//!   `docs/plugin.md` section 8);
 //! - while the host is stopped the song is stopped (no sound in pattern mode);
 //! - in note mode the song is stopped, and the note-mode clock (`Command::NoteClock`, task-242)
 //!   gives the PCF its tick: the host's, set before each block, while the host plays with a

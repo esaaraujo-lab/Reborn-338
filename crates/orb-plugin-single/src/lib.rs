@@ -166,9 +166,7 @@ impl Plugin for SinglePlugin {
         // so `process_events` can borrow the inner plugin while it reads the events.
         let transport = collect_events(&mut self.events, context);
         let events = std::mem::take(&mut self.events);
-        let status = self
-            .inner
-            .process_events(buffer, aux, &transport, &events);
+        let status = self.inner.process_events(buffer, aux, &transport, &events);
         self.events = events;
         status
     }
