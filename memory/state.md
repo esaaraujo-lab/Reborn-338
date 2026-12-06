@@ -94,7 +94,17 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   de 1 unidade por ~2,8 min antes de morrer). Tentativa 4: somar
   `CARGO_PROFILE_RELEASE_OPT_LEVEL=2` (O2 em vez de O3) nos dois passos do
   standalone.yml + `CARGO_PROFILE_DIST_OPT_LEVEL=2` no `build.sh` (Windows
-  nativo).
+  nativo). Run `47667246389`: FALHOU de novo no Windows, mesmo OOM, mesmo
+  lugar — o comando rustc mostra `-C opt-level=2` (pegou) e o codegen do
+  orb-engine rodou ~3,4 min antes de morrer. OOM INVARIANTE a jobs,
+  codegen-units (16/256/1) e opt-level (3/2): não é ajuste de codegen — é o
+  processo único do rustc para o orb-engine no runner Windows. PARADO aqui:
+  4 tentativas; próximos passos possíveis (decisão do parent/Elton):
+  (1) cross-build Windows via cargo-xwin no runner Linux (o `build.sh` já
+  suporta; desvia do runner Windows), (2) opt-level 1/0, (3) runner maior
+  (plano pago), (4) investigar o que no orb-engine explode a memória do
+  LLVM no Windows. Linux + macOS + rolling release VERDES — o branch já
+  entrega isso.
 
 ## 2026-12-06 (Integração da tela cheia sem deformar no main — item 7)
 
