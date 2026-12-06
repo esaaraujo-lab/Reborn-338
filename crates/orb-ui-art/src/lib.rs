@@ -26,6 +26,7 @@ pub fn generate() -> Vec<(String, String)> {
         .collect();
     files.push(("panel.svg".into(), layout::compose(&parts, &l)));
     files.push(("layout.tsv".into(), layout::tsv(&parts, &l)));
+    files.push(("layout-707.tsv".into(), layout::tsv_707(&parts, &l)));
     files
 }
 

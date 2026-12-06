@@ -1402,6 +1402,99 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
     s
 }
 
+/// The RBR 707 variant's table, `layout-707.tsv`: the modern table with only
+/// the sampler's row repointed at the 707's parts — the geometry is the modern
+/// table's, so the app reads it the same way. A sampler row whose part is
+/// neither swapped nor kept fails loudly here, so a new sampler control cannot
+/// slip into the variant unpainted.
+pub fn tsv_707(parts: &[Part], l: &Layout) -> String {
+    let modern = tsv(parts, l);
+    let mut out = String::with_capacity(modern.len());
+    for (i, line) in modern.lines().enumerate() {
+        if i == 0 {
+            out.push_str(line);
+            out.push('\n');
+            continue;
+        }
+        let mut cols: Vec<String> = line.split('\t').map(str::to_string).collect();
+        if matches!(cols[1].as_str(), "pattern_s3m" | "ondamoler" | "mixs3m") {
+            swap_707(&mut cols);
+        }
+        out.push_str(&cols.join("\t"));
+        out.push('\n');
+    }
+    out
+}
+
+/// Repoint one sampler row at the 707's parts (in place: the part column and
+/// the `on`/`off` parameters). Panics on a sampler part the variant does not
+/// know, so the generator fails loudly instead of shipping an unpainted row.
+fn swap_707(cols: &mut Vec<String>) {
+    let id = cols[0].clone();
+    let part = cols[3].clone();
+    let params = cols.get(8).cloned().unwrap_or_default();
+    let set = |cols: &mut Vec<String>, part: &str, params: &str| {
+        cols[3] = part.to_string();
+        if params.is_empty() {
+            cols.truncate(8);
+        } else if cols.len() < 9 {
+            cols.push(params.to_string());
+        } else {
+            cols[8] = params.to_string();
+        }
+    };
+    match (id.as_str(), part.as_str()) {
+        ("pattern_s3m.bg", "bg_pattern_5") => set(cols, "bg_pattern_707", ""),
+        ("ondamoler.bg", "bg_ondamoler") => set(cols, "bg_ondamoler_707", ""),
+        ("mixs3m.bg", "bg_mixs3m") => set(cols, "bg_mixs3m_707", ""),
+        (_, "seg_0..9,seg_blank") => set(cols, "lcd707_0..9,lcd707_blank", ""),
+        ("mixs3m.dist_label", "mixlbl_dist") => set(cols, "mixlbl707_dist", ""),
+        ("mixs3m.comp_label", "mixlbl_comp") => set(cols, "mixlbl707_comp", ""),
+        (_, "step909_0") => {
+            let p = params
+                .replace("step909_1", "step707_1")
+                .replace("step909_0", "step707_0");
+            set(cols, "step707_0", &p);
+        }
+        (_, "knob_909") => {
+            // the LEVEL row's pointer in the lane's color, the TUNE/DEC/FLAM
+            // rows' white
+            let knob = match id.as_str() {
+                "ondamoler.accent" | "ondamoler.bd_level" => "knob_707o",
+                "ondamoler.sd_level" | "ondamoler.rs_level" | "ondamoler.cp_level" => "knob_707y",
+                "ondamoler.lt_level" | "ondamoler.mt_level" | "ondamoler.ht_level" => "knob_707g",
+                "ondamoler.hh_level" | "ondamoler.cc_level" | "ondamoler.rc_level" => "knob_707b",
+                _ => "knob_707",
+            };
+            set(cols, knob, &params);
+        }
+        _ if let Some(rest) = part.strip_prefix("pat_btn_") => {
+            set(cols, &format!("pat707_{rest}"), &params);
+        }
+        _ if let Some(rest) = part.strip_prefix("bank_btn_") => {
+            set(cols, &format!("bank707_{rest}"), &params);
+        }
+        _ if [
+            "-",
+            "focus_off",
+            "power_pat_on",
+            "toggle_shuffle_off",
+            "arrow_inc_rest",
+            "arrow_dec_rest",
+            "btn_pill_17x10_rest",
+            "knob_22",
+            "fader_track",
+            "knob_small",
+            "power_14x14_off",
+            "solo_14x14_off",
+            "meter_8x12_2",
+            "mixc_off",
+        ]
+        .contains(&part.as_str()) => {}
+        _ => panic!("the 707 variant does not know the sampler part {part} ({id})"),
+    }
+}
+
 /// The whole panel as one SVG (the demo state), 624 x 740 panel pixels.
 pub fn compose(parts: &[Part], l: &Layout) -> String {
     let by: HashMap<&str, &Part> = parts.iter().map(|p| (p.name.as_str(), p)).collect();
@@ -1492,6 +1585,81 @@ pub fn compose(parts: &[Part], l: &Layout) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The 707 variant's table: the same controls in the same places, only the
+    /// sampler's row repointed at the 707's parts, and every part it names
+    /// exists.
+    #[test]
+    fn tsv_707_only_repoints_the_sampler_row() {
+        let parts = crate::parts::all_parts();
+        let l = layout(&parts);
+        let modern = tsv(&parts, &l);
+        let variant = tsv_707(&parts, &l);
+        let names: std::collections::HashSet<&str> =
+            parts.iter().map(|p| p.name.as_str()).collect();
+        let expand = |part: &str| -> Vec<String> {
+            part.split(',')
+                .flat_map(|item| {
+                    if let Some((prefix, _)) = item.split_once("..") {
+                        let base = &prefix[..prefix.len() - 1];
+                        (0..=9).map(|d| format!("{base}{d}")).collect()
+                    } else {
+                        vec![item.to_string()]
+                    }
+                })
+                .collect()
+        };
+        assert_eq!(modern.lines().count(), variant.lines().count());
+        let mut swapped = 0;
+        for (m, v) in modern.lines().zip(variant.lines()) {
+            let mc: Vec<&str> = m.split('\t').collect();
+            let vc: Vec<&str> = v.split('\t').collect();
+            assert_eq!(mc.len(), vc.len(), "{m} vs {v}");
+            if matches!(mc[1], "pattern_s3m" | "ondamoler" | "mixs3m") {
+                assert_eq!(mc[..3], vc[..3], "{m} vs {v}");
+                assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
+                if mc[3] != vc[3] {
+                    swapped += 1;
+                }
+                // a knob's part is its design: the set holds `<part>_body` and
+                // `<part>_pointer`; a display's part is a range of digit frames
+                match mc[2] {
+                    "knob" => {
+                        for suffix in ["_body", "_pointer"] {
+                            let p = format!("{}{suffix}", vc[3]);
+                            assert!(names.contains(p.as_str()), "{p} in {v}");
+                        }
+                    }
+                    "display" => {
+                        for p in expand(vc[3]) {
+                            assert!(names.contains(p.as_str()), "{p} in {v}");
+                        }
+                    }
+                    _ => {
+                        if vc[3] != "-" {
+                            assert!(names.contains(vc[3]), "{} in {v}", vc[3]);
+                        }
+                    }
+                }
+            } else {
+                assert_eq!(m, v, "{m} vs {v}");
+            }
+        }
+        assert!(swapped > 50, "swapped {swapped} rows");
+        for part in [
+            "bg_pattern_707",
+            "bg_ondamoler_707",
+            "bg_mixs3m_707",
+            "knob_707o",
+            "knob_707",
+            "step707_0",
+            "pat707_1_on",
+            "bank707_A_on",
+            "lcd707_0..9,lcd707_blank",
+        ] {
+            assert!(variant.contains(part), "{part} in the variant table");
+        }
+    }
 
     /// Every section the layout builds belongs to exactly one row or to the header.
     #[test]
