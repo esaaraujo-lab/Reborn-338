@@ -42,6 +42,15 @@ pub struct View {
     pub scale: f32,
 }
 
+/// The desk around a focused module (points): the focus fit leaves this margin on every side
+/// of the module, so the module never touches the screen's edge. The fit used to fill the
+/// whole area edge to edge; on a phone the canvas starts in from the screen's left edge (the
+/// display cutout in landscape, Chrome's viewport fit), so the module came out shifted right
+/// with its MIX column flush against — and past — the screen's right edge, its knobs cut.
+/// The margin absorbs the inset and the rounding, in portrait and landscape, and the fit
+/// stays uniform, so the module never deforms.
+pub const FOCUS_MARGIN: f32 = 16.0;
+
 impl View {
     /// The largest panel-shaped area centered in `avail`, snapped to whole pixels. An empty or
     /// inverted `avail` (a plugin window the host made shorter than the menu bar, task-234)
@@ -2063,7 +2072,10 @@ impl App {
                 (
                     focused.clone(),
                     layout,
-                    View::fit_size(area, ppp, layout.size),
+                    // the focused module keeps a margin of desk on every side
+                    // ([`FOCUS_MARGIN`]), so it fits whole on a phone instead of
+                    // filling the area edge to edge and cutting its right column
+                    View::fit_size(area.shrink(FOCUS_MARGIN), ppp, layout.size),
                 )
             }
             None => (skin.clone(), layout, view),

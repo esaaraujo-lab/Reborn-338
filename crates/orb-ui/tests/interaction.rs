@@ -178,13 +178,15 @@ impl Harness {
     }
 
     /// The screen place of a control's center in the focused row's layout, through the
-    /// focus view (the window is the panel's size at 1:1, the menu off).
+    /// focus view (the window is the panel's size at 1:1, the menu off): the same fit
+    /// the app uses, the module with its margin of desk ([`FOCUS_MARGIN`]).
     fn focus_center(row: usize, id: &str) -> Pos2 {
         let bbox = Self::focus_bbox(row);
         let c = Self::center(id);
         let p = Pos2::new(c.x - bbox.min.x, c.y - bbox.min.y);
         let view = orb_ui::app::View::fit_size(
-            Rect::from_min_size(Pos2::ZERO, Vec2::new(PANEL_W, PANEL_H)),
+            Rect::from_min_size(Pos2::ZERO, Vec2::new(PANEL_W, PANEL_H))
+                .shrink(orb_ui::app::FOCUS_MARGIN),
             1.0,
             bbox.size(),
         );
