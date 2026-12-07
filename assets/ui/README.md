@@ -356,6 +356,28 @@ cannot slip into the variant unpainted. The skin is `skin::svg::sampler707` (Vie
 `?skin=sampler-707`, the `web-707/` page's `orb-skin` meta tag); the panel's name plate reads
 "RBR 707".
 
+## The RBR 909 table
+
+`layout-909.tsv` is the RBR 909 skin's table: the modern table with only the 909's row
+(`pattern4`, `tr909`, `tr909f`, `mix909`) repointed at the 909's parts — the same 780 controls in
+the same places, so the app reads it the same way. It is written by orb-ui-art
+(`layout::tsv_909`, derived from the modern table, not by hand): the pattern column's
+background becomes `bg_pattern_909` and the MIX column's `bg_mix909_909` (the 707's light panel
+`#D8D9D3`, dark text, the 707's standard for the pattern row and the mixer); the machine's
+backgrounds become `bg_tr909_909` and `bg_tr909_flip_909` (the 909's own cream panel `#dcd9d0`
+with orange accents, dark ink, the dark instrument chips with orange names); the pattern and
+bank keys become the black `pat909_N` / `bank909_X` keycaps; the steps display becomes the
+dot-matrix `lcd909_0..9,lcd909_blank`; the step keys become `step909r_0..3` (a dark key off, a
+white key hit, amber for the accent, green for the flam); the knobs become `knob_909w` (white
+pointer) except the LEVEL row's and the FLIP face's PAN knobs', whose pointer is the lane's
+color (`knob_909o` AC/BD orange, `knob_909y` SD/RS/CP yellow, `knob_909g` toms green,
+`knob_909b` hats/cymbals blue); the MIX labels become `mixlbl909_*` (dark text). Everything
+else in the row — the mute/solo LEDs, the FLIP lamps, the selection LEDs, the meter, the
+fader, the C key — is the modern row's, unchanged. A 909 row whose part the variant does not
+know fails the generator loudly (`swap_909` panics), so a new 909 control cannot slip into the
+variant unpainted. The skin is `skin::svg::rbr909` (View > RBR 909, `?skin=rbr-909`, the
+`web-909/` page's `orb-skin` meta tag).
+
 ## Notes
 
 - The tall panel (a portrait phone, a tall standalone window): when the area is

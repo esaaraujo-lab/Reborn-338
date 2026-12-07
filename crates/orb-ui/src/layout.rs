@@ -30,6 +30,11 @@ pub const LAYOUT_TSV: &str = include_str!("../../../assets/ui/layout.tsv");
 /// 707's parts.
 pub const LAYOUT_707_TSV: &str = include_str!("../../../assets/ui/layout-707.tsv");
 
+/// The RBR 909 skin's layout table (`assets/ui/layout-909.tsv`, written by
+/// orb-ui-art): the modern table with only the 909's row repointed at the
+/// 909's parts.
+pub const LAYOUT_909_TSV: &str = include_str!("../../../assets/ui/layout-909.tsv");
+
 /// The modern skin's layout table, every row (controls and geometry).
 pub fn rows() -> Vec<Ctl> {
     crate::skin::table::parse(LAYOUT_TSV).expect("layout.tsv parses")
@@ -44,6 +49,20 @@ pub fn rows_707() -> Vec<Ctl> {
 /// order): the same ids as the modern skin's.
 pub fn controls_707() -> Vec<Ctl> {
     rows_707()
+        .into_iter()
+        .filter(|c| crate::skin::table::is_control(&c.kind))
+        .collect()
+}
+
+/// The RBR 909 skin's layout table, every row (controls and geometry).
+pub fn rows_909() -> Vec<Ctl> {
+    crate::skin::table::parse(LAYOUT_909_TSV).expect("layout-909.tsv parses")
+}
+
+/// The RBR 909 skin's controls (the table's rows that are controls, in its
+/// order): the same ids as the modern skin's.
+pub fn controls_909() -> Vec<Ctl> {
+    rows_909()
         .into_iter()
         .filter(|c| crate::skin::table::is_control(&c.kind))
         .collect()
@@ -127,6 +146,49 @@ mod tests {
         assert_eq!(at("pattern_s3m.steps"), "lcd707_0..9,lcd707_blank");
         assert_eq!(at("mixs3m.bg"), "bg_mixs3m_707");
         assert_eq!(at("mixs3m.dist_label"), "mixlbl707_dist");
+    }
+
+    /// The RBR 909 table is the modern table's geometry: the same 780 controls
+    /// in the same places, only the 909's row repointed at the 909's parts.
+    #[test]
+    fn layout_909_has_the_same_controls() {
+        let modern = controls();
+        let variant = controls_909();
+        assert_eq!(modern.len(), variant.len());
+        for (m, v) in modern.iter().zip(variant.iter()) {
+            assert_eq!(m.id, v.id, "{}", m.id);
+            assert_eq!((m.x, m.y, m.w, m.h), (v.x, v.y, v.w, v.h), "{}", m.id);
+            if matches!(
+                m.section.as_str(),
+                "pattern4" | "tr909" | "tr909f" | "mix909"
+            ) {
+                assert!(
+                    v.part.contains("909") || m.part == v.part,
+                    "{}: {} -> {}",
+                    m.id,
+                    m.part,
+                    v.part
+                );
+            } else {
+                assert_eq!(m.part, v.part, "{}", m.id);
+            }
+        }
+        // The spot checks read the table's rows, not its controls: the
+        // backgrounds are geometry (`bg`), not controls.
+        let rows = rows_909();
+        let at = |id: &str| rows.iter().find(|c| c.id == id).unwrap().part.clone();
+        assert_eq!(at("tr909.bg"), "bg_tr909_909");
+        assert_eq!(at("tr909f.bg"), "bg_tr909_flip_909");
+        assert_eq!(at("tr909.step1"), "step909r_2");
+        assert_eq!(at("tr909.bd_level"), "knob_909o");
+        assert_eq!(at("tr909.bd_tune"), "knob_909w");
+        assert_eq!(at("tr909f.pan1"), "knob_909o");
+        assert_eq!(at("tr909f.pan2"), "knob_909y");
+        assert_eq!(at("pattern4.bg"), "bg_pattern_909");
+        assert_eq!(at("pattern4.steps"), "lcd909_0..9,lcd909_blank");
+        assert_eq!(at("pattern4.pattern1"), "pat909_1_off");
+        assert_eq!(at("mix909.bg"), "bg_mix909_909");
+        assert_eq!(at("mix909.dist_label"), "mixlbl909_dist");
     }
 
     /// The rows meet after each row's top: no row but the panel's own and the

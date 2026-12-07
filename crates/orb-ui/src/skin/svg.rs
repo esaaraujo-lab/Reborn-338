@@ -3,7 +3,9 @@
 //! embedded `assets/ui`; the classic panel ([`classic`]) is `assets/ui/classic.tsv` and the
 //! frozen `assets/ui-classic` (the modern skin of the original build, no sampler row); the RBR
 //! 707 panel ([`sampler707`]) is `assets/ui/layout-707.tsv` and the embedded `assets/ui` (the
-//! sampler's row in the 707's look, the other rows the modern panel's).
+//! sampler's row in the 707's look, the other rows the modern panel's); the RBR 909 panel
+//! ([`rbr909`]) is `assets/ui/layout-909.tsv` and the embedded `assets/ui` (the 909's row in
+//! the 909's look, the other rows the modern panel's).
 //! Another SVG theme is another table and part set, no code.
 //!
 //! The renderer knows no part by name: every part it draws is named by the table (a row's
@@ -448,6 +450,17 @@ pub fn sampler707() -> Arc<SvgSkin> {
     .clone()
 }
 
+/// The RBR 909 skin: `assets/ui/layout-909.tsv` and the embedded parts (the
+/// 909's row in the 909's look, the other rows the modern panel's).
+pub fn rbr909() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let skin = SvgSkin::new(crate::layout::LAYOUT_909_TSV, PartSet::embedded().clone());
+        Arc::new(skin.expect("the RBR 909 skin's layout-909.tsv"))
+    })
+    .clone()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -521,6 +534,35 @@ mod tests {
         assert_eq!(
             at("pattern_s3m.steps"),
             Some(("lcd707_0..9,lcd707_blank".to_string(), 52.0, 720.0))
+        );
+    }
+
+    /// Every part the RBR 909 table names is in the embedded set, and its
+    /// 909 row is the 909's: the same controls in the same places, the 909's
+    /// parts.
+    #[test]
+    fn the_909_table_names_only_parts_of_its_set() {
+        table_names_only_parts_of_its_set(&rbr909(), crate::layout::LAYOUT_909_TSV);
+        let skin = rbr909();
+        // The spot checks are controls only: the backgrounds are geometry
+        // (`bg`), which the skin's layout drops — their parts are checked
+        // against the table in `layout_909_has_the_same_controls`.
+        let at = |id: &str| {
+            skin.layout()
+                .control(id)
+                .map(|c| (c.part.clone(), c.x, c.y))
+        };
+        assert_eq!(
+            at("tr909.bd_level"),
+            Some(("knob_909o".to_string(), 151.2, 538.0))
+        );
+        assert_eq!(
+            at("pattern4.pattern1"),
+            Some(("pat909_1_off".to_string(), 20.3, 533.6))
+        );
+        assert_eq!(
+            at("pattern4.steps"),
+            Some(("lcd909_0..9,lcd909_blank".to_string(), 52.0, 605.0))
         );
     }
 

@@ -4164,3 +4164,70 @@ direita; "All" volta a listar tudo; navegar para uma pasta volta à vista de
 pastas. Os 908 arquivos MIDI não aparecem na lista. As 3 músicas novas da Elton
 Matic (H@rd B@ss, Monólito, Nord B@ss) aparecem só em "All" e na pasta, sem
 estilo, até o próximo catálogo.
+
+## RBR 909 F1 (visual) — branch rbr-909-visual (em andamento)
+
+Ordem do Elton (06/12/2026 20:34): "Não é Korg, é Roland e vc já tem eles" + "o 707 ficou
+lindo, os patterns seguem o padrão de cores do 707 e os efeitos mixer também". Espelha a F1
+do RBR 707 (`sampler-707-visual`, merge `02db6f6`): arte 100% vetorial, `Theme::Rbr909`
+("rbr-909"), View > RBR 909, `?skin=rbr-909`, rota própria `/web-909/`, `layout-909.tsv`
+(a tabela moderna com só a fileira da 909 re-apontada: `pattern4`, `tr909`, `tr909f`,
+`mix909`; geometria intacta, `layout.tsv` sem diff). Patterns e MIX seguem o padrão do
+707 (keycaps pretos, LCD dot-matrix, step keys escuras, knobs com ponteiro na cor da
+fileira, MIX claro com rótulos escuros); o painel da máquina mantém o creme/laranja da
+909 (`#dcd9d0` / `#f08a24`). Motor intocado. Botões novos só desenhados (funções são
+F2/F3). Desenhos novos sempre no FIM do array KNOBS (armadilha da 707: inserir no meio
+desloca os índices `KNOB_*`). Sem merge no main, sem deploy — ficam com o supervisor.
+
+Gates (07/12/2026, VM com restarts e carga alta de outras frentes; `gen` morto por
+SIGTERM uma vez e re-rodado com cache quente; 81 arquivos no commit).
+`orb-ui-art gen` escreveu 521 arquivos, `layout-909.tsv` novo (875 linhas, 88 re-apontadas só nas 4 fileiras da
+909; geometria idêntica à moderna, `layout.tsv` sem diff); `orb-ui-art check`
+517 parts x 3 scales, 0 problems; fmt nightly-2026-10-18 limpo; `cargo check -p
+orb-ui` limpo; wasm lib check limpo; clippy `--all-targets` e clippy wasm
+`orb-web` limpos; `orb-ui-art` lib 2 pass + 1 falha pré-existente
+(`every_section_has_its_row`, fileira 2 com 5 seções vs 3 esperadas — não tocada
+por esta frente, documentada como pré-existente no merge da 707) e integração
+6/0/1; `orb-ui` lib 252/0/1 (base 250 + 2 testes novos: `layout_909_has_the_
+same_controls`, `the_909_table_names_only_parts_of_its_set`); pacote `orb-ui`
+completo: só as 9 falhas conhecidas, conferidas por nome
+(`part_textures::the_textures_of_a_size_left_behind_are_dropped`,
+`skin::the_controller_drives_a_skin_with_moved_extra_and_missing_controls`,
+`skin::a_second_svg_skin_is_data_only_and_runs_through_the_same_controller_
+and_renderer`, `wired` 6 — double-click de knob, effect arrows, transport
+msg 35, wind bar/loop arrows); `corpus_golden` 4/4; `cargo test -p rbs` 0 testes.
+Rota verificada sem build wasm: derivação do Python sobre `index.html` de
+amostra (`<meta name="orb-skin" content="rbr-909">` + `<title>Reborn 338 — RBR
+909</title>`) e `build_site.py --tag standalone-latest --web-909` copiando para
+`OUT/web-909/`; `bash -n scripts/build-web.sh` OK. Visual conferido no sheet do
+`check`: face creme com chips escuros e nomes laranja, patterns e MIX no padrão
+claro do 707, keycaps pretos com glow vermelho. Fix pré-existente junto
+(`collection.rs:833`, teste `reads_what_orb_web_index_writes`): o inicializador
+de `webindex::Options` não compilava (E0063, faltavam `owner` e `exclude_dirs`,
+adicionados `owner: "pingw33n"`, `exclude_dirs: &[]` — sem ele o alvo de testes
+da lib nem compilava; o mesmo fix já está no main via Elton Matic
+`474384c`).
+
+QC APROVADO (07/12/2026, skills `qc-reborn-338` + `skill-master-desenvolvimento`
+— via `reborn-qc-gates`): 1. roadmap — F1 visual, espelha a 707 já integrada,
+nada de fase posterior; 2. critérios da ordem do Elton conferidos com evidência
+(arte 100% vetorial sem `<text>` nem imagens; patterns e MIX no padrão 707;
+painel creme/laranja; motor intocado — nenhum arquivo de engine no diff;
+`layout.tsv` sem diff; botões novos só desenhados; `Theme::Rbr909`, View >
+RBR 909, `?skin=rbr-909`, `/web-909/` verificado sem build wasm); 3. gates
+acima (fmt/check/wasm/clippy limpos; `orb-ui` lib 252/0/1; pacote completo só
+com as 9 conhecidas por nome; `corpus_golden` 4/4) — `scripts/qc.sh --ui` não
+roda nesta VM (sem headers ALSA), limitação conhecida, mesmos gates rodados
+um a um; 4. compatibilidade — `corpus_golden` 4/4, engine intocado; 5. skins —
+só a moderna ganha variante, clássica intocada (nenhum arquivo clássico no
+commit), sem SVG esticado; 6. regras do repo — um commit, assunto
+48 caracteres sem `#N`, push só do branch, sem deploy, `state.md` atualizado,
+docs atualizados (`docs/web.md`, `assets/ui/README.md`); 7. sem regressões —
+9 falhas idênticas por nome, árvore limpa; 8. decisões — nenhuma pendência
+criada; observação (não decisão): a face da 909 não leva placa de texto
+"RBR 909" (a fileira do topo está ocupada pelos chips dos instrumentos, sem
+espaço limpo). Detalhe do `part_textures`: falha 242 vs 243 (contagem não
+sobe +1 durante o resize) — mesmo modo da conhecida "188 vs 189" da skill, o
+número absoluto mudou em merges anteriores (a 707 etc.); o conjunto desenhado
+do painel moderno é idêntico ao da base (`layout.tsv` sem diff, partes novas
+só na tabela rbr-909). Revisor independente + merge ficam com o supervisor.
