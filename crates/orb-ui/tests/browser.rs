@@ -101,6 +101,28 @@ fn lists_folders_first_filtered_by_extension() {
     assert_eq!(b.names(), ["sub", "Zeta", "a.rbs", "b.txt", "c.RBS"]);
 }
 
+/// Elton, 2026-12-06: the user's own folder is the first choice in the song collection,
+// which the plain lowercase order would put second (CaveysRebirthStuff sorts before it).
+#[test]
+fn elton_matic_folder_is_listed_first() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    fs::create_dir(p.join("CaveysRebirthStuff")).unwrap();
+    fs::create_dir(p.join("Elton Matic")).unwrap();
+    fs::create_dir(p.join("acdigides.11net.com")).unwrap();
+    fs::write(p.join("Altax.rbs"), b"x").unwrap();
+    let (b, _) = browser(Mode::OpenSong, p);
+    assert_eq!(
+        b.names(),
+        [
+            "Elton Matic",
+            "acdigides.11net.com",
+            "CaveysRebirthStuff",
+            "Altax.rbs"
+        ]
+    );
+}
+
 #[test]
 fn keyboard_navigates_and_chooses() {
     let d = tree();

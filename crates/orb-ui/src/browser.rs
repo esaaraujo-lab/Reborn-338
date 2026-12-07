@@ -214,6 +214,8 @@ pub struct Browser {
 const PLACES_H: f32 = 199.0;
 /// The least the list is high when the status lines take room.
 const MIN_BODY_H: f32 = 60.0;
+/// The folder of the user's own songs, pinned first in the browser (Elton, 2026-12-06).
+const ELTON_MATIC: &str = "Elton Matic";
 
 impl Browser {
     /// A browser for `mode`, starting in the folder of the last file chosen in its kind (songs
@@ -398,7 +400,14 @@ impl Browser {
                 size: md.len,
             });
         }
-        out.sort_by_key(|e| (!e.dir, e.name.to_lowercase()));
+        // Folders first, the user's own folder first among them, the rest by name.
+        out.sort_by_key(|e| {
+            (
+                !e.dir,
+                !(e.dir && e.name == ELTON_MATIC),
+                e.name.to_lowercase(),
+            )
+        });
         Ok(out)
     }
 
