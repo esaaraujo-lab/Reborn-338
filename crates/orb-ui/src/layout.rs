@@ -167,7 +167,7 @@ mod tests {
         assert_eq!(at("mixs3m.dist_label"), "mixlbl707_dist");
     }
 
-    /// The RBR 909 table is the modern table's geometry: the same 780 controls
+    /// The RBR 909 table is the modern table's geometry: the same 784 controls
     /// in the same places, only the 909's row repointed at the 909's parts.
     #[test]
     fn layout_909_has_the_same_controls() {

@@ -795,6 +795,10 @@ ondamoler.ch_decay	ondamoler	knob	knob_909	435.2	674	12	12	span=41
 ondamoler.oh_decay	ondamoler	knob	knob_909	459.7	674	12	12	span=41
 ondamoler.cc_tune	ondamoler	knob	knob_909	486.6	674	12	12	span=41
 ondamoler.rc_tune	ondamoler	knob	knob_909	511.1	674	12	12	span=41
+ondamoler.last_step	ondamoler	knob	knob_909	101	695	12	12	span=41
+ondamoler.scale_lane	ondamoler	knob	knob_909	126.7	695	12	12	span=41
+ondamoler.shuffle_lane	ondamoler	knob	knob_909	151.2	695	12	12	span=41
+ondamoler.scale_common	ondamoler	knob	knob_909	178.1	695	12	12	span=41
 ondamoler.step1	ondamoler	steps	step909_0	125.5	710.4	16.4	16.8
 ondamoler.step2	ondamoler	steps	step909_0	151.2	710.4	16.4	16.8
 ondamoler.step3	ondamoler	steps	step909_0	176.9	710.4	16.4	16.8
