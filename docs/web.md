@@ -672,7 +672,9 @@ upstream's: `--owner` names the GitHub owner of both repositories (default `ping
 songs/propellerheads.se/1999` (repeatable, a folder relative to the repository's root) leaves
 a folder out of the listing: it is not walked, so its songs are not listed and its folder is
 not in `song_dirs`. The run fails when an excluded folder does not exist under `--songs`, so a
-rename never silently lists it again. Code: `crates/orb-cli/src/webindex.rs`; test:
+rename never silently lists it again. `--styles assets/rbs-styles.json` gives each song its
+style in the catalog (and leaves out the files the catalog found to be MIDI with an `.rbs`
+extension); without it every song's style is null. Code: `crates/orb-cli/src/webindex.rs`; test:
 `crates/orb-cli/tests/web_index.rs`.
 
 **The output is deterministic**: compact JSON on one line, tables sorted by the bytes of the
@@ -692,7 +694,7 @@ arrays (no key names per entry), folders and mods are numbers, a hash is base64u
 | Key | Value |
 |---|---|
 | `format` | `"orb-web-index"` |
-| `version` | `2` (task-338); a change of a key's meaning, or a removed key or column, raises it; a column added at the end does not. Version 2 added four columns before `mod_variants` (which `combine` appends to the part rows), so the cached parts of version 1 are not read |
+| `version` | `2` (task-338); a change of a key's meaning, or a removed key or column, raises it; a column added at the end does not. Version 2 added four columns before `mod_variants` (which `combine` appends to the part rows), so the cached parts of version 1 are not read. The `style` column was added the same way (before `mod_variants`, computed by `combine`): the parts are unchanged, so a part of version 2 stays valid |
 | `songs_repo`, `mods_repo` | `{name, commit, raw_base}`: `name` is `"rb-songs"` / `"rb-mods"`, `commit` the `--songs-commit` / `--mods-commit` text or null, `raw_base` `https://raw.githubusercontent.com/<owner>/<name>/<commit>/` (`--owner`, default `pingw33n`) (pinned to the commit, so a later push never mismatches the index) or null without the commit |
 | `mods_dir` | the mods' folder in `rb-mods` (`"mods"`) |
 | `song_dirs` | the songs' folders, sorted, each relative to the repository root (`"songs"`, `"songs/Some/Folder"`) |
@@ -701,7 +703,7 @@ arrays (no key names per entry), folders and mods are numbers, a hash is base64u
 
 A **song row** has the columns `dir`, `file`, `size`, `sha256`, `error`, `format`, `version`,
 `title`, `mod_name`, `tempo_bpm`, `last_event_bar`, `mode`, `loop_on`, `loop_start_bar`,
-`loop_bars`, `mod_variants`. The song's path is
+`loop_bars`, `style`, `mod_variants`. The song's path is
 `song_dirs[dir] + "/" + file`.
 - `size` (bytes) and `sha256` (the file's SHA-256, base64url without padding, 43 characters; the
   alphabet is `A-Z a-z 0-9 - _`).
@@ -718,6 +720,12 @@ A **song row** has the columns `dir`, `file`, `size`, `sha256`, `error`, `format
   order; the first is the mod `orb render` loads. The built-in kit is `mod_name` equal to
   `"Standard ReBirth"` exactly (the song then has no variants); any other song with no variants
   names a mod that is not in the collection.
+- `style`: the song's style in the catalog (`assets/rbs-styles.json`, made by
+  `tools/rbs_styles.py` from `research_notes/rbs-catalogo-estilos/catalogo.md`), null for a
+  song the catalog does not list. The files the catalog found to be MIDI with an `.rbs`
+  extension are not in the index at all. The style is computed when the parts are combined,
+  like `mod_variants`, so the parts carry no style column; an index without the column still
+  reads (every style null), and the page's Open song dialog filters by it (section 9).
 
 A **mod row** has the columns `file`, `size`, `sha256`, `name`, `recrypted`, `error`. The mod's
 path is `mods_dir + "/" + file`.
@@ -767,7 +775,8 @@ already parses with serde.
 
 What the index derives from one collection alone is its **part**, so that the deploy clones a
 collection only when its commit changed: `orb web-index --songs DIR --write-songs-part FILE`
-writes the song rows (the first 11 columns, `dir` indexing the part's own `song_dirs`) and
+writes the song rows (every column but `style` and `mod_variants`, `dir` indexing the part's
+own `song_dirs`) and
 `--mods DIR --write-mods-part FILE` the mod rows with `mods_dir`; each is compact JSON
 `{format: "orb-web-index-songs-part" | "orb-web-index-mods-part", version, song_dirs |
 mods_dir, rows}`. `--songs-part FILE` / `--mods-part FILE` take a part in place of the folder
@@ -812,6 +821,12 @@ natively) and the section "the collections" of `crates/orb-ui/src/web.rs`.
   task-324; browser check in 9.3); its sidebar
   has the one place "Song collection" (`Browser::sidebar_body` on wasm32), no other places, no
   recent folders and no "Use as ... folder" buttons (the user's review of 2026-11-27).
+- **The style filter.** That dialog has a Style selector above the list (All, then each style
+  the index lists, with its song count, most songs first): a style lists that style's songs in
+  every folder, by file name, with the folder as the row's note; All (or any navigation: Up, a
+  place, a typed path) is the folder view again. The styles come from the index's `style`
+  column (section 8); a song the catalog does not list has no style and shows only under All
+  and in the folders.
 - **Opening a song** (`App::web_open_song`: a song of the song collection, picked or dropped)
   asks about unsaved changes first, as natively, so a cancel downloads nothing; after Save or
   Don't Save, `App::web_fetch_and_open` downloads the song and its mod, then opens the song

@@ -10,6 +10,8 @@
 //! when it is used, and kept only if their SHA-256 is the index's ([`File::check`]). The module
 //! builds on every target (its tests run natively); only the web page uses it.
 
+use std::collections::HashMap;
+
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -105,6 +107,9 @@ pub struct Song {
     pub mod_name: Option<String>,
     /// The indexes in [`Index::mods`] of the mods of that name, in orb's lookup order.
     pub mod_variants: Vec<usize>,
+    /// Its style in the catalog (`assets/rbs-styles.json`); none for a song the catalog does
+    /// not list.
+    pub style: Option<String>,
     /// The facts the random choice needs (task-338), none for a song orb cannot read.
     pub play: Option<PlayFacts>,
 }
@@ -255,6 +260,7 @@ impl Index {
                 error: text_of(get("error")),
                 mod_name: text_of(get("mod_name")),
                 mod_variants,
+                style: text_of(get("style")),
                 play,
             });
         }
@@ -400,6 +406,15 @@ impl Index {
     /// The song of the index at `path` (the path in the repository: `songs/Folder/Song.rbs`).
     pub fn song(&self, path: &str) -> Option<&Song> {
         self.songs.iter().find(|s| s.file.path == path)
+    }
+
+    /// The styles of its songs, by their paths in the page's memory file system
+    /// (`/rb-songs/songs/...`): what the browser's style filter lists.
+    pub fn song_styles(&self) -> HashMap<std::path::PathBuf, String> {
+        self.songs
+            .iter()
+            .filter_map(|s| s.style.clone().map(|style| (s.file.mem_path(), style)))
+            .collect()
     }
 
     /// The mod `song` resolves to by itself (the first of its `mod_variants`: what `orb render`
@@ -738,11 +753,11 @@ mod tests {
             r#""mods_dir":"mods","song_dirs":["songs","songs/A b"],"#,
             r#""song_columns":["dir","file","size","sha256","error","format","version","title","#,
             r#""mod_name","tempo_bpm","last_event_bar","mode","loop_on","loop_start_bar","#,
-            r#""loop_bars","mod_variants"],"#,
+            r#""loop_bars","style","mod_variants"],"#,
             r#""songs":[[1,"x&y.rbs",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",null,"rbs","#,
-            r#""4.2","T","M",120,4,"song",1,0,60,[1,0]],"#,
+            r#""4.2","T","M",120,4,"song",1,0,60,"techno",[1,0]],"#,
             r#"[0,"bad.rbs",null,null,"cannot read",null,null,null,null,null,null,null,"#,
-            r#"null,null,null,null]],"#,
+            r#"null,null,null,null,null]],"#,
             r#""mod_columns":["file","size","sha256","name","recrypted","error"],"#,
             r#""mods":[["a.rbm",5,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","M",1,null],"#,
             r#"["b.rbm",5,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",null,0,"no INFO"]]}"#
@@ -767,6 +782,7 @@ mod tests {
         );
         assert_eq!(s.mod_name.as_deref(), Some("M"));
         assert_eq!(s.mod_variants, vec![1, 0]);
+        assert_eq!(s.style.as_deref(), Some("techno"));
         // 60 bars of 2 s (120 bpm) are 2 minutes
         let p = s.play.unwrap();
         assert_eq!((p.song_mode, p.loop_on, p.loop_bars), (true, true, 60));
@@ -780,6 +796,7 @@ mod tests {
         assert_eq!(bad.error.as_deref(), Some("cannot read"));
         assert_eq!(bad.file.sha256, None);
         assert_eq!(bad.play, None);
+        assert_eq!(bad.style, None);
         assert!(bad.file.check(b"").is_err());
         assert_eq!(
             i.mods[0].file.mem_path(),
@@ -835,11 +852,15 @@ mod tests {
             mods: orb_cli::webindex::Source::Dir(&mods),
             songs_commit: Some("abc"),
             mods_commit: Some("def"),
+            owner: "pingw33n",
+            exclude_dirs: &[],
+            styles: None,
         })
         .unwrap();
         let i = Index::parse(&text).unwrap();
         assert_eq!(i.songs.len(), 1);
         let s = &i.songs[0].file;
+        // no styles file: the song has no style
         assert_eq!(
             s.mem_path(),
             std::path::Path::new("/rb-songs/songs/Sub dir/Clod #1.rbs")
@@ -871,6 +892,7 @@ mod tests {
             error: error.then(|| "cannot read".to_string()),
             mod_name: mod_name.map(String::from),
             mod_variants: variants.to_vec(),
+            style: None,
             // 60 bars of 2 s: 2 minutes, song mode, the loop on
             play: (!error).then_some(PlayFacts {
                 song_mode: true,

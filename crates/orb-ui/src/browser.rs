@@ -20,7 +20,10 @@
 //! places and the recent folders on the left) and by keyboard (Up/Down/PageUp/PageDown/Home/End
 //! select, Enter opens a folder or accepts a file, Backspace and Alt+Up (Option+Up on macOS) go to
 //! the parent, Ctrl/Cmd+L edits the path, typing a letter jumps to the next name that starts with
-//! it, Esc cancels). The save and export modes have a name field and ask before replacing a file;
+//! it, Esc cancels). On the web page's song collection the Open song dialog has a Style selector
+//! above the list (from the collection index): a style lists that style's songs in every folder,
+//! by file name, with the folder as the row's note; All (or any navigation) is the folder view
+//! again. The save and export modes have a name field and ask before replacing a file;
 //! every problem (a folder that cannot be read, a bad name, a missing folder, a mod orb cannot
 //! load) is shown in the dialog. A mod that is not recrypted is listed and marked "needs orb mod
 //! recrypt" (docs/rbm.md section 12.4); it cannot be chosen. The folders (songs, mods, recent) are
@@ -181,6 +184,12 @@ pub struct Browser {
     name: String,
     format: ExportFormat,
     show_all: bool,
+    /// The styles of the collection's songs, by their path in the page's memory file system
+    /// (`/rb-songs/songs/...`): the style filter's data, from the collection index; empty
+    /// outside the web page's collection, where the dialog has no filter.
+    styles: HashMap<PathBuf, String>,
+    /// The style the list shows, none for all songs (the folder view).
+    style_filter: Option<String>,
     entries: Vec<Entry>,
     selected: Option<usize>,
     error: Option<String>,
@@ -237,6 +246,8 @@ impl Browser {
             name: String::new(),
             format: ExportFormat::Wav,
             show_all: false,
+            styles: HashMap::new(),
+            style_filter: None,
             entries: Vec::new(),
             selected: None,
             error: None,
@@ -265,6 +276,14 @@ impl Browser {
         if orb_cli::fs::is_dir(dir) {
             self.go(dir.to_path_buf());
         }
+        self
+    }
+
+    /// The styles of the collection's songs, by their path in the page's memory file system:
+    /// with them the Open song dialog gains a style filter. The web page sets them from the
+    /// collection index; the standalone app has none.
+    pub fn with_styles(mut self, styles: HashMap<PathBuf, String>) -> Self {
+        self.styles = styles;
         self
     }
 
@@ -330,6 +349,48 @@ impl Browser {
         self.reload();
     }
 
+    /// The styles the filter offers, with their song counts, most songs first.
+    pub fn style_options(&self) -> Vec<(String, usize)> {
+        let mut counts: HashMap<&str, usize> = HashMap::new();
+        for s in self.styles.values() {
+            *counts.entry(s.as_str()).or_default() += 1;
+        }
+        let mut out: Vec<(String, usize)> = counts
+            .into_iter()
+            .map(|(s, n)| (s.to_string(), n))
+            .collect();
+        out.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        out
+    }
+
+    /// Shows the songs of `style`, or all songs in the folder view for none.
+    pub fn set_style_filter(&mut self, style: Option<String>) {
+        if style != self.style_filter {
+            self.style_filter = style;
+            self.reload();
+        }
+    }
+
+    /// The songs of `style` in the collection, in every folder, by file name: the style
+    /// filter's list (no folders).
+    fn style_entries(&self, style: &str) -> Vec<Entry> {
+        let mut out: Vec<Entry> = self
+            .styles
+            .iter()
+            .filter(|(_, s)| s.as_str() == style)
+            .filter_map(|(p, _)| {
+                Some(Entry {
+                    name: p.file_name()?.to_string_lossy().into_owned(),
+                    path: p.clone(),
+                    dir: false,
+                    size: 0,
+                })
+            })
+            .collect();
+        out.sort_by(|a, b| (a.name.to_lowercase(), &a.path).cmp(&(b.name.to_lowercase(), &b.path)));
+        out
+    }
+
     /// The extensions the mode lists (lowercase).
     fn extensions(&self) -> Vec<&'static str> {
         match self.mode {
@@ -341,7 +402,7 @@ impl Browser {
     }
 
     /// Lists `dir` and makes it the current folder; on an error the folder stays and the error
-    /// is shown.
+    /// is shown. Navigation leaves the style filter: the folder view is the list again.
     pub fn go(&mut self, dir: PathBuf) {
         let dir = clean(dir);
         match self.read_entries(&dir) {
@@ -353,15 +414,27 @@ impl Browser {
                 self.scroll = 0.0;
                 self.error = None;
                 self.confirm = None;
+                self.style_filter = None;
             }
             Err(e) => self.error = Some(e),
         }
     }
 
     fn reload(&mut self) {
-        let dir = self.dir.clone();
         let keep = self.selected_name().map(str::to_string);
-        self.go(dir);
+        match self.style_filter.clone() {
+            Some(style) => {
+                self.entries = self.style_entries(&style);
+                self.selected = None;
+                self.scroll = 0.0;
+                self.error = None;
+                self.confirm = None;
+            }
+            None => {
+                let dir = self.dir.clone();
+                self.go(dir);
+            }
+        }
         self.selected = keep.and_then(|n| self.entries.iter().position(|e| e.name == n));
     }
 
@@ -662,7 +735,10 @@ impl Browser {
         let screen = ctx.content_rect();
         // the frame (10 points of margin and the stroke) is outside the width
         let width = (screen.width() - 2.0 * DIALOG_MARGIN - 22.0).clamp(300.0, 620.0);
-        let list_h = (screen.height() - 230.0).clamp(80.0, 270.0);
+        // the style filter row, when the dialog has one, takes its height from the list, so
+        // the dialog never grows past the window
+        let style_row_h = if self.show_style_row() { 26.0 } else { 0.0 };
+        let list_h = (screen.height() - 230.0 - style_row_h).clamp(80.0, 270.0);
         // The row of the Places column and the list: the Places column's height with no recent
         // folder (PLACES_H) at least, as before the list filled the row (task-297); the
         // status lines the dialog shows (an error, the overwrite question) take their height
@@ -769,6 +845,10 @@ impl Browser {
             ui.add_space(4.0);
             self.path_row(ui, path_id);
             ui.add_space(4.0);
+            if self.show_style_row() {
+                self.style_row(ui);
+                ui.add_space(4.0);
+            }
             ui.horizontal_top(|ui| {
                 self.sidebar(ui, settings, body_h);
                 ui.vertical(|ui| {
@@ -855,6 +935,40 @@ impl Browser {
             );
             r.on_hover_text(tip);
         });
+    }
+
+    /// Whether the dialog shows the style filter: the collection's Open song dialog, with
+    /// styles from the index.
+    fn show_style_row(&self) -> bool {
+        !self.styles.is_empty() && self.mode == Mode::OpenSong
+    }
+
+    /// The style filter row: a selector of the styles the index lists, with their counts. A
+    /// combo box: the styles do not fit in one row of buttons, and the dialog is narrow on a
+    /// phone.
+    fn style_row(&mut self, ui: &mut Ui) {
+        let options = self.style_options();
+        let total: usize = options.iter().map(|(_, n)| n).sum();
+        let mut filter = self.style_filter.clone();
+        let label = match &filter {
+            None => format!("All ({total})"),
+            Some(s) => format!(
+                "{s} ({})",
+                options.iter().find(|(o, _)| o == s).map_or(0, |(_, n)| *n)
+            ),
+        };
+        let r = egui::ComboBox::from_label("Style")
+            .selected_text(label)
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut filter, None, format!("All ({total})"));
+                for (style, n) in &options {
+                    ui.selectable_value(&mut filter, Some(style.clone()), format!("{style} ({n})"));
+                }
+            });
+        self.hits.push(("style:filter".into(), r.response.rect));
+        if filter != self.style_filter {
+            self.set_style_filter(filter);
+        }
     }
 
     /// Draws the Places column in `height`: what does not fit scrolls, so the recent folders
@@ -1050,6 +1164,13 @@ impl Browser {
                                 Some(("needs orb mod recrypt".to_string(), AMBER))
                             }
                             Some(ModStatus::Invalid(_)) => Some(("not a mod".to_string(), RED)),
+                            // in the style view the file's folder names it: the same name in
+                            // two folders is told apart by it
+                            _ if !e.dir && self.style_filter.is_some() => e
+                                .path
+                                .parent()
+                                .and_then(|p| p.file_name())
+                                .map(|n| (n.to_string_lossy().into_owned(), INK_DIM)),
                             _ if !e.dir => Some((human_size(e.size), INK_DIM)),
                             _ => None,
                         };

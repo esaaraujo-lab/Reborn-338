@@ -193,7 +193,9 @@ enum Cmd {
     /// size, SHA-256, INFO name and whether it is recrypted. Compact JSON, sorted, no
     /// timestamps: the same files and commits give the same bytes. Paths are relative to each
     /// repository's root (they start with the folder's own name, `songs/` or `mods/`), so
-    /// `raw_base` + path is the URL.
+    /// `raw_base` + path is the URL. With `--styles` each song also carries its style in the
+    /// catalog, and the files the catalog found to be MIDI with an `.rbs` extension are left
+    /// out of the index.
     ///
     /// Top-level keys: format ("orb-web-index"), version (2), songs_repo and mods_repo
     /// (name, commit, raw_base; null without --songs-commit / --mods-commit), mods_dir,
@@ -229,6 +231,13 @@ enum Cmd {
         /// The commit of rb-mods the files are at (pins raw_base).
         #[arg(long, value_name = "SHA")]
         mods_commit: Option<String>,
+        /// The styles of the songs: a JSON object of repository paths (`songs/...`) to
+        /// styles (`assets/rbs-styles.json`, made by `tools/rbs_styles.py` from the style
+        /// catalog). The index carries each song's style, and leaves out the files the
+        /// catalog found to be MIDI with an `.rbs` extension; without it every song's style
+        /// is null. Only for the combine step, not for `--write-songs-part`.
+        #[arg(long, value_name = "FILE")]
+        styles: Option<PathBuf>,
         /// The GitHub owner of the collection repositories (rb-songs, rb-mods): the raw_base
         /// of the index is https://raw.githubusercontent.com/<owner>/<name>/<commit>/.
         #[arg(long, value_name = "OWNER", default_value = "pingw33n")]
@@ -497,6 +506,7 @@ fn main() -> ExitCode {
             mods,
             songs_commit,
             mods_commit,
+            styles,
             owner,
             exclude_dir,
             songs_part,
@@ -509,6 +519,7 @@ fn main() -> ExitCode {
             mods,
             songs_commit,
             mods_commit,
+            styles,
             owner,
             exclude_dir,
             songs_part,
@@ -829,6 +840,7 @@ struct WebIndexArgs {
     write_mods_part: Option<PathBuf>,
     songs_commit: Option<String>,
     mods_commit: Option<String>,
+    styles: Option<PathBuf>,
     owner: String,
     exclude_dir: Vec<String>,
     output: Option<PathBuf>,
@@ -859,6 +871,10 @@ fn web_index(a: WebIndexArgs) -> Result<(), Fail> {
             (None, None) => unreachable!("clap requires one"),
         }
     }
+    let styles = match &a.styles {
+        Some(p) => Some(webindex::Styles::read(p)?),
+        None => None,
+    };
     let out = webindex::build(&webindex::Options {
         songs: source(&a.songs, &a.songs_part),
         mods: source(&a.mods, &a.mods_part),
@@ -866,6 +882,7 @@ fn web_index(a: WebIndexArgs) -> Result<(), Fail> {
         mods_commit: a.mods_commit.as_deref(),
         owner: &a.owner,
         exclude_dirs: &exclude,
+        styles: styles.as_ref(),
     })?;
     let output = a.output.expect("clap requires --output");
     put(&output, out)

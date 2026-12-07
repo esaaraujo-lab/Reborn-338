@@ -662,6 +662,7 @@ mod tests {
                 error: None,
                 mod_name: Some(rbm::standard::NAME.into()),
                 mod_variants: vec![],
+                style: None,
                 play: Some(collection::PlayFacts {
                     song_mode: true,
                     loop_on: true,
