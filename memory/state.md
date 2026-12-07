@@ -3,6 +3,13 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração da suíte VST3 — Fluxo A "Converter para MIDI" — no main)
+
+- O quê: `clip::full_song` reescrito pela spec `.RBS`→MIDI (7 tracks, conductor "Reborn 338", alcance = arranjo inteiro, estado inicial = TRAK tick-0, patterns curtos repetem, mixer/FX como toggle notes, flam 909 como grace note depois do hit, sampler vazio só com o nome). Branch `vst3-suite` (12 commits da suíte + Fluxo A) rebasada no main `474384c` → `3b54ff9` (conflito só em `state.md`, resolvido mantendo as duas seções); push main `474384c..3b54ff9`.
+- Revisor independente: MERGE (7/7 itens com evidência). QC: APROVADO (clip lib 45/45 com `--features orb-ui/app`, fmt pinado, wasm lib check OK; orb-ui com as 9 conhecidas). Observação do QC: o registro de gates no `state.md` não é reproduzível como escrito (o single sem feature falha no assert `KIND_COUNT == 1`) — corrigir o registro, não o código.
+- Atenção: `cargo test -p orb-plugin --lib` sozinho NÃO compila (`orb-ui` precisa de eframe) — usar `--features orb-ui/app` (workaround documentado). Os 7 vermelhos pré-existentes (web_loopback 4, no_alloc 2, texture_free 1) continuam fora desta frente.
+- Depois do deploy, verificar ao vivo: o webapp abre sem regressão (o Fluxo A é do plugin, não muda a UI web).
+
 ## 2026-12-06 (RBR 707 sampler skin — F1 visual, item 28)
 
 - O quê: variante visual do sampler com o visual da TR-707, nome no painel "RBR 707"
