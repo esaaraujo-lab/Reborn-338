@@ -667,33 +667,37 @@ mod tests {
         assert_eq!(read_cached(dir, &f).unwrap(), b"abc");
     }
 
-    /// The pick respects the style filter (task-340): the three test songs are 120 bpm,
-    /// so they are House by the tempo band, and no Techno pick exists among them.
+    /// The pick respects the style filter (task-340): the filter reads the
+    /// catalog style, so the three test songs are House, House and Techno by
+    /// their catalog style (not by tempo), and no Hard Techno pick exists
+    /// among them; a song with no catalog style is picked only by `All`.
     #[test]
     fn the_pick_respects_the_style_filter() {
+        let styled = |name: &str, style: Option<&str>| collection::Song {
+            file: collection::File {
+                repo: "rb-songs".into(),
+                path: format!("songs/{name}.rbs"),
+                size: Some(1),
+                sha256: Some([0; 32]),
+                raw_base: None,
+            },
+            error: None,
+            title: None,
+            mod_name: Some(rbm::standard::NAME.into()),
+            mod_variants: vec![],
+            style: style.map(str::to_string),
+            play: Some(collection::PlayFacts {
+                song_mode: true,
+                loop_on: true,
+                loop_bars: 60,
+                tempo_bpm: 120.0,
+            }),
+        };
         let mut index = Index::default();
-        for name in ["a", "b", "c"] {
-            index.songs.push(collection::Song {
-                file: collection::File {
-                    repo: "rb-songs".into(),
-                    path: format!("songs/{name}.rbs"),
-                    size: Some(1),
-                    sha256: Some([0; 32]),
-                    raw_base: None,
-                },
-                error: None,
-                title: None,
-                mod_name: Some(rbm::standard::NAME.into()),
-                mod_variants: vec![],
-                style: None,
-                play: Some(collection::PlayFacts {
-                    song_mode: true,
-                    loop_on: true,
-                    loop_bars: 60,
-                    tempo_bpm: 120.0,
-                }),
-            });
-        }
+        index.songs.push(styled("a", Some("house")));
+        index.songs.push(styled("b", Some("house")));
+        index.songs.push(styled("c", Some("techno")));
+        index.songs.push(styled("d", Some("sem estilo")));
         assert!(
             index
                 .random_song(None, None, collection::Style::House, 0.5)
@@ -702,7 +706,25 @@ mod tests {
         assert!(
             index
                 .random_song(None, None, collection::Style::Techno, 0.5)
+                .is_some()
+        );
+        assert!(
+            index
+                .random_song(None, None, collection::Style::HardTechno, 0.5)
                 .is_none()
+        );
+        // only the song with no catalog style: House finds nothing, All finds it
+        let mut index = Index::default();
+        index.songs.push(styled("d", Some("sem estilo")));
+        assert!(
+            index
+                .random_song(None, None, collection::Style::House, 0.5)
+                .is_none()
+        );
+        assert!(
+            index
+                .random_song(None, None, collection::Style::All, 0.5)
+                .is_some()
         );
     }
 

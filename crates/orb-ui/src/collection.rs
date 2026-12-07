@@ -395,110 +395,13 @@ impl Song {
             (None, _) => false,
         }
     }
-
-    /// The style of the song, inferred from the index row (a `.rbs` has no genre field):
-    /// the folder first (the curated packs), then the title and file name, then the tempo.
-    /// Inference, not a fact of the file: `Other` is where a song lands when nothing says
-    /// otherwise, and the tempo band is the weakest signal of the three.
-    pub fn style(&self) -> Style {
-        let dir = self.file.path.to_lowercase();
-        if dir.contains("acidpack") || dir.contains("chemicalpack") {
-            return Style::Acid;
-        }
-        if dir.contains("trancepack") {
-            return Style::Trance;
-        }
-        if dir.contains("dnbpack") {
-            return Style::DrumBass;
-        }
-        if dir.contains("europack") {
-            return Style::House; // eurodance
-        }
-        if dir.contains("freestylepack") {
-            return Style::Other;
-        }
-        // whole words only ("psy" must not match "gypsy", "dub" not "dubai"): the
-        // haystack is lowercased, non-alphanumeric to spaces, padded with a space.
-        let hay = format!(
-            " {} ",
-            self.file
-                .path
-                .rsplit('/')
-                .next()
-                .unwrap_or("")
-                .chars()
-                .chain(std::iter::once(' '))
-                .chain(self.title.as_deref().unwrap_or("").chars())
-                .map(|c| if c.is_alphanumeric() {
-                    c.to_ascii_lowercase()
-                } else {
-                    ' '
-                })
-                .collect::<String>()
-        );
-        let has = |w: &str| hay.contains(w);
-        if has(" acid techno ") || has(" techno acid ") {
-            return Style::AcidTechno;
-        }
-        if has(" acid ") {
-            return Style::Acid;
-        }
-        if has(" detroit ") {
-            return Style::DetroitTechno;
-        }
-        if has(" minimal ") {
-            return Style::MinimalTechno;
-        }
-        if has(" hard techno ") || has(" hardtechno ") {
-            return Style::HardTechno;
-        }
-        if has(" melodic ") {
-            return Style::MelodicTechno;
-        }
-        if has(" dub ") {
-            return Style::DubTechno;
-        }
-        if has(" techno ") {
-            return Style::Techno;
-        }
-        if has(" trance ") || has(" goa ") || has(" psy ") {
-            return Style::Trance;
-        }
-        if has(" progressive ") {
-            return Style::Trance;
-        }
-        if has(" house ") || has(" disco ") || has(" funk ") {
-            return Style::House;
-        }
-        if has(" electro ") {
-            return Style::Electro;
-        }
-        if has(" dnb ") || has(" jungle ") || has(" drum and bass ") || has(" drum bass ") {
-            return Style::DrumBass;
-        }
-        if has(" hardcore ") || has(" gabber ") {
-            return Style::Hardcore;
-        }
-        if has(" tribal ") {
-            return Style::Techno;
-        }
-        if has(" ambient ") || has(" chill ") {
-            return Style::Ambient;
-        }
-        match self.play.map(|p| p.tempo_bpm) {
-            Some(t) if (165.0..=200.0).contains(&t) => Style::DrumBass,
-            Some(t) if (155.0..165.0).contains(&t) => Style::Hardcore,
-            Some(t) if (140.0..155.0).contains(&t) => Style::Trance,
-            Some(t) if (125.0..140.0).contains(&t) => Style::Techno,
-            Some(t) if (100.0..125.0).contains(&t) => Style::House,
-            Some(t) if (60.0..100.0).contains(&t) => Style::Ambient,
-            _ => Style::Other,
-        }
-    }
 }
 
 /// A style of music for the radio filter (task-340): `All` is no filter, `Techno` is
 /// the whole techno family (every `*Techno` variant), the rest are single styles.
+/// The filter matches the song's style in the catalog (`Song.style`, the
+/// `assets/rbs-styles.json` string, lowercase; the rule v2: style only from USRI+name,
+/// BPM assigns no style), so the radio and the Open song filter agree.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Style {
     /// No filter: every style.
@@ -523,22 +426,33 @@ pub enum Style {
 }
 
 impl Style {
-    /// Whether a song of `style` plays when the filter is `self`: `All` takes
-    /// everything, `Techno` takes the whole family, the rest take only themselves.
-    pub fn matches(self, style: Style) -> bool {
+    /// Whether a song whose catalog style is `style` plays when the filter is
+    /// `self`: `All` takes everything (including a song with no catalog style),
+    /// `Techno` takes the techno family of the catalog (the styles whose name
+    /// is a techno variant), the rest take only their own catalog string
+    /// (case-insensitive — the catalog stores it lowercase, as the Open song
+    /// filter does). A song with no catalog style (`None`, or the catalog's
+    /// "Sem Estilo") plays only under `All`. A catalog style with no radio
+    /// counterpart (goa/psytrance, hip-hop, downtempo) likewise plays only
+    /// under `All`; a radio style with no catalog counterpart (Acid Techno,
+    /// Detroit Techno, Melodic Techno, Dub Techno, Other) matches no song.
+    pub fn matches(self, style: Option<&str>) -> bool {
         match self {
             Style::All => true,
-            Style::Techno => matches!(
-                style,
-                Style::Techno
-                    | Style::AcidTechno
-                    | Style::DetroitTechno
-                    | Style::MinimalTechno
-                    | Style::HardTechno
-                    | Style::MelodicTechno
-                    | Style::DubTechno
-            ),
-            other => other == style,
+            Style::Techno => style.is_some_and(|s| {
+                [
+                    Style::Techno,
+                    Style::AcidTechno,
+                    Style::DetroitTechno,
+                    Style::MinimalTechno,
+                    Style::HardTechno,
+                    Style::MelodicTechno,
+                    Style::DubTechno,
+                ]
+                .iter()
+                .any(|v| s.eq_ignore_ascii_case(v.name()))
+            }),
+            other => style.is_some_and(|s| s.eq_ignore_ascii_case(other.name())),
         }
     }
 
@@ -636,7 +550,7 @@ impl Index {
             .iter()
             .filter(|s| {
                 s.play.is_some_and(|p| p.is_radio_ok())
-                    && style.matches(s.style())
+                    && style.matches(s.style.as_deref())
                     && s.can_open(&mut local)
             })
             .collect();
@@ -1241,85 +1155,45 @@ mod tests {
         assert!(!loop_wrapped(end + 5, start, start, end));
     }
 
-    /// The style is inferred from the folder, the title and the tempo (task-340): the
-    /// curated packs first, then whole words of the title, then the tempo band; and the
-    /// filter takes a family or a single style.
+    /// The style filter reads the catalog style (the decision of 2026-12-07):
+    /// the radio and the Open song filter agree, so the tempo band and the
+    /// folder/title inference are gone. A song with no catalog style (none, or
+    /// the catalog's "Sem Estilo") plays only under `All`.
     #[test]
-    fn the_style_is_inferred_from_folder_title_and_tempo() {
-        let titled = |path: &str, title: &str| {
-            let mut s = song(path, Some("Standard ReBirth"), &[], false);
-            s.title = Some(title.into());
-            s
-        };
-        let tempo = |bpm: f64| {
-            let mut s = song("songs/x.rbs", Some("Standard ReBirth"), &[], false);
-            s.play.as_mut().unwrap().tempo_bpm = bpm;
-            s
-        };
-        // the packs
-        assert_eq!(
-            song("songs/AcidPack/a.rbs", None, &[], false).style(),
-            Style::Acid
-        );
-        assert_eq!(
-            song("songs/ChemicalPack/a.rbs", None, &[], false).style(),
-            Style::Acid
-        );
-        assert_eq!(
-            song("songs/TrancePack/a.rbs", None, &[], false).style(),
-            Style::Trance
-        );
-        assert_eq!(
-            song("songs/dnbPack/a.rbs", None, &[], false).style(),
-            Style::DrumBass
-        );
-        assert_eq!(
-            song("songs/EuroPack/a.rbs", None, &[], false).style(),
-            Style::House
-        );
-        // whole words of the title
-        assert_eq!(
-            titled("songs/a.rbs", "Acid Techno").style(),
-            Style::AcidTechno
-        );
-        assert_eq!(
-            titled("songs/a.rbs", "Detroit Swindle").style(),
-            Style::DetroitTechno
-        );
-        assert_eq!(
-            titled("songs/a.rbs", "Minimal Groove").style(),
-            Style::MinimalTechno
-        );
-        assert_eq!(
-            titled("songs/a.rbs", "Dub Techno Session").style(),
-            Style::DubTechno
-        );
-        assert_eq!(titled("songs/a.rbs", "Goa Dreams").style(), Style::Trance);
-        assert_eq!(
-            titled("songs/a.rbs", "Jungle Fever").style(),
-            Style::DrumBass
-        );
-        assert_eq!(
-            titled("songs/a.rbs", "Ambient Drift").style(),
-            Style::Ambient
-        );
-        // "psy" in "gypsy" and "dub" in "dubai" are not the styles
-        assert_eq!(titled("songs/a.rbs", "Gypsy Woman").style(), Style::House);
-        assert_eq!(titled("songs/a.rbs", "Dubai Nights").style(), Style::House);
-        // the tempo band, weakest signal
-        assert_eq!(tempo(130.0).style(), Style::Techno);
-        assert_eq!(tempo(145.0).style(), Style::Trance);
-        assert_eq!(tempo(170.0).style(), Style::DrumBass);
-        assert_eq!(tempo(90.0).style(), Style::Ambient);
-        assert_eq!(tempo(110.0).style(), Style::House);
-        assert_eq!(tempo(500.0).style(), Style::Other);
-        // the filter: a family takes its variants, a style takes only itself
-        assert!(Style::All.matches(Style::Other));
-        assert!(Style::Techno.matches(Style::AcidTechno));
-        assert!(Style::Techno.matches(Style::Techno));
-        assert!(!Style::Techno.matches(Style::Acid));
-        assert!(!Style::Acid.matches(Style::AcidTechno));
-        assert!(Style::Acid.matches(Style::Acid));
+    fn the_style_filter_uses_the_catalog_style() {
+        // `All` takes everything, including no style at all
+        assert!(Style::All.matches(None));
+        assert!(Style::All.matches(Some("sem estilo")));
+        assert!(Style::All.matches(Some("hard techno")));
+        // no catalog style plays only under `All`
+        assert!(!Style::House.matches(None));
+        assert!(!Style::House.matches(Some("sem estilo")));
+        assert!(!Style::Techno.matches(None));
+        assert!(!Style::Techno.matches(Some("sem estilo")));
+        // a family takes its variants, a style takes only itself
+        assert!(Style::Techno.matches(Some("techno")));
+        assert!(Style::Techno.matches(Some("hard techno")));
+        assert!(Style::Techno.matches(Some("minimal techno")));
+        assert!(!Style::Techno.matches(Some("acid")));
+        assert!(!Style::Techno.matches(Some("trance")));
+        assert!(Style::HardTechno.matches(Some("hard techno")));
+        assert!(!Style::HardTechno.matches(Some("techno")));
+        assert!(Style::Acid.matches(Some("acid")));
+        assert!(!Style::Acid.matches(Some("techno")));
+        assert!(Style::DrumBass.matches(Some("drum & bass")));
+        assert!(Style::Trance.matches(Some("trance")));
+        assert!(Style::House.matches(Some("house")));
+        // the catalog stores it lowercase; the match does not care about case
+        assert!(Style::HardTechno.matches(Some("Hard Techno")));
+        assert!(Style::Techno.matches(Some("HARD TECHNO")));
+        // a catalog style with no radio counterpart plays only under `All`
+        assert!(!Style::Trance.matches(Some("goa/psytrance")));
+        assert!(!Style::House.matches(Some("hip-hop")));
+        assert!(Style::All.matches(Some("goa/psytrance")));
+        // a radio style with no catalog counterpart matches no song
+        assert!(!Style::AcidTechno.matches(Some("acid")));
+        assert!(!Style::AcidTechno.matches(Some("techno")));
+        assert!(!Style::Other.matches(Some("techno")));
     }
 
     #[test]

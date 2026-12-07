@@ -1090,21 +1090,22 @@ does not have it.
   themselves. The menu bar's label shows the filter while radio mode is on ("Radio Mode ·
   Techno"). Session-only, like radio mode itself; turning radio mode off and on keeps the
   choice.
-- **The style is inferred** (a `.rbs` has no genre field): `Song::style` reads the index row —
-  the folder first (the curated packs: AcidPack/ChemicalPack to Acid, TrancePack to Trance,
-  dnbPack to Drum & Bass, EuroPack to House, FreestylePack to Other), then whole words of the
-  title and file name (acid techno to Acid Techno, detroit to Detroit Techno, dub to Dub Techno,
-  and so on; "psy" in "gypsy" and "dub" in "dubai" are not the styles), then the tempo band
-  (165–200 BPM to Drum & Bass, 155–165 to Hardcore, 140–155 to Trance, 125–140 to Techno,
-  100–125 to House, 60–100 to Ambient). Inference, not a fact of the file: the tempo band is
-  the weakest signal. `tools/catalog_rbs_by_style.py` applies the same rules to the published
-  index and writes `tools/rbs-catalog-by-style.json` (the radio-ok songs by style; the folders
-  are virtual — no `.rbs` is copied, third-party copyright).
-- **Style counts** (index of 2026-12-04: 6496 songs, 4594 radio-ok): Trance 2248, Techno 893,
-  House 464, Drum & Bass 246, Hardcore 228, Ambient 192, Acid 152, Other 139, Minimal Techno
-  17, Dub Techno 8, Electro 5, Detroit Techno 1, Hard Techno 1 (the techno family is 920 in
-  all; Acid Techno has no song yet). By method: folder 196, title 208, tempo band 4102, other
-  88 — the tempo band decides most songs, so the filter is a rough cut, not a genre authority.
+- **The style is the catalog's** (the decision of 2026-12-07): the filter reads the song's
+  style in the catalog (`Song.style`, the `assets/rbs-styles.json` string, from USRI+name by
+  the rule v2 — BPM assigns no style), so the radio and the Open song filter agree. A song
+  with no catalog style (none, or the catalog's "Sem Estilo") plays only under `All styles`.
+  A catalog style with no radio counterpart (goa/psytrance, hip-hop, downtempo) likewise
+  plays only under `All styles`; a radio style with no catalog counterpart (Acid Techno,
+  Detroit Techno, Melodic Techno, Dub Techno, Other) matches no song. The inference of
+  task-340 (folder, title words, tempo band) is gone: `Song::style()` was removed, and
+  `tools/catalog_rbs_by_style.py` (which applied the same rules to the published index) is
+  stale — it is not used by the app.
+- **Style counts** (index of 2026-12-07: 11488 songs, 8159 radio-ok, by catalog style): Sem
+  Estilo 5671, Trance 708, Acid 456, Techno 349, House 222, Minimal Techno 174, Drum & Bass
+  158, Electro 139, Goa/Psytrance 115, Hardcore 86, Ambient 50, Hard Techno 17, Hip-Hop 14
+  (the techno family is 540 in all; Acid Techno, Detroit Techno, Melodic Techno and Dub
+  Techno have no song in the catalog). Most radio-ok songs have no catalog style, so they
+  play only under `All styles`.
 - **A song edited while radio mode is on** is not replaced unasked: at its loop end the status
   line says "Radio Mode keeps this song: it is modified. Save it, or turn Radio Mode off and on,
   for the next one", and the song loops on. Once it is saved (not modified), the next loop end
@@ -1155,8 +1156,8 @@ does not have it.
 - **Tests.** `collection.rs`: `random_skips_pattern_mode_loop_off_and_lengths` (the cases and the
   bounds, with the index built in the test), `random_picks_only_songs_that_can_open_and_not_the_open_one`
   (the mod), `the_loop_wrap_is_a_fall_from_the_end_to_the_start` (`loop_wrapped`),
-  `the_style_is_inferred_from_folder_title_and_tempo` (task-340: the packs, the title words, the
-  tempo band, the filter), `the_radio_parameter_is_read_and_written`; `radio.rs`:
+  `the_style_filter_uses_the_catalog_style` (the decision of 2026-12-07: the catalog style,
+  the family, no style only under `All`), `the_radio_parameter_is_read_and_written`; `radio.rs`:
   `the_radio_advances_on_sparse_frames` (task-340: a 2-bar loop, 7 s of audio with no frame, the
   counted wrap picks the next song, which opens and plays), `the_pick_respects_the_style_filter`,
   `the_pick_never_repeats_the_song_playing`; `seq/tests.rs`: `the_loop_wrap_counts` (task-340:
