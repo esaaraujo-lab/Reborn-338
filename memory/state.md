@@ -1,3 +1,13 @@
+## 2026-12-07 (Fix do rádio — branch web-radio-fix — no main)
+
+- Bug do Elton (07/12 ~10:32): no modo rádio, quando uma faixa acaba ele não carrega a outra — no celular, com a tela apagada/frames esparsos, o wrap é perdido para sempre e a música repete sem fim.
+- Causa: os frames de rádio só avançavam quando detectavam o wrap da posição; com frames esparsos o wrap passa despercebido. Fix: o motor conta os fins de loop (`Sequencer::loops`, só no wrap, não no locate) e a contagem viaja pelo `Snapshot::loops` até os frames, que avançam quando a contagem cresceu OU a posição caiu.
+- Branch `web-radio-fix` (commit único `c0fd13b`, rebaseado no main 294be09; correções do rebase: menu.rs `mut`, radio.rs campo `style` e `song.glob`, asserção `radio.current`). Gates: fmt/wasm/clippy limpos, motor 335/0/2, UI lib 259/0/1, corpus 4/4, 9 conhecidas idênticas, `frame_cost` passa (não é 10ª falha). QC APROVADO. Revisor independente MERGE (sem defeitos).
+- Merge no main por fast-forward 294be09..c0fd13b; deploy Pages run 47853440866 (success, head c0fd13b). Verificação ao vivo OK (12:27–12:29): app carrega, rack completo, Options tem Radio Mode + Radio Style (16 estilos), Radio Mode liga e toca uma música da coleção (ReggieB-TRIEBTTER03.rbs, Bar avançando, áudio ouvido).
+- Decide ABERTO (não trava nada): o filtro do rádio infere estilo por pasta/título/BPM, mas o catálogo usa só USRI+nome (regra v2: BPM não atribui estilo) — a mesma música pode ter estilos diferentes nos dois filtros. Pergunta: o rádio passa a usar o estilo do catálogo ou mantém a inferência própria?
+- Ressalva: o teste no celular com a tela apagada continua com o Elton — a troca é provada pelo teste de frames esparsos.
+
+
 # state — the running log (newest first)
 
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
