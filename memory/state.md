@@ -3846,3 +3846,17 @@ Back" ou dois toques.
 ## Integração (06/12/2026): fix do foco no mobile — branch fix-focus-mobile
 
 Rebase sobre main `2f8bd4d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `fecab7c` (diff vs main só os 4 arquivos do fix: `app.rs`, `interaction.rs`, `focus_mobile.rs`, `state.md`). Revisor independente MERGE sem defeitos (causa raiz confirmada no screenshot e no código — fileira 592×115, borda direita ~2052 px numa tela de 2048; `FOCUS_MARGIN = 16.0` = `embed::MARGIN_X`, mesma constante; gates reconciliados: lib 246/0/1, 9 conhecidos idênticos à base). QC APROVADO. Observação de processo: o registro de QC no branch cita só `qc-reborn-338`, sem menção à skill de dev — a substância dos gates é a da lista da skill de dev, falta a citação; anotado aqui. Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo no celular (retrato e paisagem) ficam com o supervisor.
+
+## 2026-12-06 (Elton Matic em primeiro na escolha — branch `elton-matic-first`)
+
+Ordem do Elton 18:31: na lista de músicas/coleção SONGS, a pasta `songs/Elton Matic/` aparece em primeiro lugar, antes das outras pastas. As 19 já estão no repo (commit `f79013b`, `songs/Elton Matic/`, 19 arquivos).
+
+Causa: o navegador ordenava pastas primeiro, por nome minúsculo (`browser.rs:401`, `out.sort_by_key(|e| (!e.dir, e.name.to_lowercase()))`) — `CaveysRebirthStuff` ("c") vinha antes de `Elton Matic` ("e"), então a Elton Matic seria a segunda pasta. A ordem do `web-index` não precisou mudar (o navegador reordena de qualquer forma).
+
+Mudança (`crates/orb-ui/src/browser.rs`): constante `ELTON_MATIC = "Elton Matic"` e a chave de ordenação virou `(!e.dir, !(e.dir && e.name == ELTON_MATIC), e.name.to_lowercase())` — pastas primeiro, Elton Matic primeira entre elas, o resto por nome; arquivos depois, por nome. Nenhuma outra ordenação tocada. Teste novo `elton_matic_folder_is_listed_first` (`tests/browser.rs`): com `CaveysRebirthStuff`, `Elton Matic`, `acdigides.11net.com` e `Altax.rbs`, a ordem é `["Elton Matic", "acdigides.11net.com", "CaveysRebirthStuff", "Altax.rbs"]`.
+
+Fix pré-existente junto (não é desta tarefa, mas o gate da lib não compilava no main): o merge das coleções acrescentou os campos `owner` e `exclude_dirs` a `orb_cli::webindex::Options` sem atualizar o inicializador do teste em `collection.rs:833` — `cargo test -p orb-ui --lib` falhava com E0063 no main `969f797`. Adicionados os valores padrão (`owner: "pingw33n"`, `exclude_dirs: &[]`); as asserções do teste não dependem deles.
+
+Gates: fmt pinado limpo; `cargo test -p orb-ui --test browser` 30/30 (29 existentes + 1 novo); `cargo test -p orb-ui --lib` 247/0/1; check wasm lib limpo (21m 54s); 9 conhecidos idênticos à base (nomes conferidos: part_textures 1, skin 2, wired 6). A VM estava ocupada a sessão inteira (load 5–9, outras frentes em build); o primeiro build morreu no restart do runtime e foi refeito do zero (build frio ~106 min); `scripts/qc.sh --ui` não roda nesta VM (sem ALSA), clippy fora da lista de gates do brief. QC: APROVADO (qc-reborn-338 + skill de dev como referência).
+
+Como verificar (quando o deploy sair): File > Open from Collection, a pasta `Elton Matic` é a primeira da lista.
