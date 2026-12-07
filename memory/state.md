@@ -1,3 +1,11 @@
+## 2026-12-07 (Rádio usa o estilo do catálogo — INTEGRAÇÃO CONCLUÍDA)
+
+- Revisor independente MERGE (sem defeitos) e QC APROVADO. Gates no rebase (branch `radio-catalogo` HEAD `c074b3c`, base main `c8ebc2a`; log `~/workspace/radio-catalogo-rebase-gates.log`): fmt/wasm/clippy 0; orb-ui lib 271/0/1; orb-cli 112; corpus 4/4; só as 9 conhecidas, lista não cresceu; `frame_cost` 1/1. Rebase final sobre o main `9c6504a` (só o registro das skins no base, código idêntico): fmt 0 + wasm check 0 + orb-ui lib 271/0/1 conferidos pelo supervisor, sem re-rodar a suíte inteira.
+- Merge no main por fast-forward `9c6504a..ca7b86c`; deploy Pages run 47915672087 (success, head ca7b86c).
+- Verificação ao vivo OK (17:52–18:08, browser task): Radio Style oferece All + 16 estilos (sem opção "Sem Estilo"); Techno pegou mashsmelo-Crusch.rbs (aparece no filtro Techno do Open song, 469 músicas); Hard Techno pegou gast-Saegeschranzreremix.rbs — o caminho NÃO é pasta Hard Techno (propellerheads.se/2000/4), a escolha veio pelo estilo do catálogo, e é a 1ª entrada do filtro hard techno do Open song (19 músicas); All pegou mashsmelo-NotForever.rbs (Sem Estilo); avanço automático para a próxima faixa confirmado (NotForever → RB2104-Syuriken.RBS, sem clique). Ressalva menor: "Audio restarted (the audio worklet stopped)" apareceu na barra inferior após o 1º desligamento do rádio e ficou visível; a reprodução continuou.
+- Decide RESOLVIDO (Elton, 12:57): rádio usa o estilo do catálogo. Item CONCLUÍDO (revisor + QC + gates + merge + deploy + verificação ao vivo). Decisão pendente do Elton: tirar os 5 estilos que nunca casam música do menu do rádio (Acid/Detroit/Melodic/Dub Techno, Other) ou manter como está.
+- Próximo: 707-padrão (rebase + gates + merge), depois os consertos das skins (?skin= inválido + rótulos cortados).
+
 ## 2026-12-07 (Skins unificadas — INTEGRAÇÃO CONCLUÍDA, com 2 ressalvas)
 
 - Revisor independente MERGE (sem defeitos) e QC APROVADO (antes dos rebases). Gates no segundo rebase (branch `skins-unificadas` HEAD `c8ebc2a`, base main `b960e81`; log `~/workspace/skins-rebase2-gates.log`): art gen/check 0; fmt/wasm/clippy 0; orb-ui lib 271/0/1; orb-cli 112; corpus 4/4; só as 9 conhecidas, lista não cresceu; `frame_cost` 1/1.
