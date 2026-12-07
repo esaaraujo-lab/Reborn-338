@@ -3,6 +3,13 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-07 (Integração da skin RBR 303 — branch rbr-303-visual — no main)
+
+- O quê: skin RBR 303 no padrão da F1 do 707 (arte 100% vetorial, 45 SVGs novos, sem imagens Roland; `Theme::Rbr303`, View > RBR 303, `?skin=rbr-303`, rota própria `/web-303/`, `layout-303.tsv` com só as 4 seções da 303 re-apontadas — `pattern1`/`pattern2`/`mix303_1`/`mix303_2`, 62 linhas, geometria idêntica; motor intocado; KNOBS intocados, nenhum desenho novo de knob). Branch `rbr-303-visual` (commit único `138b487`) rebasada no main `6f667c7` → `52fff66` pelo supervisor (18 arquivos em conflito, 909 + 303 juntas; o agente da frente parou o rebase num aviso de segurança do runtime). Correções do rebase: `keycap707` → `keycap_dark` em `parts.rs` (o ajudante não existia) e a string do aviso `?skin=` em `web.rs` (perdeu as aspas no merge; partida com `\` para ≤100 colunas). Push main `6f667c7..43ae648`.
+- Revisor independente: MERGE (sem defeitos; conferido contra a ordem original do Elton com evidência; fmt + testes novos re-rodados pelo revisor). QC: APROVADO. Gates no merge: fmt pinado limpo, check orb-ui limpo, wasm lib check limpo, clippy `-p orb-ui -p orb-ui-art` limpo, orb-ui lib 254/0/1 (base 250 + 2 da 909 + 2 da 303), `orb-ui-art check` 562 parts × 3 scales 0 problemas, `corpus_golden` 4/4.
+- Atenção: a resolução do `state.md` no rebase apagou as entradas da 909 e do filtro de estilo — restauradas na integração (amend `43ae648`, diff vs main só adiciona a entrada da 303); os nomes dos ajudantes na entrada da 303 foram corrigidos (`keycap_dark`, `mix_column_bg_light`, `pattern_plate_light`, `lcd_dot_matrix`).
+- Depois do deploy, verificar ao vivo: View > RBR 303, `?skin=rbr-303`, `/web-303/` (a rota própria e a skin no menu).
+
 ## 2026-12-07 (Integração da skin RBR 909 — branch rbr-909-visual — no main)
 
 - O quê: skin RBR 909 no padrão da F1 do 707 (arte 100% vetorial, 61 SVGs novos, sem imagens Roland; `Theme::Rbr909`, View > RBR 909, `?skin=rbr-909`, rota própria `/web-909/`, `layout-909.tsv` com só as 4 fileiras da 909 re-apontadas, geometria idêntica; motor intocado; KNOBS 14 → 19 com os 5 novos no fim do array). Branch `rbr-909-visual` (commit único `c12789e`) rebasada no main `8f589a7` → `e1fa4fc` (conflitos em `collection.rs` — inicializador do teste, resolvido mantendo o comentário do main + `owner`/`exclude_dirs`/`styles: None` — e `state.md`, mantendo as duas seções); push main `8f589a7..e1fa4fc`.
