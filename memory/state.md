@@ -1,3 +1,11 @@
+## 2026-12-07 (DJ LIVE P3 — INTEGRAÇÃO CONCLUÍDA)
+
+- Revisor independente MERGE (sem defeitos, 07/12 11:10) e QC APROVADO (antes). Gates re-rodados no rebase (branch `dj-live` HEAD `3adab4c`, base main `294be09`; log `~/workspace/dj-p3-rebase-gates.log`): fmt/wasm/clippy limpos; orb-player 157/0 (lib 107, +1 do main); orb-ui lib 265/0/1 (+9 do main); orb-cli 112; corpus 4/4; só as 9 falhas conhecidas, lista não cresceu.
+- Rebase do supervisor sobre o main atual `c979e80` (fix do rádio) → limpo, sem conflitos; HEAD `e43b1b1` (5 commits); push `origin/dj-live` forçado com lease. Checagem rápida no novo base: fmt 0 + wasm check OK (a suíte completa passou no base anterior; o único delta é o fix do rádio, que passou nos próprios gates).
+- Merge no main por fast-forward `c979e80..e43b1b1`; deploy Pages run 47864921007 (success, head e43b1b1).
+- Verificação ao vivo OK (13:24–13:26, browser task): app carrega, rack completo sem erros; View > DJ LIVE abre; dois decks com LOAD/PLAY/CUE/SYNC, pitch −/+ (190.0 no A, 0.0 no B), waveform e GAIN; XFADE + MASTER no centro; modos Simples (padrão, decks empilhados) e Reborn (dois racks lado a lado) funcionam; LOAD no Deck A carrega "4- Binha.rbs" (Elton Matic, 190 BPM, 267 bars, paused, not synced), waveform preenchida, URL com ?song=. Console não lido diretamente — nada de errado na tela.
+- Item DJ LIVE P3 CONCLUÍDO (revisor + QC + gates + merge + deploy + verificação ao vivo). Próximo: BCD3000 rebase/integração (DeviceParam sem consumidor até aqui), depois P4/P5/P6 (AUTO MIX).
+
 ## 2026-12-07 (Fix do rádio — branch web-radio-fix — no main)
 
 - Bug do Elton (07/12 ~10:32): no modo rádio, quando uma faixa acaba ele não carrega a outra — no celular, com a tela apagada/frames esparsos, o wrap é perdido para sempre e a música repete sem fim.
