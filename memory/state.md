@@ -1,3 +1,9 @@
+## 2026-12-07 (skins unificadas — gates do SEGUNDO rebase, base `b960e81`)
+
+- Branch `skins-unificadas` HEAD `20463b9` (código `5927129` + registro `20463b9`), rebaseada sobre o main `b960e81` (DJ LIVE P3 + fix do rádio + consertos do DJ). Único delta vs o rebase anterior (`485f82b`): o fix do DJ (`ce3d4d3`, que passou nos próprios gates). Conflito só em `memory/state.md`, resolvido pelo supervisor (entradas preservadas, marcadores removidos).
+- Gates (VM quieta após restart do runtime, `CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1`; log `~/workspace/skins-rebase2-gates.log`): art gen 574 arquivos, check 572 partes × 3 escalas, 0 problemas; fmt 0; wasm check 0; clippy 0; orb-ui lib **271/0/1** (267 do rebase anterior + 4 do fix do DJ); orb-cli 112, 0 falhas; corpus_golden 4/4; integração `--no-fail-fast` só as 9 conhecidas (1 `part_textures`, 2 `skin`, 6 `wired` — nomes idênticos a `~/workspace/ui-known9.log`, lista não cresceu); `frame_cost` 1/1. Árvore limpa após o gen (nenhum SVG mudou).
+- Revisor MERGE já dado (sobre o código `79cfc72`/`cf42c5b`, sem defeitos) e QC APROVADO; o rebase não tocou no código, só na base. Falta: merge, deploy e verificação ao vivo (três skins, `?skin=`, redirecionamentos das rotas RBR antigas).
+
 ## 2026-12-07 (DJ LIVE — 2 bugs ao vivo — INTEGRAÇÃO CONCLUÍDA)
 
 - Revisor independente MERGE (sem defeitos, 07/12 15:52) e QC APROVADO (antes). Gates no branch `dj-fixes` HEAD `ce3d4d3` (base main `485f82b`; log `~/workspace/dj-fixes-gates.log`): fmt/wasm/clippy limpos; orb-player lib 107; orb-ui lib 272/0/1 (4 testes novos); orb-cli 0; corpus 4/4; só as 9 conhecidas, lista não cresceu.
