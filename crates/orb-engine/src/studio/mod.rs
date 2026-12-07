@@ -297,6 +297,7 @@ impl Studio {
         self.send[1][sample] += right * self.smooth_sends[channel];
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn process(
         &mut self,
         tick: f64,

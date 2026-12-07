@@ -374,12 +374,12 @@ impl Sampler {
         let mut due = [0.0f32; 3];
         let mut n = 0;
         for slot in self.lane_sub_pending[lane].iter_mut() {
-            if let Some((t, gain)) = *slot {
-                if tick > t {
-                    *slot = None;
-                    due[n] = gain;
-                    n += 1;
-                }
+            if let Some((t, gain)) = *slot
+                && tick > t
+            {
+                *slot = None;
+                due[n] = gain;
+                n += 1;
             }
         }
         for gain in due.iter().take(n) {

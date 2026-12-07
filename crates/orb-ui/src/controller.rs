@@ -502,12 +502,12 @@ impl App {
             // The 707's right-click on a sampler step cycles its sub-step type
             // (plain -> doubles -> triples -> quadruples -> plain), colored by
             // type; the left-click drag above keeps painting hit values.
-            if is_sampler && r.secondary_clicked() {
-                if let Some(p) = r.interact_pointer_pos().map(|p| view.to_panel(p)) {
-                    if let Some(step) = behavior::strip_step(s.x, s.cell(), p.x) {
-                        self.panel.cycle_sampler_sub_step(step as usize);
-                    }
-                }
+            if is_sampler
+                && r.secondary_clicked()
+                && let Some(p) = r.interact_pointer_pos().map(|p| view.to_panel(p))
+                && let Some(step) = behavior::strip_step(s.x, s.cell(), p.x)
+            {
+                self.panel.cycle_sampler_sub_step(step);
             }
         }
     }

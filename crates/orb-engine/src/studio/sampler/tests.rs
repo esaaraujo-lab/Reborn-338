@@ -419,21 +419,14 @@ fn old_settings_json_loads_with_the_new_sampler_defaults() {
     );
 }
 
-/// The 707's per-lane extension of pattern 0, for the F2 tests.
-fn ext(pattern: usize, f: impl FnOnce(&mut rbs::SmplPatternExt)) -> super::super::Settings {
-    let mut settings = super::super::Settings::default();
-    f(&mut settings.sampler_ext[pattern]);
-    settings
-}
-
 #[test]
 fn last_step_per_lane_cycles_a_shorter_lane_on_its_own() {
     // BD only on step 4, SD on every step: a lane with last step 3 never
     // reaches step 4, so its BD never sounds, while the full lane's SD does.
     // (The SD count is pool-limited to 4 voices; the BD count is the proof.)
     let mut steps = [[0u8; 12]; 16];
-    for s in 0..16 {
-        steps[s] = row(&[(tr909::SD, 1)]);
+    for step in &mut steps {
+        *step = row(&[(tr909::SD, 1)]);
     }
     steps[4] = row(&[(tr909::BD, 1), (tr909::SD, 1)]);
     let (mut sampler, mut settings) = setup(&steps);
@@ -455,8 +448,9 @@ fn last_step_per_lane_cycles_a_shorter_lane_on_its_own() {
 fn a_variation_switch_retriggers_the_current_step_at_once() {
     let steps = [row(&[(tr909::BD, 1)])];
     let (mut sampler, mut settings) = setup(&steps);
-    // Pattern 1 has SD on step 0 instead of BD.
-    settings.sampler_patterns[PATTERN_LEN + 2 + 12 * 0 + 2] = 1;
+    // Pattern 1 has SD on step 0 instead of BD: pattern 1 starts at
+    // PATTERN_LEN, step 0's SD column is byte 2 + 2 into it.
+    settings.sampler_patterns[PATTERN_LEN + 4] = 1;
     block(&mut sampler, &settings, 0.0, true);
     assert_eq!(sampler.log, vec![(0, 0.8)]);
     // The same tick, new pattern: the lane state resets and step 0 fires again.
@@ -523,7 +517,7 @@ fn flam_type_uses_the_ms_table_not_the_legacy_param() {
     block(&mut sampler, &settings, 9.0, true);
     assert_eq!(sampler.log, vec![(0, 0.8), (0, 1.5)]);
     // Type 0 is the legacy FLAM param: at tick 9 the flam has not fired yet.
-    let (mut sampler, mut settings) = setup(&steps);
+    let (mut sampler, settings) = setup(&steps);
     block(&mut sampler, &settings, 0.0, true);
     block(&mut sampler, &settings, 9.0, true);
     assert_eq!(sampler.log, vec![(0, 0.8)]);
