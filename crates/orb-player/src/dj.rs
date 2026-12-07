@@ -243,6 +243,7 @@ impl DjMix {
 
     /// The plain stereo mix (no split cue): each deck's stereo, gained,
     /// summed, mastered.
+    #[allow(clippy::too_many_arguments)]
     fn mix_plain(&self, a: &[f32], b: &[f32], out: &mut [f32], n: usize, ga: f32, gb: f32, m: f32) {
         for i in 0..n {
             out[i] = (a[i] * ga + b[i] * gb) * m;
@@ -263,6 +264,12 @@ pub struct SharedDjMix {
     split_cue: std::sync::atomic::AtomicBool,
     cue_deck: std::sync::atomic::AtomicU8,
     generation: std::sync::atomic::AtomicU64,
+}
+
+impl Default for SharedDjMix {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl SharedDjMix {
@@ -359,14 +366,40 @@ mod tests {
     fn mix_at_the_ends_and_middle() {
         let a = [1.0, 0.5, -1.0, 0.25];
         let b = [0.25, -0.5, 0.5, 1.0];
-        let mut m = DjMix::default();
-        m.xfade = 0.0;
-        assert_eq!(mix(&m, &a, &b), vec![1.0, 0.5, -1.0, 0.25]);
-        m.xfade = 1.0;
-        assert_eq!(mix(&m, &a, &b), vec![0.25, -0.5, 0.5, 1.0]);
-        m.xfade = 0.5;
+        // the ends, like `xfade_ends_are_one_deck_only`: the equal-power
+        // gains are cos/sin, so at xfade 1.0 the silent deck's gain is
+        // -4.4e-8, not exactly 0 — compare with a tolerance, not exactly.
+        let got = mix(
+            &DjMix {
+                xfade: 0.0,
+                ..DjMix::default()
+            },
+            &a,
+            &b,
+        );
+        for i in 0..4 {
+            assert!((got[i] - a[i]).abs() < 1e-6);
+        }
+        let got = mix(
+            &DjMix {
+                xfade: 1.0,
+                ..DjMix::default()
+            },
+            &a,
+            &b,
+        );
+        for i in 0..4 {
+            assert!((got[i] - b[i]).abs() < 1e-6);
+        }
         let s2 = std::f32::consts::FRAC_1_SQRT_2;
-        let got = mix(&m, &a, &b);
+        let got = mix(
+            &DjMix {
+                xfade: 0.5,
+                ..DjMix::default()
+            },
+            &a,
+            &b,
+        );
         for i in 0..4 {
             assert!((got[i] - (a[i] + b[i]) * s2).abs() < 1e-6);
         }

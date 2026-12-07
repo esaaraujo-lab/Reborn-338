@@ -18,13 +18,18 @@
 //! the frame re-enters DJ.
 
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Duration;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Instant;
 
 use orb_engine::samples::SampleSet;
 use orb_engine::song::{Song, TrackEvent};
 use orb_engine::tables::Tables;
 use orb_player::Command;
-use orb_player::dj::{DeckId, DjMix};
+use orb_player::dj::DeckId;
+#[cfg(target_arch = "wasm32")]
+use orb_player::dj::DjMix;
 
 use crate::dj::{Deck, DjEngineCmd, DjState};
 use crate::link::Link;
@@ -40,10 +45,12 @@ use orb_player::output::DjSlot;
 /// How long a DJ exit (or a re-LOAD) waits for the callback to hand deck
 /// B's engine back (native): after that the engine is gone with the dead
 /// stream, and the exit finishes without it.
+#[cfg(not(target_arch = "wasm32"))]
 const TAKE_BACK_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// The DJ LIVE deck engines: deck B's own engine plus the frame that keeps
 /// both decks' engines where their state says.
+#[derive(Default)]
 pub struct DjEngines {
     /// Deck B's link (`None` until a song is LOADed into deck B).
     link_b: Option<Link>,
@@ -95,36 +102,6 @@ pub struct DjEngines {
     /// when it changes.
     #[cfg(target_arch = "wasm32")]
     last_mix: DjMix,
-}
-
-impl Default for DjEngines {
-    fn default() -> Self {
-        Self {
-            link_b: None,
-            panel_b: Panel::new(),
-            song_b: None,
-            title_b: None,
-            samples_b: None,
-            tables: None,
-            last_tempo: [0, 0],
-            last_panel_tempo: 0,
-            loads: Vec::new(),
-            last_rack_key: None,
-            status: None,
-            #[cfg(not(target_arch = "wasm32"))]
-            audio_b: None,
-            #[cfg(not(target_arch = "wasm32"))]
-            slot: None,
-            #[cfg(not(target_arch = "wasm32"))]
-            handed_over: false,
-            #[cfg(not(target_arch = "wasm32"))]
-            take_back_since: None,
-            #[cfg(target_arch = "wasm32")]
-            web_up: false,
-            #[cfg(target_arch = "wasm32")]
-            last_mix: DjMix::default(),
-        }
-    }
 }
 
 impl DjEngines {
@@ -402,7 +379,7 @@ impl DjEngines {
     pub fn frame(
         &mut self,
         state: &mut DjState,
-        link_a: Option<&mut Link>,
+        mut link_a: Option<&mut Link>,
         tempo_a_milli: i32,
     ) -> Option<String> {
         if !state.active && !self.exiting() {
@@ -458,10 +435,11 @@ impl DjEngines {
         };
         if changed {
             self.slot = slot.clone();
-            if slot.is_some() && self.song_b.is_some() {
-                if let Err(e) = self.rebuild_deck_b() {
-                    self.status = Some(e);
-                }
+            if slot.is_some()
+                && self.song_b.is_some()
+                && let Err(e) = self.rebuild_deck_b()
+            {
+                self.status = Some(e);
             }
             if slot.is_some() {
                 c.push_dj_mix();
@@ -490,15 +468,14 @@ impl DjEngines {
             }
         }
         // hand the deck over when the callback does not own it yet
-        if !self.handed_over {
-            if let Some(slot) = &self.slot {
-                if let Some(audio) = self.audio_b.take() {
-                    if let Some(displaced) = slot.give(audio) {
-                        drop(displaced);
-                    }
-                    self.handed_over = true;
-                }
+        if !self.handed_over
+            && let Some(slot) = &self.slot
+            && let Some(audio) = self.audio_b.take()
+        {
+            if let Some(displaced) = slot.give(audio) {
+                drop(displaced);
             }
+            self.handed_over = true;
         }
     }
 
@@ -550,7 +527,7 @@ fn apply_snapshot(deck: &mut Deck, s: &orb_player::Snapshot, moved: bool) {
 /// tick is stale then).
 fn drain(
     deck: &mut Deck,
-    link: Option<&mut Link>,
+    mut link: Option<&mut Link>,
     last_tempo: &mut u32,
     loads: &mut Vec<(DeckId, i32)>,
 ) -> bool {
@@ -593,11 +570,11 @@ fn drain(
     // the pitch fader's effective BPM, when it changed (and when the deck
     // is not waiting on a SYNC's tempo, which already set it)
     let effective = (deck.effective_bpm() * 1000.0).round().max(1.0) as u32;
-    if effective != *last_tempo {
-        if let Some(link) = link.as_mut() {
-            link.send([Command::Tempo(effective)]);
-            *last_tempo = effective;
-        }
+    if effective != *last_tempo
+        && let Some(link) = link.as_mut()
+    {
+        link.send([Command::Tempo(effective)]);
+        *last_tempo = effective;
     }
     moved
 }

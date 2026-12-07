@@ -14,8 +14,7 @@
 //! The offline render does not use any of this: it is [`orb_engine::frame::export`].
 
 use std::sync::Arc;
-use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::time::Instant;
 
 use crate::devices;
@@ -396,24 +395,35 @@ impl Health {
 /// `last_log` before the first line.
 /// The DJ handoff between the UI thread and the audio callback (P3): the
 /// second deck's engine and the live mix. The callback never blocks on it —
-/// it only `try_lock`s the deck slot and reads the mix atomics, so a UI
-/// thread holding the lock delays a swap by one block at most. The UI side
+/// it swaps the slot's pointer once per block and reads the mix atomics, so
+/// a hand-over in flight delays a swap by one block at most. The UI side
 /// never waits either: it hands the engine over, asks for it back, and
 /// collects it from the slot when the callback returns it a block later.
+/// The slot holds no lock: the engine travels as a boxed pointer swapped
+/// atomically, so the callback path stays free of locks (see
+/// `tests/no_alloc.rs`).
 pub struct DjSlot {
     /// The deck B engine, handed to the callback on DJ enter, taken back
-    /// on exit (`take_back`).
-    audio: Mutex<Option<Audio>>,
+    /// on exit (`take_back`): a null pointer means the slot is empty. The
+    /// pointer is a `Box<Audio>`; the swap that takes it owns it, and
+    /// `Drop` frees one left behind.
+    audio: AtomicPtr<Audio>,
     /// The UI asked for the engine back.
     take_back: AtomicBool,
     /// The live mix, written by the UI, read by the callback.
     mix: SharedDjMix,
 }
 
+impl Default for DjSlot {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl DjSlot {
     pub fn new() -> Self {
         Self {
-            audio: Mutex::new(None),
+            audio: AtomicPtr::new(std::ptr::null_mut()),
             take_back: AtomicBool::new(false),
             mix: SharedDjMix::new(),
         }
@@ -426,11 +436,15 @@ impl DjSlot {
 
     /// Hand the deck B engine to the callback (it takes it on the next
     /// block). A displaced engine comes back — the caller owns it then.
-    /// A poisoned lock hands the engine back instead of dropping it.
     pub fn give(&self, audio: Audio) -> Option<Audio> {
-        match self.audio.lock() {
-            Ok(mut slot) => slot.replace(audio),
-            Err(_) => Some(audio),
+        let ptr = Box::into_raw(Box::new(audio));
+        let old = self.audio.swap(ptr, Ordering::AcqRel);
+        if old.is_null() {
+            None
+        } else {
+            // SAFETY: the slot only ever holds a pointer from
+            // `Box::into_raw`, and the swap took its ownership.
+            Some(unsafe { *Box::from_raw(old) })
         }
     }
 
@@ -443,7 +457,37 @@ impl DjSlot {
     /// Whatever engine the slot holds now (handed over but never taken, or
     /// returned after a take-back): `None` while the callback owns it.
     pub fn collect(&self) -> Option<Audio> {
-        self.audio.lock().ok()?.take()
+        let ptr = self.audio.swap(std::ptr::null_mut(), Ordering::AcqRel);
+        if ptr.is_null() {
+            None
+        } else {
+            // SAFETY: as in `give`.
+            Some(unsafe { *Box::from_raw(ptr) })
+        }
+    }
+
+    /// The callback's take: the engine the UI handed over, if any.
+    pub fn take(&self) -> Option<Audio> {
+        self.collect()
+    }
+
+    /// The callback's return: the engine goes back in the slot; an engine
+    /// the UI handed over in the meantime comes back instead, for the
+    /// callback to adopt as the deck.
+    pub fn put_back(&self, audio: Audio) -> Option<Audio> {
+        self.give(audio)
+    }
+}
+
+impl Drop for DjSlot {
+    fn drop(&mut self) {
+        let ptr = *self.audio.get_mut();
+        if !ptr.is_null() {
+            // SAFETY: as in `give`; the slot drops only after the callback
+            // stopped (the stream's `Output` holds an `Arc` of it), so
+            // nothing else can hold the pointer.
+            drop(unsafe { Box::from_raw(ptr) });
+        }
     }
 }
 
@@ -520,24 +564,25 @@ impl Output {
     }
 
     /// The DJ handoff, once per block (P3): the mix the UI wrote since the
-    /// last block, and the deck B engine either way. Never blocks: a UI
-    /// thread holding the slot's lock delays a swap by one block at most.
+    /// last block, and the deck B engine either way. Never blocks: the slot
+    /// is swapped, not locked, so a hand-over in flight delays a swap by
+    /// one block at most.
     fn dj_poll(&mut self) {
         if let Some((mix, generation)) = self.dj.mix.read_if_new(self.dj_mix_generation) {
             self.dj_mix = mix;
             self.dj_mix_generation = generation;
         }
-        if let Ok(mut slot) = self.dj.audio.try_lock() {
-            if self.deck_b.is_none() {
-                if let Some(audio) = slot.take() {
-                    self.set_deck_b(Some(audio));
-                }
-            }
-            if self.dj.take_back.load(Ordering::Acquire) && self.deck_b.is_some() {
-                *slot = self.deck_b.take();
-                self.resampler_b = None;
-                self.dj.take_back.store(false, Ordering::Release);
-            }
+        if self.deck_b.is_none()
+            && let Some(audio) = self.dj.take()
+        {
+            self.set_deck_b(Some(audio));
+        }
+        if self.dj.take_back.load(Ordering::Acquire)
+            && let Some(old) = self.deck_b.take()
+        {
+            let back = self.dj.put_back(old);
+            self.set_deck_b(back);
+            self.dj.take_back.store(false, Ordering::Release);
         }
     }
 
@@ -588,14 +633,14 @@ impl Output {
                     }
                 }
             }
-            if self.deck_b.is_some() {
+            if let Some(deck_b) = self.deck_b.as_mut() {
                 let sb = &mut self.scratch_b[..2 * frames];
                 match &mut self.resampler_b {
-                    None => self.deck_b.as_mut().expect("deck_b is some").render_f32(sb),
+                    None => deck_b.render_f32(sb),
                     Some(r) => {
-                        if !r.pull(self.deck_b.as_mut().expect("deck_b is some"), sb) {
+                        if !r.pull(deck_b, sb) {
                             failed = true;
-                            self.deck_b.as_mut().expect("deck_b is some").output_error();
+                            deck_b.output_error();
                             chunk.fill(silent);
                             continue;
                         }
@@ -996,7 +1041,7 @@ pub fn open(audio: Audio, request: &Request) -> Result<Stream, Box<Refused>> {
             Ok(r) => r,
             Err(e) => return Err(refuse(e, &mut Some(a))),
         };
-        let out = Output::with(a, config.channels as usize, resampler);
+        let out = Output::with(a, config.channels as usize, config.sample_rate, resampler);
         let dj_slot = out.dj_slot();
         let config = StreamConfig {
             buffer_size,

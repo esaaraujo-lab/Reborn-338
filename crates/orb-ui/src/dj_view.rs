@@ -242,7 +242,7 @@ impl crate::app::App {
             area.min + Vec2::new(116.0, 8.0),
             Vec2::new(area.width() - 128.0, 32.0),
         );
-        ui.allocate_ui_at_rect(rect, |ui| {
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("DJ LIVE").strong());
                 ui.separator();
@@ -393,7 +393,7 @@ impl crate::app::App {
 
     /// A collapsed deck (phone Reborn): the title and PLAY, nothing else.
     fn dj_visor(&mut self, ui: &mut Ui, rect: Rect, id: DeckId) {
-        ui.allocate_ui_at_rect(rect, |ui| {
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
             ui.horizontal(|ui| {
                 let title = self.dj.deck(id).title.clone().unwrap_or_default();
                 ui.label(RichText::new(format!("{} — {}", id_name(id), title)).strong());
@@ -409,6 +409,7 @@ impl crate::app::App {
 
     /// One deck: the transport strip, then the Simple card or the live
     /// rack (Reborn).
+    #[allow(clippy::too_many_arguments)]
     fn dj_deck(
         &mut self,
         ui: &mut Ui,
@@ -435,7 +436,7 @@ impl crate::app::App {
 
     /// The deck's transport strip: LOAD, PLAY, CUE, SYNC, nudge.
     fn dj_transport_strip(&mut self, ui: &mut Ui, rect: Rect, id: DeckId) {
-        ui.allocate_ui_at_rect(rect, |ui| {
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
             ui.horizontal(|ui| {
                 if ui.button("LOAD").clicked() {
                     self.dj_open_deck(id);
@@ -522,15 +523,15 @@ impl crate::app::App {
         } else {
             "not synced".to_string()
         };
-        ui.allocate_ui_at_rect(rect, |ui| {
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
             ui.vertical(|ui| {
                 ui.label(RichText::new(title).strong());
                 ui.label(format!("{file_bpm:.1} BPM · {total_bars} bars"));
                 ui.label(format!("{state} · {sync}"));
-                ui.add(egui::ProgressBar::new(progress.clamp(0.0, 1.0)).show_percentage(false));
+                ui.add(egui::ProgressBar::new(progress.clamp(0.0, 1.0)));
                 ui.horizontal(|ui| {
                     ui.label("GAIN");
-                    let rect = ui.allocate_space(Vec2::new(24.0, 80.0));
+                    let (_id, rect) = ui.allocate_space(Vec2::new(24.0, 80.0));
                     let ng = vertical_drag_fader(ui, rect, id, "gain", gain, None);
                     if ng != gain {
                         gain = ng;
@@ -549,6 +550,7 @@ impl crate::app::App {
     /// its own. The focused input covers knobs, faders, switches, chanled,
     /// sololed, stepled and strips; the pattern editors, the GENERATE menu,
     /// the keyboard and the strip editing stay with the main rack.
+    #[allow(clippy::too_many_arguments)]
     fn dj_rack(
         &mut self,
         ui: &mut Ui,
@@ -584,6 +586,9 @@ impl crate::app::App {
             DeckId::B => {
                 let (link, panel) = self.dj_engines.link_and_panel_b();
                 let pressed = deck_panel_input(ui, &view, layout, panel, link, DeckId::B);
+                // before the panel borrow: `is_plugin` needs `&self`, which
+                // the `hidden` closure's borrow of the panel forbids below.
+                let plugin = self.is_plugin();
                 let panel = self.dj_engines.panel_b();
                 let hidden = |c: &Ctl| panel.hidden(c);
                 let lit = Lit::default();
@@ -592,7 +597,7 @@ impl crate::app::App {
                     pressed: &pressed,
                     now,
                     lit: &lit,
-                    plugin: self.is_plugin(),
+                    plugin,
                     hidden: &hidden,
                     logo_t: None,
                     mod_name: "",
@@ -644,7 +649,7 @@ impl crate::app::App {
 
     /// The center column (desktop): the crossfader, the master, split cue.
     fn dj_center(&mut self, ui: &mut Ui, rect: Rect) {
-        ui.allocate_ui_at_rect(rect, |ui| {
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
             ui.vertical_centered(|ui| {
                 ui.label("XFADE");
                 let mut x = self.dj.xfade;
@@ -740,19 +745,19 @@ fn vertical_drag_fader(
     let mut t = t;
     let r = ui.interact(
         rect,
-        egui::Id::new(("dj-vfader", id_name(deck), kind)),
+        egui::Id::unique(("dj-vfader", id_name(deck), kind)),
         Sense::click_and_drag(),
     );
-    if r.is_pointer_button_down_on() {
-        if let Some(p) = ui.input(|i| i.pointer.latest_pos()) {
-            let mut v = ((rect.bottom() - p.y) / rect.height()).clamp(0.0, 1.0);
-            if let Some(d) = detent {
-                if (v - d).abs() < 0.025 {
-                    v = d;
-                }
-            }
-            t = v;
+    if r.is_pointer_button_down_on()
+        && let Some(p) = ui.input(|i| i.pointer.latest_pos())
+    {
+        let mut v = ((rect.bottom() - p.y) / rect.height()).clamp(0.0, 1.0);
+        if let Some(d) = detent
+            && (v - d).abs() < 0.025
+        {
+            v = d;
         }
+        t = v;
     }
     let painter = ui.painter();
     painter.rect_filled(rect, 2.0, SLATE_DARK);
@@ -775,11 +780,11 @@ fn vertical_drag_fader(
 /// A horizontal crossfader: drag sets the mix 0 (all A) .. 1 (all B).
 fn crossfader(ui: &mut Ui, rect: Rect, xfade: f32) -> f32 {
     let mut xfade = xfade;
-    let r = ui.interact(rect, egui::Id::new("dj-xfade"), Sense::click_and_drag());
-    if r.is_pointer_button_down_on() {
-        if let Some(p) = ui.input(|i| i.pointer.latest_pos()) {
-            xfade = ((p.x - rect.left()) / rect.width()).clamp(0.0, 1.0);
-        }
+    let r = ui.interact(rect, egui::Id::unique("dj-xfade"), Sense::click_and_drag());
+    if r.is_pointer_button_down_on()
+        && let Some(p) = ui.input(|i| i.pointer.latest_pos())
+    {
+        xfade = ((p.x - rect.left()) / rect.width()).clamp(0.0, 1.0);
     }
     let painter = ui.painter();
     painter.rect_filled(rect, 2.0, SLATE_DARK);
@@ -816,7 +821,7 @@ pub fn deck_panel_input(
     view: &View,
     layout: &Layout,
     panel: &mut Panel,
-    link: Option<&mut Link>,
+    mut link: Option<&mut Link>,
     id: DeckId,
 ) -> Vec<bool> {
     let now = ui.input(|i| i.time);
@@ -835,7 +840,7 @@ pub fn deck_panel_input(
     }
     deck_strips(ui, view, layout, panel, id);
     deck_instrument_selection(ui, view, layout, panel, id);
-    deck_focus_tap(ui, view, layout, panel, link.as_deref_mut());
+    deck_focus_tap(ui, view, layout, panel, link);
     pressed
 }
 
@@ -911,11 +916,9 @@ fn deck_control(
                 }
                 // a click anywhere on a two-position switch flips the
                 // position it shows
-                "hswitch" | "vswitch" => {
-                    if first_press(ui, p, &r) {
-                        let v = 1 - panel.switch_position(&c.id);
-                        panel.set_switch(&c.id, v);
-                    }
+                "hswitch" | "vswitch" if first_press(ui, p, &r) => {
+                    let v = 1 - panel.switch_position(&c.id);
+                    panel.set_switch(&c.id, v);
                 }
                 _ => {}
             }
@@ -1193,6 +1196,5 @@ fn pointer(ui: &mut Ui, view: &View) -> Option<Pos2> {
 /// The position the current press started at, in panel coordinates.
 fn press_origin(ui: &mut Ui, view: &View) -> Option<Pos2> {
     ui.input(|i| i.pointer.press_origin())
-        .flatten()
         .map(|p| view.to_panel(p))
 }
