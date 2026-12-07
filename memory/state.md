@@ -3905,3 +3905,7 @@ Fix pré-existente junto (não é desta tarefa, mas o gate da lib não compilava
 Gates: fmt pinado limpo; `cargo test -p orb-ui --test browser` 30/30 (29 existentes + 1 novo); `cargo test -p orb-ui --lib` 247/0/1; check wasm lib limpo (21m 54s); 9 conhecidos idênticos à base (nomes conferidos: part_textures 1, skin 2, wired 6). A VM estava ocupada a sessão inteira (load 5–9, outras frentes em build); o primeiro build morreu no restart do runtime e foi refeito do zero (build frio ~106 min); `scripts/qc.sh --ui` não roda nesta VM (sem ALSA), clippy fora da lista de gates do brief. QC: APROVADO (qc-reborn-338 + skill de dev como referência).
 
 Como verificar (quando o deploy sair): File > Open from Collection, a pasta `Elton Matic` é a primeira da lista.
+
+## Integração (06/12/2026): Elton Matic em primeiro — branch elton-matic-first
+
+Rebase sobre main `0fb500d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `28c8b86` (diff vs main só os 4 arquivos: sort em `browser.rs`, inicializador em `collection.rs`, teste novo, `state.md`). Revisor independente MERGE sem defeitos (4/4 itens com evidência; gates reconciliados: browser 30/30, lib 247/0/1, fmt exit 0, 9 conhecidos; observações: wasm lib não re-executado pelo revisor; pin exato e case-sensitive). QC APROVADO. Merge no main por fast-forward; deploy Pages e verificação ao vivo ficam com o supervisor.
