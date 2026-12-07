@@ -430,6 +430,7 @@ fn ext(pattern: usize, f: impl FnOnce(&mut rbs::SmplPatternExt)) -> super::super
 fn last_step_per_lane_cycles_a_shorter_lane_on_its_own() {
     // BD only on step 4, SD on every step: a lane with last step 3 never
     // reaches step 4, so its BD never sounds, while the full lane's SD does.
+    // (The SD count is pool-limited to 4 voices; the BD count is the proof.)
     let mut steps = [[0u8; 12]; 16];
     for s in 0..16 {
         steps[s] = row(&[(tr909::SD, 1)]);
@@ -440,9 +441,14 @@ fn last_step_per_lane_cycles_a_shorter_lane_on_its_own() {
     for t in [0.0, 48.0, 96.0, 144.0, 192.0, 240.0] {
         block(&mut sampler, &settings, t, true);
     }
-    // SD on steps 0..5 (6 hits); BD never, because lane 0 cycles 0..3.
-    assert_eq!(sampler.log.iter().filter(|&&(l, _)| l == 1).count(), 6);
+    assert_eq!(sampler.log.iter().filter(|&&(l, _)| l == 1).count(), 4);
     assert_eq!(sampler.log.iter().filter(|&&(l, _)| l == 0).count(), 0);
+    // Control: with the full row the same BD sounds once, on step 4.
+    let (mut sampler, settings) = setup(&steps);
+    for t in [0.0, 48.0, 96.0, 144.0, 192.0, 240.0] {
+        block(&mut sampler, &settings, t, true);
+    }
+    assert_eq!(sampler.log.iter().filter(|&&(l, _)| l == 0).count(), 1);
 }
 
 #[test]

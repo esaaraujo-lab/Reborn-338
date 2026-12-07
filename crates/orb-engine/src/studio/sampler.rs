@@ -316,7 +316,7 @@ fn flam_delay_ticks(flam_type: u8, flam_param: u8, tempo: i32) -> f64 {
     match rbs::SmplPatternExt::flam_ms(flam_type) {
         Some(ms) => f64::from(ms) * f64::from(tempo) / 312_500.0,
         // 0x1002ABB0: imul (32 bits), idiv 700000 — the 909's fixed interval.
-        None => f64::from(i64::from(flam_param) * i64::from(tempo) / FLAM_DIV),
+        None => (i64::from(flam_param) * i64::from(tempo) / FLAM_DIV) as f64,
     }
 }
 
@@ -369,13 +369,21 @@ impl Sampler {
             // The 909's flam re-trigger: 1.5 times the accent gain.
             self.trigger(lane, self.lane_flam_gain[lane] * 1.5, lanes);
         }
+        // Collect the due re-triggers first: firing them borrows the sampler,
+        // which the pending slots' mutable borrow would not allow.
+        let mut due = [0.0f32; 3];
+        let mut n = 0;
         for slot in self.lane_sub_pending[lane].iter_mut() {
             if let Some((t, gain)) = *slot {
                 if tick > t {
                     *slot = None;
-                    self.trigger(lane, gain, lanes);
+                    due[n] = gain;
+                    n += 1;
                 }
             }
+        }
+        for gain in due.iter().take(n) {
+            self.trigger(lane, *gain, lanes);
         }
     }
 

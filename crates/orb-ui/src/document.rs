@@ -266,7 +266,10 @@ pub fn rgen_of(state: &crate::rgen::GenState) -> Option<rbs::Rgen> {
 pub fn smpl_of(panel: &Panel) -> Option<rbs::Smpl> {
     let empty = *panel.sampler_patterns == *orb_engine::studio::sampler::default_patterns()
         && panel.sampler_params() == orb_engine::tr909::DEFAULT_PARAMS
-        && panel.sampler_ext.iter().all(|e| *e == rbs::SmplPatternExt::default())
+        && panel
+            .sampler_ext
+            .iter()
+            .all(|e| *e == rbs::SmplPatternExt::default())
         && panel.sampler_samples.iter().all(|s| s.is_none());
     if empty {
         return None;

@@ -1326,7 +1326,8 @@ impl Panel {
     /// The sub-step type (0..=3) of `step` of the selected lane in the selected
     /// pattern; 0 is a plain step, 1 doubles, 2 triples, 3 quadruples.
     pub fn sampler_sub_step(&self, step: usize) -> u8 {
-        self.sampler_ext().sub_step(self.sampler_inst.saturating_sub(1), step)
+        self.sampler_ext()
+            .sub_step(self.sampler_inst.saturating_sub(1), step)
     }
 
     /// Set the sub-step type of `step` of the selected lane (0..=3, clamped).
