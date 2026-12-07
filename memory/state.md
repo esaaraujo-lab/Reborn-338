@@ -1,3 +1,11 @@
+## 2026-12-07 (Consistência das skins — INTEGRAÇÃO CONCLUÍDA, com 3 ressalvas)
+
+- Revisor independente MERGE (sem defeitos) e QC APROVADO. Gates (log `~/workspace/skins-consistencia-gates.log`): art gen 579/check 577×3 0 problemas; fmt/wasm/clippy 0; orb-ui lib 271/0/1; orb-cli 112; corpus 4/4; só as 9 conhecidas, lista não cresceu; `frame_cost` 1/1.
+- Merge no main por fast-forward `f71e0ad..00f8068`; deploy Pages run 47939701273 (success, head 00f8068).
+- Verificação ao vivo OK (20:02–20:06, browser task): 303 da Classic Modern no padrão VST (botões pequenos, LFO, stepled, RNDM); MIX claro/largo e legível nas 3 skins; 808 MIX claro no Modern; teclas escuras do 909; frame ReBirth removido; `?skin=bogus` mostra caixa de erro listando as 3 skins.
+- RESSALVAS (3 defeitos restantes, viram frente de conserto): (a) teclado do 303 espremido no Classic/Classic Modern — o `bg_tb303` continua 518→366, o teclado ocupa só metade da largura com espaço preto vazio à direita, painel desbalanceado vs o Modern (o olho do Elton confirma: precisa de um `bg_tb303` estreito próprio); (b) MIX da linha 707 no classic-modern continua estreito, rótulos truncados ("DISTHE", COMP…, LG…) — não acompanhou a face larga das demais linhas; (c) caixa do `?skin=bogus` NÃO sai sozinha — ficou visível 8+ s e só sumiu após clicar em Reload (o Modern carrega atrás dela, mas a caixa exige intervenção).
+- Item CONCLUÍDO (revisor + QC + gates + merge + deploy + verificação ao vivo, com as 3 ressalvas acima). Próximo: 707-padrão (rebase + gates + merge), depois os 3 consertos acima.
+
 ## 2026-12-07 (Consistência das skins — branch `skins-consistencia`, gates verdes, QC APROVADO, aguardando revisor)
 
 - Ordem do Elton (21:24, fotos Modern + Classic Modern): "Precisa manter a consistência de cores e padrão dos paterns, criamos o paterns no estilo da 707 e o Mixer e efeito também, então vamos deixar nesse padrão". Adendo (foto 2): "O 303 aqui não ficou no padrão do Vst e os botões ficaram muito grandes."
