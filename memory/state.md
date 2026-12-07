@@ -4039,3 +4039,121 @@ Como verificar (quando o deploy sair): File > Open from Collection, a pasta `Elt
 ## Integração (06/12/2026): Elton Matic em primeiro — branch elton-matic-first
 
 Rebase sobre main `0fb500d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `28c8b86` (diff vs main só os 4 arquivos: sort em `browser.rs`, inicializador em `collection.rs`, teste novo, `state.md`). Revisor independente MERGE sem defeitos (4/4 itens com evidência; gates reconciliados: browser 30/30, lib 247/0/1, fmt exit 0, 9 conhecidos; observações: wasm lib não re-executado pelo revisor; pin exato e case-sensitive). QC APROVADO. Merge no main por fast-forward; deploy Pages e verificação ao vivo ficam com o supervisor.
+## Catálogo por estilo na UI — branch catalogo-estilos (base main `969f797`)
+
+Pedido do Elton (06/12/2026 19:22, com foto do diálogo "Open song"): as músicas
+ainda aparecem por pasta, não catalogadas por estilo. O catálogo existia como
+dados; faltava a UI. Frente: estilo dentro do web-index (arquivo gerado a partir
+do catalogo.json) + seletor/filtro de estilo no diálogo Open song.
+
+### Mudança
+
+- `tools/rbs_styles.py` (novo, stdlib, determinístico): reduz o catálogo
+  (`research_notes/rbs-catalogo-estilos/catalogo.json`) a `assets/rbs-styles.json`
+  (caminho no repo → estilo). Registros movidos para o Drive (`movido_para_drive`,
+  os 17 da uncat.com) são pulados; cópias posteriores ao catálogo entram por
+  `assets/rbs-styles-extra.json` (caminho → estilo, derivado por SHA-256 contra os
+  arquivos catalogados); renomes posteriores entram por
+  `assets/rbs-styles-renames.json` quando o arquivo existe. O catálogo v2
+  (07/12, regra nova: estilo só de USRI+nome, sem BPM) já carrega os caminhos
+  renomeados, então o arquivo de renomes foi removido; o arquivo extra cobre as
+  6.880 cópias (pastas por estilo 5.435 + Hard Techno Schranz 537 + resto).
+  Arquivo final: 13.380 entradas, cobrindo exatamente o repo em `56a3a47`
+  menos as 3 originais novas (H@rd B@ss, Monólito, Nord B@ss), que ficam sem
+  estilo até o catálogo rodar de novo.
+- `crates/orb-cli/src/webindex.rs` + `main.rs`: `--styles FILE` no `orb web-index`
+  (só no combine, não nas parts); coluna nova `style` antes de `mod_variants`
+  (o formato das parts não muda, VERSION fica 2); o estilo é calculado no
+  combine a partir do caminho no repo; arquivos que o catálogo achou MIDI com
+  extensão `.rbs` ficam fora do índice. `pages.yml`: o combine do deploy passa
+  `--styles assets/rbs-styles.json` (a chave de cache das parts inclui
+  `webindex.rs`, então a part é regenerada).
+- `crates/orb-ui/src/collection.rs`: `Song.style: Option<String>` (nulo quando o
+  índice não tem a coluna — índices antigos continuam lendo); `Index::song_styles()`.
+- `crates/orb-ui/src/browser.rs`: `Browser.styles` + `style_filter`; linha de
+  estilo no topo do diálogo Open song (ComboBox "Style": Todos (N) + cada estilo
+  com contagem, contagem desc e nome asc); a vista por estilo é plana (sem
+  pastas, ordenada por nome), o texto à direita mostra a pasta de origem para
+  desambiguar nomes iguais; navegar para uma pasta limpa o filtro; a altura da
+  lista encolhe 26.0 pontos quando a linha aparece, para o diálogo nunca passar
+  da janela. ComboBox em vez de chips: os estilos não cabem numa linha de botões
+  e o diálogo é estreito no celular.
+- `crates/orb-ui/src/app.rs` + `web.rs`: o mapa de estilos vai do índice ao
+  `Browser` (`open_browser_in` / `web_open_collection`).
+- `crates/orb-ui/src/radio.rs`: literal `Song` do teste `the_pick_never_repeats_the_song_playing` ganha `style: None` (achado pelo `cargo check`, não pelo brief).
+- Testes: `crates/orb-cli/tests/web_index.rs::styles_and_midi_left_out` (coluna
+  antes de `mod_variants`, MIDI fora, part+combine igual ao run completo,
+  arquivo de estilos inválido falha o run); `crates/orb-ui/tests/browser.rs::style_filter_lists_a_style_across_folders`.
+- Docs: `docs/web.md` §8 + §9 (`--styles`, coluna `style`, filtro por estilo).
+
+### Coordenação (frente Elton Matic em primeiro)
+
+A sort key de `browser.rs:401` (`read_entries`, ordenação das pastas) NÃO foi
+tocada — o diff deste branch não tem nenhuma linha nela (os hunks do `browser.rs`
+são 23, 187, 249, 282, 352, 405, 417, 423, 425, 738, 848, 940, 1167; a chave só
+desliza de linha pelas inserções acima). A integração com o branch
+`elton-matic-first` resolve a sobreposição no rebase. Atenção no rebase: a base
+deste branch (`969f797`) é anterior ao merge do RBR 707 (`02db6f6`, `app.rs`) e
+aos dados do rb-songs (`41fd890` → `56a3a47`, pastas por estilo + 3 músicas
+novas); o `app.rs` deste branch (assinatura de `open_browser_in`) pode conflitar
+com o do 707.
+
+### Achado incidental
+
+Em main `969f797` o teste `reads_what_orb_web_index_writes` (`collection.rs`)
+não compilava: o literal `Options` não tinha os campos `owner`/`exclude_dirs`
+exigidos desde o merge das coleções (`2f8bd4d`) — `cargo test -p orb-ui --lib`
+na main falhava antes de rodar. Corrigido de passagem aqui (os três campos
+somados no teste); vale conferir na integração se a main já carrega o fix.
+
+### Gates (VM com restarts; builds em 2 passos, `--no-run` + binário direto)
+
+- fmt pinado (`nightly-2026-10-18`): limpo.
+- `cargo check -p orb-cli -p orb-ui --all-targets`: limpo.
+- `cargo test -p orb-cli --test web_index`: 5/5.
+- `cargo test -p orb-player -p orb-ui` (binários rodados direto, 56): lib
+  orb-ui 247/0/1; `browser` 30/0 (inclui o teste novo do filtro);
+  `focus_mobile` 3/3; `interaction` 23/23; todos os demais verdes. As 9 falhas
+  conhecidas, NOMES IDÊNTICOS a `~/workspace/ui-known9.log`: `part_textures` 1/1
+  (`the_textures_of_a_size_left_behind_are_dropped`), `skin` 0/2, `wired` 39/6
+  — nenhuma falha nova.
+- clippy (`-p orb-cli -p orb-ui --all-targets -- -D warnings`): limpo.
+- `cargo check -p orb-ui --lib --target wasm32-unknown-unknown`: limpo.
+- `scripts/qc.sh --ui` não roda nesta VM (sem headers ALSA — limitação conhecida,
+  marcada N/A no brief); a suíte de testes acima é a evidência equivalente.
+- A VM reiniciou 3 vezes durante os gates (uptime 1 min em 23:59, 01:35 e 03:56);
+  dois builds longos morreram por SIGTERM no restart e foram retomados do cache
+  incremental — padrão já visto no item 8. O clone `rb-mods` local está quebrado
+  (partial clone, fetch com `early EOF` / `invalid index-pack output`, checkout
+  não completa); não afeta esta frente — o deploy clona fresco no CI — mas o
+  e2e abaixo rodou com pasta de mods vazia.
+- Verificação fim a fim com o binário real (`target/debug/orb web-index`,
+  clones rb-songs `56a3a47` + mods vazia, `--styles assets/rbs-styles.json`,
+  `--exclude-dir songs/propellerheads.se/1999`): índice com 11.488 músicas
+  (13.383 no repo − 1.816 MIDI − 79 da 1999, conta exata); coluna `style` antes
+  de `mod_variants`; 0 linhas MIDI; só 3 estilos nulos (H@rd B@ss, Monólito,
+  Nord B@ss); Elton Matic 68 (3 nulos); Black Tie 44, todas "sem estilo"
+  (regra v2: a info não declara estilo); Schranz 537, 0 nulos; 1999 com 0.
+
+### QC (skill `qc-reborn-338` + `skill-master-desenvolvimento` como referência) — APROVADO
+
+Critérios do brief com evidência acima; compatibilidade: nenhuma mudança de motor
+ou formato (VERSION 2, parts com 15 colunas, índices antigos leem com estilo
+nulo — coberto por teste); só o diálogo Open song ganha a linha de estilo, o
+painel e as skins não mudam; sem regressões (9 conhecidos idênticos); sem
+Decide novo (as decisões de desenho — estilo no combine, ComboBox, nulo como
+fallback, MIDI fora — estão registradas aqui). Observação (não defeito): a suíte
+do `orb-engine` (incl. `corpus_golden`) não foi rodada — nenhum arquivo do motor
+mudou neste branch (o diff é só cli, ui, tools, docs, workflow); o revisor pode
+rodá-la antes do merge se quiser. Sem merge no main, sem deploy — ficam com o
+supervisor.
+
+### Como verificar no webapp (quando o deploy sair)
+
+Abrir File > Open song (ou Open from Collection): no topo do diálogo aparece a
+linha "Style" com um seletor; escolher "hard techno" (ou outro estilo) lista as
+músicas daquele estilo de todas as pastas, cada uma com a pasta de origem à
+direita; "All" volta a listar tudo; navegar para uma pasta volta à vista de
+pastas. Os 908 arquivos MIDI não aparecem na lista. As 3 músicas novas da Elton
+Matic (H@rd B@ss, Monólito, Nord B@ss) aparecem só em "All" e na pasta, sem
+estilo, até o próximo catálogo.

@@ -393,6 +393,93 @@ fn owner_and_excluded_dir() {
     assert!(err.contains("songs/nope"), "{err}");
 }
 
+/// `--styles` carries each song's style from the catalog into the index, and the files the
+/// catalog found to be MIDI with an `.rbs` extension are left out of it.
+#[test]
+fn styles_and_midi_left_out() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    fixture(d);
+    // a MIDI file with an .rbs extension: not a ReBirth song
+    put(
+        &d.join("songs/fake.rbs"),
+        b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60",
+    );
+    let styles = d.join("styles.json");
+    std::fs::write(
+        &styles,
+        r#"{"songs/Calm.rbs":"techno","songs/sub folder/Upper.RBS":"acid","songs/fake.rbs":"midi (não é .rbs)","songs/nope.rbs":"house"}"#,
+    )
+    .unwrap();
+    let out = d.join("s.json");
+    let o = run_extra(d, &out, &["--styles", styles.to_str().unwrap()]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let v: Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
+    let cols: Vec<&str> = v["song_columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c.as_str().unwrap())
+        .collect();
+    assert_eq!(cols[cols.len() - 2], "style");
+    assert_eq!(cols[cols.len() - 1], "mod_variants");
+    let songs = table(&v, "song_columns", "songs");
+    let song = |f: &str| songs.iter().find(|s| s["file"] == f);
+    assert_eq!(song("Calm.rbs").unwrap()["style"], "techno");
+    assert_eq!(song("Upper.RBS").unwrap()["style"], "acid");
+    // a song the catalog does not list has no style, and stays listed
+    assert_eq!(song("Gone.rbs").unwrap()["style"], Value::Null);
+    assert_eq!(song("broken.rbs").unwrap()["style"], Value::Null);
+    // the MIDI file is gone from the index
+    assert!(song("fake.rbs").is_none(), "{songs:?}");
+
+    // the same styles in the cached part, combined, is the full run's index
+    let p = d.join("songs.part");
+    web_index(&[
+        OsStr::new("--songs"),
+        d.join("songs").as_os_str(),
+        OsStr::new("--write-songs-part"),
+        p.as_os_str(),
+    ])
+    .unwrap();
+    let m = d.join("mods.part");
+    web_index(&[
+        OsStr::new("--mods"),
+        d.join("mods").as_os_str(),
+        OsStr::new("--write-mods-part"),
+        m.as_os_str(),
+    ])
+    .unwrap();
+    let c = d.join("c.json");
+    let mut a: Vec<&OsStr> = vec![OsStr::new("--styles"), styles.as_os_str()];
+    a.extend([OsStr::new("--songs-part"), p.as_os_str()]);
+    a.extend([OsStr::new("--mods-part"), m.as_os_str()]);
+    a.extend([OsStr::new("--songs-commit"), OsStr::new(SONGS_COMMIT)]);
+    a.extend([OsStr::new("--mods-commit"), OsStr::new(MODS_COMMIT)]);
+    a.extend([OsStr::new("-o"), c.as_os_str()]);
+    web_index(&a).unwrap();
+    assert_eq!(
+        std::fs::read(&c).unwrap(),
+        std::fs::read(&out).unwrap(),
+        "part + combine is the full run"
+    );
+
+    // a styles file that is no object of paths to styles fails the run
+    std::fs::write(&styles, r#"["techno"]"#).unwrap();
+    let err = web_index(&[
+        OsStr::new("--songs"),
+        d.join("songs").as_os_str(),
+        OsStr::new("--mods"),
+        d.join("mods").as_os_str(),
+        OsStr::new("--styles"),
+        styles.as_os_str(),
+        OsStr::new("-o"),
+        d.join("x.json").as_os_str(),
+    ])
+    .unwrap_err();
+    assert!(err.contains("not an object"), "{err}");
+}
+
 #[test]
 fn hidden_from_the_user_help() {
     let help = |args: &[&str]| {

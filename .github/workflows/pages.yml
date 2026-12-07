@@ -173,6 +173,7 @@ jobs:
             --owner esaaraujo-lab \
             --songs-part "$RUNNER_TEMP/web-index/songs.part" \
             --mods-part "$RUNNER_TEMP/web-index/mods.part" \
+            --styles assets/rbs-styles.json \
             --songs-commit "$SONGS_COMMIT" --mods-commit "$MODS_COMMIT" \
             -o "$RUNNER_TEMP/index.json"
       - name: Build the web app

@@ -11,7 +11,7 @@
 //! [`crate::mods::names_match`] over the mods in [`crate::mods::byte_order`] (the rule of `orb
 //! render`: the INFO name only, ASCII case ignored, the first of several that share a name).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
@@ -25,7 +25,7 @@ use crate::{Fail, fail};
 pub const VERSION: u32 = 2;
 
 /// The columns of a row of `songs`.
-pub const SONG_COLUMNS: [&str; 16] = [
+pub const SONG_COLUMNS: [&str; 17] = [
     "dir",
     "file",
     "size",
@@ -41,8 +41,51 @@ pub const SONG_COLUMNS: [&str; 16] = [
     "loop_on",
     "loop_start_bar",
     "loop_bars",
+    "style",
     "mod_variants",
 ];
+
+/// The columns a songs part carries: every column but `style` and `mod_variants`, which
+/// `combine` computes.
+const PART_SONG_COLUMNS: usize = SONG_COLUMNS.len() - 2;
+
+/// The style of a file that is MIDI, not a ReBirth song: the index leaves it out, so it never
+/// reaches the browser's song list.
+pub const MIDI_STYLE: &str = "midi (não é .rbs)";
+
+/// The styles of the songs, from `assets/rbs-styles.json` (`tools/rbs_styles.py`): the path
+/// of a song in the repository (`songs/...`) to its style in the catalog
+/// (`research_notes/rbs-catalogo-estilos/catalogo.md`). A song the catalog does not list has
+/// no style.
+pub struct Styles {
+    map: HashMap<String, String>,
+}
+
+impl Styles {
+    /// Reads the styles file: a JSON object of repository paths to styles.
+    pub fn read(path: &Path) -> Result<Self, Fail> {
+        let bad = |m: &str| fail(1, format!("{}: {m}", path.display()));
+        let bytes = crate::fs::read(path).map_err(|e| bad(&format!("cannot read: {e}")))?;
+        let v: Value = serde_json::from_slice(&bytes).map_err(|e| bad(&e.to_string()))?;
+        let obj = v
+            .as_object()
+            .ok_or_else(|| bad("not an object of paths to styles"))?;
+        let mut map = HashMap::new();
+        for (k, v) in obj {
+            let s = v
+                .as_str()
+                .ok_or_else(|| bad(&format!("{k:?}: not a style")))?;
+            map.insert(k.clone(), s.to_string());
+        }
+        Ok(Self { map })
+    }
+
+    /// The style of the song at `path` (its path in the repository), none when the catalog
+    /// does not list it.
+    pub fn of(&self, path: &str) -> Option<&str> {
+        self.map.get(path).map(String::as_str)
+    }
+}
 
 /// The columns of a row of `mods`.
 pub const MOD_COLUMNS: [&str; 6] = ["file", "size", "sha256", "name", "recrypted", "error"];
@@ -69,13 +112,16 @@ pub struct Options<'a> {
     /// Folders of the songs, relative to the repository's root (`songs/...`), that the index
     /// leaves out: a folder here is not walked, so its songs are not listed.
     pub exclude_dirs: &'a [&'a str],
+    /// The styles of the songs (`--styles`), none without it: every song's style is null.
+    pub styles: Option<&'a Styles>,
 }
 
 /// What the index derives from the rb-songs collection alone (task-322): the song rows without
-/// `mod_variants`, which needs the mods, and the folders they index.
+/// `style` and `mod_variants`, which need the styles file and the mods, and the folders they
+/// index.
 pub struct SongsPart {
     dirs: Vec<String>,
-    /// The rows of the first `SONG_COLUMNS.len() - 1` columns.
+    /// The rows of the first `PART_SONG_COLUMNS` columns.
     rows: Vec<Vec<Value>>,
 }
 
@@ -261,7 +307,7 @@ fn song_row(e: &Entry, dirs: &BTreeSet<&str>) -> Vec<Value> {
         ]),
         Err(x) => {
             row.push(x.into());
-            row.resize(SONG_COLUMNS.len() - 1, Value::Null);
+            row.resize(PART_SONG_COLUMNS, Value::Null);
         }
     }
     row
@@ -353,45 +399,56 @@ impl ModsPart {
     }
 }
 
-/// The index of the two parts, as compact JSON ending in a newline. `mod_variants` is computed
-/// here, from both parts, so a part made long ago resolves against the mods of today.
+/// The index of the two parts, as compact JSON ending in a newline. `style` and
+/// `mod_variants` are computed here, from the styles file and from both parts, so a part made
+/// long ago resolves against the styles and the mods of today.
 pub fn combine(
     songs: SongsPart,
     mods: ModsPart,
     songs_commit: Option<&str>,
     mods_commit: Option<&str>,
     owner: &str,
+    styles: Option<&Styles>,
 ) -> String {
     let names: Vec<Option<&str>> = mods.rows.iter().map(|r| r[3].as_str()).collect();
     let file = |i: usize| mods.rows[i][0].as_str().unwrap_or("");
     // the lookup order of orb: the bytes of the file name, then the path (one folder here)
     let mut order: Vec<usize> = (0..mods.rows.len()).collect();
     order.sort_by(|&a, &b| mods::byte_order(Path::new(file(a)), Path::new(file(b))));
-    let song_rows: Vec<Value> = songs
-        .rows
-        .into_iter()
-        .map(|mut row| {
-            let variants = if row[4].is_null() {
-                let mod_name = row[8].as_str().unwrap_or("");
-                // the mods whose INFO name is the song's, in orb's order; the built-in kit has
-                // none
-                let v: Vec<usize> = if mod_name == STANDARD {
-                    Vec::new()
-                } else {
-                    order
-                        .iter()
-                        .copied()
-                        .filter(|&i| names[i].is_some_and(|n| mods::names_match(n, mod_name)))
-                        .collect()
-                };
-                v.into()
+    let mut song_rows: Vec<Value> = Vec::with_capacity(songs.rows.len());
+    for mut row in songs.rows {
+        // the song's path in the repository, for the style lookup
+        let path = row
+            .first()
+            .and_then(|v| v.as_u64())
+            .and_then(|d| songs.dirs.get(d as usize))
+            .map(|d| format!("{d}/{}", row.get(1).and_then(|v| v.as_str()).unwrap_or("")));
+        let style = path.as_deref().and_then(|p| styles.and_then(|s| s.of(p)));
+        // a MIDI file with an .rbs extension is no song: it leaves the index
+        if style == Some(MIDI_STYLE) {
+            continue;
+        }
+        let variants = if row[4].is_null() {
+            let mod_name = row[8].as_str().unwrap_or("");
+            // the mods whose INFO name is the song's, in orb's order; the built-in kit has
+            // none
+            let v: Vec<usize> = if mod_name == STANDARD {
+                Vec::new()
             } else {
-                Value::Null
+                order
+                    .iter()
+                    .copied()
+                    .filter(|&i| names[i].is_some_and(|n| mods::names_match(n, mod_name)))
+                    .collect()
             };
-            row.push(variants);
-            Value::Array(row)
-        })
-        .collect();
+            v.into()
+        } else {
+            Value::Null
+        };
+        row.push(style.into());
+        row.push(variants);
+        song_rows.push(Value::Array(row));
+    }
     let index = json!({
         "format": "orb-web-index",
         "version": VERSION,
@@ -419,5 +476,12 @@ pub fn build(o: &Options) -> Result<String, Fail> {
         Source::Dir(d) => songs_part(d, o.exclude_dirs)?,
         Source::Part(p) => SongsPart::read(p)?,
     };
-    Ok(combine(songs, mods, o.songs_commit, o.mods_commit, o.owner))
+    Ok(combine(
+        songs,
+        mods,
+        o.songs_commit,
+        o.mods_commit,
+        o.owner,
+        o.styles,
+    ))
 }

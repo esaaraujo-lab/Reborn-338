@@ -2541,7 +2541,9 @@ impl crate::app::App {
                     .clone()
                     .filter(|d| d.starts_with(COLLECTION_SONGS) && orb_cli::fs::is_dir(d))
                     .unwrap_or_else(|| PathBuf::from(COLLECTION_SONGS));
-                self.open_browser_in(crate::browser::Mode::OpenSong, &dir);
+                let styles =
+                    INDEX.with_borrow(|i| i.as_ref().map(|i| i.song_styles()).unwrap_or_default());
+                self.open_browser_in(crate::browser::Mode::OpenSong, &dir, styles);
             }
             CollectionState::Loading => {
                 self.status =

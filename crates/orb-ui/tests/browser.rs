@@ -1,6 +1,7 @@
 //! The in-app file browser (task-046), headless: key and text events are run through
 //! `Browser::show` frame by frame over a temporary directory tree.
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -919,4 +920,29 @@ fn the_dialog_fits_the_window_with_full_recent_folders_and_status_lines() {
         "{dialog:?} {base:?}"
     );
     assert!(dialog.contains_rect(b.hit("button:Replace").unwrap()));
+}
+
+#[test]
+fn style_filter_lists_a_style_across_folders() {
+    let d = tree();
+    let (mut b, mut s) = browser(Mode::OpenSong, d.path());
+    let mut styles = HashMap::new();
+    styles.insert(d.path().join("a.rbs"), "techno".to_string());
+    styles.insert(d.path().join("c.RBS"), "acid".to_string());
+    styles.insert(d.path().join("sub/inner.rbs"), "techno".to_string());
+    b = b.with_styles(styles);
+    assert_eq!(
+        b.style_options(),
+        [("techno".to_string(), 2), ("acid".to_string(), 1)]
+    );
+    b.set_style_filter(Some("techno".to_string()));
+    assert_eq!(b.names(), ["a.rbs", "inner.rbs"]);
+    // a frame draws the filter row, inside the dialog
+    let mut h = Harness::new();
+    assert_eq!(h.frame(&mut b, &mut s, vec![]), Poll::Open);
+    let dialog = b.hit("dialog").unwrap();
+    assert!(dialog.contains_rect(b.hit("style:filter").unwrap()));
+    // back to all: the folder list again
+    b.set_style_filter(None);
+    assert_eq!(b.names(), ["sub", "Zeta", "a.rbs", "c.RBS"]);
 }

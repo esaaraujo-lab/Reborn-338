@@ -10,6 +10,7 @@
 //! and below the panel: the panel is never stretched to fill the height, so the
 //! instruments keep their proportions at any window shape (the mobile fit).
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -1092,9 +1093,20 @@ impl App {
         self.browser = Some(Browser::new(mode, &self.settings));
     }
 
-    /// Opens the file browser for `mode` in the folder `dir` (the web's collections, task-174).
-    pub fn open_browser_in(&mut self, mode: Mode, dir: &std::path::Path) {
-        self.browser = Some(Browser::new(mode, &self.settings).with_dir(dir));
+    /// Opens the file browser for `mode` in the folder `dir` (the web's collections, task-174),
+    /// with the styles of the collection's songs for the style filter (empty outside the
+    /// collection).
+    pub fn open_browser_in(
+        &mut self,
+        mode: Mode,
+        dir: &std::path::Path,
+        styles: HashMap<PathBuf, String>,
+    ) {
+        self.browser = Some(
+            Browser::new(mode, &self.settings)
+                .with_dir(dir)
+                .with_styles(styles),
+        );
     }
 
     /// Where the open browser drew its part `name` last (for tests; `Browser::hit`).
