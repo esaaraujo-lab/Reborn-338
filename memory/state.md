@@ -1,3 +1,10 @@
+## 2026-12-07 (DJ LIVE — 2 bugs ao vivo — INTEGRAÇÃO CONCLUÍDA)
+
+- Revisor independente MERGE (sem defeitos, 07/12 15:52) e QC APROVADO (antes). Gates no branch `dj-fixes` HEAD `ce3d4d3` (base main `485f82b`; log `~/workspace/dj-fixes-gates.log`): fmt/wasm/clippy limpos; orb-player lib 107; orb-ui lib 272/0/1 (4 testes novos); orb-cli 0; corpus 4/4; só as 9 conhecidas, lista não cresceu.
+- Merge no main por fast-forward `485f82b..ce3d4d3` (sem rebase — branch já estava no main atual); deploy Pages run 47895987276 (success, head ce3d4d3).
+- Verificação ao vivo OK (15:57–16:04, browser task): LOAD B abre o diálogo "Open song for deck B" (coleção, Elton Matic) e carrega Arrogancia.rbs (176.0 BPM, 381 bars, waveform visível); XFADE abre no centro; com música nos dois decks (A: 4- Binha Rmx.rbs, 184 BPM, 279 bars) e XFADE no centro, os dois tocam e avançam juntos (áudio ouvido nos dois); BPM do Deck A estável após pausa (184.0 em t=0/+25/+50/+75 s, bar 81/279, paused) e PLAY retoma normalmente (81 → 90/279, sem congelar). Ressalva: em algumas capturas o contador de compassos do B pareceu parado, mas avançou normalmente nas telas seguintes (56, 73, 144/381), sem erro audível.
+- Itens DJ LIVE bugs CONCLUÍDOS (revisor + QC + gates + merge + deploy + verificação ao vivo). Próximo: BCD3000 rebase/integração (DeviceParam), depois P4/P5/P6 (AUTO MIX). O erro "Download failed" de mod segue fora deste fix (não reproduzido; provavelmente rede do Elton).
+
 ## 2026-12-07 (DJ LIVE — 2 bugs ao vivo, branch `dj-fixes`)
 
 - Elton testou o DJ P3 e o teste ao vivo (13:43–13:57) reproduziu 2 bugs: (1) LOAD do Deck B morto — o botão só ganha foco, nenhum seletor abre, Deck B fica "— empty —", 0.0 BPM, 0 bars (LOAD A funciona e carrega da coleção); (2) BPM dispara sozinho após carregar e pausar — 184 → 252 → 539 → 840 → ... → pico 2.014.004,8 BPM em ~3–4 min, depois cai a 0.0 e o deck trava (PLAY em "playing · not synced", barra parada em 58/279, sem som). Também: XFADE abre hard-left (lado A), o que silencia o Deck B por desenho.
