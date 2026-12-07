@@ -11,6 +11,16 @@
 //! is rewritten only when its value differs from what the raw bytes decode to. Unknown chunks
 //! directly under the `RB40` catalog are kept and written back at the same position.
 //!
+//! # The RBSE container
+//!
+//! A song the Reborn writes as `.rbse` is the same model in a different top-level catalog:
+//! `CAT ` + size + `RBSE` + the same sequence of chunks an RB40 song holds (HEAD, GLOB, USRI,
+//! DEVL, TRKL, the fork's chunks). The Reborn's loader accepts both catalogs and parses their
+//! chunks identically; the writer emits the catalog the song was loaded from, so a save never
+//! converts an RBSE song back to RB40. Another OpenRB rejects an RBSE file: its loader wants
+//! the `RB40` catalog and fails with "not an RB40 song". This is a format block, not DRM —
+//! anyone can read this code and convert a song back. `docs/rbse.md` has the format.
+//!
 //! # Round trip and leniency
 //!
 //! The reader is lenient on purpose, because user files will be rendered: RB40 items in any order
@@ -1703,8 +1713,50 @@ fn put_len_text(out: &mut Vec<u8>, s: &str, chunk: &str) -> Result<(), Error> {
     Ok(())
 }
 
+/// The top-level catalog of a song file: `RB40`, the RBS 4.2 catalog every ReBirth and OpenRB
+/// reads, or `RBSE`, the Reborn-only catalog (the same chunks, `docs/rbse.md`). A song keeps the
+/// catalog it was loaded from; [`Song::write`] emits it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Container {
+    /// The RBS 4.2 catalog.
+    #[default]
+    Rb40,
+    /// The Reborn-only catalog: another OpenRB rejects the file.
+    Rbse,
+}
+
+impl Container {
+    /// The four bytes after `CAT ` + size.
+    pub fn tag(self) -> &'static [u8; 4] {
+        match self {
+            Container::Rb40 => b"RB40",
+            Container::Rbse => b"RBSE",
+        }
+    }
+
+    /// Whether `path` names a `.rbse` song (any case).
+    pub fn is_rbse_path(path: &std::path::Path) -> bool {
+        path.extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("rbse"))
+    }
+
+    /// The container a save to `path` writes: `.rbse` keeps the Reborn-only catalog, any other
+    /// extension writes the standard one.
+    pub fn of_save_path(path: &std::path::Path) -> Self {
+        if Self::is_rbse_path(path) {
+            Container::Rbse
+        } else {
+            Container::Rb40
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Song {
+    /// The top-level catalog the song was loaded from; [`Song::write`] emits it, so a save
+    /// never converts an RBSE song back to RB40. A new song is RB40.
+    pub container: Container,
     pub head: Head,
     pub glob: Glob,
     pub usri: Usri,
@@ -1787,6 +1839,7 @@ impl Song {
             dist: 0,
         };
         Song {
+            container: Container::Rb40,
             head: Head {
                 major: 4,
                 minor: 2,
@@ -1841,11 +1894,17 @@ impl Song {
 
     pub fn parse(data: &[u8]) -> Result<Song, Error> {
         let top = read_chunks(data, 0, data.len(), "file")?;
-        if top.len() != 1 || !is_cat(&top[0], b"RB40") {
-            return err("file", 0, "not an RB40 song");
-        }
+        let container = match top.as_slice() {
+            [c] if is_cat(c, b"RB40") => Container::Rb40,
+            [c] if is_cat(c, b"RBSE") => Container::Rbse,
+            _ => return err("file", 0, "not an RB40 or RBSE song"),
+        };
         let (start, size) = (top[0].start, top[0].body.len());
-        let items = read_chunks(data, start + 4, start + size, "RB40")?;
+        let parent = match container {
+            Container::Rb40 => "RB40",
+            Container::Rbse => "RBSE",
+        };
+        let items = read_chunks(data, start + 4, start + size, parent)?;
         let (mut head, mut glob, mut usri, mut devl, mut trkl) = (None, None, None, None, None);
         let (mut rkit, mut rack, mut rfxd, mut rgen, mut smpl) = (None, None, None, None, None);
         let mut bcsh = None;
@@ -1947,6 +2006,7 @@ impl Song {
             Track::parse(&t[8])?,
         ];
         Ok(Song {
+            container,
             head,
             glob,
             usri,
@@ -1969,7 +2029,17 @@ impl Song {
         })
     }
 
+    /// The song as bytes, in the container it was loaded from (a new song: RB40), so a save
+    /// never converts an RBSE song back to RB40. To write another container, set
+    /// [`Song::container`] first, or use [`Song::write_as`].
     pub fn write(&self) -> Result<Vec<u8>, Error> {
+        self.write_as(self.container)
+    }
+
+    /// The song as bytes, in `container`: the same model, the other top-level catalog. An
+    /// RB40 song written as RBSE parses back to the same song with `container` RBSE, and the
+    /// chunks are byte-identical apart from the catalog's four bytes.
+    pub fn write_as(&self, container: Container) -> Result<Vec<u8>, Error> {
         let devl = cat(
             b"DEVL",
             &[
@@ -2022,7 +2092,7 @@ impl Song {
         if let Some(bcsh) = &self.bcsh {
             items.push(chunk(b"BCSH", &bcsh.build()?));
         }
-        Ok(cat(b"RB40", &items))
+        Ok(cat(container.tag(), &items))
     }
 }
 
@@ -2095,6 +2165,44 @@ mod tests {
         let song = Song::parse(&odd).unwrap();
         assert_eq!(song.write().unwrap(), data);
         assert_eq!(Song::parse(&song.write().unwrap()).unwrap(), song);
+    }
+
+    #[test]
+    fn rbse_parses_and_round_trips_in_its_own_container() {
+        let data = silent();
+        let song = Song::parse(&data).unwrap();
+        assert_eq!(song.container, Container::Rb40);
+        let bytes = song.write_as(Container::Rbse).unwrap();
+        // the catalog's four bytes, right after `CAT ` + size
+        assert_eq!(&bytes[..4], b"CAT ");
+        assert_eq!(&bytes[8..12], b"RBSE");
+        // the same chunks: only the catalog's four bytes differ from the RB40 file
+        assert_eq!(&bytes[12..], &data[12..]);
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.container, Container::Rbse);
+        let mut want = song.clone();
+        want.container = Container::Rbse;
+        assert_eq!(back, want, "the same song, in the RBSE container");
+        // a save writes RBSE again, never back to RB40
+        assert_eq!(back.write().unwrap(), bytes);
+        // and the model converts back to RB40 with nothing else changed
+        assert_eq!(back.write_as(Container::Rb40).unwrap(), data);
+    }
+
+    #[test]
+    fn parse_rejects_what_is_neither_rb40_nor_rbse() {
+        // garbage that is not even a chunk fails, before the catalog check
+        assert!(Song::parse(b"this is not a song").is_err());
+        // a well-formed chunk that is no RB40/RBSE catalog fails as one
+        let err = Song::parse(&chunk(b"HEAD", &[])).unwrap_err();
+        assert_eq!(err.msg, "not an RB40 or RBSE song");
+        // an RBSE catalog with a bad body is an RBSE error, not a fallback to RB40
+        let mut bytes = Song::parse(&silent())
+            .unwrap()
+            .write_as(Container::Rbse)
+            .unwrap();
+        bytes.truncate(bytes.len() - 4);
+        assert!(Song::parse(&bytes).is_err());
     }
 
     /// Replaces the body of the mixer TRAK (the first) in a song file.

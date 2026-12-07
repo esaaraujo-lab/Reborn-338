@@ -25,6 +25,9 @@ const RB1X_INFO: usize = 0x3160;
 pub struct SongFacts {
     /// A ReBirth 1.x song (a MIDI file) rather than an RBS 4.x file.
     pub rb1x: bool,
+    /// An RBSE song: the Reborn-only container (`CAT RBSE`, `docs/rbse.md`) rather than the
+    /// standard RB40 catalog. Never true for a 1.x song.
+    pub rbse: bool,
     /// The format version of the file: for RBS, e.g. "4.1"; the "File version" of a 1.x file,
     /// "3.1".
     pub version: String,
@@ -179,6 +182,7 @@ impl SongFacts {
         let at_least_4_2 = s.head.major <= 4 && (s.head.major, s.head.minor) >= (4, 2);
         Self {
             rb1x: false,
+            rbse: s.container == rbs::Container::Rbse,
             version: s.head.version(),
             window_title: s.usri.window_title.clone(),
             text: newlines(&s.usri.text),
@@ -198,11 +202,13 @@ impl SongFacts {
         }
     }
 
-    /// The file's format as `orb info` and File > Info print it: "RBS 4.2", or "ReBirth 1.x MIDI
-    /// file (file version 3.1)".
+    /// The file's format as `orb info` and File > Info print it: "RBS 4.2", "RBS 4.2 (RBSE
+    /// container, Reborn only)", or "ReBirth 1.x MIDI file (file version 3.1)".
     pub fn format(&self) -> String {
         if self.rb1x {
             format!("ReBirth 1.x MIDI file (file version {})", self.version)
+        } else if self.rbse {
+            format!("RBS {} (RBSE container, Reborn only)", self.version)
         } else {
             format!("RBS {}", self.version)
         }
@@ -219,6 +225,7 @@ impl SongFacts {
         let g = &engine.globals;
         Self {
             rb1x: true,
+            rbse: false,
             version: format!("{}.{}", song.version.0, song.version.1),
             window_title: info.title,
             text: newlines(&info.text),
@@ -373,8 +380,8 @@ pub fn to_text(file: &Path, f: &SongFacts, mod_res: &ModResolution) -> String {
     o
 }
 
-/// The `--json` form of `orb info`. Keys (all always present): `file`, `format` ("rbs" or
-/// "rb1x"), `version` (a string), `title`, `text` (newlines as `\n`), `web_page`, `copyright`,
+/// The `--json` form of `orb info`. Keys (all always present): `file`, `format` ("rbs", "rbse"
+/// or "rb1x"), `version` (a string), `title`, `text` (newlines as `\n`), `web_page`, `copyright`,
 /// `mod_name`, `mod_resolution` ("builtin", "file", "missing" or "not_checked"), `mod_file` (the
 /// path, else null), `mod_web`, `mod_ftp`, `tempo_bpm` (number), `shuffle` (number), `mode`
 /// ("song" or "pattern"), `loop_on` (bool), `loop_start_bar`, `loop_bars` (numbers), and
@@ -383,7 +390,7 @@ pub fn to_text(file: &Path, f: &SongFacts, mod_res: &ModResolution) -> String {
 pub fn to_json(file: &Path, f: &SongFacts, mod_res: &ModResolution) -> Value {
     json!({
         "file": file.display().to_string(),
-        "format": if f.rb1x { "rb1x" } else { "rbs" },
+        "format": if f.rb1x { "rb1x" } else if f.rbse { "rbse" } else { "rbs" },
         "version": f.version,
         "title": f.window_title,
         "text": f.text,

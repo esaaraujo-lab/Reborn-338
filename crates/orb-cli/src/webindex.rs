@@ -158,21 +158,21 @@ fn top_name(dir: &Path) -> Result<String, Fail> {
         })
 }
 
-/// The files of `dir` with the extension `ext` (ASCII case ignored), and with `deep` those of
-/// the folders below it too, sorted by the bytes of their paths. The mods are not deep:
+/// The files of `dir` with one of the extensions `exts` (ASCII case ignored), and with `deep`
+/// those of the folders below it too, sorted by the bytes of their paths. The mods are not deep:
 /// [`mods::scan`] reads the top level of the mod folder only, and so does the web page.
 /// A folder whose path relative to the repository's root is in `exclude` is not walked, and
 /// is reported back as skipped, so the caller can fail when an excluded folder does not exist.
 fn walk(
     dir: &Path,
-    ext: &str,
+    exts: &[&str],
     deep: bool,
     exclude: &[&str],
 ) -> Result<(Vec<Entry>, Vec<String>), Fail> {
     fn rec(
         dir: &Path,
         rel: &str,
-        ext: &str,
+        exts: &[&str],
         deep: bool,
         exclude: &[&str],
         skipped: &mut Vec<String>,
@@ -191,11 +191,12 @@ fn walk(
                     if exclude.contains(&child.as_str()) {
                         skipped.push(child);
                     } else {
-                        rec(&p, &child, ext, deep, exclude, skipped, out)?;
+                        rec(&p, &child, exts, deep, exclude, skipped, out)?;
                     }
                 }
             } else if crate::fs::is_file(&p)
-                && p.extension().is_some_and(|x| x.eq_ignore_ascii_case(ext))
+                && p.extension()
+                    .is_some_and(|x| exts.iter().any(|e| x.eq_ignore_ascii_case(e)))
             {
                 out.push(Entry {
                     dir: rel.to_string(),
@@ -211,7 +212,7 @@ fn walk(
     rec(
         dir,
         &top_name(dir)?,
-        ext,
+        exts,
         deep,
         exclude,
         &mut skipped,
@@ -294,7 +295,14 @@ fn song_row(e: &Entry, dirs: &BTreeSet<&str>) -> Vec<Value> {
     match facts {
         Ok(f) => row.extend([
             Value::Null,
-            if f.rb1x { "rb1x" } else { "rbs" }.into(),
+            if f.rb1x {
+                "rb1x"
+            } else if f.rbse {
+                "rbse"
+            } else {
+                "rbs"
+            }
+            .into(),
             f.version.clone().into(),
             f.window_title.clone().into(),
             f.mod_name.clone().into(),
@@ -315,7 +323,7 @@ fn song_row(e: &Entry, dirs: &BTreeSet<&str>) -> Vec<Value> {
 
 /// The part of the mods in the folder `dir`.
 pub fn mods_part(dir: &Path) -> Result<ModsPart, Fail> {
-    let (files, _) = walk(dir, "rbm", false, &[])?;
+    let (files, _) = walk(dir, &["rbm"], false, &[])?;
     Ok(ModsPart {
         dir: top_name(dir)?,
         rows: files.iter().map(mod_row).collect(),
@@ -326,7 +334,7 @@ pub fn mods_part(dir: &Path) -> Result<ModsPart, Fail> {
 /// in `exclude` (paths relative to the repository's root, `songs/...`): a folder there that
 /// does not exist under `dir` fails the run, so a typo never silently lists it.
 pub fn songs_part(dir: &Path, exclude: &[&str]) -> Result<SongsPart, Fail> {
-    let (files, skipped) = walk(dir, "rbs", true, exclude)?;
+    let (files, skipped) = walk(dir, &["rbs", "rbse"], true, exclude)?;
     for d in exclude {
         let d = d.trim_end_matches('/');
         if !skipped.iter().any(|s| s == d) {

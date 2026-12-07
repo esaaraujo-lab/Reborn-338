@@ -396,7 +396,7 @@ impl Browser {
     /// The extensions the mode lists (lowercase).
     fn extensions(&self) -> Vec<&'static str> {
         match self.mode {
-            Mode::OpenSong | Mode::SaveSong => vec!["rbs", "rbsx"],
+            Mode::OpenSong | Mode::SaveSong => vec!["rbs", "rbse", "rbsx"],
             Mode::ExportStandardRbs => vec!["rbs"],
             Mode::Export => vec![self.format.extension()],
             Mode::ChooseMod => vec!["rbm"],
@@ -628,7 +628,9 @@ impl Browser {
         let name = match self.mode {
             Mode::SaveSong => {
                 if ext.is_some_and(|e| {
-                    e.eq_ignore_ascii_case("rbs") || e.eq_ignore_ascii_case("rbsx")
+                    e.eq_ignore_ascii_case("rbs")
+                        || e.eq_ignore_ascii_case("rbse")
+                        || e.eq_ignore_ascii_case("rbsx")
                 }) {
                     name.to_string()
                 } else {

@@ -329,9 +329,12 @@ pub fn bitcrush_of(chunk: Option<&rbs::Bcsh>) -> orb_engine::bitcrush::BitcrushS
 /// A composed song as a standard `.rbs`: every fork chunk stripped (RKIT, RACK,
 /// RFXD, RGEN, SMPL and the `.rbsx`'s OGEN), so the four devices are
 /// byte-identical to the song as saved and a plain ReBirth opens it. Unknown
-/// chunks the fork does not own are kept, as a normal save keeps them.
+/// chunks the fork does not own are kept, as a normal save keeps them. The
+/// container is the standard RB40 even when the song was loaded from an `.rbse`:
+/// a standard `.rbs` is, by definition, one another OpenRB opens.
 pub fn standard_rbs(song: &rbs::Song) -> rbs::Song {
     let mut song = song.clone();
+    song.container = rbs::Container::Rb40;
     song.rkit = None;
     song.rack = None;
     song.rfxd = None;

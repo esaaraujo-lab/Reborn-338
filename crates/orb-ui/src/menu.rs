@@ -1191,7 +1191,12 @@ impl App {
             .ok_or_else(|| format!("{}: no place to save to", path.display()));
         let result = self
             .song_for_save(crate::rbsx::is_rbsx(path))
-            .and_then(|song| {
+            .and_then(|mut song| {
+                // the save's extension chooses the container: a `.rbse` keeps the Reborn-only
+                // catalog, any other extension writes the standard one — so a plain Save of
+                // an `.rbse` song never converts it back to RB40, and Save As to `.rbs` is
+                // the explicit way back.
+                song.container = rbs::Container::of_save_path(path);
                 let bytes = song
                     .write()
                     .map_err(|e| format!("cannot write the song: {e}"))?;

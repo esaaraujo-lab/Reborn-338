@@ -731,7 +731,7 @@ A **song row** has the columns `dir`, `file`, `size`, `sha256`, `error`, `format
 - `error`: null for a song orb reads; else why it cannot (the text `orb render` gives, or the
   read error), and every column after it is null.
 - The facts are those of `orb info --json` (`SongFacts`, so the page and the CLI agree), only the
-  ones the browser shows: `format` (`"rbs"` or `"rb1x"`), `version`, `title`, `mod_name`,
+  ones the browser shows: `format` (`"rbs"`, `"rbse"` or `"rb1x"`), `version`, `title`, `mod_name`,
   `tempo_bpm`, `last_event_bar` (1-based bar of the latest track event, null for a song with no
   events), and, for the random choice (task-338, section 9.5): `mode` (`"song"` or `"pattern"`),
   `loop_on` (1 or 0), `loop_start_bar` (counted from 0) and `loop_bars` (the loop's length in

@@ -4,7 +4,8 @@
 //! metadata (`orb info`), rewrites a mod to need no RB20FUL.DAT (`orb mod recrypt`), and builds the
 //! standard mod, the built-in kit and panel as a mod (`orb mod pack-standard`). orb embeds that mod
 //! (`assets/Standard.rbm`) and takes the built-in drum samples from it. `orb mod unpack` and `orb
-//! mod pack` turn a recrypted mod into a folder of its files with a mod.toml and back.
+//! mod pack` turn a recrypted mod into a folder of its files with a mod.toml and back. `orb
+//! convert --to-rbse` writes a song in the Reborn-only RBSE container (`docs/rbse.md`).
 //!
 //! Exit codes: 0 success, 1 the song or the output failed (unreadable, invalid, not writable)
 //! or, for `compare`, a song differs from its reference, 2 a usage error (bad arguments,
@@ -12,6 +13,7 @@
 //! orb-play's own exit code otherwise (1 or 2 as above; 130 after a second Ctrl+C).
 
 mod compare;
+mod convert;
 mod modcmd;
 
 use std::path::{Path, PathBuf};
@@ -99,12 +101,13 @@ enum Cmd {
     /// synth sound. Reads RBS 4.x files and ReBirth 1.x MIDI-file songs. One `Label: value`
     /// per line; a text of several lines is indented below its label.
     ///
-    /// `--json` prints one object with stable keys: file, format ("rbs" or "rb1x"), version,
-    /// title, text, web_page, copyright, mod_name, mod_resolution ("builtin", "file", "missing"
-    /// or "not_checked"), mod_file (path or null), mod_web, mod_ftp, tempo_bpm, shuffle, mode
-    /// ("song" or "pattern"), loop_on, loop_start_bar, loop_bars (bars counted from 0, as in
-    /// render --range), synth_sound ("vintage" or "rebirth2"), last_event_bar (the 1-based bar
-    /// of the latest track event, null when there are none) and last_event_tick.
+    /// `--json` prints one object with stable keys: file, format ("rbs", "rbse" or "rb1x"),
+    /// version, title, text, web_page, copyright, mod_name, mod_resolution ("builtin", "file",
+    /// "missing" or "not_checked"), mod_file (path or null), mod_web, mod_ftp, tempo_bpm,
+    /// shuffle, mode ("song" or "pattern"), loop_on, loop_start_bar, loop_bars (bars counted
+    /// from 0, as in render --range), synth_sound ("vintage" or "rebirth2"), last_event_bar
+    /// (the 1-based bar of the latest track event, null when there are none) and
+    /// last_event_tick.
     ///
     /// An .rbs song has no length field: the original plays to the end of bar 999 (tick
     /// 767231, 0x1001F484) unless the loop is on, so "Last event" is the nearest thing to the
@@ -146,6 +149,21 @@ enum Cmd {
         /// Only check the document (and the merge); write nothing.
         #[arg(long, conflicts_with = "output")]
         check: bool,
+    },
+    /// Write a song in the Reborn-only RBSE container: the same song, the same chunks, only the
+    /// top-level catalog changes from `RB40` to `RBSE`, so another OpenRB rejects the file
+    /// (`docs/rbse.md`). The conversion goes through the model (parse, then a canonical write)
+    /// and the output is validated by a parse round trip. An input that is already RBSE is
+    /// written out unchanged in its container.
+    Convert {
+        /// The song, an .rbs (or .rbse) file.
+        input: PathBuf,
+        /// The .rbse file to write.
+        #[arg(short, long)]
+        output: PathBuf,
+        /// Write the RBSE container (the only direction so far).
+        #[arg(long = "to-rbse")]
+        to_rbse: bool,
     },
     /// Render songs and compare each with its reference, byte for byte as a WAV: prints EQUAL
     /// or the first difference (frame, time, bar, channel, both values) per song, and exits 1
@@ -210,7 +228,8 @@ enum Cmd {
     // a developer tool (task-137): not in `orb --help`, still works
     #[command(hide = true)]
     WebIndex {
-        /// The folder of the songs (the `songs` folder of rb-songs), searched for .rbs files.
+        /// The folder of the songs (the `songs` folder of rb-songs), searched for .rbs and
+        /// .rbse files.
         #[arg(
             long,
             value_name = "DIR",
@@ -473,6 +492,17 @@ fn main() -> ExitCode {
                 }
             }
         }),
+        Cmd::Convert {
+            input,
+            output,
+            to_rbse,
+        } => {
+            if !to_rbse {
+                Err(fail(2, "orb convert needs --to-rbse"))
+            } else {
+                convert::to_rbse(&input, &output)
+            }
+        }
         Cmd::Compare {
             names,
             reference,

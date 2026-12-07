@@ -1,133 +1,107 @@
-# state.md — best-of-three Fase 2, abertura: bitcrusher (P0-7) + medidores (P0-8)
+# state.md — formato novo só-Reborn: contêiner CAT RBSE
 
-Branch: `bestofthree-p0-bitcrusher-meters` (base main `197b566`).
-Worktree: `~/workspace/src/Reborn-338-bitcrusher-meters`.
-Ordem do Elton (05/12 16:10): continuar o Reborn com as especificações pedidas;
-abertura = recomendação do plano aprovado (commit `4252d87`): P0-7 + P0-8 primeiro.
-Ordem do Elton (05/12 16:12): commit + push no branch a cada passo concluído
-(bitcrusher, depois medidores) — não deixar tudo para o fim.
+Branch: `rbse-container` (base `0fb500d`).
+Worktree: `~/workspace/src/Reborn-338-rbse-container`.
+Ordem do Elton (06/12 20:44): "Criar o formato novo" — contêiner novo (ex. CAT RBSE)
+que o Reborn aceita e o upstream rejeita. Retomada 06/12 ~21:00 após restart do
+runtime interromper a frente antes do commit; o código já estava escrito, sem commit.
 
-## Plano (de `memory/best-of-three-plano.md`, branch best-of-three 4252d87)
+## Design (Decide proposto, o QC valida)
 
-- **P0-7 Bitcrusher F38-BCSH**: DSP autocontido, 3 modos (Bitcrush / High Crush /
-  Sine Crush), rate 0–1 → 44,1 kHz a 1 kHz exponencial, bits 1–16 contínuo,
-  mix, level −24 a +6 dB. High Crush só acima de 250 Hz. UI: display de LEDs +
-  knobs RATE/BITS + seletor + MIX + fader LEVEL. Vive como unidade do Master
-  Rack (P0-2 — o DSP vai antes, sozinho). Aceitação: 3 modos soam diferentes;
-  bypass = silêncio no efeito; salvo no `.rbse`.
-- **P0-8 Medidores de pico + CLIP latch**: por sample, release 24 dB/s, hold de
-  pico 1 s, latch CLIP 3 s, clip em 0 dBFS. UI: 10 segmentos, vermelho ≥0 dB,
-  laranja ≥−6 dB, verde abaixo. Alimenta o medidor do Master Rack e a faixa MIX.
-  Aceitação: pico/hold/clip com os tempos certos; NaN/Inf acende clip.
+- Contêiner = `CAT ` + size + `RBSE` + a MESMA sequência de chunks do RB40.
+- Loader aceita RB40 e RBSE e parseia os chunks de forma idêntica
+  (`crates/rbs/src/lib.rs`: `Song.container: Container`, `parse` registra o
+  contêiner, `write` emite o registrado, `write_as` escreve o outro).
+- Writer preserva o contêiner carregado: um save nunca converte RBSE de volta
+  para RB40; a extensão do save escolhe (`menu.rs save_to_inner`:
+  `.rbse` → RBSE, outra → RB40; Save As para `.rbs` é o caminho de volta).
+- Extensão `.rbse`; conversão RB40 → RBSE pelo modelo (parse + write canônico):
+  `orb convert --to-rbse IN.rbs -o OUT.rbse`, com re-parse de validação.
+- Evidência da premissa em `~/workspace/research_notes/rbse-bloqueio-upstream.md`
+  (o `.rbse` antigo, RB40 + chunks do fork, NÃO bloqueava o upstream).
+- Bloqueio por formato, não DRM — qualquer um pode ler o código e converter de volta.
 
-## Referências lidas
+## Onde o contêiner aparece
 
-- F38 (deenbee/OpenRB-338, clone raso em /tmp/f38 — só leitura): `master_rack.rs`
-  l. 407–478 (CrushMode, BitcrushSettings, crush_sample), l. 1281–1284 (estado),
-  l. 1598–1604 + 1747–1773 (processamento), `docs/master_rack_dsp.md`.
-  Algoritmo: sample-and-hold na RATE + quantização (dura ou seno); High Crush =
-  split one-pole em 250 Hz (k = 1−exp(−2π·250/44100)), tritura só o agudo e
-  soma o grave de volta; mix + level no fim; pico do sinal triturado por bloco
-  para os LEDs.
-- Acid `meter.rs` (93 linhas): NÃO re-lido aqui (está no branch `feat/studio-v2`
-  do smldms/Acid-Recall, caminho exato não confirmado); implementação feita a
-  partir da especificação completa do plano (§ P0-8). Se o revisor exigir a
-  leitura do arquivo, é follow-up.
-- Motor nosso: `Frame::block` (`crates/orb-engine/src/frame/mod.rs`) — o
-  bitcrusher entra depois do ganho master, antes dos medidores master
-  (0x10013960); os medidores medem por sample o master pós-crush e cada canal
-  no ponto do `ch.peak` (0x100135FA). Desligado, nada muda no áudio.
-
-## Decides (não decidir sozinho — registar aqui)
-
-1. **Onde vivem os controles do bitcrusher na UI**: o Master Rack (P0-2) ainda
-   não existe; o painel skinnado dele é outra frente. Nesta frente os controles
-   vão numa janela egui "Master" (menu), com sliders/botões padrão + LEDs
-   desenhados — funcional e testável no web; a frente P0-2 re-skinna depois.
-2. **Chunk novo `BCSH` no `.rbse`**: segue o padrão dos chunks existentes
-   (RFXD/SMPL — versão u16 + corpo binário, falha de parse vira `Unknown`, a
-   música carrega). "Nada de formato novo" = nenhum formato de arquivo novo.
-3. **Medidores MIX**: os 4 canais ganham PeakMeter próprio no motor e vão no
-   Snapshot; a UI mostra na janela Master (a faixa MIX skinnada já tem os
-   meter bytes originais — trocar o desenho dela é trabalho da frente P0-2).
+- `rbs`: `Container::{Rb40,Rbse}`, `is_rbse_path`, `of_save_path`, testes novos.
+- `orb info`: texto `RBS 4.2 (RBSE container, Reborn only)`; `--json` `"format": "rbse"`.
+- `orb web-index`: caminha `.rbs` e `.rbse`; a linha da música traz `"rbse"`.
+- `orb-ui` browser: Open/Save lista `rbs`, `rbse`, `rbsx`; drop de `.rbse` abre
+  (`web.rs`); `standard_rbs` força RB40 com os chunks do fork removidos.
+- Docs: `docs/rbse.md` (novo, o formato) + `docs/web.md` (format `rbse`).
 
 ## Progresso
 
-- [x] Worktree + branch criados (197b566). Plano lido. Referência F38 lida.
-- [x] PASSO 1 — Bitcrusher: `orb-engine/src/bitcrush.rs` + `Frame::set_bitcrush`
-      + chunk `BCSH` (`rbs`) + `document.rs` + UI da janela Master + testes.
-      → commit `e656ea0` + push no `origin/bestofthree-p0-bitcrusher-meters`
-      (05/12 ~16:47). Rbs bcsh test: 1 passed.
-      Teste engine 05/12 ~17:15 (após 2 builds mortos por SIGTERM na VM
-      carregada): 8 passed, 1 failed — `high_crush_leaves_the_bass_clean`
-      (0.347 vs 0.5). Causa: DEFEITO DO TESTE, não do DSP — o teste
-      processava o mesmo buffer 4x in place, realimentando a rampa de
-      assentamento do one-pole como entrada; o DSP (split one-pole 250 Hz,
-      tritura só o alto, soma o grave) está certo per F38. Corrigido: refill
-      de 0.5 a cada bloco. Re-teste 05/12 ~17:30: **9 passed, 0 failed**
-      (8 unitários do bitcrusher + teste de frame; o 2º comando filtrou 0
-      testes — o teste de frame vive em `frame::tests::routing::`, não em
-      `frame::tests::`).
-- [x] PASSO 2 — Medidores: rascunho de aplicação em `/tmp/step2/draft.md`
-      APLICADO: `studio::meter::Meter` tornado `pub`; Frame ganha
-      `master_meter` + `channel_meter` (feed por sample no `block()`, master
-      pós-crush, canais no ponto do `ch.peak`); Snapshot ganha `master_peak`
-      + `channel_peak`; janela Master ganha 6 medidores de 10 segmentos
-      (L/R/303-1/303-2/808/909) + CLIP; teste `meters_clip_and_release`
-      (CLIP em bloco 1.5, hold 1.5, latch solto após 3 s de silêncio).
-      ACHADO DO CHECK (05/12 ~21:30): a UI do passo 1 NUNCA tinha compilado
-      (o passo 1 só rodou `check -p orb-engine`) — 5 erros E0502/E0503/E0596
-      em `master_window.rs` (labels dos sliders pegando `bc.*` emprestado
-      junto com `&mut bc.*`; `link.player()` precisa de `&mut`) + 1 warning
-      (import `BitcrushSettings` não usado). Corrigidos: labels pré-computados
-      antes do slider, `as_ref()` → `as_mut()`, import removido.
-      `cargo check -p orb-engine -p orb-player -p orb-ui`: OK (1m11s).
-      Teste engine 05/12 ~21:55 (re-rodado após restart do runtime que
-      interrompeu a 1ª tentativa sem deixar resultado; log vazio): **1 passed**
-      — `meters_clip_and_release` OK.
-      Teste orb-ui `master_window` (proc_8fb74e31037a): build do binário de
-      teste MORTO por SIGTERM em 05/12 ~23:52, após 130 min (exit signal 15,
-      oomKills 0 — o muro da VM, não OOM; último crate visto `moxcms`). O
-      teste NUNCA rodou. Re-run necessário, retoma do cache quente (370+
-      rlibs já compilados no target do worktree).
-      → commit 44c3994 + push (passo 2).
-- [ ] PENDENTE (bloqueio de VM, não de código): `cargo test -p orb-ui --lib
-      master_window`, `cargo test -p orb-engine --test corpus_golden` (4/4),
-      clippy. Comandos para o integrador, com a VM quieta, no worktree
-      `~/workspace/src/Reborn-338-bitcrusher-meters` (branch
-      `bestofthree-p0-bitcrusher-meters`): `CARGO_INCREMENTAL=0
-      CARGO_BUILD_JOBS=1 cargo test -p orb-ui --lib master_window`,
-      `CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1 cargo test -p orb-engine
-      --test corpus_golden`, `cargo clippy -p orb-engine -p orb-player
-      -p orb-ui --all-targets -- -D warnings`. `scripts/qc.sh --ui` não
-      roda nesta VM (sem headers ALSA) — já registrado.
-- [x] GATES VERDES (06/12/2026, frente de gates, HEAD `2ee1392` — re-run no
-      worktree original, cache quente, `CARGO_BUILD_JOBS=1`, um alvo por vez):
-      fmt pinado limpo; `cargo check -p orb-ui` limpo; wasm lib check limpo
-      (5m); clippy `-p orb-engine -p orb-player -p orb-ui --all-targets
-      -D warnings` limpo; art check 405 parts × 3 escalas, 0 problemas;
-      lib orb-ui **241 passed, 0 failed, 1 ignored**; `master_window` **4/4**;
-      engine bitcrush 9/9 + meters 1/1; rbs bcsh 1/1; `corpus_golden` **4/4**;
-      menu **80/80**, interaction **23/23**, rbsx **2/2**, classic **9/9**;
-      wired **39/6**, skin **0/2**, part_textures **1/1** — exatamente as 9
-      conhecidas, nomes conferidos com `~/workspace/ui-known9.log`, sem
-      crescer. `frame_cost` falha com 1018 shapes — PRÉ-EXISTENTE na base
-      `197b566` (mesmo número medido pelo revisor do 808-fill), Decide aberto;
-      o main já tem os tetos elevados pelo layout, o rebase reconcilia.
-      4 defeitos reais achados pelos gates e corrigidos (commits no branch):
-      fmt dos sliders da Master (`dd8bf11`); blank line pós-doc-comment em
-      `orb-ui-art/layout.rs:838` — pré-existente na base, diff zero do branch
-      (`a5d9036`); 6 call sites de `compose` em `tests/menu.rs` sem o 9º arg
-      `bcsh` — o alvo `menu` NEM COMPILAVA (`803b1dd`); literal `0.063_095_734`
-      com precisão excessiva para f32 em `bitcrush.rs:331` (`1b37e47`); boundary
-      do teste do medidor — f32 0.001 está acima de -60 dB, `lit_segments`
-      devolve 1, não 0 (`2ee1392`). QC skill rodada: **APROVADO** (caveats:
-      `qc.sh --ui` não roda nesta VM; `frame_cost` pré-existente na base).
-      PRONTO PARA REVISÃO (o revisor independente vem depois, por mim).
-      Nota: `studio/meter.rs` JÁ implementa a semântica do P0-8 (release
-      24 dB/s, hold 1 s, latch CLIP 3 s, NaN/Inf acende clip) e o Studio já
-      alimenta 8 medidores — mas só quando há Studio, e a UI nunca lê
-      `meter_readings()`. O passo 2 REUSA `studio::meter::Meter` no Frame
-      (tornar `pub`), para todo frame ter medidor, e expõe no Snapshot.
-- [ ] Gates: fmt nightly-2026-10-18, clippy, testes-alvo, corpus_golden.
-      QC skill antes de reportar.
+- [x] Revisão do diff inteiro: completo e correto; `compose` clona a base, então
+      o `container` sobrevive ao save; `save_to_inner` sobrescreve pela extensão.
+- [x] Correção 1 — teste `parse_rejects_what_is_neither_rb40_nor_rbse`
+      (`rbs/src/lib.rs`): `b"this is not a song"` morre no `read_chunks`
+      (size overrun) antes do check de catálogo; o teste agora usa um chunk
+      bem-formado não-catalogo para a mensagem e só exige erro para o lixo.
+- [x] Correção 2 — fmt pinado: `webindex.rs`, `convert.rs`, `main.rs` (doc).
+- [x] Correção 3 — contagem em `docs/rbse.md`: 64 → 65 músicas na Elton Matic
+      (Visceral entrou 06/12 21:02).
+- [x] Correção 4 — defeito PRÉ-EXISTENTE na base `0fb500d`, fora do diff:
+      `orb-ui/src/collection.rs:833` construía `webindex::Options` sem os campos
+      `owner`/`exclude_dirs` (commit `3233e8f`); o alvo lib test nem compilava.
+      Fix idêntico ao da frente elton-matic-first (já no main `474384c`):
+      `owner: "pingw33n"`, `exclude_dirs: &[]` — o rebase sobre o main novo
+      resolve sem conflito.
+- [x] Gates (VM carregada, `CARGO_BUILD_JOBS=1`, um alvo por vez):
+      `cargo test -p rbs` 43 passed, 0 failed (incl. 2 testes novos de RBSE);
+      `cargo test -p orb-cli` 111 passed, 0 failed (incl. 2 testes de convert);
+      fmt `nightly-2026-10-18` limpo; clippy `-p rbs -p orb-cli -p orb-ui
+      --all-targets -D warnings` limpo; `cargo check -p orb-ui --lib
+      --target wasm32-unknown-unknown` limpo (20m38s).
+- [x] Verificação de rejeição (empírica, harness avulso `/tmp/rbse-reject`,
+      dep por caminho do `rbs` do upstream, checkout do upstream NÃO modificado,
+      limpo): upstream rejeita `/tmp/Silent.rbse` com
+      "chunk file at offset 0: not an RB40 song"; o mesmo harness aceita o
+      `.rbs` original (controle, título "" tempo 140000). `orb info` no
+      `.rbse` abre: `RBS 4.1 (RBSE container, Reborn only)`, 140.000 BPM.
+- [x] `cargo test -p orb-engine --test corpus_golden`: **4/4** — músicas antigas
+      byte-idênticas (o caminho RB40 do parse não mudou, só a mensagem de erro).
+- [ ] `cargo test -p orb-ui --lib` NÃO rodado: compilação do binário de teste
+      (opt-level 3 + winit/wgpu) ainda em andamento após ~85 min sob carga da VM;
+      morto por SIGTERM para não travar a frente — os artefatos ficam no cache e
+      o re-run retoma. Evidência de compilação no lugar: clippy `--all-targets`
+      (que compila o mesmo alvo de teste, incl. o fix de `collection.rs`) limpo.
+- [x] QC (`qc-reborn-338` + `skill-master-desenvolvimento` → `reborn-qc-gates`):
+      **APROVADO com ressalvas** — ver abaixo.
+- [ ] Commit + push do branch. SEM merge, SEM deploy, SEM converter as 65 músicas
+      (a conversão é o passo seguinte, depois do revisor).
+
+## QC — veredito APROVADO com ressalvas (06/12)
+
+- Gates com evidência: rbs 43/0, orb-cli 111/0, corpus_golden 4/4, fmt pinado
+  limpo, clippy `-p rbs -p orb-cli -p orb-ui --all-targets -D warnings` limpo,
+  wasm lib check limpo. Rejeição empírica: upstream rejeita o `.rbse` com
+  "not an RB40 song", controle `.rbs` aceito; `orb info`/`orb convert` ao vivo.
+- Ressalva 1: `cargo test -p orb-ui --lib` não rodado (acima); a lista das 9
+  falhas conhecidas (+ `frame_cost`) não foi re-verificada nesta frente — o
+  revisor/integrador re-roda do cache quente.
+- Ressalva 2: `qc-reborn-338` item 4 e `reborn-qc-gates` (compatibilidade)
+  ainda descrevem o `.rbse` ANTIGO (".rbse é um `.rbs` válido + chunk extra");
+  o design novo (contêiner CAT RBSE) o substitui por ordem do Elton
+  (06/12 20:44) — as skills precisam de atualização, não é defeito do código.
+  "Exportar .rbs padrão" existe (`standard_rbs`, força RB40).
+- Ressalva 3: `scripts/qc.sh --ui` não roda nesta VM (sem headers ALSA) — já
+  registrado. Skins não tocadas. Um commit por tarefa; assunto ≤72; sem `#N`;
+  sem push no main; sem deploy (ordem do brief).
+- Observação de processo (regra do `reborn-qc-gates`): o QC cita a skill de
+  dev (`skill-master-desenvolvimento` → `reborn-qc-gates`), além da
+  `qc-reborn-338` — citação feita aqui.
+- Sem `Task: task-NNN` no commit: o brief desta frente não trouxe número de
+  tarefa do backlog.
+
+## Notas
+
+- Main andou durante a frente: `0fb500d` → `474384c` (Elton Matic em primeiro
+  mergeado 21:49). O branch precisa de rebase no merge; o fix de `collection.rs`
+  já está no main, sem conflito esperado.
+- `scripts/qc.sh --ui` não roda nesta VM (sem headers ALSA) — já registrado.
+- QC skill `qc-reborn-338` item 4 ainda descreve o `.rbse` antigo (".rbse é um
+  `.rbs` válido + chunk extra"); o design novo (contêiner CAT RBSE) o substitui
+  por ordem do Elton (06/12 20:44) — caveat do QC, não defeito.
+- Restart do runtime no meio da frente matou o 1º `cargo clippy` sem deixar
+  resultado (log vazio); re-rodado do zero e passou.

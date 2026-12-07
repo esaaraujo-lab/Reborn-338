@@ -1586,7 +1586,7 @@ impl crate::app::App {
             .extension()
             .map(|x| x.to_string_lossy().to_ascii_lowercase());
         match ext.as_deref() {
-            Some("rbs") => {
+            Some("rbs" | "rbse") => {
                 let path = Path::new(SONGS_DIR).join(safe_name(name));
                 match orb_cli::fs::write(&path, bytes) {
                     Ok(()) => self.web_open_song(&path),
