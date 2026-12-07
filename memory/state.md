@@ -3,6 +3,12 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-07 (Tooltips dos 4 knobs da F2 — branch sampler-707-f2-tooltips — no main)
+
+- O quê: na verificação ao vivo da F2 os 4 knobs novos estavam sem rótulo visível e sem tooltip. Elton escolheu tooltip (não rótulo impresso). Branch `sampler-707-f2-tooltips` (1 commit, `d17c5a0`) sobre o main `9e1fe7f`: `crates/orb-ui/src/controller.rs` (+90 linhas) — `last_step_tip`, `scale_lane_tip`, `shuffle_lane_tip`, `scale_common_tip` (tabela de ticks 96/64/48/24 igual à do motor; lane 0 herda o comum; shuffle 255 = global, 0 = sem swing; last step 15 = fileira cheia), ligados numa cadeia `if`/`else if` (o `on_hover_text` consome a resposta, só um tooltip por knob) e teste novo `f2_knob_tips_name_the_knob_and_its_value`. Push main `9e1fe7f..d17c5a0`.
+- Revisor independente: MERGE (sem defeitos; valores conferidos contra o motor). QC: APROVADO. Gates: fmt pinado limpo, check orb-ui limpo, wasm lib check limpo, clippy `-p orb-ui -p orb-ui-art` limpo, orb-ui lib 256/0/1 (255 da F2 + 1 teste novo), corpus 4/4.
+- Depois do deploy, verificar ao vivo: no 707, passar o mouse nos 4 knobs e ler os tooltips (nome + valor da lane selecionada).
+
 ## 2026-12-07 (Integração da F2 do 707 — branch sampler-707-f2 — no main)
 
 - O quê: sequenciador da RBR 707, funções 1–6 do plano (`memory/sampler-707-plano.md` §4): LAST STEP por lane, variações A–H, SCALE, shuffle por voz, SUB-STEP, FLAM 9 tipos em ms (`FLAM_MS = [0,20,24,28,32,36,40,44,48]`), tudo DUPLICADO no 707 (sem refatoração compartilhada; `seq.rs` e `tr909.rs` intocados), motor 909 + samples 707 (correção do Elton 22:52). Branch `sampler-707-f2` (7 commits) rebasada no main `45462dc` → `fb388d6` pelo supervisor (conflitos só nos previews PNG, resolvidos pegando os do main e regenerando; o commit `0c04e46` caiu vazio no rebase). Push main `45462dc..fb388d6`.
