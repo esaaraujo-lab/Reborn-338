@@ -74,8 +74,7 @@ fn ctl<'a>(cs: &'a [Ctl], id: &str, kind: &str) -> &'a Ctl {
 /// (`tr808.flip`, `tr808.mute*`/`solo*`, `tr909.flip`, `tr909.mute*`/`solo*`, `mix808.*`,
 /// `mix909.*`); and the classic skin's own step editor (`tb303_N.edit_step`, `back`, `step`,
 /// `rest_led`) and its accent flag (`tb303_N.accent`, the modern skin's `accent_flag`)
-/// are classic-only; the 808's mod window (`tr808.mod_view`) is classic-only
-/// too — the modern skin removed it (the ReBirth plaque); nothing else differs.
+/// are classic-only; nothing else differs.
 #[test]
 fn the_classic_skin_has_the_modern_controls() {
     let modern = controls(&*orb_ui::skin::svg::modern());
@@ -140,9 +139,6 @@ fn the_classic_skin_has_the_modern_controls() {
                     | "tb303_2.step"
                     | "tb303_1.rest_led"
                     | "tb303_2.rest_led"
-                    // the 808's mod window: the modern skin removed it, the
-                    // classic skin keeps its frozen layout
-                    | "tr808.mod_view"
             )
         })
         .map(key)
@@ -743,9 +739,12 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
 
 /// The classic-modern skin: the five-row classic-modern table (303-1, 303-2,
 /// 707, 808, 909 — 624 x 625, the 707 row in the 707's look) drawn with the
-/// modern part set. The 303 rows keep the classic's control ids, the 808/909
-/// rows keep theirs (shifted down a row), and the 707 row adds the sampler's
-/// ids. View switches to it and the choice is kept (`theme = "classic-modern"`).
+/// modern part set. The 303 rows use the RBR 303's control ids (the VST
+/// standard, like Modern: the sub-oscillator, the LFO knobs, the step LEDs,
+/// `generate`), not the classic's step editor (`edit_step`, `back`, `step`,
+/// `rest_led`, classic-only); the 808/909 rows keep their ids (shifted down
+/// a row), and the 707 row adds the sampler's ids. View switches to it and
+/// the choice is kept (`theme = "classic-modern"`).
 #[test]
 fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     let classic = orb_ui::skin::svg::classic();
@@ -760,9 +759,38 @@ fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     let classic_ids = ids(&*classic);
     let modern_ids = ids(&*modern);
     // every classic control is in the classic-modern skin (the 808/909 rows
-    // shifted down a row, the same ids)
+    // shifted down a row, the same ids), but the classic's step editor
+    // (`edit_step`, `back`, `step`, `rest_led`): the classic-modern 303 rows
+    // are the RBR 303's, not the classic's
     for id in &classic_ids {
-        assert!(modern_ids.contains(id), "{id}");
+        if matches!(
+            id.as_str(),
+            "tb303_1.edit_step"
+                | "tb303_2.edit_step"
+                | "tb303_1.back"
+                | "tb303_2.back"
+                | "tb303_1.step"
+                | "tb303_2.step"
+                | "tb303_1.rest_led"
+                | "tb303_2.rest_led"
+        ) {
+            assert!(!modern_ids.contains(id), "{id}");
+        } else {
+            assert!(modern_ids.contains(id), "{id}");
+        }
+    }
+    // the 303 rows are the RBR 303's: the sub-oscillator, an LFO knob, a step
+    // LED and `generate`, which the classic skin lacks
+    for id in [
+        "tb303_1.sub",
+        "tb303_1.cutoff_lfo",
+        "tb303_1.stepled1",
+        "tb303_1.generate",
+        "tb303_2.sub",
+        "tb303_2.generate",
+    ] {
+        assert!(modern_ids.contains(&id.to_string()), "{id}");
+        assert!(!classic_ids.contains(&id.to_string()), "{id}");
     }
     // plus the 707 row's controls, which the classic skin lacks
     for id in [

@@ -448,7 +448,7 @@ pub fn classic() -> Arc<SvgSkin> {
 /// (`assets/ui/classic-modern.tsv`) drawn with the modern part set, so the
 /// panel keeps the classic's places and wears our look, with the 707 row in
 /// the 707's look. The modern set carries the classic-modern table's every
-/// part (the wood rails whole, the mod-view frame and glass) for this skin.
+/// part (the wood rails whole) for this skin.
 pub fn classic_modern() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {

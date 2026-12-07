@@ -1191,10 +1191,11 @@ fn wood(out: &mut Vec<Part>) {
     }
 }
 
-/// The classic table's mod-view frame and its glass (`mod_view`, `mod_view_glass`): the
-/// splash picture's dark frame (the kit's name under it) and the gradient over the picture.
-/// The modern table has no mod view; the classic and classic-modern skins draw their splash
-/// through these parts.
+/// The classic table's mod-view frame and its glass (`mod_view`, `mod_view_glass`):
+/// the splash picture's dark frame (the kit's name under it) and the gradient
+/// over the picture. No table uses them now (the frame covered the 808 row's
+/// right end in the classic skins, so it was dropped); the parts stay for the
+/// classic set's completeness.
 fn mod_view_parts(out: &mut Vec<Part>) {
     out.push(Part::with_bleed("mod_view", 84.4, 106.0, 1.0, |s| {
         rect(s, 0.4, 0.4, 84.4, 106.0, 2.2, "#000", r#"opacity="0.55""#);
@@ -3960,6 +3961,26 @@ fn mix_column_bg_light(s: &mut Svg) {
     }
 }
 
+/// A classic family's MIX column, 70 x 115: the 707's light face with the
+/// routing labels placed for the classic column's controls (the toggles'
+/// labels below their toggles, PAN below the pan knob, DLY below the delay
+/// knob, the channel's name at the foot). `ch` is the channel, 1..=4.
+fn mix_column_bg_wide(s: &mut Svg, ch: u8) {
+    plate(s, 0.0, 0.0, 70.0, 115.0, "#D8D9D3");
+    grain(s, (0.0, 0.0, 70.0, 115.0), 538.0, 625.0, &GRAIN_GRAY);
+    plate_edges(s, 0.0, 0.0, 70.0, 115.0);
+    rect(s, 2.0, 2.0, 66.0, 18.0, 2.0, "#20242a", "");
+    text(s, 35.0, 13.2, "MIX", 6.0, St::plain("#fbfbf8"), "");
+    let dark = St::plain("#1A1A1A");
+    // each routing label below its toggle, in the gap before the next control
+    text(s, 19.0, 50.0, "PAN", 5.2, dark, "");
+    text(s, 54.0, 36.0, "DIST", 5.2, dark, "");
+    text(s, 54.0, 54.0, "PCF", 5.2, dark, "");
+    text(s, 54.0, 72.0, "COMP", 5.2, dark, "");
+    text(s, 51.0, 104.0, "DLY", 5.2, dark, "");
+    text(s, 35.0, 112.0, &format!("CH{ch}"), 6.2, dark, "");
+}
+
 fn mix303_parts(out: &mut Vec<Part>) {
     for name in ["bg_mix303", "bg_mix808", "bg_mix909", "bg_mixs3m"] {
         out.push(Part::new(name, 70.0, 115.0, mix_column_bg));
@@ -3969,6 +3990,21 @@ fn mix303_parts(out: &mut Vec<Part>) {
     // the RBR 303's MIX column: the 707's light MIX column (the mixer follows
     // the 707's color standard), under the 303's own name
     out.push(Part::new("bg_mix303_303", 70.0, 115.0, mix_column_bg_light));
+    // the 808's MIX column, same light face: the 808's was the last dark one
+    out.push(Part::new("bg_mix808_808", 70.0, 115.0, mix_column_bg_light));
+    // the classic family's MIX columns, 70 px wide (the 44 px `bg_mixer_1..4`
+    // stretched to 70 cut the DIST routing label at the edge and overlapped
+    // the CHn foot): the 707's light face with the routing labels placed for
+    // the classic column's controls (the toggles' labels below their toggles,
+    // PAN below the pan knob, DLY below the delay knob, CHn at the foot)
+    for ch in 1..=4 {
+        out.push(Part::new(
+            format!("bg_mixer_wide_{ch}"),
+            70.0,
+            115.0,
+            move |s| mix_column_bg_wide(s, ch),
+        ));
+    }
     // the channel's activity LED (green while the channel sounds; a click mutes it)
     // and its SOLO LED (amber)
     for (state, on) in [("off", false), ("on", true)] {

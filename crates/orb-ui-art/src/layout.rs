@@ -630,9 +630,10 @@ fn mix303(b: &mut Builder, r: usize) {
 
 /// The 808 row's MIX column (the ORB-338X mixer's channel 3, meter 8 like the
 /// ORB's mixer3): the mixer only, no effects slots (Elton 05/12 — the effects
-/// already live in the top FX rack).
+/// already live in the top FX rack). The light face, like the 303s' and the
+/// 909's: the mixer follows the 707's color standard in every row.
 fn mix808(b: &mut Builder) {
-    mix_column(b, "mix808", "bg_mix808", 395.0, 8, 0.0, 0.0, false);
+    mix_column(b, "mix808", "bg_mix808_808", 395.0, 8, 0.0, 0.0, false);
 }
 
 /// The 909 row's MIX column (the ORB-338X mixer's channel 4, meter 3 like the

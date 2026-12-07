@@ -25,7 +25,7 @@ mix303_2.bg	mix303_2	bg	bg_mix303_303	538	280	70	115
 pattern3.bg	pattern3	bg	bg_pattern_3	16	395	70	115
 tr808.bg	tr808	bg	bg_tr808	90	395	518	115
 tr808f.bg	tr808f	bg	bg_tr808_flip	90	395	518	115
-mix808.bg	mix808	bg	bg_mix808	538	395	70	115
+mix808.bg	mix808	bg	bg_mix808_808	538	395	70	115
 pattern4.bg	pattern4	bg	bg_pattern_909	16	510	70	115
 tr909.bg	tr909	bg	bg_tr909_909	90	510	518	115
 tr909f.bg	tr909f	bg	bg_tr909_flip_909	90	510	518	115

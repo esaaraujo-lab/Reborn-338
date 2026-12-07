@@ -6,16 +6,16 @@ transport.bg	transport	bg	bg_transport	16	0	592	50	plugin=bg_transport_plugin
 logo	transport	logo	logo	474	1	134	48
 pattern1.bg	pattern1	bg	bg_pattern_1	16	50	70	115
 tb303_1.bg	tb303_1	bg	bg_tb303	90	50	366	115
-mixer1.bg	mixer1	bg	bg_mixer_1	456	50	70	115
+mixer1.bg	mixer1	bg	bg_mixer_wide_1	456	50	70	115
 pattern2.bg	pattern2	bg	bg_pattern_2	16	165	70	115
 tb303_2.bg	tb303_2	bg	bg_tb303	90	165	366	115
-mixer2.bg	mixer2	bg	bg_mixer_2	456	165	70	115
+mixer2.bg	mixer2	bg	bg_mixer_wide_2	456	165	70	115
 pattern3.bg	pattern3	bg	bg_pattern_3	16	280	70	115
 tr808.bg	tr808	bg	bg_tr808	90	280	366	115
-mixer3.bg	mixer3	bg	bg_mixer_3	456	280	70	115
+mixer3.bg	mixer3	bg	bg_mixer_wide_3	456	280	70	115
 pattern4.bg	pattern4	bg	bg_pattern_4	16	395	70	115
 tr909.bg	tr909	bg	bg_tr909	90	395	366	115
-mixer4.bg	mixer4	bg	bg_mixer_4	456	395	70	115
+mixer4.bg	mixer4	bg	bg_mixer_wide_4	456	395	70	115
 master.bg	master	bg	bg_master	526	50	82	98
 pcf.bg	pcf	bg	bg_pcf	526	148	82	111
 delay.bg	delay	bg	bg_delay	526	259	82	93
@@ -244,7 +244,6 @@ tr808.slot4_switch	tr808	vswitch	switch_808_1	193	335	11	17
 tr808.slot5_switch	tr808	vswitch	switch_808_1	215	335	11	17
 tr808.slot6_switch	tr808	vswitch	switch_808_0	236	335	11	17
 tr808.slot7_switch	tr808	vswitch	switch_808_0	259	335	11	17
-tr808.mod_view	tr808	modview	mod_view	367.2	284.2	84.4	106	glass=mod_view_glass picture=4.2,3.7,76,76 name=2,86,80.4,19 font=6.6 ink=e8e2c2
 tr808.select_bd	tr808	area	sel808_BD	123.6	352.6	17.8	9.2
 tr808.step1	tr808	steps	step808_red_on	106	370.2	12.6	19
 tr808.step2	tr808	steps	step808_red_off	122	370.2	12.6	19
@@ -292,22 +291,22 @@ tr909.rc_tune	tr909	knob	knob_909	434	449	12	12	span=41
 tr909.flam	tr909	knob	knob_909	99	471	12	12	span=41
 tr909.flam_button	tr909	toggle	toggle_flam_on	97.6	487.6	14.8	14.8
 tr909.select_bd	tr909	area	sel909_BD	116.8	399.6	39.6	9.2
-tr909.step1	tr909	steps	step909_2	119	480.4	16.4	16.8
-tr909.step2	tr909	steps	step909_0	140	480.4	16.4	16.8
-tr909.step3	tr909	steps	step909_0	161	480.4	16.4	16.8
-tr909.step4	tr909	steps	step909_0	182	480.4	16.4	16.8
-tr909.step5	tr909	steps	step909_2	203	480.4	16.4	16.8
-tr909.step6	tr909	steps	step909_0	224	480.4	16.4	16.8
-tr909.step7	tr909	steps	step909_0	245	480.4	16.4	16.8
-tr909.step8	tr909	steps	step909_0	266	480.4	16.4	16.8
-tr909.step9	tr909	steps	step909_2	287	480.4	16.4	16.8
-tr909.step10	tr909	steps	step909_0	308	480.4	16.4	16.8
-tr909.step11	tr909	steps	step909_3	329	480.4	16.4	16.8
-tr909.step12	tr909	steps	step909_0	350	480.4	16.4	16.8
-tr909.step13	tr909	steps	step909_2	371	480.4	16.4	16.8
-tr909.step14	tr909	steps	step909_0	392	480.4	16.4	16.8
-tr909.step15	tr909	steps	step909_1	413	480.4	16.4	16.8
-tr909.step16	tr909	steps	step909_0	434	480.4	16.4	16.8
+tr909.step1	tr909	steps	step909r_2	119	480.4	16.4	16.8
+tr909.step2	tr909	steps	step909r_0	140	480.4	16.4	16.8
+tr909.step3	tr909	steps	step909r_0	161	480.4	16.4	16.8
+tr909.step4	tr909	steps	step909r_0	182	480.4	16.4	16.8
+tr909.step5	tr909	steps	step909r_2	203	480.4	16.4	16.8
+tr909.step6	tr909	steps	step909r_0	224	480.4	16.4	16.8
+tr909.step7	tr909	steps	step909r_0	245	480.4	16.4	16.8
+tr909.step8	tr909	steps	step909r_0	266	480.4	16.4	16.8
+tr909.step9	tr909	steps	step909r_2	287	480.4	16.4	16.8
+tr909.step10	tr909	steps	step909r_0	308	480.4	16.4	16.8
+tr909.step11	tr909	steps	step909r_3	329	480.4	16.4	16.8
+tr909.step12	tr909	steps	step909r_0	350	480.4	16.4	16.8
+tr909.step13	tr909	steps	step909r_2	371	480.4	16.4	16.8
+tr909.step14	tr909	steps	step909r_0	392	480.4	16.4	16.8
+tr909.step15	tr909	steps	step909r_1	413	480.4	16.4	16.8
+tr909.step16	tr909	steps	step909r_0	434	480.4	16.4	16.8
 mixer1.mute	mixer1	toggle	power_mix_on	459	54	17	14
 mixer1.meter	mixer1	meter	meter_14x14_2	507	54	14	14	map=0,1,1,1,2,2,2,3,3,4,4
 mixer1.pan	mixer1	knob	knob_gray	466	75	18	19	span=64

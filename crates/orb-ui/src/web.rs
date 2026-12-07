@@ -1224,12 +1224,21 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
             settings.set_theme_for_session(t);
         }
         Ok(None) => {}
-        Err(v) => web_sys::console::warn_1(
-            &format!(
-                "OpenRB-338: ?skin={v}: not a skin (classic, classic-modern, modern), ignored"
-            )
-            .into(),
-        ),
+        Err(v) => {
+            web_sys::console::warn_1(
+                &format!(
+                    "OpenRB-338: ?skin={v}: not a skin (classic, classic-modern, modern), ignored"
+                )
+                .into(),
+            );
+            // an unknown skin is a visible error, not a silent fall back to
+            // Modern: the page's error box says so, and the app still loads
+            // Modern below
+            show_error_box(&format!(
+                "?skin={v} is not a skin. Use ?skin=modern, ?skin=classic or \
+                 ?skin=classic-modern. Loading Modern."
+            ));
+        }
     }
     let initial_link = crate::collection::Link::parse(&search);
     let initial_radio = crate::collection::radio_param(&search);
