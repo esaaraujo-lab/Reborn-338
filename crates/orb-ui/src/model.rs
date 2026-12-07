@@ -452,6 +452,13 @@ pub struct Panel {
     /// flam type and sub-step per lane — the Settings box's `sampler_ext`, built
     /// from this on every edit alongside the patterns.
     pub sampler_ext: [rbs::SmplPatternExt; 32],
+    /// The 707's song events (SMPL v3): the part changes and knob moves recorded
+    /// in song mode, sorted by bar. In song mode the 707 follows them bar by
+    /// bar; an old song reads with none, so it plays pattern 0 as before.
+    pub sampler_song: Vec<rbs::SmplSongEvent>,
+    /// The last bar the song events were applied for (-1: none yet); the frame
+    /// hook applies a bar once, when the transport enters it.
+    pub sampler_song_bar: i32,
     /// The loaded sample of each instrument lane, by lane 0..=10 (BD..RC).
     pub sampler_samples: [Option<SampleRef>; 11],
     /// The row's own PCF's pattern step (1..=25), the S·PCF plate's display.
@@ -825,6 +832,8 @@ impl Panel {
             sampler_enabled: true,
             sampler_patterns: orb_engine::studio::sampler::default_patterns(),
             sampler_ext: std::array::from_fn(|_| rbs::SmplPatternExt::default()),
+            sampler_song: Vec::new(),
+            sampler_song_bar: -1,
             sampler_samples: std::array::from_fn(|_| None),
             s3m_pcf_pattern: 25,
             s3m_delay_steps: 3,
@@ -1090,6 +1099,18 @@ impl Panel {
             let old = self.knobs.insert(id.into(), p).unwrap_or(-1);
             if old < 0 || old != p {
                 self.emit(Event::Studio(StudioUiEvent::Edit));
+                // song mode + recording: the knob move is a song event at this
+                // bar, so it replays there (the 707's automation, SMPL v3).
+                // The F2 sequencer knobs (last step, scale, shuffle) map to no
+                // parameter byte and are not recorded: they live per pattern.
+                if self.transport.recording
+                    && self.transport.song_mode
+                    && let Some(name) = id.strip_prefix("ondamoler.")
+                    && let Some(byte) = sampler_knob_byte(name)
+                {
+                    let value = ((p * 127 + 500) / 1000).clamp(0, 127) as u8;
+                    self.record_sampler_param(byte, value);
+                }
             }
             return;
         }
@@ -1241,6 +1262,102 @@ impl Panel {
     /// shuffle, scale, flam type and sub-step per lane.
     pub fn sampler_ext(&self) -> &rbs::SmplPatternExt {
         &self.sampler_ext[usize::from(self.sampler_pattern)]
+    }
+
+    /// The transport's bar, 0-based (`BAR` ticks a bar; the display adds 1).
+    pub fn song_bar(&self) -> i32 {
+        (self.transport.position / BAR).clamp(0, 999)
+    }
+
+    /// The 707 pattern in force at `bar`: the latest pattern event at or
+    /// before it, or pattern 0 when the song has none.
+    pub fn sampler_song_pattern(&self, bar: i32) -> u8 {
+        let mut pattern = 0u8;
+        for e in &self.sampler_song {
+            if e.bar as i32 > bar {
+                break;
+            }
+            if let rbs::SmplSongEventKind::Pattern(p) = e.kind {
+                pattern = p;
+            }
+        }
+        pattern
+    }
+
+    /// The 707 knob value (0..=127) in force at `bar` for the 909 parameter
+    /// byte `ctrl`: the latest parameter event at or before it, or `None`
+    /// when the song has none (the knob keeps its value).
+    pub fn sampler_song_param(&self, bar: i32, ctrl: usize) -> Option<u8> {
+        let mut value = None;
+        for e in &self.sampler_song {
+            if e.bar as i32 > bar {
+                break;
+            }
+            if let rbs::SmplSongEventKind::Param { ctrl: c, value: v } = e.kind
+                && usize::from(c) == ctrl
+            {
+                value = Some(v);
+            }
+        }
+        value
+    }
+
+    /// Apply the song events in force at `bar` (song mode only): the pattern
+    /// and, per knob, the latest recorded value. A knob with no event keeps
+    /// its value. Writes the knobs directly (not through `set_knob`, which
+    /// would re-record them) and emits one Edit, so the settings box carries
+    /// the bar's state to the engine.
+    pub fn apply_sampler_song_bar(&mut self, bar: i32) {
+        self.sampler_song_bar = bar;
+        let mut changed = false;
+        let pattern = self.sampler_song_pattern(bar);
+        if pattern != self.sampler_pattern {
+            self.sampler_pattern = pattern;
+            self.sampler_bank = pattern / 8;
+            changed = true;
+        }
+        for (name, byte) in SAMPLER_KNOB_BYTES {
+            let Some(v) = self.sampler_song_param(bar, byte) else {
+                continue;
+            };
+            let pos = (i32::from(v) * 1000) / 127;
+            let id = format!("ondamoler.{name}");
+            if self.knobs.get(&id).copied().unwrap_or(-1) != pos {
+                self.knobs.insert(id, pos);
+                changed = true;
+            }
+        }
+        if changed {
+            self.emit(Event::Studio(StudioUiEvent::Edit));
+        }
+    }
+
+    /// Record the selected pattern as a song event at the transport's bar
+    /// (song mode + recording): it replaces any pattern event already at
+    /// that bar, so a re-take overwrites the take. Sorted by bar.
+    pub fn record_sampler_pattern(&mut self) {
+        let bar = self.song_bar() as u32;
+        let pattern = self.sampler_pattern;
+        self.sampler_song
+            .retain(|e| !(e.bar == bar && matches!(e.kind, rbs::SmplSongEventKind::Pattern(_))));
+        self.sampler_song
+            .push(rbs::SmplSongEvent::pattern(bar, pattern));
+        self.sampler_song.sort_by_key(|e| e.bar);
+    }
+
+    /// Record a knob move as a song event at the transport's bar (song mode +
+    /// recording): the 909 parameter byte `ctrl` at `value` (0..=127). It
+    /// replaces any event for that knob already at that bar.
+    pub fn record_sampler_param(&mut self, ctrl: usize, value: u8) {
+        let bar = self.song_bar() as u32;
+        let ctrl = ctrl as u8;
+        self.sampler_song.retain(|e| {
+            !(e.bar == bar
+                && matches!(e.kind, rbs::SmplSongEventKind::Param { ctrl: c, .. } if c == ctrl))
+        });
+        self.sampler_song
+            .push(rbs::SmplSongEvent::param(bar, ctrl, value));
+        self.sampler_song.sort_by_key(|e| e.bar);
     }
 
     /// The last step (0..=15) of `lane` in the selected pattern; 15 is the full row.
@@ -1523,6 +1640,8 @@ impl Panel {
     pub fn apply_smpl(&mut self, smpl: &rbs::Smpl) -> Vec<String> {
         *self.sampler_patterns = smpl.patterns;
         self.sampler_ext = smpl.ext;
+        self.sampler_song = smpl.song.clone();
+        self.sampler_song_bar = -1;
         self.sampler_pattern = 0;
         self.sampler_bank = 0;
         self.sampler_inst = 1;
@@ -1552,6 +1671,8 @@ impl Panel {
     pub fn clear_sampler(&mut self) {
         self.sampler_patterns = orb_engine::studio::sampler::default_patterns();
         self.sampler_ext = std::array::from_fn(|_| rbs::SmplPatternExt::default());
+        self.sampler_song = Vec::new();
+        self.sampler_song_bar = -1;
         self.sampler_enabled = true;
         self.sampler_samples = std::array::from_fn(|_| None);
         self.sampler_pattern = 0;
@@ -2001,6 +2122,11 @@ impl Panel {
             let b: u8 = n.parse().unwrap_or(1);
             self.sampler_pattern = (b - 1) + 8 * self.sampler_bank;
             self.emit(Event::Studio(StudioUiEvent::Edit));
+            // song mode + recording: the part change is a song event at this
+            // bar, so it replays there (the 707's arrangement, SMPL v3).
+            if self.transport.recording && self.transport.song_mode {
+                self.record_sampler_pattern();
+            }
         } else if let Some(letter) = name.strip_prefix("bank") {
             self.sampler_bank = letter.as_bytes()[0] - b'A';
             self.emit(Event::Studio(StudioUiEvent::Edit));
@@ -2750,6 +2876,100 @@ mod tests {
         t.stop();
         assert_eq!(t.position, 0);
         assert_eq!(t.bar_display(), 1);
+    }
+
+    #[test]
+    fn sampler_song_pattern_follows_the_latest_event() {
+        let mut p = Panel::new();
+        p.sampler_song = vec![
+            rbs::SmplSongEvent::pattern(2, 5),
+            rbs::SmplSongEvent::pattern(0, 1),
+            rbs::SmplSongEvent::pattern(5, 9),
+        ];
+        p.sampler_song.sort_by_key(|e| e.bar);
+        assert_eq!(p.sampler_song_pattern(0), 1);
+        assert_eq!(p.sampler_song_pattern(1), 1);
+        assert_eq!(p.sampler_song_pattern(2), 5);
+        assert_eq!(p.sampler_song_pattern(4), 5);
+        assert_eq!(p.sampler_song_pattern(5), 9);
+        assert_eq!(p.sampler_song_pattern(999), 9);
+    }
+
+    #[test]
+    fn sampler_song_param_follows_the_latest_event() {
+        let mut p = Panel::new();
+        p.sampler_song = vec![
+            rbs::SmplSongEvent::param(4, 3, 100),
+            rbs::SmplSongEvent::param(1, 3, 64),
+            rbs::SmplSongEvent::param(1, 4, 20),
+        ];
+        p.sampler_song.sort_by_key(|e| e.bar);
+        assert_eq!(p.sampler_song_param(0, 3), None);
+        assert_eq!(p.sampler_song_param(1, 3), Some(64));
+        assert_eq!(p.sampler_song_param(1, 4), Some(20));
+        assert_eq!(p.sampler_song_param(3, 3), Some(64));
+        assert_eq!(p.sampler_song_param(4, 3), Some(100));
+        assert_eq!(p.sampler_song_param(4, 4), Some(20));
+    }
+
+    #[test]
+    fn recording_a_part_change_in_song_mode_writes_a_song_event() {
+        let mut p = Panel::new();
+        p.transport.song_mode = true;
+        p.transport.recording = true;
+        p.transport.position = 2 * BAR;
+        p.press("pattern_s3m.pattern3", 0.0);
+        assert_eq!(p.sampler_pattern, 2);
+        assert_eq!(p.sampler_song, vec![rbs::SmplSongEvent::pattern(2, 2)]);
+        // a re-take at the same bar overwrites the take
+        p.press("pattern_s3m.pattern5", 0.0);
+        assert_eq!(p.sampler_song, vec![rbs::SmplSongEvent::pattern(2, 4)]);
+    }
+
+    #[test]
+    fn no_song_event_without_song_mode_or_record() {
+        let mut p = Panel::new();
+        p.transport.song_mode = true;
+        p.press("pattern_s3m.pattern3", 0.0);
+        assert!(p.sampler_song.is_empty());
+        p.transport.song_mode = false;
+        p.transport.recording = true;
+        p.press("pattern_s3m.pattern4", 0.0);
+        assert!(p.sampler_song.is_empty());
+    }
+
+    #[test]
+    fn recording_a_knob_move_in_song_mode_writes_a_song_event() {
+        let mut p = Panel::new();
+        p.transport.song_mode = true;
+        p.transport.recording = true;
+        p.transport.position = 3 * BAR;
+        p.set_knob("ondamoler.bd_level", 800);
+        // the 909 byte for BD_LEVEL is 3; 800/1000 of 127 is 102
+        assert_eq!(p.sampler_song, vec![rbs::SmplSongEvent::param(3, 3, 102)]);
+        // the F2 sequencer knobs map to no parameter byte: not recorded
+        p.set_knob("ondamoler.last_step", 7);
+        assert_eq!(p.sampler_song.len(), 1);
+    }
+
+    #[test]
+    fn apply_sampler_song_bar_switches_pattern_and_knobs() {
+        let mut p = Panel::new();
+        p.sampler_song = vec![
+            rbs::SmplSongEvent::pattern(1, 7),
+            rbs::SmplSongEvent::param(1, 3, 64),
+        ];
+        p.sampler_song.sort_by_key(|e| e.bar);
+        p.apply_sampler_song_bar(1);
+        assert_eq!(p.sampler_pattern, 7);
+        assert_eq!(p.sampler_bank, 0);
+        // 64/127 of 1000 is 503
+        assert_eq!(p.knob("ondamoler.bd_level"), 503);
+        assert_eq!(p.sampler_song_bar, 1);
+        // a bar with no events keeps the pattern and the knobs
+        p.apply_sampler_song_bar(2);
+        assert_eq!(p.sampler_pattern, 7);
+        assert_eq!(p.knob("ondamoler.bd_level"), 503);
     }
 
     #[test]

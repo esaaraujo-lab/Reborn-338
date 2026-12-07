@@ -1,3 +1,14 @@
+## 2026-12-08 (707 automação-integração — rebase + auditoria, branch `707-automacao`)
+
+- Ordem do Elton (08/12 12:45): "revisar o 707 para integrar ele as automações dos botões knobs deslizadores mudança de paterns... Correndo o motor de automações dele e integrando ao sistema". Aprovação 13:06 (duas vezes): "Pode seguir, é o nosso Reborn" e "Pode seguir nas duas, é o nosso Reborn".
+- Rebase: `daea8c4` (rbr-707-padrao, base `294be09`) rebasado no main `d5d4cab` → commit `960456c`, sem push no main nem deploy. Conflitos resolvidos: `layout-303.tsv`/`layout-909.tsv` apagados (aceita a exclusão do HEAD — a unificação removeu as tabelas separadas; o re-apontamento 707 vive em `layout.tsv`/`classic-modern.tsv`); `layout.tsv` fica com o HEAD (creme-moderno + fileira 707); `panel.svg`/previews ficam com o HEAD (regenerar via `orb-ui-art gen`); `README.md` fica com a seção "The unified table" do HEAD (as tabelas separadas 707/909/303 não existem mais); `orb-ui-art/src/layout.rs` — reconciliação `swap_707` vs `map_707`: `swap_707` agora delega para `map_707` (idempotente — uma fileira já re-apontada é mantida, sem o panic do `swap_707` antigo numa fileira já-707); `map_707` + `repoint_707_layout` + `knob_design` mantidos da branch (o `layout()` construído chama `repoint_707_layout`, então tabela, `panel.svg` e app leem a mesma fileira); `tsv_707`/`tsv_909`/`tsv_303` removidos (só o gerador os chamava via testes, já cobertos pelo teste unificado); `orb-ui/src/layout.rs` fica com o doc do HEAD; `state.md` preserva os dois lados (skins/DJ P3 do HEAD + entrada 707 da branch).
+- Classic Modern: a fileira 707 JÁ está no painel 707 (`classic-modern.tsv`: `bg_pattern_707`/`bg_ondamoler_707`/`bg_mixs3m_707`, `pat707_`/`bank707_`, 81 linhas com "707") — nenhuma reconciliação pendente; os controles são `ondamoler.*` nas duas skins, então a automação vale para ambas.
+- Auditoria da automação da 707 (verificada por código + script de conferência): GRAVAM em song mode — os 25 knobs LEVEL/TUNE/DECAY (11 LEVEL + 14 TUNE, todos em `SAMPLER_KNOB_BYTES`, 1:1 exato, 0 sem byte e 0 bytes sem uso; gancho em `set_knob`, `model.rs:1109`) e a mudança de parte (botões pattern1..8, gancho em `press_sampler_pattern`, `model.rs:2120`). NÃO GRAVAM — F2 (last_step, scale_lane, shuffle_lane, scale_common: sem byte de parâmetro, vivem por pattern, por desenho); fader do MIX (`mixs3m.level`) e knobs DIST/COMP/PAN/EQ do MIX (sem byte SMPL v3 — o MIX é controle de mixer, não parâmetro 909; o `set_knob` do MIX retorna cedo sem gravar e o `set_fader` não tem gancho de gravação); bank (não grava sozinho, mas o número do pattern gravado inclui o banco), shuffle/on (estado por pattern / enable), lane pads (seleção), load (arquivo), step keys (dado do pattern). NADA a conectar: todos os controles COM byte de parâmetro já gravam — nenhum fio novo nesta frente.
+- LIMITAÇÃO / Decide para o Elton (não decidido aqui): o fader do MIX (o "deslizador") e os knobs DIST/COMP do MIX não têm byte no SMPL v3 e não gravam — e isso vale para TODAS as máquinas (não existe gravação de nível de mixer no TRAK para nenhuma fileira; o nível do mixer é estado da música, não evento de automação). Automatizar o MIX exigiria um mecanismo novo (evento de mixer no SMPL v3 ou gravação TRAK de mixer) — mudança de desenho, não um fio. Se o Elton quiser o MIX automatizado, vira Decide com o desenho.
+- Verificação (testes existentes da branch, a rodar nos gates): `recording_a_part_change_in_song_mode_writes_a_song_event`, `recording_a_knob_move_in_song_mode_writes_a_song_event` (bd_level + F2 não gravado), `apply_sampler_song_bar_switches_pattern_and_knobs`, `smpl_v3_round_trips_the_707_song_section`, `smpl_v3_with_no_song_events_writes_back_as_v1`.
+- Gates PASS (log `~/workspace/707-automacao-integracao-gates.log`): art check 628×3 0 problemas; fmt 0; wasm check 0; clippy 0; clippy_wasm (orb-web) 0; engine 0 (335 lib + demais binários, 0 falhas); orb-ui lib **277/0/1** (271 da base + 6 novos de song); orb-cli **112**; corpus_golden **4/4**; integração `--no-fail-fast` só as 9 conhecidas (1 part_textures + 2 skin + 6 wired, nomes idênticos a `~/workspace/ui-known9.log`, lista não cresceu); frame_cost 1/1. QC (skill qc-reborn-338) **APROVADO** com a ressalva do fader do MIX (abaixo): roadmap ok, plano verificado com evidência, compatibilidade ok (corpus 4/4, SMPL v3 sem eventos escreve v1), skins ok (Classic intacta; 707 nas duas skins modernas), um commit, state.md atualizado, sem regressões, Decide do MIX registrado. Ressalva: a VM reiniciou no meio dos gates (18:02, up 1 min) e interrompeu o clippy — refeito do zero após o restart; as frentes vst3-lacunas e barra-transporte rodaram Cargo em paralelo em vários momentos (a espera por VM quieta passou de 2h) — os gates rodaram com `CARGO_BUILD_JOBS=1` e os resultados são os mesmos da base.
+- Falta: QC → revisor → merge → deploy → verificação ao vivo (música antiga com sampler soa igual no pattern 0; gravar parte + knob da 707 em song mode e confirmar repetição no bar e persistência).
+
 ## 2026-12-08 (Creme-moderno — INTEGRAÇÃO CONCLUÍDA, verificação ao vivo pendente)
 
 - Revisor independente MERGE (sem defeitos) e QC APROVADO. Gates (log `~/workspace/creme-moderno-gates.log`): art gen 630/check 628×3 0 problemas; fmt/wasm/clippy 0; orb-ui lib 271/0/1; orb-cli 112; corpus 4/4; só as 9 conhecidas, lista não cresceu; frame_cost 1/1.
@@ -219,6 +230,74 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   mataram as rodadas 11 e 15 (SIGTERM); re-rodar do cache quente.
 - Próximo: revisor independente → merge → deploy → verificação ao
   vivo (ficam com o supervisor; não lançar revisor/merge/deploy aqui).
+## 2026-12-07 (707 padrão no lugar do sampler — branch rbr-707-padrao — no main)
+
+- O quê: a fileira do sampler 3-M4T1C vira a bateria TR-707 padrão no rack (Elton 09:49
+  "ele não vai ser mais um Sampler, ele será o 707 padrão", escolha no widget 09:50 "707 no
+  lugar do sampler"; refinamento 09:53: máquina completa do rack como a 808/909, com
+  automações e gravação de mudança de parte; o sampler fica só com trocar os samples).
+  Branch `rbr-707-padrao` (1 commit, base main `294be09`). Sem merge no main, sem deploy —
+  ficam com o supervisor.
+- Painel: a fileira do sampler agora desenha o painel 707 em TODAS as skins (a moderna
+  carrega a 707; `layout-707.tsv` fica byte-idêntico à moderna — a variante é a mesma
+  tabela). `orb-ui-art/src/layout.rs`: `map_707` (o re-apontamento que era só da variante
+  `swap_707`) aplicado no `layout()` construído (`repoint_707_layout`: fundos
+  `bg_pattern_707`/`bg_ondamoler_707`/`bg_mixs3m_707`, teclas `pat707_`/`bank707_`,
+  steps `step707_0..3`, display `lcd707_0..9,lcd707_blank`, knobs `knob_707`/`knob_707o/y/g/b`
+  por lane, `mixlbl707_dist`/`mixlbl707_comp`; parte desconhecida dá panic no gerador) —
+  tabela, `panel.svg` e o gerador que os testes do app comparam leem a mesma fileira; o
+  `compose` lê os dígitos da faixa da parte (como o app), não mais `seg_` fixo. Teste
+  `tsv_707_only_repoints_the_sampler_row` virou `tsv_carries_the_707_row` (a moderna É a
+  707; variante idêntica). `assets/ui/README.md` § "The RBR 707 table" atualizado.
+  `layout-303.tsv` e `layout-909.tsv` regenerados (a fileira do sampler nelas também vira
+  707). Visual conferido no `preview/panel_1x.png`: fileira clara "RBR 707", lanes
+  AC/BD/SD/LT/MT/HT/RS/CP/CH/OH/CC/RC, knobs com ponteiro na cor da lane, teclas pretas,
+  FLAM / LAST STEP / WEAK / ALT / SUB STEP embaixo.
+- Som: kit padrão com kick mais leve — `assets/samples/default-kit/BD.wav` trocado pelo BD
+  do pack 707 (0,23 s, RMS 0,35, crest 2,6; o antigo Riemann Hard Techno Kick_01: 0,41 s,
+  RMS 0,51, crest 1,9). O pack 707 é de drums clássicos da biblioteca, NÃO o PCM original
+  da Roland (não existe em nenhuma biblioteca); `default_kit.rs` documenta.
+- Automação (SMPL v3, `crates/rbs/src/lib.rs`): seção de song no SMPL — eventos de 7 bytes
+  (bar u32 + kind + a + b), `Pattern(u8)` e `Param { ctrl, value }`, máx. 4096 eventos, bar
+  < 1000, pattern < 32, ctrl < 33, value < 128; v3 só é escrita quando há eventos, senão
+  v1/v2 byte-idênticos (música sem song escreve como antes; evento inválido vira chunk
+  Unknown e a música abre). `model.rs`: `sampler_song` + `sampler_song_bar`, `song_bar()`,
+  `sampler_song_pattern/bar`, `apply_sampler_song_bar` (aplica pattern + knobs uma vez por
+  bar em song mode, sem re-gravar), `record_sampler_pattern/param` (re-take no mesmo bar
+  sobrescreve), gancho em `press_sampler_pattern` e em `set_knob` para `ondamoler.*`
+  (byte 909 via `sampler_knob_byte`, `(p*127+500)/1000`; knobs F2 não têm byte e não são
+  gravados — vivem por pattern); `app.rs` aplica na virada do bar; `document.rs` salva e
+  carrega a song. Comportamento padrão sem eventos novos: idêntico ao de antes (pattern 0,
+  knobs como estão).
+- F2: LAST STEP, variações A–H, SCALE, shuffle por lane, SUB-STEP e FLAM já viviam na
+  fileira (branch F2) — agora são as funções da 707, sem migração de código; os tooltips
+  da F2 continuam.
+- Decide (para o Elton, NÃO decidido aqui): o que acontece com o sampler de uma música
+  ANTIGA quando ela abre na 707? Contexto: músicas antigas têm SMPL com patterns/samples
+  do sampler; o sampler não tem track TRAK (sempre toca o pattern 0 em song mode). Opções:
+  (A) o que era sampler vira a 707 com o pattern 0 e os samples gravados — a música soa
+  igual; (B) o que era sampler vira silêncio (a 707 só toca o que for gravado nela
+  depois). Recomendação: (A) — nada muda no som das músicas antigas; a automação nova
+  (SMPL v3) só existe nas músicas gravadas depois. O sampler como mecanismo de troca de
+  samples fica (pílula LOAD da fileira); como sequenciador/instrumento separado, sai.
+- Gates: fmt pinado limpo; check orb-ui lib limpo; wasm lib check limpo; clippy `-p
+  orb-ui -p orb-cli` e `-p orb-ui-art` limpos; rbs 50/0 (46 + 4 novos v3); orb-cli 112 no
+  total; orb-ui lib 262/0/1 (256 da base + 6 novos de song); `orb-ui-art` lib 3/4 (a
+  `every_section_has_its_row` 5 vs 3 é PRÉ-EXISTENTE, registrada na entrada da F1 como
+  reproduzida no checkout sem modificação `1083fd4` — fora do escopo aqui, o diff não toca
+  nenhum builder de seção); `orb-ui-art check` 568 parts × 3 scales, 0 problemas;
+  `corpus_golden` 4/4; pacote `orb-ui` completo só com as 9 conhecidas por nome
+  (part_textures 1, skin 2, wired 6 — idênticas ao `~/workspace/ui-known9.log`).
+  `scripts/qc.sh --ui` não roda nesta VM (sem headers ALSA), limitação conhecida, mesmos
+  gates rodados um a um.
+- Depois do deploy, verificar ao vivo: abrir uma música antiga com sampler e confirmar que
+  soa igual (pattern 0); gravar uma mudança de parte da 707 em song mode e confirmar que
+  ela repete no bar; mudar um knob da 707 gravando e confirmar a automação; conferir o
+  painel 707 na moderna e o kick novo (mais leve) no kit padrão.
+- Atenção: o branch `skins-unificadas` (unificar tudo na moderna) mexe nos mesmos arquivos
+  de layout — o supervisor reconcilia no merge. A verificação de ouvido do LAST STEP (F2)
+  continua aberta como observação.
+
 ## 2026-12-07 (Contêiner RBSE — branch rbse-container — no main)
 
 - O quê: contêiner novo `CAT RBSE` (Elton: "Criar o formato novo"), Reborn-only para exclusividade das músicas Elton Matic — mesmos chunks do RB40, só os 4 bytes do catálogo mudam; o Reborn aceita RB40 e RBSE, o upstream rejeita RBSE (bloqueio por formato, não DRM). Branch `rbse-container` (1 commit, `bb53a50`, com a correção 65 → 68 músicas no `docs/rbse.md` pedida pelo revisor e pelo QC) rebasada no main `0a1361e` sem conflitos pelo supervisor. Push main `0a1361e..bb53a50`.

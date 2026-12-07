@@ -248,6 +248,8 @@ mod tests {
             patterns: [1; 32 * 194],
             params: [0; 33],
             lanes: [const { None }; 11],
+            ext: std::array::from_fn(|_| rbs::SmplPatternExt::default()),
+            song: Vec::new(),
         });
         let kept = filter(&song, Kind::Sampler, Single::Fixed(0));
         assert_eq!(kept.smpl.as_ref().unwrap().patterns[0], 1);

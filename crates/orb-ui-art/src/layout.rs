@@ -276,12 +276,16 @@ pub fn layout(parts: &[Part]) -> Layout {
     tr909(&mut b);
     tr909_flip(&mut b);
     mix909(&mut b);
-    // the sampler's row: its own pattern column (like the 909's), its machine,
+    // the 707's row: its own pattern column (like the 909's), its machine,
     // and its MIX column at the row's right end
     pattern_named(&mut b, 4, "pattern_s3m");
     ondamoler(&mut b);
     mixs3m(&mut b);
-    b.layout
+    // the sampler's row is the 707's row: repoint its parts at the 707's, so
+    // the table, the composed panel and the app all read the same row
+    let mut l = b.layout;
+    repoint_707_layout(&mut l);
+    l
 }
 
 fn transport(b: &mut Builder) {
@@ -1417,6 +1421,10 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
             &p,
         );
     }
+    // the sampler's row is the 707's row: its controls point at the 707's
+    // parts (the standard 707 panel), not the 909's — the 707 is a rack
+    // machine now, not a sampler dressed as one. The repoint happens in
+    // `layout`, so the table below already carries it.
     s
 }
 
@@ -1455,53 +1463,63 @@ pub fn tsv_unified(parts: &[Part], l: &Layout) -> String {
 }
 
 /// Repoint one sampler row at the 707's parts (in place: the part column and
-/// the `on`/`off` parameters). Panics on a sampler part the unified table
-/// does not know, so the generator fails loudly instead of shipping an
-/// unpainted row.
+/// the `on`/`off` parameters). Delegates to `map_707`, so it is idempotent:
+/// a row already at the 707's parts is kept. Panics on a sampler part the
+/// unified table does not know, so the generator fails loudly instead of
+/// shipping an unpainted row.
 fn swap_707(cols: &mut Vec<String>) {
     let id = cols[0].clone();
     let part = cols[3].clone();
     let params = cols.get(8).cloned().unwrap_or_default();
-    let set = |cols: &mut Vec<String>, part: &str, params: &str| {
-        cols[3] = part.to_string();
-        if params.is_empty() {
-            cols.truncate(8);
-        } else if cols.len() < 9 {
-            cols.push(params.to_string());
-        } else {
-            cols[8] = params.to_string();
-        }
-    };
-    match (id.as_str(), part.as_str()) {
-        ("pattern_s3m.bg", "bg_pattern_5") => set(cols, "bg_pattern_707", ""),
-        ("ondamoler.bg", "bg_ondamoler") => set(cols, "bg_ondamoler_707", ""),
-        ("mixs3m.bg", "bg_mixs3m") => set(cols, "bg_mixs3m_707", ""),
-        (_, "seg_0..9,seg_blank") => set(cols, "lcd707_0..9,lcd707_blank", ""),
-        ("mixs3m.dist_label", "mixlbl_dist") => set(cols, "mixlbl707_dist", ""),
-        ("mixs3m.comp_label", "mixlbl_comp") => set(cols, "mixlbl707_comp", ""),
+    let (new_part, new_params) = map_707(&id, &part, &params);
+    cols[3] = new_part;
+    if new_params.is_empty() {
+        cols.truncate(8);
+    } else if cols.len() < 9 {
+        cols.push(new_params);
+    } else {
+        cols[8] = new_params;
+    }
+}
+
+/// Map one sampler control at the 707's parts: (part, params) in, (part,
+/// params) out. A part the 707 does not know panics, so the generator fails
+/// loudly instead of shipping an unpainted row. A part already at the 707's
+/// is kept: the map is idempotent.
+fn map_707(id: &str, part: &str, params: &str) -> (String, String) {
+    if part.contains("707") {
+        return (part.to_string(), params.to_string());
+    }
+    match (id, part) {
+        ("pattern_s3m.bg", "bg_pattern_5") => ("bg_pattern_707".into(), String::new()),
+        ("ondamoler.bg", "bg_ondamoler") => ("bg_ondamoler_707".into(), String::new()),
+        ("mixs3m.bg", "bg_mixs3m") => ("bg_mixs3m_707".into(), String::new()),
+        (_, "seg_0..9,seg_blank") => ("lcd707_0..9,lcd707_blank".into(), String::new()),
+        ("mixs3m.dist_label", "mixlbl_dist") => ("mixlbl707_dist".into(), String::new()),
+        ("mixs3m.comp_label", "mixlbl_comp") => ("mixlbl707_comp".into(), String::new()),
         (_, "step909_0") => {
             let p = params
                 .replace("step909_1", "step707_1")
                 .replace("step909_0", "step707_0");
-            set(cols, "step707_0", &p);
+            ("step707_0".into(), p)
         }
         (_, "knob_909") => {
             // the LEVEL row's pointer in the lane's color, the TUNE/DEC/FLAM
             // rows' white
-            let knob = match id.as_str() {
+            let knob = match id {
                 "ondamoler.accent" | "ondamoler.bd_level" => "knob_707o",
                 "ondamoler.sd_level" | "ondamoler.rs_level" | "ondamoler.cp_level" => "knob_707y",
                 "ondamoler.lt_level" | "ondamoler.mt_level" | "ondamoler.ht_level" => "knob_707g",
                 "ondamoler.hh_level" | "ondamoler.cc_level" | "ondamoler.rc_level" => "knob_707b",
                 _ => "knob_707",
             };
-            set(cols, knob, &params);
+            (knob.into(), params.to_string())
         }
         _ if let Some(rest) = part.strip_prefix("pat_btn_") => {
-            set(cols, &format!("pat707_{rest}"), &params);
+            (format!("pat707_{rest}"), params.to_string())
         }
         _ if let Some(rest) = part.strip_prefix("bank_btn_") => {
-            set(cols, &format!("bank707_{rest}"), &params);
+            (format!("bank707_{rest}"), params.to_string())
         }
         _ if [
             "-",
@@ -1519,8 +1537,46 @@ fn swap_707(cols: &mut Vec<String>) {
             "meter_8x12_2",
             "mixc_off",
         ]
-        .contains(&part.as_str()) => {}
-        _ => panic!("the unified table does not know the sampler part {part} ({id})"),
+        .contains(&part) =>
+        {
+            (part.to_string(), params.to_string())
+        }
+        _ => panic!("the 707 map does not know the sampler part {part} ({id})"),
+    }
+}
+
+/// The knob design index for a design name: the `KNOBS` table has no by-name
+/// lookup (panics on an unknown name).
+fn knob_design(name: &str) -> usize {
+    KNOBS
+        .iter()
+        .position(|k| k.name == name)
+        .unwrap_or_else(|| panic!("unknown knob design {name}"))
+}
+
+/// Repoint the sampler's rows (`pattern_s3m`, `ondamoler`, `mixs3m`) at the
+/// 707's parts, in place over a built layout: the 707 is a rack machine now,
+/// so the modern panel carries its parts everywhere — the layout table, the
+/// composed `panel.svg`, and the generator the app's layout tests compare
+/// against all read the same row.
+fn repoint_707_layout(l: &mut Layout) {
+    for (i, (name, _, _)) in l.backgrounds.iter_mut().enumerate() {
+        let sec = l.sections[i].clone();
+        if matches!(sec.as_str(), "pattern_s3m" | "ondamoler" | "mixs3m") {
+            let (mapped, _) = map_707(&format!("{sec}.bg"), name, "");
+            *name = mapped;
+        }
+    }
+    for c in &mut l.ctls {
+        if !matches!(c.section.as_str(), "pattern_s3m" | "ondamoler" | "mixs3m") {
+            continue;
+        }
+        let (part, params) = map_707(&c.id, &c.part, &c.params);
+        c.part = part;
+        c.params = params;
+        if let Extra::Knob { design, .. } = &mut c.extra {
+            *design = knob_design(&c.part);
+        }
     }
 }
 
@@ -1848,14 +1904,20 @@ pub fn compose(parts: &[Part], l: &Layout) -> String {
                     .end_g();
             }
             Extra::Digits { n: count, text } => {
+                // the digit frames come from the control's part range
+                // (`seg_0..9,seg_blank`, the 707's `lcd707_0..9,lcd707_blank`),
+                // the same range the app's display reads
+                let mut spec = c.part.split(',');
+                let prefix = spec.next().unwrap_or("").trim_end_matches("0..9");
+                let blank = spec.next().unwrap_or("-");
                 let chars: Vec<char> = text.chars().collect();
                 let x0 = c.x + (c.w - 9.0 * *count as f32) / 2.0;
                 for i in 0..*count {
                     let ch = chars.get(i).copied().unwrap_or(' ');
                     let name = if ch == ' ' {
-                        "seg_blank".to_string()
+                        blank.to_string()
                     } else {
-                        format!("seg_{ch}")
+                        format!("{prefix}{ch}")
                     };
                     s.g_at(x0 + 9.0 * i as f32, c.y)
                         .raw(&get(&name).body)

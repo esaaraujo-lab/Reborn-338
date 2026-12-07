@@ -1478,6 +1478,77 @@ pub const SMPL_EXT_LEN: usize = 32 * SMPL_EXT_PATTERN_LEN;
 /// 20..=48 ms in 4 ms steps.
 pub const FLAM_MS: [u32; 9] = [0, 20, 24, 28, 32, 36, 40, 44, 48];
 
+/// One 707 song event (SMPL v3): what the 707 does at a bar of the song, so a
+/// part change or a knob move recorded in song mode replays there. Bar-level,
+/// like the pattern changes: the 707 has no tick-level automation yet (a TRAK
+/// track of its own would break RB40, and the nine tracks are all used).
+/// Encoded as 7 bytes: the bar little-endian u32, the kind, a, b.
+///   kind 0 = pattern (a = the pattern 0..=31, b = 0)
+///   kind 1 = parameter (a = the 909 parameter byte 0..=32, b = the value
+///     0..=127)
+/// Bars run 0..1000 (the engine drops track events at or beyond 1000 bars).
+pub const SMPL_SONG_EVENT_LEN: usize = 7;
+/// The most song events a file holds (a bar, a pattern and 25 knobs: far above
+/// any song's).
+pub const SMPL_SONG_MAX_EVENTS: usize = 4096;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SmplSongEventKind {
+    Pattern(u8),
+    Param { ctrl: u8, value: u8 },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SmplSongEvent {
+    pub bar: u32,
+    pub kind: SmplSongEventKind,
+}
+
+impl SmplSongEvent {
+    pub fn pattern(bar: u32, pattern: u8) -> Self {
+        Self {
+            bar,
+            kind: SmplSongEventKind::Pattern(pattern),
+        }
+    }
+
+    pub fn param(bar: u32, ctrl: u8, value: u8) -> Self {
+        Self {
+            bar,
+            kind: SmplSongEventKind::Param { ctrl, value },
+        }
+    }
+
+    fn to_bytes(self) -> [u8; SMPL_SONG_EVENT_LEN] {
+        let (kind, a, b) = match self.kind {
+            SmplSongEventKind::Pattern(p) => (0u8, p, 0u8),
+            SmplSongEventKind::Param { ctrl, value } => (1u8, ctrl, value),
+        };
+        let mut out = [0u8; SMPL_SONG_EVENT_LEN];
+        out[0..4].copy_from_slice(&self.bar.to_le_bytes());
+        out[4] = kind;
+        out[5] = a;
+        out[6] = b;
+        out
+    }
+
+    fn from_bytes(b: &[u8]) -> Option<Self> {
+        let bar = u32::from_le_bytes(b[0..4].try_into().ok()?);
+        let (kind, a, c) = (b[4], b[5], b[6]);
+        match kind {
+            0 if a < 32 && c == 0 && bar < 1000 => Some(Self {
+                bar,
+                kind: SmplSongEventKind::Pattern(a),
+            }),
+            1 if a < 33 && c < 128 && bar < 1000 => Some(Self {
+                bar,
+                kind: SmplSongEventKind::Param { ctrl: a, value: c },
+            }),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SmplPatternExt {
     pub last_step: [u8; SMPL_LANES],
@@ -1565,10 +1636,14 @@ impl SmplPatternExt {
 /// 79-byte [`SmplPatternExt`] per pattern (last step, shuffle, scale, flam
 /// type, sub-step). A v1 file reads with the extension defaulted, and a file
 /// whose extension is all-default writes back as v1, byte-identical.
+/// Version 3 appends the 707 song section after the extension: a `u16`
+/// little-endian event count, then that many 7-byte [`SmplSongEvent`]s (bar,
+/// kind, a, b), sorted by bar. A v1/v2 file reads with no song events, and a
+/// file with no song events writes back as v1/v2, byte-identical.
 /// Absent, the sampler loads empty, and a song without it writes back
 /// unchanged. A parse failure (a bad version, a short body, a bad flag, a bad
-/// name or format, trailing bytes) does not fail the song: `Song::parse` keeps
-/// the chunk as an [`Unknown`].
+/// name or format, a bad song event, trailing bytes) does not fail the song:
+/// `Song::parse` keeps the chunk as an [`Unknown`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Smpl {
     pub patterns: [u8; SMPL_PATTERNS_LEN],
@@ -1576,6 +1651,8 @@ pub struct Smpl {
     pub lanes: [Option<SmplLane>; SMPL_LANES],
     /// The 707 sequencer data, one block per pattern. Defaulted for a v1 file.
     pub ext: [SmplPatternExt; 32],
+    /// The 707 song events, sorted by bar. Empty for a v1/v2 file.
+    pub song: Vec<SmplSongEvent>,
 }
 
 impl Smpl {
@@ -1583,6 +1660,8 @@ impl Smpl {
     pub const VERSION: u16 = 1;
     /// The version written when the extension carries 707 sequencer data.
     pub const VERSION_V2: u16 = 2;
+    /// The version written when the song section carries 707 song events.
+    pub const VERSION_V3: u16 = 3;
 
     fn parse(c: &RawChunk) -> Result<Self, Error> {
         let body = c.body;
@@ -1591,7 +1670,7 @@ impl Smpl {
             return err("SMPL", start, "chunk too short for patterns and params");
         }
         let version = u16::from_le_bytes(body[..2].try_into().unwrap());
-        if version != Self::VERSION && version != Self::VERSION_V2 {
+        if version != Self::VERSION && version != Self::VERSION_V2 && version != Self::VERSION_V3 {
             return err("SMPL", start, "unsupported version");
         }
         let mut patterns = [0u8; SMPL_PATTERNS_LEN];
@@ -1633,7 +1712,7 @@ impl Smpl {
         // Version 2 appends the 707 sequencer extension after the lanes; a v1
         // file reads with the extension defaulted.
         let mut ext = [SmplPatternExt::default(); 32];
-        if version == Self::VERSION_V2 {
+        if version == Self::VERSION_V2 || version == Self::VERSION_V3 {
             if body.len() < off + SMPL_EXT_LEN {
                 return err("SMPL", start, "extension overruns the chunk");
             }
@@ -1644,6 +1723,35 @@ impl Smpl {
             }
             off += SMPL_EXT_LEN;
         }
+        // Version 3 appends the 707 song section after the extension: a u16
+        // count, then that many 7-byte song events, sorted by bar. A v1/v2
+        // file reads with no song events.
+        let mut song = Vec::new();
+        if version == Self::VERSION_V3 {
+            if body.len() < off + 2 {
+                return err("SMPL", start, "song section overruns the chunk");
+            }
+            let count = u16::from_le_bytes(body[off..off + 2].try_into().unwrap()) as usize;
+            off += 2;
+            if count > SMPL_SONG_MAX_EVENTS {
+                return err("SMPL", start, "too many song events");
+            }
+            if body.len() < off + count * SMPL_SONG_EVENT_LEN {
+                return err("SMPL", start, "song events overrun the chunk");
+            }
+            for i in 0..count {
+                let at = off + i * SMPL_SONG_EVENT_LEN;
+                let ev = SmplSongEvent::from_bytes(&body[at..at + SMPL_SONG_EVENT_LEN])
+                    .ok_or_else(|| Error {
+                        chunk: "SMPL".to_string(),
+                        offset: start,
+                        msg: "bad song event".into(),
+                    })?;
+                song.push(ev);
+            }
+            off += count * SMPL_SONG_EVENT_LEN;
+            song.sort_by_key(|e| e.bar);
+        }
         if off != body.len() {
             return err("SMPL", start, "trailing bytes after the lanes");
         }
@@ -1652,14 +1760,24 @@ impl Smpl {
             params,
             lanes,
             ext,
+            song,
         })
     }
 
     fn build(&self) -> Result<Vec<u8>, Error> {
         let mut out = Vec::new();
-        // A default extension writes back as v1, byte-identical to before.
+        // A default extension writes back as v1, byte-identical to before; a
+        // song section only ever writes as v3.
         let v2 = self.ext.iter().any(|e| *e != SmplPatternExt::default());
-        out.extend_from_slice(&(if v2 { Self::VERSION_V2 } else { Self::VERSION }).to_le_bytes());
+        let v3 = !self.song.is_empty();
+        let version = if v3 {
+            Self::VERSION_V3
+        } else if v2 {
+            Self::VERSION_V2
+        } else {
+            Self::VERSION
+        };
+        out.extend_from_slice(&version.to_le_bytes());
         out.extend_from_slice(&self.patterns);
         out.extend_from_slice(&self.params);
         for lane in &self.lanes {
@@ -1674,8 +1792,19 @@ impl Smpl {
                 }
             }
         }
-        if v2 {
+        if v2 || v3 {
             for e in &self.ext {
+                out.extend_from_slice(&e.to_bytes());
+            }
+        }
+        if v3 {
+            let mut song = self.song.clone();
+            song.sort_by_key(|e| e.bar);
+            if song.len() > SMPL_SONG_MAX_EVENTS {
+                return err("SMPL", 0, "too many song events");
+            }
+            out.extend_from_slice(&(song.len() as u16).to_le_bytes());
+            for e in song {
                 out.extend_from_slice(&e.to_bytes());
             }
         }
@@ -2534,6 +2663,7 @@ mod tests {
             params,
             lanes,
             ext: [SmplPatternExt::default(); 32],
+            song: Vec::new(),
         }
     }
 
@@ -2590,6 +2720,68 @@ mod tests {
         assert_eq!(SmplPatternExt::flam_ms(2), Some(20));
         assert_eq!(SmplPatternExt::flam_ms(9), Some(48));
         assert_eq!(SmplPatternExt::flam_ms(99), Some(48));
+    }
+
+    #[test]
+    fn smpl_v3_round_trips_the_707_song_section() {
+        let mut song = Song::parse(&silent()).unwrap();
+        let mut smpl = smpl_sample();
+        // A part change at bar 2 and a BD level move at bar 4.
+        smpl.song = vec![
+            SmplSongEvent::pattern(2, 5),
+            SmplSongEvent::param(4, 3, 100),
+            SmplSongEvent::pattern(0, 1),
+        ];
+        song.smpl = Some(smpl);
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        // the writer sorts by bar; the round trip keeps the events.
+        assert_eq!(
+            back.smpl.as_ref().unwrap().song,
+            vec![
+                SmplSongEvent::pattern(0, 1),
+                SmplSongEvent::pattern(2, 5),
+                SmplSongEvent::param(4, 3, 100),
+            ]
+        );
+        assert_eq!(back.write().unwrap(), bytes);
+    }
+
+    #[test]
+    fn smpl_v3_with_no_song_events_writes_back_as_v1() {
+        let mut song = Song::parse(&silent()).unwrap();
+        let mut smpl = smpl_sample();
+        smpl.song = Vec::new();
+        song.smpl = Some(smpl);
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert!(back.smpl.as_ref().unwrap().song.is_empty());
+        assert_eq!(back.write().unwrap(), bytes);
+    }
+
+    #[test]
+    fn smpl_v1_and_v2_read_with_no_song_events() {
+        let mut song = Song::parse(&silent()).unwrap();
+        song.smpl = Some(smpl_sample());
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert!(back.smpl.as_ref().unwrap().song.is_empty());
+    }
+
+    #[test]
+    fn smpl_v3_rejects_a_bad_song_event() {
+        let mut song = Song::parse(&silent()).unwrap();
+        let mut smpl = smpl_sample();
+        smpl.song = vec![SmplSongEvent {
+            bar: 2000,
+            kind: SmplSongEventKind::Pattern(1),
+        }];
+        song.smpl = Some(smpl);
+        // the writer writes the event, the reader rejects the bar: the song
+        // still loads, with the SMPL chunk kept as unknown.
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.smpl, None);
     }
 
     #[test]

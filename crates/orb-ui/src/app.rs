@@ -1206,6 +1206,17 @@ impl App {
     /// The 3-M4T1C frame: drains the row's events back from the link, polls the decode
     /// worker, and sends the settings box when the row's state changed.
     pub fn studio_frame(&mut self) {
+        // Song mode: the 707 follows its recorded song events bar by bar. When
+        // the transport enters a bar it has not applied yet, the bar's pattern
+        // and knob values take over (the panel's Edit re-sends the settings
+        // box below). A bar applies once; the user's edits at a fixed bar are
+        // not overridden until the bar changes.
+        if self.panel.transport.song_mode {
+            let bar = self.panel.song_bar();
+            if bar != self.panel.sampler_song_bar {
+                self.panel.apply_sampler_song_bar(bar);
+            }
+        }
         let mut edits = false;
         let mut loads: Vec<usize> = Vec::new();
         let mut auditions: Vec<(usize, usize)> = Vec::new();

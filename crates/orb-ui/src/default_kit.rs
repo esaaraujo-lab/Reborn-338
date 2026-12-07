@@ -1,17 +1,20 @@
-//! The 3-M4T1C's default kit: the hard-techno one-shots a new song opens with,
-//! so the sampler is never silent on a fresh song (Elton's order, 2026-12-05:
+//! The 707's default kit: the hard-techno one-shots a new song opens with,
+//! so the 707 is never silent on a fresh song (Elton's order, 2026-12-05:
 //! "música nova abre com o kit já carregado, sem LOAD").
 //!
 //! The eleven WAVs are the starter kit the kit front delivered
-//! (`~/workspace/samples/kit-inicial-hard-techno/`, KIT.md): BD is the Riemann
-//! Kollektion Hard Techno Kicks 2 Kick_01; SD/CP/CH/OH/CC/RC are Black Octopus
-//! Hard Groove (snare Vresh, clap Formed, closed hat Faktum, open hat Lampah,
-//! crash Pret, ride Lettuce); LT/MT/HT are kortex-tom-004/008/001 and RS is
-//! rimshot-004, all from the reborn-338-samples repo — the toms were chosen by
-//! duration (longest = lowest), not by listening, as recorded in KIT.md. All
-//! stereo 24-bit 44.1 kHz, ~4.3 MB in total — well under the 16 MiB SMPL cap,
-//! so a new song saves byte-identically to a song whose samples were LOADed by
-//! hand.
+//! (`~/workspace/samples/kit-inicial-hard-techno/`, KIT.md), except BD: the
+//! 707's own kick from the 707 pack (`reborn-338-samples`, samples/707) —
+//! 0.23 s, RMS 0.35, crest 2.6, almost no sub tail — lighter than the old
+//! Riemann Hard Techno kick (0.41 s, RMS 0.51, crest 1.9), by Elton's order
+//! (2026-12-07: kicks not so heavy for the default bank). SD/CP/CH/OH/CC/RC
+//! are Black Octopus Hard Groove (snare Vresh, clap Formed, closed hat
+//! Faktum, open hat Lampah, crash Pret, ride Lettuce); LT/MT/HT are
+//! kortex-tom-004/008/001 and RS is rimshot-004, all from the
+//! reborn-338-samples repo — the toms were chosen by duration (longest =
+//! lowest), not by listening, as recorded in KIT.md. All stereo 24-bit
+//! 44.1 kHz, ~4.3 MB in total — well under the 16 MiB SMPL cap, so a new song
+//! saves byte-identically to a song whose samples were LOADed by hand.
 //!
 //! The kit is embedded like the standard mod (`assets/Standard.rbm` via
 //! `include_bytes!` in `crates/rbm/src/standard.rs`) and loaded in
