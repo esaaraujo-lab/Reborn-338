@@ -2776,6 +2776,7 @@ impl App {
                     ("Modern", Theme::Modern),
                     ("RBR 707", Theme::Sampler707),
                     ("RBR 909", Theme::Rbr909),
+                    ("RBR 303", Theme::Rbr303),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));

@@ -28,6 +28,7 @@ fn committed_assets_match_the_generator() {
             || name == "layout.tsv"
             || name == "layout-707.tsv"
             || name == "layout-909.tsv"
+            || name == "layout-303.tsv"
         {
             assert!(
                 files.iter().any(|(f, _)| *f == name),

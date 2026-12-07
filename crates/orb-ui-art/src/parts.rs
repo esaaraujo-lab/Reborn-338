@@ -1738,7 +1738,7 @@ pub const KEY_Y: [f32; 2] = [30.9, 46.5];
 pub const BANK_Y: f32 = 72.9;
 pub const KEYCAP: f32 = 14.6;
 
-/// A pattern column's light plate, 70 x 115 (the RBR 707's and RBR 909's):
+/// A pattern column's light plate, 70 x 115 (the RBR 707's, RBR 909's and RBR 303's):
 /// the light panel with a dark header bar; the black keycaps sit on the plate,
 /// no wells behind them, and the labels are dark. The shuffle toggle keeps its
 /// dark well (its keycap is light) and so do the steps display and the arrows.
@@ -1808,7 +1808,7 @@ fn pattern_bg(out: &mut Vec<Part>) {
             },
         ));
     }
-    // the RBR 707's and RBR 909's pattern plate, 70 x 115: the light panel with
+    // the RBR 707's, RBR 909's and RBR 303's pattern plates, 70 x 115: the light panel with
     // a dark header bar; the black keycaps sit on the plate, no wells behind
     // them, and the labels are dark. The shuffle toggle keeps its dark well
     // (its keycap is light) and so do the steps display and the arrows.
@@ -1820,6 +1820,12 @@ fn pattern_bg(out: &mut Vec<Part>) {
     ));
     out.push(Part::new(
         "bg_pattern_909",
+        70.0,
+        115.0,
+        pattern_plate_light,
+    ));
+    out.push(Part::new(
+        "bg_pattern_303",
         70.0,
         115.0,
         pattern_plate_light,
@@ -1915,6 +1921,31 @@ fn pattern_bg(out: &mut Vec<Part>) {
         for (state, on) in [("off", false), ("on", true)] {
             out.push(Part::with_bleed(
                 format!("bank909_{bank}_{state}"),
+                KEYCAP,
+                KEYCAP,
+                3.0,
+                |s| keycap_dark(s, KEYCAP / 2.0, KEYCAP / 2.0, KEYCAP, bank, on),
+            ));
+        }
+    }
+    // the RBR 303's pattern and bank keys: the same black keycaps as the
+    // 707's (the patterns follow the 707's color standard), under the 303's
+    // own names
+    for k in 1..=8 {
+        for (state, on) in [("off", false), ("on", true)] {
+            out.push(Part::with_bleed(
+                format!("pat303_{k}_{state}"),
+                KEYCAP,
+                KEYCAP,
+                3.0,
+                |s| keycap_dark(s, KEYCAP / 2.0, KEYCAP / 2.0, KEYCAP, &k.to_string(), on),
+            ));
+        }
+    }
+    for bank in ["A", "B", "C", "D"] {
+        for (state, on) in [("off", false), ("on", true)] {
+            out.push(Part::with_bleed(
+                format!("bank303_{bank}_{state}"),
                 KEYCAP,
                 KEYCAP,
                 3.0,
@@ -3892,6 +3923,9 @@ fn mix303_parts(out: &mut Vec<Part>) {
     }
     out.push(Part::new("bg_mixs3m_707", 70.0, 115.0, mix_column_bg_light));
     out.push(Part::new("bg_mix909_909", 70.0, 115.0, mix_column_bg_light));
+    // the RBR 303's MIX column: the 707's light MIX column (the mixer follows
+    // the 707's color standard), under the 303's own name
+    out.push(Part::new("bg_mix303_303", 70.0, 115.0, mix_column_bg_light));
     // the channel's activity LED (green while the channel sounds; a click mutes it)
     // and its SOLO LED (amber)
     for (state, on) in [("off", false), ("on", true)] {
@@ -3946,7 +3980,8 @@ fn mix303_parts(out: &mut Vec<Part>) {
             text(s, 10.0, 3.5, label_, 4.1, St::plain("#1A1A1A"), "");
         }));
     }
-    // the RBR 909's effects slots' labels, 20 x 4: dark text on the light MIX
+    // the RBR 909's and RBR 303's effects slots' labels, 20 x 4: dark text on the light MIX,
+    // for every slot the columns carry
     for (kind, label_) in [
         ("delay", "DELAY"),
         ("dist", "DIST"),
@@ -3958,6 +3993,9 @@ fn mix303_parts(out: &mut Vec<Part>) {
         ("pha", "PHA"),
     ] {
         out.push(Part::new(format!("mixlbl909_{kind}"), 20.0, 4.0, |s| {
+            text(s, 10.0, 3.5, label_, 4.1, St::plain("#1A1A1A"), "");
+        }));
+        out.push(Part::new(format!("mixlbl303_{kind}"), 20.0, 4.0, |s| {
             text(s, 10.0, 3.5, label_, 4.1, St::plain("#1A1A1A"), "");
         }));
     }
@@ -4225,9 +4263,9 @@ fn digits(out: &mut Vec<Part>) {
 }
 
 /// A dot-matrix LCD's digits, 9 x 16: 0..9 and blank, a 5 x 7 dot grid in
-/// the pale-green LCD color (the RBR 707's and RBR 909's steps displays);
+/// the pale-green LCD color (the RBR 707's, RBR 909's and RBR 303's steps displays);
 /// the unlit dots stay faintly visible. `prefix` is the parts' stem
-/// (`lcd707`, `lcd909`).
+/// (`lcd707`, `lcd909`, `lcd303`).
 fn lcd_dot_matrix(out: &mut Vec<Part>, prefix: &str) {
     const DOTS: [(char, [u16; 7]); 11] = [
         (
@@ -4418,6 +4456,7 @@ pub fn all_parts() -> Vec<Part> {
     digits(&mut v);
     lcd_dot_matrix(&mut v, "lcd707");
     lcd_dot_matrix(&mut v, "lcd909");
+    lcd_dot_matrix(&mut v, "lcd303");
     about_plate(&mut v);
     desk_tile(&mut v);
     app_icon(&mut v);

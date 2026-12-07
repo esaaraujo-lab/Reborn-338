@@ -28,6 +28,7 @@ pub fn generate() -> Vec<(String, String)> {
     files.push(("layout.tsv".into(), layout::tsv(&parts, &l)));
     files.push(("layout-707.tsv".into(), layout::tsv_707(&parts, &l)));
     files.push(("layout-909.tsv".into(), layout::tsv_909(&parts, &l)));
+    files.push(("layout-303.tsv".into(), layout::tsv_303(&parts, &l)));
     files
 }
 

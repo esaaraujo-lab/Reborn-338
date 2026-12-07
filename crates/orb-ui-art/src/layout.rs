@@ -1519,6 +1519,35 @@ pub fn tsv_909(parts: &[Part], l: &Layout) -> String {
     out
 }
 
+/// The RBR 303 variant's table, `layout-303.tsv`: the modern table with only
+/// the two 303 rows repointed at the 303's parts — the geometry is the modern
+/// table's, so the app reads it the same way. A 303 row whose part is neither
+/// swapped nor kept fails loudly here, so a new 303 control cannot slip into
+/// the variant unpainted. The 303's body keeps its identity (the industrial
+/// `bg_tb303`, the six big `knob_303`, the piano): only the pattern sections
+/// and the MIX columns follow the 707's color standard.
+pub fn tsv_303(parts: &[Part], l: &Layout) -> String {
+    let modern = tsv(parts, l);
+    let mut out = String::with_capacity(modern.len());
+    for (i, line) in modern.lines().enumerate() {
+        if i == 0 {
+            out.push_str(line);
+            out.push('\n');
+            continue;
+        }
+        let mut cols: Vec<String> = line.split('\t').map(str::to_string).collect();
+        if matches!(
+            cols[1].as_str(),
+            "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2"
+        ) {
+            swap_303(&mut cols);
+        }
+        out.push_str(&cols.join("\t"));
+        out.push('\n');
+    }
+    out
+}
+
 /// Repoint one 909 row at the 909's parts (in place: the part column and the
 /// `on`/`off` parameters). Panics on a 909 part the variant does not know, so
 /// the generator fails loudly instead of shipping an unpainted row.
@@ -1599,6 +1628,83 @@ fn swap_909(cols: &mut Vec<String>) {
         ]
         .contains(&part.as_str()) => {}
         _ => panic!("the 909 variant does not know the 909 part {part} ({id})"),
+    }
+}
+
+/// Repoint one 303 row at the RBR 303 skin's parts (in place: the part column
+/// and the `on`/`off` parameters). Panics on a 303 part the variant does not
+/// know, so the generator fails loudly instead of shipping an unpainted row.
+fn swap_303(cols: &mut Vec<String>) {
+    let id = cols[0].clone();
+    let part = cols[3].clone();
+    let params = cols.get(8).cloned().unwrap_or_default();
+    let set = |cols: &mut Vec<String>, part: &str, params: &str| {
+        cols[3] = part.to_string();
+        if params.is_empty() {
+            cols.truncate(8);
+        } else if cols.len() < 9 {
+            cols.push(params.to_string());
+        } else {
+            cols[8] = params.to_string();
+        }
+    };
+    match (id.as_str(), part.as_str()) {
+        ("pattern1.bg", "bg_pattern_1") | ("pattern2.bg", "bg_pattern_2") => {
+            set(cols, "bg_pattern_303", "")
+        }
+        ("mix303_1.bg", "bg_mix303") | ("mix303_2.bg", "bg_mix303") => {
+            set(cols, "bg_mix303_303", "")
+        }
+        (_, "seg_0..9,seg_blank") => set(cols, "lcd303_0..9,lcd303_blank", ""),
+        _ if let Some(rest) = part.strip_prefix("pat_btn_") => {
+            set(cols, &format!("pat303_{rest}"), &params);
+        }
+        _ if let Some(rest) = part.strip_prefix("bank_btn_") => {
+            set(cols, &format!("bank303_{rest}"), &params);
+        }
+        _ if let Some(rest) = part.strip_prefix("mixlbl_") => {
+            set(cols, &format!("mixlbl303_{rest}"), &params);
+        }
+        // the 303's body keeps its identity: the industrial plate, the six
+        // big knobs, the LFO knobs, the waveform switch, the LFO modes, the
+        // step LEDs, the piano keys and their LEDs, the RNDM / pitch / clear
+        // pills; the pattern plates' power and shuffle toggles and arrows,
+        // the MIX columns' LEDs, meter, pan knob, fader, small knobs and C key
+        _ if [
+            "-",
+            "focus_off",
+            "bg_tb303",
+            "power_pat_on",
+            "power_pat_off",
+            "toggle_shuffle_off",
+            "toggle_shuffle_on",
+            "arrow_inc_rest",
+            "arrow_dec_rest",
+            "switch_wave_0",
+            "switch_wave_1",
+            "knob_lfo",
+            "knob_303",
+            "lfo_mode_00",
+            "stepled_on",
+            "btn_rndm_rest",
+            "led_8_off",
+            "led_8_on",
+            "btn_pitch_rest",
+            "btn_clear_rest",
+            "key_white_rest",
+            "key_black_rest",
+            "btn_flag_rest",
+            "power_14x14_off",
+            "solo_14x14_off",
+            "meter_8x12_5",
+            "meter_8x12_6",
+            "knob_22",
+            "fader_track",
+            "knob_small",
+            "mixc_off",
+        ]
+        .contains(&part.as_str()) => {}
+        _ => panic!("the 303 variant does not know the 303 part {part} ({id})"),
     }
 }
 
@@ -1840,6 +1946,89 @@ mod tests {
             "lcd909_0..9,lcd909_blank",
             "mixlbl909_dist",
         ] {
+            assert!(variant.contains(part), "{part} in the variant table");
+        }
+    }
+
+    /// The 303 variant's table: the same controls in the same places, only the
+    /// two 303 rows repointed at the 303's parts, and every part it names
+    /// exists. The 303's body is untouched (its plate, its six big knobs, its
+    /// piano); only the pattern sections and the MIX columns change.
+    #[test]
+    fn tsv_303_only_repoints_the_303_rows() {
+        let parts = crate::parts::all_parts();
+        let l = layout(&parts);
+        let modern = tsv(&parts, &l);
+        let variant = tsv_303(&parts, &l);
+        let names: std::collections::HashSet<&str> =
+            parts.iter().map(|p| p.name.as_str()).collect();
+        let expand = |part: &str| -> Vec<String> {
+            part.split(',')
+                .flat_map(|item| {
+                    if let Some((prefix, _)) = item.split_once("..") {
+                        let base = &prefix[..prefix.len() - 1];
+                        (0..=9).map(|d| format!("{base}{d}")).collect()
+                    } else {
+                        vec![item.to_string()]
+                    }
+                })
+                .collect()
+        };
+        assert_eq!(modern.lines().count(), variant.lines().count());
+        let mut swapped = 0;
+        for (m, v) in modern.lines().zip(variant.lines()) {
+            let mc: Vec<&str> = m.split('\t').collect();
+            let vc: Vec<&str> = v.split('\t').collect();
+            assert_eq!(mc.len(), vc.len(), "{m} vs {v}");
+            if matches!(
+                mc[1],
+                "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2"
+            ) {
+                assert_eq!(mc[..3], vc[..3], "{m} vs {v}");
+                assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
+                if mc[3] != vc[3] {
+                    swapped += 1;
+                }
+                // a knob's part is its design: the set holds `<part>_body` and
+                // `<part>_pointer` (the LFO knobs too); a display's part is a
+                // range of digit frames
+                match mc[2] {
+                    "knob" | "lfoknob" => {
+                        for suffix in ["_body", "_pointer"] {
+                            let p = format!("{}{suffix}", vc[3]);
+                            assert!(names.contains(p.as_str()), "{p} in {v}");
+                        }
+                    }
+                    "display" => {
+                        for p in expand(vc[3]) {
+                            assert!(names.contains(p.as_str()), "{p} in {v}");
+                        }
+                    }
+                    _ => {
+                        if vc[3] != "-" {
+                            assert!(names.contains(vc[3]), "{} in {v}", vc[3]);
+                        }
+                    }
+                }
+            } else {
+                assert_eq!(m, v, "{m} vs {v}");
+            }
+        }
+        assert!(swapped > 50, "swapped {swapped} rows");
+        for part in [
+            "bg_pattern_303",
+            "bg_mix303_303",
+            "pat303_1_on",
+            "bank303_A_on",
+            "lcd303_0..9,lcd303_blank",
+            "mixlbl303_dist",
+            "mixlbl303_rvrb",
+        ] {
+            assert!(variant.contains(part), "{part} in the variant table");
+        }
+        // the 303's body is the variant's too: the same plate, the same six
+        // big knobs, the same piano
+        for part in ["bg_tb303", "knob_303", "key_white_rest"] {
             assert!(variant.contains(part), "{part} in the variant table");
         }
     }

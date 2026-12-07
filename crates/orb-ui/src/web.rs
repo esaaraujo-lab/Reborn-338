@@ -203,7 +203,8 @@ fn location_search() -> String {
 }
 
 /// The page's `orb-skin` meta tag (`<meta name="orb-skin" content="sampler-707">`), or none:
-/// the RBR 707 page's skin (`web-707/`), which the query may still override.
+/// the RBR 707 page's skin (`web-707/`) or the RBR 303 page's (`web-303/`), which the query may
+/// still override.
 fn meta_skin() -> Option<String> {
     document()?
         .query_selector("meta[name=\"orb-skin\"]")
@@ -1148,9 +1149,9 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
         .and_then(|w| w.location().search().ok())
         .is_some_and(|q| q.split(['?', '&']).any(|p| p == "debug-panic"));
     let mut settings = crate::settings::Settings::load();
-    // ?skin=classic, ?skin=modern, ?skin=sampler-707 or ?skin=rbr-909, else the page's
-    // `orb-skin` meta tag (the RBR 707 page's, the RBR 909 page's): this load's skin, not the
-    // saved setting (task-326)
+    // ?skin=classic, ?skin=modern, ?skin=sampler-707, ?skin=rbr-909 or ?skin=rbr-303, else the
+    // page's `orb-skin` meta tag (the RBR 707 page's, the RBR 909 page's or the RBR 303
+    // page's): this load's skin, not the saved setting (task-326)
     let search = location_search();
     match crate::settings::Theme::from_load(&search, meta_skin().as_deref()) {
         Ok(Some(t)) => {
@@ -1159,7 +1160,8 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
         Ok(None) => {}
         Err(v) => web_sys::console::warn_1(
             &format!(
-                "OpenRB-338: ?skin={v}: not a skin (classic, modern, sampler-707 or rbr-909), ignored"
+                "OpenRB-338: ?skin={v}: not a skin (classic, modern, sampler-707, \
+                rbr-909 or rbr-303), ignored"
             )
             .into(),
         ),

@@ -13,11 +13,17 @@
 # the 909's row in the 909's look (option B, the Elton's decision of 2026-12-06; the
 # current web app is untouched).
 #
+# and the RBR 303 page to dist/web-303/: the same build, its index.html carrying
+# `<meta name="orb-skin" content="rbr-303">` and the title "Reborn 338 — RBR 303", so the
+# page opens with the two 303 rows in the 303's look (option B, the Elton's decision of
+# 2026-12-06; the current web app is untouched).
+#
 # Every URL in it is relative, so it can be served from any path (GitHub Pages serves the
 # project site under /OpenRB-338/). With --serve it then serves dist/web/ at
 # http://localhost:PORT/OpenRB-338/web/ (default port 8338), dist/web-707/ at
-# http://localhost:PORT/OpenRB-338/web-707/ and dist/web-909/ at
-# http://localhost:PORT/OpenRB-338/web-909/ until interrupted, through a folder
+# http://localhost:PORT/OpenRB-338/web-707/, dist/web-909/ at
+# http://localhost:PORT/OpenRB-338/web-909/ and dist/web-303/ at
+# http://localhost:PORT/OpenRB-338/web-303/ until interrupted, through a folder
 # of links that puts the site under that sub-path.
 #
 #   scripts/build-web.sh [--index FILE] [--serve [PORT]]
@@ -92,11 +98,11 @@ cp site/img/favicon.svg site/img/favicon-32.png site/img/apple-touch-icon.png si
 if [[ -n "$index" ]]; then
     cp "$index" "$out/index.json"
 fi
-# the skin pages (RBR 707, RBR 909): the same build, their index.html derived (the skin
+# the skin pages (RBR 707, RBR 909, RBR 303): the same build, their index.html derived (the skin
 # meta tag after the viewport meta, the skin's title); the script fails loudly when either
 # pattern is absent, so a changed index.html cannot ship a skin page that opens as the
 # modern one
-for spec in "web-707|sampler-707|RBR 707" "web-909|rbr-909|RBR 909"; do
+for spec in "web-707|sampler-707|RBR 707" "web-909|rbr-909|RBR 909" "web-303|rbr-303|RBR 303"; do
     dir="${spec%%|*}"
     rest="${spec#*|}"
     skin_value="${rest%%|*}"
@@ -138,6 +144,7 @@ if [[ -n "$serve" ]]; then
     ln -s "$out" "$serve/OpenRB-338/web"
     ln -s "$root/dist/web-707" "$serve/OpenRB-338/web-707"
     ln -s "$root/dist/web-909" "$serve/OpenRB-338/web-909"
-    echo "serving http://localhost:$port/OpenRB-338/web/, http://localhost:$port/OpenRB-338/web-707/ and http://localhost:$port/OpenRB-338/web-909/ (Ctrl-C stops)"
+    ln -s "$root/dist/web-303" "$serve/OpenRB-338/web-303"
+    echo "serving http://localhost:$port/OpenRB-338/web/, http://localhost:$port/OpenRB-338/web-707/, http://localhost:$port/OpenRB-338/web-909/ and http://localhost:$port/OpenRB-338/web-303/ (Ctrl-C stops)"
     exec python3 -m http.server --bind 127.0.0.1 --directory "$serve" "$port"
 fi

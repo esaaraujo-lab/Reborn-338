@@ -184,11 +184,11 @@ jobs:
           TAG: ${{ steps.rel.outputs.tag }}
         run: >
           python3 tools/build_site.py --tag "$TAG" --out _site
-          --release-sizes --check-urls --web dist/web --web-707 dist/web-707 --web-909 dist/web-909
+          --release-sizes --check-urls --web dist/web --web-707 dist/web-707 --web-909 dist/web-909 --web-303 dist/web-303
       # GitHub Pages publishes at most 1 GB; stop well before it (409600 KiB = 400 MiB).
       - name: Check the size of the site
         run: |
-          du -sh _site _site/web _site/web-707 _site/web-909
+          du -sh _site _site/web _site/web-707 _site/web-909 _site/web-303
           kb=$(du -sk _site | cut -f1)
           [ "$kb" -lt 409600 ] || { echo "::error::the site is $kb KiB"; exit 1; }
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

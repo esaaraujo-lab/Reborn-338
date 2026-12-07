@@ -23,6 +23,32 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
 - Atenção: `cargo test -p orb-plugin --lib` sozinho NÃO compila (`orb-ui` precisa de eframe) — usar `--features orb-ui/app` (workaround documentado). Os 7 vermelhos pré-existentes (web_loopback 4, no_alloc 2, texture_free 1) continuam fora desta frente.
 - Depois do deploy, verificar ao vivo: o webapp abre sem regressão (o Fluxo A é do plugin, não muda a UI web).
 
+## 2026-12-06 (RBR 303 skin — F1 visual, Elton 20:34)
+
+- O quê: variante visual das duas fileiras 303 com o padrão de cores do 707 nos patterns e no
+  mixer (Elton 20:34: "Não é Korg, é Roland e vc já tem eles" + "o 707 ficou lindo, os patterns
+  seguem o padrão de cores do 707 e os efeitos mixer também"), rota própria `/web-303/` (opção
+  B, como a `/web-707/`). Motor intocado; `layout.tsv` sem diff.
+- Arte: `Theme::Rbr303` (`crates/orb-ui/src/settings.rs`, `skin/svg.rs`, `layout.rs`, `app.rs`,
+  `menu.rs`, `web.rs`, `collection.rs`), 45 arquivos novos em `assets/ui/` (1 fundo de pattern,
+  16 pat, 8 bank, 11 LCD, 1 fundo de MIX, 8 mixlbl, `layout-303.tsv`), todos em vetor, nenhuma
+  imagem Roland no repo. `layout-303.tsv` deriva da tabela moderna e só re-aponta as 6 seções
+  das 303 (62 de 284 linhas). O corpo da 303 mantém sua identidade: `bg_tb303` industrial,
+  os 6 `knob_303` grandes, o piano e os step LEDs (`stepled_*`) — nenhum desenho novo de knob,
+  então os arrays `KNOBS` (orb-ui-art e orb-ui) NÃO foram tocados e a armadilha da 707 (índices
+  `KNOB_*` deslocados) não se aplica aqui. Os desenhos novos reutilizam os ajudantes da 707
+  (`keycap_dark`, `mix_column_bg_light`, `pattern_plate_light`, `lcd_dot_matrix` com prefixo) — os SVGs da 707 saem byte-idênticos do `gen`.
+- Rota: `scripts/build-web.sh` escreve `dist/web-303/` (meta `orb-skin` + título "Reborn 338 —
+  RBR 303"), `tools/build_site.py --web-303`, `site/index.html` com o quarto botão,
+  `pages.yml` com o build e o size check.
+- Fix de passagem (quebra pré-existente na base `0fb500d`, não é desta frente): o teste
+  `reads_what_orb_web_index_writes` (`collection.rs:833`) não compilava (E0063 — o merge das
+  coleções tornou `owner`/`exclude_dirs` obrigatórios sem atualizar o teste); adicionados os
+  valores padrão (`owner: "pingw33n"`, `exclude_dirs: &[]`), só o teste. Sem ele nenhum gate
+  da `orb-ui` rodava (o mesmo fix já está no main via Elton Matic `474384c`).
+- Branch `rbr-303-visual` (base main `0fb500d`, rebase do supervisor no main `6f667c7`). Sem merge no main, sem deploy — ficam com o
+  supervisor. Depois do deploy, verificar ao vivo: View > RBR 303, `?skin=rbr-303` e `/web-303/`.
+
 ## 2026-12-06 (RBR 707 sampler skin — F1 visual, item 28)
 
 - O quê: variante visual do sampler com o visual da TR-707, nome no painel "RBR 707"

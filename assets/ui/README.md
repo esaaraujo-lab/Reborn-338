@@ -378,6 +378,28 @@ know fails the generator loudly (`swap_909` panics), so a new 909 control cannot
 variant unpainted. The skin is `skin::svg::rbr909` (View > RBR 909, `?skin=rbr-909`, the
 `web-909/` page's `orb-skin` meta tag).
 
+## The RBR 303 table
+
+`layout-303.tsv` is the RBR 303 skin's table: the modern table with only the two 303 rows
+(`pattern1`, `tb303_1`, `mix303_1`, `pattern2`, `tb303_2`, `mix303_2`) repointed at the 303's
+parts — the same 780 controls in the same places, so the app reads it the same way. It is
+written by orb-ui-art (`layout::tsv_303`, derived from the modern table, not by hand): the
+pattern sections follow the 707's color standard — their backgrounds become `bg_pattern_303`
+(the 707's light panel `#D8D9D3`, dark text, the same drawing as `bg_pattern_707`); the
+pattern and bank keys become the black `pat303_N` / `bank303_X` keycaps; the steps display
+becomes the dot-matrix `lcd303_0..9,lcd303_blank` (the 707's pale-green dots); the MIX columns
+become `bg_mix303_303` (the 707's light MIX column, dark header, dark PAN / HI / MID / LO) and
+their effects labels become the dark `mixlbl303_*` (all eight slots: DELAY, DIST, PCF, COMP,
+RVRB, CHO, FLA, PHA). The 303's body keeps its identity, unchanged: the industrial
+`bg_tb303`, the six big `knob_303`, the LFO knobs, the waveform switch, the LFO modes, the
+step LEDs (`stepled_*`), the piano keys and their LEDs, the RNDM / pitch / clear pills.
+Everything else in the rows — the pattern plates' power and shuffle toggles and arrows, the
+MIX columns' LEDs, meter, pan knob, fader, small knobs and C key — is the modern row's,
+unchanged. No new knob design was needed, so the `KNOBS` tables are untouched. A 303 row
+whose part the variant does not know fails the generator loudly (`swap_303` panics), so a new
+303 control cannot slip into the variant unpainted. The skin is `skin::svg::rbr303` (View >
+RBR 303, `?skin=rbr-303`, the `web-303/` page's `orb-skin` meta tag).
+
 ## Notes
 
 - The tall panel (a portrait phone, a tall standalone window): when the area is
