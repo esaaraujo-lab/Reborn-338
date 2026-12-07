@@ -13,6 +13,62 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-07 (DJ LIVE P3 — gates + QC, branch `dj-live`)
+
+- Rebase: P3 rebaseada sobre o main 294be09 (era 969f797; hashes antigos 092d95b/d4c9368/524a381 viraram os novos no rebase); gates abaixo são da base antiga e SERÃO re-rodados no novo base.
+  (só conflito em `memory/state.md`, resolvido mantendo as duas seções);
+  ("Pode seguir", 06/12 19:42).
+- Gates (VM quieta, `CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1`; logs
+  `~/workspace/dj-p3-gates*.log`): fmt (nightly-2026-10-18) 0; `cargo
+  check -p orb-ui --lib --target wasm32-unknown-unknown` 0; clippy
+  `--all-targets -- -D warnings` 0; clippy wasm (`-p orb-web`,
+  `-D warnings`) 0; `cargo test -p orb-player` 106 lib + todos os
+  binários de integração 0 falhas (inclui `no_alloc`); `cargo test
+  -p orb-ui --lib` 256 pass, 0 fail, 1 ignored (base 246/0/1 — +10
+  testes novos da P3); integração `--no-fail-fast`: só as 9 falhas
+  conhecidas do main (1 `part_textures` + 2 `skin` + 6 `wired`,
+  mesmos nomes de `~/workspace/ui-known9.log`); `corpus_golden` 4/4;
+  `cargo test -p rbs` 0. `scripts/qc.sh --ui` N/A nesta VM (sem
+  ALSA) — registrado, não ignorado.
+- Correções no commit `524a381` (`player,ui: fix DJ LIVE P3 gates`,
+  6 arquivos, +180/−119, 1 commit para a tarefa dos gates):
+  (a) `DjSlot.audio` sem trava: `Mutex<Option<Audio>>` → `AtomicPtr<Audio>`
+  (swap atômico, `give`/`collect` na UI, `take`/`put_back` no callback,
+  `Drop` libera o que sobrar) — o teste `no_alloc` varre o fonte e
+  reprova a palavra `Mutex` no caminho do callback; o `dj_poll` foi
+  reescrito sem `try_lock` e sem `expect`. (b) `web-sys` +`AudioParam`,
+  +`GainNode`; `Output::with` com `sample_rate`; `SharedDjMix`/`DjSlot`
+  com `Default` manual (derive mudaria os valores); teste `mix_*` com
+  tolerância 1e-6 (ganho cos(π/2) ≈ -4.4e-8, não 0); `collection.rs:833`
+  com `owner`/`exclude_dirs`. (c) `dj_view.rs`/`dj_audio.rs` na API do
+  egui 0.37 (`scope_builder`, `allocate_space` → `(Id, Rect)`,
+  `Id::unique`, sem `.show_percentage(false)`). (d) 13 lints do clippy
+  com `-D warnings` (o gate da tarefa rodava clippy sem `-D warnings` e
+  passava com warnings): `TAKE_BACK_TIMEOUT` com `cfg` nativo,
+  `DjEngines` com `#[derive(Default)]` (`Panel::default` = `new()`),
+  `if`s colapsados em let-chains, `too_many_arguments` com `allow`
+  (padrão da casa), `as_deref_mut` removido só no último uso
+  (`deck_focus_tap`; no loop ele é reborrow — mover quebra, E0382),
+  `DjMix { xfade, ..default() }` no teste em vez de reatribuir campo.
+- QC **APROVADO** (`qc-reborn-338` + `skill-master-desenvolvimento`
+  como referência, via `reborn-qc-gates` — gates, baseline das 9,
+  regra do revisor, regras de commit): roadmap ok (P3 é a fase
+  planejada); critérios com evidência (logs acima); gates verdes
+  exceto as 9 conhecidas, sem aumento; compatibilidade ok (sem
+  mudança no engine/formato, `corpus_golden` 4/4); skins intocadas;
+  1 commit por tarefa, assunto ≤72 sem `#N`, push só no branch, sem
+  main, sem deploy; nenhuma regressão; nenhuma decisão tomada
+  (D-DJ-1/2/3 seguem propostos). Ressalva: o `part_textures` falhou
+  com 242 vs 243 (a skill cita 188 vs 189) — mesmo teste, mesma
+  asserção, a contagem varia com o painel; não é falha nova.
+- Processo: (1) clippy SEMPRE com `-D warnings` (regra do
+  `AGENTS.md` do repo) — sem ele os 13 lints passaram como warnings.
+  (2) Antes de gates pesados, conferir `df -h`: a VM bateu a quota
+  (~103G usados) no meio da rodada 13 (`cargo clean` liberou 10,6 GiB
+  e o `target/` foi reconstruído pelos gates). (3) Restarts da VM
+  mataram as rodadas 11 e 15 (SIGTERM); re-rodar do cache quente.
+- Próximo: revisor independente → merge → deploy → verificação ao
+  vivo (ficam com o supervisor; não lançar revisor/merge/deploy aqui).
 ## 2026-12-07 (Contêiner RBSE — branch rbse-container — no main)
 
 - O quê: contêiner novo `CAT RBSE` (Elton: "Criar o formato novo"), Reborn-only para exclusividade das músicas Elton Matic — mesmos chunks do RB40, só os 4 bytes do catálogo mudam; o Reborn aceita RB40 e RBSE, o upstream rejeita RBSE (bloqueio por formato, não DRM). Branch `rbse-container` (1 commit, `bb53a50`, com a correção 65 → 68 músicas no `docs/rbse.md` pedida pelo revisor e pelo QC) rebasada no main `0a1361e` sem conflitos pelo supervisor. Push main `0a1361e..bb53a50`.
