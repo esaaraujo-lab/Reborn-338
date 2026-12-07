@@ -75,6 +75,10 @@ pub struct Settings {
     /// The bank's playing pattern.
     #[serde(default)]
     pub sampler_pattern: u8,
+    /// The 707 sequencer data, one block per pattern (SMPL v2). Defaulted for
+    /// a v1 song (all defaults = the F1 behavior, byte-identical renders).
+    #[serde(default)]
+    pub sampler_ext: [rbs::SmplPatternExt; 32],
     /// The modular rack's module list (Fase 0 / T9.1): the runtime carrier of the `RACK`
     /// chunk — the song's modules, with a kit per drum module. Empty when absent (old
     /// JSON loads with no modules); the last field, so it rides at the end of the wire's
@@ -106,6 +110,7 @@ impl Default for Settings {
             sampler_patterns: sampler::default_patterns(),
             sampler_params: crate::tr909::DEFAULT_PARAMS,
             sampler_pattern: 0,
+            sampler_ext: std::array::from_fn(|_| rbs::SmplPatternExt::default()),
             sends: [0.0; 4],
             enabled: true,
             return_gain: 0.25,
@@ -143,6 +148,22 @@ impl Settings {
             lane.sanitize();
         }
         self.sampler_pattern = self.sampler_pattern.min(crate::tr909::PATTERNS as u8 - 1);
+        for ext in &mut self.sampler_ext {
+            for v in ext.last_step.iter_mut() {
+                *v = (*v).min(15);
+            }
+            ext.scale_common = ext.scale_common.min(3);
+            for v in ext.scale_lane.iter_mut() {
+                *v = (*v).min(4);
+            }
+            ext.flam_type = ext.flam_type.min(9);
+            for lane in 0..sampler::LANES {
+                for step in 0..16 {
+                    let v = ext.sub_step(lane, step).min(3);
+                    ext.set_sub_step(lane, step, v);
+                }
+            }
+        }
         self.sends = self.sends.map(|x| finite(x, 0.0, 1.0));
         self.return_gain = finite(self.return_gain, 0.0, 1.0);
         self.predelay_ms = finite(self.predelay_ms, 0.0, 200.0);
@@ -280,21 +301,24 @@ impl Studio {
         &mut self,
         tick: f64,
         shuffled: f64,
+        shuffle: u8,
         ticks_per_frame: f64,
         playing: bool,
         left: &mut [f32; 64],
         right: &mut [f32; 64],
     ) {
-        self.prepare_sampler(tick, shuffled, ticks_per_frame, playing);
+        self.prepare_sampler(tick, shuffled, shuffle, ticks_per_frame, playing);
         self.route_sampler(None, &mut [0.0; 64]);
         self.mix(left, right);
     }
 
     /// Render the sampler before the shared native delay, retaining per-lane SPACE sends.
+    /// `shuffle` is the song's shuffle value (0..=127), for the 707's per-lane shuffle.
     pub fn prepare_sampler(
         &mut self,
         tick: f64,
         shuffled: f64,
+        shuffle: u8,
         ticks_per_frame: f64,
         playing: bool,
     ) {
@@ -305,6 +329,7 @@ impl Studio {
             &self.settings,
             tick,
             shuffled,
+            shuffle,
             ticks_per_frame,
             playing,
             &mut self.sampler_bus.dry,

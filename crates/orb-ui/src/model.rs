@@ -15,6 +15,13 @@ const MAX_END: i32 = 767_232;
 /// The TR-808's instrument selector knob (docs/ui_spec.md section 6): the classic skin's; the
 /// modern skin shows the mod's window in its place (task-267).
 pub const SELECTOR_808: &str = "tr808.selector";
+/// The 707's sequencer knobs (F2): the selected lane's last step, scale and
+/// shuffle, and the pattern's common scale — selection-dependent, like the
+/// 808's selector: the knob reads the lane's value and writes it back.
+pub const SAMPLER_LAST_STEP: &str = "ondamoler.last_step";
+pub const SAMPLER_SCALE_LANE: &str = "ondamoler.scale_lane";
+pub const SAMPLER_SHUFFLE_LANE: &str = "ondamoler.shuffle_lane";
+pub const SAMPLER_SCALE_COMMON: &str = "ondamoler.scale_common";
 
 /// A change the engine must hear.
 #[derive(Clone, Debug, PartialEq)]
@@ -441,6 +448,10 @@ pub struct Panel {
     /// source of truth for the row, with the lane→sample map below; the Settings box
     /// the audio side gets is built from these on every edit.
     pub sampler_patterns: Box<orb_engine::studio::sampler::Patterns>,
+    /// The 707's per-pattern sequencer extension (F2): last step, shuffle, scale,
+    /// flam type and sub-step per lane — the Settings box's `sampler_ext`, built
+    /// from this on every edit alongside the patterns.
+    pub sampler_ext: [rbs::SmplPatternExt; 32],
     /// The loaded sample of each instrument lane, by lane 0..=10 (BD..RC).
     pub sampler_samples: [Option<SampleRef>; 11],
     /// The row's own PCF's pattern step (1..=25), the S·PCF plate's display.
@@ -813,6 +824,7 @@ impl Panel {
             sampler_bank: 0,
             sampler_enabled: true,
             sampler_patterns: orb_engine::studio::sampler::default_patterns(),
+            sampler_ext: std::array::from_fn(|_| rbs::SmplPatternExt::default()),
             sampler_samples: std::array::from_fn(|_| None),
             s3m_pcf_pattern: 25,
             s3m_delay_steps: 3,
@@ -1026,6 +1038,22 @@ impl Panel {
             let v = (127 * self.inst808.min(11) as i32 + 5) / 11;
             return behavior::knob_from_engine(v);
         }
+        // the 707's sequencer knobs (F2): the selected lane's values, on 0..1000
+        if id == SAMPLER_LAST_STEP {
+            let lane = self.sampler_inst.saturating_sub(1);
+            return self.sampler_last_step(lane) as i32 * 1000 / 15;
+        }
+        if id == SAMPLER_SCALE_LANE {
+            let lane = self.sampler_inst.saturating_sub(1);
+            return self.sampler_scale_lane(lane) as i32 * 1000 / 4;
+        }
+        if id == SAMPLER_SHUFFLE_LANE {
+            let lane = self.sampler_inst.saturating_sub(1);
+            return self.sampler_shuffle_lane(lane) as i32 * 1000 / 255;
+        }
+        if id == SAMPLER_SCALE_COMMON {
+            return self.sampler_scale_common() as i32 * 1000 / 3;
+        }
         self.knobs.get(id).copied().unwrap_or(0)
     }
 
@@ -1102,6 +1130,27 @@ impl Panel {
         if id == SELECTOR_808 {
             let v = behavior::knob_send(p);
             self.inst808 = ((11 * v + 63) / 127).clamp(0, 11) as usize;
+            return;
+        }
+        // the 707's sequencer knobs (F2): the drag writes the selected lane's
+        // value back (the AC row maps to lane 0, like the sub-step)
+        if id == SAMPLER_LAST_STEP {
+            let lane = self.sampler_inst.saturating_sub(1);
+            self.set_sampler_last_step(lane, (p * 15 / 1000) as u8);
+            return;
+        }
+        if id == SAMPLER_SCALE_LANE {
+            let lane = self.sampler_inst.saturating_sub(1);
+            self.set_sampler_scale_lane(lane, (p * 4 / 1000) as u8);
+            return;
+        }
+        if id == SAMPLER_SHUFFLE_LANE {
+            let lane = self.sampler_inst.saturating_sub(1);
+            self.set_sampler_shuffle_lane(lane, (p * 255 / 1000) as u8);
+            return;
+        }
+        if id == SAMPLER_SCALE_COMMON {
+            self.set_sampler_scale_common((p * 3 / 1000) as u8);
             return;
         }
         let old = self.knobs.insert(id.into(), p).unwrap_or(-1);
@@ -1186,6 +1235,115 @@ impl Panel {
             false,
             m,
         )
+    }
+
+    /// The 707's sequencer extension of the selected pattern (F2): last step,
+    /// shuffle, scale, flam type and sub-step per lane.
+    pub fn sampler_ext(&self) -> &rbs::SmplPatternExt {
+        &self.sampler_ext[usize::from(self.sampler_pattern)]
+    }
+
+    /// The last step (0..=15) of `lane` in the selected pattern; 15 is the full row.
+    pub fn sampler_last_step(&self, lane: usize) -> u8 {
+        self.sampler_ext().last_step[lane]
+    }
+
+    /// Set the last step of `lane` in the selected pattern (0..=15, clamped).
+    pub fn set_sampler_last_step(&mut self, lane: usize, value: u8) {
+        let ext = &mut self.sampler_ext[usize::from(self.sampler_pattern)];
+        let value = value.min(15);
+        if ext.last_step[lane] != value {
+            ext.last_step[lane] = value;
+            self.emit(Event::Studio(StudioUiEvent::Edit));
+        }
+    }
+
+    /// The common scale (0..=3) of the selected pattern; 2 is the 16th-note grid.
+    pub fn sampler_scale_common(&self) -> u8 {
+        self.sampler_ext().scale_common
+    }
+
+    /// Set the common scale of the selected pattern (0..=3, clamped).
+    pub fn set_sampler_scale_common(&mut self, value: u8) {
+        let ext = &mut self.sampler_ext[usize::from(self.sampler_pattern)];
+        let value = value.min(3);
+        if ext.scale_common != value {
+            ext.scale_common = value;
+            self.emit(Event::Studio(StudioUiEvent::Edit));
+        }
+    }
+
+    /// The scale of `lane` in the selected pattern (0..=4); 0 inherits the common.
+    pub fn sampler_scale_lane(&self, lane: usize) -> u8 {
+        self.sampler_ext().scale_lane[lane]
+    }
+
+    /// Set the scale of `lane` in the selected pattern (0..=4, clamped).
+    pub fn set_sampler_scale_lane(&mut self, lane: usize, value: u8) {
+        let ext = &mut self.sampler_ext[usize::from(self.sampler_pattern)];
+        let value = value.min(4);
+        if ext.scale_lane[lane] != value {
+            ext.scale_lane[lane] = value;
+            self.emit(Event::Studio(StudioUiEvent::Edit));
+        }
+    }
+
+    /// The shuffle of `lane` in the selected pattern (0..=255); 255 is the global.
+    pub fn sampler_shuffle_lane(&self, lane: usize) -> u8 {
+        self.sampler_ext().shuffle[lane]
+    }
+
+    /// Set the shuffle of `lane` in the selected pattern (0..=255).
+    pub fn set_sampler_shuffle_lane(&mut self, lane: usize, value: u8) {
+        let ext = &mut self.sampler_ext[usize::from(self.sampler_pattern)];
+        if ext.shuffle[lane] != value {
+            ext.shuffle[lane] = value;
+            self.emit(Event::Studio(StudioUiEvent::Edit));
+        }
+    }
+
+    /// The flam type (0..=9) of the selected pattern; 0 is the legacy FLAM knob.
+    pub fn sampler_flam_type(&self) -> u8 {
+        self.sampler_ext().flam_type
+    }
+
+    /// Set the flam type of the selected pattern (0..=9, clamped).
+    pub fn set_sampler_flam_type(&mut self, value: u8) {
+        let ext = &mut self.sampler_ext[usize::from(self.sampler_pattern)];
+        let value = value.min(9);
+        if ext.flam_type != value {
+            ext.flam_type = value;
+            self.emit(Event::Studio(StudioUiEvent::Edit));
+        }
+    }
+
+    /// Cycle the flam type of the selected pattern (0..=9, wraps).
+    pub fn cycle_sampler_flam_type(&mut self) {
+        let next = (self.sampler_flam_type() + 1) % 10;
+        self.set_sampler_flam_type(next);
+    }
+
+    /// The sub-step type (0..=3) of `step` of the selected lane in the selected
+    /// pattern; 0 is a plain step, 1 doubles, 2 triples, 3 quadruples.
+    pub fn sampler_sub_step(&self, step: usize) -> u8 {
+        self.sampler_ext().sub_step(self.sampler_inst.saturating_sub(1), step)
+    }
+
+    /// Set the sub-step type of `step` of the selected lane (0..=3, clamped).
+    pub fn set_sampler_sub_step(&mut self, step: usize, value: u8) {
+        let lane = self.sampler_inst.saturating_sub(1);
+        let ext = &mut self.sampler_ext[usize::from(self.sampler_pattern)];
+        let value = value.min(3);
+        if ext.sub_step(lane, step) != value {
+            ext.set_sub_step(lane, step, value);
+            self.emit(Event::Studio(StudioUiEvent::Edit));
+        }
+    }
+
+    /// Cycle the sub-step type of `step` of the selected lane (0..=3, wraps).
+    pub fn cycle_sampler_sub_step(&mut self, step: usize) {
+        let next = (self.sampler_sub_step(step) + 1) % 4;
+        self.set_sampler_sub_step(step, next);
     }
 
     /// The bytes of the samples the song embeds so far (for the 16 MiB cap).
@@ -1363,6 +1521,7 @@ impl Panel {
     /// load can warn instead of failing.
     pub fn apply_smpl(&mut self, smpl: &rbs::Smpl) -> Vec<String> {
         *self.sampler_patterns = smpl.patterns;
+        self.sampler_ext = smpl.ext;
         self.sampler_pattern = 0;
         self.sampler_bank = 0;
         self.sampler_inst = 1;
@@ -1391,6 +1550,7 @@ impl Panel {
     /// go back to their defaults (a missing knob reads 0, not its default).
     pub fn clear_sampler(&mut self) {
         self.sampler_patterns = orb_engine::studio::sampler::default_patterns();
+        self.sampler_ext = std::array::from_fn(|_| rbs::SmplPatternExt::default());
         self.sampler_enabled = true;
         self.sampler_samples = std::array::from_fn(|_| None);
         self.sampler_pattern = 0;
@@ -2486,6 +2646,13 @@ impl Panel {
             let mut v = self.sampler_step(self.sampler_inst, step);
             if self.playing_step_sampler == Some(step) {
                 v = if v == 0 { 2 } else { 0 };
+            }
+            // The 707's sub-step type colors the step (doubles light blue, triples
+            // green, quadruples dark blue): the division is the step's salient
+            // info, so it wins over the hit value's frame.
+            let sub = self.sampler_sub_step(step);
+            if sub > 0 && self.playing_step_sampler != Some(step) {
+                return Look::Value(3 + sub);
             }
             Look::Value(v.min(3))
         } else if c.section.starts_with("tr808") {

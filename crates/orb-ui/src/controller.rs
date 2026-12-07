@@ -405,6 +405,12 @@ impl App {
             self.panel
                 .set_knob(&c.id, behavior::knob_from_engine(v as i32));
         }
+        // The 707's FLAM TYPE selector: a right-click on the sampler's FLAM knob
+        // cycles the pattern's flam type (0 = the legacy FLAM knob, 1..=9 the ms
+        // table), so the type is reachable without a new control.
+        if c.id == "ondamoler.flam" && r.secondary_clicked() {
+            self.panel.cycle_sampler_flam_type();
+        }
     }
 
     /// A fader: a press off the handle jumps the handle's center to the pointer, then the
@@ -493,6 +499,16 @@ impl App {
             }
             g.down = down;
             ui.data_mut(|d| d.insert_temp(gid, g));
+            // The 707's right-click on a sampler step cycles its sub-step type
+            // (plain -> doubles -> triples -> quadruples -> plain), colored by
+            // type; the left-click drag above keeps painting hit values.
+            if is_sampler && r.secondary_clicked() {
+                if let Some(p) = r.interact_pointer_pos().map(|p| view.to_panel(p)) {
+                    if let Some(step) = behavior::strip_step(s.x, s.cell(), p.x) {
+                        self.panel.cycle_sampler_sub_step(step as usize);
+                    }
+                }
+            }
         }
     }
 

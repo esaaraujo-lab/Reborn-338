@@ -266,6 +266,7 @@ pub fn rgen_of(state: &crate::rgen::GenState) -> Option<rbs::Rgen> {
 pub fn smpl_of(panel: &Panel) -> Option<rbs::Smpl> {
     let empty = *panel.sampler_patterns == *orb_engine::studio::sampler::default_patterns()
         && panel.sampler_params() == orb_engine::tr909::DEFAULT_PARAMS
+        && panel.sampler_ext.iter().all(|e| *e == rbs::SmplPatternExt::default())
         && panel.sampler_samples.iter().all(|s| s.is_none());
     if empty {
         return None;
@@ -273,6 +274,7 @@ pub fn smpl_of(panel: &Panel) -> Option<rbs::Smpl> {
     Some(rbs::Smpl {
         patterns: *panel.sampler_patterns,
         params: panel.sampler_params(),
+        ext: panel.sampler_ext,
         lanes: std::array::from_fn(|i| {
             panel.sampler_samples[i].as_ref().map(|s| rbs::SmplLane {
                 name: s.name.clone(),
@@ -632,6 +634,7 @@ mod tests {
         let mut smpl = rbs::Smpl {
             patterns: *orb_engine::studio::sampler::default_patterns(),
             params: orb_engine::tr909::DEFAULT_PARAMS,
+            ext: std::array::from_fn(|_| rbs::SmplPatternExt::default()),
             lanes: std::array::from_fn(|_| None),
         };
         smpl.lanes[0] = Some(rbs::SmplLane {

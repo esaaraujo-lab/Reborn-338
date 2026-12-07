@@ -937,6 +937,18 @@ pub const TUNE_S3M: [(&str, f32, f32); 14] = [
     ("rc_tune", 421.1, 0.5),
 ];
 
+/// The 3-M4T1C's third knob row (F2): the selected lane's LAST STEP, SCALE and
+/// SHUFFLE, plus the pattern's common SCALE — (id, x, demo value). The values
+/// follow the selected lane, like the 808's selector knob: the knob reads the
+/// lane's value and writes it back on drag. The x are the 909's second-row
+/// columns; the row sits between the TUNE row and the step keys.
+pub const F2_S3M: [(&str, f32, f32); 4] = [
+    ("last_step", 11.0, 1.0),
+    ("scale_lane", 36.7, 0.0),
+    ("shuffle_lane", 61.2, 1.0),
+    ("scale_common", 88.1, 0.5),
+];
+
 fn ondamoler(b: &mut Builder) {
     // the machines' plate, under the TR-909: 518 x 115 at the column's x, inside
     // the wood — the 909's full row width, so the row reads as its sibling; the
@@ -963,6 +975,11 @@ fn ondamoler(b: &mut Builder) {
     }
     for (id, x, v) in TUNE_S3M {
         b.knob(id, KNOB_909, x, 49.0, v);
+    }
+    // the 707's sequencer row (F2): the selected lane's last step, scale and
+    // shuffle, and the pattern's common scale
+    for (id, x, v) in F2_S3M {
+        b.knob(id, KNOB_909, x, 70.0, v);
     }
     // the sixteen step keys of the selected lane, on the 909's strip geometry
     for i in 0..16 {

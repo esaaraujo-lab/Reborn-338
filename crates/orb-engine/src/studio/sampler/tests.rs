@@ -78,6 +78,7 @@ fn block_shuffled(
         settings,
         tick,
         shuffled,
+        0,
         TICKS_PER_FRAME,
         playing,
         &mut out,
@@ -416,4 +417,108 @@ fn old_settings_json_loads_with_the_new_sampler_defaults() {
             .chunks(PATTERN_LEN)
             .all(|p| p[1] == 16)
     );
+}
+
+/// The 707's per-lane extension of pattern 0, for the F2 tests.
+fn ext(pattern: usize, f: impl FnOnce(&mut rbs::SmplPatternExt)) -> super::super::Settings {
+    let mut settings = super::super::Settings::default();
+    f(&mut settings.sampler_ext[pattern]);
+    settings
+}
+
+#[test]
+fn last_step_per_lane_cycles_a_shorter_lane_on_its_own() {
+    // BD only on step 4, SD on every step: a lane with last step 3 never
+    // reaches step 4, so its BD never sounds, while the full lane's SD does.
+    let mut steps = [[0u8; 12]; 16];
+    for s in 0..16 {
+        steps[s] = row(&[(tr909::SD, 1)]);
+    }
+    steps[4] = row(&[(tr909::BD, 1), (tr909::SD, 1)]);
+    let (mut sampler, mut settings) = setup(&steps);
+    settings.sampler_ext[0].last_step[0] = 3;
+    for t in [0.0, 48.0, 96.0, 144.0, 192.0, 240.0] {
+        block(&mut sampler, &settings, t, true);
+    }
+    // SD on steps 0..5 (6 hits); BD never, because lane 0 cycles 0..3.
+    assert_eq!(sampler.log.iter().filter(|&&(l, _)| l == 1).count(), 6);
+    assert_eq!(sampler.log.iter().filter(|&&(l, _)| l == 0).count(), 0);
+}
+
+#[test]
+fn a_variation_switch_retriggers_the_current_step_at_once() {
+    let steps = [row(&[(tr909::BD, 1)])];
+    let (mut sampler, mut settings) = setup(&steps);
+    // Pattern 1 has SD on step 0 instead of BD.
+    settings.sampler_patterns[PATTERN_LEN + 2 + 12 * 0 + 2] = 1;
+    block(&mut sampler, &settings, 0.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8)]);
+    // The same tick, new pattern: the lane state resets and step 0 fires again.
+    settings.sampler_pattern = 1;
+    block(&mut sampler, &settings, 0.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8), (1, 0.8)]);
+}
+
+#[test]
+fn a_per_lane_scale_stretches_that_lane_only() {
+    // BD on steps 0 and 1: with 96 ticks per step the lane is still on step 0
+    // at tick 48, and only reaches step 1 at tick 96.
+    let steps = [row(&[(tr909::BD, 1)]), row(&[(tr909::BD, 1)])];
+    let (mut sampler, mut settings) = setup(&steps);
+    settings.sampler_ext[0].scale_lane[0] = 1;
+    block(&mut sampler, &settings, 0.0, true);
+    block(&mut sampler, &settings, 48.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8)]);
+    block(&mut sampler, &settings, 96.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8), (0, 0.8)]);
+}
+
+#[test]
+fn a_lane_with_zero_shuffle_steps_on_the_raw_tick() {
+    // A shuffled pattern (shuffle flag set) with the shuffled tick one step
+    // ahead: the lane with shuffle 0 plays step 0 on the raw tick, the lane
+    // with the global shuffle plays step 1 on the shuffled tick.
+    let steps = [row(&[(tr909::BD, 1)]), row(&[(tr909::SD, 1)])];
+    let (mut sampler, mut settings) = setup(&steps);
+    settings.sampler_patterns[0] = 1;
+    settings.sampler_ext[0].shuffle[0] = 0;
+    block_shuffled(&mut sampler, &settings, 0.0, 48.0, true);
+    assert_eq!(sampler.log, vec![(1, 0.8), (0, 0.8)]);
+}
+
+#[test]
+fn sub_step_retriggers_inside_the_step() {
+    // BD on step 0, doubles: the main hit at tick 0 and one re-trigger halfway
+    // through the step (tick 24), both before step 1.
+    let steps = [row(&[(tr909::BD, 1)])];
+    let (mut sampler, mut settings) = setup(&steps);
+    settings.sampler_ext[0].set_sub_step(0, 0, 1);
+    block(&mut sampler, &settings, 0.0, true);
+    block(&mut sampler, &settings, 25.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8), (0, 0.8)]);
+    // Triples: two re-triggers inside the step.
+    let (mut sampler, mut settings) = setup(&steps);
+    settings.sampler_ext[0].set_sub_step(0, 0, 2);
+    block(&mut sampler, &settings, 0.0, true);
+    block(&mut sampler, &settings, 17.0, true);
+    block(&mut sampler, &settings, 33.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8), (0, 0.8), (0, 0.8)]);
+}
+
+#[test]
+fn flam_type_uses_the_ms_table_not_the_legacy_param() {
+    // BD accented (value 3) with flam type 2 = 20 ms: at 120 BPM the flam
+    // fires at 20 * 120000 / 312500 + 1 = 8.68 ticks, before the legacy
+    // FLAM 64 (64 * 120000 / 700000 + 1 = 11.97) would.
+    let steps = [row(&[(tr909::BD, 3)])];
+    let (mut sampler, mut settings) = setup(&steps);
+    settings.sampler_ext[0].flam_type = 2;
+    block(&mut sampler, &settings, 0.0, true);
+    block(&mut sampler, &settings, 9.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8), (0, 1.5)]);
+    // Type 0 is the legacy FLAM param: at tick 9 the flam has not fired yet.
+    let (mut sampler, mut settings) = setup(&steps);
+    block(&mut sampler, &settings, 0.0, true);
+    block(&mut sampler, &settings, 9.0, true);
+    assert_eq!(sampler.log, vec![(0, 0.8)]);
 }

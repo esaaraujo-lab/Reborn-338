@@ -226,9 +226,22 @@ pub struct Sampler {
     /// The Studio's global sidechain duck for this block, 1.0 when it is off.
     duck: [f32; 64],
     duck_mix: f64,
-    /// The step's flam, armed by a new step and fired by a later call past its tick.
-    flam_pending: bool,
-    flam_tick: f64,
+    /// The 707's per-lane step state (F2): the last step each lane played, so a
+    /// lane with a shorter last step cycles on its own (polyrhythm).
+    lane_step: [Option<i32>; LANES],
+    /// The playing pattern the lane state belongs to; a variation switch resets
+    /// the lane state so the current step re-triggers at once.
+    cur_pattern: u8,
+    /// The step's flam, armed by a new step and fired by a later call past its
+    /// tick — one per lane, so lanes on different steps flam on their own.
+    lane_flam_pending: [bool; LANES],
+    lane_flam_tick: [f64; LANES],
+    /// The accent gain of the hit that armed the lane's flam (the flam
+    /// re-trigger plays at 1.5 times it, like the 909's).
+    lane_flam_gain: [f32; LANES],
+    /// The sub-step re-triggers pending per lane: (tick, gain), up to 3
+    /// (quadruples), fired by a later call past their tick.
+    lane_sub_pending: [[Option<(f64, f32)>; 3]; LANES],
     /// The triggers this block fired, (lane, gain), for the tests' equality check against
     /// the 909.
     #[cfg(test)]
@@ -265,11 +278,45 @@ impl Default for Sampler {
             sends: [0.0; LANES],
             duck: [1.0; 64],
             duck_mix: 0.0,
-            flam_pending: false,
-            flam_tick: 0.0,
+            lane_step: [None; LANES],
+            cur_pattern: 0,
+            lane_flam_pending: [false; LANES],
+            lane_flam_tick: [0.0; LANES],
+            lane_flam_gain: [0.0; LANES],
+            lane_sub_pending: [[None; 3]; LANES],
             #[cfg(test)]
             log: Vec::new(),
         }
+    }
+}
+
+/// The ticks per step for a 707 scale: common 0..=3 (0 = 96, 1 = 64, 2 = 48,
+/// 3 = 24) and per-lane 0..=4 (0 = inherit the common, 1..=4 = 96/64/48/24).
+/// Provisional — the 707's scale divisions are confirmed only live (plano §7);
+/// 2 = 48 is the current 16th-note grid, so a default pattern steps exactly
+/// as before.
+fn scale_ticks_per_step(scale_common: u8, scale_lane: u8) -> f64 {
+    let s = if scale_lane == 0 {
+        scale_common
+    } else {
+        scale_lane - 1
+    };
+    match s.min(3) {
+        0 => 96.0,
+        1 => 64.0,
+        3 => 24.0,
+        _ => 48.0,
+    }
+}
+
+/// The flam delay in ticks for a pattern at `tempo` (BPM*1000): the ms table
+/// for flam types 1..=9, the legacy FLAM parameter for type 0 (as F1).
+/// 1 tick = 312.5 / BPM ms, so ticks = ms * tempo / 312500.
+fn flam_delay_ticks(flam_type: u8, flam_param: u8, tempo: i32) -> f64 {
+    match rbs::SmplPatternExt::flam_ms(flam_type) {
+        Some(ms) => f64::from(ms) * f64::from(tempo) / 312_500.0,
+        // 0x1002ABB0: imul (32 bits), idiv 700000 — the 909's fixed interval.
+        None => f64::from(i64::from(flam_param) * i64::from(tempo) / FLAM_DIV),
     }
 }
 
@@ -287,7 +334,9 @@ impl Sampler {
         self.last_step = None;
         self.audition = [false; LANES];
         self.playing = false;
-        self.flam_pending = false;
+        self.lane_step = [None; LANES];
+        self.lane_flam_pending = [false; LANES];
+        self.lane_sub_pending = [[None; 3]; LANES];
     }
 
     fn cut(&mut self, lane: usize) {
@@ -313,38 +362,71 @@ impl Sampler {
         }
     }
 
-    /// The row of pattern `pattern` at `step`: the accent, then the columns in descending
-    /// order, each at the accent times 0.8 (value 1 or 3) or 2.0 (value 2 or 4); a flam
-    /// retriggers the values above 2 at 1.5. The 909's step function, mirrored
-    /// (`tr909.rs` slot 1, 0x1002AAC0).
-    fn play_row(
+    /// Fire a lane's pending flam / sub-step re-triggers whose tick has passed.
+    fn fire_pending(&mut self, lane: usize, tick: f64, lanes: &[Lane; LANES]) {
+        if self.lane_flam_pending[lane] && tick > self.lane_flam_tick[lane] {
+            self.lane_flam_pending[lane] = false;
+            // The 909's flam re-trigger: 1.5 times the accent gain.
+            self.trigger(lane, self.lane_flam_gain[lane] * 1.5, lanes);
+        }
+        for slot in self.lane_sub_pending[lane].iter_mut() {
+            if let Some((t, gain)) = *slot {
+                if tick > t {
+                    *slot = None;
+                    self.trigger(lane, gain, lanes);
+                }
+            }
+        }
+    }
+
+    /// Trigger one lane's hit at `step` of `pattern`: the 909's gain law
+    /// (1|3 = 0.8, 2|4 = 2.0, times the accent), arming the lane's flam for
+    /// an accented hit and the sub-step re-triggers for a divided step.
+    /// `tick` is the lane's tick at the hit; `tps` its ticks per step.
+    #[allow(clippy::too_many_arguments)]
+    fn trigger_lane(
         &mut self,
-        pattern: &[u8],
+        lane: usize,
         step: i32,
+        pattern: &[u8],
         params: &tr909::Params,
         lanes: &[Lane; LANES],
-        flam: bool,
+        tempo: i32,
+        ext: &rbs::SmplPatternExt,
+        tick: f64,
+        tps: f64,
     ) {
+        let col = lane + 1;
         let at = 2 + 12 * step as usize;
-        let row: [u8; 12] = std::array::from_fn(|i| pattern.get(at + i).copied().unwrap_or(0));
+        let v = pattern.get(at + col).copied().unwrap_or(0);
+        let ac = pattern.get(at + AC).copied().unwrap_or(0);
         // 0x1002ACAF: f32(AC * accent level * 0.03125f + 1.0)
-        let accent = (f64::from(row[AC]) * f64::from(params[ACCENT]) * 0.03125 + 1.0) as f32;
-        for col in (1..=11).rev() {
-            let v = row[col];
-            let k = if flam {
-                // 0x1002B320: values above 2 retrigger at x1.5
-                if v <= 2 {
-                    continue;
+        let accent = (f64::from(ac) * f64::from(params[ACCENT]) * 0.03125 + 1.0) as f32;
+        let k = match v {
+            1 | 3 => 0.8,
+            2 | 4 => 2.0,
+            _ => return,
+        };
+        let gain = accent * k as f32;
+        self.trigger(lane, gain, lanes);
+        // An accented hit (3|4) arms the lane's flam.
+        if v > 2 {
+            self.lane_flam_pending[lane] = true;
+            self.lane_flam_tick[lane] =
+                tick + flam_delay_ticks(ext.flam_type, params[FLAM], tempo) + 1.0;
+            self.lane_flam_gain[lane] = accent;
+        }
+        // A divided step re-triggers the lane inside the step: doubles once,
+        // triples twice, quadruples three times, evenly spaced.
+        let sub = ext.sub_step(lane, step as usize);
+        if sub > 0 {
+            let n = f64::from(sub + 1);
+            for k in 1..=sub {
+                let t = tick + tps * f64::from(k) / n;
+                if let Some(slot) = self.lane_sub_pending[lane].iter_mut().find(|s| s.is_none()) {
+                    *slot = Some((t, gain));
                 }
-                1.5
-            } else {
-                match v {
-                    1 | 3 => 0.8,
-                    2 | 4 => 2.0,
-                    _ => continue,
-                }
-            };
-            self.trigger(col - 1, accent * k as f32, lanes);
+            }
         }
     }
 
@@ -352,38 +434,87 @@ impl Sampler {
     /// and the enable latch: the pattern comes from the settings box, which the UI swaps
     /// whole). `shuffled` is the tick after the song's shuffle (`seq::shuffled`): a
     /// pattern with its shuffle flag set steps on it, like the 909's (`tr909.rs` slot 1,
-    /// 0x100253D0). `tempo` is the song's BPM*1000, as the step loop passes it to the 909.
-    fn step(&mut self, now: f64, shuffled: f64, settings: &super::Settings, tempo: i32) {
+    /// 0x100253D0). `shuffle` is the song's shuffle value (0..=127), for the 707's
+    /// per-lane shuffle (lane 255 = the global, lane 0 = no shuffle). `tempo` is the
+    /// song's BPM*1000, as the step loop passes it to the 909.
+    /// The 707 (F2) steps each lane on its own grid: the lane's step is the global
+    /// step modulo its last step + 1 (polyrhythm), on its own scale's ticks per step.
+    /// A default extension (last step 15, shuffle 255, scale 2, flam type 0, no
+    /// sub-step) steps every lane exactly as the 909's row did.
+    fn step(
+        &mut self,
+        now: f64,
+        shuffled: f64,
+        shuffle: u8,
+        settings: &super::Settings,
+        tempo: i32,
+    ) {
         let params = &settings.sampler_params;
         if params[ENABLED] == 0 {
             return;
         }
-        let at = usize::from(settings.sampler_pattern) * PATTERN_LEN;
+        let pattern_idx = usize::from(settings.sampler_pattern);
+        // The 707's immediate variation switch: a new pattern resets the per-lane
+        // step state so the current step re-triggers at once.
+        if pattern_idx as u8 != self.cur_pattern {
+            self.cur_pattern = pattern_idx as u8;
+            self.lane_step = [None; LANES];
+            self.lane_flam_pending = [false; LANES];
+            self.lane_sub_pending = [[None; 3]; LANES];
+        }
+        let at = pattern_idx * PATTERN_LEN;
         let pattern = &settings.sampler_patterns[at..at + PATTERN_LEN];
         let len = pattern[1];
         if len == 0 {
             return;
         }
-        // The pattern's shuffle flag picks the tick: the shuffled one when set, the raw
-        // one when clear — the 909's step function, not the Studio's raw position.
-        let t = if pattern[0] != 0 { shuffled } else { now };
-        let period = 48.0 * f64::from(len);
-        let v = t.rem_euclid(period);
-        let step = (v / 48.0).floor() as i32;
-        if self.last_step == Some(step) {
-            // 0x1002AB87: the same step: only an armed flam whose tick has passed goes on
-            if self.flam_pending && t > self.flam_tick {
-                self.flam_pending = false;
-                self.play_row(pattern, step, params, &settings.lanes, true);
+        let ext = &settings.sampler_ext[pattern_idx];
+        let use_shuffle = pattern[0] != 0;
+        // Reverse column order, as the old row did, so the trigger log keeps
+        // the 909's order.
+        for lane in (0..LANES).rev() {
+            let tps = scale_ticks_per_step(ext.scale_common, ext.scale_lane[lane]);
+            let lane_tick = if use_shuffle {
+                if ext.shuffle[lane] == 255 {
+                    // The global shuffle, as passed in (the frame's shuffled
+                    // tick) — a default lane steps exactly as the 909's row did.
+                    shuffled
+                } else {
+                    // The lane's shuffle multiplies the global (lane 255 =
+                    // global, lane 0 = no shuffle), on the same 96-tick grid.
+                    let eff = (u16::from(shuffle) * u16::from(ext.shuffle[lane]) / 255) as u8;
+                    crate::seq::shuffled(crate::seq::trunc(now), eff) as f64 + now.fract()
+                }
+            } else {
+                now
+            };
+            let period = tps * f64::from(len);
+            let v = lane_tick.rem_euclid(period);
+            let raw_step = (v / tps).floor() as i32;
+            let step = raw_step % (i32::from(ext.last_step[lane]) + 1);
+            self.fire_pending(lane, lane_tick, &settings.lanes);
+            if self.lane_step[lane] == Some(step) {
+                continue;
             }
-            return;
+            self.lane_step[lane] = Some(step);
+            self.trigger_lane(
+                lane,
+                step,
+                pattern,
+                params,
+                &settings.lanes,
+                tempo,
+                ext,
+                lane_tick,
+                tps,
+            );
         }
-        self.last_step = Some(step);
-        // 0x1002ABB0: imul (32 bits), idiv 700000
-        let d = i64::from(params[FLAM]) * i64::from(tempo) / FLAM_DIV;
-        self.flam_tick = t + d as f64 + 1.0;
-        self.flam_pending = true;
-        self.play_row(pattern, step, params, &settings.lanes, false);
+        // The running light follows the global step on the common grid.
+        let tps = scale_ticks_per_step(ext.scale_common, 0);
+        let t = if use_shuffle { shuffled } else { now };
+        let period = tps * f64::from(len);
+        let v = t.rem_euclid(period);
+        self.last_step = Some((v / tps).floor() as i32);
     }
 
     /// Triggers lane `lane` at the accent multiplier `gain`; a lane without a sample is
@@ -413,13 +544,15 @@ impl Sampler {
     }
 
     /// tick is the start of the current audio block; `shuffled` is the same position
-    /// after the song's shuffle; ticks_per_frame follows the engine tempo.
+    /// after the song's shuffle; `shuffle` is the song's shuffle value (0..=127),
+    /// for the 707's per-lane shuffle; ticks_per_frame follows the engine tempo.
     #[allow(clippy::too_many_arguments)]
     pub fn process(
         &mut self,
         settings: &super::Settings,
         tick: f64,
         shuffled: f64,
+        shuffle: u8,
         ticks_per_frame: f64,
         playing: bool,
         output: &mut [[f64; 64]; 2],
@@ -446,7 +579,7 @@ impl Sampler {
             let now = tick + j as f64 * ticks_per_frame;
             let shuf = shuffled + j as f64 * ticks_per_frame;
             if playing {
-                self.step(now, shuf, settings, tempo_i32);
+                self.step(now, shuf, shuffle, settings, tempo_i32);
             }
             for (i, lane) in settings.lanes.iter().enumerate() {
                 if self.audition[i] {

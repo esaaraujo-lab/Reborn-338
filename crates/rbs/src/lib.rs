@@ -30,6 +30,7 @@
 //! 909. Mixer track controllers 6.. are `<channel>_<level|pan|delay_send|dist>` at 6 + 6 * channel
 //! + k (so the 909 delay send and dist are 0x1A, 0x1B).
 
+use serde::{Deserialize, Serialize};
 use std::fmt;
 
 pub mod json;
@@ -1450,12 +1451,110 @@ pub struct SmplLane {
     pub bytes: Vec<u8>,
 }
 
+/// One pattern's 707 sequencer data (SMPL v2, `memory/sampler-707-plano.md` §5):
+/// 79 bytes per pattern, 32 patterns. Layout within the 79 bytes:
+///   0..11   last_step[11]  — 0..=15, default 15 (the full 16 steps)
+///   11..22  shuffle[11]    — 0..=255, default 255 (the global shuffle, unchanged)
+///   22      scale_common   — 0..=3, default 2 (16 steps per bar)
+///   23..34  scale_lane[11] — 0..=4, default 0 (inherit the common scale)
+///   34      flam_type      — 0 = the legacy FLAM parameter, 1..=9 = the 707 types
+///   35..79  sub_step[44]   — 2 bits per step per lane (0 none, 1 doubles,
+///                             2 triples, 3 quadruples), packed lane-major.
+pub const SMPL_EXT_PATTERN_LEN: usize = 79;
+/// The SMPL v2 extension: one 79-byte block per pattern.
+pub const SMPL_EXT_LEN: usize = 32 * SMPL_EXT_PATTERN_LEN;
+
+/// The 707 flam spacing in ms by type (1..=9): type 1 = 0 ms, types 2..=9 =
+/// 20..=48 ms in 4 ms steps.
+pub const FLAM_MS: [u32; 9] = [0, 20, 24, 28, 32, 36, 40, 44, 48];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SmplPatternExt {
+    pub last_step: [u8; SMPL_LANES],
+    pub shuffle: [u8; SMPL_LANES],
+    pub scale_common: u8,
+    pub scale_lane: [u8; SMPL_LANES],
+    pub flam_type: u8,
+    /// Sub-step per lane: 4 bytes per lane, 2 bits per step (0 none, 1 doubles,
+    /// 2 triples, 3 quadruples). A nested array so serde derives (arrays over
+    /// 32 elements do not).
+    pub sub_step: [[u8; 4]; SMPL_LANES],
+}
+
+impl Default for SmplPatternExt {
+    fn default() -> Self {
+        Self {
+            last_step: [15; SMPL_LANES],
+            shuffle: [255; SMPL_LANES],
+            scale_common: 2,
+            scale_lane: [0; SMPL_LANES],
+            flam_type: 0,
+            sub_step: [[0; 4]; SMPL_LANES],
+        }
+    }
+}
+
+impl SmplPatternExt {
+    /// The flam spacing in ms for a type: `None` for 0 (the legacy FLAM
+    /// parameter), `Some(ms)` for 1..=9. Types above 9 are clamped to 9.
+    pub fn flam_ms(flam_type: u8) -> Option<u32> {
+        if flam_type == 0 {
+            None
+        } else {
+            Some(FLAM_MS[(flam_type.min(9) - 1) as usize])
+        }
+    }
+
+    /// The sub-step type of `step` (0..16) on `lane` (0..11): 0 none, 1
+    /// doubles, 2 triples, 3 quadruples.
+    pub fn sub_step(&self, lane: usize, step: usize) -> u8 {
+        let byte = self.sub_step[lane][step / 4];
+        (byte >> (2 * (step % 4))) & 0x3
+    }
+
+    pub fn set_sub_step(&mut self, lane: usize, step: usize, v: u8) {
+        let byte = &mut self.sub_step[lane][step / 4];
+        let shift = 2 * (step % 4);
+        *byte = (*byte & !(0x3 << shift)) | ((v & 0x3) << shift);
+    }
+
+    pub fn to_bytes(&self) -> [u8; SMPL_EXT_PATTERN_LEN] {
+        let mut out = [0u8; SMPL_EXT_PATTERN_LEN];
+        out[0..11].copy_from_slice(&self.last_step);
+        out[11..22].copy_from_slice(&self.shuffle);
+        out[22] = self.scale_common;
+        out[23..34].copy_from_slice(&self.scale_lane);
+        out[34] = self.flam_type;
+        for lane in 0..SMPL_LANES {
+            out[35 + lane * 4..35 + lane * 4 + 4].copy_from_slice(&self.sub_step[lane]);
+        }
+        out
+    }
+
+    pub fn from_bytes(b: &[u8]) -> Self {
+        let mut ext = Self::default();
+        ext.last_step.copy_from_slice(&b[0..11]);
+        ext.shuffle.copy_from_slice(&b[11..22]);
+        ext.scale_common = b[22];
+        ext.scale_lane.copy_from_slice(&b[23..34]);
+        ext.flam_type = b[34];
+        for lane in 0..SMPL_LANES {
+            ext.sub_step[lane].copy_from_slice(&b[35 + lane * 4..35 + lane * 4 + 4]);
+        }
+        ext
+    }
+}
+
 /// The fork's `SMPL` chunk (memory/sampler-909-plano.md §4, Option A): the
 /// 3-M4T1C's patterns, parameters and samples. Body: `u16` version = 1, the
 /// 32 patterns in 909 form (32 x 194 bytes: shuffle flag + length + 16 steps
 /// x 12 columns), the 33 parameter bytes, then one entry per lane (11): a `u8`
 /// present flag and, when present, a `u8` name length + name, a `u8` format
 /// length + format, a `u32` little-endian length + the original sample bytes.
+/// Version 2 appends the 707 sequencer extension after the lanes: one
+/// 79-byte [`SmplPatternExt`] per pattern (last step, shuffle, scale, flam
+/// type, sub-step). A v1 file reads with the extension defaulted, and a file
+/// whose extension is all-default writes back as v1, byte-identical.
 /// Absent, the sampler loads empty, and a song without it writes back
 /// unchanged. A parse failure (a bad version, a short body, a bad flag, a bad
 /// name or format, trailing bytes) does not fail the song: `Song::parse` keeps
@@ -1465,11 +1564,15 @@ pub struct Smpl {
     pub patterns: [u8; SMPL_PATTERNS_LEN],
     pub params: [u8; SMPL_PARAMS_LEN],
     pub lanes: [Option<SmplLane>; SMPL_LANES],
+    /// The 707 sequencer data, one block per pattern. Defaulted for a v1 file.
+    pub ext: [SmplPatternExt; 32],
 }
 
 impl Smpl {
-    /// The version written.
+    /// The version written when the extension is all-default.
     pub const VERSION: u16 = 1;
+    /// The version written when the extension carries 707 sequencer data.
+    pub const VERSION_V2: u16 = 2;
 
     fn parse(c: &RawChunk) -> Result<Self, Error> {
         let body = c.body;
@@ -1478,7 +1581,7 @@ impl Smpl {
             return err("SMPL", start, "chunk too short for patterns and params");
         }
         let version = u16::from_le_bytes(body[..2].try_into().unwrap());
-        if version != Self::VERSION {
+        if version != Self::VERSION && version != Self::VERSION_V2 {
             return err("SMPL", start, "unsupported version");
         }
         let mut patterns = [0u8; SMPL_PATTERNS_LEN];
@@ -1517,6 +1620,20 @@ impl Smpl {
                 f => return err("SMPL", start, format!("unknown lane flag {f}")),
             }
         }
+        // Version 2 appends the 707 sequencer extension after the lanes; a v1
+        // file reads with the extension defaulted.
+        let mut ext = [SmplPatternExt::default(); 32];
+        if version == Self::VERSION_V2 {
+            if body.len() < off + SMPL_EXT_LEN {
+                return err("SMPL", start, "extension overruns the chunk");
+            }
+            for (i, e) in ext.iter_mut().enumerate() {
+                *e = SmplPatternExt::from_bytes(
+                    &body[off + i * SMPL_EXT_PATTERN_LEN..off + (i + 1) * SMPL_EXT_PATTERN_LEN],
+                );
+            }
+            off += SMPL_EXT_LEN;
+        }
         if off != body.len() {
             return err("SMPL", start, "trailing bytes after the lanes");
         }
@@ -1524,12 +1641,15 @@ impl Smpl {
             patterns,
             params,
             lanes,
+            ext,
         })
     }
 
     fn build(&self) -> Result<Vec<u8>, Error> {
         let mut out = Vec::new();
-        out.extend_from_slice(&Self::VERSION.to_le_bytes());
+        // A default extension writes back as v1, byte-identical to before.
+        let v2 = self.ext.iter().any(|e| *e != SmplPatternExt::default());
+        out.extend_from_slice(&(if v2 { Self::VERSION_V2 } else { Self::VERSION }).to_le_bytes());
         out.extend_from_slice(&self.patterns);
         out.extend_from_slice(&self.params);
         for lane in &self.lanes {
@@ -1542,6 +1662,11 @@ impl Smpl {
                     out.extend_from_slice(&(lane.bytes.len() as u32).to_le_bytes());
                     out.extend_from_slice(&lane.bytes);
                 }
+            }
+        }
+        if v2 {
+            for e in &self.ext {
+                out.extend_from_slice(&e.to_bytes());
             }
         }
         Ok(out)
@@ -2300,6 +2425,7 @@ mod tests {
             patterns,
             params,
             lanes,
+            ext: [SmplPatternExt::default(); 32],
         }
     }
 
@@ -2315,6 +2441,47 @@ mod tests {
         // the sampler's chunk sits after the original bytes, like the other
         // fork chunks: the song's own body is untouched
         assert!(bytes[8..].starts_with(&data[8..]));
+    }
+
+    #[test]
+    fn smpl_v2_round_trips_the_707_extension_and_v1_reads_defaulted() {
+        let mut song = Song::parse(&silent()).unwrap();
+        let mut smpl = smpl_sample();
+        // A 707 setting on pattern 0: BD last step 7, flam type 2 (20 ms),
+        // doubles on BD step 0.
+        smpl.ext[0].last_step[0] = 7;
+        smpl.ext[0].flam_type = 2;
+        smpl.ext[0].set_sub_step(0, 0, 1);
+        song.smpl = Some(smpl);
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.smpl, song.smpl);
+        assert_eq!(back.smpl.as_ref().unwrap().ext[0].last_step[0], 7);
+        assert_eq!(back.smpl.as_ref().unwrap().ext[0].flam_type, 2);
+        assert_eq!(back.smpl.as_ref().unwrap().ext[0].sub_step(0, 0), 1);
+        assert_eq!(back.write().unwrap(), bytes);
+    }
+
+    #[test]
+    fn smpl_with_a_default_extension_writes_back_as_v1() {
+        let data = silent();
+        let mut song = Song::parse(&data).unwrap();
+        song.smpl = Some(smpl_sample());
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        // The written chunk is version 1 (no extension bytes appended).
+        let smpl = back.smpl.as_ref().unwrap();
+        assert_eq!(smpl.ext, [SmplPatternExt::default(); 32]);
+        assert_eq!(back.write().unwrap(), bytes);
+    }
+
+    #[test]
+    fn smpl_flam_ms_table() {
+        assert_eq!(SmplPatternExt::flam_ms(0), None);
+        assert_eq!(SmplPatternExt::flam_ms(1), Some(0));
+        assert_eq!(SmplPatternExt::flam_ms(2), Some(20));
+        assert_eq!(SmplPatternExt::flam_ms(9), Some(48));
+        assert_eq!(SmplPatternExt::flam_ms(99), Some(48));
     }
 
     #[test]

@@ -1422,6 +1422,7 @@ impl App {
             sampler_patterns: p.sampler_patterns.clone(),
             sampler_params: p.sampler_params(),
             sampler_pattern: p.sampler_pattern,
+            sampler_ext: p.sampler_ext,
             sampler_bus: orb_engine::studio::SamplerBusSettings {
                 // the pattern column's on switch and the MIX column's activity LED
                 // both silence the sampler's bus

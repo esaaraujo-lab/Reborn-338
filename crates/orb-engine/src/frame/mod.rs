@@ -1733,7 +1733,13 @@ impl Frame {
                 crate::seq::shuffled(crate::seq::trunc(self.seq.pos), self.seq.globals.shuffle)
                     as f64
                     + self.seq.pos.fract();
-            studio.prepare_sampler(self.seq.pos, shuffled, advance, self.seq.globals.play != 0);
+            studio.prepare_sampler(
+                self.seq.pos,
+                shuffled,
+                self.seq.globals.shuffle,
+                advance,
+                self.seq.globals.play != 0,
+            );
             ctx.stack_word = None;
             studio.route_sampler(
                 Some(crate::studio::Effects {

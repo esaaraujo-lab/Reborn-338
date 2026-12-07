@@ -29,6 +29,88 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
 - Revisor independente: MERGE (7/7 itens com evidência). QC: APROVADO (clip lib 45/45 com `--features orb-ui/app`, fmt pinado, wasm lib check OK; orb-ui com as 9 conhecidas). Observação do QC: o registro de gates no `state.md` não é reproduzível como escrito (o single sem feature falha no assert `KIND_COUNT == 1`) — corrigir o registro, não o código.
 - Atenção: `cargo test -p orb-plugin --lib` sozinho NÃO compila (`orb-ui` precisa de eframe) — usar `--features orb-ui/app` (workaround documentado). Os 7 vermelhos pré-existentes (web_loopback 4, no_alloc 2, texture_free 1) continuam fora desta frente.
 - Depois do deploy, verificar ao vivo: o webapp abre sem regressão (o Fluxo A é do plugin, não muda a UI web).
+## 2026-12-06 (RBR 707 — F2 sequenciador, frente `sampler-707-f2`, em andamento)
+
+- Ordem do Elton (22:48): "Pode prosseguir com essas correções" (o 707 novo é só
+  visual; os botões não têm função nem automação). Plano
+  `memory/sampler-707-plano.md` §3 (funções 1–6) + §4. Ordem de desenvolvimento
+  (Elton 22:49): F2 → F3 → F4, uma fase por vez, cada uma com merge + Pages +
+  verificação ao vivo.
+- **CORREÇÃO do Elton (22:52): "Motor do 909 Com Samples do 707"** — o 707 usa o
+  MOTOR DA 909 (não o da 808; esta mensagem corrige a anterior de 22:49) COM OS
+  SAMPLES DA 707 (os PCM da TR-707). Ou seja: motor 909 + samples 707. O sampler
+  já roda na máquina de patterns da 909 (`studio/sampler.rs`), então a F2 constrói
+  as funções 1–6 sobre o motor 909, com os samples da 707. A leitura "motor da
+  808" (mapeada antes da correção: `tr808.rs` = `SongDevice`+`ChannelDevice` com
+  patterns próprios na música, latch de pattern/enable na virada do compasso,
+  song mode, MIX/FX próprios; o sampler é extensão Studio na máquina da 909,
+  sem song mode e sem latch) fica registrada como leitura superada — NÃO é um
+  Decide aberto, o Elton resolveu direto.
+- **Método de integração (Elton 22:50): DUPLICAR as funções no 707** — copiar as
+  funções do 909 / do rack para dentro da implementação do 707, em vez de
+  refatorar em código compartilhado. O 707 fica com as funções nativas e integrado.
+- **Samples da 707 na biblioteca do GitHub (Elton 22:53):** o 707 carrega os
+  samples dele de `esaaraujo-lab/reborn-338-samples` (`index.json` lido em
+  runtime, como a F4 prevê), não embutidos no app. **Verificado 06/12 22:55:
+  NÃO há samples da 707 na biblioteca** — só o estilo `hard-techno`
+  (HEAD `85e1564`, 2.195 one-shots; as ocorrências de "707" no `index.json`
+  são só `size_bytes`). **PENDÊNCIA: subir/curar os samples da 707 na
+  biblioteca** (as 11 lanes BD/SD/LT/MT/HT/RS/HC/CH/OH/CC/RC + alternados
+  BD2/SD2/CB/TB). Os PCM de fábrica da 707 NÃO estão no `.vst3` (plano §6) —
+  os samples vêm da biblioteca do Elton, não do binário. A F2 não depende
+  disso: o sampler continua carregando os samples do jeito atual (LOAD / kit
+  padrão); a integração à biblioteca é a pendência registrada aqui.
+- **F2 = funções 1–6** (só no sampler/707): (1) LAST STEP por lane (0–15,
+  polirritmia); (2) variações A–H (slots 0–7 do banco de 32, troca imediata);
+  (3) SCALE (comum 0–3, padrão 2 + por lane 0–4, padrão 0 = herda);
+  (4) shuffle por lane (0–255, padrão 255) × global; (5) SUB-STEP (duplas/
+  tercinas/quádruplas, cor por tipo); (6) FLAM 9 tipos em ms (tipo 1 = 0 ms,
+  tipos 2–9 = 20–48 ms em passos de 4 ms, seletor TYPE). Referência:
+  skill `plugin-tr-707` + `research_notes/plugins-roland/tr-707/analise.md`
+  §5, §10.
+- **SMPL v2 (persistência):** os campos novos vão no chunk com versão 2; o
+  parser continua lendo v1 (música velha abre igual, com os defaults: last
+  step 15, shuffle 255, scale comum 2 / por lane 0, flam tipo 0 = legado,
+  sem sub-step). Por pattern (32 × 79 bytes): last_step[11], shuffle[11],
+  scale_common (1), scale_lane[11], flam_type (1; 0 = legado = delay do
+  parâmetro FLAM como na F1, 1–9 = tipos da 707), sub_step (44 bytes,
+  2 bits por passo por lane, 0 = nenhum, 1 = duplas, 2 = tercinas,
+  3 = quádruplas).
+- **Dependência item 22 (fix do sampler):** o flam-ms e o restart por lane
+  são pré-requisito; o item 22 NÃO pousou. A F2 traz a tabela de ms junto
+  (`FLAM_MS = [0, 20, 24, 28, 32, 36, 40, 44, 48]`, tipos 1–9) e o
+  re-disparo por lane — registrada a sobreposição aqui, sem duplicar o fix
+  do item 22 (que cobre ganho/limiter/decay/choke/latch/MIDI/persistência).
+- **Defaults = F1 (gate):** last step 15, shuffle 255, scale comum 2,
+  flam tipo 0 (legado), sub-step 0, variação A (pattern 0) — um pattern sem
+  as funções novas rende byte-idêntico ao da F1. Conversão ms→ticks do flam:
+  ticks = ms × tempo / 312500 (tempo = BPM×1000; 1 tick = 312,5/BPM ms).
+  SCALE (provisório, confirmar ao vivo): comum 0 = 96 ticks/passo (8
+  passos/barra), 1 = 64 (12), 2 = 48 (16, padrão), 3 = 24 (32); por lane
+  0 = herda, 1–4 = 96/64/48/24. Shuffle por lane: efetivo =
+  global × lane / 255 (lane 255 = global, lane 0 = sem balanço).
+- Branch `sampler-707-f2` (base main `474384c`), worktree
+  `~/workspace/src/Reborn-338-sampler-707-f2`. Sem merge, sem deploy —
+  ficam com o supervisor. Gate F2: render sem as funções novas
+  byte-idêntico ao da F1.
+- **Implementação (em andamento):** SMPL v2 em `crates/rbs` (6 testes
+  `cargo test -p rbs smpl` passam); `Settings.sampler_ext` + sanitize em
+  `studio/mod.rs`, fio do shuffle global `frame/mod.rs:1736` → `prepare_sampler`
+  → `Sampler::process` → `step`; `sampler.rs` reescrito por lane (last step,
+  scale, shuffle por lane, flam ms, sub-step, reset na troca de variação);
+  `model.rs` `Panel.sampler_ext` + métodos das 6 funções + `apply_smpl` /
+  `clear_sampler` / `smpl_of` / `sampler_settings`; UI: variações A–H nos
+  botões pattern1–8 + bank (já existiam, troca imediata pelo reset);
+  SUB-STEP por botão direito no passo (`controller.rs` `drum_strips`) com cor
+  por tipo (partes novas `step909_4/5/6`, `step707_4/5/6`); FLAM TYPE por
+  botão direito no knob FLAM (cicla 0–9); LAST STEP / SCALE / SHUFFLE por
+  lane + SCALE comum em knobs novos (`ondamoler.last_step/scale_lane/
+  shuffle_lane/scale_common`, terceira fileira em `layout.rs`, valores
+  dependentes da lane selecionada como o seletor da 808). Testes novos do
+  motor em `sampler/tests.rs` (last step, variação, scale, shuffle por lane,
+  sub-step, flam ms). **Defeito corrigido no caminho:** comentário doc
+  duplicado/deslocado no struct `Sampler` (o doc de `playing_step` aparecia
+  duas vezes, sem campo) — removido.
 
 ## 2026-12-06 (RBR 303 skin — F1 visual, Elton 20:34)
 
