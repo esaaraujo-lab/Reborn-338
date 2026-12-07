@@ -59,6 +59,62 @@ fn flam_type_tip(flam_type: u8) -> String {
     }
 }
 
+/// The ticks per step of a 707 scale value (0..=3): 96, 64, 48 (the 16th-note
+/// grid), 24 — the same table as `scale_ticks_per_step` in the engine.
+fn scale_ticks(scale: u8) -> u32 {
+    match scale.min(3) {
+        0 => 96,
+        1 => 64,
+        3 => 24,
+        _ => 48,
+    }
+}
+
+/// The hover text of the sampler's LAST STEP knob: the selected lane's last
+/// step (0..=15); 15 is the full row of 16 steps.
+fn last_step_tip(last_step: u8) -> String {
+    if last_step >= 15 {
+        "LAST STEP 15: full row".to_string()
+    } else if last_step == 0 {
+        "LAST STEP 0: 1 step".to_string()
+    } else {
+        format!("LAST STEP {last_step}: {} steps", last_step + 1)
+    }
+}
+
+/// The hover text of the sampler's per-lane SCALE knob: 0 inherits the common
+/// scale, 1..=4 are the 96/64/48/24 ticks-per-step divisions.
+fn scale_lane_tip(scale: u8) -> String {
+    if scale == 0 {
+        "SCALE 0: inherits the common".to_string()
+    } else {
+        format!("SCALE {scale}: {} ticks/step", scale_ticks(scale - 1))
+    }
+}
+
+/// The hover text of the sampler's per-lane SHUFFLE knob: 255 is the global
+/// shuffle, 0 is no swing.
+fn shuffle_lane_tip(shuffle: u8) -> String {
+    if shuffle == 255 {
+        "SHUFFLE 255: global shuffle".to_string()
+    } else if shuffle == 0 {
+        "SHUFFLE 0: no swing".to_string()
+    } else {
+        format!("SHUFFLE {shuffle}")
+    }
+}
+
+/// The hover text of the sampler's common SCALE knob: the 96/64/48/24
+/// ticks-per-step divisions; 2 is the 16th-note grid.
+fn scale_common_tip(scale: u8) -> String {
+    let ticks = scale_ticks(scale);
+    if scale == 2 {
+        format!("SCALE {scale}: {ticks} ticks/step (16th-note grid)")
+    } else {
+        format!("SCALE {scale}: {ticks} ticks/step")
+    }
+}
+
 /// A control of the layout: its row and its place in the layout (`n`). The place is part of
 /// its egui ids, so that a skin may show one control twice; the kind is too: the classic
 /// skin's accent knob and accent flag button share the id `tb303_N.accent` (the modern
@@ -424,8 +480,24 @@ impl App {
         }
         // The flam type has no knob of its own, so hovering the FLAM knob shows
         // the active type (QC D2: the type was invisible anywhere on screen).
+        // The F2 knobs have no printed label, so hovering each shows its name
+        // and the selected lane's value (the per-lane knobs follow the selected
+        // lane, as the drag does; the live verification found them unlabeled).
+        // One `if` chain: `on_hover_text` takes the response by value, so only
+        // one tooltip may be set per knob (a knob has exactly one id).
         if c.id == "ondamoler.flam" {
             r.on_hover_text(flam_type_tip(self.panel.sampler_flam_type()));
+        } else if c.id == crate::model::SAMPLER_LAST_STEP {
+            let lane = self.panel.sampler_inst.saturating_sub(1);
+            r.on_hover_text(last_step_tip(self.panel.sampler_last_step(lane)));
+        } else if c.id == crate::model::SAMPLER_SCALE_LANE {
+            let lane = self.panel.sampler_inst.saturating_sub(1);
+            r.on_hover_text(scale_lane_tip(self.panel.sampler_scale_lane(lane)));
+        } else if c.id == crate::model::SAMPLER_SHUFFLE_LANE {
+            let lane = self.panel.sampler_inst.saturating_sub(1);
+            r.on_hover_text(shuffle_lane_tip(self.panel.sampler_shuffle_lane(lane)));
+        } else if c.id == crate::model::SAMPLER_SCALE_COMMON {
+            r.on_hover_text(scale_common_tip(self.panel.sampler_scale_common()));
         }
     }
 
@@ -561,5 +633,23 @@ mod tests {
         assert_eq!(flam_type_tip(1), "FLAM TYPE 1: 0 ms");
         assert_eq!(flam_type_tip(2), "FLAM TYPE 2: 20 ms");
         assert_eq!(flam_type_tip(9), "FLAM TYPE 9: 48 ms");
+    }
+
+    #[test]
+    fn f2_knob_tips_name_the_knob_and_its_value() {
+        assert_eq!(last_step_tip(15), "LAST STEP 15: full row");
+        assert_eq!(last_step_tip(4), "LAST STEP 4: 5 steps");
+        assert_eq!(last_step_tip(0), "LAST STEP 0: 1 step");
+        assert_eq!(scale_lane_tip(0), "SCALE 0: inherits the common");
+        assert_eq!(scale_lane_tip(2), "SCALE 2: 64 ticks/step");
+        assert_eq!(scale_lane_tip(3), "SCALE 3: 48 ticks/step");
+        assert_eq!(shuffle_lane_tip(255), "SHUFFLE 255: global shuffle");
+        assert_eq!(shuffle_lane_tip(0), "SHUFFLE 0: no swing");
+        assert_eq!(shuffle_lane_tip(128), "SHUFFLE 128");
+        assert_eq!(
+            scale_common_tip(2),
+            "SCALE 2: 48 ticks/step (16th-note grid)"
+        );
+        assert_eq!(scale_common_tip(0), "SCALE 0: 96 ticks/step");
     }
 }
