@@ -735,9 +735,9 @@ pub fn with_radio(query: &str, on: bool) -> String {
     replace_params(query, &["radio"], add)
 }
 
-/// `query` with its `skin` parameter set to `skin` (`modern`, `classic`, `sampler-707`,
-/// `rbr-909` or `rbr-303`, task-326; the address always names the skin shown); the other parameters
-/// stay.
+/// `query` with its `skin` parameter set to `skin` (`modern`, `classic` or
+/// `classic-modern`, task-326; the address always names the skin shown); the other
+/// parameters stay.
 pub fn with_skin(query: &str, skin: &str) -> String {
     replace_params(query, &["skin"], vec![format!("skin={skin}")])
 }

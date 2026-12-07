@@ -164,7 +164,7 @@ fn main() {
         "/// A part's row: name, URI, SVG bytes, bleed, width, height.\n",
         "pub type PartRow = (&'static str, &'static str, &'static [u8], f32, f32, f32);\n",
     ));
-    // the modern set (`assets/ui`) and the classic set (the frozen `assets/ui-classic`,
+    // the modern set (`assets/ui`) and the classic set (`assets/ui-classic`,
     // same part rows, its own URIs so the two sets' textures never collide)
     for (rel, name, uri_set) in [
         ("../../assets/ui", "PARTS", "orb-ui"),

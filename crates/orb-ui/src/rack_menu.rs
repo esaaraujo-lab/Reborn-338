@@ -146,8 +146,8 @@ impl App {
         }
         // Collapse (Passo 3): the row's plate becomes its 24 px bar, or the bar
         // becomes the plate again. Modern only (the plan's §2.3): the classic
-        // skin keeps the fixed rack, so the item is disabled there.
-        let modern = self.theme() != crate::settings::Theme::Classic;
+        // skins keep the fixed rack, so the item is disabled there.
+        let modern = !self.theme().is_classic();
         let collapsed = match target {
             MenuTarget::Fixed(f) => self.is_collapsed_row(f.row()),
             MenuTarget::Module(id) => self

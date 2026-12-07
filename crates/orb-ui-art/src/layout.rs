@@ -1419,12 +1419,14 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
     s
 }
 
-/// The RBR 707 variant's table, `layout-707.tsv`: the modern table with only
-/// the sampler's row repointed at the 707's parts — the geometry is the modern
-/// table's, so the app reads it the same way. A sampler row whose part is
-/// neither swapped nor kept fails loudly here, so a new sampler control cannot
-/// slip into the variant unpainted.
-pub fn tsv_707(parts: &[Part], l: &Layout) -> String {
+/// The unified table, `layout.tsv`: the modern table with the sampler's row
+/// repointed at the 707's parts, the 909's row at the 909's and the two 303
+/// rows at the 303's — every machine in its RBR look at once, the geometry
+/// the modern table's, so the app reads it the same way. A row whose part is
+/// neither swapped nor kept fails loudly here, so a new control cannot slip
+/// into the table unpainted. The 808's row stays the modern row's (there is
+/// no RBR 808 yet).
+pub fn tsv_unified(parts: &[Part], l: &Layout) -> String {
     let modern = tsv(parts, l);
     let mut out = String::with_capacity(modern.len());
     for (i, line) in modern.lines().enumerate() {
@@ -1434,8 +1436,13 @@ pub fn tsv_707(parts: &[Part], l: &Layout) -> String {
             continue;
         }
         let mut cols: Vec<String> = line.split('\t').map(str::to_string).collect();
-        if matches!(cols[1].as_str(), "pattern_s3m" | "ondamoler" | "mixs3m") {
-            swap_707(&mut cols);
+        match cols[1].as_str() {
+            "pattern_s3m" | "ondamoler" | "mixs3m" => swap_707(&mut cols),
+            "pattern4" | "tr909" | "tr909f" | "mix909" => swap_909(&mut cols),
+            "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2" => {
+                swap_303(&mut cols)
+            }
+            _ => {}
         }
         out.push_str(&cols.join("\t"));
         out.push('\n');
@@ -1444,8 +1451,9 @@ pub fn tsv_707(parts: &[Part], l: &Layout) -> String {
 }
 
 /// Repoint one sampler row at the 707's parts (in place: the part column and
-/// the `on`/`off` parameters). Panics on a sampler part the variant does not
-/// know, so the generator fails loudly instead of shipping an unpainted row.
+/// the `on`/`off` parameters). Panics on a sampler part the unified table
+/// does not know, so the generator fails loudly instead of shipping an
+/// unpainted row.
 fn swap_707(cols: &mut Vec<String>) {
     let id = cols[0].clone();
     let part = cols[3].clone();
@@ -1508,65 +1516,12 @@ fn swap_707(cols: &mut Vec<String>) {
             "mixc_off",
         ]
         .contains(&part.as_str()) => {}
-        _ => panic!("the 707 variant does not know the sampler part {part} ({id})"),
+        _ => panic!("the unified table does not know the sampler part {part} ({id})"),
     }
-}
-
-/// The RBR 909 variant's table, `layout-909.tsv`: the modern table with only
-/// the 909's row repointed at the 909's parts — the geometry is the modern
-/// table's, so the app reads it the same way. A 909 row whose part is neither
-/// swapped nor kept fails loudly here, so a new 909 control cannot slip into
-/// the variant unpainted.
-pub fn tsv_909(parts: &[Part], l: &Layout) -> String {
-    let modern = tsv(parts, l);
-    let mut out = String::with_capacity(modern.len());
-    for (i, line) in modern.lines().enumerate() {
-        if i == 0 {
-            out.push_str(line);
-            out.push('\n');
-            continue;
-        }
-        let mut cols: Vec<String> = line.split('\t').map(str::to_string).collect();
-        if matches!(cols[1].as_str(), "pattern4" | "tr909" | "tr909f" | "mix909") {
-            swap_909(&mut cols);
-        }
-        out.push_str(&cols.join("\t"));
-        out.push('\n');
-    }
-    out
-}
-
-/// The RBR 303 variant's table, `layout-303.tsv`: the modern table with only
-/// the two 303 rows repointed at the 303's parts — the geometry is the modern
-/// table's, so the app reads it the same way. A 303 row whose part is neither
-/// swapped nor kept fails loudly here, so a new 303 control cannot slip into
-/// the variant unpainted. The 303's body keeps its identity (the industrial
-/// `bg_tb303`, the six big `knob_303`, the piano): only the pattern sections
-/// and the MIX columns follow the 707's color standard.
-pub fn tsv_303(parts: &[Part], l: &Layout) -> String {
-    let modern = tsv(parts, l);
-    let mut out = String::with_capacity(modern.len());
-    for (i, line) in modern.lines().enumerate() {
-        if i == 0 {
-            out.push_str(line);
-            out.push('\n');
-            continue;
-        }
-        let mut cols: Vec<String> = line.split('\t').map(str::to_string).collect();
-        if matches!(
-            cols[1].as_str(),
-            "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2"
-        ) {
-            swap_303(&mut cols);
-        }
-        out.push_str(&cols.join("\t"));
-        out.push('\n');
-    }
-    out
 }
 
 /// Repoint one 909 row at the 909's parts (in place: the part column and the
-/// `on`/`off` parameters). Panics on a 909 part the variant does not know, so
+/// `on`/`off` parameters). Panics on a 909 part the unified table does not know, so
 /// the generator fails loudly instead of shipping an unpainted row.
 fn swap_909(cols: &mut Vec<String>) {
     let id = cols[0].clone();
@@ -1644,13 +1599,13 @@ fn swap_909(cols: &mut Vec<String>) {
             "sel_22x14",
         ]
         .contains(&part.as_str()) => {}
-        _ => panic!("the 909 variant does not know the 909 part {part} ({id})"),
+        _ => panic!("the unified table does not know the 909 part {part} ({id})"),
     }
 }
 
 /// Repoint one 303 row at the RBR 303 skin's parts (in place: the part column
-/// and the `on`/`off` parameters). Panics on a 303 part the variant does not
-/// know, so the generator fails loudly instead of shipping an unpainted row.
+/// and the `on`/`off` parameters). Panics on a 303 part the unified table
+/// does not know, so the generator fails loudly instead of shipping an unpainted row.
 fn swap_303(cols: &mut Vec<String>) {
     let id = cols[0].clone();
     let part = cols[3].clone();
@@ -1721,7 +1676,7 @@ fn swap_303(cols: &mut Vec<String>) {
             "mixc_off",
         ]
         .contains(&part.as_str()) => {}
-        _ => panic!("the 303 variant does not know the 303 part {part} ({id})"),
+        _ => panic!("the unified table does not know the 303 part {part} ({id})"),
     }
 }
 
@@ -1819,12 +1774,16 @@ mod tests {
     /// The 707 variant's table: the same controls in the same places, only the
     /// sampler's row repointed at the 707's parts, and every part it names
     /// exists.
+    /// The unified table: the same controls in the same places, only the
+    /// sampler's row repointed at the 707's parts, the 909's row at the 909's
+    /// and the two 303 rows at the 303's, and every part it names exists. The
+    /// 303's body is untouched (its plate, its six big knobs, its piano).
     #[test]
-    fn tsv_707_only_repoints_the_sampler_row() {
+    fn the_unified_table_repoints_only_the_rbr_rows() {
         let parts = crate::parts::all_parts();
         let l = layout(&parts);
         let modern = tsv(&parts, &l);
-        let variant = tsv_707(&parts, &l);
+        let unified = tsv_unified(&parts, &l);
         let names: std::collections::HashSet<&str> =
             parts.iter().map(|p| p.name.as_str()).collect();
         let expand = |part: &str| -> Vec<String> {
@@ -1839,172 +1798,25 @@ mod tests {
                 })
                 .collect()
         };
-        assert_eq!(modern.lines().count(), variant.lines().count());
-        let mut swapped = 0;
-        for (m, v) in modern.lines().zip(variant.lines()) {
+        assert_eq!(modern.lines().count(), unified.lines().count());
+        let mut swapped = [0; 3];
+        for (m, v) in modern.lines().zip(unified.lines()) {
             let mc: Vec<&str> = m.split('\t').collect();
             let vc: Vec<&str> = v.split('\t').collect();
             assert_eq!(mc.len(), vc.len(), "{m} vs {v}");
-            if matches!(mc[1], "pattern_s3m" | "ondamoler" | "mixs3m") {
+            let set = match mc[1] {
+                "pattern_s3m" | "ondamoler" | "mixs3m" => Some(0),
+                "pattern4" | "tr909" | "tr909f" | "mix909" => Some(1),
+                "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2" => {
+                    Some(2)
+                }
+                _ => None,
+            };
+            if let Some(set) = set {
                 assert_eq!(mc[..3], vc[..3], "{m} vs {v}");
                 assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
                 if mc[3] != vc[3] {
-                    swapped += 1;
-                }
-                // a knob's part is its design: the set holds `<part>_body` and
-                // `<part>_pointer`; a display's part is a range of digit frames
-                match mc[2] {
-                    "knob" => {
-                        for suffix in ["_body", "_pointer"] {
-                            let p = format!("{}{suffix}", vc[3]);
-                            assert!(names.contains(p.as_str()), "{p} in {v}");
-                        }
-                    }
-                    "display" => {
-                        for p in expand(vc[3]) {
-                            assert!(names.contains(p.as_str()), "{p} in {v}");
-                        }
-                    }
-                    _ => {
-                        if vc[3] != "-" {
-                            assert!(names.contains(vc[3]), "{} in {v}", vc[3]);
-                        }
-                    }
-                }
-            } else {
-                assert_eq!(m, v, "{m} vs {v}");
-            }
-        }
-        assert!(swapped > 50, "swapped {swapped} rows");
-        for part in [
-            "bg_pattern_707",
-            "bg_ondamoler_707",
-            "bg_mixs3m_707",
-            "knob_707o",
-            "knob_707",
-            "step707_0",
-            "pat707_1_on",
-            "bank707_A_on",
-            "lcd707_0..9,lcd707_blank",
-        ] {
-            assert!(variant.contains(part), "{part} in the variant table");
-        }
-    }
-
-    /// The 909 variant's table: the same controls in the same places, only the
-    /// 909's row repointed at the 909's parts, and every part it names exists.
-    #[test]
-    fn tsv_909_only_repoints_the_909_row() {
-        let parts = crate::parts::all_parts();
-        let l = layout(&parts);
-        let modern = tsv(&parts, &l);
-        let variant = tsv_909(&parts, &l);
-        let names: std::collections::HashSet<&str> =
-            parts.iter().map(|p| p.name.as_str()).collect();
-        let expand = |part: &str| -> Vec<String> {
-            part.split(',')
-                .flat_map(|item| {
-                    if let Some((prefix, _)) = item.split_once("..") {
-                        let base = &prefix[..prefix.len() - 1];
-                        (0..=9).map(|d| format!("{base}{d}")).collect()
-                    } else {
-                        vec![item.to_string()]
-                    }
-                })
-                .collect()
-        };
-        assert_eq!(modern.lines().count(), variant.lines().count());
-        let mut swapped = 0;
-        for (m, v) in modern.lines().zip(variant.lines()) {
-            let mc: Vec<&str> = m.split('\t').collect();
-            let vc: Vec<&str> = v.split('\t').collect();
-            assert_eq!(mc.len(), vc.len(), "{m} vs {v}");
-            if matches!(mc[1], "pattern4" | "tr909" | "tr909f" | "mix909") {
-                assert_eq!(mc[..3], vc[..3], "{m} vs {v}");
-                assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
-                if mc[3] != vc[3] {
-                    swapped += 1;
-                }
-                // a knob's part is its design: the set holds `<part>_body` and
-                // `<part>_pointer`; a display's part is a range of digit frames
-                match mc[2] {
-                    "knob" => {
-                        for suffix in ["_body", "_pointer"] {
-                            let p = format!("{}{suffix}", vc[3]);
-                            assert!(names.contains(p.as_str()), "{p} in {v}");
-                        }
-                    }
-                    "display" => {
-                        for p in expand(vc[3]) {
-                            assert!(names.contains(p.as_str()), "{p} in {v}");
-                        }
-                    }
-                    _ => {
-                        if vc[3] != "-" {
-                            assert!(names.contains(vc[3]), "{} in {v}", vc[3]);
-                        }
-                    }
-                }
-            } else {
-                assert_eq!(m, v, "{m} vs {v}");
-            }
-        }
-        assert!(swapped > 50, "swapped {swapped} rows");
-        for part in [
-            "bg_pattern_909",
-            "bg_tr909_909",
-            "bg_tr909_flip_909",
-            "bg_mix909_909",
-            "knob_909o",
-            "knob_909w",
-            "step909r_0",
-            "pat909_2_on",
-            "bank909_A_on",
-            "lcd909_0..9,lcd909_blank",
-            "mixlbl909_dist",
-        ] {
-            assert!(variant.contains(part), "{part} in the variant table");
-        }
-    }
-
-    /// The 303 variant's table: the same controls in the same places, only the
-    /// two 303 rows repointed at the 303's parts, and every part it names
-    /// exists. The 303's body is untouched (its plate, its six big knobs, its
-    /// piano); only the pattern sections and the MIX columns change.
-    #[test]
-    fn tsv_303_only_repoints_the_303_rows() {
-        let parts = crate::parts::all_parts();
-        let l = layout(&parts);
-        let modern = tsv(&parts, &l);
-        let variant = tsv_303(&parts, &l);
-        let names: std::collections::HashSet<&str> =
-            parts.iter().map(|p| p.name.as_str()).collect();
-        let expand = |part: &str| -> Vec<String> {
-            part.split(',')
-                .flat_map(|item| {
-                    if let Some((prefix, _)) = item.split_once("..") {
-                        let base = &prefix[..prefix.len() - 1];
-                        (0..=9).map(|d| format!("{base}{d}")).collect()
-                    } else {
-                        vec![item.to_string()]
-                    }
-                })
-                .collect()
-        };
-        assert_eq!(modern.lines().count(), variant.lines().count());
-        let mut swapped = 0;
-        for (m, v) in modern.lines().zip(variant.lines()) {
-            let mc: Vec<&str> = m.split('\t').collect();
-            let vc: Vec<&str> = v.split('\t').collect();
-            assert_eq!(mc.len(), vc.len(), "{m} vs {v}");
-            if matches!(
-                mc[1],
-                "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2"
-            ) {
-                assert_eq!(mc[..3], vc[..3], "{m} vs {v}");
-                assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
-                if mc[3] != vc[3] {
-                    swapped += 1;
+                    swapped[set] += 1;
                 }
                 // a knob's part is its design: the set holds `<part>_body` and
                 // `<part>_pointer` (the LFO knobs too); a display's part is a
@@ -2031,8 +1843,30 @@ mod tests {
                 assert_eq!(m, v, "{m} vs {v}");
             }
         }
-        assert!(swapped > 50, "swapped {swapped} rows");
+        assert!(swapped[0] > 50, "707 swapped {} rows", swapped[0]);
+        assert!(swapped[1] > 50, "909 swapped {} rows", swapped[1]);
+        assert!(swapped[2] > 50, "303 swapped {} rows", swapped[2]);
         for part in [
+            "bg_pattern_707",
+            "bg_ondamoler_707",
+            "bg_mixs3m_707",
+            "knob_707o",
+            "knob_707",
+            "step707_0",
+            "pat707_1_on",
+            "bank707_A_on",
+            "lcd707_0..9,lcd707_blank",
+            "bg_pattern_909",
+            "bg_tr909_909",
+            "bg_tr909_flip_909",
+            "bg_mix909_909",
+            "knob_909o",
+            "knob_909w",
+            "step909r_0",
+            "pat909_2_on",
+            "bank909_A_on",
+            "lcd909_0..9,lcd909_blank",
+            "mixlbl909_dist",
             "bg_pattern_303",
             "bg_mix303_303",
             "pat303_1_on",
@@ -2041,12 +1875,12 @@ mod tests {
             "mixlbl303_dist",
             "mixlbl303_rvrb",
         ] {
-            assert!(variant.contains(part), "{part} in the variant table");
+            assert!(unified.contains(part), "{part} in the unified table");
         }
-        // the 303's body is the variant's too: the same plate, the same six
-        // big knobs, the same piano
+        // the 303's body is the unified table's too: the same plate, the same
+        // six big knobs, the same piano
         for part in ["bg_tb303", "knob_303", "key_white_rest"] {
-            assert!(variant.contains(part), "{part} in the variant table");
+            assert!(unified.contains(part), "{part} in the unified table");
         }
     }
 

@@ -167,7 +167,9 @@ fn a_tall_window_keeps_the_classic_panel() {
     let size = classic.layout().size;
     let view = View::fit_size(Rect::from_min_size(Pos2::ZERO, TALL), 1.0, size);
     assert_eq!(view.scale, 1.0);
-    assert_eq!(view.origin, Pos2::new(0.0, (1315.0 - size.y) / 2.0));
+    assert_eq!(view.origin.x, 0.0);
+    // centered, snapped to whole pixels: (1315 - 510) / 2 = 402.5 -> 403
+    assert!((view.origin.y - (1315.0 - size.y) / 2.0).abs() <= 0.5);
     let mut h = Harness::new(Some(classic.clone()), TALL);
     let base = center(&*classic, "tr909.step1");
     assert_eq!(step909(&h), 0);

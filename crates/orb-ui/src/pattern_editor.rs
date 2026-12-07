@@ -278,8 +278,7 @@ struct Hits {
 /// between their rows.
 const WHITE_PAIRS: [(u8, u8); 2] = [(4, 5), (11, 12)];
 
-/// The rows of a white and a black key on the grid, from the app's palette (the same in the
-/// Classic and Modern skins).
+/// The rows of a white and a black key on the grid, from the app's palette.
 const WHITE_ROW: Color32 = SLATE_DARK;
 const BLACK_ROW: Color32 = BG;
 

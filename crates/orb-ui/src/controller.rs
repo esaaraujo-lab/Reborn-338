@@ -116,9 +116,8 @@ fn scale_common_tip(scale: u8) -> String {
 }
 
 /// A control of the layout: its row and its place in the layout (`n`). The place is part of
-/// its egui ids, so that a skin may show one control twice; the kind is too: the classic
-/// skin's accent knob and accent flag button share the id `tb303_N.accent` (the modern
-/// skin's flag is `tb303_N.accent_flag`).
+/// its egui ids, so that a skin may show one control twice; the kind is too: the accent knob
+/// and accent flag button share the id `tb303_N.accent` (the flag is `tb303_N.accent_flag`).
 #[derive(Clone, Copy)]
 struct Placed<'a> {
     c: &'a Ctl,

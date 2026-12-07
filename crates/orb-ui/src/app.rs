@@ -150,7 +150,7 @@ pub struct App {
     #[cfg(feature = "rack-modular")]
     rack_layout: Vec<orb_engine::rack::ModuleSpec>,
     /// The module bands of the last built runtime skin (Module 5, Passo 2): the
-    /// rack menu's hit areas, in rack order. Empty in the classic skin (no bands)
+    /// rack menu's hit areas, in rack order. Empty in the classic skins (no bands)
     /// and with no modules.
     #[cfg(feature = "rack-modular")]
     pub(crate) rack_bands: Vec<crate::rack_layout::Band>,
@@ -192,7 +192,7 @@ pub struct App {
     #[cfg(feature = "rack-modular")]
     dedicated_layout: std::collections::HashSet<crate::rack_layout::Owner>,
     /// The dedicated FX bands of the last built runtime skin (Module 5, Passo 5):
-    /// the rack menu's hit areas, in rack order. Empty in the classic skin (no bands)
+    /// the rack menu's hit areas, in rack order. Empty in the classic skins (no bands)
     /// and with no dedicated racks.
     #[cfg(feature = "rack-modular")]
     pub(crate) rack_fx_bands: Vec<crate::rack_layout::FxBand>,
@@ -353,18 +353,11 @@ pub struct App {
     /// The ids of the open windows whose command was chosen again: they come to the front at the
     /// end of the frame (`App::raise_window`, task-283).
     pub(crate) to_front: Vec<egui::Id>,
-    /// The classic skin last shown with View > Classic: made once, it no longer follows
-    /// the kit (the classic skin is one frozen set now, not the kit's bitmaps).
+    /// The classic-family skin last shown with View > Classic or View > Classic Modern:
+    /// made once, it no longer follows the kit (the classic skins are one set each now,
+    /// not the kit's bitmaps). During a fade out of a classic theme it is the source skin
+    /// until the fade ends.
     classic: Option<Arc<crate::skin::svg::SvgSkin>>,
-    /// The RBR 707 skin last shown with View > RBR 707: made once, like the
-    /// classic's, so the startup theme does not rebuild it every frame.
-    sampler707: Option<Arc<crate::skin::svg::SvgSkin>>,
-    /// The RBR 909 skin last shown with View > RBR 909: made once, like the
-    /// classic's, so the startup theme does not rebuild it every frame.
-    rbr909: Option<Arc<crate::skin::svg::SvgSkin>>,
-    /// The RBR 303 skin last shown with View > RBR 303: made once, like the
-    /// 707's, so the startup theme does not rebuild it every frame.
-    rbr303: Option<Arc<crate::skin::svg::SvgSkin>>,
     /// What the info window drew last (`App::info_shown`).
     pub(crate) info_shown: Option<crate::info::SongInfo>,
     pub(crate) events_seen: usize,
@@ -570,9 +563,6 @@ impl App {
             routing_serial: 0,
             to_front: Vec::new(),
             classic: None,
-            sampler707: None,
-            rbr909: None,
-            rbr303: None,
             info_shown: None,
             events_seen: 0,
             allow_close: false,
@@ -710,7 +700,7 @@ impl App {
     /// Passo 3): the classic skin keeps the fixed rack, so it never is.
     #[cfg(feature = "rack-modular")]
     pub(crate) fn is_collapsed_row(&self, row: usize) -> bool {
-        self.theme() != crate::settings::Theme::Classic
+        !self.theme().is_classic()
             && self
                 .collapsed
                 .contains(&crate::rack_layout::Owner::Fixed(row))
@@ -787,7 +777,7 @@ impl App {
 
     /// The machine section of the module `id` (Module 5, Passo 5): the same
     /// numbering `rack_layout::build` uses for its bands, so the dedicated rack's
-    /// panel prefix (`fx_<section>`) matches the band even in the classic skin,
+    /// panel prefix (`fx_<section>`) matches the band even in the classic skins,
     /// where the bands are never built.
     #[cfg(feature = "rack-modular")]
     pub(crate) fn module_section(&self, id: u32) -> Option<String> {
@@ -901,26 +891,18 @@ impl App {
 
     /// The modular rack's runtime skin (Module 5, Passo 1): when the rack changed, the
     /// modern skin is rebuilt from the base table plus one band per module, and the
-    /// panel seeds the new controls' demo values. The classic skin has no module bands
-    /// (its bitmaps cannot split), so it keeps the fixed rack.
+    /// panel seeds the new controls' demo values. The classic skins have no module bands
+    /// (their bitmaps cannot split), so they keep the fixed rack.
     #[cfg(feature = "rack-modular")]
     fn rebuild_rack_skin(&mut self) {
-        if self.theme() == crate::settings::Theme::Classic
+        if self.theme().is_classic()
             || (self.rack_layout == self.modules
                 && self.collapsed_layout == self.collapsed
                 && self.dedicated_layout == self.dedicated_fx)
         {
             return;
         }
-        // the RBR 707's rows carry the sampler's row in the 707's look, the
-        // RBR 909's the 909's row in the 909's look, the RBR 303's the two
-        // 303 rows in the 303's look
-        let rows = match self.theme() {
-            crate::settings::Theme::Sampler707 => crate::layout::rows_707(),
-            crate::settings::Theme::Rbr909 => crate::layout::rows_909(),
-            crate::settings::Theme::Rbr303 => crate::layout::rows_303(),
-            _ => crate::layout::rows(),
-        };
+        let rows = crate::layout::rows();
         let layout =
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
         if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(
@@ -1031,10 +1013,10 @@ impl App {
         }
     }
 
-    /// View > Classic / Modern / RBR 707 / RBR 909 / RBR 303 (task-267): draws the main window's
-    /// panel with the modern, the RBR 707, the RBR 909, the RBR 303 or the classic skin from
-    /// the next frame on and saves the choice in the UI settings. Nothing in a plugin's editor,
-    /// which has the modern skin only.
+    /// View > Classic / Classic Modern / Modern (task-267): draws the main window's panel
+    /// with the modern, the classic or the classic-modern skin from the next frame on and
+    /// saves the choice in the UI settings. Nothing in a plugin's editor, which has the
+    /// modern skin only.
     pub fn set_theme(&mut self, theme: crate::settings::Theme) {
         if self.is_plugin() {
             return;
@@ -1048,12 +1030,6 @@ impl App {
         // to the modern one is over (`show`)
         if theme == crate::settings::Theme::Modern {
             self.skin = crate::skin::svg::modern();
-        } else if theme == crate::settings::Theme::Sampler707 {
-            self.skin = crate::skin::svg::sampler707();
-        } else if theme == crate::settings::Theme::Rbr909 {
-            self.skin = crate::skin::svg::rbr909();
-        } else if theme == crate::settings::Theme::Rbr303 {
-            self.skin = crate::skin::svg::rbr303();
         }
         self.apply_theme();
         // the theme switch drops the runtime skin: the next frame rebuilds it from
@@ -1065,9 +1041,9 @@ impl App {
             self.collapsed_layout = Default::default();
         }
         if changed && self.classic.is_some() {
-            let to = f32::from(theme == crate::settings::Theme::Classic);
+            let to = f32::from(theme.is_classic());
             self.fade = Some(crate::skin::fade::Fade::new(self.overlay_alpha, to));
-        } else if theme != crate::settings::Theme::Classic {
+        } else if !theme.is_classic() {
             self.classic = None;
         }
     }
@@ -1097,64 +1073,22 @@ impl App {
         }
     }
 
-    /// With the classic theme, the classic skin: made once and kept (it no longer follows
-    /// the kit). The modern theme leaves the skin alone (a test may have set its own).
+    /// With a classic theme, its classic-family skin: the classic or the classic-modern
+    /// one, made once and kept (it no longer follows the kit). The modern theme leaves
+    /// the skin alone (a test may have set its own).
     fn apply_theme(&mut self) {
-        // the classic theme shows the classic skin, the RBR 707 theme the 707
-        // skin, the RBR 909 theme the 909 skin and the RBR 303 theme the 303
-        // skin; the modern theme's skin is set by `set_theme` and the startup
-        // default, so nothing to do for it. The modular rack's runtime skin
-        // already is the 707 one (built from `rows_707`), the 909 one (built
-        // from `rows_909`) or the 303 one (built from `rows_303`), so the fixed
-        // rack only needs the base skin here: when the rack changed, the rebuild
-        // below replaces it.
-        #[cfg(feature = "rack-modular")]
-        let rack_active = !self.modules.is_empty()
-            && self.rack_layout == self.modules
-            && self.collapsed_layout == self.collapsed
-            && self.dedicated_layout == self.dedicated_fx;
-        #[cfg(not(feature = "rack-modular"))]
-        let rack_active = false;
-        if self.theme() == crate::settings::Theme::Sampler707 && !rack_active {
-            if let Some(skin) = self.sampler707.as_ref() {
-                self.skin = skin.clone();
-                return;
-            }
-            let skin = crate::skin::svg::sampler707();
-            self.skin = skin.clone();
-            self.sampler707 = Some(skin);
-            return;
-        }
-        if self.theme() == crate::settings::Theme::Rbr909 && !rack_active {
-            if let Some(skin) = self.rbr909.as_ref() {
-                self.skin = skin.clone();
-                return;
-            }
-            let skin = crate::skin::svg::rbr909();
-            self.skin = skin.clone();
-            self.rbr909 = Some(skin);
-            return;
-        }
-        if self.theme() == crate::settings::Theme::Rbr303 && !rack_active {
-            if let Some(skin) = self.rbr303.as_ref() {
-                self.skin = skin.clone();
-                return;
-            }
-            let skin = crate::skin::svg::rbr303();
-            self.skin = skin.clone();
-            self.rbr303 = Some(skin);
-            return;
-        }
-        if self.theme() != crate::settings::Theme::Classic {
-            return;
-        }
-        if let Some(skin) = self.classic.as_ref() {
-            self.skin = skin.clone();
-            return;
-        }
-        let skin = crate::skin::svg::classic();
-        self.skin = skin.clone();
-        self.classic = Some(skin);
+        // the classic themes show their classic-family skin; the modern theme's skin is
+        // set by `set_theme` and the startup default, so nothing to do for it. The
+        // modular rack's runtime skin already is the modern one, so the fixed rack only
+        // needs the base skin here: when the rack changed, the rebuild below replaces it.
+        // The skins are global singletons, so this is an Arc clone, not a rebuild.
+        let want = match self.theme() {
+            crate::settings::Theme::Classic => crate::skin::svg::classic(),
+            crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
+            crate::settings::Theme::Modern => return,
+        };
+        self.skin = want.clone();
+        self.classic = Some(want);
     }
 
     /// Opens the file browser for `mode` over the panel (the menu calls this). Ctrl/Cmd+O opens it
@@ -2160,10 +2094,9 @@ impl App {
         // fill the height, so the instruments keep their proportions.
         // The crossfade's modern skin (task-268), the same size as the main view when
         // a switch is in progress, so the two skins stay aligned; the main skin
-        // already is it when the target is modern, RBR 707, RBR 909 or RBR 303. None when no switch
-        // is in progress.
+        // already is it when the target is modern. None when no switch is in progress.
         let fade_modern = self.fade.is_some().then(|| {
-            if self.theme() == crate::settings::Theme::Classic {
+            if self.theme().is_classic() {
                 crate::skin::svg::modern()
             } else {
                 skin.clone()
@@ -2371,7 +2304,7 @@ impl App {
             }
             self.overlay_alpha = match &fading {
                 Some((alpha, _)) => *alpha,
-                None => f32::from(self.theme() == crate::settings::Theme::Classic),
+                None => f32::from(self.theme().is_classic()),
             };
             if self.fade.is_some_and(|f| f.done(now)) {
                 let to = self.fade.take().map_or(0.0, |f| f.to);

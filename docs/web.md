@@ -409,27 +409,12 @@ dispatching `visibilitychange`).
 build is `scripts/build-web.sh` (`docs/building.md`, "The web page"); what the user sees differ
 from the desktop app is in `docs/ui_spec.md` section 26.
 
-- **The RBR 707 page.** `scripts/build-web.sh` also writes `dist/web-707/`: the same build, its
-  `index.html` carrying `<meta name="orb-skin" content="sampler-707">` and the title
-  "Reborn 338 — RBR 707", so the page opens with the sampler's row in the 707's look (View >
-  RBR 707). The query still wins over the meta tag (`Theme::from_load`: `?skin=` first, the meta
-  tag second, the saved setting last). The landing page links it as a second button
-  (`site/index.html`, `#web-707-link`); Pages serves it at `.../web-707/` (`tools/build_site.py
-  --web-707`, `.github/workflows/pages.yml`).
-- **The RBR 909 page.** `scripts/build-web.sh` also writes `dist/web-909/`: the same build, its
-  `index.html` carrying `<meta name="orb-skin" content="rbr-909">` and the title
-  "Reborn 338 — RBR 909", so the page opens with the 909's row in the 909's look (View >
-  RBR 909). The query still wins over the meta tag (`Theme::from_load`: `?skin=` first, the meta
-  tag second, the saved setting last). The landing page links it as a third button
-  (`site/index.html`, `#web-909-link`); Pages serves it at `.../web-909/` (`tools/build_site.py
-  --web-909`, `.github/workflows/pages.yml`).
-- **The RBR 303 page.** `scripts/build-web.sh` also writes `dist/web-303/`: the same build, its
-  `index.html` carrying `<meta name="orb-skin" content="rbr-303">` and the title
-  "Reborn 338 — RBR 303", so the page opens with the two 303 rows in the 303's look (View >
-  RBR 303). The query still wins over the meta tag (`Theme::from_load`: `?skin=` first, the meta
-  tag second, the saved setting last). The landing page links it as a fourth button
-  (`site/index.html`, `#web-303-link`); Pages serves it at `.../web-303/` (`tools/build_site.py
-  --web-303`, `.github/workflows/pages.yml`).
+- **Three skins.** The page shows one of the three skins: Modern (the default, the 303 rows in
+  the RBR 303 look, the 909 row in the RBR 909 look and the sampler row in the 707 look),
+  Classic (the upstream panel, Reborn-branded) or Classic Modern (the five-row classic-modern
+  table with our parts, 303-1, 303-2, 707, 808, 909). View switches it; `?skin=classic`, `?skin=classic-modern` or `?skin=modern` names
+  this load's skin (the saved setting otherwise); the address always names the skin shown.
+  The old RBR pages (`/web-707/`, `/web-909/`, `/web-303/`) redirect to `/web/`.
 - **Start.** eframe's `WebRunner` (its panic handler first), then orb-ui's panic hook, the
   settings from `localStorage`, `WebOutput::start` with the worklet's module URL (relative to
   the page), a `remote::Player` over its transport with the built-in kit, and a `Link` over it
@@ -503,17 +488,15 @@ from the desktop app is in `docs/ui_spec.md` section 26.
   before then.
 - **Redrawing.** After the start, a part whose new size waits for its slice is drawn from the
   last size rasterized (`PartTextures::ready`), so a resize shows the old pixels scaled for a
-  moment, never a gap. A part with no rasterized texture of any size (a skin never drawn: View >
-  Modern after a start in Classic; or one whose textures were dropped after 120 unused frames)
+  moment, never a gap. A part with no rasterized texture of any size (a skin never drawn, or
+  one whose textures were dropped after 120 unused frames)
   is "fresh": when a slice leaves fresh parts waiting, `web::redraw_progress` shows the loading
   screen again with "Drawing the panel... N%" until none waits. Fresh parts done within one
-  slice show nothing, as the frame that asked for them is drawn whole. The classic skin's
-  bitmaps are not rasterized and need no screen.
+  slice show nothing, as the frame that asked for them is drawn whole.
 - **Mobile fit.** On a phone the panel keeps its proportions: the fit is uniform
   (`View::fit_size`, `crates/orb-ui/src/app.rs`) — one scale on both axes, the
   panel centered, the desk filling the rest above and below, so the instruments
-  never deform at any window shape. The classic skin is one bitmap and is fitted
-  the same way, with the desk around it. In landscape the panel already fills
+  never deform at any window shape. In landscape the panel already fills
   the height, so the desk stays on the sides. The standalone app fits the same
   way when its window is taller than the panel, and so does the web page in a
   desktop browser. The layout table guards the cuts
@@ -526,9 +509,7 @@ from the desktop app is in `docs/ui_spec.md` section 26.
   transport left out. A double-click on a control operates it instead (the 909's steps keep
   cycling on rapid clicks) and opens nothing. A double-click again, or the ‹ Back button at the desk's top-left,
   returns to the rack as it was — the song, the rack and the row focus are untouched. The
-  focus is session-only and never in a plugin's editor; the classic skin's bitmaps cannot
-  split, so a double-click there opens nothing (a theme switch while focused leaves the
-  focus). The same mode will come to the native Android app, which shares `orb-ui`.
+  focus is session-only and never in a plugin's editor. The same mode will come to the native Android app, which shares `orb-ui`.
 - **Text.** eframe adds a glyph rasterizer on the web that draws a glyph the fonts lack on a
   2D canvas and reads it back with `getImageData` (`eframe::web::canvas_glyphs`), which Chrome
   warns about ("Multiple readback operations using getImageData are faster with the
@@ -946,11 +927,11 @@ Cmd+Option+I). Brave (via the extension) on macOS: Cmd+Shift+I opens Mods > Info
 `preventDefault` (`index.html` KEYS, which holds `i`) is all it does to keep the key. No other
 key was picked. The plugin's editor has no keyboard at all, so it has no shortcut, as for the others.
 
-## 9.4 Random song, links, title, icons and ?skin= (task-326)
+## 9.4 Random song, links, title and icons (task-326)
 
 The user's requests of 2026-11-27 for the page. Code: `crates/orb-ui/src/web.rs` (the sections
 "the address bar and the History API" and "the collections"), `collection.rs` (`Song::can_open`,
-`Index::random_song`, `Link`, `with_skin`), `settings.rs` (`Theme::from_query`).
+`Index::random_song`, `Link`).
 
 - **Title.** The page's title is `<song> - OpenRB-338`, `<song>* - OpenRB-338` when modified
   (`App::page_title_text`); the native window's stays `OpenRB-338 - <song>` (`App::title_text`).
@@ -1016,17 +997,8 @@ The user's requests of 2026-11-27 for the page. Code: `crates/orb-ui/src/web.rs`
     path the index does not list, a song or mod it could not read, a mod with no demo song, or
     an index that failed to load shows a message in the error box, the link is removed and the
     page is usable.
-- **`?skin=classic` / `?skin=modern` / `?skin=sampler-707` / `?skin=rbr-909` / `?skin=rbr-303`.** The page starts in that skin as if View had chosen it, for
-  that load only: `Settings::set_theme_for_session` sets the theme and its base, so no save
-  writes it; the saved `theme` changes only when the user switches in View. A value that is
-  neither is ignored with a console warning. The address bar always names the skin shown: on
-  load `?skin=` is set (replaceState) to the actual skin, a View switch replaces it (no history
-  entry), and every `?song=` / `?mod=` entry carries it. Parsed by `Theme::from_load` (the query
-  first, the page's `orb-skin` meta tag second),
-  written by `collection::with_skin` (other parameters, as `?debug-panic`, are kept).
 - **Tests.** `collection.rs` (`random_picks_only_songs_that_can_open_and_not_the_open_one`,
-  `links_parse_and_write`, `the_index_finds_a_song_and_a_mod_by_path`), `settings.rs`
-  (`the_skin_parameter_is_read`, `the_load_prefers_the_query_over_the_meta_tag`), `shortcuts.rs` (`an_extra_alt_or_shift_is_not_the_plain_shortcut`,
+  `links_parse_and_write`, `the_index_finds_a_song_and_a_mod_by_path`), `shortcuts.rs` (`an_extra_alt_or_shift_is_not_the_plain_shortcut`,
   `open_random_is_shift_y`), `tests/menu.rs` (`alt_is_exact_and_the_page_title_has_the_song_first`).
 
 **Known limitations** (task-326):
@@ -1047,12 +1019,9 @@ A local build with an index of rb-songs and rb-mods (5830 songs, 326 mods), serv
   random song (pushed an entry); Back opened the first song again, Forward the second.
   With the second song modified, Back showed the unsaved prompt; Cancel left the song open and
   the address back on its link.
-- `?song=songs%2Fnope.rbs&skin=bogus`: the error box "The link names a song that is not in the
-  collection: songs/nope.rbs", the link removed, `?skin=modern` set, the console warning for
-  `bogus`.
+- `?song=songs%2Fnope.rbs`: the error box "The link names a song that is not in the
+  collection: songs/nope.rbs", the link removed.
 - `?mod-demo=mods%2F030microdot.rbm` (round 0, now `?mod=`) opened its Demo.rbs (kit `030microdot.rbm`, Untitled).
-  View > Classic changed the bar to `skin=classic` with no new entry, and the saved settings then
-  hold `theme`.
 - The icons: the page's tags are the three above (the extension's tab group replaces the favicon
   with its own marker, so the tab itself could not be compared; the files are served and are the
   landing page's).
@@ -1164,7 +1133,7 @@ does not have it.
   skip picks and opens a random song now as a loop-end switch does, except for the edited-song
   rule: a modified song asks the unsaved-changes prompt first (the user asked for the prompt), and
   Cancel keeps the song and radio mode on (`App::web_radio_next`, `web_radio_cancelled`). The bar
-  is the same in the classic and the modern skin (it is the app's, drawn above the panel).
+  is the app's, drawn above the panel.
 - **`radio=true` in the address** (the user's review round 2; it replaces the earlier default of
   not remembering radio mode: links keep it). While radio mode is on the address carries
   `radio=true` after the other parameters (`collection::with_radio`, set each frame by

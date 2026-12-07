@@ -12,8 +12,8 @@ pub const BAR: i32 = 768;
 pub const MAX_POS: i32 = 766_464;
 const MAX_END: i32 = 767_232;
 
-/// The TR-808's instrument selector knob (docs/ui_spec.md section 6): the classic skin's; the
-/// modern skin shows the mod's window in its place (task-267).
+/// The TR-808's instrument selector knob (docs/ui_spec.md section 6): only the removed
+/// classic skin had it; the modern skin shows the mod's window in its place (task-267).
 pub const SELECTOR_808: &str = "tr808.selector";
 /// The 707's sequencer knobs (F2): the selected lane's last step, scale and
 /// shuffle, and the pattern's common scale — selection-dependent, like the
@@ -2035,8 +2035,8 @@ impl Panel {
                     sent = Some((1, st.slide as u8));
                 }
                 "accent" | "accent_flag" => {
-                    // `accent` is the classic skin's flag (and the keyboard's P key):
-                    // the modern skin's flag is `accent_flag`, the knob keeps `accent`
+                    // `accent` is the keyboard's P key (and the removed classic skin's
+                    // flag id): the modern skin's flag is `accent_flag`, the knob keeps `accent`
                     st.accent = !st.accent;
                     sent = Some((2, st.accent as u8));
                 }
@@ -2176,6 +2176,8 @@ impl Panel {
         match name {
             "bg_tr808" if self.flipped(0) => "bg_tr808_flip",
             "bg_tr909" if self.flipped(1) => "bg_tr909_flip",
+            // the modern skin's 909 row wears its RBR look
+            "bg_tr909_909" if self.flipped(1) => "bg_tr909_flip_909",
             _ => name,
         }
     }
@@ -2671,7 +2673,6 @@ impl Panel {
 mod tests {
     use super::*;
     use crate::behavior::Mods;
-    use crate::skin::Skin;
 
     fn ctl(id: &str, section: &str, kind: &str) -> crate::skin::Ctl {
         crate::skin::Ctl {
@@ -2814,15 +2815,15 @@ mod tests {
         };
         assert_eq!(
             p.part_name(&ctl("pattern1.pattern3"), false, 0.0),
-            "pat_btn_3_on"
+            "pat303_3_on"
         );
         assert_eq!(
             p.part_name(&ctl("pattern1.pattern1"), false, 0.0),
-            "pat_btn_1_off"
+            "pat303_1_off"
         );
         assert_eq!(
             p.part_name(&ctl("pattern1.bankC"), false, 0.0),
-            "bank_btn_C_on"
+            "bank303_C_on"
         );
         p.press("pattern4.pattern2", 0.0);
         assert_eq!(p.focus, 3);
@@ -2992,7 +2993,7 @@ mod tests {
             .find(|c| c.id == "tr909.step5")
             .unwrap();
         p.playing_step909 = Some(4);
-        assert_eq!(p.part_name(&c9, false, 0.0), "step909_2");
+        assert_eq!(p.part_name(&c9, false, 0.0), "step909r_2");
     }
 
     /// task-179: the header meters have four segments; the 11 states map so that any signal
@@ -3189,22 +3190,11 @@ mod tests {
         assert_eq!(part(&p, "comp.gr8"), "gr_led_red");
         assert_eq!(part(&p, "comp.gr9"), "gr_led_off_r");
         let rest = p.synth[0].step(0).rest;
-        // The modern skin's 303 LEDs are `led_8_*`; the rest LED lives only in the
-        // classic skin (the clone's 303 has no rest LED), whose family is `led_303_*`.
+        // The modern skin's 303 LEDs are `led_8_*` (the clone's 303 has no rest LED).
         let led8 = |on: bool| if on { "led_8_on" } else { "led_8_off" };
-        let led303 = |on: bool| if on { "led_303_on" } else { "led_303_off" };
         assert_eq!(part(&p, "tb303_1.note_led"), led8(!rest));
-        let classic = crate::skin::svg::classic();
-        let rest_led = classic
-            .layout()
-            .controls
-            .iter()
-            .find(|c| c.id == "tb303_1.rest_led")
-            .unwrap();
-        assert_eq!(p.part_name(rest_led, false, 0.0), led303(rest));
         p.press("tb303_1.note_pause", 0.0);
         assert_eq!(part(&p, "tb303_1.note_led"), led8(rest));
-        assert_eq!(p.part_name(rest_led, false, 0.0), led303(!rest));
     }
 
     #[test]
@@ -3266,6 +3256,8 @@ mod tests {
         assert!(!p.hidden(&ctl("tr909.flam")));
         assert!(p.hidden(&ctl("tr909.bd_level")));
         assert!(!p.hidden(&ctl("tr909f.fx11_3")));
+        // the modern skin's 909 row wears its RBR look, so its FLIP face does too
+        assert_eq!(p.background("bg_tr909_909"), "bg_tr909_flip_909");
         // a lamp flips, on by default; a PAN knob stores UI state only
         assert!(p.fx_lamp(1, 11, 3));
         p.press("tr909f.fx11_3", 0.0);
@@ -3534,7 +3526,7 @@ mod tests {
                         (true, _) => 0,
                         (false, _) => v.min(3),
                     };
-                    assert_eq!(n, format!("step909_{frame}"), "{} = {v}", c.id);
+                    assert_eq!(n, format!("step909r_{frame}"), "{} = {v}", c.id);
                 }
             }
         }

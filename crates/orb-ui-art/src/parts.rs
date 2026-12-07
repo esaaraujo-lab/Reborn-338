@@ -1141,49 +1141,83 @@ fn wood(out: &mut Vec<Part>) {
     // Two 370 px tiles per rail: one 16 x 740 part rasterizes to 48 x 2220 at 3x,
     // past egui's 2048 max texture side. The grain is laid in panel coordinates
     // (translate -ox -oy, the rect at ox oy) so the noise runs across the seam.
+    // The classic table's single-piece rails (`wood_left`, `wood_right`, 16 x 510)
+    // are one part each: at 3x they rasterize to 48 x 1530, under the limit.
     const TILE_H: f32 = 370.0;
+    const CLASSIC_H: f32 = 510.0;
+    fn rail(s: &mut Svg, ox: f32, oy: f32, h: f32) {
+        rect(s, 0.0, 0.0, 16.0, h, 0.0, "url(#gWood)", "");
+        let clip = s.uid("wood");
+        s.raw(&format!(
+            r#"<clipPath id="{clip}"><rect x="0" y="0" width="16" height="{h}"/></clipPath>"#
+        ));
+        s.g("", &format!(r#"clip-path="url(#{clip})""#));
+        s.g(&format!("translate({} {})", n(-ox), n(-oy)), "");
+        rect(
+            s,
+            ox,
+            oy,
+            16.0,
+            h,
+            0.0,
+            "#000",
+            r#"filter="url(#woodD)" opacity="0.55""#,
+        );
+        rect(
+            s,
+            ox,
+            oy,
+            16.0,
+            h,
+            0.0,
+            "#000",
+            r#"filter="url(#woodL)" opacity="0.28""#,
+        );
+        s.end_g().end_g();
+        rect(s, 0.0, 0.0, 1.0, h, 0.0, "#000", r#"opacity="0.45""#);
+        rect(s, 15.0, 0.0, 1.0, h, 0.0, "#000", r#"opacity="0.55""#);
+        rect(s, 1.0, 0.0, 0.6, h, 0.0, "#fff", r#"opacity="0.12""#);
+    }
     for (name, ox) in [("wood_left", 0.0), ("wood_right", 608.0)] {
         for (tile, oy) in [("1", 0.0), ("2", TILE_H)] {
-            out.push(Part::new(
-                format!("{name}_{tile}"),
-                16.0,
-                TILE_H,
-                |s| {
-                    rect(s, 0.0, 0.0, 16.0, TILE_H, 0.0, "url(#gWood)", "");
-                    let clip = s.uid("wood");
-                    s.raw(&format!(
-                        r#"<clipPath id="{clip}"><rect x="0" y="0" width="16" height="370"/></clipPath>"#
-                    ));
-                    s.g("", &format!(r#"clip-path="url(#{clip})""#));
-                    s.g(&format!("translate({} {})", n(-ox), n(-oy)), "");
-                    rect(
-                        s,
-                        ox,
-                        oy,
-                        16.0,
-                        TILE_H,
-                        0.0,
-                        "#000",
-                        r#"filter="url(#woodD)" opacity="0.55""#,
-                    );
-                    rect(
-                        s,
-                        ox,
-                        oy,
-                        16.0,
-                        TILE_H,
-                        0.0,
-                        "#000",
-                        r#"filter="url(#woodL)" opacity="0.28""#,
-                    );
-                    s.end_g().end_g();
-                    rect(s, 0.0, 0.0, 1.0, TILE_H, 0.0, "#000", r#"opacity="0.45""#);
-                    rect(s, 15.0, 0.0, 1.0, TILE_H, 0.0, "#000", r#"opacity="0.55""#);
-                    rect(s, 1.0, 0.0, 0.6, TILE_H, 0.0, "#fff", r#"opacity="0.12""#);
-                },
-            ));
+            out.push(Part::new(format!("{name}_{tile}"), 16.0, TILE_H, |s| {
+                rail(s, ox, oy, TILE_H);
+            }));
         }
+        // the classic table's rail, whole (the classic panel is 510 high)
+        out.push(Part::new(name, 16.0, CLASSIC_H, |s| {
+            rail(s, ox, 0.0, CLASSIC_H);
+        }));
     }
+}
+
+/// The classic table's mod-view frame and its glass (`mod_view`, `mod_view_glass`): the
+/// splash picture's dark frame (the kit's name under it) and the gradient over the picture.
+/// The modern table has no mod view; the classic and classic-modern skins draw their splash
+/// through these parts.
+fn mod_view_parts(out: &mut Vec<Part>) {
+    out.push(Part::with_bleed("mod_view", 84.4, 106.0, 1.0, |s| {
+        rect(s, 0.4, 0.4, 84.4, 106.0, 2.2, "#000", r#"opacity="0.55""#);
+        rect(
+            s,
+            0.0,
+            0.0,
+            84.4,
+            106.0,
+            2.2,
+            "#16150f",
+            r##"stroke="#000" stroke-width="0.5""##,
+        );
+        s.raw(concat!(
+            r##"<path d="M0.8 105.4 H83.8 V0.8" fill="none" stroke="#fff" "##,
+            r##"stroke-width="0.5" stroke-opacity="0.14"/>"##
+        ));
+        rect(s, 3.7, 3.2, 77.0, 77.0, 0.8, "#000", "");
+        line(s, 4.8, 85.2, 79.8, 85.2, "#fff", 0.4, r#"opacity="0.12""#);
+    }));
+    out.push(Part::new("mod_view_glass", 76.0, 76.0, |s| {
+        rect(s, 0.0, 0.0, 76.0, 76.0, 0.0, "url(#gScreen)", "");
+    }));
 }
 
 /// The transport's labels and well color.
@@ -2224,8 +2258,8 @@ fn tb303_bg(out: &mut Vec<Part>) {
 /// The modern panel's background (decision 14): the approved modern background —
 /// navy with the teal header, the orange line and the perforated grille strips
 /// where the rows sit, the four machine rows' tops (165, 280, 395, 510). It is
-/// painted first, behind every section; the classic composition's opaque plates
-/// cover it, and it shows where a plate does not (the modern skin's collapsed rows).
+/// painted first, behind every section; it shows where a plate does not (the
+/// skin's collapsed rows).
 fn bg_panel(out: &mut Vec<Part>) {
     out.push(Part::new("bg_panel", 624.0, 740.0, |s| {
         rect(s, 0.0, 0.0, 624.0, 740.0, 0.0, "#101216", "");
@@ -4469,5 +4503,6 @@ pub fn all_parts() -> Vec<Part> {
     about_plate(&mut v);
     desk_tile(&mut v);
     app_icon(&mut v);
+    mod_view_parts(&mut v);
     v
 }

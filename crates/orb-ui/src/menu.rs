@@ -23,8 +23,8 @@
 //!   ([`crate::settings::Settings::startup_sound`]) the new mod's startup sound plays, as it does
 //!   when a song is opened and at the start ([`App::start`]), but only when the kit changes
 //!   (task-099). "Demo Song" opens the `Demo.rbs` of the current mod as an unsaved song (task-094).
-//! - **View** (the standalone app's only): Classic or Modern, the main window's skin (task-267,
-//!   [`App::set_theme`]), kept in the UI settings.
+//! - **View** (the standalone app's only): Classic, Classic Modern or Modern, the main window's
+//!   skin (task-267, [`App::set_theme`]), kept in the UI settings.
 //! - **Options**: the Vintage ReBirth Synth Sound flag (GLOB byte 482; Edit menu item 323 of the
 //!   original) and the keyboard mode (Ctrl/Cmd+F, Ctrl/Cmd+G; docs/ui_spec.md section 10).
 
@@ -160,8 +160,8 @@ pub enum Cmd {
     RefreshMods,
     /// "Info" of the Mods menu: the current mod's splash and details (task-106).
     ModInfo,
-    /// View > Classic or View > Modern: the main window's skin (task-267,
-    /// [`App::set_theme`]; nothing in a plugin's editor).
+    /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
+    /// (task-267, [`App::set_theme`]; nothing in a plugin's editor).
     SetTheme(Theme),
     /// View > DJ LIVE (P3 §6): enter or exit DJ mode — the decks replace
     /// the rack, deck A copying the rack's song.
@@ -2861,13 +2861,11 @@ impl App {
         if !plugin {
             // the main window's look (task-267): the standalone app's only
             ui.menu_button("View", |ui| {
-                // four radio items directly in View, no submenu (the user's review, 2026-11-21)
+                // three radio items directly in View, no submenu (the user's review, 2026-11-21)
                 for (text, t) in [
                     ("Classic", Theme::Classic),
+                    ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
-                    ("RBR 707", Theme::Sampler707),
-                    ("RBR 909", Theme::Rbr909),
-                    ("RBR 303", Theme::Rbr303),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));

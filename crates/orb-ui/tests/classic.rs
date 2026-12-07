@@ -1,20 +1,23 @@
-//! The classic skin (the skins rename, memory/skin-topo-plano.md): the frozen panel of
-//! commit 15b3197 — 624 x 625, no 3-M4T1C sampler row — drawn from the SVG set
-//! `assets/ui-classic` (`skin::svg::classic`), driven by the one controller.
+//! The classic skin (the skins rename, memory/skin-topo-plano.md): the upstream OpenRB-338's
+//! modern panel, Reborn-branded — 624 x 510, no 3-M4T1C sampler row, no horizontal effects
+//! strip — drawn from the SVG set `assets/ui-classic` (`skin::svg::classic`), driven by the
+//! one controller.
 //! - It has every control of the modern skin but the sampler row's (the fork's additions, which the
 //!   original ReBirth's picture has no place for).
 //! - Its hit areas are the modern skin's (the same table minus the sampler rows): the step strips,
 //!   the instrument selection, the pattern grid, the PCF faders, the knob spans — read in IDA
-//!   (docs/ui_spec.md sections 2, 4, 6, 7, 9), shifted by the top strip. The 909's AC box is not a
+//!   (docs/ui_spec.md sections 2, 4, 6, 7, 9), in the upstream panel's places (the four rows at y
+//!   50/165/280/395, the effects in a vertical column on the right). The 909's AC box is not a
 //!   select hit in this geometry (the old bitmap classic had a `tr909.ac` row; the modern table
 //!   selects AC through the legend and name rows, open to the left).
 //! - The same input gives the same panel state in the modern and the classic skin, one test per
 //!   control kind.
-//! - View > Classic / Modern switches the main window's skin and is kept in the settings.
+//! - View > Classic / Classic Modern / Modern switches the main window's skin and is kept in the
+//!   settings.
 //! - The sampler still plays in the classic skin: only its row is hidden, the engine does not
 //!   depend on the skin.
 //!
-//! The classic skin does not follow the kit: it is the frozen set, the same for every mod.
+//! The classic skin does not follow the kit: it is the one set, the same for every mod.
 //! A mod's own panel bitmaps are gone with the bitmap classic.
 
 use std::path::PathBuf;
@@ -147,13 +150,13 @@ fn the_classic_skin_has_the_modern_controls() {
     assert_eq!(m, k);
 }
 
-/// The classic panel is 624 x 625 with no sampler row: its size, no sampler control, and
+/// The classic panel is 624 x 510 with no sampler row: its size, no sampler control, and
 /// four focus rows (the modern panel has a fifth, the sampler's row 4).
 #[test]
-fn the_classic_panel_is_624_by_625_with_no_sampler_row() {
+fn the_classic_panel_is_624_by_510_with_no_sampler_row() {
     let classic = orb_ui::skin::svg::classic();
     let l = classic.layout();
-    assert_eq!(l.size, Vec2::new(624.0, 625.0));
+    assert_eq!(l.size, Vec2::new(624.0, 510.0));
     assert!(l.controls.iter().all(|c| !c.id.starts_with("pattern_s3m.")
         && !c.id.starts_with("ondamoler.")
         && !c.id.starts_with("mixs3m.")));
@@ -238,7 +241,7 @@ fn original_909(x: i32, y: i32) -> Option<usize> {
 fn the_classic_hit_areas_are_the_originals() {
     let skin = orb_ui::skin::svg::classic();
     let l = skin.layout();
-    for (section, ox, oy) in [("tr808", 90, 395), ("tr909", 90, 510)] {
+    for (section, ox, oy) in [("tr808", 90, 280), ("tr909", 90, 395)] {
         let strip = l.strips.iter().find(|s| s.section == section).unwrap();
         for y in -30..145 {
             for x in -30..396 {
@@ -277,7 +280,7 @@ fn the_classic_hit_areas_are_the_originals() {
     }
     let cs = &l.controls;
     for r in 0..4 {
-        let oy = 165.0 + 115.0 * r as f32;
+        let oy = 50.0 + 115.0 * r as f32;
         let mut rects = Vec::new();
         for n in 1..=8 {
             let col = (n - 1) % 4;
@@ -348,16 +351,16 @@ fn the_classic_hit_areas_are_the_originals() {
     for (id, kind, r) in [
         ("transport.play", "trigger", (112.0, 21.0, 32.0, 25.0)),
         ("transport.loop", "toggle", (333.0, 3.0, 15.0, 18.0)),
-        ("pattern1.on", "toggle", (21.0, 169.0, 13.0, 13.6)),
-        ("pattern2.bankC", "grid", (51.5, 345.6, 14.6, 14.6)),
-        ("tb303_2.key1", "trigger", (152.8, 342.6, 8.4, 15.4)),
-        ("tb303_1.step", "trigger", (414.6, 255.0, 25.4, 17.0)),
-        ("tr808.slot7_switch", "vswitch", (259.0, 450.0, 11.0, 17.0)),
-        ("tr909.flam_button", "toggle", (97.6, 602.6, 14.8, 14.8)),
-        ("mixer3.comp", "radio", (193.0, 136.0, 24.0, 11.0)),
-        ("master.comp", "radio", (37.0, 142.0, 24.0, 11.0)),
-        ("pcf.mode", "vswitch", (315.0, 71.0, 9.0, 18.0)),
-        ("delay.steps_down", "repeat", (381.0, 81.0, 11.0, 9.0)),
+        ("pattern1.on", "toggle", (21.0, 54.0, 13.0, 13.6)),
+        ("pattern2.bankC", "grid", (51.5, 230.6, 14.6, 14.6)),
+        ("tb303_2.key1", "trigger", (152.8, 227.6, 8.4, 15.4)),
+        ("tb303_1.step", "trigger", (414.6, 140.0, 25.4, 17.0)),
+        ("tr808.slot7_switch", "vswitch", (259.0, 335.0, 11.0, 17.0)),
+        ("tr909.flam_button", "toggle", (97.6, 487.6, 14.8, 14.8)),
+        ("mixer3.comp", "radio", (498.0, 335.0, 24.0, 11.0)),
+        ("master.comp", "radio", (568.0, 131.0, 24.0, 11.0)),
+        ("pcf.mode", "vswitch", (575.0, 169.0, 9.0, 18.0)),
+        ("delay.steps_down", "repeat", (555.0, 290.0, 11.0, 9.0)),
     ] {
         let c = ctl(cs, id, kind);
         assert_eq!((c.x, c.y, c.w, c.h), r, "{id}");
@@ -407,8 +410,8 @@ impl Harness {
     }
 
     /// The screen point of `p`, a point of the panel's pixels: the app centers the skin's
-    /// panel in the window ([`View::fit_size`]), so the classic's 625-high panel sits
-    /// 57.5 pixels down, and the tests' layout coordinates need the view's origin and
+    /// panel in the window ([`View::fit_size`]), so the classic's 510-high panel sits
+    /// 115 pixels down, and the tests' layout coordinates need the view's origin and
     /// scale.
     fn at(&self, p: Pos2) -> Pos2 {
         let view = View::fit_size(
@@ -454,9 +457,9 @@ impl Harness {
     }
 }
 
-/// Whether the harness shows the classic skin (its panel is 625 high, the modern's 740).
+/// Whether the harness shows the classic skin (its panel is 510 high, the modern's 740).
 fn classic_on(h: &Harness) -> bool {
-    h.app.skin().layout().size == Vec2::new(PANEL_W, 625.0)
+    h.app.skin().layout().size == Vec2::new(PANEL_W, 510.0)
 }
 
 /// The panel's state, in a form two panels can be compared by (the model's maps print in no
@@ -644,7 +647,7 @@ fn view_menu_switches_and_is_kept() {
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(text.contains("theme = \"classic\""), "{text}");
     // a click where the modern panel's sampler row is changes nothing: the classic skin
-    // has no row there
+    // has no row there (the point maps below the classic panel, onto the desk)
     let before = state(&h.app.panel);
     h.click_at(Pos2::new(200.0, 680.0));
     assert_eq!(state(&h.app.panel), before, "the sampler row is not there");
@@ -736,6 +739,61 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
     }
     assert_eq!(h.app.fading(), None);
     assert!(classic_on(&h));
+}
+
+/// The classic-modern skin: the five-row classic-modern table (303-1, 303-2,
+/// 707, 808, 909 — 624 x 625, the 707 row in the 707's look) drawn with the
+/// modern part set. The 303 rows keep the classic's control ids, the 808/909
+/// rows keep theirs (shifted down a row), and the 707 row adds the sampler's
+/// ids. View switches to it and the choice is kept (`theme = "classic-modern"`).
+#[test]
+fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
+    let classic = orb_ui::skin::svg::classic();
+    let modern = orb_ui::skin::svg::classic_modern();
+    assert_eq!(modern.layout().size, Vec2::new(624.0, 625.0));
+    assert_eq!(classic.layout().size, Vec2::new(624.0, 510.0));
+    let ids = |s: &dyn Skin| {
+        let mut v: Vec<String> = s.layout().controls.iter().map(|c| c.id.clone()).collect();
+        v.sort();
+        v
+    };
+    let classic_ids = ids(&*classic);
+    let modern_ids = ids(&*modern);
+    // every classic control is in the classic-modern skin (the 808/909 rows
+    // shifted down a row, the same ids)
+    for id in &classic_ids {
+        assert!(modern_ids.contains(id), "{id}");
+    }
+    // plus the 707 row's controls, which the classic skin lacks
+    for id in [
+        "ondamoler.bd_level",
+        "ondamoler.last_step",
+        "ondamoler.load",
+        "pattern_s3m.pattern1",
+        "mixs3m.level",
+    ] {
+        assert!(modern_ids.contains(&id.to_string()), "{id}");
+        assert!(!classic_ids.contains(&id.to_string()), "{id}");
+    }
+    assert!(modern.parts().part("knob_707o_body").is_some());
+    assert!(classic.parts().part("knob_707o_body").is_none());
+    assert!(!Arc::ptr_eq(&modern, &classic));
+
+    let (_dir, file) = temp_settings(None);
+    let mut h = Harness::new(None);
+    h.app.settings = Settings::load_from(&file);
+    h.app.command(Cmd::SetTheme(Theme::ClassicModern));
+    h.frame(vec![]);
+    assert_eq!(h.app.theme(), Theme::ClassicModern);
+    assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, 625.0));
+    assert_eq!(Settings::load_from(&file).theme, Theme::ClassicModern);
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.contains("theme = \"classic-modern\""), "{text}");
+    // back to Modern: the modern skin alone again
+    h.app.command(Cmd::SetTheme(Theme::Modern));
+    h.frame(vec![]);
+    assert_eq!(h.app.theme(), Theme::Modern);
+    assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, PANEL_H));
 }
 
 /// An old settings file of the Theme Viewer's time (`theme_viewer_filter`) still loads, with

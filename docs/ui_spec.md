@@ -244,7 +244,7 @@ So `L(b) = trunc(ln(b) / ln(127) * 127)`, `L(1) = 0`, `L(2) = 18`, `L(127) = 127
 The four-frame meters show red only at full scale (byte 127). The table has 128 entries
 (`byte_4DABA8`, 0x424250: `i < 0x80`); the lookup masks the byte with 0xFF (0x4242A6), so a byte
 above 127 would read past it, but the engine writes none. orb: `model::peak_meter_level`,
-`model::peak_meter_frame` (the classic skin, section 21, and the main panel's meters by
+`model::peak_meter_frame` (the main panel's meters by
 decision task-254, section 16).
 
 **Gain-reduction meter** (task-252) [C]: the comp section's nine LEDs (bitmap 12570) are a
@@ -279,8 +279,8 @@ nine need the byte at its top, as the screenshots of task-187 show (section 21).
 but those of 1 (0.0) and 127 (127.0) lies near an integer, so a log that differs in its last
 bit gives the same table. A byte of 0 lights none: the engine clears byte 3 when the
 compressor got no call since the last mixer update (0x1000EFB0), so the master's COMP switch
-off (and the compressor off) shows no LED, also while playing. OpenRB-338: `model::gr_lit`,
-shared by the modern skin (section 16) and the classic skin (section 21).
+off (and the compressor off) shows no LED, also while playing. OpenRB-338: `model::gr_lit`
+(section 16).
 
 ## 3. Transport
 
@@ -561,8 +561,8 @@ UI state (BD at start: observed, the steps showed the BD column and a drag paint
   instead (`App::panel_splash_texture`, task-309; the plugin's editor is the same panel); Mods > Info still says "This mod has no splash picture." for it
   (`App::splash_texture`).
   The mod's window takes no click of its own (a press there gives the 808's row the focus, as
-  anywhere in a row; the Theme Viewer it linked to is gone, task-267). The classic skin has no
-  selector knob (the frozen panel has none, section 21); the selector's behavior lives in the
+  anywhere in a row; the Theme Viewer it linked to is gone, task-267). The panel has no
+  selector knob; the selector's behavior lives in the
   panel model only (`model::SELECTOR_808`): a drag over 40 px turns it and selects
   `(11 * v + 63) / 127`, nothing is sent to the engine.
 
@@ -1072,8 +1072,7 @@ read, and what it leaves out.
   (`model::meter_state` = `model::peak_meter_frame(byte, 11)`, section 2, "Meters"): the states
   step at the bytes 2, 3, 5, 7, 12, 19, 30, 49, 81 and 127, so byte 1 shows nothing. The header
   meters light their `map` (`layout.tsv`, section 22) of that state: one segment from byte 2, two from
-  7, three (amber) from 30, four (red) from 81 (section 19). The classic skin draws its meters
-  the same way (section 21).
+  7, three (amber) from 30, four (red) from 81 (section 19).
 - **Gain reduction [C] (task-252, decision task-251).** The panel keeps the compressor's gain
   byte (live byte 3, `trunc(min(G*18, 127))`; `Panel::gr_byte`) and lights `model::gr_lit(byte)`
   LEDs as a bar from the left, the original's mapping (section 2: none at 0, five at 18, nine at
@@ -1294,9 +1293,10 @@ starts with it open. The panel takes no key or click while a browser is open. Th
   place, the Mods menu's folder). "Use as songs/mods folder" in the dialog sets those to the
   folder shown. The last 8 folders a file was chosen in are the recent folders. All of it is a
   TOML file (task-107) of `songs_dir`, `mods_dir`, `last_song_dir`, `last_mod_dir`, `recent`
-  (an array), `startup_sound` and `theme` (`"modern"`, the default, or `"classic"`: View >
-  Classic / Modern, section 21; another value is skipped; the removed Theme Viewer's
-  `theme_viewer_filter` of an older file is ignored and dropped at the next save, task-267),
+  (an array), `startup_sound`, `theme` (`"modern"`, the default, `"classic"` or
+  `"classic-modern"`: View > Classic / Classic Modern / Modern, section 21; another value is
+  skipped; the removed Theme Viewer's `theme_viewer_filter` is ignored and dropped at the next
+  save, task-267),
   the pattern editors' places `pattern_editor_303_1_pos`, `pattern_editor_303_2_pos`,
   `pattern_editor_808_pos` and `pattern_editor_909_pos` (sections 23 to 25), the audio output keys `audio_driver`,
   `audio_device`, `audio_device_name`, `audio_sample_rate` and `audio_buffer_size` (section 18, task-191) and the table `preferred_mods` (section 18) at
@@ -1356,7 +1356,7 @@ the window, `App::menu`; the headless panel tests run without it) and the comman
 | Edit | 303-1 Pattern Editor..., 303-2 Pattern Editor... (Ctrl+E, Cmd+E) | after a separator: opens the floating pattern editor of that 303 on its selected pattern, or brings it to the front and switches it to that pattern (section 23, tasks 274 and 290); disabled without a song; a plugin's Edit menu has every Edit item, with no shortcut texts (section 20) |
 | Edit | 808 Pattern Editor... (Ctrl+E, Cmd+E) | under the 303s': opens the floating 808 pattern editor on the TR-808's active pattern, or brings it to the front and switches it to that pattern (section 24, task-280); disabled without a song. Ctrl/Cmd+E opens the focused row's editor, so the menu writes its text on the item the key opens now: the 303-1's or the 303-2's with that 303 focused, the 808's with the 808 focused, the 909's with the 909 focused (tasks 280, 281 and 290) |
 | Edit | 909 Pattern Editor... (Ctrl+E, Cmd+E) | under the 808's: opens the floating 909 pattern editor on the TR-909's active pattern, or brings it to the front and switches it to that pattern (section 25, task-281); disabled without a song; the shortcut text is on it with the TR-909 focused |
-| View | Classic, Modern | two radio items directly in View, no submenu (the user's review of task-267, 2026-11-21): a radio choice of the main window's skin: Modern (the SVG panel, the default) or Classic (the frozen panel of commit 15b3197, section 21); saved in the settings file at once (`theme`, section 17) and taken by the next run; the standalone app's only, a plugin's editor has no View menu (task-267) |
+| View | Classic, Classic Modern, Modern | three radio items directly in View, no submenu (the user's review of task-267, 2026-11-21): a radio choice of the main window's skin: Modern (the SVG panel, the default), Classic (the upstream panel, Reborn-branded, section 21) or Classic Modern (the five-row classic-modern table with our parts, section 21); saved in the settings file at once (`theme`, section 17) and taken by the next run; the standalone app's only, a plugin's editor has no View menu (task-267) |
 | Mods | Standard ReBirth, a mod per file, Choose File... | the song's kit, checked (below) |
 | Mods | Refresh List | reads the Mods folder again (the list cache, below; task-101); directly after "Choose File..." with a separator after it, so the two form one group (task-118); the status line then says "Mod list refreshed: N mods in <folder> (+a, -b)" (what changed against the previous list, by file), a read error of the folder goes to the error message box (section 18.0) |
 | Mods | Demo Song | opens the `Demo.rbs` of the current song's mod (below); enabled only when that mod file has one, so never for "Standard ReBirth" (task-094) |
@@ -2053,15 +2053,14 @@ seam color `#14181b`.
 
 On the web page the panel keeps its proportions in a taller window (the mobile
 fit, `docs/web.md` section 7): one scale on both axes, the panel centered, the
-desk above and below it. The classic skin is fitted the same way, and in
-landscape the panel already fills the height, so the desk stays on the sides.
+desk above and below it. In landscape the panel already fills the height, so the desk stays on the sides.
 
 A double-click on a module's plate, off its controls, opens the focus mode: only that module, big, fitted to the window
 (`Skin::focused`, `docs/web.md` section 7) — its pattern bars, plate and controls, rebased to their
 bounding box, the logo and the transport left out. A double-click on a control operates it instead
 (the 909's steps keep cycling on rapid clicks) and opens nothing. A double-click again, or the ‹ Back button at the
 desk's top-left, returns to the rack as it was; the song, the rack and the row focus are untouched.
-The focus is session-only, never in a plugin's editor, and the classic skin does not focus.
+The focus is session-only, never in a plugin's editor.
 
 **What the panel differs in from the approved mockup** (`preview/panel_2x.png` against the
 mockup's render, the mod window left out: with the mockup's speckle laid in panel coordinates
@@ -2228,7 +2227,7 @@ The VST3 plugin (`docs/plugin.md` section 10) shows this panel, drawn by the sam
 The bitmaps' places below were found for task-187's Theme Viewer, a view-only window that
 drew the panel from them; task-267 removed the viewer and made the same drawing the classic
 skin of the main window, which takes input. The skins rename replaced that bitmap classic
-with the frozen SVG panel described at the end of this section; the bitmap table below stays
+with the upstream panel described at the end of this section; the bitmap table below stays
 as the reverse-engineering record of the original's drawing. "The viewer" below is that
 window of task-187.
 
@@ -2306,7 +2305,7 @@ them.
 | 12564 | 366 x 115 | TR-909 background | 1 | (90, 395) | [C: match 3.9] |
 | 12565 | 532 x 12 | TR-909 knob | 41 (12 x 12) | section 7's places | [C: match 3.4 / 3.7] |
 | 12566 | 59 x 8 | TR-909 step LED | 4 (14 x 8): value 1, value 2, (unused), flam; drawn only when lit | (120 +21i, 481) | [C: match 10.1, frame 1 at steps 1, 5, 9, 13; section 7 (0x444F0C)] |
-| 12567 | 6 x 6 | the TR-909's selected-instrument LED (lit) | 1 | over the selected instrument's dot of the 909's background: AC (97, 447), BD (119, 471), then x 161, 203, 246, 288, 330, 357, 372, 399, 414, 441 at y 471 for SD .. RC (the `tr909.led_*` mark rows of `assets/ui/classic.tsv`) | [C: exact match at BD's in the ReBirthday screenshot (round 4); the built-in screenshot shows BD's lit red (the best match of round 1, 10.7 at (119, 471)); the other places by the background's unlit dots] |
+| 12567 | 6 x 6 | the TR-909's selected-instrument LED (lit) | 1 | over the selected instrument's dot of the 909's background: AC (97, 447), BD (119, 471), then x 161, 203, 246, 288, 330, 357, 372, 399, 414, 441 at y 471 for SD .. RC (the `tr909.led_*` mark rows of `assets/ui/layout.tsv`) | [C: exact match at BD's in the ReBirthday screenshot (round 4); the built-in screenshot shows BD's lit red (the best match of round 1, 10.7 at (119, 471)); the other places by the background's unlit dots] |
 | 12568 | 29 x 14 | Flam button | 2 (14 x 14) | (98, 488) | [C: match 2.9] |
 | 12569 | 82 x 93 | comp background | 1 | (526, 417) | [C: match 4.8] |
 | 12570 | 63 x 20 | gain-reduction LEDs | 2, **v** (63 x 10): all off, all lit; 9 LEDs of 7 px | (534, 442) | [C: match 13.6, frame 0; the built-in like-for-like (below): a bar from the left, each LED its 7 px of the lit row, pixel for pixel] |
@@ -2377,28 +2376,13 @@ now fixed:
   viewer and the main panel (decision task-251, section 16) both light `model::gr_lit(byte)`
   LEDs from the left.
 
-**The classic skin (the skins rename).** View > Classic (section 18; the standalone app's
-only, Modern the default, saved as `theme` in the settings file, section 17) draws the main
-window's panel with `skin::svg::classic`: the panel of commit 15b3197, frozen — 624 x 625,
-no 3-M4T1C sampler row — from the SVG set `assets/ui-classic` and the layout table
-`assets/ui/classic.tsv` (the skin table format, section 22). The set was generated from a
-worktree at that commit with the sampler row and its FX plates dropped from the generator
-(`assets/ui-classic/README.md`); its parts are the modern theme's colors, not the original's
-bitmaps. The desk and the panel's shadows around it are the modern theme's (section 19).
-All its input goes through the one controller (section 22); the skin has no input code.
-- **What differs from the modern skin:** only the sampler row — every other control is the
-  modern skin's, at the same place (`tests/classic.rs`). The sampler still plays: the engine
-  does not depend on the skin, only the row is hidden, so a song with sampler lanes sounds
-  the same in both skins. Neither skin stretches to fill a taller window
-  (section 19).
-- **What differs from the original's panel:** the top strip (the modern skin's, sections 16
-  and 19) shifts the four rows down 115 px, so the rows sit at y 165 + 115r and the panel is
-  625 high; the 808's instrument selector knob is gone (the modern skin has none either;
-  `model::SELECTOR_808` still describes the panel model's selector, and the 808's mod window
-  is present, `tr808.mod_view`); the 909's AC box is not a select hit (the legend and name
-  rows are open to the left instead); the PCF's faders are 54 high, travel 43,
-  `k = 10000 / 43 = 232`, like the mixer's and master's. The hit areas read in IDA for
-  task-267, shifted by the strip [C]:
+**What differs from the original's panel:** the top strip (sections 16
+and 19) shifts the four rows down 115 px, so the rows sit at y 165 + 115r; the 808's
+instrument selector knob is gone (`model::SELECTOR_808` still describes the panel model's
+selector, and the 808's mod window is present, `tr808.mod_view`); the 909's AC box is not a
+select hit (the legend and name rows are open to the left instead); the PCF's faders are 54
+high, travel 43, `k = 10000 / 43 = 232`, like the mixer's and master's. The hit areas read
+in IDA for task-267, shifted by the strip [C]:
   - the 808's step view (14, 90, 256, 20) of its section, step `(x - 14) / 16`; the 909's
     (26, 85, 336, 18), step `(x - 26) / 21`;
   - the 808's selection (`sub_4433EE`): the legend (10, 71)..(274, 85), `(x - 10) / 22` under
@@ -2420,28 +2404,39 @@ All its input goes through the one controller (section 22); the skin has no inpu
   while held. The Sync and MIDI LEDs are a plugin's and stay dark here. The crossfade
   (task-268) paints the classic skin over the modern one with the fade's alpha
   (`SvgSkin::paint_over`).
-- **The kit**: the classic skin does not follow the kit — it is the frozen set, the same for
-  every mod. A mod's own panel bitmaps are gone with the bitmap classic; the 58 bitmaps above
-  are the original's drawing, kept as the reverse-engineering record of task-187.
+- **The panel**: the classic skin is the upstream OpenRB-338's modern panel, Reborn-branded:
+  its layout table verbatim (`assets/ui/classic.tsv`, 624 x 510, the four machine rows at
+  y 50/165/280/395 and the master, PCF, delay, distortion and compressor in a vertical column
+  on the right, no horizontal effects strip, no sampler row), its SVGs from the upstream
+  (`assets/ui-classic/`), with the logo replaced by the Reborn one (the panel reads
+  "Reborn 338", not "OpenRB-338"). The classic skin does not follow the kit — it is the one
+  set, the same for every mod.
+- **The classic-modern skin** is the five-row classic-modern table drawn with our parts (`skin::svg::classic_modern`):
+  the classic's places plus a 707 row (624 x 625, five rows, the effects column and the Mixer on the
+  right) wearing the modern set's look — the wood rails whole, the mod-view frame and glass, every
+  knob and fader ours. Its rows are 303-1, 303-2, 707, 808, 909 (Elton, 2026-12-07: the five-row
+  table; the effects column and the Mixer stay on the right, decided the same day).
 - **Removed with it** (task-267): the Theme Viewer window, Mods > Theme Viewer..., the mod
   window's link to it and its hand cursor, the viewer's Space key and its `theme_viewer_filter`
   setting (an old settings file still loads; the key is dropped at the next save).
-- **Tests** (`crates/orb-ui/tests/classic.rs`): the classic panel is 624 x 625 with no sampler
+- **Tests** (`crates/orb-ui/tests/classic.rs`): the classic panel is 624 x 510 with no sampler
   row and does not stretch; its controls are the modern skin's minus the sampler row's; its hit
   areas against the IDA-read rects and maths above at every whole pixel of both drum machines
   and 30 around them, the grid's buttons, the faders' geometry and the knob spans; the same
   input gives the same panel state in the modern and the classic skin, per control kind; View >
-  Classic / Modern, its saving and an old settings file; the crossfade both ways and its
-  reversal.
+  Classic / Classic Modern / Modern, its saving and an old settings file; the crossfade both ways
+  and its reversal; the classic-modern skin is the five-row table with our parts.
 
 ## 22. The skin layer: one controller, any look (task-266)
 
 The main window's panel is drawn by a **skin** and driven by **one controller**, so that a
 control's behavior is written once whatever the panel looks like (the user, 2026-11-21: the
 modern theme and the mod's classic panel, tasks 267 and 268, must share every bit of input
-code). The modern panel is the first skin; it looks and behaves as before the layer: the
+code). There are three skins: Modern, the first skin, looks and behaves as before the layer: the
 standalone's screenshots (`--demo` at 624x510 and 1000x600 at 2x, 700x900, 1300x1062 at 1.5x,
-and a shipped song at 900x700) are pixel-identical to the build before task-266.
+and a shipped song at 900x700) are pixel-identical to the build before task-266; Classic is the
+upstream panel (section 21); Classic Modern is the five-row classic-modern table with our parts
+(section 21).
 
 **A skin** (`crates/orb-ui/src/skin/mod.rs`, the trait `Skin`) gives:
 - its **layout** (`skin::Layout`), all in the skin's own units:
@@ -2504,33 +2499,11 @@ with moved, doubled, missing and unknown controls and its own knob, fader, strip
 geometry, and a second SVG skin of a dummy part set and table in half the panel's units,
 through the same controller and renderer.
 
-**The plugin.** The plugin's editor runs the modern skin. Its own parts over the panel (the
+**The plugin.** The plugin's editor runs the same skin. Its own parts over the panel (the
 Sync and MIDI LEDs, the Bar display, the mode selector, the format's logo, the resize grip;
 section 20) are the plugin's overlay in `embed.rs`, drawn from the embedded part set after the
-skin: they are plugin chrome, not part of a skin, as the plugin has no other skin (task-267).
+skin: they are plugin chrome, not part of a skin.
 The About window's wordmark is drawn from the embedded set too.
-
-**The crossfade between the skins (task-268).** View > Classic / Modern fades the panel
-instead of cutting. The user chose the plain crossfade (2026-11-21) from preview videos of
-three variants (pixelate and fade, pixelate then fade, fade only).
-- The fade draws the modern skin as usual and the classic skin over it with the fade's alpha
-  (0 all modern, 1 all classic): an exact
-  crossfade with no capture and no part-by-part fading (their overlap would show lower parts
-  through upper ones). Both skins stay live while it runs: meters, lights and steps move in
-  both.
-- The ease is smoothstep `t*t*(3-2t)` over `FADE_SECONDS` = 0.5 (`skin/fade.rs`, the one
-  constant to tune). A switch during a fade starts a new fade from the alpha of the last
-  frame to the other end, taking the full time scaled by the distance, so the alpha never
-  jumps and moves at the same speed.
-- **Input** goes to the target skin's layout from the moment of the switch (`App::skin` is
-  the target at once), so a click lands on what the panel is turning into; the shared
-  controller needs no change. The desk and the shadows are the target skin's, they and the
-  menu bar do not animate (the two panels have the same size and aspect).
-- The window repaints every frame while a fade runs; at its end the classic skin is dropped
-  after a fade to the modern one, and the frames are those of one skin alone. The plugin's
-  editor has no classic skin and no fade. Tests: `skin/fade.rs` (the alpha schedule: start,
-  end, monotonic, the ease, the reversal) and `tests/classic.rs`
-  `the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha`.
 
 ## 23. The 303 pattern editors (task-274, task-290)
 
@@ -2567,7 +2540,7 @@ the same in the standalone app and the plugin's editor (no separate OS window).
   small window; so an opening sets the area's place directly for its first three frames.
 
 **Layout, top to bottom** (the colors are the app's palette, `palette.rs`, not the skin's, so the
-editor looks the same in the Classic and Modern skins):
+editor looks the same whatever the skin):
 - **The top row**, standard egui controls: the bank buttons A B C D (no 303 switch since
   task-290: the window is fixed to its 303); the pattern number 1-8 as a `DragValue` (drag up or
   down, or click to type; within the bank) between a left and a right arrow button. The arrows
@@ -2813,8 +2786,8 @@ the keyboard are the standalone app's. What differs:
 - **Loading.** Until the panel is drawn whole, a loading screen covers the page: the download
   of the program with its progress, then the start of the audio and the drawing of the panel
   with its share done. The menu and the panel take no input before. The same screen ("Drawing
-  the panel... N%") covers the page whenever a skin is drawn for the first time (View > Modern
-  after a start in Classic, or after its parts were dropped), until it is whole; a resize draws
+  the panel... N%") covers the page whenever the skin is drawn for the first time (or
+  after its parts were dropped), until it is whole; a resize draws
   the parts from their last size until the new one is ready. The page never shows a half-drawn
   panel.
 - **Files.** A page sees no folders of the computer. File > **Open...** (and Ctrl/Cmd+O)
@@ -2861,10 +2834,7 @@ the keyboard are the standalone app's. What differs:
     removes `&mod=<path>` (no history entry; a mod of the computer cannot be named, so the
     parameter is dropped); `?song=S&mod=M` opens the song with that mod (a new history entry: Back and Forward go between the songs,
     through the normal open path); a local file or New removes it. A page loaded with such a link
-    opens it once the index is read; a bad link shows a message. `?skin=classic` or
-    `?skin=modern` starts that skin for that load only (an unknown value is ignored with a console
-    message); the address always names the skin shown and View > Classic / Modern updates it
-    without a history entry. The icons are the landing page's (`img/favicon.svg`,
+    opens it once the index is read; a bad link shows a message. The icons are the landing page's (`img/favicon.svg`,
     `img/favicon-32.png`, `img/apple-touch-icon.png`). Known limitations: a Save chosen at the
     unsaved-changes prompt that then fails does not restore the address bar after a Back or
     Forward; a `?mod=` link (a demo song) asks the unsaved question after the mod download, not

@@ -265,7 +265,7 @@ fn the_dedicated_item_adds_the_rack_from_the_menu() {
             assert_eq!(h.app.skin().layout().size.y, PANEL_H + 230.0);
         } else {
             assert_eq!(dedicated[0].owner, DedicatedOwner::Fixed(2), "{theme:?}");
-            assert_eq!(h.app.skin().layout().size.y, 625.0);
+            assert_eq!(h.app.skin().layout().size.y, 510.0);
         }
     }
 }

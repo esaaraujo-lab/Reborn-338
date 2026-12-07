@@ -162,7 +162,7 @@ fn a_module_a_song_holds_shows_only_in_the_modern_skin() {
     h.frame(vec![]);
     assert_eq!(h.app.modules.len(), 1);
     assert!(!h.layout_has("tb303_3.cutoff"));
-    assert_eq!(h.panel_height(), 625.0);
+    assert_eq!(h.panel_height(), 510.0);
     // back to modern: the band is there
     h.app.command(Cmd::SetTheme(Theme::Modern));
     h.frame(vec![]);
@@ -294,7 +294,7 @@ fn a_dedicated_rack_sounds_in_the_classic_without_a_band() {
     // no band in the classic skin, but the rack is there: it sounds (the
     // settings box carries it) and persists (the save writes it)
     assert!(!h.layout_has("fx_tr808_pcf.freq"));
-    assert_eq!(h.panel_height(), 625.0);
+    assert_eq!(h.panel_height(), 510.0);
     assert_eq!(h.app.sampler_settings().dedicated.len(), 1);
     assert!(h.app.doc.modified);
 }

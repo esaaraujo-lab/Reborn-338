@@ -13,8 +13,12 @@
 //!
 //! The modern panel is [`svg::modern`]: the generic SVG renderer over one layout table
 //! (`assets/ui/layout.tsv`) and one part set (the embedded `assets/ui`). The classic panel is
-//! [`svg::classic`]: the same renderer over `assets/ui/classic.tsv` and the frozen
-//! `assets/ui-classic` parts (the modern skin of the original build, no sampler row).
+//! [`svg::classic`]: the same renderer over `assets/ui/classic.tsv` and the
+//! `assets/ui-classic` parts (the upstream OpenRB-338's modern panel, Reborn-branded, no
+//! sampler row and no horizontal effects strip). The classic-modern panel is
+//! [`svg::classic_modern`]: the same renderer over `assets/ui/classic-modern.tsv` and the
+//! embedded `assets/ui` parts — the classic's places plus a 707 row (five rows: 303-1,
+//! 303-2, 707, 808, 909), our look.
 
 pub mod fade;
 pub mod svg;

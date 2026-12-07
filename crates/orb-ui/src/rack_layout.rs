@@ -18,9 +18,7 @@
 //! lands (Fase 1): the panel guards their presses (`Panel::press`), so a module key
 //! never rewrites a fixed row's pattern.
 //!
-//! The classic skin has no module bands (its bitmaps cannot split): the builder is
-//! only run for the modern skin, and the classic keeps the fixed rack. The sampler
-//! and a VSTi have no band yet: the sampler is not addable (one sampler per song)
+//! The sampler and a VSTi have no band yet: the sampler is not addable (one sampler per song)
 //! and the VSTi's band lands with its slot (Passo 7).
 
 use std::collections::HashSet;

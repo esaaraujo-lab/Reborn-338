@@ -383,8 +383,8 @@ fn the_options_menu_has_no_mode_items() {
 }
 
 /// task-267: the themes are the standalone app's only. The plugin's bar has no View menu, its
-/// Mods menu no Theme Viewer (removed), and the View > Classic command does nothing in the plugin:
-/// the editor keeps the modern skin.
+/// Mods menu no Theme Viewer (removed), and the View > Classic and View > Classic Modern
+/// commands do nothing in the plugin: the editor keeps the modern skin.
 #[test]
 fn the_plugin_has_no_themes() {
     let mut h = Harness::new(with("303_accent0"));
@@ -397,12 +397,15 @@ fn the_plugin_has_no_themes() {
     assert!(texts.contains("Refresh List"), "the Mods menu: {texts}");
     assert!(!texts.contains("Theme Viewer"), "{texts}");
     let skin = h.app.skin().clone();
-    h.app.command(orb_ui::menu::Cmd::SetTheme(
+    for theme in [
         orb_ui::settings::Theme::Classic,
-    ));
-    h.frame(vec![]);
-    assert_eq!(h.app.theme(), orb_ui::settings::Theme::Modern);
-    assert!(std::sync::Arc::ptr_eq(h.app.skin(), &skin));
+        orb_ui::settings::Theme::ClassicModern,
+    ] {
+        h.app.command(orb_ui::menu::Cmd::SetTheme(theme));
+        h.frame(vec![]);
+        assert_eq!(h.app.theme(), orb_ui::settings::Theme::Modern);
+        assert!(std::sync::Arc::ptr_eq(h.app.skin(), &skin));
+    }
 }
 
 /// The Edit menu of the plugin: its item `text` clicked (the menu opened first).

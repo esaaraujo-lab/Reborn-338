@@ -2,7 +2,7 @@
 """Builds the GitHub Pages site into one folder (task-212).
 
     tools/build_site.py --tag v2026.1117.1748 --out _site [--release-sizes] [--check-urls]
-        [--web DIR] [--web-707 DIR] [--web-909 DIR] [--web-303 DIR]
+        [--web DIR]
 
 The landing page is site/ (index.html, style.css, app.js, detect.js, img/, fonts/). The download
 links are written into the HTML at build time from the release TAG: the asset names are the ones
@@ -12,11 +12,6 @@ writes each file's size on its button (without it a button names the format only
 when the release lacks a file the page links. --check-urls sends an HTTP HEAD for every link
 and fails on any that does not answer 200 (a draft release's assets are not public, so the
 check fails until it is published). --web DIR copies the web app's build to OUT/web/ (task-175).
---web-707 DIR copies the RBR 707 page's build to OUT/web-707/ (the same build with the skin meta
-tag; scripts/build-web.sh writes it to dist/web-707/). --web-909 DIR copies the RBR 909 page's
-build to OUT/web-909/ (the same build with the skin meta tag; scripts/build-web.sh writes it to
-dist/web-909/). --web-303 DIR copies the RBR 303 page's build to OUT/web-303/ (the same build with the skin meta
-tag; scripts/build-web.sh writes it to dist/web-303/).
 """
 import argparse
 import html
@@ -331,9 +326,6 @@ def main(argv=None):
                     help="read the release with gh: put each file's size on its button and "
                          "fail when the release lacks a file the page links")
     ap.add_argument("--web", help="the web app's build, copied to OUT/web/ (task-175)")
-    ap.add_argument("--web-707", help="the RBR 707 page's build, copied to OUT/web-707/")
-    ap.add_argument("--web-909", help="the RBR 909 page's build, copied to OUT/web-909/")
-    ap.add_argument("--web-303", help="the RBR 303 page's build, copied to OUT/web-303/")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"v\d{4}\.\d{4}\.\d{4}|standalone-latest", a.tag):
         sys.exit(f"not a release tag: {a.tag}")
@@ -362,12 +354,27 @@ def main(argv=None):
     open(os.path.join(a.out, ".nojekyll"), "w").close()
     if a.web:
         shutil.copytree(a.web, os.path.join(a.out, "web"))
-    if a.web_707:
-        shutil.copytree(a.web_707, os.path.join(a.out, "web-707"))
-    if a.web_909:
-        shutil.copytree(a.web_909, os.path.join(a.out, "web-909"))
-    if a.web_303:
-        shutil.copytree(a.web_303, os.path.join(a.out, "web-303"))
+        # the old per-machine pages (/web-303/, /web-909/, /web-707/) are gone
+        # since the skins were unified into the modern one: redirect them to the
+        # web app so old bookmarks keep working (Elton, 2026-12-07)
+        redirect = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reborn 338</title>
+<meta http-equiv="refresh" content="0; url=../web/">
+<link rel="canonical" href="../web/">
+</head>
+<body>
+<p>This page moved to <a href="../web/">the Reborn 338 web app</a>.</p>
+</body>
+</html>
+"""
+        for old in ("web-303", "web-909", "web-707"):
+            folder = os.path.join(a.out, old)
+            os.makedirs(folder)
+            with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
+                f.write(redirect)
     print(f"built {a.out} for {a.tag}: {len(items)} release assets linked")
 
 

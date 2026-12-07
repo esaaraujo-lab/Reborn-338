@@ -323,82 +323,74 @@ pointer turns about the rectangle's center); `<family>handle` for a fader, at th
 size; `<prefix><digit>` and the blank part of a display's `<prefix>0..9,<blank>`, a cell the
 size of `<prefix>0`.
 
-## The classic table
+## The unified table
 
-`classic.tsv` is the classic skin's table (task-267, docs/ui_spec.md section 21), in the same
-format, read by its own renderer (`crates/orb-ui/src/skin/classic.rs`): the original's view
-rectangles and hit areas, each row's `part` a bitmap id of the kit's 58 (`-` for an input-only
-control), drawn in the table's order. Its parameters: `n` (frames), `v=1` (a vertical strip),
-`frame`, `frames=` (state to frame, `-` none), `src=sx,sy` (a part of the frame), `digits=` and
-`pitch=` (a display), `cap=` (a fader's handle bitmap), and the kind `pick` (a strip whose frame
-is `base=` plus the index of the first `of=` control that is on: the pattern grid, the bank
-row). It is written by hand, not by orb-ui-art; edits to `layout.tsv` do not touch it.
+`layout.tsv` is the one skin's table: the modern table with the 303 rows repointed at the
+303's parts, the 909's row at the 909's parts and the sampler's row at the 707's parts, all at
+once — the same 780 controls in the same places, so the app reads it the same way. It is
+written by orb-ui-art (`layout::tsv_unified`, derived from the modern table, not by hand).
+The 808's row is the modern row, unchanged (no RBR 808 exists yet).
 
-## The RBR 707 table
+The sampler's row (`pattern_s3m`, `ondamoler`, `mixs3m`): the sampler's backgrounds become
+`bg_pattern_707`, `bg_ondamoler_707` and `bg_mixs3m_707` (the 707's light panel `#D8D9D3`,
+dark text, the step keys in a sage `#9CA99E` window, the five function buttons FLAM / LAST
+STEP / WEAK / ALT / SUB STEP drawn under the steps — the functions themselves come in
+F2/F3); the pattern and bank keys become the black `pat707_N` / `bank707_X` keycaps; the
+steps display becomes the dot-matrix `lcd707_0..9,lcd707_blank`; the lane toggles and step
+keys become `step707_0..3` (a dark key off, a white key hit, amber for the accent, green for
+the flam); the knobs become `knob_707` (white pointer) except the LEVEL row's, whose pointer
+is the lane's color (`knob_707o` AC/BD orange, `knob_707y` SD/RS/CP yellow, `knob_707g`
+toms green, `knob_707b` hats/cymbals blue); the MIX labels become `mixlbl707_dist` /
+`mixlbl707_comp` (dark text). Everything else in the row — the load pill, the shuffle
+toggle, the LEDs, the meter, the fader, the C key — is the modern row's, unchanged. The
+panel's name plate reads "RBR 707".
 
-`layout-707.tsv` is the RBR 707 skin's table: the modern table with only the sampler's row
-(`pattern_s3m`, `ondamoler`, `mixs3m`) repointed at the 707's parts — the same 780 controls in
-the same places, so the app reads it the same way. It is written by orb-ui-art
-(`layout::tsv_707`, derived from the modern table, not by hand): the sampler's backgrounds
-become `bg_pattern_707`, `bg_ondamoler_707` and `bg_mixs3m_707` (the 707's light panel
-`#D8D9D3`, dark text, the step keys in a sage `#9CA99E` window, the five function buttons
-FLAM / LAST STEP / WEAK / ALT / SUB STEP drawn under the steps — the functions themselves come
-in F2/F3); the pattern and bank keys become the black `pat707_N` / `bank707_X` keycaps; the
-steps display becomes the dot-matrix `lcd707_0..9,lcd707_blank`; the lane toggles and step keys
-become `step707_0..3` (a dark key off, a white key hit, amber for the accent, green for the
-flam); the knobs become `knob_707` (white pointer) except the LEVEL row's, whose pointer is the
-lane's color (`knob_707o` AC/BD orange, `knob_707y` SD/RS/CP yellow, `knob_707g` toms green,
-`knob_707b` hats/cymbals blue); the MIX labels become `mixlbl707_dist` / `mixlbl707_comp`
-(dark text). Everything else in the row — the load pill, the shuffle toggle, the LEDs, the
-meter, the fader, the C key — is the modern row's, unchanged. A sampler row whose part the
-variant does not know fails the generator loudly (`swap_707` panics), so a new sampler control
-cannot slip into the variant unpainted. The skin is `skin::svg::sampler707` (View > RBR 707,
-`?skin=sampler-707`, the `web-707/` page's `orb-skin` meta tag); the panel's name plate reads
-"RBR 707".
-
-## The RBR 909 table
-
-`layout-909.tsv` is the RBR 909 skin's table: the modern table with only the 909's row
-(`pattern4`, `tr909`, `tr909f`, `mix909`) repointed at the 909's parts — the same 780 controls in
-the same places, so the app reads it the same way. It is written by orb-ui-art
-(`layout::tsv_909`, derived from the modern table, not by hand): the pattern column's
-background becomes `bg_pattern_909` and the MIX column's `bg_mix909_909` (the 707's light panel
+The 909's row (`pattern4`, `tr909`, `tr909f`, `mix909`): the pattern column's background
+becomes `bg_pattern_909` and the MIX column's `bg_mix909_909` (the 707's light panel
 `#D8D9D3`, dark text, the 707's standard for the pattern row and the mixer); the machine's
-backgrounds become `bg_tr909_909` and `bg_tr909_flip_909` (the 909's own cream panel `#dcd9d0`
-with orange accents, dark ink, the dark instrument chips with orange names); the pattern and
-bank keys become the black `pat909_N` / `bank909_X` keycaps; the steps display becomes the
-dot-matrix `lcd909_0..9,lcd909_blank`; the step keys become `step909r_0..3` (a dark key off, a
-white key hit, amber for the accent, green for the flam); the knobs become `knob_909w` (white
-pointer) except the LEVEL row's and the FLIP face's PAN knobs', whose pointer is the lane's
-color (`knob_909o` AC/BD orange, `knob_909y` SD/RS/CP yellow, `knob_909g` toms green,
-`knob_909b` hats/cymbals blue); the MIX labels become `mixlbl909_*` (dark text). Everything
-else in the row — the mute/solo LEDs, the FLIP lamps, the selection LEDs, the meter, the
-fader, the C key — is the modern row's, unchanged. A 909 row whose part the variant does not
-know fails the generator loudly (`swap_909` panics), so a new 909 control cannot slip into the
-variant unpainted. The skin is `skin::svg::rbr909` (View > RBR 909, `?skin=rbr-909`, the
-`web-909/` page's `orb-skin` meta tag).
+backgrounds become `bg_tr909_909` and `bg_tr909_flip_909` (the 909's own cream panel
+`#dcd9d0` with orange accents, dark ink, the dark instrument chips with orange names); the
+pattern and bank keys become the black `pat909_N` / `bank909_X` keycaps; the steps display
+becomes the dot-matrix `lcd909_0..9,lcd909_blank`; the step keys become `step909r_0..3` (a
+dark key off, a white key hit, amber for the accent, green for the flam); the knobs become
+`knob_909w` (white pointer) except the LEVEL row's and the FLIP face's PAN knobs', whose
+pointer is the lane's color (`knob_909o` AC/BD orange, `knob_909y` SD/RS/CP yellow,
+`knob_909g` toms green, `knob_909b` hats/cymbals blue); the MIX labels become `mixlbl909_*`
+(dark text). Everything else in the row — the mute/solo LEDs, the FLIP lamps, the selection
+LEDs, the meter, the fader, the C key — is the modern row's, unchanged.
 
-## The RBR 303 table
-
-`layout-303.tsv` is the RBR 303 skin's table: the modern table with only the two 303 rows
-(`pattern1`, `tb303_1`, `mix303_1`, `pattern2`, `tb303_2`, `mix303_2`) repointed at the 303's
-parts — the same 780 controls in the same places, so the app reads it the same way. It is
-written by orb-ui-art (`layout::tsv_303`, derived from the modern table, not by hand): the
+The 303 rows (`pattern1`, `tb303_1`, `mix303_1`, `pattern2`, `tb303_2`, `mix303_2`): the
 pattern sections follow the 707's color standard — their backgrounds become `bg_pattern_303`
 (the 707's light panel `#D8D9D3`, dark text, the same drawing as `bg_pattern_707`); the
 pattern and bank keys become the black `pat303_N` / `bank303_X` keycaps; the steps display
-becomes the dot-matrix `lcd303_0..9,lcd303_blank` (the 707's pale-green dots); the MIX columns
-become `bg_mix303_303` (the 707's light MIX column, dark header, dark PAN / HI / MID / LO) and
-their effects labels become the dark `mixlbl303_*` (all eight slots: DELAY, DIST, PCF, COMP,
-RVRB, CHO, FLA, PHA). The 303's body keeps its identity, unchanged: the industrial
-`bg_tb303`, the six big `knob_303`, the LFO knobs, the waveform switch, the LFO modes, the
-step LEDs (`stepled_*`), the piano keys and their LEDs, the RNDM / pitch / clear pills.
-Everything else in the rows — the pattern plates' power and shuffle toggles and arrows, the
-MIX columns' LEDs, meter, pan knob, fader, small knobs and C key — is the modern row's,
-unchanged. No new knob design was needed, so the `KNOBS` tables are untouched. A 303 row
-whose part the variant does not know fails the generator loudly (`swap_303` panics), so a new
-303 control cannot slip into the variant unpainted. The skin is `skin::svg::rbr303` (View >
-RBR 303, `?skin=rbr-303`, the `web-303/` page's `orb-skin` meta tag).
+becomes the dot-matrix `lcd303_0..9,lcd303_blank` (the 707's pale-green dots); the MIX
+columns become `bg_mix303_303` (the 707's light MIX column, dark header, dark PAN / HI /
+MID / LO) and their effects labels become the dark `mixlbl303_*` (all eight slots: DELAY,
+DIST, PCF, COMP, RVRB, CHO, FLA, PHA). The 303's body keeps its identity, unchanged: the
+industrial `bg_tb303`, the six big `knob_303`, the LFO knobs, the waveform switch, the LFO
+modes, the step LEDs (`stepled_*`), the piano keys and their LEDs, the RNDM / pitch / clear
+pills. Everything else in the rows — the pattern plates' power and shuffle toggles and
+arrows, the MIX columns' LEDs, meter, pan knob, fader, small knobs and C key — is the modern
+row's, unchanged. No new knob design was needed, so the `KNOBS` tables are untouched.
+
+A row whose part the generator does not know fails loudly (`swap_707`, `swap_909`,
+`swap_303` panic), so a new control cannot slip into the unified table unpainted.
+
+## The classic table
+
+`classic.tsv` is the classic skin's table (task-267, docs/ui_spec.md section 21): the
+upstream OpenRB-338's modern panel, Reborn-branded — 624 x 510, the four machine rows at
+y 50/165/280/395, the master, PCF, delay, distortion and compressor in a vertical column on
+the right, no horizontal effects strip, no sampler row. It is copied from the upstream's
+`assets/ui/layout.tsv`, not written by orb-ui-art; edits to `layout.tsv` do not touch it.
+Its parts live in `assets/ui-classic/` (the upstream's SVGs, the logo replaced by the
+Reborn one).
+
+The classic-modern skin draws the same table with this set's parts
+(`skin::svg::classic_modern`): the table's every part is in the modern set — the wood rails
+whole (`wood_left`, `wood_right`, 16 x 510, alongside the modern panel's 370 px tiles), the
+mod-view frame and glass (`mod_view`, `mod_view_glass`), the knobs as `<part>_body` /
+`<part>_pointer`, the displays as generated segments.
 
 ## Notes
 
@@ -407,7 +399,7 @@ RBR 303, `?skin=rbr-303`, the `web-303/` page's `orb-skin` meta tag).
   `Layout::stretched`): each row grows vertically to `(height - 165) / 5` — the
   header stays put, every control keeps its x and width and stretches in height
   with its row, so the rows tile the height with no gap between the machines.
-  The classic skin never stretches (its bitmaps cannot grow). The row a section
+  The row a section
   belongs to is `skin::row_of_section`, kept in step with `orb-ui-art`'s by the
   layout tests (`orb-ui-art` is a dev-dependency only, so the runtime code cannot
   use it). The wood cheeks are two 370 tiles per rail (one 740 part would

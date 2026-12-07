@@ -1,13 +1,10 @@
 //! The generic SVG skin (task-266, docs/ui_spec.md section 22): one layout table and one part
 //! set, drawn by this renderer. The modern panel ([`modern`]) is `assets/ui/layout.tsv` and the
-//! embedded `assets/ui`; the classic panel ([`classic`]) is `assets/ui/classic.tsv` and the
-//! frozen `assets/ui-classic` (the modern skin of the original build, no sampler row); the RBR
-//! 707 panel ([`sampler707`]) is `assets/ui/layout-707.tsv` and the embedded `assets/ui` (the
-//! sampler's row in the 707's look, the other rows the modern panel's); the RBR 909 panel
-//! ([`rbr909`]) is `assets/ui/layout-909.tsv` and the embedded `assets/ui` (the 909's row in
-//! the 909's look, the other rows the modern panel's); the RBR 303 panel
-//! ([`rbr303`]) is `assets/ui/layout-303.tsv` and the embedded `assets/ui` (the two 303 rows in
-//! the 303's look, the other rows the modern panel's).
+//! embedded `assets/ui`: the sampler's row in the 707's look, the 909's row in the 909's and the
+//! two 303 rows in the 303's, all at once (the skins unification); the 808's row stays the
+//! modern row's. The classic panel ([`classic`]) is `assets/ui/classic.tsv` and the
+//! `assets/ui-classic` parts (the upstream OpenRB-338's modern panel, Reborn-branded, no
+//! sampler row and no horizontal effects strip).
 //! Another SVG theme is another table and part set, no code.
 //!
 //! The renderer knows no part by name: every part it draws is named by the table (a row's
@@ -418,8 +415,14 @@ impl Skin for SvgSkin {
     }
 }
 
-/// The classic skin's layout table: `assets/ui/classic.tsv` (the frozen set's table).
+/// The classic skin's layout table: `assets/ui/classic.tsv` (the upstream panel's table).
 pub const CLASSIC_TSV: &str = include_str!("../../../../assets/ui/classic.tsv");
+
+/// The classic-modern skin's layout table: `assets/ui/classic-modern.tsv`
+/// (the classic table with a 707 row between the 303s and the 808, five rows:
+/// 303-1, 303-2, 707, 808, 909; the panel is 625 high, the FX column one
+/// module per row).
+pub const CLASSIC_MODERN_TSV: &str = include_str!("../../../../assets/ui/classic-modern.tsv");
 
 /// The modern skin: `assets/ui/layout.tsv` and the embedded parts.
 pub fn modern() -> Arc<SvgSkin> {
@@ -431,7 +434,7 @@ pub fn modern() -> Arc<SvgSkin> {
     .clone()
 }
 
-/// The classic skin: `assets/ui/classic.tsv` and the frozen `assets/ui-classic` parts.
+/// The classic skin: `assets/ui/classic.tsv` and the `assets/ui-classic` parts.
 pub fn classic() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
@@ -441,35 +444,16 @@ pub fn classic() -> Arc<SvgSkin> {
     .clone()
 }
 
-/// The RBR 707 skin: `assets/ui/layout-707.tsv` and the embedded parts (the
-/// sampler's row in the 707's look, the other rows the modern panel's).
-pub fn sampler707() -> Arc<SvgSkin> {
+/// The classic-modern skin: the five-row classic-modern table
+/// (`assets/ui/classic-modern.tsv`) drawn with the modern part set, so the
+/// panel keeps the classic's places and wears our look, with the 707 row in
+/// the 707's look. The modern set carries the classic-modern table's every
+/// part (the wood rails whole, the mod-view frame and glass) for this skin.
+pub fn classic_modern() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
-        let skin = SvgSkin::new(crate::layout::LAYOUT_707_TSV, PartSet::embedded().clone());
-        Arc::new(skin.expect("the RBR 707 skin's layout-707.tsv"))
-    })
-    .clone()
-}
-
-/// The RBR 909 skin: `assets/ui/layout-909.tsv` and the embedded parts (the
-/// 909's row in the 909's look, the other rows the modern panel's).
-pub fn rbr909() -> Arc<SvgSkin> {
-    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
-    SKIN.get_or_init(|| {
-        let skin = SvgSkin::new(crate::layout::LAYOUT_909_TSV, PartSet::embedded().clone());
-        Arc::new(skin.expect("the RBR 909 skin's layout-909.tsv"))
-    })
-    .clone()
-}
-
-/// The RBR 303 skin: `assets/ui/layout-303.tsv` and the embedded parts (the
-/// two 303 rows in the 303's look, the other rows the modern panel's).
-pub fn rbr303() -> Arc<SvgSkin> {
-    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
-    SKIN.get_or_init(|| {
-        let skin = SvgSkin::new(crate::layout::LAYOUT_303_TSV, PartSet::embedded().clone());
-        Arc::new(skin.expect("the RBR 303 skin's layout-303.tsv"))
+        let skin = SvgSkin::new(CLASSIC_MODERN_TSV, PartSet::embedded().clone());
+        Arc::new(skin.expect("the classic-modern skin's classic-modern.tsv"))
     })
     .clone()
 }
@@ -515,22 +499,30 @@ mod tests {
         assert_eq!(hex_color("e8e2c"), None);
     }
 
-    /// Every part the classic table names is in the frozen set.
+    /// Every part the classic table names is in the `assets/ui-classic` set.
     #[test]
     fn the_classic_table_names_only_parts_of_its_set() {
         table_names_only_parts_of_its_set(&classic(), CLASSIC_TSV);
     }
 
-    /// Every part the RBR 707 table names is in the embedded set, and its
-    /// sampler row is the 707's: the same controls in the same places, the
-    /// 707's parts.
+    /// Every part the classic-modern table names is in the embedded (modern)
+    /// set too: the classic-modern skin draws the five-row table with our
+    /// parts, the 707 row in the 707's look.
+    #[test]
+    fn the_classic_modern_table_names_only_parts_of_its_set() {
+        table_names_only_parts_of_its_set(&classic_modern(), CLASSIC_MODERN_TSV);
+    }
+
+    /// Every part the modern table names is in the embedded set, and its
+    /// sampler row is the 707's, its 909 row the 909's and its 303 rows the
+    /// 303's: the same controls in the same places, the RBR parts.
     #[test]
     fn the_707_table_names_only_parts_of_its_set() {
-        table_names_only_parts_of_its_set(&sampler707(), crate::layout::LAYOUT_707_TSV);
-        let skin = sampler707();
+        table_names_only_parts_of_its_set(&modern(), crate::layout::LAYOUT_TSV);
+        let skin = modern();
         // The spot checks are controls only: the backgrounds are geometry
         // (`bg`), which the skin's layout drops — their parts are checked
-        // against the table in `layout_707_has_the_same_controls`.
+        // against the table in `layout_unified_has_the_rbr_rows`.
         let at = |id: &str| {
             skin.layout()
                 .control(id)
@@ -550,16 +542,16 @@ mod tests {
         );
     }
 
-    /// Every part the RBR 909 table names is in the embedded set, and its
+    /// Every part the modern table names is in the embedded set, and its
     /// 909 row is the 909's: the same controls in the same places, the 909's
     /// parts.
     #[test]
     fn the_909_table_names_only_parts_of_its_set() {
-        table_names_only_parts_of_its_set(&rbr909(), crate::layout::LAYOUT_909_TSV);
-        let skin = rbr909();
+        table_names_only_parts_of_its_set(&modern(), crate::layout::LAYOUT_TSV);
+        let skin = modern();
         // The spot checks are controls only: the backgrounds are geometry
         // (`bg`), which the skin's layout drops — their parts are checked
-        // against the table in `layout_909_has_the_same_controls`.
+        // against the table in `layout_unified_has_the_rbr_rows`.
         let at = |id: &str| {
             skin.layout()
                 .control(id)
@@ -579,16 +571,16 @@ mod tests {
         );
     }
 
-    /// Every part the RBR 303 table names is in the embedded set, and its
+    /// Every part the modern table names is in the embedded set, and its
     /// 303 rows are the 303's: the same controls in the same places, the
     /// 303's parts.
     #[test]
     fn the_303_table_names_only_parts_of_its_set() {
-        table_names_only_parts_of_its_set(&rbr303(), crate::layout::LAYOUT_303_TSV);
-        let skin = rbr303();
+        table_names_only_parts_of_its_set(&modern(), crate::layout::LAYOUT_TSV);
+        let skin = modern();
         // The spot checks are controls only: the backgrounds are geometry
         // (`bg`), which the skin's layout drops — their parts are checked
-        // against the table in `layout_303_has_the_same_controls`.
+        // against the table in `layout_unified_has_the_rbr_rows`.
         let at = |id: &str| {
             skin.layout()
                 .control(id)

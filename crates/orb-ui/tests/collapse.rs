@@ -272,7 +272,7 @@ fn collapse_is_session_only_and_survives_a_theme_switch() {
     assert!(!h.app.doc.modified);
 
     h.set_theme(Theme::Classic);
-    assert_eq!(h.height(), 625.0);
+    assert_eq!(h.height(), 510.0);
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_none());
 
     h.set_theme(Theme::Modern);
@@ -292,7 +292,7 @@ fn the_classic_skin_has_no_collapse() {
     h.set_theme(Theme::Classic);
     h.open_fixed_menu(0);
     h.click_menu_item("Collapse");
-    assert_eq!(h.height(), 625.0);
+    assert_eq!(h.height(), 510.0);
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_none());
     assert!(h.app.skin_control_rect("tb303_1.cutoff").is_some());
 }

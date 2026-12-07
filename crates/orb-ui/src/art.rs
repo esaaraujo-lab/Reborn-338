@@ -55,7 +55,7 @@ impl PartSet {
         })
     }
 
-    /// The embedded parts of `assets/ui-classic` (the classic skin's frozen set).
+    /// The embedded parts of `assets/ui-classic` (the classic skin's set).
     pub fn classic() -> &'static std::sync::Arc<PartSet> {
         static SET: std::sync::OnceLock<std::sync::Arc<PartSet>> = std::sync::OnceLock::new();
         SET.get_or_init(|| {
@@ -362,7 +362,7 @@ mod tests {
         }
     }
 
-    /// The classic set is the frozen `assets/ui-classic`: every file there (but the
+    /// The classic set is `assets/ui-classic`: every file there (but the
     /// composed `panel.svg`) is embedded, sorted, and under its own URIs, so no texture
     /// collides with the modern set's.
     #[test]

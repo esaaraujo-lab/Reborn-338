@@ -42,7 +42,7 @@ pub const CH909: usize = 8;
 pub const OH909: usize = 9;
 
 /// The colors of the TR-909's cell values 1 (low), 2 (high) and 3 (flam), as the panel's step
-/// LEDs draw them (the modern skin's `step909_1` .. `step909_3`; the original's orange, red and
+/// LEDs draw them (the modern skin's `step909r_1` .. `step909r_3`; the original's orange, red and
 /// green, docs/ui_spec.md section 7).
 pub const LOW: Color32 = Color32::from_rgb(0xff, 0x9a, 0x30);
 pub const HIGH: Color32 = Color32::from_rgb(0xff, 0x4a, 0x36);

@@ -25,66 +25,9 @@ pub const MIN_WINDOW_H: f32 = 485.0;
 /// The modern skin's layout table.
 pub const LAYOUT_TSV: &str = include_str!("../../../assets/ui/layout.tsv");
 
-/// The RBR 707 skin's layout table (`assets/ui/layout-707.tsv`, written by
-/// orb-ui-art): the modern table with only the sampler's row repointed at the
-/// 707's parts.
-pub const LAYOUT_707_TSV: &str = include_str!("../../../assets/ui/layout-707.tsv");
-
-/// The RBR 909 skin's layout table (`assets/ui/layout-909.tsv`, written by
-/// orb-ui-art): the modern table with only the 909's row repointed at the
-/// 909's parts.
-pub const LAYOUT_909_TSV: &str = include_str!("../../../assets/ui/layout-909.tsv");
-
-/// The RBR 303 skin's layout table (`assets/ui/layout-303.tsv`, written by
-/// orb-ui-art): the modern table with only the two 303 rows repointed at the
-/// 303's parts.
-pub const LAYOUT_303_TSV: &str = include_str!("../../../assets/ui/layout-303.tsv");
-
 /// The modern skin's layout table, every row (controls and geometry).
 pub fn rows() -> Vec<Ctl> {
     crate::skin::table::parse(LAYOUT_TSV).expect("layout.tsv parses")
-}
-
-/// The RBR 707 skin's layout table, every row (controls and geometry).
-pub fn rows_707() -> Vec<Ctl> {
-    crate::skin::table::parse(LAYOUT_707_TSV).expect("layout-707.tsv parses")
-}
-
-/// The RBR 707 skin's controls (the table's rows that are controls, in its
-/// order): the same ids as the modern skin's.
-pub fn controls_707() -> Vec<Ctl> {
-    rows_707()
-        .into_iter()
-        .filter(|c| crate::skin::table::is_control(&c.kind))
-        .collect()
-}
-
-/// The RBR 909 skin's layout table, every row (controls and geometry).
-pub fn rows_909() -> Vec<Ctl> {
-    crate::skin::table::parse(LAYOUT_909_TSV).expect("layout-909.tsv parses")
-}
-
-/// The RBR 909 skin's controls (the table's rows that are controls, in its
-/// order): the same ids as the modern skin's.
-pub fn controls_909() -> Vec<Ctl> {
-    rows_909()
-        .into_iter()
-        .filter(|c| crate::skin::table::is_control(&c.kind))
-        .collect()
-}
-
-/// The RBR 303 skin's layout table, every row (controls and geometry).
-pub fn rows_303() -> Vec<Ctl> {
-    crate::skin::table::parse(LAYOUT_303_TSV).expect("layout-303.tsv parses")
-}
-
-/// The RBR 303 skin's controls (the table's rows that are controls, in its
-/// order): the same ids as the modern skin's.
-pub fn controls_303() -> Vec<Ctl> {
-    rows_303()
-        .into_iter()
-        .filter(|c| crate::skin::table::is_control(&c.kind))
-        .collect()
 }
 
 /// The modern skin's controls (the table's rows that are controls, in its order): the ids the
@@ -131,31 +74,13 @@ mod tests {
         assert_eq!(play.name(), "play");
     }
 
-    /// The RBR 707 table is the modern table's geometry: the same 784 controls
-    /// in the same places, only the sampler's row repointed at the 707's parts.
+    /// The unified table's RBR rows: the sampler's row in the 707's look, the
+    /// 909's row in the 909's and the two 303 rows in the 303's, the 808's row
+    /// the modern row's. The spot checks read the table's rows, not its
+    /// controls: the backgrounds are geometry (`bg`), not controls.
     #[test]
-    fn layout_707_has_the_same_controls() {
-        let modern = controls();
-        let variant = controls_707();
-        assert_eq!(modern.len(), variant.len());
-        for (m, v) in modern.iter().zip(variant.iter()) {
-            assert_eq!(m.id, v.id, "{}", m.id);
-            assert_eq!((m.x, m.y, m.w, m.h), (v.x, v.y, v.w, v.h), "{}", m.id);
-            if matches!(m.section.as_str(), "pattern_s3m" | "ondamoler" | "mixs3m") {
-                assert!(
-                    v.part.contains("707") || m.part == v.part,
-                    "{}: {} -> {}",
-                    m.id,
-                    m.part,
-                    v.part
-                );
-            } else {
-                assert_eq!(m.part, v.part, "{}", m.id);
-            }
-        }
-        // The spot checks read the table's rows, not its controls: the
-        // backgrounds are geometry (`bg`), not controls.
-        let rows = rows_707();
+    fn layout_unified_has_the_rbr_rows() {
+        let rows = rows();
         let at = |id: &str| rows.iter().find(|c| c.id == id).unwrap().part.clone();
         assert_eq!(at("ondamoler.bg"), "bg_ondamoler_707");
         assert_eq!(at("ondamoler.step1"), "step707_0");
@@ -165,37 +90,6 @@ mod tests {
         assert_eq!(at("pattern_s3m.steps"), "lcd707_0..9,lcd707_blank");
         assert_eq!(at("mixs3m.bg"), "bg_mixs3m_707");
         assert_eq!(at("mixs3m.dist_label"), "mixlbl707_dist");
-    }
-
-    /// The RBR 909 table is the modern table's geometry: the same 784 controls
-    /// in the same places, only the 909's row repointed at the 909's parts.
-    #[test]
-    fn layout_909_has_the_same_controls() {
-        let modern = controls();
-        let variant = controls_909();
-        assert_eq!(modern.len(), variant.len());
-        for (m, v) in modern.iter().zip(variant.iter()) {
-            assert_eq!(m.id, v.id, "{}", m.id);
-            assert_eq!((m.x, m.y, m.w, m.h), (v.x, v.y, v.w, v.h), "{}", m.id);
-            if matches!(
-                m.section.as_str(),
-                "pattern4" | "tr909" | "tr909f" | "mix909"
-            ) {
-                assert!(
-                    v.part.contains("909") || m.part == v.part,
-                    "{}: {} -> {}",
-                    m.id,
-                    m.part,
-                    v.part
-                );
-            } else {
-                assert_eq!(m.part, v.part, "{}", m.id);
-            }
-        }
-        // The spot checks read the table's rows, not its controls: the
-        // backgrounds are geometry (`bg`), not controls.
-        let rows = rows_909();
-        let at = |id: &str| rows.iter().find(|c| c.id == id).unwrap().part.clone();
         assert_eq!(at("tr909.bg"), "bg_tr909_909");
         assert_eq!(at("tr909f.bg"), "bg_tr909_flip_909");
         assert_eq!(at("tr909.step1"), "step909r_2");
@@ -208,37 +102,6 @@ mod tests {
         assert_eq!(at("pattern4.pattern1"), "pat909_1_off");
         assert_eq!(at("mix909.bg"), "bg_mix909_909");
         assert_eq!(at("mix909.dist_label"), "mixlbl909_dist");
-    }
-
-    /// The RBR 303 table is the modern table's geometry: the same 780 controls
-    /// in the same places, only the two 303 rows repointed at the 303's parts.
-    #[test]
-    fn layout_303_has_the_same_controls() {
-        let modern = controls();
-        let variant = controls_303();
-        assert_eq!(modern.len(), variant.len());
-        for (m, v) in modern.iter().zip(variant.iter()) {
-            assert_eq!(m.id, v.id, "{}", m.id);
-            assert_eq!((m.x, m.y, m.w, m.h), (v.x, v.y, v.w, v.h), "{}", m.id);
-            if matches!(
-                m.section.as_str(),
-                "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2"
-            ) {
-                assert!(
-                    v.part.contains("303") || m.part == v.part,
-                    "{}: {} -> {}",
-                    m.id,
-                    m.part,
-                    v.part
-                );
-            } else {
-                assert_eq!(m.part, v.part, "{}", m.id);
-            }
-        }
-        // The spot checks read the table's rows, not its controls: the
-        // backgrounds are geometry (`bg`), not controls.
-        let rows = rows_303();
-        let at = |id: &str| rows.iter().find(|c| c.id == id).unwrap().part.clone();
         assert_eq!(at("pattern1.bg"), "bg_pattern_303");
         assert_eq!(at("pattern1.pattern1"), "pat303_1_on");
         assert_eq!(at("pattern1.bankA"), "bank303_A_on");
@@ -249,6 +112,8 @@ mod tests {
         assert_eq!(at("mix303_1.bg"), "bg_mix303_303");
         assert_eq!(at("mix303_1.dist_label"), "mixlbl303_dist");
         assert_eq!(at("mix303_2.bg"), "bg_mix303_303");
+        // the 808's row stays the modern row's: no RBR 808 yet
+        assert_eq!(at("tr808.bg"), "bg_tr808");
     }
 
     /// The rows meet after each row's top: no row but the panel's own and the
@@ -295,10 +160,15 @@ mod tests {
             (p.w, p.h)
         };
         let rows = rows();
-        let mut want: Vec<(String, f32, f32)> = l
-            .backgrounds
-            .into_iter()
-            .filter(|(n, _, _)| !n.starts_with("focus_"))
+        // the modern skin's table is the unified table (the 303/909/sampler
+        // rows in their RBR looks), so the generator's places to compare
+        // against are the unified table's, not the base layout's
+        let unified = orb_ui_art::layout::tsv_unified(&parts, &l);
+        let want_rows = crate::skin::table::parse(&unified).expect("unified parses");
+        let mut want: Vec<(String, f32, f32)> = want_rows
+            .iter()
+            .filter(|r| (r.kind == "bg" || r.kind == "logo") && !r.part.starts_with("focus_"))
+            .map(|r| (r.part.clone(), r.x, r.y))
             .collect();
         let mut got: Vec<(String, f32, f32)> = rows
             .iter()
@@ -319,7 +189,12 @@ mod tests {
                 (r.part.clone(), r.x, r.y)
             })
             .collect();
-        assert_eq!(fg, l.foregrounds);
+        let want_fg: Vec<(String, f32, f32)> = want_rows
+            .iter()
+            .filter(|r| r.kind == "fg")
+            .map(|r| (r.part.clone(), r.x, r.y))
+            .collect();
+        assert_eq!(fg, want_fg);
         let bars: Vec<(f32, f32, f32, f32)> = rows
             .iter()
             .filter(|r| r.kind == "focus")
