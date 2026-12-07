@@ -13,6 +13,12 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-07 (DJ LIVE P3 — gates do REBASE, branch `dj-live`)
+
+- Rebase sobre o main `294be09` → HEAD `3adab4c` (era `969f797`); conflitos resolvidos pelo supervisor (`state.md` raiz, `memory/state.md`, `browser.rs` com `OpenDeck` + `rbse`, `collection.rs` com o union `owner`/`exclude_dirs`/`styles`).
+- Gates RE-RODADOS no rebase (VM quieta após restart do runtime, `CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1`; log `~/workspace/dj-p3-rebase-gates.log`): fmt (nightly-2026-10-18) 0; `cargo check -p orb-ui --lib --target wasm32-unknown-unknown` 0; clippy `-p orb-ui -p orb-cli --all-targets -- -D warnings` 0; `cargo test -p orb-player` 157 pass, 0 fail (lib 107 — era 106, +1 do main); `cargo test -p orb-ui --lib` 265 pass, 0 fail, 1 ignored (era 256/0/1, +9 do main); `cargo test -p orb-cli` 112 pass, 0 fail; `corpus_golden` 4/4; integração `cargo test -p orb-ui --no-fail-fast` só as 9 falhas conhecidas (1 `part_textures` 242 vs 243, 2 `skin`, 6 `wired` — mesmos nomes de `~/workspace/ui-known9.log`, lista não cresceu).
+- Os gates da entrada anterior eram da base antiga e estão superados por estes. Revisor independente em andamento; merge/deploy ficam com o supervisor.
+
 ## 2026-12-07 (DJ LIVE P3 — gates + QC, branch `dj-live`)
 
 - Rebase: P3 rebaseada sobre o main 294be09 (era 969f797; hashes antigos 092d95b/d4c9368/524a381 viraram os novos no rebase); gates abaixo são da base antiga e SERÃO re-rodados no novo base.
