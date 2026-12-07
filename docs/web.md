@@ -416,6 +416,13 @@ from the desktop app is in `docs/ui_spec.md` section 26.
   tag second, the saved setting last). The landing page links it as a second button
   (`site/index.html`, `#web-707-link`); Pages serves it at `.../web-707/` (`tools/build_site.py
   --web-707`, `.github/workflows/pages.yml`).
+- **The RBR 909 page.** `scripts/build-web.sh` also writes `dist/web-909/`: the same build, its
+  `index.html` carrying `<meta name="orb-skin" content="rbr-909">` and the title
+  "Reborn 338 — RBR 909", so the page opens with the 909's row in the 909's look (View >
+  RBR 909). The query still wins over the meta tag (`Theme::from_load`: `?skin=` first, the meta
+  tag second, the saved setting last). The landing page links it as a third button
+  (`site/index.html`, `#web-909-link`); Pages serves it at `.../web-909/` (`tools/build_site.py
+  --web-909`, `.github/workflows/pages.yml`).
 - **Start.** eframe's `WebRunner` (its panic handler first), then orb-ui's panic hook, the
   settings from `localStorage`, `WebOutput::start` with the worklet's module URL (relative to
   the page), a `remote::Player` over its transport with the built-in kit, and a `Link` over it
@@ -987,7 +994,7 @@ The user's requests of 2026-11-27 for the page. Code: `crates/orb-ui/src/web.rs`
     path the index does not list, a song or mod it could not read, a mod with no demo song, or
     an index that failed to load shows a message in the error box, the link is removed and the
     page is usable.
-- **`?skin=classic` / `?skin=modern` / `?skin=sampler-707`.** The page starts in that skin as if View had chosen it, for
+- **`?skin=classic` / `?skin=modern` / `?skin=sampler-707` / `?skin=rbr-909`.** The page starts in that skin as if View had chosen it, for
   that load only: `Settings::set_theme_for_session` sets the theme and its base, so no save
   writes it; the saved `theme` changes only when the user switches in View. A value that is
   neither is ignored with a console warning. The address bar always names the skin shown: on

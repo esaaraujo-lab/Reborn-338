@@ -2689,11 +2689,12 @@ impl App {
         if !plugin {
             // the main window's look (task-267): the standalone app's only
             ui.menu_button("View", |ui| {
-                // three radio items directly in View, no submenu (the user's review, 2026-11-21)
+                // four radio items directly in View, no submenu (the user's review, 2026-11-21)
                 for (text, t) in [
                     ("Classic", Theme::Classic),
                     ("Modern", Theme::Modern),
                     ("RBR 707", Theme::Sampler707),
+                    ("RBR 909", Theme::Rbr909),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));

@@ -1148,8 +1148,9 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
         .and_then(|w| w.location().search().ok())
         .is_some_and(|q| q.split(['?', '&']).any(|p| p == "debug-panic"));
     let mut settings = crate::settings::Settings::load();
-    // ?skin=classic, ?skin=modern or ?skin=sampler-707, else the page's `orb-skin` meta tag (the
-    // RBR 707 page's): this load's skin, not the saved setting (task-326)
+    // ?skin=classic, ?skin=modern, ?skin=sampler-707 or ?skin=rbr-909, else the page's
+    // `orb-skin` meta tag (the RBR 707 page's, the RBR 909 page's): this load's skin, not the
+    // saved setting (task-326)
     let search = location_search();
     match crate::settings::Theme::from_load(&search, meta_skin().as_deref()) {
         Ok(Some(t)) => {
@@ -1157,8 +1158,10 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
         }
         Ok(None) => {}
         Err(v) => web_sys::console::warn_1(
-            &format!("OpenRB-338: ?skin={v}: not a skin (classic, modern or sampler-707), ignored")
-                .into(),
+            &format!(
+                "OpenRB-338: ?skin={v}: not a skin (classic, modern, sampler-707 or rbr-909), ignored"
+            )
+            .into(),
         ),
     }
     let initial_link = crate::collection::Link::parse(&search);

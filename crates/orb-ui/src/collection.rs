@@ -525,8 +525,8 @@ pub fn with_radio(query: &str, on: bool) -> String {
     replace_params(query, &["radio"], add)
 }
 
-/// `query` with its `skin` parameter set to `skin` (`modern`, `classic` or `sampler-707`,
-/// task-326; the address always names the skin shown); the other parameters stay.
+/// `query` with its `skin` parameter set to `skin` (`modern`, `classic`, `sampler-707` or
+/// `rbr-909`, task-326; the address always names the skin shown); the other parameters stay.
 pub fn with_skin(query: &str, skin: &str) -> String {
     replace_params(query, &["skin"], vec![format!("skin={skin}")])
 }
@@ -835,6 +835,8 @@ mod tests {
             mods: orb_cli::webindex::Source::Dir(&mods),
             songs_commit: Some("abc"),
             mods_commit: Some("def"),
+            owner: "pingw33n",
+            exclude_dirs: &[],
         })
         .unwrap();
         let i = Index::parse(&text).unwrap();

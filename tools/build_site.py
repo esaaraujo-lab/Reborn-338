@@ -2,7 +2,7 @@
 """Builds the GitHub Pages site into one folder (task-212).
 
     tools/build_site.py --tag v2026.1117.1748 --out _site [--release-sizes] [--check-urls]
-        [--web DIR] [--web-707 DIR]
+        [--web DIR] [--web-707 DIR] [--web-909 DIR]
 
 The landing page is site/ (index.html, style.css, app.js, detect.js, img/, fonts/). The download
 links are written into the HTML at build time from the release TAG: the asset names are the ones
@@ -13,7 +13,9 @@ when the release lacks a file the page links. --check-urls sends an HTTP HEAD fo
 and fails on any that does not answer 200 (a draft release's assets are not public, so the
 check fails until it is published). --web DIR copies the web app's build to OUT/web/ (task-175).
 --web-707 DIR copies the RBR 707 page's build to OUT/web-707/ (the same build with the skin meta
-tag; scripts/build-web.sh writes it to dist/web-707/).
+tag; scripts/build-web.sh writes it to dist/web-707/). --web-909 DIR copies the RBR 909 page's
+build to OUT/web-909/ (the same build with the skin meta tag; scripts/build-web.sh writes it to
+dist/web-909/).
 """
 import argparse
 import html
@@ -329,6 +331,7 @@ def main(argv=None):
                          "fail when the release lacks a file the page links")
     ap.add_argument("--web", help="the web app's build, copied to OUT/web/ (task-175)")
     ap.add_argument("--web-707", help="the RBR 707 page's build, copied to OUT/web-707/")
+    ap.add_argument("--web-909", help="the RBR 909 page's build, copied to OUT/web-909/")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"v\d{4}\.\d{4}\.\d{4}|standalone-latest", a.tag):
         sys.exit(f"not a release tag: {a.tag}")
@@ -359,6 +362,8 @@ def main(argv=None):
         shutil.copytree(a.web, os.path.join(a.out, "web"))
     if a.web_707:
         shutil.copytree(a.web_707, os.path.join(a.out, "web-707"))
+    if a.web_909:
+        shutil.copytree(a.web_909, os.path.join(a.out, "web-909"))
     print(f"built {a.out} for {a.tag}: {len(items)} release assets linked")
 
 

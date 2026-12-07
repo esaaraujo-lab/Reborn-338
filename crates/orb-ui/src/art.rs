@@ -145,7 +145,7 @@ pub struct KnobDesign {
     pub cy: f32,
 }
 
-pub const KNOBS: [KnobDesign; 14] = [
+pub const KNOBS: [KnobDesign; 19] = [
     KnobDesign {
         // the ORB-338X 303's knob (27 px, a light cap on a dark rim, the pointer
         // black): ported from the ORB clone, not the mockup's black machined knob
@@ -247,6 +247,43 @@ pub const KNOBS: [KnobDesign; 14] = [
     },
     KnobDesign {
         name: "knob_707b",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+    },
+    // The RBR 909's knobs (12 px): the 909's dark body, the pointer in the lane's
+    // color (the neutral one white); the same order as the art generator's.
+    KnobDesign {
+        name: "knob_909w",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+    },
+    KnobDesign {
+        name: "knob_909o",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+    },
+    KnobDesign {
+        name: "knob_909y",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+    },
+    KnobDesign {
+        name: "knob_909g",
+        w: 12.0,
+        h: 12.0,
+        cx: 6.0,
+        cy: 6.0,
+    },
+    KnobDesign {
+        name: "knob_909b",
         w: 12.0,
         h: 12.0,
         cx: 6.0,
