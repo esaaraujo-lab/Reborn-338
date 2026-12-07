@@ -3,6 +3,13 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-07 (Contêiner RBSE — branch rbse-container — no main)
+
+- O quê: contêiner novo `CAT RBSE` (Elton: "Criar o formato novo"), Reborn-only para exclusividade das músicas Elton Matic — mesmos chunks do RB40, só os 4 bytes do catálogo mudam; o Reborn aceita RB40 e RBSE, o upstream rejeita RBSE (bloqueio por formato, não DRM). Branch `rbse-container` (1 commit, `bb53a50`, com a correção 65 → 68 músicas no `docs/rbse.md` pedida pelo revisor e pelo QC) rebasada no main `0a1361e` sem conflitos pelo supervisor. Push main `0a1361e..bb53a50`.
+- Revisor independente: MERGE (sem defeitos; conferido contra a ordem original do Elton com evidência). QC: APROVADO. Gates no merge: fmt pinado limpo, check orb-ui limpo, wasm lib check limpo, clippy `-p orb-ui -p orb-cli` limpo, rbs 46+4, orb-cli 112 no total, orb-ui lib 256/0/1, `corpus_golden` 4/4. QC atualizou as skills que descreviam o `.rbse` antigo para o contêiner novo (qc-reborn-338, reborn-qc-gates, reborn-motor, reborn-como-foi-feito, reborn-codigo-master, openrb-orb-acid).
+- Atenção: nenhuma música convertida aqui — as 68 Elton Matic ficam `.rbs` até o passo de conversão, SÓ depois do merge + deploy. Antes da conversão, atualizar o backup do Drive (o de 06/12 20:50 tem 64 arquivos e não cobre as 4 mais novas nem a Límbico modificada).
+- Depois do deploy, verificar ao vivo: `orb convert --to-rbse` numa cópia de teste, abrir o `.rbse` no app e confirmar que carrega, e confirmar que um `.rbs` comum continua abrindo.
+
 ## 2026-12-07 (Tooltips dos 4 knobs da F2 — branch sampler-707-f2-tooltips — no main)
 
 - O quê: na verificação ao vivo da F2 os 4 knobs novos estavam sem rótulo visível e sem tooltip. Elton escolheu tooltip (não rótulo impresso). Branch `sampler-707-f2-tooltips` (1 commit, `d17c5a0`) sobre o main `9e1fe7f`: `crates/orb-ui/src/controller.rs` (+90 linhas) — `last_step_tip`, `scale_lane_tip`, `shuffle_lane_tip`, `scale_common_tip` (tabela de ticks 96/64/48/24 igual à do motor; lane 0 herda o comum; shuffle 255 = global, 0 = sem swing; last step 15 = fileira cheia), ligados numa cadeia `if`/`else if` (o `on_hover_text` consome a resposta, só um tooltip por knob) e teste novo `f2_knob_tips_name_the_knob_and_its_value`. Push main `9e1fe7f..d17c5a0`.
