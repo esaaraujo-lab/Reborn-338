@@ -3,6 +3,13 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-06 (Integração do filtro de estilo — branch catalogo-estilos — no main)
+
+- O quê: estilo no `orb web-index` (`--styles`, coluna `style` no combine, VERSION 2) + filtro "Style" no topo do Open song (All + cada estilo com contagem, vista plana por estilo com a pasta de origem à direita, pastas como fallback, 908 MIDI fora do índice). Branch `catalogo-estilos` (commit único `94acb87`) rebasada no main `a544a97` → `797ed18` (conflitos em `collection.rs` — inicializador do teste, resolvido mantendo o comentário do main + `styles: None` — e `state.md`, mantendo as duas seções); push main `a544a97..797ed18`.
+- Revisor independente: MERGE (sem defeitos; gerador `rbs_styles.py` re-rodado pelo revisor — saída byte-idêntica; testes `styles_and_midi_left_out` e `style_filter_lists_a_style_across_folders` re-rodados OK). QC: APROVADO. Gates no merge: fmt pinado limpo, web_index 5/5, browser 31/31, wasm lib check limpo, orb-ui lib 250/0/1, clippy `-p orb-cli -p orb-ui` limpo. Atenção: `clippy --all-targets` falha no `orb-plugin-single` (E0080, E0425, 5 erros) — pré-existente do Fluxo A no main, fora desta frente (o diff não toca o plugin).
+- Pin da Elton Matic verificado que sobreviveu ao rebase (`browser.rs:218` constante, `:407` chave de ordenação intactas).
+- Depois do deploy, verificar ao vivo: File > Open song, linha "Style" no topo; escolher um estilo lista as músicas dele de todas as pastas; "All" volta a listar tudo; os 908 MIDI não aparecem.
+
 ## 2026-12-06 (Integração da suíte VST3 — Fluxo A "Converter para MIDI" — no main)
 
 - O quê: `clip::full_song` reescrito pela spec `.RBS`→MIDI (7 tracks, conductor "Reborn 338", alcance = arranjo inteiro, estado inicial = TRAK tick-0, patterns curtos repetem, mixer/FX como toggle notes, flam 909 como grace note depois do hit, sampler vazio só com o nome). Branch `vst3-suite` (12 commits da suíte + Fluxo A) rebasada no main `474384c` → `3b54ff9` (conflito só em `state.md`, resolvido mantendo as duas seções); push main `474384c..3b54ff9`.
