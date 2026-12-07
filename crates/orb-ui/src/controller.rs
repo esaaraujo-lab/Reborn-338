@@ -48,6 +48,17 @@ fn press_origin(ui: &Ui, view: &View) -> Option<Pos2> {
         .map(|p| view.to_panel(p))
 }
 
+/// The hover text of the sampler's FLAM knob: the active flam type, with the
+/// delay in ms for types 1..=9 (type 0 is the legacy FLAM knob, type 1 is 0 ms).
+fn flam_type_tip(flam_type: u8) -> String {
+    if flam_type == 0 {
+        "FLAM TYPE 0: legacy FLAM knob".to_string()
+    } else {
+        let ms = rbs::FLAM_MS[usize::from(flam_type.min(9)) - 1];
+        format!("FLAM TYPE {flam_type}: {ms} ms")
+    }
+}
+
 /// A control of the layout: its row and its place in the layout (`n`). The place is part of
 /// its egui ids, so that a skin may show one control twice; the kind is too: the classic
 /// skin's accent knob and accent flag button share the id `tb303_N.accent` (the modern
@@ -411,6 +422,11 @@ impl App {
         if c.id == "ondamoler.flam" && r.secondary_clicked() {
             self.panel.cycle_sampler_flam_type();
         }
+        // The flam type has no knob of its own, so hovering the FLAM knob shows
+        // the active type (QC D2: the type was invisible anywhere on screen).
+        if c.id == "ondamoler.flam" {
+            r.on_hover_text(flam_type_tip(self.panel.sampler_flam_type()));
+        }
     }
 
     /// A fader: a press off the handle jumps the handle's center to the pointer, then the
@@ -532,5 +548,18 @@ impl App {
                 self.panel.select_instrument(a.section == "tr808", i);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn flam_type_tip_names_the_type_and_its_ms() {
+        assert_eq!(flam_type_tip(0), "FLAM TYPE 0: legacy FLAM knob");
+        assert_eq!(flam_type_tip(1), "FLAM TYPE 1: 0 ms");
+        assert_eq!(flam_type_tip(2), "FLAM TYPE 2: 20 ms");
+        assert_eq!(flam_type_tip(9), "FLAM TYPE 9: 48 ms");
     }
 }

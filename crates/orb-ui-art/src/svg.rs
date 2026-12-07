@@ -617,6 +617,9 @@ pub fn defs() -> Vec<(String, String)> {
         ("haloG", "#5cff4a", 0.7),
         ("haloY", "#ffd640", 0.7),
         ("haloO", "#ff9a30", 0.7),
+        ("haloB", "#7ec8f7", 0.7),
+        ("haloV", "#b45cff", 0.7),
+        ("haloD", "#2b5cb8", 0.7),
     ] {
         v.push(rg(id, &[(0.0, c, a), (1.0, c, 0.0)], 0.5, 0.5, 0.5));
     }

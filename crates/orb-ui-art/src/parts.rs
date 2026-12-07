@@ -3370,14 +3370,14 @@ fn tr909_controls(out: &mut Vec<Part>) {
     // the step keys, 16.4 x 16.8: a silver key with a light bar, unlit or orange, amber or
     // green for the values 1, 2 and 3 — the main hit (2) is amber, a brighter amber than
     // the value 1's orange, so the two still read apart; the 707's sub-step types ride
-    // on 4, 5 and 6 (doubles light blue, triples green, quadruples dark blue)
+    // on 4, 5 and 6 (doubles light blue, triples violet, quadruples dark blue)
     for (v, col) in [
         (0, None),
         (1, Some(("#ff9a3a", "O"))),
         (2, Some(("#ffb02e", "Y"))),
         (3, Some(("#49e03c", "G"))),
         (4, Some(("#7ec8f7", "B"))),
-        (5, Some(("#49e03c", "G"))),
+        (5, Some(("#b45cff", "V"))),
         (6, Some(("#2b5cb8", "D"))),
     ] {
         out.push(Part::with_bleed(
@@ -3421,14 +3421,14 @@ fn tr909_controls(out: &mut Vec<Part>) {
     // the RBR 707's step keys, 16.4 x 16.8: a dark key when off, a white key
     // when hit, the accent (2) amber and the flam (3) green like the 909's;
     // the sub-step types ride on 4, 5 and 6 (doubles light blue, triples
-    // green, quadruples dark blue)
+    // violet, quadruples dark blue)
     for (v, col) in [
         (0, None),
         (1, None),
         (2, Some(("#ffb02e", "Y"))),
         (3, Some(("#49e03c", "G"))),
         (4, Some(("#7ec8f7", "B"))),
-        (5, Some(("#49e03c", "G"))),
+        (5, Some(("#b45cff", "V"))),
         (6, Some(("#2b5cb8", "D"))),
     ] {
         out.push(Part::with_bleed(

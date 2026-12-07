@@ -102,8 +102,10 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   `clear_sampler` / `smpl_of` / `sampler_settings`; UI: variações A–H nos
   botões pattern1–8 + bank (já existiam, troca imediata pelo reset);
   SUB-STEP por botão direito no passo (`controller.rs` `drum_strips`) com cor
-  por tipo (partes novas `step909_4/5/6`, `step707_4/5/6`); FLAM TYPE por
-  botão direito no knob FLAM (cicla 0–9); LAST STEP / SCALE / SHUFFLE por
+  por tipo (partes novas `step909_4/5/6`, `step707_4/5/6` — duplas azul claro,
+  tercinas violeta, quádruplas azul escuro); FLAM TYPE por botão direito no
+  knob FLAM (cicla 0–9), com o tipo ativo no hover do knob (tooltip
+  `flam_type_tip`: tipo 0 = legado, 1–9 = ms da tabela); LAST STEP / SCALE /
   lane + SCALE comum em knobs novos (`ondamoler.last_step/scale_lane/
   shuffle_lane/scale_common`, terceira fileira em `layout.rs`, valores
   dependentes da lane selecionada como o seletor da 808). Testes novos do
@@ -119,10 +121,33 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   caminho: `layout_has_every_control` 780 → 784 (4 knobs F2) e o tail check
   do JSON do rack (`ends_with` → `contains` — pré-existente quebrado desde
   o bitcrusher 950e3c8, que pousou depois de `dedicated` sem atualizar o
-  teste). Commits `c01a0d4`, `354bde1`, `e8a8742`, `7aa24cb`, `dbcfe6c`,
-  branch `sampler-707-f2` no `origin`. **Falta:** QC (`qc-reborn-338` +
-  `skill-master-desenvolvimento`) → revisor independente → merge (supervisor)
-  → Pages → verificação ao vivo. Sem merge, sem deploy por esta frente.
+  teste). Commits `8184c9b`, `1b6b22c`, `ed47ece`, `03a6a01`, `53321ba`,
+  `5afb529`, branch `sampler-707-f2` no `origin` (os 6 primeiros reescritos
+  em 07/12 para corrigir o assunto do D1, ver abaixo).
+- **QC (07/12 ~03:30, agente 23e1b674): REPROVADO — 3 defeitos.** D1: assunto
+  do `c01a0d4` com 90 caracteres (>72, regra do `AGENTS.md` + QC item 6) —
+  corrigido com reword para `engine,ui: RBR 707 F2 sequencer functions 1-6`
+  (45 caracteres); o rebase reescreveu os 6 commits da branch (hashes novos
+  acima). D2: FLAM TYPE sem indicação visível — corrigido com tooltip no
+  hover do knob FLAM (`controller.rs` `flam_type_tip` + teste
+  `flam_type_tip_names_the_type_and_its_ms`). D3: cor de tercina `#49e03c`
+  idêntica à do valor 3 (accent/flam) — corrigido: tercinas passam a violeta
+  `#b45cff` (`step909_5`/`step707_5`, halo `haloV` novo em `svg.rs`); junto,
+  os halos `haloB`/`haloD` (duplas/quádruplas) não existiam nas defs — o
+  `url(#haloB)`/`url(#haloD)` não renderizava nada — e foram definidos.
+  Arte regenerada (`gen` 465 arquivos + `check` 462 parts × 3 escalas,
+  0 problemas; mudaram só `step909_4/5/6.svg`, `step707_4/5/6.svg` e os
+  previews `parts_1x/2x/3x.png`). **Gates da correção:** fmt pinado limpo;
+  `orb-ui-art` lib 1/1 (só a pré-existente `every_section_has_its_row`,
+  5 vs 3, inalterada); orb-ui lib **251 pass, 0 fail, 1 ignored** (+1, o
+  teste do tooltip); clippy `-p orb-ui -p orb-ui-art --all-targets
+  -D warnings` limpo; wasm lib check limpo; `corpus_golden` 4/4; as 9
+  conhecidas conferidas por nome com `~/workspace/ui-known9.log`, sem
+  crescer (part_textures 1/1, skin 0/2, wired 39/6). `scripts/qc.sh --ui`
+  NÃO roda nesta VM (sem headers ALSA — mesma limitação de todas as
+  frentes); os gates subjacentes foram rodados direto e estão acima.
+  **Falta:** re-QC → revisor independente → merge (supervisor) → Pages →
+  verificação ao vivo. Sem merge, sem deploy por esta frente.
 
 ## 2026-12-06 (RBR 303 skin — F1 visual, Elton 20:34)
 
