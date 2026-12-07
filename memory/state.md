@@ -3,6 +3,12 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-07 (Integração da skin RBR 909 — branch rbr-909-visual — no main)
+
+- O quê: skin RBR 909 no padrão da F1 do 707 (arte 100% vetorial, 61 SVGs novos, sem imagens Roland; `Theme::Rbr909`, View > RBR 909, `?skin=rbr-909`, rota própria `/web-909/`, `layout-909.tsv` com só as 4 fileiras da 909 re-apontadas, geometria idêntica; motor intocado; KNOBS 14 → 19 com os 5 novos no fim do array). Branch `rbr-909-visual` (commit único `c12789e`) rebasada no main `8f589a7` → `e1fa4fc` (conflitos em `collection.rs` — inicializador do teste, resolvido mantendo o comentário do main + `owner`/`exclude_dirs`/`styles: None` — e `state.md`, mantendo as duas seções); push main `8f589a7..e1fa4fc`.
+- Revisor independente: MERGE (sem defeitos; conferido contra a ordem original do Elton com evidência; fmt + 2 testes novos re-rodados pelo revisor). QC: APROVADO. Gates no merge: fmt pinado limpo, check orb-ui limpo, wasm lib check limpo, clippy `-p orb-ui -p orb-ui-art` limpo, orb-ui lib 252/0/1 (base 250 + 2 novos), `orb-ui-art check` 517 parts × 3 scales 0 problemas, `corpus_golden` 4/4. Atenção: `part_textures` 242 vs 243 — mesmo modo da conhecida "188 vs 189", não é defeito; a face da 909 não leva placa de texto "RBR 909" (topo ocupado pelos chips) — observação, não decisão.
+- Depois do deploy, verificar ao vivo: View > RBR 909, `?skin=rbr-909`, `/web-909/` (a rota própria e a skin no menu).
+
 ## 2026-12-06 (Integração do filtro de estilo — branch catalogo-estilos — no main)
 
 - O quê: estilo no `orb web-index` (`--styles`, coluna `style` no combine, VERSION 2) + filtro "Style" no topo do Open song (All + cada estilo com contagem, vista plana por estilo com a pasta de origem à direita, pastas como fallback, 908 MIDI fora do índice). Branch `catalogo-estilos` (commit único `94acb87`) rebasada no main `a544a97` → `797ed18` (conflitos em `collection.rs` — inicializador do teste, resolvido mantendo o comentário do main + `styles: None` — e `state.md`, mantendo as duas seções); push main `a544a97..797ed18`.
