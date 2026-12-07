@@ -371,8 +371,6 @@ fn loaded() {
 pub enum Pick {
     /// File > Open: one song.
     Song,
-    /// Deck B's LOAD on the web (spec §5): one song for the deck.
-    DeckSong,
     /// Mods > Choose File...: one mod.
     Mod,
     /// Mods > Choose Mods Folder...: a folder, whose mods become the Mods folder.
@@ -386,7 +384,6 @@ impl Pick {
     pub fn input_id(self) -> &'static str {
         match self {
             Pick::Song => "orb-pick-song",
-            Pick::DeckSong => "orb-pick-deck-song",
             Pick::Mod => "orb-pick-mod",
             Pick::ModsFolder => "orb-pick-mods-folder",
             Pick::Sample => "orb-pick-sample",
@@ -612,7 +609,7 @@ fn input(kind: Pick) -> Result<web_sys::HtmlInputElement, String> {
         .set_property("display", "none")
         .map_err(js_text)?;
     match kind {
-        Pick::Song | Pick::DeckSong => input.set_accept(".rbs"),
+        Pick::Song => input.set_accept(".rbs"),
         Pick::Mod => input.set_accept(".rbm"),
         Pick::ModsFolder => {
             input.set_multiple(true);
@@ -800,14 +797,12 @@ const PARALLEL_CHECKS: usize = 128;
 /// Reads the picked `files` into the memory file system.
 async fn read_picked(kind: Pick, files: Vec<web_sys::File>) -> Result<Picked, String> {
     match kind {
-        Pick::Song | Pick::Mod | Pick::DeckSong => {
+        Pick::Song | Pick::Mod => {
             let f = &files[0];
             let path = Path::new(SONGS_DIR).join(safe_name(&f.name()));
             orb_cli::fs::write(&path, &bytes_of(f).await?).map_err(|e| e.to_string())?;
             Ok(if kind == Pick::Song {
                 Picked::Song(path)
-            } else if kind == Pick::DeckSong {
-                Picked::DeckLoad(path)
             } else {
                 Picked::Mod(path)
             })

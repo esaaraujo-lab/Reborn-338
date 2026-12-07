@@ -48,6 +48,54 @@ use orb_player::output::DjSlot;
 #[cfg(not(target_arch = "wasm32"))]
 const TAKE_BACK_TIMEOUT: Duration = Duration::from_secs(2);
 
+/// The deck tempo range (milli-BPM): the panel's own (`Transport::tempo_step`
+/// clamps to it). A panel tempo outside it is not a knob move — it is a
+/// stale or wrapped echo — and is never adopted as the deck's base tempo.
+const TEMPO_MIN_MILLI: u32 = 20_000;
+const TEMPO_MAX_MILLI: u32 = 500_000;
+
+/// The tempo the drain sends for a deck (milli-BPM): at least the panel's
+/// floor, at most 1000 BPM — wide enough for any real song, far below the
+/// i32 wrap (~2.1M BPM) that froze a runaway deck at 0.
+const SEND_MIN_MILLI: u32 = 20_000;
+const SEND_MAX_MILLI: u32 = 1_000_000;
+
+/// The base tempo (BPM) deck A adopts from the rack panel's tempo
+/// (milli-BPM): a moved tempo knob — or a new song — is a new base tempo,
+/// but the echo of the tempo the drain itself sent to the engine is not.
+/// The engine's snapshot feeds the panel tempo back every frame, so
+/// adopting the echo would feed the effective tempo (file BPM x pitch)
+/// back as the file BPM and grow it by (1+pitch) every cycle — past 2M
+/// BPM and, past the i32 wrap, into a 0-BPM freeze. `None` for an
+/// unchanged tempo, the echo, a synced deck, or an out-of-range tempo.
+fn adopt_panel_tempo(
+    panel_tempo: i32,
+    last_panel_tempo: i32,
+    last_sent: u32,
+    synced: bool,
+) -> Option<f32> {
+    if panel_tempo == last_panel_tempo || synced {
+        return None;
+    }
+    if panel_tempo as u32 == last_sent {
+        return None;
+    }
+    let t = panel_tempo as u32;
+    if !(TEMPO_MIN_MILLI..=TEMPO_MAX_MILLI).contains(&t) {
+        return None;
+    }
+    Some(panel_tempo as f32 / 1000.0)
+}
+
+/// The tempo (milli-BPM) the drain sends for a deck: the file BPM with the
+/// pitch applied, clamped to the deck range. A file BPM outside the range
+/// — 0, negative, NaN, or a runaway — can never freeze the engine at 0 or
+/// run it past the range.
+fn effective_tempo_milli(deck: &Deck) -> u32 {
+    let effective = (deck.effective_bpm() * 1000.0).round().max(1.0) as u32;
+    effective.clamp(SEND_MIN_MILLI, SEND_MAX_MILLI)
+}
+
 /// The DJ LIVE deck engines: deck B's own engine plus the frame that keeps
 /// both decks' engines where their state says.
 #[derive(Default)]
@@ -170,6 +218,9 @@ impl DjEngines {
         state.active = true;
         state.deck_a = Deck::live(DeckId::A, title_a.to_string(), tempo_milli, tracks);
         state.deck_b = Deck::empty(DeckId::B);
+        // the crossfader opens centered, so both decks sound: hard left
+        // would silence deck B even if it played.
+        state.xfade = 0.5;
         self.link_b = None;
         self.panel_b = Panel::new();
         self.song_b = None;
@@ -235,6 +286,10 @@ impl DjEngines {
         deck.playing = old.playing;
         deck.collection_path = collection_path;
         state.deck_a = deck;
+        // a new song is a new engine tempo: the drain re-sends the
+        // effective tempo instead of trusting the old song's (as
+        // `load_deck_b` does for deck B).
+        self.last_tempo[0] = 0;
     }
 
     /// Ask the callback for deck B's engine back (native, on exit): the
@@ -386,13 +441,18 @@ impl DjEngines {
             return None;
         }
         // a moved tempo knob is deck A's new base tempo (the pitch fader
-        // stays the offset on top of it); a synced deck follows the master
-        if tempo_a_milli != self.last_panel_tempo {
-            self.last_panel_tempo = tempo_a_milli;
-            if !state.deck_a.synced {
-                state.deck_a.file_bpm = tempo_a_milli as f32 / 1000.0;
-            }
+        // stays the offset on top of it); a synced deck follows the master.
+        // The drain's own echo is never adopted (see `adopt_panel_tempo`):
+        // it would feed the effective tempo back as the file BPM.
+        if let Some(bpm) = adopt_panel_tempo(
+            tempo_a_milli,
+            self.last_panel_tempo,
+            self.last_tempo[0],
+            state.deck_a.synced,
+        ) {
+            state.deck_a.file_bpm = bpm;
         }
+        self.last_panel_tempo = tempo_a_milli;
         let snap_a = link_a.as_mut().map(|l| *l.player().snapshot());
         let snap_b = self.link_b.as_mut().map(|l| *l.player().snapshot());
         let moved_a = drain(
@@ -569,7 +629,7 @@ fn drain(
     }
     // the pitch fader's effective BPM, when it changed (and when the deck
     // is not waiting on a SYNC's tempo, which already set it)
-    let effective = (deck.effective_bpm() * 1000.0).round().max(1.0) as u32;
+    let effective = effective_tempo_milli(deck);
     if effective != *last_tempo
         && let Some(link) = link.as_mut()
     {
@@ -577,4 +637,91 @@ fn drain(
         *last_tempo = effective;
     }
     moved
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use orb_player::dj::DeckId;
+
+    #[test]
+    fn adopt_panel_tempo_takes_a_knob_move_not_the_drains_echo() {
+        // a moved knob (184000 -> 190000, the sent tempo is still the old
+        // one): adopted
+        assert_eq!(
+            adopt_panel_tempo(190_000, 184_000, 184_000, false),
+            Some(190.0)
+        );
+        // the drain's own echo (the panel tempo is the tempo last sent):
+        // not adopted, whatever the last panel tempo was
+        assert_eq!(adopt_panel_tempo(184_000, 184_000, 184_000, false), None);
+        assert_eq!(adopt_panel_tempo(190_000, 184_000, 190_000, false), None);
+        // unchanged: not adopted
+        assert_eq!(adopt_panel_tempo(184_000, 184_000, 0, false), None);
+        // a synced deck follows the master, not the knob
+        assert_eq!(adopt_panel_tempo(190_000, 184_000, 0, true), None);
+        // out of range (a wrapped or stale echo): not adopted
+        assert_eq!(adopt_panel_tempo(-5, 184_000, 0, false), None);
+        assert_eq!(adopt_panel_tempo(2_000_000_000, 184_000, 0, false), None);
+        assert_eq!(adopt_panel_tempo(0, 184_000, 0, false), None);
+    }
+
+    #[test]
+    fn effective_tempo_milli_clamps_a_bad_file_bpm() {
+        let mut deck = Deck::empty(DeckId::A);
+        deck.file_bpm = 184.0;
+        assert_eq!(effective_tempo_milli(&deck), 184_000);
+        deck.pitch = 0.08;
+        assert_eq!(effective_tempo_milli(&deck), 198_720);
+        // 0, negative and NaN file BPMs can never freeze the engine at 0
+        deck.file_bpm = 0.0;
+        deck.pitch = 0.0;
+        assert_eq!(effective_tempo_milli(&deck), 20_000);
+        deck.file_bpm = -50.0;
+        assert_eq!(effective_tempo_milli(&deck), 20_000);
+        deck.file_bpm = f32::NAN;
+        assert_eq!(effective_tempo_milli(&deck), 20_000);
+        // a runaway file BPM stops at the send cap, below the i32 wrap
+        deck.file_bpm = 2_000_000.0;
+        assert_eq!(effective_tempo_milli(&deck), 1_000_000);
+    }
+
+    #[test]
+    fn the_runaway_replayed_a_small_pitch_does_not_move_the_file_bpm() {
+        // the 07/12 bug, replayed: a deck at 184 BPM with a hair of
+        // positive pitch, the panel echoing the sent tempo back every
+        // cycle — 10,000 cycles, the file BPM must stay put (the old
+        // code fed the echo back and grew it by (1+pitch) a cycle,
+        // past 2M BPM and into a 0-BPM freeze).
+        let mut deck = Deck::empty(DeckId::A);
+        deck.file_bpm = 184.0;
+        deck.pitch = 0.004;
+        let mut last_panel = 184_000i32;
+        let mut last_sent = 0u32;
+        let mut panel = 184_000i32;
+        for _ in 0..10_000 {
+            if let Some(bpm) = adopt_panel_tempo(panel, last_panel, last_sent, false) {
+                deck.file_bpm = bpm;
+            }
+            last_panel = panel;
+            let effective = effective_tempo_milli(&deck);
+            if effective != last_sent {
+                last_sent = effective;
+            }
+            panel = last_sent as i32;
+            assert!((deck.file_bpm - 184.0).abs() < 0.01);
+        }
+        assert_eq!(last_sent, 184_736);
+    }
+
+    #[test]
+    fn enter_centers_the_crossfader() {
+        let mut engines = DjEngines::new();
+        let mut state = DjState {
+            xfade: 0.0,
+            ..Default::default()
+        };
+        engines.enter(&mut state, "song", 184_000, &Default::default());
+        assert!((state.xfade - 0.5).abs() < f32::EPSILON);
+    }
 }

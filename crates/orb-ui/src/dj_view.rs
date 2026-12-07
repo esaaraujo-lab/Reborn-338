@@ -485,17 +485,14 @@ impl crate::app::App {
         });
     }
 
-    /// LOAD for a deck: deck A opens into the rack (the normal open), deck
-    /// B opens its own browser — the file dialog natively, the file picker
-    /// on the web (spec §5); the collection comes from the ‹ › buttons
-    /// (LoadPrev/LoadNext).
+    /// LOAD for a deck: both decks open the collection's "Open song"
+    /// dialog — deck A into the rack (the normal open), deck B into its
+    /// own engine (`Mode::OpenDeck`). The ‹ › buttons step through the
+    /// collection instead (LoadPrev/LoadNext).
     fn dj_open_deck(&mut self, id: DeckId) {
         match id {
             DeckId::A => self.open_browser(crate::browser::Mode::OpenSong),
-            #[cfg(not(target_arch = "wasm32"))]
             DeckId::B => self.open_browser(crate::browser::Mode::OpenDeck(DeckId::B)),
-            #[cfg(target_arch = "wasm32")]
-            DeckId::B => crate::web::pick(crate::web::Pick::DeckSong),
         }
     }
 
