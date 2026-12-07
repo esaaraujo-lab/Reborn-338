@@ -111,6 +111,18 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   sub-step, flam ms). **Defeito corrigido no caminho:** comentário doc
   duplicado/deslocado no struct `Sampler` (o doc de `playing_step` aparecia
   duas vezes, sem campo) — removido.
+- **Gates (VM quieta, `CARGO_BUILD_JOBS=1`, `CARGO_INCREMENTAL=0`):** fmt
+  pinado limpo; `cargo test -p rbs smpl` 6 pass; sampler 17 pass; orb-engine
+  lib 334 pass, 0 fail, 2 ignored; orb-ui lib 250 pass, 0 fail, 1 ignored;
+  `orb-ui-art check` 462 parts × 3 scales, 0 problems; clippy `-D warnings`
+  limpo; check wasm lib limpo; `corpus_golden` 4/4. Dois testes ajustados no
+  caminho: `layout_has_every_control` 780 → 784 (4 knobs F2) e o tail check
+  do JSON do rack (`ends_with` → `contains` — pré-existente quebrado desde
+  o bitcrusher 950e3c8, que pousou depois de `dedicated` sem atualizar o
+  teste). Commits `c01a0d4`, `354bde1`, `e8a8742`, `7aa24cb`, `dbcfe6c`,
+  branch `sampler-707-f2` no `origin`. **Falta:** QC (`qc-reborn-338` +
+  `skill-master-desenvolvimento`) → revisor independente → merge (supervisor)
+  → Pages → verificação ao vivo. Sem merge, sem deploy por esta frente.
 
 ## 2026-12-06 (RBR 303 skin — F1 visual, Elton 20:34)
 
