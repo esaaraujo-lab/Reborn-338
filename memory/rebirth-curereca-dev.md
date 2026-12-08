@@ -45,7 +45,7 @@ plugins compilam, passam nos gates da frente e carregam no host:
 | Abrir mais um 303 / demais dispositivos com a mesma lógica | **Feito** | módulos do chunk RACK acrescentam instâncias a 808/909/sampler; a janela lista os módulos |
 | Mods por instância (um mod por máquina na mesma sessão) | **Feito** | estado por instância; *Mods → Load* no editor dela |
 | Mesclar 2+ .rbs numa música nova | **Feito** | *File → Mesclar .rbs...* (2026-12-09): janela no editor do plugin, `rbs::Song::merge_machines` + `Song::write`, salva como música nova (`A + B.rbs`); a mescla na DAW continua valendo — `docs/suite.md` §4.4 |
-| Reverb send no export (Reverb/Delay completos) | **Pendente** | o motor tem o bus e o convolver (`orb-engine/src/studio/bus.rs`); falta o fio: campo na mixer channel, param, CC, lane no export, knob no mixer — precisa de Decide (CC 0/1/7 livres são insuficientes para 4 canais; alternativa packed-CC 8/9/10) |
+| Reverb send no export (Reverb/Delay completos) | **Feito** | T-CUR-RV (2026-12-09): o motor já tapava os 4 canais no bus (`Studio::channel`); faltava a fonte — chunk `RVRB`, `document::ReverbState`, janela Master (On + 4 sends + RETURN), CCs D10-RV (8/9/10/1, um por canal, raw) no export e no input (wire 39) — `docs/suite.md` §7, `docs/standard_midi_mapping.md` §11 |
 | D9 (performance nova gravada dentro do plugin) | **Pendente** | Fase 4b do plano (`memory/vst-plugin-suite-plano.md`) |
 | Editor de fileira única no single; instalador 5 componentes + pluginval | **Pendente** | Fase 1b e Fase 5 do plano |
 
@@ -73,9 +73,19 @@ commit (To Do → Done nele); o revisor é sempre passado antes do merge.
 1. ~~**T-CUR-M1 · File → Mesclar .rbs...**~~ — **feito** (2026-12-09): `rbs::Song::merge_machines`
    (`rbs::MergeMachines`) + a janela no editor do plugin (begin_merge/show_merge/save_merge)
    + testes (rbs 46 lib, plugin 49 lib, ui 246 lib, clippy workspace, fmt pinado).
-2. **T-CUR-RV · Reverb send com fio completo** (complex para o motor, worker para o
-   resto; Decide antes do CC). Aceitação: o send audível no motor, param/CC no mapping
-   §11, lane no export, knob no mixer, parse-back no teste do clip lib.
+2. ~~**T-CUR-RV · Reverb send com fio completo**~~ — **feito** (2026-12-09): descoberta
+   que poupou o motor — o Studio do sampler arc JÁ acumula o áudio pós-fader dos 4
+   canais no bus do reverb (`Studio::channel`, `Settings.sends`) e roda predelay →
+   convolver → return; faltava só a fonte dos valores. Entregue em 4 commits: `RVRB`
+   no rbs (`a7ad586` + o byte enabled `58c57aa`, o mesclar leva o send com a máquina),
+   o wire da UI (`da08614`: `ReverbState`, janela Master On + 4 sends + RETURN, compose/
+   load, plugin `studio_of_doc`) e os CCs (`e22a5d3`). O Decide D10-RV passou por uma
+   **redecisão**: o packed-CC de nibbles é impossível (CC tem 7 bits; o teste do export
+   pegou o writer mascarando 0x80→0) — valeram **CC 8 = 303-1, CC 9 = 303-2, CC 10 =
+   808, CC 1 = 909**, um por canal raw 0..127 (o binário não age em 0..6, §3 do
+   mapping; CC 1 era reserva por convenção), return sem CC (chunk + janela Master).
+   Dívida: o knob do send na fileira do mixer precisa de arte de skin (orb-ui-art); a
+   janela Master cobre o ajuste.
 3. **T-CUR-D9 · Performance nova dentro do plugin** (Fase 4b). Aceitação: gravar TRAK
    ao tocar no editor e exportar as lanes novas.
 4. **T-CUR-UI1 · Editor de fileira única no single** (Fase 1b). Aceitação: o single

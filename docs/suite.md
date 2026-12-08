@@ -93,12 +93,14 @@ função é pura (`parallel_hint`, com teste unitário) e a janela fecha com *Ok
   CCs dos FX master da própria instância). É o que permite a mescla modular: cada faixa
   da DAW leva um instrumento e a automação dele; o rack continua exportando tudo.
 - O que viaja: notas nos canais das máquinas, **CCs do Standard Mapping** (knobs por
-  CC, mixer level/pan/delay send em CC 11..22, knobs dedicados da seção 11 do mapping),
+  CC, mixer level/pan/delay send em CC 11..22, knobs dedicados da seção 11 do mapping,
+  e os **sends do reverb** — CC 8/9/10/1, um por canal, quando a unidade está on),
   a **performance TRAK gravada** (os eventos de tick 0 viram o estado inicial; os demais
   viram as lanes), o gate por `enabled`, o flam do 909 como graça, o repetidor de padrão
   curto, e **mixer routing e FX on/off como notas de toggle §4 no canal remoto**.
 - O que não viaja (documentado em `docs/plugin.md` §14): kits e mods, os outros knobs
-  dos racks dedicados, o vintage e o reverb send (ainda sem fio — ver §7).
+  dos racks dedicados e o vintage. O reverb send viaja desde 2026-12-09 (T-CUR-RV:
+  chunk `RVRB`, CCs 8/9/10/1, knob na janela Master — ver §7).
 
 ### 4.4 Mesclar dois ou mais `.rbs` (a mescla modular)
 
@@ -158,15 +160,21 @@ música que toca, que não é recarregada — o resultado é um ficheiro novo.
 
 ## 7. Roadmap (as próximas frentes)
 
-1. **Reverb send com fio completo**: o motor já tem o bus e o convolver
-   (`orb-engine/src/studio/bus.rs`), mas nada popula `reverb_send` (fica em 0). Faltam:
-   campo na mixer channel do song, parâmetro por canal, CC (os livres de fato são 0, 1
-   e 7 — insuficientes para 4 canais; decidir o packed-CC da Decide ou CC 98..101), lane
-   no export e knob no mixer UI (via orb-ui-art).
+1. ~~**Reverb send com fio completo**~~ — **feito** (2026-12-09, T-CUR-RV): o motor já
+   recebia o áudio pós-fader dos 4 canais no bus do reverb (`Studio::channel`) — faltava
+   a fonte dos valores. Agora: chunk `RVRB` no `.rbs` (a unidade on/off, os 4 sends e o
+   return, parse leniente), `document::ReverbState` ida e volta com o chunk, a janela
+   Master com On + 4 send sliders + RETURN (o padrão do bitcrusher; o box de settings
+   leva ao motor, que já roda predelay → convolver → return), o plugin honors o chunk
+   no `studio_of_doc`, e os CCs do Decide D10-RV — um por canal, raw 0..127: CC 8 o
+   303-1, CC 9 o 303-2, CC 10 o 808 e CC 1 o 909 (o binário não age em nenhum de 0..6,
+   §3 do mapping) — no export (tick 0, só com a unidade on) e no input side (wire 39;
+   um CC movido liga a unidade). A dívida do knob na fileira do mixer (arte de skin,
+   via orb-ui-art) fica para depois; a janela Master cobre o ajuste.
 2. ~~**File → Mesclar .rbs...**~~ — **feito** (2026-12-09, ver §4.4): escolhe um
    ficheiro, substitui as máquinas escolhidas do song atual (padrões, knobs, mixer,
    racks, kit), mantém o conductor e salva como música nova via `rbs::Song::write` +
-   `rbs::Song::merge_machines`.
+   `rbs::Song::merge_machines` (o send do reverb segue a máquina mesclada).
 3. **D9**: o gravador de performance *nova* dentro do plugin (Fase 4b do plano).
 4. **Fase 1b**: o editor de fileira única no single (hoje mostra o painel completo).
 5. **Fase 5**: instalador dos 5 componentes + pluginval no release.

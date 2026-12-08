@@ -2069,8 +2069,9 @@ selected patterns once in pattern mode). A single-machine plugin keeps only its 
 track — the conductor, its row's track and the Master — so each DAW track carries one
 instrument and loading a different `.rbs` per instance merges the songs in the host; the
 rack exports all seven tracks. The notes ride the device channels, the CC lanes ride the
-remote channel (the Standard Mapping's CCs plus the dedicated-FX extension,
-`docs/standard_midi_mapping.md` section 11). The `.rbs` carries its recorded performance
+remote channel (the Standard Mapping's CCs plus the dedicated-FX extension and the
+reverb's sends — D10-RV: CC 8/9/10/1, one per channel, tick 0, only when the song's unit
+is on; `docs/standard_midi_mapping.md` section 11). The `.rbs` carries its recorded performance
 as TRAK events: the Converter emits them as CC lanes — the tick-0 events are the initial
 state, not the DEVL — and gates the notes with the `enabled` events; a short pattern
 repeats inside the bar (step k mod L). The range is the whole arrangement, not the loop

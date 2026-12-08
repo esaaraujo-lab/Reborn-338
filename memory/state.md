@@ -3,6 +3,36 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-09 (T-CUR-RV: o reverb send com fio completo — chunk, UI, CCs in/out; frente `rebirth-curereca`)
+
+- **Descoberta que poupou o motor**: o Studio do sampler arc JÁ acumula o áudio
+  pós-fader dos 4 canais no bus do reverb (`Studio::channel` lê `Settings.sends`) e
+  roda predelay → cortes → convolver → return com width (`Studio::mix`). O fio que
+  faltava era só a FONTE dos valores — nada populava `sends` (ficava `[0.0; 4]`).
+- **4 commits**: `RVRB` no rbs (`a7ad586`: sends dos 4 canais + return, parse leniente
+  → Unknown; o mesclar leva o send com a máquina, herda a unidade à la RKIT) + o byte
+  enabled (`58c57aa`: o toggle On sobrevive ao save/load) → o wire da UI (`da08614`:
+  `document::ReverbState` ida e volta com o chunk, compose ganha `rvrb`, a janela
+  Master ganha On + 4 send sliders + RETURN — o padrão do bitcrusher, `studio_start`
+  reenvia o box; o plugin honors o chunk no `studio_of_doc`) → os CCs (`e22a5d3`).
+- **Redecisão do D10-RV** (lição): o packed-CC de dois nibbles por CC é IMPOSSÍVEL —
+  CC tem 7 bits e o writer mascarou 0x80→0 e 0xf4→116 (o teste parse-back do export
+  pegou). Valeram **CC 8 = 303-1, CC 9 = 303-2, CC 10 = 808, CC 1 = 909**, um por
+  canal raw 0..127: o binário não age em nenhum de 0..6 (§3 do mapping) e o layer
+  tinha CC 1 sem mapear; o return fica no chunk + janela Master. Export: tick 0, só
+  com a unidade on (quem recebe um song sem reverb fica com a unidade off). Input:
+  `Action::Reverb`/`Command::Reverb`, wire 39; um CC movido LIGA a unidade.
+- Gates locais verdes: rbs 48 lib + 4 corpus, ui 247 lib, plugin 50 lib (parse-back
+  novo), player 99 lib (mapping novo), clippy ui/plugin/player, fmt. **O menu suite
+  falha 1 (`the_standalone_has_no_plugin_usage`) — pré-existente, provado por bisect
+  no HEAD limpo (o veredito do CI de 2026-12-09 abaixo já o lista na dívida herdada).**
+- Dívida nova documentada: o knob do send na fileira do mixer precisa de arte de skin
+  (orb-ui-art); a janela Master cobre o ajuste por ora. `/tmp/my-project` é o backing
+  da sandbox (não tocar); o disco de 9.9G estourou 2× nesta frente — `cargo clean` +
+  rebuild seletivo + executáveis de teste já consumidos são o caminho.
+- Próximo agente: T-CUR-D9 (gravador de performance nova, Fase 4b) é a próxima tarefa
+  fechada; o rebase do PR #3 contra o main continua pendente (o main seguiu em UI).
+
 ## 2026-12-09 (veredito do CI do T-CUR-M1: zero regressão, a dívida herdada nos 3 SOs)
 
 - Run **48132646840** (commit `66ed7aa`, o merge): **verde** — fmt, os 4 singles, os
