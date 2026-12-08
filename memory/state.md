@@ -4,7 +4,8 @@
 - Merge no main por fast-forward `0716c35..077f4a4`; deploy Pages run 48089747803 (success, head 077f4a4).
 - Integração: wasm check (`orb-ui --lib`) limpo; fmt (nightly-2026-10-18) limpo — conferido na integração, pois o log de gates não o registrava (ressalva do revisor, resolvida).
 - Ressalva do revisor (não bloqueia): o espremimento 518→366 das fileiras 808/909 da Classic Modern persiste (pré-existente, fora deste escopo). Se o Elton reparar ao vivo, vira follow-up (geometria estreita para 808/909, como foi feito para o 303).
-- Falta: verificação ao vivo (Modern e Classic Modern: 303/808/909/FX creme, 303 da Classic Modern no prata-branco granulado, rótulos legíveis, knobs/botões funcionando).
+- Verificação ao vivo OK (12:13–12:16, browser task): Modern — 303-1/303-2/808/909 creme claro, rack do topo (MASTER, CH1-4, PCF, DELAY, DIST, COMP) creme, rótulos legíveis, PATTERN 3 e CUTOFF respondem; Classic Modern — 303-1/303-2 branco-prateado com grão e gradiente visível (distinto do creme liso), 707/808/909 creme, coluna da direita (MASTER, PCF, DELAY, DIST, COMP) e MIX CH1-4 creme, rótulos legíveis, PATTERN e CUTOFF respondem. Nenhum defeito bloqueante. Observações (fora do escopo, não bloqueiam): a barra superior de transporte continua cinza-azulada escura nas duas skins; no Classic Modern as faixas de título dos FX continuam pretas com texto laranja (os fundos dos painéis estão creme).
+- Item CONCLUÍDO (revisor + QC + gates + merge + deploy + verificação ao vivo). Próximo: 707-padrão (rebase + gates + merge) e 707-automação (aguardando aval do Elton para o rebase).
 
 ## 2026-12-08 (Creme-moderno — branch `creme-moderno`, em andamento)
 
