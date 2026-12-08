@@ -3,6 +3,36 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-08 (Suíte "Rebirth Curereca" — identidade própria, export por máquina e sugestão de instâncias, frente `rebirth-curereca`)
+
+- O pedido do Elton (08/12): a suíte modular paralela chama-se **Rebirth Curereca**; abrir
+  um 303 carrega o .rbs e os racks de efeito daquela faixa; o Converter exporta as
+  automações do equipamento; o segundo 303 é sugerido noutra faixa MIDI; mesclar 2+ .rbs;
+  mods por instância (um mod para o 808, outro para o 909, outro para o 707 na mesma
+  sessão da DAW).
+- `83af3cc` (suite: the Rebirth Curereca identity): rack "Rebirth Curereca Rack", singles
+  "Rebirth Curereca 303/808/909/3-M4T1C", vendor "Rebirth Curereca", 5 GUIDs novos
+  (uuidgen, 2026-12-08) — a suíte instala ao lado dos builds Reborn 338 antigos. Strings
+  de marca: About, títulos da janela/web, portas MIDI virtuais, erro do json, nome do
+  ficheiro do Converter (`Rebirth-Curereca-full.mid`, commit próprio).
+- `57c39f2` (plugin: the single's own track in the Converter and the other-instances
+  suggestion): `FullSong.only` — o single exporta só o conductor + a track da sua máquina
+  + a Master (a mescla acontece na DAW: cada faixa um instrumento, cada instância um .rbs;
+  o rack continua a exportar 7 tracks); `single::row_of` mapeia instância→row; e a
+  sugestão pós-load (`parallel_hint` + janela "as outras instâncias") de abrir outra faixa
+  MIDI e carregar o mesmo ficheiro escolhendo a outra instância.
+- Testes: clip lib 47/47 (o novo `full_song_only...` e o `parallel_hint`), fmt
+  nightly-2026-10-18 limpo. Pendente para o CI: exports/reaper/ui nativos e o clippy wasm —
+  a sandbox encheu o disco de 9.9G (a toolchain 1.99.1 foi reinstalada em `work/rustup`/
+  `work/cargo` após a reciclagem do sandbox; o ALSA foi reconstruído em
+  `work/alsa/prefix` a partir de www.alsa-project.org — o FTP e os mirrors falharam).
+- Fica para as próximas frentes: reverb send como param+CC+lane no export (o motor já tem
+  o bus e o convolver, `studio/bus.rs` — falta o fio: campo na mixer channel, param,
+  CC/espaço (0,1,7 livres ou o Decide do packed-CC), lane no export e knob no mixer);
+  comando File > Mesclar .rbs (a mescla na DAW já funciona com o export por máquina; o
+  `rbs::Song::write` permite a mescla no ficheiro); D9; editor de fileira única (Fase 1b);
+  instalador 5 componentes + pluginval (Fase 5).
+
 ## 2026-12-06 (Suíte VST3 — Fluxo A "Converter para MIDI" pela spec .RBS→MIDI, frente `vst3-suite`, continua)
 
 - `clip::full_song` reescrito pela spec `memory/rbs-para-midi-ableton.md` (dump no
