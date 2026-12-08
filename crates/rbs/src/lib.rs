@@ -1433,6 +1433,65 @@ impl Bcsh {
     }
 }
 
+/// The fork's `RVRB` chunk (suite plan T-CUR-RV, the D10-RV decide of
+/// `memory/vst-plugin-suite-plano.md` §12): the shared reverb's on switch, its
+/// per-channel sends and its return level. Body: `u16` version = 1, then six
+/// bytes — the unit's enabled flag, the send of each mixer channel (by
+/// `CHANNELS`: 303-1, 303-2, 808, 909) and the return level, the sends and the
+/// return each 0..127 (`value / 127` → the knob's 0..1, the same scale the CC
+/// extension of `docs/standard_midi_mapping.md` §11 carries). Absent, the unit
+/// is off (it stays silent), so every old song loads and writes back
+/// unchanged. A parse failure (a bad version, a short body, a send or return
+/// byte over 127) does not fail the song: `Song::parse` keeps the chunk as an
+/// [`Unknown`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rvrb {
+    /// The unit's on switch (the engine's gate for the sends and the return).
+    pub enabled: bool,
+    /// The send of each mixer channel, by `CHANNELS`.
+    pub sends: [u8; 4],
+    /// The unit's return level.
+    pub return_level: u8,
+}
+
+impl Rvrb {
+    /// The only version written and read so far.
+    pub const VERSION: u16 = 1;
+    /// The body length of version 1.
+    pub const SIZE: usize = 8;
+
+    fn parse(c: &RawChunk) -> Result<Self, Error> {
+        let body = c.body;
+        if body.len() != Self::SIZE {
+            return err(
+                "RVRB",
+                c.start - 8,
+                format!("chunk is {} bytes, want {}", body.len(), Self::SIZE),
+            );
+        }
+        if u16::from_le_bytes(body[..2].try_into().unwrap()) != Self::VERSION {
+            return err("RVRB", c.start - 8, "unsupported version");
+        }
+        if body[3..].iter().any(|&v| v > 127) {
+            return err("RVRB", c.start - 8, "a send or return byte is over 127");
+        }
+        Ok(Rvrb {
+            enabled: body[2] != 0,
+            sends: [body[3], body[4], body[5], body[6]],
+            return_level: body[7],
+        })
+    }
+
+    fn build(&self) -> Vec<u8> {
+        let mut out = Vec::with_capacity(Self::SIZE);
+        out.extend_from_slice(&Self::VERSION.to_le_bytes());
+        out.push(u8::from(self.enabled));
+        out.extend_from_slice(&self.sends);
+        out.push(self.return_level);
+        out
+    }
+}
+
 /// The 3-M4T1C's patterns in the `SMPL` chunk: 32 patterns of 194 bytes.
 pub const SMPL_PATTERNS_LEN: usize = 32 * 194;
 /// The 3-M4T1C's parameters in the `SMPL` chunk: the 909's 33 parameter bytes.
@@ -1608,6 +1667,9 @@ pub struct Song {
     /// The fork's `BCSH` chunk when present: the Master Rack's bitcrusher
     /// settings.
     pub bcsh: Option<Bcsh>,
+    /// The fork's `RVRB` chunk when present: the shared reverb's per-channel
+    /// sends and its return level.
+    pub rvrb: Option<Rvrb>,
     pub unknown: Vec<Unknown>,
 }
 
@@ -1710,6 +1772,7 @@ impl Song {
             rgen: None,
             smpl: None,
             bcsh: None,
+            rvrb: None,
             unknown: Vec::new(),
         }
     }
@@ -1724,6 +1787,7 @@ impl Song {
         let (mut head, mut glob, mut usri, mut devl, mut trkl) = (None, None, None, None, None);
         let (mut rkit, mut rack, mut rfxd, mut rgen, mut smpl) = (None, None, None, None, None);
         let mut bcsh = None;
+        let mut rvrb = None;
         let mut unknown = Vec::new();
         for (index, c) in items.iter().enumerate() {
             let dup = || err(&tag_str(&c.tag), c.start - 8, "duplicate chunk");
@@ -1749,6 +1813,7 @@ impl Song {
                 b"RGEN" if rgen.is_some() => dup()?,
                 b"SMPL" if smpl.is_some() => dup()?,
                 b"BCSH" if bcsh.is_some() => dup()?,
+                b"RVRB" if rvrb.is_some() => dup()?,
                 b"RKIT" => match Rkit::parse(c) {
                     Ok(r) => rkit = Some(r),
                     Err(_) => keep_unknown(&mut unknown),
@@ -1771,6 +1836,10 @@ impl Song {
                 },
                 b"BCSH" => match Bcsh::parse(c) {
                     Ok(r) => bcsh = Some(r),
+                    Err(_) => keep_unknown(&mut unknown),
+                },
+                b"RVRB" => match Rvrb::parse(c) {
+                    Ok(r) => rvrb = Some(r),
                     Err(_) => keep_unknown(&mut unknown),
                 },
                 _ if is_cat(c, b"DEVL") && devl.is_some() => dup()?,
@@ -1840,6 +1909,7 @@ impl Song {
             rgen,
             smpl,
             bcsh,
+            rvrb,
             unknown,
         })
     }
@@ -1897,8 +1967,148 @@ impl Song {
         if let Some(bcsh) = &self.bcsh {
             items.push(chunk(b"BCSH", &bcsh.build()?));
         }
+        if let Some(rvrb) = &self.rvrb {
+            items.push(chunk(b"RVRB", &rvrb.build()));
+        }
         Ok(cat(b"RB40", &items))
     }
+
+    /// Replaces the chosen machines of `self` with the other song's (the File >
+    /// Mesclar .rbs command, suite doc §4.4): the machine's parameters and patterns,
+    /// its mixer channel, its automation track and its dedicated FX rack (RFXD);
+    /// a drum machine also brings its explicit kit (RKIT) when the other song has
+    /// one. `smpl` the whole SMPL chunk (the 3-M4T1C's content; the other song
+    /// without one clears ours). `master_fx` the four FX units (delay, PCF, dist,
+    /// comp), their automation tracks and the master channel's level and ids.
+    ///
+    /// Everything else stays as `self` has it: the head, the GLOB conductor (the
+    /// tempo, the loop, the song mode, the mod name), the USRI, the Rack modules,
+    /// the bitcrusher, the unknown chunks. That is the merge's point — the song
+    /// that plays keeps its time, and the machines it chose come from elsewhere.
+    ///
+    /// A dedicated rack follows its machine both ways: the merged machine takes the
+    /// other song's rack when it has one and loses ours when it has none. An
+    /// explicit kit only travels when the other song carries an RKIT chunk; without
+    /// one its drums played its mod's kit, which a merge does not bring (the
+    /// conductor's mod stays ours), so ours stays as it is.
+    pub fn merge_machines(&mut self, from: &Song, which: MergeMachines) {
+        if which.tb303_1 {
+            self.tb303[0] = from.tb303[0].clone();
+            self.mixer.channels[0] = from.mixer.channels[0];
+            self.tracks[1] = from.tracks[1].clone();
+        }
+        if which.tb303_2 {
+            self.tb303[1] = from.tb303[1].clone();
+            self.mixer.channels[1] = from.mixer.channels[1];
+            self.tracks[2] = from.tracks[2].clone();
+        }
+        if which.tr808 {
+            self.tr808 = from.tr808.clone();
+            self.mixer.channels[2] = from.mixer.channels[2];
+            self.tracks[3] = from.tracks[3].clone();
+        }
+        if which.tr909 {
+            self.tr909 = from.tr909.clone();
+            self.mixer.channels[3] = from.mixer.channels[3];
+            self.tracks[4] = from.tracks[4].clone();
+        }
+        if which.smpl {
+            self.smpl = from.smpl.clone();
+        }
+        if which.master_fx {
+            self.delay = from.delay.clone();
+            self.pcf = from.pcf.clone();
+            self.dist = from.dist.clone();
+            self.comp = from.comp.clone();
+            self.mixer.master = from.mixer.master;
+            self.mixer.comp_id = from.mixer.comp_id;
+            self.mixer.pcf_id = from.mixer.pcf_id;
+            self.tracks[5] = from.tracks[5].clone();
+            self.tracks[6] = from.tracks[6].clone();
+            self.tracks[7] = from.tracks[7].clone();
+            self.tracks[8] = from.tracks[8].clone();
+        }
+        // the dedicated racks (owner 0 the first 303, 1 the second, 2 the 808, 3 the
+        // 909, 4 the 3-M4T1C) follow their machines: replace ours with the other's
+        // when it has one, drop ours when it has none
+        let owners = [
+            which.tb303_1.then_some(0u8),
+            which.tb303_2.then_some(1),
+            which.tr808.then_some(2),
+            which.tr909.then_some(3),
+            which.smpl.then_some(4),
+        ];
+        if owners.iter().any(Option::is_some) {
+            let mut entries = self.rfxd.take().map(|r| r.entries).unwrap_or_default();
+            for owner in owners.into_iter().flatten() {
+                let from_rack = from
+                    .rfxd
+                    .as_ref()
+                    .and_then(|r| r.entries.iter().find(|e| e.owner == owner));
+                match from_rack {
+                    Some(fx) => {
+                        if let Some(mine) = entries.iter_mut().find(|e| e.owner == owner) {
+                            mine.fx = fx.fx;
+                        } else {
+                            entries.push(fx.clone());
+                        }
+                    }
+                    None => entries.retain(|e| e.owner != owner),
+                }
+            }
+            self.rfxd = (!entries.is_empty()).then_some(Rfxd { entries });
+        }
+        if (which.tr808 || which.tr909)
+            && let Some(rk) = &from.rkit
+        {
+            let mine = self.rkit.get_or_insert(Rkit {
+                tr808: KitRef::Standard,
+                tr909: KitRef::Standard,
+            });
+            if which.tr808 {
+                mine.tr808 = rk.tr808.clone();
+            }
+            if which.tr909 {
+                mine.tr909 = rk.tr909.clone();
+            }
+        }
+        // The reverb send is the channel's mix property (the fork's RVRB chunk,
+        // T-CUR-RV): it follows the merged machine both ways, like its mixer
+        // channel does. A song that had no reverb inherits the other's unit —
+        // its return level and on switch with it, the way the drum kits' RKIT
+        // does; a song that has one keeps its own unit. The other song without
+        // an RVRB played its merged machines dry, so their sends come over as
+        // off.
+        let merged = [which.tb303_1, which.tb303_2, which.tr808, which.tr909];
+        if merged.iter().any(|&m| m) {
+            let f = from.rvrb.as_ref();
+            let mut mine = self.rvrb.take().unwrap_or(Rvrb {
+                enabled: f.map(|r| r.enabled).unwrap_or(false),
+                sends: [0; 4],
+                return_level: f.map(|r| r.return_level).unwrap_or(0),
+            });
+            for (c, m) in merged.iter().enumerate() {
+                if *m {
+                    mine.sends[c] = f.map(|r| r.sends[c]).unwrap_or(0);
+                }
+            }
+            self.rvrb = mine.sends.iter().any(|&s| s != 0).then_some(mine);
+        }
+    }
+}
+
+/// Which machines a merge brings from the other song (`Song::merge_machines`, the
+/// File > Mesclar .rbs command): one flag per machine the picker offers, plus the
+/// master FX. The four fixed machines always exist in a `.rbs`; the sampler's flag
+/// is offered only when the other song carries an SMPL chunk.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct MergeMachines {
+    pub tb303_1: bool,
+    pub tb303_2: bool,
+    pub tr808: bool,
+    pub tr909: bool,
+    pub smpl: bool,
+    pub master_fx: bool,
 }
 
 // ---------------------------------------------------------- controller names
@@ -2382,6 +2592,102 @@ mod tests {
         assert_eq!(back.write().unwrap(), bad);
     }
 
+    /// RVRB (T-CUR-RV): the reverb's per-channel sends and return round-trip,
+    /// written after BCSH; an unparsable chunk is kept as unknown, like the
+    /// other fork chunks.
+    #[test]
+    fn rvrb_round_trips_and_an_unparsable_one_is_kept_as_unknown() {
+        let mut song = Song::empty();
+        song.rvrb = Some(Rvrb {
+            enabled: true,
+            sends: [90, 0, 64, 20],
+            return_level: 100,
+        });
+        let bytes = song.write().unwrap();
+        let tags: Vec<[u8; 4]> = items(&bytes).into_iter().map(|(t, _)| t).collect();
+        assert_eq!(tags[tags.len() - 1], *b"RVRB", "after BCSH");
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.rvrb, song.rvrb);
+        assert_eq!(back.write().unwrap(), bytes);
+        // a byte over 127: the loader keeps the chunk as unknown, and the save
+        // writes it back unchanged
+        let mut bad = bytes.clone();
+        let at = bad
+            .windows(4)
+            .position(|w| w == b"RVRB")
+            .expect("an RVRB chunk")
+            + 8
+            + 3;
+        bad[at] = 200;
+        let back = Song::parse(&bad).unwrap();
+        assert_eq!(back.rvrb, None);
+        assert_eq!(back.write().unwrap(), bad);
+    }
+
+    /// The merge (the File > Mesclar .rbs command): a merged machine's reverb
+    /// send comes over with its channel, both ways; the unit's return stays
+    /// with the song that has one, and a song without any inherits the other's.
+    #[test]
+    fn the_merge_brings_the_merged_machines_reverb_send() {
+        let mut mine = Song::empty();
+        mine.rvrb = Some(Rvrb {
+            enabled: true,
+            sends: [10, 20, 0, 0],
+            return_level: 80,
+        });
+        let mut other = Song::empty();
+        other.rvrb = Some(Rvrb {
+            enabled: true,
+            sends: [111, 112, 113, 114],
+            return_level: 90,
+        });
+        mine.merge_machines(
+            &other,
+            MergeMachines {
+                tr808: true,
+                ..MergeMachines::default()
+            },
+        );
+        let rv = mine.rvrb.as_ref().unwrap();
+        assert_eq!(
+            rv.sends,
+            [10, 20, 113, 0],
+            "the 808's send came, the rest stayed"
+        );
+        assert_eq!(rv.return_level, 80, "our unit stays");
+
+        // a song without any reverb inherits the other's unit with the send
+        let mut dry = Song::empty();
+        dry.merge_machines(
+            &other,
+            MergeMachines {
+                tr909: true,
+                ..MergeMachines::default()
+            },
+        );
+        let rv = dry.rvrb.as_ref().unwrap();
+        assert_eq!(rv.sends, [0, 0, 0, 114]);
+        assert_eq!(rv.return_level, 90);
+
+        // the other song dry: the merged machine's send goes off, the rest stays
+        let mut mine = Song::empty();
+        mine.rvrb = Some(Rvrb {
+            enabled: true,
+            sends: [10, 20, 30, 40],
+            return_level: 80,
+        });
+        mine.merge_machines(
+            &Song::empty(),
+            MergeMachines {
+                tb303_2: true,
+                ..MergeMachines::default()
+            },
+        );
+        let rv = mine.rvrb.as_ref().unwrap();
+        assert_eq!(rv.sends, [10, 0, 30, 40]);
+        assert_eq!(rv.return_level, 80);
+    }
+
     #[test]
     fn rgen_keeps_an_unparsable_version_byte_for_byte() {
         let mut song = Song::empty();
@@ -2603,5 +2909,309 @@ mod tests {
         assert_eq!(song.unknown.len(), 1);
         assert_eq!(song.unknown[0].tag, *b"RFXD");
         assert_eq!(song.write().unwrap(), odd);
+    }
+
+    // ------------------------------------------------------- the machine merge
+
+    /// The 808 merge (the File > Mesclar .rbs command): the machine's body, its
+    /// mixer channel, its automation track, its dedicated rack and its explicit kit
+    /// come over; the conductor, the other machines and their channels stay.
+    #[test]
+    fn the_808_merge_brings_its_body_channel_track_rack_and_kit() {
+        let mut mine = Song::empty();
+        mine.glob.tempo = 123;
+        mine.glob.mod_name = "Mod A".into();
+        mine.tb303[0].params[0] = 42;
+        mine.tr808.params[0] = 11;
+        let mut other = Song::empty();
+        other.glob.tempo = 200;
+        other.tb303[0].params[0] = 7;
+        other.tr808.params[0] = 99;
+        other.mixer.channels[2].level = 100;
+        other.mixer.channels[0].level = 111;
+        other.tracks[3].events = vec![Event {
+            pos: 48,
+            ctrl: 6,
+            value: 64,
+        }];
+        other.rfxd = Some(Rfxd {
+            entries: vec![RfxdEntry {
+                owner: 2,
+                fx: DedicatedFx {
+                    dist_enabled: true,
+                    dist_amount: 900,
+                    ..DedicatedFx::default()
+                },
+            }],
+        });
+        other.rkit = Some(Rkit {
+            tr808: KitRef::Mod {
+                name: "Acid Test".into(),
+            },
+            tr909: KitRef::Standard,
+        });
+        mine.merge_machines(
+            &other,
+            MergeMachines {
+                tr808: true,
+                ..MergeMachines::default()
+            },
+        );
+        assert_eq!(mine.tr808.params, other.tr808.params);
+        assert_eq!(mine.mixer.channels[2], other.mixer.channels[2]);
+        assert_eq!(mine.tracks[3].events, other.tracks[3].events);
+        assert_eq!(mine.rfxd, other.rfxd);
+        assert_eq!(
+            mine.rkit.as_ref().unwrap().tr808,
+            other.rkit.as_ref().unwrap().tr808
+        );
+        // what the merge does not bring
+        assert_eq!(mine.glob.tempo, 123);
+        assert_eq!(mine.glob.mod_name, "Mod A");
+        assert_eq!(mine.tb303[0].params[0], 42);
+        assert_eq!(mine.mixer.channels[0].level, 0);
+        assert_eq!(mine.mixer.channels[3], other.mixer.channels[3]);
+        assert!(mine.tracks[4].events.is_empty());
+        assert!(mine.smpl.is_none());
+        // the merged song writes and parses back
+        let back = Song::parse(&mine.write().unwrap()).unwrap();
+        assert_eq!(back.tr808.params, mine.tr808.params);
+        assert_eq!(back.rfxd, mine.rfxd);
+    }
+
+    /// The 303 2 merge keeps the conductor, the rack modules and the bitcrusher,
+    /// and brings only its machine: its body, channel, track and rack owner.
+    #[test]
+    fn the_303_2_merge_keeps_the_conductor_and_the_rack_modules() {
+        let mut mine = Song::empty();
+        mine.glob.song_mode = 1;
+        mine.glob.loop_start = 48;
+        mine.glob.loop_end = 480;
+        mine.rack = Some(Rack {
+            entries: vec![RackEntry {
+                kind: RackKind::Tb303,
+                id: 1,
+                kit: None,
+                dedicated: None,
+                level: 800,
+                pan: 500,
+            }],
+        });
+        mine.bcsh = Some(Bcsh {
+            enabled: true,
+            mode: 0,
+            rate: 44100.0,
+            bits: 8.0,
+            mix: 50.0,
+            level_db: 0.0,
+        });
+        mine.tb303[1].params[0] = 5;
+        let mut other = Song::empty();
+        other.glob.song_mode = 0;
+        other.tb303[1].params[0] = 77;
+        other.mixer.channels[1].pan = 90;
+        other.tracks[2].events = vec![Event {
+            pos: 96,
+            ctrl: 2,
+            value: 33,
+        }];
+        other.rfxd = Some(Rfxd {
+            entries: vec![RfxdEntry {
+                owner: 1,
+                fx: DedicatedFx {
+                    pcf_enabled: true,
+                    ..DedicatedFx::default()
+                },
+            }],
+        });
+        mine.merge_machines(
+            &other,
+            MergeMachines {
+                tb303_2: true,
+                ..MergeMachines::default()
+            },
+        );
+        assert_eq!(mine.tb303[1].params[0], 77);
+        assert_eq!(mine.mixer.channels[1].pan, 90);
+        assert_eq!(mine.tracks[2].events, other.tracks[2].events);
+        assert_eq!(mine.rfxd.unwrap().entries[0].owner, 1);
+        // the conductor and the rest stay
+        assert_eq!(mine.glob.song_mode, 1);
+        assert_eq!(mine.glob.loop_start, 48);
+        assert_eq!(mine.glob.loop_end, 480);
+        assert_eq!(
+            mine.rack,
+            Some(Rack {
+                entries: vec![RackEntry {
+                    kind: RackKind::Tb303,
+                    id: 1,
+                    kit: None,
+                    dedicated: None,
+                    level: 800,
+                    pan: 500,
+                }],
+            })
+        );
+        assert!(mine.bcsh.is_some());
+        assert_eq!(mine.tb303[0].params[0], 0);
+        assert!(mine.tracks[1].events.is_empty());
+    }
+
+    /// The sampler merge moves the whole SMPL chunk and its dedicated rack (owner 4)
+    /// when the other song has one; a merged machine the other song has no rack for
+    /// loses ours (the other song's state is the truth for that machine).
+    #[test]
+    fn the_sampler_merge_moves_the_smpl_chunk_and_its_rack() {
+        let mut mine = Song::empty();
+        mine.smpl = Some(smpl_sample());
+        mine.rfxd = Some(Rfxd {
+            entries: vec![
+                RfxdEntry {
+                    owner: 4,
+                    fx: DedicatedFx {
+                        delay_enabled: true,
+                        ..DedicatedFx::default()
+                    },
+                },
+                RfxdEntry {
+                    owner: 0,
+                    fx: DedicatedFx {
+                        pcf_enabled: true,
+                        ..DedicatedFx::default()
+                    },
+                },
+            ],
+        });
+        let mut other = Song::empty();
+        other.smpl = Some(smpl_sample());
+        other.rfxd = Some(Rfxd {
+            entries: vec![RfxdEntry {
+                owner: 4,
+                fx: DedicatedFx {
+                    dist_enabled: true,
+                    ..DedicatedFx::default()
+                },
+            }],
+        });
+        other.tb303[0].params[0] = 3;
+        other.mixer.channels[0].level = 88;
+        mine.merge_machines(
+            &other,
+            MergeMachines {
+                tb303_1: true,
+                smpl: true,
+                ..MergeMachines::default()
+            },
+        );
+        assert_eq!(mine.smpl, other.smpl);
+        assert_eq!(
+            mine.rfxd.as_ref().unwrap().entries,
+            vec![RfxdEntry {
+                owner: 4,
+                fx: DedicatedFx {
+                    dist_enabled: true,
+                    ..DedicatedFx::default()
+                },
+            }],
+            "the sampler's rack came over, the 303's rack went away"
+        );
+        assert_eq!(mine.tb303[0].params[0], 3);
+        assert_eq!(mine.mixer.channels[0].level, 88);
+    }
+
+    /// The master FX merge brings the four units, their tracks and the master
+    /// channel's level and ids; the machines' channels stay.
+    #[test]
+    fn the_master_fx_merge_brings_the_units_and_their_tracks() {
+        let mut mine = Song::empty();
+        mine.mixer.master = 90;
+        let mut other = Song::empty();
+        other.delay.values = vec![1, 2, 3, 4, 5];
+        other.pcf.values = vec![9, 8, 7, 6, 5, 4, 3];
+        other.dist.values = vec![5, 5, 5, 5, 5, 5, 5, 5];
+        other.comp.values = vec![4, 4, 4, 4, 4, 4, 4, 4];
+        other.mixer.master = 120;
+        other.mixer.comp_id = 3;
+        other.mixer.pcf_id = 4;
+        other.tracks[5].events = vec![Event {
+            pos: 24,
+            ctrl: 0,
+            value: 1,
+        }];
+        other.tracks[7].events = vec![Event {
+            pos: 48,
+            ctrl: 1,
+            value: 2,
+        }];
+        mine.merge_machines(
+            &other,
+            MergeMachines {
+                master_fx: true,
+                ..MergeMachines::default()
+            },
+        );
+        assert_eq!(mine.delay.values, other.delay.values);
+        assert_eq!(mine.pcf.values, other.pcf.values);
+        assert_eq!(mine.dist.values, other.dist.values);
+        assert_eq!(mine.comp.values, other.comp.values);
+        assert_eq!(mine.mixer.master, 120);
+        assert_eq!(mine.mixer.comp_id, 3);
+        assert_eq!(mine.mixer.pcf_id, 4);
+        assert_eq!(mine.tracks[5].events, other.tracks[5].events);
+        assert_eq!(mine.tracks[7].events, other.tracks[7].events);
+        assert!(mine.tracks[1].events.is_empty());
+        assert_eq!(mine.mixer.channels[2], other.mixer.channels[2]);
+    }
+
+    /// A kit only travels when the other song carries an RKIT chunk: its drums
+    /// played its mod's kit, and the merge does not bring a mod.
+    #[test]
+    fn the_kit_only_travels_when_the_other_song_has_one() {
+        let mut mine = Song::empty();
+        mine.rkit = Some(Rkit {
+            tr808: KitRef::User {
+                dir: "kits/808-live".into(),
+            },
+            tr909: KitRef::Standard,
+        });
+        let other = Song::empty();
+        mine.merge_machines(
+            &other,
+            MergeMachines {
+                tr808: true,
+                tr909: true,
+                ..MergeMachines::default()
+            },
+        );
+        assert_eq!(
+            mine.rkit.as_ref().unwrap().tr808,
+            KitRef::User {
+                dir: "kits/808-live".into()
+            }
+        );
+        // the other song's explicit kit replaces ours per machine
+        let mut other = Song::empty();
+        other.rkit = Some(Rkit {
+            tr808: KitRef::Standard,
+            tr909: KitRef::Mod {
+                name: "909 Live".into(),
+            },
+        });
+        mine.merge_machines(
+            &other,
+            MergeMachines {
+                tr808: true,
+                tr909: true,
+                ..MergeMachines::default()
+            },
+        );
+        let rkit = mine.rkit.unwrap();
+        assert_eq!(rkit.tr808, KitRef::Standard);
+        assert_eq!(
+            rkit.tr909,
+            KitRef::Mod {
+                name: "909 Live".into()
+            }
+        );
     }
 }

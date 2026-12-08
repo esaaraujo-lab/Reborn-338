@@ -471,7 +471,7 @@ fn the_vst3_factory_has_the_identity() {
         let vt = &*(*f).vtbl;
         let mut fi: PFactoryInfo = std::mem::zeroed();
         assert_eq!((vt.getFactoryInfo)(f, &mut fi), kResultOk);
-        assert_eq!(chars(&fi.vendor), "Reborn 338");
+        assert_eq!(chars(&fi.vendor), "Rebirth Curereca");
         assert_eq!(chars(&fi.url), "https://pingw33n.github.io/OpenRB-338/");
         assert!((vt.countClasses)(f) >= 1);
         let mut f2: *mut c_void = null_mut();
@@ -484,8 +484,9 @@ fn the_vst3_factory_has_the_identity() {
         assert_eq!(((*(*f2).vtbl).getClassInfo2)(f2, 0, &mut ci), kResultOk);
         let cid: Vec<u8> = ci.cid.iter().map(|&c| c as u8).collect();
         assert_eq!(cid, <OrbPlugin as Vst3Plugin>::PLATFORM_VST3_CLASS_ID);
-        // the permanent GUID, as written down once (task-197)
-        let guid: Vec<u8> = "EFAB08AFB39D43998A803DC1F84ED3D6"
+        // the suite's permanent GUID, as written down once (task-197; the Rebirth Curereca
+        // identity, 2026-12-08)
+        let guid: Vec<u8> = "F1427895092541F89E712F6C2BB817D2"
             .as_bytes()
             .chunks(2)
             .map(|h| u8::from_str_radix(std::str::from_utf8(h).unwrap(), 16).unwrap())
@@ -494,10 +495,10 @@ fn the_vst3_factory_has_the_identity() {
         if !cfg!(windows) {
             assert_eq!(cid, guid);
         }
-        assert_eq!(chars(&ci.name), "Reborn 338");
+        assert_eq!(chars(&ci.name), "Rebirth Curereca Rack");
         assert_eq!(chars(&ci.category), "Audio Module Class");
         assert_eq!(chars(&ci.subCategories), "Instrument|Synth");
-        assert_eq!(chars(&ci.vendor), "Reborn 338");
+        assert_eq!(chars(&ci.vendor), "Rebirth Curereca");
         // the About box's version string, not Cargo's 0.1.0 (task-291). The date and minute are
         // not compared with the About box's: the cdylib and this test binary are built at
         // different times, so their build minutes differ. The shape and the git part are.

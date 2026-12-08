@@ -386,6 +386,10 @@ pub struct FullSong<'a> {
     pub patterns: &'a [Vec<u8>; 4],
     /// The MIDI channel (0-based) the Standard Mapping listens on: the CCs go on it.
     pub remote_channel: u8,
+    /// Only this machine's track (the single-machine export, suite plan §6.1): the export
+    /// keeps the conductor, this row's track and the Master, so each DAW track holds one
+    /// instrument and its own master FX. `None`: the whole song's 7 tracks (the rack).
+    pub only: Option<usize>,
 }
 
 /// The file version as the engine compares it (`orb_engine::load::Version::key`).
@@ -1078,6 +1082,17 @@ fn master_notes(song: &rbs::Song, mixer: &[(u32, u8, u8)], fx: [&[(u32, u8, u8)]
 /// static values; the later TRAK events are the lanes.
 fn master_ccs(song: &rbs::Song, timelines: &[Vec<(u32, u8, u8)>; 9]) -> Vec<(u32, u8, u8)> {
     let mut out = vec![(0, 7, song.mixer.master), (0, 108, song.glob.shuffle)];
+    // The shared reverb (T-CUR-RV, the D10-RV decide): one CC per channel's
+    // send, raw 0..127 — 8 the 303-1's, 9 the 303-2's, 10 the 808's and 1 the
+    // 909's (the binary acts on none of 0..6) — from the song's `RVRB` chunk.
+    // A song with the unit off emits none, so the receiving side keeps its
+    // unit off (a moved CC is what turns it on).
+    if let Some(rv) = song.rvrb.as_ref().filter(|r| r.enabled) {
+        out.push((0, 8, rv.sends[0]));
+        out.push((0, 9, rv.sends[1]));
+        out.push((0, 10, rv.sends[2]));
+        out.push((0, 1, rv.sends[3]));
+    }
     let devl = |p: &rbs::Params, ctrls: &[u8]| -> Vec<(u8, u8)> {
         ctrls
             .iter()
@@ -1234,7 +1249,7 @@ pub fn full_song(f: &FullSong) -> Vec<u8> {
         }
     }
     tracks.push(FullTrack {
-        name: "Reborn 338".to_string(),
+        name: "Rebirth Curereca".to_string(),
         channel: 0,
         notes: Vec::new(),
         ccs: Vec::new(),
@@ -1312,6 +1327,18 @@ pub fn full_song(f: &FullSong) -> Vec<u8> {
         tempo_us: None,
         markers: Vec::new(),
     });
+    // the single-machine export keeps the conductor, its machine's track and the Master (the
+    // machine's own master FX): one DAW track, one instrument
+    if let Some(row) = f.only {
+        let keep = row + 1;
+        let last = tracks.len() - 1;
+        tracks = tracks
+            .into_iter()
+            .enumerate()
+            .filter(|&(i, _)| i == 0 || i == keep || i == last)
+            .map(|(_, t)| t)
+            .collect();
+    }
     smf1(&tracks, f.remote_channel)
 }
 

@@ -132,6 +132,12 @@ pub struct App {
     /// them back through [`crate::document::compose`] (`BCSH` chunk). Off by
     /// default, so an old song loads and sounds as before.
     pub bitcrush: orb_engine::bitcrush::BitcrushSettings,
+    /// The shared reverb of the session (suite plan T-CUR-RV): the unit's on
+    /// switch, the four channels' sends and the return. The settings box
+    /// carries them to the engine; the save writes them back through
+    /// [`crate::document::compose`] (`RVRB` chunk). Off by default, so an old
+    /// song loads and sounds as before.
+    pub reverb: crate::document::ReverbState,
     /// The 303 whose GENERATE menu is open (the ORB-338X clone's RNDM button).
     /// None: no menu open.
     pub generate_open: Option<usize>,
@@ -433,6 +439,7 @@ impl App {
             doc: Document::new(),
             modules: Vec::new(),
             bitcrush: Default::default(),
+            reverb: Default::default(),
             generate_open: None,
             #[cfg(feature = "rack-modular")]
             rack_layout: Vec::new(),
@@ -1363,6 +1370,11 @@ impl App {
             lanes: std::array::from_fn(|_| Lane::default()),
             modules: self.modules.clone(),
             bitcrush: self.bitcrush,
+            // the shared reverb (T-CUR-RV): the unit's switch, the four
+            // channels' sends and the return, as the Master window holds them
+            enabled: self.reverb.enabled,
+            sends: self.reverb.sends,
+            return_gain: self.reverb.return_gain,
             #[cfg(feature = "rack-modular")]
             dedicated: self.dedicated_specs(),
             ..orb_engine::studio::Settings::default()
@@ -1485,7 +1497,7 @@ fn capped_hint(pixels: Vec2, max: usize) -> Option<egui::load::SizeHint> {
 
 fn missing_part(name: &str) {
     if art::report_missing(name) {
-        eprintln!("Reborn 338: no art part {name}; drawn as nothing");
+        eprintln!("Rebirth Curereca: no art part {name}; drawn as nothing");
     }
 }
 

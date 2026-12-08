@@ -3,6 +3,173 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-09 (T-CUR-RV: o reverb send com fio completo — chunk, UI, CCs in/out; frente `rebirth-curereca`)
+
+- **Descoberta que poupou o motor**: o Studio do sampler arc JÁ acumula o áudio
+  pós-fader dos 4 canais no bus do reverb (`Studio::channel` lê `Settings.sends`) e
+  roda predelay → cortes → convolver → return com width (`Studio::mix`). O fio que
+  faltava era só a FONTE dos valores — nada populava `sends` (ficava `[0.0; 4]`).
+- **4 commits**: `RVRB` no rbs (`a7ad586`: sends dos 4 canais + return, parse leniente
+  → Unknown; o mesclar leva o send com a máquina, herda a unidade à la RKIT) + o byte
+  enabled (`58c57aa`: o toggle On sobrevive ao save/load) → o wire da UI (`da08614`:
+  `document::ReverbState` ida e volta com o chunk, compose ganha `rvrb`, a janela
+  Master ganha On + 4 send sliders + RETURN — o padrão do bitcrusher, `studio_start`
+  reenvia o box; o plugin honors o chunk no `studio_of_doc`) → os CCs (`e22a5d3`).
+- **Redecisão do D10-RV** (lição): o packed-CC de dois nibbles por CC é IMPOSSÍVEL —
+  CC tem 7 bits e o writer mascarou 0x80→0 e 0xf4→116 (o teste parse-back do export
+  pegou). Valeram **CC 8 = 303-1, CC 9 = 303-2, CC 10 = 808, CC 1 = 909**, um por
+  canal raw 0..127: o binário não age em nenhum de 0..6 (§3 do mapping) e o layer
+  tinha CC 1 sem mapear; o return fica no chunk + janela Master. Export: tick 0, só
+  com a unidade on (quem recebe um song sem reverb fica com a unidade off). Input:
+  `Action::Reverb`/`Command::Reverb`, wire 39; um CC movido LIGA a unidade.
+- Gates locais verdes: rbs 48 lib + 4 corpus, ui 247 lib, plugin 50 lib (parse-back
+  novo), player 99 lib (mapping novo), clippy ui/plugin/player, fmt. **O menu suite
+  falha 1 (`the_standalone_has_no_plugin_usage`) — pré-existente, provado por bisect
+  no HEAD limpo (o veredito do CI de 2026-12-09 abaixo já o lista na dívida herdada).**
+- Dívida nova documentada: o knob do send na fileira do mixer precisa de arte de skin
+  (orb-ui-art); a janela Master cobre o ajuste por ora. `/tmp/my-project` é o backing
+  da sandbox (não tocar); o disco de 9.9G estourou 2× nesta frente — `cargo clean` +
+  rebuild seletivo + executáveis de teste já consumidos são o caminho.
+- Próximo agente: T-CUR-D9 (gravador de performance nova, Fase 4b) é a próxima tarefa
+  fechada; o rebase do PR #3 contra o main continua pendente (o main seguiu em UI).
+
+## 2026-12-09 (veredito do CI do T-CUR-M1: zero regressão, a dívida herdada nos 3 SOs)
+
+- Run **48132646840** (commit `66ed7aa`, o merge): **verde** — fmt, os 4 singles, os
+  validators do bundle (ubuntu + macOS: os .vst3 constroem nos dois), orb sem áudio, wasm32
+  build+renders. **Vermelho** só nos jobs de teste: clippy/test nos 3 SOs e experimental
+  flags (ubuntu).
+- As falhas são EXATAMENTE a dívida herdada, provado por contra-prova: o commit
+  `499e91b` (só .md, zero código) falha no MESMO conjunto, com as mesmas contagens por
+  suite, nos 3 SOs — web_loopback 4 (orb-player), no_alloc 2 (orb-plugin), reaper fixtures
+  1, `the_standalone_has_no_plugin_usage` 1 (orb-ui/tests/menu.rs), part_textures 1,
+  os 6 do wired.rs (experimental flags) e companhia. Nenhuma falha nova do merge; o
+  clippy dos 3 SOs passou (nenhum `error[` no log).
+- Nota para a próxima frente: a dívida de teste do workspace merece um diagnóstico
+  próprio (cada suite uma tarefa), antes ou junto do rebase do PR #3 contra o main.
+
+## 2026-12-09 (T-CUR-M1: o File > Mesclar .rbs dentro do plugin; frente `rebirth-curereca`)
+
+- **File > Mesclar .rbs...** implementado (a 2ª tarefa fechada do roadmap, agora feita):
+  - `rbs::Song::merge_machines(from, MergeMachines)` — a lógica pura do merge (nova struct
+    pública `MergeMachines`: tb303_1, tb303_2, tr808, tr909, smpl, master_fx). A máquina
+    mesclada traz corpo (params+patterns), canal do mixer, track de automação, rack
+    dedicado (RFXD segue a máquina nos DOIS sentidos: a outra substitui a nossa e máquina
+    sem rack na origem perde o nosso) e kit explícito (RKIT só quando a origem tem chunk —
+    sem chunk os drums tocavam o mod da origem, que a mescla não traz, então o nosso
+    fica). `smpl` move o chunk inteiro; `master_fx` traz delay/pcf/dist/comp, as tracks
+    5..8 e o master/comp_id/pcf_id do mixer. O conductor (GLOB: tempo, loop, song mode,
+    mod), head, USRI, RACK e BCSH ficam os da música que toca.
+  - A janela no editor do plugin (`EditorEmbed::begin_merge` via `Embed` trait + estado
+    `PendingMerge`): pick do ficheiro (rfd, filtro .rbs), checkboxes das máquinas (o
+    sampler só aparece quando a origem traz SMPL; FX master sempre), "Mesclar e salvar..."
+    escreve a música nova pelo save dialog com nome por omissão `A + B.rbs`
+    (`merge_default_name`); erro aparece na própria janela. O song que toca NÃO é
+    recarregado — o resultado é ficheiro novo, o usuário abre quando quiser. Menu item
+    depois do Converter, plugin only (`Cmd::MergeRbs`); 1.x recusado (mesma regra do
+    Converter).
+  - `rfd` entrou como dependência direta do orb-plugin (mesma spec do orb-ui: 0.17.2,
+    default-features off, xdg-portal — já estava na árvore via orb-ui).
+- Testes NOVOS: rbs lib 46 (5 do merge: 808 traz corpo/canal/track/rack/kit; 303-2 mantém
+  conductor e Rack; sampler move SMPL+rack; master FX traz unidades+tracks; kit só viaja
+  com RKIT) + round-trip da música mesclada; orb-plugin lib 49 (o parse da origem aceita
+  .rbs e recusa 1.x/garbage; o nome por omissão junta os stems); orb-ui lib 246 inalterado.
+- Gates rodados na sandbox: fmt nightly-2026-10-18 limpo, clippy workspace (exclui single)
+  `-D warnings` VERDE, `cargo test -p rbs -p orb-plugin --lib --features orb-ui/app` verde
+  (o build isolado do plugin segue precisando do workaround do eframe, dívida conhecida).
+  Clippy pegou 3 e foram corrigidos (unused w no loop dos owners → then_some/flatten;
+  DedicatedFx é Copy → sem clone; get_or_insert_with → get_or_insert; needless borrow no
+  set_file_name).
+- Docs no mesmo commit: `docs/plugin.md` §14 ganhou o parágrafo "Mesclar .rbs" + testes;
+  `docs/suite.md` §4.4 reescrito (o comando existe) e o item 2 do roadmap marcado feito;
+  `memory/rebirth-curereca-dev.md` mapa e tarefas atualizados.
+- Próximo agente: **T-CUR-RV** (reverb send) precisa de Decide antes do CC — é o último
+  buraco do export "todas as automações"; depois T-CUR-D9, T-CUR-UI1, T-CUR-P5.
+
+## 2026-12-09 (a documentação do desenvolvimento na pasta do agente; frente `rebirth-curereca`)
+
+- `memory/rebirth-curereca-dev.md` criado — a documentação do desenvolvimento da suíte
+  vive agora na pasta de conhecimento do agente local, ao lado dos planos: o estado da
+  frente com os commits, o mapa pedido→implementado→pendente, a análise das skills
+  (`.claude/agents`) com o responsável por cada item, as próximas tarefas com escopo e
+  aceitação (T-CUR-M1 Mesclar .rbs, T-CUR-RV reverb send, T-CUR-D9, T-CUR-UI1,
+  T-CUR-P5) e as regras da frente. Fontes: `docs/suite.md`, `docs/plugin.md` §14,
+  `memory/vst-plugin-suite-plano.md` e as skills de `.claude/agents`.
+- Estado verificado antes do doc: clone em `rebirth-curereca` sincronizado com
+  `origin/rebirth-curereca` (410725d); `origin/main` seguiu adiante com trabalho de UI
+  (skins creme-moderno, DJ LIVE, radio) que NÃO está no PR #3 — o merge do PR #3
+  precisará do rebase contra esse main (as frentes tocam crates diferentes: main = ui/
+  player/radio, curereca = plugin/export; conflito esperado só em docs e CI).
+- Commit deste registro: a documentação + esta entrada, nada mais (regra: mexer só no
+  que a tarefa pede). Nenhum código tocado nesta sessão até aqui.
+- Próximo agente: seguir a ordem do §4 do documento novo — T-CUR-M1 (Mesclar .rbs,
+  worker) é a próxima tarefa fechada; T-CUR-RV precisa de Decide antes do CC. O PR #3
+  segue aberto para o dono decidir o merge.
+
+## 2026-12-08 (PR #3 — o CI da frente pela primeira vez; 4 dívidas latentes corrigidas, 1 herdada documentada, frente `rebirth-curereca`)
+
+- O PR **#3** (`rebirth-curereca` → `vst3-suite`) aberto no repo **renomeado**:
+  `esaaraujo-lab/Reborn-338` (URLs antigas redirecionam; o remote local atualizado e o
+  credential helper reconfigurado no .git/config após a reciclagem da sandbox).
+- O ci.yml só dispara em push para main e PRs — a frente inteira nunca tinha rodado em
+  CI. O run 1 pegou 4 falhas latentes, todas corrigidas:
+  1. `cargo clippy/test --workspace` constrói o `orb-plugin-single` sem feature (o const
+     assert) → o workspace agora **exclui** o single e um job novo `single` (matriz
+     303/808/909/sampler) dá clippy+exports por feature — **verde nos 4**.
+  2. O `xtask bundle` isolado falhava no eframe (`orb-ui` precisa de app) → o job
+     `plugin validators` passa `--features orb-ui/app` (o xtask já repassa opções de
+     build) — **verde nos 2 SOs**.
+  3. **Símbolos VST3 duplicados** (GetPluginFactory etc.): a unificação de features do
+     workspace liga o `export` do rack e o cdylib do single define os mesmos pontos de
+     entrada → a exclusão do item 1 resolve; o single traz `orb-ui/app` na própria dep.
+  4. Faltavam headers X11 nos jobs Linux (egui-baseview/winit liga -lxcb etc.).
+- Uma tentativa de colocar `orb-ui/app` no default do orb-plugin foi **revertida**
+  (d573656): mudava a unificação de todo o workspace (o `no_alloc` do plugin passou a
+  ver 409 alocações no primeiro process call e o build deixou de casar com o main). O
+  workspace voltou ao comportamento do main; o validator mantém a feature via flag.
+- **Dívida herdada documentada** (não deste PR): o job `experimental flags` falha em 4
+  testes de UI da própria frente (`wired.rs`: double-click de knobs, setas de efeito,
+  rasterização 243×244, `fx_tb303_3.label` — território rack-modular/fx-dedicado). O
+  main está verde porque não tem essas features. E o job workspace (run 5, commit
+  d573656) ainda podia falhar em `web_loopback` (orb-player, snapshot web×nativo) e
+  `no_alloc` — os diffs deste PR não tocam engine/player; se falharem, é dívida dos
+  commits da frente (engine deadband/studio). Ver o veredito do run 48117137379.
+- Documento da suíte salvo: `docs/suite.md` (visão, identidade, fluxos, receita do
+  Ableton Live Mac/Win, testes, roadmap) — cópia para o Elton em
+  `/home/z/my-project/download/SUITE-Rebirth-Curereca.md`.
+- Próximo agente: o PR #3 fica aberto para o dono decidir o merge (a dívida de UI é da
+  frente, o estado dela está nas notas do PR). A sandbox reciclada: toolchain
+  reinstalada em `work/` (o bin do cargo volta com rustup-init; o registry volta no
+  primeiro build com rede para o crates.io).
+
+- O pedido do Elton (08/12): a suíte modular paralela chama-se **Rebirth Curereca**; abrir
+  um 303 carrega o .rbs e os racks de efeito daquela faixa; o Converter exporta as
+  automações do equipamento; o segundo 303 é sugerido noutra faixa MIDI; mesclar 2+ .rbs;
+  mods por instância (um mod para o 808, outro para o 909, outro para o 707 na mesma
+  sessão da DAW).
+- `83af3cc` (suite: the Rebirth Curereca identity): rack "Rebirth Curereca Rack", singles
+  "Rebirth Curereca 303/808/909/3-M4T1C", vendor "Rebirth Curereca", 5 GUIDs novos
+  (uuidgen, 2026-12-08) — a suíte instala ao lado dos builds Reborn 338 antigos. Strings
+  de marca: About, títulos da janela/web, portas MIDI virtuais, erro do json, nome do
+  ficheiro do Converter (`Rebirth-Curereca-full.mid`, commit próprio).
+- `57c39f2` (plugin: the single's own track in the Converter and the other-instances
+  suggestion): `FullSong.only` — o single exporta só o conductor + a track da sua máquina
+  + a Master (a mescla acontece na DAW: cada faixa um instrumento, cada instância um .rbs;
+  o rack continua a exportar 7 tracks); `single::row_of` mapeia instância→row; e a
+  sugestão pós-load (`parallel_hint` + janela "as outras instâncias") de abrir outra faixa
+  MIDI e carregar o mesmo ficheiro escolhendo a outra instância.
+- Testes: clip lib 47/47 (o novo `full_song_only...` e o `parallel_hint`), fmt
+  nightly-2026-10-18 limpo. Pendente para o CI: exports/reaper/ui nativos e o clippy wasm —
+  a sandbox encheu o disco de 9.9G (a toolchain 1.99.1 foi reinstalada em `work/rustup`/
+  `work/cargo` após a reciclagem do sandbox; o ALSA foi reconstruído em
+  `work/alsa/prefix` a partir de www.alsa-project.org — o FTP e os mirrors falharam).
+- Fica para as próximas frentes: reverb send como param+CC+lane no export (o motor já tem
+  o bus e o convolver, `studio/bus.rs` — falta o fio: campo na mixer channel, param,
+  CC/espaço (0,1,7 livres ou o Decide do packed-CC), lane no export e knob no mixer);
+  comando File > Mesclar .rbs (a mescla na DAW já funciona com o export por máquina; o
+  `rbs::Song::write` permite a mescla no ficheiro); D9; editor de fileira única (Fase 1b);
+  instalador 5 componentes + pluginval (Fase 5).
+
 ## 2026-12-06 (Suíte VST3 — Fluxo A "Converter para MIDI" pela spec .RBS→MIDI, frente `vst3-suite`, continua)
 
 - `clip::full_song` reescrito pela spec `memory/rbs-para-midi-ableton.md` (dump no

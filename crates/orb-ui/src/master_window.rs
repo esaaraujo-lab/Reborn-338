@@ -100,6 +100,7 @@ impl App {
         }
         let mut open = true;
         let mut bc = self.bitcrush;
+        let mut rv = self.reverb;
         let snapshot = self.link.as_mut().map(|link| link.player().snapshot());
         let crush_peak = snapshot.map(|s| s.crush_peak).unwrap_or(0.0);
         let meters = snapshot.map(|s| (s.master_peak, s.channel_peak));
@@ -154,6 +155,22 @@ impl App {
                                 ui.painter().rect_filled(rect, 2.0, color);
                             }
                         });
+                        // Reverb (suite plan T-CUR-RV, the D10-RV decide): the
+                        // unit's on switch, the four channels' sends and the
+                        // return level. The values ride the settings box like
+                        // the bitcrusher's do; the save writes them back as
+                        // the song's `RVRB` chunk.
+                        ui.heading("Reverb");
+                        ui.checkbox(&mut rv.enabled, "On");
+                        let channel_labels = ["303-1 send", "303-2 send", "808 send", "909 send"];
+                        for (label, send) in channel_labels.iter().zip(&mut rv.sends) {
+                            let send_label = format!("{label} ({:.0}%)", *send * 100.0);
+                            ui.add(egui::Slider::new(send, 0.0..=1.0).text(send_label));
+                        }
+                        let return_label = format!("RETURN ({:.0}%)", rv.return_gain * 100.0);
+                        ui.add(
+                            egui::Slider::new(&mut rv.return_gain, 0.0..=1.0).text(return_label),
+                        );
                         // the peak meters (best-of-three P0-8): master L/R
                         // and one per channel, each 10 segments over -60 dB
                         // to 0 dB with a CLIP latch. The held peak drives
@@ -211,6 +228,13 @@ impl App {
         if bc != self.bitcrush {
             bc.sanitize();
             self.bitcrush = bc;
+            self.doc.modified = true;
+            self.studio_start();
+        }
+        if rv != self.reverb {
+            rv.sends = rv.sends.map(|v| v.clamp(0.0, 1.0));
+            rv.return_gain = rv.return_gain.clamp(0.0, 1.0);
+            self.reverb = rv;
             self.doc.modified = true;
             self.studio_start();
         }

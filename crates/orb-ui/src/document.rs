@@ -321,6 +321,60 @@ pub fn bitcrush_of(chunk: Option<&rbs::Bcsh>) -> orb_engine::bitcrush::BitcrushS
     }
 }
 
+/// The session's shared reverb (suite plan T-CUR-RV): the unit's on switch,
+/// the four mixer channels' sends and the return level, as the session holds
+/// them. The `RVRB` chunk carries the sends and the return in 0..127 bytes
+/// (the scale the CC extension of `docs/standard_midi_mapping.md` §11 rides);
+/// the settings box takes them as 0..1 floats. Off by default, so an old song
+/// loads and sounds as before; the return's default is audible (80%) so that
+/// raising a send with the unit on is heard at once.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ReverbState {
+    pub enabled: bool,
+    /// The send of each mixer channel, by `CHANNELS` (303-1, 303-2, 808, 909).
+    pub sends: [f64; 4],
+    pub return_gain: f64,
+}
+
+impl Default for ReverbState {
+    fn default() -> Self {
+        ReverbState {
+            enabled: false,
+            sends: [0.0; 4],
+            return_gain: 0.8,
+        }
+    }
+}
+
+/// The `RVRB` chunk of the session's reverb state: `None` when the unit is
+/// off with its sends at zero (the defaults), so a song without a reverb
+/// writes no new chunk and stays byte-identical. A song whose loaded chunk
+/// was all-zero loses it on save, like a default `BCSH` chunk does.
+pub fn rvrb_of(state: &ReverbState) -> Option<rbs::Rvrb> {
+    if !state.enabled && state.sends.iter().all(|&s| s == 0.0) {
+        return None;
+    }
+    let byte = |v: f64| (v.clamp(0.0, 1.0) * 127.0).round() as u8;
+    Some(rbs::Rvrb {
+        enabled: state.enabled,
+        sends: state.sends.map(byte),
+        return_level: byte(state.return_gain),
+    })
+}
+
+/// The session's reverb state of a song's `RVRB` chunk: the defaults when the
+/// song has none.
+pub fn reverb_of(chunk: Option<&rbs::Rvrb>) -> ReverbState {
+    let Some(c) = chunk else {
+        return ReverbState::default();
+    };
+    ReverbState {
+        enabled: c.enabled,
+        sends: c.sends.map(|v| f64::from(v) / 127.0),
+        return_gain: f64::from(c.return_level) / 127.0,
+    }
+}
+
 /// A composed song as a standard `.rbs`: every fork chunk stripped (RKIT, RACK,
 /// RFXD, RGEN, SMPL and the `.rbsx`'s OGEN), so the four devices are
 /// byte-identical to the song as saved and a plain ReBirth opens it. Unknown
@@ -333,6 +387,7 @@ pub fn standard_rbs(song: &rbs::Song) -> rbs::Song {
     song.rgen = None;
     song.smpl = None;
     song.bcsh = None;
+    song.rvrb = None;
     song.unknown.retain(|u| u.tag != crate::rbsx::TAG);
     song
 }
@@ -344,7 +399,8 @@ pub fn standard_rbs(song: &rbs::Song) -> rbs::Song {
 /// `RGEN` chunk, `None` when nothing is set); `smpl` is the sampler's state (the
 /// `SMPL` chunk, `None` when the sampler is empty); `bcsh` is the Master Rack's
 /// bitcrusher settings (the `BCSH` chunk, `None` when the unit is off with its
-/// defaults).
+/// defaults); `rvrb` is the shared reverb's state (the `RVRB` chunk, `None`
+/// when the unit is off with its sends at zero).
 #[allow(clippy::too_many_arguments)]
 pub fn compose(
     base: &rbs::Song,
@@ -356,6 +412,7 @@ pub fn compose(
     rgen: Option<rbs::Rgen>,
     smpl: Option<rbs::Smpl>,
     bcsh: Option<rbs::Bcsh>,
+    rvrb: Option<rbs::Rvrb>,
 ) -> rbs::Song {
     let mut s = base.clone();
     // What the load made of the file's bytes, for a file of the current version: a controller
@@ -531,6 +588,9 @@ pub fn compose(
     // The Master Rack's bitcrusher settings ride in the `BCSH` chunk; a unit off
     // with its defaults writes no chunk.
     s.bcsh = bcsh;
+    // The shared reverb's state rides in the `RVRB` chunk; a unit off with its
+    // sends at zero writes no chunk.
+    s.rvrb = rvrb;
     s.rkit = if mod_name == base.glob.mod_name {
         base.rkit.clone()
     } else {
@@ -542,6 +602,46 @@ pub fn compose(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The `RVRB` chunk and the session's reverb state convert both ways, and
+    /// a unit off with its sends at zero writes no chunk (the defaults rule).
+    #[test]
+    fn the_reverb_state_and_its_chunk_convert_both_ways() {
+        // the defaults: no chunk, and the chunk of None is the defaults back
+        assert_eq!(rvrb_of(&ReverbState::default()), None);
+        assert_eq!(reverb_of(None), ReverbState::default());
+        // a wet session: the chunk carries the state in 0..127 bytes
+        let state = ReverbState {
+            enabled: true,
+            sends: [0.5, 0.0, 1.0, 0.25],
+            return_gain: 0.8,
+        };
+        let chunk = rvrb_of(&state).unwrap();
+        assert!(chunk.enabled);
+        assert_eq!(chunk.sends, [64, 0, 127, 32]);
+        assert_eq!(chunk.return_level, 102);
+        // the chunk back to a state: within the byte quantization's half step
+        let back = reverb_of(Some(&chunk));
+        for (b, a) in back.sends.iter().zip(state.sends) {
+            assert!((b - a).abs() <= 1.0 / 254.0);
+        }
+        assert!((back.return_gain - state.return_gain).abs() <= 1.0 / 254.0);
+        // a song whose loaded chunk was all-zero and off loses it on save
+        let dry = ReverbState {
+            enabled: false,
+            sends: [0.0; 4],
+            return_gain: 0.4,
+        };
+        assert_eq!(rvrb_of(&dry), None);
+        // a unit on with its sends at zero keeps the chunk (the switch is a state)
+        assert!(
+            rvrb_of(&ReverbState {
+                enabled: true,
+                ..ReverbState::default()
+            })
+            .is_some()
+        );
+    }
 
     /// The web page's New -> Save (picker) -> Save: the second Save writes to the chosen file
     /// without asking, and the title's name is the chosen file's (task-327).

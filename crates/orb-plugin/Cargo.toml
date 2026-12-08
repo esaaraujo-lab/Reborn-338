@@ -15,6 +15,9 @@ crate-type = ["cdylib", "lib"]
 # The VST3 entry points (`GetPluginFactory`, `ModuleEntry`, `ModuleExit`): on by default, so
 # the rack bundle exports them; orb-plugin-single turns them off, so its own export (for the
 # single plugin) is the only one in its cdylib — two exports in one library do not link.
+# The bundle builds pass the editor's feature themselves (`cargo xtask bundle orb-plugin
+# --features orb-ui/app`): it stays off here so the workspace's feature unification does
+# not shift what the other members build with.
 default = ["export"]
 export = []
 
@@ -54,6 +57,9 @@ raw-window-handle = "0.6.2"
 # the tree already through nice-plug-egui.
 egui-wgpu = { version = "0.37.0", default-features = false }
 log = "0.4.29"
+# The merge's file dialogs (the File > Mesclar .rbs command): the same crate and feature set
+# as orb-ui's own dialogs (it is in the tree through orb-ui already).
+rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6.4"

@@ -293,8 +293,9 @@ The original has no dedicated FX rack per machine (Module 5, Passo 5), so no CC 
 knobs. The extension below is Reborn's own, on the CCs the original leaves free — **not**
 the range above 82: CC 83..92 are the 909's controllers 20..29 (section 2.4) and CC
 94..108 are the Master FX and shuffle (section 3). The truly free CCs are 0..6, 8..10 and
-109..119; of those, 0 is bank select, 1 the mod wheel and 7 the Master level, and 120..127
-are the channel-mode messages, so the extension uses 2..6 and 109..119. It is a **proposal**
+109..119; of those, 0 is bank select and 7 the Master level, and 120..127 are the
+channel-mode messages, so the extension uses 2..6 and 109..119, and the reverb's sends
+ride 1 and 8..10 (D10-RV, below). It is a **proposal**
 (Decide D10 of the VST3 suite plan, `memory/vst-plugin-suite-plano.md` §12): the table is
 public once a release ships it, so it needs Elton's confirmation before it is relied on.
 
@@ -310,23 +311,31 @@ wire code 38), so a "Converter para MIDI" export round-trips.
 | 808 | 117 | 118 | 119 | 2 |
 | 909 | 3 | 4 | 5 | 6 |
 
-CC 8, 9 and 10 are reserved for the extension's next knobs (for example the compressor
-threshold or the dedicated enable). What has no CC yet, and is a gap, not an oversight: the
+The shared reverb's sends (suite plan T-CUR-RV, Decide D10-RV) ride one CC per channel,
+raw 0..127 to the knob's 0..1 (`value / 127`): CC 8 the 303-1's, CC 9 the 303-2's, CC 10
+the 808's and CC 1 the 909's. CC 1 was the audit's mod-wheel reservation by convention
+only — section 3 gives the binary no handler for any of 0..6, and orb's layer had mapped
+none of them. The unit's on switch and its return level have no CC: they ride the song's
+`RVRB` chunk and the Master Rack window. A moved send CC turns the unit on. The input
+side reads them back (`orb-player/src/midi.rs`: `Action::Reverb`, `Command::Reverb`, wire
+code 39), and the Converter emits the four tick-0 CCs from the song's `RVRB` chunk when
+the unit is on — a song with it off emits none, so the receiving side keeps its unit off.
+
+What has no CC yet, and is a gap, not an oversight: the
 rack's other knobs (PCF Q/decay/pattern, delay steps/pan, distortion shape, the
 compressor's ratio/threshold) and the enabled flags — none of those travel in MIDI today.
 
 The mixer routing (CompId/PcfId, the channel on/dist) and the FX on/off switches travel as
 the map's own notes (section 4), not as CCs: there is no free CC left for them (2..6 and
-109..119 are the dedicated knobs above, 8..10 are reserved, 0/1 are bank select and the
-mod wheel). The "Converter para MIDI" button emits them on the remote channel as toggle
+109..119 are the dedicated knobs above, 1 and 8..10 are the reverb's sends, 0 is bank
+select). The "Converter para MIDI" button emits them on the remote channel as toggle
 notes — 74..77 for the FX on/off, 78+4c for the channel on/off, 79+4c for the channel dist,
 80+4c for the PCF id (c the channel, id c+1), 81+4c for the compressor id (c the channel,
 id c+2), 94 for the master compressor — one note per change of value, plus the tick-0
 notes that bring the importer from its initial state (`State::default`: the channels on,
 dist off, PCF/compressor id 0, the effects off) to the song's initial state. A packed-CC
 alternative (8 = the dist mask, 9 = PCF id + 6 * compressor id, 10 = the FX-enabled mask)
-would need the reserved CCs and is less legible than the notes; it stays a proposed Decide
-(D10 follow-up) for Elton.
+is dead: D10-RV spent those CCs on the reverb's sends, and the routing stays notes.
 
 The "Converter para MIDI" button exports the whole song (section 2's and 3's CCs above,
 plus this table, plus the section-4 toggle notes): the `.rbs` carries its recorded

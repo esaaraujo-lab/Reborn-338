@@ -98,6 +98,10 @@ pub enum Cmd {
     /// File > Converter para MIDI... (a plugin's editor only, suite plan §6.1): the whole
     /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
     ConvertFullMidi,
+    /// File > Mesclar .rbs... (a plugin's editor only, suite doc §4.4): replaces the chosen
+    /// machines of the plugin's song with another song's and saves the result as a new .rbs;
+    /// the conductor stays. The merge dialog is the plugin editor's.
+    MergeRbs,
     /// File > Info: the current song's information window.
     Info,
     /// Help > Keyboard Shortcuts.
@@ -839,6 +843,9 @@ impl App {
         // the Master Rack's bitcrusher comes with the song too (its BCSH chunk):
         // a song without one loads it off with its defaults
         self.bitcrush = document::bitcrush_of(opened.source.bcsh.as_ref());
+        // the shared reverb comes with the song too (its RVRB chunk): a song
+        // without one loads the unit off with its defaults
+        self.reverb = document::reverb_of(opened.source.rvrb.as_ref());
         // the 3-M4T1C comes with the song too (its SMPL chunk): its patterns,
         // parameters and samples land on the panel, each sample decoded into the
         // player; a song without one loads the sampler empty. A lane over the
@@ -1113,6 +1120,7 @@ impl App {
             document::rgen_of(&gen_state),
             document::smpl_of(&self.panel),
             document::bcsh_of(&self.bitcrush),
+            document::rvrb_of(&self.reverb),
         );
         // the `.rbsx`'s OGEN chunk: only an `.rbsx` carries it (its GENERATE settings
         // and the lines the Reborn does not own yet); an `.rbs`/`.rbse` keeps the
@@ -1406,6 +1414,20 @@ impl App {
         crate::web::write_target(crate::web::SaveFor::StandardRbs, &target, bytes);
     }
 
+    /// File > Mesclar .rbs... (a plugin's editor only, suite doc §4.4): the merge lives in
+    /// the plugin's editor — the song to merge into is the plugin's, and its dialog window
+    /// draws over the panel like the single-machine picker's. The plugin never runs on the
+    /// web, so there is no web branch.
+    fn merge_rbs(&mut self) {
+        let name = self.doc.name();
+        let Some(e) = self.embed() else {
+            return;
+        };
+        if let Err(e) = e.begin_merge(&name) {
+            self.fail(e);
+        }
+    }
+
     /// File > Converter para MIDI... (a plugin's editor only, suite plan §6.1): the whole
     /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
     /// The plugin never runs on the web, so there is no web branch.
@@ -1426,7 +1448,7 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let Some(path) = rfd::FileDialog::new()
-                .set_file_name("Reborn-338-full.mid")
+                .set_file_name("Rebirth-Curereca-full.mid")
                 .add_filter("MIDI", &["mid", "midi"])
                 .save_file()
             else {
@@ -1697,6 +1719,7 @@ impl App {
                 self.web_export_standard_rbs();
             }
             Cmd::ConvertFullMidi => self.convert_full_midi(),
+            Cmd::MergeRbs => self.merge_rbs(),
             Cmd::Info => self.show_info(),
             Cmd::KeyHelp => self.show_key_help(),
             Cmd::Master => self.show_master(),
@@ -2516,17 +2539,18 @@ impl App {
     /// The text of the window's title: the song's name, marked when modified.
     pub fn title_text(&self) -> String {
         format!(
-            "Reborn 338 - {}{}",
+            "Rebirth Curereca Rack - {}{}",
             self.doc.name(),
             if self.doc.modified { " *" } else { "" }
         )
     }
 
-    /// The web page's title (task-326): the song first, `<song> - Reborn 338`, or
-    /// `<song>* - Reborn 338` when modified. The native window's is [`App::title_text`].
+    /// The web page's title (task-326): the song first, `<song> - Rebirth Curereca Rack`, or
+    /// `<song>* - Rebirth Curereca Rack` when modified. The native window's is
+    /// [`App::title_text`].
     pub fn page_title_text(&self) -> String {
         format!(
-            "{}{} - Reborn 338",
+            "{}{} - Rebirth Curereca Rack",
             self.doc.name(),
             if self.doc.modified { "*" } else { "" }
         )
@@ -2683,6 +2707,12 @@ impl App {
             // the whole song as a type-1 MIDI file (a plugin's editor only, suite plan §6.1)
             if plugin && item(ui, "Converter para MIDI...", None) {
                 *cmd = Some(Cmd::ConvertFullMidi);
+                ui.close();
+            }
+            // the modular merge (a plugin's editor only, suite doc §4.4): another song's
+            // machines replace the chosen ones of the song that plays, saved as a new song
+            if plugin && item(ui, "Mesclar .rbs...", None) {
+                *cmd = Some(Cmd::MergeRbs);
                 ui.close();
             }
             if plugin {
@@ -3005,7 +3035,7 @@ pub const INIT_SONG_TEXT: &str =
 /// The items of the Help menu, in order.
 const HELP_ITEMS: &[(&str, Cmd)] = &[
     ("Keyboard Shortcuts...", Cmd::KeyHelp),
-    ("About Reborn 338...", Cmd::About),
+    ("About Rebirth Curereca Rack...", Cmd::About),
 ];
 
 /// A menu item with its shortcut; true when clicked (the menu closes).

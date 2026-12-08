@@ -69,17 +69,22 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
           sudo docker image prune --force
-      # the workspace builds orb-play, orb-ui and orb-plugin, which link cpal
-      - name: Install the ALSA headers (cpal)
+      # the workspace builds orb-play, orb-ui and orb-plugin, which link cpal and the X11
+      # stack (egui-baseview/winit of the editor and of the vst-host feature)
+      - name: Install the ALSA and X11 headers (cpal, egui-baseview)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
       - name: Install LLVM (bindgen of asio-sys, the ASIO build; task-193)
         if: runner.os == 'Windows' && runner.arch == 'X64'
         shell: bash
         run: scripts/install-llvm-windows.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked --no-fail-fast
+      # the workspace build excludes orb-plugin-single: its cdylib defines the VST3 entry
+      # points itself, and the workspace's feature unification turns the rack's `export` on
+      # (the rack's default), so both would define GetPluginFactory — the link fails. The
+      # single gets its own job below, one per feature, which is the coverage it needs.
+      - run: cargo clippy --workspace --exclude orb-plugin-single --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --exclude orb-plugin-single --locked --no-fail-fast
 
   experimental:
     # The build flags (ROADMAP §5.10, docs/building.md "Build flags"): every flag on at
@@ -90,13 +95,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install the ALSA headers (cpal)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev
+      - name: Install the ALSA and X11 headers (cpal, the vst-host feature's link)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: experimental
       - run: cargo clippy --locked -p orb-ui --all-targets --features rack-modular,skin-nova,fx-dedicado,vst-host -- -D warnings
       - run: cargo test --locked --no-fail-fast -p orb-ui --features rack-modular,skin-nova,fx-dedicado,vst-host
+
+  single:
+    # The four single-machine plugins (the Rebirth Curereca suite): the crate is exactly one
+    # plugin per feature set (the assert in its lib.rs), so the workspace cannot build them
+    # and they get their own job, one build per feature — clippy and the exports test (the
+    # factory identity: own name, own class id, never the rack's).
+    name: single (${{ matrix.feature }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        feature: [303, 808, 909, sampler]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the ALSA and X11 headers (cpal, egui-baseview)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: single-${{ matrix.feature }}
+      - run: cargo clippy --locked -p orb-plugin-single --all-targets --features ${{ matrix.feature }} -- -D warnings
+      - run: cargo test --locked --no-fail-fast -p orb-plugin-single --features ${{ matrix.feature }}
 
   cli:
     # orb builds, tests and renders on a Linux machine with no audio libraries (task-296): the
@@ -146,7 +172,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: plugin
-      - run: cargo xtask bundle orb-plugin --release
+      - run: cargo xtask bundle orb-plugin --release --features orb-ui/app
       - run: scripts/validate-plugin.sh
       - run: scripts/test-pkg-scripts.sh
 

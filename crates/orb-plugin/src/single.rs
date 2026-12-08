@@ -110,6 +110,21 @@ pub fn pick_fixed(kind: Kind) -> Pick {
     }
 }
 
+/// The song row the instance plays (the Converter's `only`, suite plan §6.1): the 303s are
+/// rows 0/1, the drums row 2, the sampler row 4 (its track is named, with no device notes);
+/// a module instance has no row of its own (`None`: export the whole song).
+pub fn row_of(kind: Kind, instance: Single) -> Option<usize> {
+    let Single::Fixed(i) = instance else {
+        return None;
+    };
+    Some(match kind {
+        Kind::Tb303 => i,
+        Kind::Tr808 => 2,
+        Kind::Tr909 => 3,
+        Kind::Sampler => 4,
+    })
+}
+
 /// A pattern with no length: the frame plays it as silence (frame/mod.rs: the step
 /// function also handles a pattern of no length).
 fn empty_303() -> rbs::Pattern303 {

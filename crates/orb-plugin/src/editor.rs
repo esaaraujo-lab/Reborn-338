@@ -1156,6 +1156,12 @@ pub struct EditorEmbed {
     /// A song waiting for the single-machine picker (D7): the file's bytes, the instances
     /// of this plugin's kind in it, and the selected one (the first, pre-selected).
     pending_single: Option<(Vec<u8>, Vec<crate::single::Single>, usize)>,
+    /// The parallel-suite suggestion after a load (the modular ask): the song's other
+    /// instances of this kind, each one in its own DAW track.
+    hint: Option<String>,
+    /// The merge dialog's waiting state (the File > Mesclar .rbs command): the other
+    /// song parsed, and the machines its checkboxes bring.
+    merge: Option<PendingMerge>,
     /// The way to the host's resize request.
     route: Option<HostRoute>,
     /// Where a pattern drag-out leaves its clip for the native drag (`None`: no drag-out).
@@ -1169,6 +1175,8 @@ impl EditorEmbed {
             gui,
             pending: None,
             pending_single: None,
+            hint: None,
+            merge: None,
             route: None,
             drag: None,
         }
@@ -1220,6 +1228,24 @@ pub fn clip_controls(values: &[i32; params::COUNT]) -> clip::Controls {
     c
 }
 
+/// The merge dialog's waiting state (the File > Mesclar .rbs command, suite doc §4.4):
+/// the other song parsed, its file's stem, the machines the checkboxes bring, and the
+/// last error of a save (the dialog stays open to show it).
+struct PendingMerge {
+    /// The song that plays, its file's name: the merged file's default name's first half.
+    current_name: String,
+    /// The other song, as parsed from the chosen file.
+    other: rbs::Song,
+    /// The other file's stem, for the dialog's text and the default name.
+    other_name: String,
+    /// The machines to bring.
+    which: rbs::MergeMachines,
+    /// The other song carries an SMPL chunk: the sampler row is offered.
+    sampler: bool,
+    /// The last error of a merge or a save, shown in the dialog until it goes away.
+    error: Option<String>,
+}
+
 impl EditorEmbed {
     /// A file holding the instance's mod: the one the editor chose, else a copy of the state's
     /// bytes in the temporary folder (the 808's mod window and Mods > Info read the file).
@@ -1252,6 +1278,139 @@ impl EditorEmbed {
             }
         }
         self.pending = Some(changes);
+    }
+
+    /// The parallel-suite suggestion (the modular ask): one window with the hint, Ok closes.
+    fn show_hint(&mut self, ui: &mut egui::Ui) {
+        let Some(hint) = self.hint.clone() else {
+            return;
+        };
+        let mut close = false;
+        egui::Window::new("Rebirth Curereca — as outras instâncias")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .show(ui.ctx(), |ui| {
+                ui.label(hint);
+                if ui.button("Ok").clicked() {
+                    close = true;
+                }
+            });
+        if close {
+            self.hint = None;
+        }
+    }
+
+    /// The merge dialog (the File > Mesclar .rbs command, suite doc §4.4): the chosen
+    /// machines of the other file replace the same machines of the song that plays, and
+    /// "Mesclar e salvar..." writes the result as a new .rbs. The conductor — the tempo,
+    /// the loop, the song mode, the mod — stays the plugin's; the other file's dedicated
+    /// racks (RFXD), kits (RKIT) and SMPL come with their machines.
+    fn show_merge(&mut self, ui: &mut egui::Ui) {
+        let Some(pending) = &mut self.merge else {
+            return;
+        };
+        let mut save = false;
+        let mut cancel = false;
+        egui::Window::new("Rebirth Curereca — mesclar .rbs")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .show(ui.ctx(), |ui| {
+                ui.label(format!(
+                    "As máquinas escolhidas de \"{}\" substituem as mesmas deste plugin; o \
+                     conductor (tempo, loop, mod) fica o daqui e o resultado é salvo como \
+                     música nova.",
+                    pending.other_name
+                ));
+                ui.checkbox(&mut pending.which.tb303_1, "303 1");
+                ui.checkbox(&mut pending.which.tb303_2, "303 2");
+                ui.checkbox(&mut pending.which.tr808, "808");
+                ui.checkbox(&mut pending.which.tr909, "909");
+                if pending.sampler {
+                    ui.checkbox(
+                        &mut pending.which.smpl,
+                        "Sampler 3-M4T1C (a faixa SMPL inteira)",
+                    );
+                }
+                ui.checkbox(
+                    &mut pending.which.master_fx,
+                    "FX master (delay, PCF, dist, comp)",
+                );
+                if let Some(e) = &pending.error {
+                    ui.colored_label(egui::Color32::RED, e);
+                }
+                ui.horizontal(|ui| {
+                    if ui.button("Mesclar e salvar...").clicked() {
+                        save = true;
+                    }
+                    if ui.button("Cancelar").clicked() {
+                        cancel = true;
+                    }
+                });
+            });
+        if cancel {
+            self.merge = None;
+        } else if save {
+            self.save_merge();
+        }
+    }
+
+    /// Merges the dialog's machines into the song that plays and saves it: the song's bytes
+    /// parsed anew, the machines brought, the writer's bytes to the save dialog. A cancelled
+    /// save keeps the dialog; an error shows in it ([`PendingMerge::error`]).
+    fn save_merge(&mut self) {
+        let bytes = match self.params.song() {
+            Some(b) => b,
+            None => {
+                if let Some(pending) = &mut self.merge {
+                    pending.error = Some("nenhuma música carregada para mesclar".into());
+                }
+                return;
+            }
+        };
+        let mut mine = match parse_merge_source(&bytes) {
+            Ok(s) => s,
+            Err(e) => {
+                if let Some(pending) = &mut self.merge {
+                    pending.error = Some(e);
+                }
+                return;
+            }
+        };
+        let (which, current, other) = match &self.merge {
+            Some(pending) => (
+                pending.which,
+                pending.current_name.clone(),
+                pending.other_name.clone(),
+            ),
+            None => return,
+        };
+        mine.merge_machines(&self.merge.as_ref().unwrap().other, which);
+        let out = match mine.write() {
+            Ok(b) => b,
+            Err(e) => {
+                if let Some(pending) = &mut self.merge {
+                    pending.error = Some(format!("a música mesclada não pôde ser escrita: {e}"));
+                }
+                return;
+            }
+        };
+        let Some(path) = rfd::FileDialog::new()
+            .set_file_name(merge_default_name(&current, &other))
+            .add_filter("ReBirth song", &["rbs"])
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, &out) {
+            Ok(()) => self.merge = None,
+            Err(e) => {
+                if let Some(pending) = &mut self.merge {
+                    pending.error = Some(format!("{}: cannot write: {e}", path.display()));
+                }
+            }
+        }
     }
 }
 
@@ -1297,6 +1456,35 @@ impl Embed for EditorEmbed {
         Ok(())
     }
 
+    /// File > Mesclar .rbs... (suite doc §4.4): the user picks the other song; its machines
+    /// fill the dialog's checkboxes ([`EditorEmbed::show_merge`]) and saving writes the
+    /// merged song as a new .rbs. `song_name` is the song that plays, its file's name, for
+    /// the merged file's default name. A cancelled picker opens nothing.
+    fn begin_merge(&mut self, song_name: &str) -> Result<(), String> {
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("ReBirth song", &["rbs"])
+            .pick_file()
+        else {
+            return Ok(());
+        };
+        let bytes =
+            std::fs::read(&path).map_err(|e| format!("{}: cannot read: {e}", path.display()))?;
+        let other = parse_merge_source(&bytes)?;
+        let other_name = path
+            .file_stem()
+            .map_or_else(|| "song".into(), |s| s.to_string_lossy().into_owned());
+        let sampler = other.smpl.is_some();
+        self.merge = Some(PendingMerge {
+            current_name: song_name.into(),
+            other,
+            other_name,
+            which: rbs::MergeMachines::default(),
+            sampler,
+            error: None,
+        });
+        Ok(())
+    }
+
     /// The whole song as a type-1 MIDI file (the "Converter para MIDI" button, suite plan
     /// §6.1): the song's patterns as edited.
     fn convert_full_song(&mut self) -> Result<Vec<u8>, String> {
@@ -1318,10 +1506,18 @@ impl Embed for EditorEmbed {
             }
         };
         let patterns = self.params.patterns();
+        // the single-machine plugin exports its own machine's track (suite plan §6.1); the
+        // rack exports the whole song
+        let only = self
+            .params
+            .kind()
+            .zip(self.params.instance())
+            .and_then(|(k, i)| crate::single::row_of(k, i));
         let f = crate::clip::FullSong {
             song: &song,
             patterns: &patterns,
             remote_channel: self.params.shared().remote_channel(),
+            only,
         };
         Ok(crate::clip::full_song(&f))
     }
@@ -1346,6 +1542,8 @@ impl Embed for EditorEmbed {
     /// load from the song that waits. The first is pre-selected; Carregar loads it, Cancelar
     /// keeps the song that plays.
     fn show_windows(&mut self, ui: &mut egui::Ui) {
+        self.show_hint(ui);
+        self.show_merge(ui);
         let Some((_bytes, instances, selected)) = &mut self.pending_single else {
             return;
         };
@@ -1385,9 +1583,16 @@ impl Embed for EditorEmbed {
         if cancel {
             self.pending_single = None;
         } else if let Some(instance) = load {
-            let (bytes, _, _) = self.pending_single.take().unwrap();
+            let (bytes, instances, selected) = self.pending_single.take().unwrap();
             match self.params.load_song_single(bytes, instance) {
-                Ok(changes) => self.sync_params(changes),
+                Ok(changes) => {
+                    self.sync_params(changes);
+                    // the suite's modular ask: the song's other instances of this kind load
+                    // in their own DAW tracks (the second 303, the rack modules)
+                    if let Some(hint) = parallel_hint(kind, &instances, selected) {
+                        self.hint = Some(hint);
+                    }
+                }
                 Err(e) => {
                     // the panel shows the error at the next refresh (take_error)
                     self.params.fail_load(e);
@@ -1457,12 +1662,89 @@ impl Embed for EditorEmbed {
     }
 }
 
+/// The other song of a merge, parsed: a `.rbs` only — a ReBirth 1.x song has no machines
+/// to bring in this format (the same limit the Converter states). The error goes back to
+/// the caller: the menu's error box on the pick, the dialog's own on the save.
+fn parse_merge_source(bytes: &[u8]) -> Result<rbs::Song, String> {
+    match rbs::Song::parse(bytes) {
+        Ok(s) => Ok(s),
+        Err(e) => {
+            if rbs::rb1x::is_1x(bytes) {
+                return Err(
+                    "a mescla precisa de um .rbs; músicas do ReBirth 1.x não mesclam ainda".into(),
+                );
+            }
+            Err(format!("not a valid .rbs song: {e}"))
+        }
+    }
+}
+
+/// The merged song's default file name: both songs' stems, `A + B.rbs` — the merge's
+/// provenance in the name, the suite's own `.rbs` extension.
+fn merge_default_name(current: &str, other: &str) -> String {
+    let stem = |name: &str| {
+        Path::new(name)
+            .file_stem()
+            .map_or_else(|| name.to_string(), |s| s.to_string_lossy().into_owned())
+    };
+    format!("{} + {}.rbs", stem(current), stem(other))
+}
+
+/// The suite's modular suggestion after a single load (the user's ask): the song's other
+/// instances of this kind each play in their own DAW track. `None` when this was the only
+/// one.
+fn parallel_hint(
+    kind: crate::single::Kind,
+    instances: &[crate::single::Single],
+    chosen: usize,
+) -> Option<String> {
+    let others: Vec<String> = instances
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| i != chosen)
+        .map(|(_, s)| s.name(kind))
+        .collect();
+    if others.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "O ficheiro também tem {}. Abra outra faixa MIDI com este plugin, carregue o mesmo \
+         ficheiro e escolha {} na pergunta: as faixas tocam juntas, no tempo do host.",
+        others.join(", "),
+        others.join(" ou ")
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::atomic::AtomicU32;
     use std::time::{Duration, Instant};
 
     use super::*;
+
+    /// The parallel-suite hint after a single load: it lists the song's other instances of
+    /// the kind (the second 303, the rack modules), and is `None` when this was the only one.
+    #[test]
+    fn the_parallel_hint_lists_the_song_s_other_instances() {
+        let hint = parallel_hint(
+            crate::single::Kind::Tb303,
+            &[
+                crate::single::Single::Fixed(0),
+                crate::single::Single::Fixed(1),
+            ],
+            0,
+        )
+        .expect("the song's second 303 hints");
+        assert!(hint.contains("303-2"), "{hint}");
+        assert_eq!(
+            parallel_hint(
+                crate::single::Kind::Tr909,
+                &[crate::single::Single::Fixed(0)],
+                0
+            ),
+            None
+        );
+    }
 
     /// Waits up to a second for `n` wake-ups.
     fn wait_for(count: &AtomicU32, n: u32) -> bool {
@@ -1528,5 +1810,30 @@ mod tests {
         })
         .unwrap_err();
         assert!(e.to_string().contains("set_parent panicked: boom"), "{e}");
+    }
+
+    /// The merge's source parse (the File > Mesclar .rbs command): a `.rbs` parses; a
+    /// ReBirth 1.x song and garbage come back as the dialog's error text.
+    #[test]
+    fn the_merge_source_parses_rbs_and_refuses_1x_and_garbage() {
+        let bytes = rbs::Song::empty().write().unwrap();
+        assert!(parse_merge_source(&bytes).is_ok());
+        let e = parse_merge_source(b"MThd a ReBirth 1.x song").unwrap_err();
+        assert!(e.contains("1.x"), "{e}");
+        let e = parse_merge_source(b"not a song at all").unwrap_err();
+        assert!(e.contains("not a valid .rbs song"), "{e}");
+    }
+
+    /// The merged song's default name: both stems, the suite's extension.
+    #[test]
+    fn the_merge_default_name_joins_both_stems() {
+        assert_eq!(
+            merge_default_name("Arrogancia.rbs", "Night loop.RBS"),
+            "Arrogancia + Night loop.rbs"
+        );
+        assert_eq!(
+            merge_default_name("Untitled", "song.rbs"),
+            "Untitled + song.rbs"
+        );
     }
 }
