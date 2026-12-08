@@ -69,10 +69,11 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
           sudo docker image prune --force
-      # the workspace builds orb-play, orb-ui and orb-plugin, which link cpal
-      - name: Install the ALSA headers (cpal)
+      # the workspace builds orb-play, orb-ui and orb-plugin, which link cpal and the X11
+      # stack (egui-baseview/winit of the editor and of the vst-host feature)
+      - name: Install the ALSA and X11 headers (cpal, egui-baseview)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
       - name: Install LLVM (bindgen of asio-sys, the ASIO build; task-193)
         if: runner.os == 'Windows' && runner.arch == 'X64'
         shell: bash
@@ -92,8 +93,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install the ALSA headers (cpal)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev
+      - name: Install the ALSA and X11 headers (cpal, the vst-host feature's link)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: experimental
