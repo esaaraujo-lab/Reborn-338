@@ -1,10 +1,17 @@
+## 2026-12-08 (Remoção do instalador macOS `.pkg` — INTEGRAÇÃO CONCLUÍDA, verificação ao vivo OK)
+
+- Revisor independente MERGE (sem defeitos) e QC APROVADO. Merge no main por fast-forward `faf084e..df3b0a5`; deploy Pages run 48185685220 (success, head df3b0a5).
+- Verificação ao vivo OK (20:26–20:27, browser task): página inicial carrega sem erro; 0 ocorrências de ".pkg" no texto e nos links (macOS, Windows e Linux); app web em /web/ carrega (?skin=classic-modern), rack completo, Play responde e os medidores MASTER acendem.
+- Observação: o .dmg NÃO aparece na página ao vivo — os links macOS são os standalone .tar.gz da release standalone-latest. Isso é esperado: o .dmg só é gerado pelo workflow de release numa tag (v0.0.1); o job `dmg` continua intacto no workflow (revisor confirmou). O site lista os assets da standalone-latest, não de uma release com tag.
+- Item CONCLUÍDO. O release v0.0.1 sai sem `.pkg`.
+
 ## 2026-12-08 (Remoção do instalador macOS `.pkg` — branch `remove-pkg-macos`, base `faf084e`)
 
 - Ordem do Elton (08/12 20:04): "remove o instalador do Mac do gh, pois está deprecado e tem bug"; confirmou o `.pkg` (não o `.dmg`) às 20:09. Aprovação explícita pós-aviso de risco de execução às 20:12: "Sim, pode seguir com a remoção do .pkg" — cobre o processamento pós-aviso (worktree, checkout, edição, commit, push do branch).
 - Removido: os passos do `.pkg` no job `dmg` de `release.yml` (build `scripts/package-pkg.sh` + upload `pkg-<target>`; o job também não baixa mais o artefato `plugins-<target>` nem dá `chmod` nas bibliotecas dos plugins — só nos binários, que o `.dmg` usa) e o `pkg-*` do padrão de download do job `release`; `scripts/package-pkg.sh`, `scripts/pkg/preinstall` e `scripts/test-pkg-scripts.sh` apagados; o passo do teste no job `plugin validators` de `ci.yml`; as duas entradas `.pkg` de `release-assets.sh` (14 → 12 arquivos, 15 → 13 assets com SHA256SUMS.txt); as menções no `package-dmg.sh` (cabeçalho + README da imagem: o plugin agora vem no archive, pasta `plugins/`), `docs/building.md` (job `dmg`, contagem do release, seção "The macOS pkg" substituída por nota de remoção, "Where they go", "Removing the old CLAP", aviso do site), `docs/plugin.md` (linha da tabela do `.pkg` em §7.2), `site/index.html` (aviso CLAP), `site/app.js` (ramo `pkg` do aviso de download), `tools/build_site.py` (botão `mac-{arch}-pkg` fora de `assets()`; o painel já não o listava) e `tools/build_site_test.py` (15 → 13 `<li>`, mac 6 → 4, sem ".pkg, 13.9 MB"); `ROADMAP.md` §5.8 e `memory/vst-plugin-suite-plano.md` anotados (o instalador macOS da suíte está por decidir — o `.pkg` não existe mais).
 - Fica: `.dmg` (2), Windows NSIS, standalone (`.tar.gz`/`.zip`), AppImages. Os plugins VST3 no macOS passam a vir só nos archives (pasta `plugins/`, cópia manual para `~/Library/Audio/Plug-Ins/VST3/` ou `/Library/Audio/Plug-Ins/VST3/`, como já diz o README do archive). O Windows installer continua a apagar o velho `.clap`; no macOS isso agora é só manual (READMEs).
 - ATENÇÃO NO REBASE DO `vst3-lacunas` (`c71ee8d`): quando rebasar no main com esta remoção, o conflito em `release.yml` deve ser resolvido MANTENDO a remoção — descartar o job `pkg-universal` e as referências ao `.pkg` da branch (o `release-assets.sh` dela com 17 entradas volta para 12 + as entradas novas da suíte que não sejam `.pkg`).
-- Falta: gates → QC → revisor independente → merge → deploy → verificação ao vivo (o release v0.0.1 sai sem `.pkg`).
+- CONCLUÍDO — ver a entrada acima (merge `faf084e..df3b0a5`, deploy Pages run 48185685220, verificação ao vivo OK). O release v0.0.1 sai sem `.pkg`.
 
 ## 2026-12-08 (707 automação-integração — CONCLUÍDO, verificação ao vivo OK)
 
