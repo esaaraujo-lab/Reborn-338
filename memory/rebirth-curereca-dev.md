@@ -44,7 +44,7 @@ plugins compilam, passam nos gates da frente e carregam no host:
 | Indicar/sugerir carregar o segundo 303 noutra faixa MIDI, configurações completas e funções iguais | **Feito** | `parallel_hint` + janela pós-load; segunda instância = mesma lógica do picker |
 | Abrir mais um 303 / demais dispositivos com a mesma lógica | **Feito** | módulos do chunk RACK acrescentam instâncias a 808/909/sampler; a janela lista os módulos |
 | Mods por instância (um mod por máquina na mesma sessão) | **Feito** | estado por instância; *Mods → Load* no editor dela |
-| Mesclar 2+ .rbs numa música nova | **Parcial** | hoje: na DAW, com o export por máquina (cada faixa um .rbs); o comando *File → Mesclar .rbs...* dentro do plugin fica para a próxima tarefa — `rbs::Song::write` já existe |
+| Mesclar 2+ .rbs numa música nova | **Feito** | *File → Mesclar .rbs...* (2026-12-09): janela no editor do plugin, `rbs::Song::merge_machines` + `Song::write`, salva como música nova (`A + B.rbs`); a mescla na DAW continua valendo — `docs/suite.md` §4.4 |
 | Reverb send no export (Reverb/Delay completos) | **Pendente** | o motor tem o bus e o convolver (`orb-engine/src/studio/bus.rs`); falta o fio: campo na mixer channel, param, CC, lane no export, knob no mixer — precisa de Decide (CC 0/1/7 livres são insuficientes para 4 canais; alternativa packed-CC 8/9/10) |
 | D9 (performance nova gravada dentro do plugin) | **Pendente** | Fase 4b do plano (`memory/vst-plugin-suite-plano.md`) |
 | Editor de fileira única no single; instalador 5 componentes + pluginval | **Pendente** | Fase 1b e Fase 5 do plano |
@@ -60,9 +60,9 @@ commit (To Do → Done nele); o revisor é sempre passado antes do merge.
   reverb send no motor (campo na mixer channel do song, ponto do process), se o Decide
   do packed-CC confirmar; qualquer trabalho no sequenciador do export que precise de
   julgamento contra o disassembly.
-- **@agent-worker** (Sonnet): trabalho delimitado com spec clara. Pega: o comando
-  *File → Mesclar .rbs...* (editor + `rbs::Song::write` + testes de round-trip), lanes
-  novas no export, testes do clip lib, ajustes no `docs/standard_midi_mapping.md` §11.
+- **@agent-worker** (Sonnet): trabalho delimitado com spec clara. Pega: as lanes novas
+  no export, testes do clip lib, ajustes no `docs/standard_midi_mapping.md` §11; fez o
+  Mesclar .rbs (T-CUR-M1).
 - **@agent-chore** (Haiku): mecânico com texto pronto. Pega: atualizações de
   docs/status, entradas do state, fixtures RPP regeneradas após renames.
 - **@agent-reviewer** (Haiku, read-only): veredito merge/send-back por tarefa, sempre
@@ -70,11 +70,9 @@ commit (To Do → Done nele); o revisor é sempre passado antes do merge.
 
 ## 4. As próximas tarefas (ordem, escopo e aceitação)
 
-1. **T-CUR-M1 · File → Mesclar .rbs...** (worker). Escolhe um ficheiro, substitui as
-   máquinas escolhidas do song atual (padrões, knobs, mixer, racks, mods), mantém o
-   conductor, salva como música nova via `rbs::Song::write`. Aceitação: .rbs mesclado
-   reabre com as duas origens; o export do song mesclado sai com as 7 tracks corretas;
-   testes de round-trip no clip lib.
+1. ~~**T-CUR-M1 · File → Mesclar .rbs...**~~ — **feito** (2026-12-09): `rbs::Song::merge_machines`
+   (`rbs::MergeMachines`) + a janela no editor do plugin (begin_merge/show_merge/save_merge)
+   + testes (rbs 46 lib, plugin 49 lib, ui 246 lib, clippy workspace, fmt pinado).
 2. **T-CUR-RV · Reverb send com fio completo** (complex para o motor, worker para o
    resto; Decide antes do CC). Aceitação: o send audível no motor, param/CC no mapping
    §11, lane no export, knob no mixer, parse-back no teste do clip lib.

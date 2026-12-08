@@ -98,6 +98,10 @@ pub enum Cmd {
     /// File > Converter para MIDI... (a plugin's editor only, suite plan §6.1): the whole
     /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
     ConvertFullMidi,
+    /// File > Mesclar .rbs... (a plugin's editor only, suite doc §4.4): replaces the chosen
+    /// machines of the plugin's song with another song's and saves the result as a new .rbs;
+    /// the conductor stays. The merge dialog is the plugin editor's.
+    MergeRbs,
     /// File > Info: the current song's information window.
     Info,
     /// Help > Keyboard Shortcuts.
@@ -1406,6 +1410,20 @@ impl App {
         crate::web::write_target(crate::web::SaveFor::StandardRbs, &target, bytes);
     }
 
+    /// File > Mesclar .rbs... (a plugin's editor only, suite doc §4.4): the merge lives in
+    /// the plugin's editor — the song to merge into is the plugin's, and its dialog window
+    /// draws over the panel like the single-machine picker's. The plugin never runs on the
+    /// web, so there is no web branch.
+    fn merge_rbs(&mut self) {
+        let name = self.doc.name();
+        let Some(e) = self.embed() else {
+            return;
+        };
+        if let Err(e) = e.begin_merge(&name) {
+            self.fail(e);
+        }
+    }
+
     /// File > Converter para MIDI... (a plugin's editor only, suite plan §6.1): the whole
     /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
     /// The plugin never runs on the web, so there is no web branch.
@@ -1697,6 +1715,7 @@ impl App {
                 self.web_export_standard_rbs();
             }
             Cmd::ConvertFullMidi => self.convert_full_midi(),
+            Cmd::MergeRbs => self.merge_rbs(),
             Cmd::Info => self.show_info(),
             Cmd::KeyHelp => self.show_key_help(),
             Cmd::Master => self.show_master(),
@@ -2684,6 +2703,12 @@ impl App {
             // the whole song as a type-1 MIDI file (a plugin's editor only, suite plan §6.1)
             if plugin && item(ui, "Converter para MIDI...", None) {
                 *cmd = Some(Cmd::ConvertFullMidi);
+                ui.close();
+            }
+            // the modular merge (a plugin's editor only, suite doc §4.4): another song's
+            // machines replace the chosen ones of the song that plays, saved as a new song
+            if plugin && item(ui, "Mesclar .rbs...", None) {
+                *cmd = Some(Cmd::MergeRbs);
                 ui.close();
             }
             if plugin {

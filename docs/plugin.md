@@ -2081,6 +2081,23 @@ hit. What does not travel: the kits and mods, the dedicated racks' other knobs a
 flags, the vintage. What D9 still covers is only the live performance *new, inside Reborn*:
 an automation recorder for that does not exist yet (Fase 4b).
 
+**Mesclar .rbs (suite doc §4.4).** File > Mesclar .rbs... (a plugin's editor only) merges
+another song's machines into the song that plays: the user picks the file, the dialog
+("Rebirth Curereca — mesclar .rbs") offers its machines as checkboxes (303 1, 303 2, 808,
+909; the sampler row only when the file carries an SMPL chunk; the master FX), and
+"Mesclar e salvar..." writes the result as a new `.rbs` (`A + B.rbs` by default) through
+the native save dialog. A merge brings a machine's parameters and patterns, its mixer
+channel, its automation track, its dedicated FX rack (RFXD follows its machine both ways:
+the other song's rack replaces ours, and a machine the other song has no rack for loses
+ours), and an explicit kit (RKIT) when the other song carries one — without one its drums
+played its mod's kit, which a merge does not bring, so ours stays. The conductor (the
+GLOB: tempo, loop, song mode, mod name), the head, the USRI, the Rack modules and the
+bitcrusher stay the plugin song's; the song that plays is not reloaded — the merged song
+is a new file the user opens when they want. The merge is `rbs::Song::merge_machines`
+(`rbs::MergeMachines`), pure and unit-tested; the dialog lives in the plugin's editor
+(`EditorEmbed::begin_merge`, `show_merge`, `save_merge`), and a ReBirth 1.x song is
+refused (the same limit the Converter states).
+
 **Tests.** `crates/orb-plugin/tests/single_channel.rs`: channel 1 plays the single 808's
 bass drum, channel 2 is silent. `crates/orb-plugin-single/tests/exports.rs`: the factory
 identity per feature (own name and class id, never the rack's) and an instance that
@@ -2091,4 +2108,10 @@ the tempo and loop markers on the conductor, the whole-arrangement range, the mi
 routing as toggle notes, the 909 flam as a grace note after the hit, the pos ≥ 32000
 discard, the pre-4.2 808 tom tuning, the single's own-track export
 (`full_song_only_keeps_the_machine_track_and_the_master`). `crates/orb-plugin/src/editor.rs`
-(unit tests): the parallel hint lists the song's other instances.
+(unit tests): the parallel hint lists the song's other instances; the merge source parses
+a `.rbs` and refuses a 1.x song and garbage; the merged file's default name joins both
+stems. `crates/rbs/src/lib.rs` (unit tests): the machine merges — the 808's body, channel,
+track, rack and kit come over; the 303 2 merge keeps the conductor and the Rack modules;
+the sampler moves the SMPL chunk and its rack; the master FX bring the four units and
+their tracks; a kit only travels when the other song has one — and the merged song's
+round-trip.

@@ -3,6 +3,44 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-09 (T-CUR-M1: o File > Mesclar .rbs dentro do plugin; frente `rebirth-curereca`)
+
+- **File > Mesclar .rbs...** implementado (a 2ª tarefa fechada do roadmap, agora feita):
+  - `rbs::Song::merge_machines(from, MergeMachines)` — a lógica pura do merge (nova struct
+    pública `MergeMachines`: tb303_1, tb303_2, tr808, tr909, smpl, master_fx). A máquina
+    mesclada traz corpo (params+patterns), canal do mixer, track de automação, rack
+    dedicado (RFXD segue a máquina nos DOIS sentidos: a outra substitui a nossa e máquina
+    sem rack na origem perde o nosso) e kit explícito (RKIT só quando a origem tem chunk —
+    sem chunk os drums tocavam o mod da origem, que a mescla não traz, então o nosso
+    fica). `smpl` move o chunk inteiro; `master_fx` traz delay/pcf/dist/comp, as tracks
+    5..8 e o master/comp_id/pcf_id do mixer. O conductor (GLOB: tempo, loop, song mode,
+    mod), head, USRI, RACK e BCSH ficam os da música que toca.
+  - A janela no editor do plugin (`EditorEmbed::begin_merge` via `Embed` trait + estado
+    `PendingMerge`): pick do ficheiro (rfd, filtro .rbs), checkboxes das máquinas (o
+    sampler só aparece quando a origem traz SMPL; FX master sempre), "Mesclar e salvar..."
+    escreve a música nova pelo save dialog com nome por omissão `A + B.rbs`
+    (`merge_default_name`); erro aparece na própria janela. O song que toca NÃO é
+    recarregado — o resultado é ficheiro novo, o usuário abre quando quiser. Menu item
+    depois do Converter, plugin only (`Cmd::MergeRbs`); 1.x recusado (mesma regra do
+    Converter).
+  - `rfd` entrou como dependência direta do orb-plugin (mesma spec do orb-ui: 0.17.2,
+    default-features off, xdg-portal — já estava na árvore via orb-ui).
+- Testes NOVOS: rbs lib 46 (5 do merge: 808 traz corpo/canal/track/rack/kit; 303-2 mantém
+  conductor e Rack; sampler move SMPL+rack; master FX traz unidades+tracks; kit só viaja
+  com RKIT) + round-trip da música mesclada; orb-plugin lib 49 (o parse da origem aceita
+  .rbs e recusa 1.x/garbage; o nome por omissão junta os stems); orb-ui lib 246 inalterado.
+- Gates rodados na sandbox: fmt nightly-2026-10-18 limpo, clippy workspace (exclui single)
+  `-D warnings` VERDE, `cargo test -p rbs -p orb-plugin --lib --features orb-ui/app` verde
+  (o build isolado do plugin segue precisando do workaround do eframe, dívida conhecida).
+  Clippy pegou 3 e foram corrigidos (unused w no loop dos owners → then_some/flatten;
+  DedicatedFx é Copy → sem clone; get_or_insert_with → get_or_insert; needless borrow no
+  set_file_name).
+- Docs no mesmo commit: `docs/plugin.md` §14 ganhou o parágrafo "Mesclar .rbs" + testes;
+  `docs/suite.md` §4.4 reescrito (o comando existe) e o item 2 do roadmap marcado feito;
+  `memory/rebirth-curereca-dev.md` mapa e tarefas atualizados.
+- Próximo agente: **T-CUR-RV** (reverb send) precisa de Decide antes do CC — é o último
+  buraco do export "todas as automações"; depois T-CUR-D9, T-CUR-UI1, T-CUR-P5.
+
 ## 2026-12-09 (a documentação do desenvolvimento na pasta do agente; frente `rebirth-curereca`)
 
 - `memory/rebirth-curereca-dev.md` criado — a documentação do desenvolvimento da suíte

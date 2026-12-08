@@ -105,9 +105,17 @@ função é pura (`parallel_hint`, com teste unitário) e a janela fecha com *Ok
 Na DAW, hoje, sem nada além da suíte: cada faixa recebe uma instância, cada instância
 carrega o `.rbs` que quiser (os 303 do song A, o 808 do song B, o 909 do song C), as
 faixas tocam no mesmo transport. Para consolidar num ficheiro novo, o Converter de cada
-instância exporta a máquina dela e o arranjo da DAW se torna a música nova. O comando
-*File → Mesclar .rbs...* (que substitui as máquinas do song atual pelas do ficheiro
-escolhido, via `rbs::Song::write`) está no roadmap (§7).
+instância exporta a máquina dela e o arranjo da DAW se torna a música nova.
+
+E dentro do plugin, o comando **File → Mesclar .rbs...** (2026-12-09): escolhe um
+ficheiro, a janela "Rebirth Curereca — mesclar .rbs" oferece as máquinas dele (303 1,
+303 2, 808, 909; o sampler só quando o ficheiro traz SMPL; os FX master), e "Mesclar e
+salvar..." escreve a música nova como `.rbs` (`A + B.rbs` por omissão). A máquina
+mesclada traz padrões, knobs, canal do mixer, track de automação, rack dedicado (RFXD
+segue a máquina nos dois sentidos) e kit explícito (RKIT, só quando a outra música tem
+um); o conductor (tempo, loop, song mode, mod), o Rack e o bitcrusher ficam os da
+música que toca, que não é recarregada — o resultado é um ficheiro novo.
+(`rbs::Song::merge_machines`; a janela no editor do plugin; 1.x é recusado.)
 
 ## 5. Testar no Ableton Live (Mac e Windows)
 
@@ -155,9 +163,10 @@ escolhido, via `rbs::Song::write`) está no roadmap (§7).
    campo na mixer channel do song, parâmetro por canal, CC (os livres de fato são 0, 1
    e 7 — insuficientes para 4 canais; decidir o packed-CC da Decide ou CC 98..101), lane
    no export e knob no mixer UI (via orb-ui-art).
-2. **File → Mesclar .rbs...**: escolhe um ficheiro, substitui as máquinas escolhidas no
-   song atual (padrões, knobs, mixer, racks, mods), mantém o conductor; salva como
-   música nova. `rbs::Song::write` já existe.
+2. ~~**File → Mesclar .rbs...**~~ — **feito** (2026-12-09, ver §4.4): escolhe um
+   ficheiro, substitui as máquinas escolhidas do song atual (padrões, knobs, mixer,
+   racks, kit), mantém o conductor e salva como música nova via `rbs::Song::write` +
+   `rbs::Song::merge_machines`.
 3. **D9**: o gravador de performance *nova* dentro do plugin (Fase 4b do plano).
 4. **Fase 1b**: o editor de fileira única no single (hoje mostra o painel completo).
 5. **Fase 5**: instalador dos 5 componentes + pluginval no release.

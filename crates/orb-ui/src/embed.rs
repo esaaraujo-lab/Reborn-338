@@ -64,6 +64,14 @@ pub trait Embed: Send {
     /// File > Open (`Some`, the file's bytes) or File > New (`None`): the plugin's song, with the
     /// plugin's mod; File > Open and File > New keep the mode (task-228).
     fn load_song(&mut self, file: Option<Vec<u8>>) -> Result<(), String>;
+    /// File > Mesclar .rbs... (a plugin's editor only, suite doc §4.4): opens the merge
+    /// dialog — the user picks the other song, the dialog offers its machines, and saving
+    /// writes the merged song as a new .rbs. `song_name` is the song that plays, its file's
+    /// name, for the merged file's default name. Errors go back to the App's error box.
+    fn begin_merge(&mut self, song_name: &str) -> Result<(), String> {
+        let _ = song_name;
+        Ok(())
+    }
     /// The Mods menu or a song's mod: a recrypted mod's file, `None` for the built-in kit. The
     /// plugin keeps the mod's bytes in its state; [`SongView::kit`] names this file while the
     /// editor is open.

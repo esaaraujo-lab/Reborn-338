@@ -57,6 +57,9 @@ raw-window-handle = "0.6.2"
 # the tree already through nice-plug-egui.
 egui-wgpu = { version = "0.37.0", default-features = false }
 log = "0.4.29"
+# The merge's file dialogs (the File > Mesclar .rbs command): the same crate and feature set
+# as orb-ui's own dialogs (it is in the tree through orb-ui already).
+rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6.4"
