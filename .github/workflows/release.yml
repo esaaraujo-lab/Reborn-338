@@ -175,14 +175,9 @@ jobs:
         with:
           name: bin-${{ matrix.target }}
           path: dist/${{ matrix.target }}/bin
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with:
-          name: plugins-${{ matrix.target }}
-          path: dist/${{ matrix.target }}/plugins
-      - name: Make the binaries and the plugin libraries executable
+      - name: Make the binaries executable
         run: |
           chmod +x "dist/${{ matrix.target }}/bin/"*
-          chmod +x dist/${{ matrix.target }}/plugins/*/Contents/MacOS/*
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: dmg-${{ matrix.target }}
@@ -192,16 +187,6 @@ jobs:
         with:
           name: dmg-${{ matrix.target }}
           path: dist/${{ matrix.target }}/OpenRB-338-*.dmg
-          if-no-files-found: error
-      - name: Build the plugin .pkg
-        # task-238: the VST3 installer (it also deletes the old CLAP bundle, task-278), its own
-        # release asset (not in the .dmg); it needs the plugins-<target> bundles downloaded above
-        # and pkgbuild/productbuild (Xcode)
-        run: scripts/package-pkg.sh "${{ matrix.target }}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pkg-${{ matrix.target }}
-          path: dist/${{ matrix.target }}/OpenRB-338-Plugins-*.pkg
           if-no-files-found: error
 
   installer:
@@ -320,7 +305,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          pattern: "{package-*,dmg-*,pkg-*,installer-*,appimage-*}"
+          pattern: "{package-*,dmg-*,installer-*,appimage-*}"
           path: release-in
           merge-multiple: true
       - name: Check the packages and write SHA256SUMS.txt

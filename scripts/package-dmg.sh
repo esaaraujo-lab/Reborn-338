@@ -3,8 +3,8 @@
 # version is the UTC build time, scripts/version.sh; task-110, task-136): a single-architecture
 # OpenRB-338.app with the CLI inside, an /Applications link for drag-install, the license and a
 # readme. One image per architecture, Apple silicon and Intel; there is no universal binary.
-# The plugins are not in the image: scripts/package-pkg.sh makes their installer, a release
-# asset of its own (task-238).
+# The plugins are not in the image: they come in the release archive (scripts/package.sh puts
+# plugins/ into every package archive).
 #
 #   scripts/package-dmg.sh aarch64-apple-darwin|x86_64-apple-darwin
 #
@@ -62,11 +62,10 @@ the developer cannot be verified"). Pick one:
   - Any version, in Terminal:
         xattr -dr com.apple.quarantine /Applications/OpenRB-338.app
 
-The plugin (a VST 3 instrument for a DAW) is not in this image: it comes as a separate
-installer, OpenRB-338-Plugins-$version-$target.pkg, from the same release. It is unsigned too
-(open it as the app above); it installs OpenRB-338.vst3 for all users into
-/Library/Audio/Plug-Ins/VST3, and its first page says how to open it and how to remove the
-plugin (delete that bundle).
+The plugin (a VST 3 instrument for a DAW) is not in this image: it comes in the release
+archive (OpenRB-338-$version-$target.tar.gz), in its plugins/ folder. Copy
+OpenRB-338.vst3 into ~/Library/Audio/Plug-Ins/VST3/ (or /Library/Audio/Plug-Ins/VST3/ for all
+users) and rescan plugins in the host; the archive's README.txt has the steps.
 
 The command line tool orb is inside the app, with its player orb-play next to it ("orb play" runs
 it from orb's own folder, through the link too). To use it from a terminal:

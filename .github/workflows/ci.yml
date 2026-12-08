@@ -130,8 +130,7 @@ jobs:
     # The plugin bundle (task-204): bundled as in docs/building.md, then pluginval on the .vst3
     # (scripts/validate-plugin.sh; the pinned release is checked by SHA-256). A validator failure
     # fails the job. Linux and macOS; Windows has no validator script (the bundle is still built
-    # by the release run). The macOS plugin installer's preinstall script (it removes the old
-    # CLAP bundle, task-278) is checked here too, against a scratch folder.
+    # by the release run).
     name: plugin validators (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -148,7 +147,6 @@ jobs:
           key: plugin
       - run: cargo xtask bundle orb-plugin --release
       - run: scripts/validate-plugin.sh
-      - run: scripts/test-pkg-scripts.sh
 
   wasm:
     # The web engine (task-169, docs/building.md "The wasm build"): orb-engine, rbs and rbm build

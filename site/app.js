@@ -74,41 +74,25 @@
     var a = ev.target.closest ? ev.target.closest("a.button") : null;
     if (!a || a.getAttribute("data-os") !== "mac") return;
     var file = decodeURIComponent(a.getAttribute("href").split("/").pop());
-    var pkg = a.getAttribute("data-kind") === "pkg";
     warn.textContent = "";
-    warn.appendChild(el("h4", null, pkg ? "macOS will not open " + file + " at first" :
-      "macOS will not start OpenRB-338.app at first"));
-    warn.appendChild(el("p", null, pkg ? "OpenRB-338 is not signed or notarized with an " +
-      "Apple developer certificate, so macOS refuses to open it the first time. The " +
-      "download has started; when it is done, allow the file to run, either in the " +
-      "interface or in Terminal." : "The disk image opens normally. OpenRB-338 is not " +
+    warn.appendChild(el("h4", null, "macOS will not start OpenRB-338.app at first"));
+    warn.appendChild(el("p", null, "The disk image opens normally. OpenRB-338 is not " +
       "signed or notarized with an Apple developer certificate, so macOS refuses the app " +
       "copied from it the first time. The download has started; when it is done, open the " +
       "image, copy the app, and allow it to run, either in the interface or in Terminal."));
     warn.appendChild(el("h5", null, "In the interface"));
     var ol = el("ol");
-    if (pkg) {
-      ol.appendChild(el("li", null, "Open the downloaded " + file + ". macOS refuses."));
-      ol.appendChild(el("li", null, "Open System Settings > Privacy & Security, scroll to " +
-        "Security and click \"Open Anyway\" next to " + file + ", then confirm. (On macOS 14 " +
-        "and older: right-click the .pkg > Open > Open.)"));
-      ol.appendChild(el("li", null, "The installer asks for an administrator password: it " +
-        "installs OpenRB-338.vst3 for all users (and removes the old OpenRB-338.clap)."));
-    } else {
-      ol.appendChild(el("li", null, "Open the downloaded " + file + " and drag " +
-        "OpenRB-338.app to Applications."));
-      ol.appendChild(el("li", null, "Open OpenRB-338.app once. macOS refuses."));
-      ol.appendChild(el("li", null, "Open System Settings > Privacy & Security, scroll to " +
-        "Security and click \"Open Anyway\" next to OpenRB-338, then confirm. (On macOS 14 " +
-        "and older: right-click the app > Open > Open.)"));
-    }
+    ol.appendChild(el("li", null, "Open the downloaded " + file + " and drag " +
+      "OpenRB-338.app to Applications."));
+    ol.appendChild(el("li", null, "Open OpenRB-338.app once. macOS refuses."));
+    ol.appendChild(el("li", null, "Open System Settings > Privacy & Security, scroll to " +
+      "Security and click \"Open Anyway\" next to OpenRB-338, then confirm. (On macOS 14 " +
+      "and older: right-click the app > Open > Open.)"));
     warn.appendChild(ol);
     warn.appendChild(el("h5", null, "In Terminal"));
-    warn.appendChild(el("p", null, pkg ? "Remove the quarantine mark from the file, then open " +
-      "it:" : "Remove the quarantine mark from the app after you have copied it to " +
+    warn.appendChild(el("p", null, "Remove the quarantine mark from the app after you have copied it to " +
       "Applications:"));
-    warn.appendChild(el("pre", null, pkg ? "xattr -d com.apple.quarantine ~/Downloads/" + file :
-      "xattr -dr com.apple.quarantine /Applications/OpenRB-338.app"));
+    warn.appendChild(el("pre", null, "xattr -dr com.apple.quarantine /Applications/OpenRB-338.app"));
     warn.hidden = false;
   });
 

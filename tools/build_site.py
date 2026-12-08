@@ -58,10 +58,6 @@ def assets(version):
     for arch in ("arm64", "x64"):
         out.append(asset(f"mac-{arch}-dmg", "mac", arch, ["app"], f"macOS, {MAC_LABEL[arch]}",
                          "standalone, .dmg", f"OpenRB-338-{v}-{MAC[arch]}.dmg"))
-    for arch in ("arm64", "x64"):
-        out.append(asset(f"mac-{arch}-pkg", "mac", arch, ["plugin"], f"macOS, {MAC_LABEL[arch]}",
-                         "plugins, .pkg",
-                         f"OpenRB-338-Plugins-{v}-{MAC[arch]}.pkg"))
     for arch in ("x64", "arm64"):
         out.append(asset(f"windows-{arch}-setup", "windows", arch, ["app", "plugin"],
                          f"Windows, {ARCH_LABEL[arch]}", "standalone and plugins, .exe",
@@ -93,7 +89,7 @@ def link(tag, a):
 
 
 def file_format(name):
-    """What a button says is downloaded: .dmg, .pkg, .exe, AppImage, .tar.gz, .zip."""
+    """What a button says is downloaded: .dmg, .exe, AppImage, .tar.gz, .zip."""
     if name.endswith(".tar.gz"):
         return ".tar.gz"
     ext = name.rsplit(".", 1)[-1]
