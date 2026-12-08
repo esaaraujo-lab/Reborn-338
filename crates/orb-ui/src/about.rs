@@ -228,6 +228,9 @@ mod tests {
     use crate::logo_anim::LOGO_PART;
 
     /// The About window shows the panel's own wordmark part, at its aspect ratio.
+    /// The panel (Modern skin) draws the cream wordmark (`logo_707`) over its
+    /// cream transport plate, while About keeps the dark wordmark (`logo`) on
+    /// its dark plate — same wordmark, same size, the variant of its plate.
     #[test]
     fn the_logo_part_is_the_panels_wordmark() {
         let part = art::part(LOGO_PART).expect("the logo part");
@@ -235,10 +238,13 @@ mod tests {
         let want =
             format!("width=\"{LOGO_W}\" height=\"{LOGO_H}\" viewBox=\"0 0 {LOGO_W} {LOGO_H}\"");
         assert!(svg.contains(&want), "{want} in the part's header");
-        // the panel draws the same part over its transport background
+        // the panel draws its cream wordmark over its transport background
         let skin = crate::skin::svg::modern();
         let logo = crate::skin::Skin::layout(&*skin).logo.clone();
-        assert_eq!(logo.map(|l| l.part), Some(LOGO_PART.to_string()));
+        assert_eq!(logo.map(|l| l.part), Some("logo_707".to_string()));
+        // the cream wordmark has the same size as the dark one
+        let cream = art::part("logo_707").expect("the cream logo part");
+        assert_eq!((cream.w, cream.h), (LOGO_W, LOGO_H));
     }
 
     /// The wordmark's plate (task-179) is the art generator's, under the logo at 2x, and the

@@ -5,8 +5,8 @@ wood_left_1.bg	wood_left_1	bg	wood_left_1	0	0	16	370
 wood_left_2.bg	wood_left_2	bg	wood_left_2	0	370	16	370
 wood_right_1.bg	wood_right_1	bg	wood_right_1	608	0	16	370
 wood_right_2.bg	wood_right_2	bg	wood_right_2	608	370	16	370
-transport.bg	transport	bg	bg_transport	16	0	592	50	plugin=bg_transport_plugin
-logo	transport	logo	logo	474	1	134	48
+transport.bg	transport	bg	bg_transport_707	16	0	592	50	plugin=bg_transport_plugin
+logo	transport	logo	logo_707	474	1	134	48
 master.bg	master	bg	bg_master_707	16	50	66	115
 mixer1.bg	mixer1	bg	bg_mixer_707_1	86	50	44	115
 mixer2.bg	mixer2	bg	bg_mixer_707_2	130	50	44	115

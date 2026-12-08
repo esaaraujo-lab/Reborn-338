@@ -1234,60 +1234,83 @@ fn mod_view_parts(out: &mut Vec<Part>) {
 /// The transport's labels and well color.
 const LIGHT: &str = "#c9d3d8";
 
-fn transport_bg(out: &mut Vec<Part>) {
-    out.push(Part::new("bg_transport", 592.0, 50.0, |s| {
+/// The transport's background: the dark plate, and the cream one (`bg_transport_707`)
+/// for the unified table — the 707's plate with the labels in dark ink; the display
+/// and arrow frames and the five keys' well stay dark (islands, as the FX headers
+/// stay dark on the cream faces).
+fn transport_face(s: &mut Svg, light: bool) {
+    if light {
+        fx_plate_light(s, 592.0, 50.0, 16.0, 0.0);
+    } else {
         gray_plate(s, 592.0, 50.0, 16.0, 0.0);
-        let l = St::label();
-        stext(s, 8.0, 37.6, "0", 5.4, l);
-        stext(s, 32.4, 37.6, "10", 5.4, l);
-        stext(s, 20.0, 45.8, "SHUFFLE", 5.6, l.w(700).ls(0.1));
-        // Sync and MIDI: drawn, dark (until task-184 and task-188 light them)
-        led_round(s, 44.5, 7.5, 1.9, "G", false);
-        stext(s, 50.0, 10.2, "Sync", 7.2, l.start().fill(LIGHT));
-        led_round(s, 79.5, 7.5, 1.9, "G", false);
-        stext(s, 85.0, 10.2, "MIDI", 7.2, l.start().fill(LIGHT));
-        let title = l.start().w(700).ls(0.0);
-        stext(s, 44.0, 24.2, "Tempo", 8.6, title);
-        display_frame(s, 44.0, 27.0, 27.0, 16.0);
-        arrows_frame(s, 73.0, 26.0);
-        stext(s, 158.0, 13.4, "Pattern", 9.2, l.end().ls(0.0));
-        stext(s, 192.0, 13.4, "Song mode", 9.2, l.start().ls(0.0));
-        // the well of the five transport keys
-        rect(
+    }
+    let l = if light {
+        St::label().fill("#1A1A1A")
+    } else {
+        St::label()
+    };
+    stext(s, 8.0, 37.6, "0", 5.4, l);
+    stext(s, 32.4, 37.6, "10", 5.4, l);
+    stext(s, 20.0, 45.8, "SHUFFLE", 5.6, l.w(700).ls(0.1));
+    // Sync and MIDI: drawn, dark (until task-184 and task-188 light them)
+    let sync = if light {
+        l.start()
+    } else {
+        l.start().fill(LIGHT)
+    };
+    led_round(s, 44.5, 7.5, 1.9, "G", false);
+    stext(s, 50.0, 10.2, "Sync", 7.2, sync);
+    led_round(s, 79.5, 7.5, 1.9, "G", false);
+    stext(s, 85.0, 10.2, "MIDI", 7.2, sync);
+    let title = l.start().w(700).ls(0.0);
+    stext(s, 44.0, 24.2, "Tempo", 8.6, title);
+    display_frame(s, 44.0, 27.0, 27.0, 16.0);
+    arrows_frame(s, 73.0, 26.0);
+    stext(s, 158.0, 13.4, "Pattern", 9.2, l.end().ls(0.0));
+    stext(s, 192.0, 13.4, "Song mode", 9.2, l.start().ls(0.0));
+    // the well of the five transport keys
+    rect(
+        s,
+        95.4,
+        20.2,
+        162.2,
+        27.2,
+        2.2,
+        "#000",
+        r#"opacity="0.5" filter="url(#b1)""#,
+    );
+    rect(s, 94.8, 19.8, 162.4, 27.4, 2.0, "#0c0d0e", "");
+    stext(s, 276.0, 24.2, "Bar", 8.6, title);
+    display_frame(s, 271.0, 27.0, 27.0, 16.0);
+    arrows_frame(s, 300.0, 26.0);
+    stext(s, 362.5, 12.4, "Loop", 9.2, l.ls(0.0));
+    for (x1, x2) in [(334.5, 348.0), (377.5, 400.0)] {
+        line(
             s,
-            95.4,
-            20.2,
-            162.2,
-            27.2,
-            2.2,
-            "#000",
-            r#"opacity="0.5" filter="url(#b1)""#,
+            x1 + 0.4,
+            9.9,
+            x2 + 0.4,
+            9.9,
+            "#1b262c",
+            0.7,
+            r#"opacity="0.7""#,
         );
-        rect(s, 94.8, 19.8, 162.4, 27.4, 2.0, "#0c0d0e", "");
-        stext(s, 276.0, 24.2, "Bar", 8.6, title);
-        display_frame(s, 271.0, 27.0, 27.0, 16.0);
-        arrows_frame(s, 300.0, 26.0);
-        stext(s, 362.5, 12.4, "Loop", 9.2, l.ls(0.0));
-        for (x1, x2) in [(334.5, 348.0), (377.5, 400.0)] {
-            line(
-                s,
-                x1 + 0.4,
-                9.9,
-                x2 + 0.4,
-                9.9,
-                "#1b262c",
-                0.7,
-                r#"opacity="0.7""#,
-            );
-            line(s, x1, 9.5, x2, 9.5, "#edf1f3", 0.7, "");
-        }
-        stext(s, 331.0, 24.2, "Start", 8.6, title);
-        display_frame(s, 329.0, 27.0, 27.0, 16.0);
-        arrows_frame(s, 358.0, 26.0);
-        stext(s, 372.5, 24.2, "Length", 8.6, title);
-        display_frame(s, 372.0, 27.0, 27.0, 16.0);
-        arrows_frame(s, 401.0, 26.0);
-    }));
+        line(s, x1, 9.5, x2, 9.5, "#edf1f3", 0.7, "");
+    }
+    stext(s, 331.0, 24.2, "Start", 8.6, title);
+    display_frame(s, 329.0, 27.0, 27.0, 16.0);
+    arrows_frame(s, 358.0, 26.0);
+    stext(s, 372.5, 24.2, "Length", 8.6, title);
+    display_frame(s, 372.0, 27.0, 27.0, 16.0);
+    arrows_frame(s, 401.0, 26.0);
+}
+
+fn transport_bg(out: &mut Vec<Part>) {
+    for (name, light) in [("bg_transport", false), ("bg_transport_707", true)] {
+        out.push(Part::new(name, 592.0, 50.0, move |s| {
+            transport_face(s, light);
+        }));
+    }
 }
 
 /// The plugin transport's display of the host position (task-201), the bar: x, y, w, h in the
@@ -1680,18 +1703,31 @@ fn logo_run(s: &mut Svg, tx: f32, paths: &str, stroke: &str) {
 /// The four underline bars: the 808's step key colors, as glossy as its keys.
 pub const LOGO_LINE_COLORS: [&str; 4] = ["R", "O", "Y", "W"];
 
-fn logo_piece(s: &mut Svg, name: &str) {
-    match name {
-        "logo_reborn" => logo_run(s, LOGO_X0, &glyph_run("REBORN 338", 0..6), "#f2f5f7"),
-        "logo_338" => {
+fn logo_piece(s: &mut Svg, name: &str, light: bool) {
+    // the 707 variant's pieces carry the `logo_707_` prefix; the run is the same
+    let suffix = name
+        .strip_prefix("logo_707_")
+        .or_else(|| name.strip_prefix("logo_"))
+        .unwrap_or(name);
+    match suffix {
+        "reborn" => logo_run(
+            s,
+            LOGO_X0,
+            &glyph_run("REBORN 338", 0..6),
+            if light { "#1A1A1A" } else { "#f2f5f7" },
+        ),
+        "338" => {
             logo_run(s, LOGO_X0, &glyph_run("REBORN 338", 7..10), "#ff9a2e");
         }
-        "logo_sub" => {
-            let st = St::label().start().ls(1.02).fill("#d7dfe4");
+        "sub" => {
+            let st = St::label()
+                .start()
+                .ls(1.02)
+                .fill(if light { "#1A1A1A" } else { "#d7dfe4" });
             stext(s, 8.0, 40.4, "BASS LINE AND DRUM MACHINE", 5.5, st);
         }
         _ => {
-            let i: usize = name["logo_line_".len()..].parse().unwrap();
+            let i: usize = suffix["line_".len()..].parse().unwrap();
             let bx = 8.0 + 29.9 * i as f32;
             rect(
                 s,
@@ -1723,11 +1759,31 @@ fn logo_piece(s: &mut Svg, name: &str) {
 fn logo(out: &mut Vec<Part>) {
     out.push(Part::new("logo", LOGO_W, LOGO_H, |s| {
         for p in LOGO_PIECES {
-            logo_piece(s, p);
+            logo_piece(s, p, false);
         }
     }));
     for p in LOGO_PIECES {
-        out.push(Part::new(p, LOGO_W, LOGO_H, |s| logo_piece(s, p)));
+        out.push(Part::new(p, LOGO_W, LOGO_H, |s| logo_piece(s, p, false)));
+    }
+    // the cream transport's wordmark: the same run, REBORN and the subtitle in
+    // dark ink so they read on the cream plate; 338 keeps its amber and the
+    // four underline bars keep the 808's step key colors
+    const PIECES_707: [&str; 7] = [
+        "logo_707_reborn",
+        "logo_707_338",
+        "logo_707_line_0",
+        "logo_707_line_1",
+        "logo_707_line_2",
+        "logo_707_line_3",
+        "logo_707_sub",
+    ];
+    out.push(Part::new("logo_707", LOGO_W, LOGO_H, |s| {
+        for p in PIECES_707 {
+            logo_piece(s, p, true);
+        }
+    }));
+    for p in PIECES_707 {
+        out.push(Part::new(p, LOGO_W, LOGO_H, |s| logo_piece(s, p, true)));
     }
 }
 
