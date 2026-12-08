@@ -541,6 +541,14 @@ fn studio_of_doc(
                 }
             }
             settings.dedicated = dedicated_specs(&song);
+            // the shared reverb (T-CUR-RV): the song's RVRB chunk carries the
+            // unit's switch, the channels' sends and the return; a song
+            // without one leaves the settings' defaults (the unit off)
+            if let Some(rvrb) = &song.rvrb {
+                settings.enabled = rvrb.enabled;
+                settings.sends = rvrb.sends.map(|v| f64::from(v) / 127.0);
+                settings.return_gain = f64::from(rvrb.return_level) / 127.0;
+            }
             (Some(settings), waves)
         }
         None => {

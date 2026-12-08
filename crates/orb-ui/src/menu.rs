@@ -843,6 +843,9 @@ impl App {
         // the Master Rack's bitcrusher comes with the song too (its BCSH chunk):
         // a song without one loads it off with its defaults
         self.bitcrush = document::bitcrush_of(opened.source.bcsh.as_ref());
+        // the shared reverb comes with the song too (its RVRB chunk): a song
+        // without one loads the unit off with its defaults
+        self.reverb = document::reverb_of(opened.source.rvrb.as_ref());
         // the 3-M4T1C comes with the song too (its SMPL chunk): its patterns,
         // parameters and samples land on the panel, each sample decoded into the
         // player; a song without one loads the sampler empty. A lane over the
@@ -1117,6 +1120,7 @@ impl App {
             document::rgen_of(&gen_state),
             document::smpl_of(&self.panel),
             document::bcsh_of(&self.bitcrush),
+            document::rvrb_of(&self.reverb),
         );
         // the `.rbsx`'s OGEN chunk: only an `.rbsx` carries it (its GENERATE settings
         // and the lines the Reborn does not own yet); an `.rbs`/`.rbse` keeps the
