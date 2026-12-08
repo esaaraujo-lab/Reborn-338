@@ -147,9 +147,10 @@ impl Engine {
     /// Mixer msg 147 `{c, k, v}` (0x100159DB, sender `sub_413206`): field 0 channel c's live
     /// enabled byte (0x10015A1F, the mute, no record hook); fields 1..4 its level, pan, delay send
     /// and dist switch (`+0x41..+0x44 + 6c`: slot 11's controller `5 + 6c + k`, then the record
-    /// hook with that controller, 0x10015A75..); field 5 nothing. The DLL does not bound c; a
-    /// channel above 3 is dropped (it would write past the channel blocks; the panel sends
-    /// 0..3).
+    /// hook with that controller, 0x10015A75..); field 5 the Reborn reverb send (controller
+    /// `10 + 6c`, the Studio convolver's send for the channel, smoothed by the Studio).
+    /// The DLL does not bound c; a channel above 3 is dropped (it would write past the channel
+    /// blocks; the panel sends 0..3).
     pub fn mixer_channel(&mut self, c: u8, k: u8, value: u8) {
         if c > 3 {
             return;
@@ -157,10 +158,15 @@ impl Engine {
         let m = &mut self.frame.devices.mixer;
         match k {
             0 => m.set_enabled(c as usize, value),
-            1..=4 => {
+            1..=5 => {
                 let ctrl = 5 + 6 * c + k;
                 super::SongDevice::set_param(m, ctrl, value);
                 self.record_hook(Device::Mixer, ctrl, value);
+                if k == 5
+                    && let Some(studio) = self.frame.studio.as_mut()
+                {
+                    studio.settings.sends[c as usize] = value as f64 / 127.0;
+                }
             }
             _ => {}
         }

@@ -310,14 +310,29 @@ wire code 38), so a "Converter para MIDI" export round-trips.
 | 808 | 117 | 118 | 119 | 2 |
 | 909 | 3 | 4 | 5 | 6 |
 
-CC 8, 9 and 10 are reserved for the extension's next knobs (for example the compressor
-threshold or the dedicated enable). What has no CC yet, and is a gap, not an oversight: the
-rack's other knobs (PCF Q/decay/pattern, delay steps/pan, distortion shape, the
-compressor's ratio/threshold) and the enabled flags — none of those travel in MIDI today.
+CC 8, 9 and 10 are the reverb sends (decided by Elton 08/12/2026 — the reserved CCs
+go to reverb, not to the routing switches): the five sends — the four mixer channels
+(303-1, 303-2, 808, 909) and the sampler — packed at 4 bits each (0..15, mapped to
+0..127) into a 21-bit field `cc8 | cc9 << 7 | cc10 << 14`, send `i` at bits `4i..4i+4`
+(`orb-player/src/midi.rs`: `REVERB_CCS`, `reverb_send_of`, `pack_reverb_sends`). Four
+bits is 16 levels per send; the Studio smooths the sends, so an automated sweep glides
+instead of stepping. The input side reads them back statefully — one CC carries only
+part of the field, so unpacking needs all three CCs' current values
+(`StandardMapping::reverb_cc`, `reverb_sends`) — and emits only the sends that changed
+(`Action::MixerChannel { field: 5 }` for the four channels, `Action::SamplerReverb` for
+the sampler), so a "Converter para MIDI" export round-trips. The four channels' sends
+live in the song (MIXR byte o+7, `MixChannel.reverb_send`), travel as the plugin's
+per-channel parameter `Channel(c, 5)` ("Reverb Send"), and are exported as a CC lane
+(`orb-plugin/src/clip.rs`: `reverb_ccs`, tick-0 packed values plus a re-pack per later
+event, emitting only the CCs that changed). The sampler's send is live-only: it has no
+song field and no plugin parameter, only the CC and `Command::SamplerReverb` into the
+Studio's `sampler_bus.reverb_send` — the sampler bus settings are live-only today.
+
+What has no CC yet, and is a gap, not an oversight: the rack's other knobs (PCF Q/decay/pattern, delay steps/pan, distortion shape, the compressor's ratio/threshold) and the enabled flags — none of those travel in MIDI today.
 
 The mixer routing (CompId/PcfId, the channel on/dist) and the FX on/off switches travel as
 the map's own notes (section 4), not as CCs: there is no free CC left for them (2..6 and
-109..119 are the dedicated knobs above, 8..10 are reserved, 0/1 are bank select and the
+109..119 are the dedicated knobs above, 8..10 are the reverb sends above, 0/1 are bank select and the
 mod wheel). The "Converter para MIDI" button emits them on the remote channel as toggle
 notes — 74..77 for the FX on/off, 78+4c for the channel on/off, 79+4c for the channel dist,
 80+4c for the PCF id (c the channel, id c+1), 81+4c for the compressor id (c the channel,
@@ -329,7 +344,7 @@ would need the reserved CCs and is less legible than the notes; it stays a propo
 (D10 follow-up) for Elton.
 
 The "Converter para MIDI" button exports the whole song (section 2's and 3's CCs above,
-plus this table, plus the section-4 toggle notes): the `.rbs` carries its recorded
+plus this table, plus the reverb sends on CCs 8..10, plus the section-4 toggle notes): the `.rbs` carries its recorded
 performance as TRAK events — the Converter emits them as CC lanes (the tick-0 events are
 the initial state, not the DEVL) and gates the notes with the `enabled` events. What D9
 still covers is only the live performance *new, inside Reborn* (moving the knobs in the

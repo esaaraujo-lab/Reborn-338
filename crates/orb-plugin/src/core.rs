@@ -99,7 +99,7 @@ use orb_engine::frame::{Gate, NoteClock, OutputRouting, TAP_WIDTH};
 use orb_engine::seq::TEMPO_STEP;
 use orb_engine::song::Device;
 use orb_player::midi::{Action, Message, StandardMapping, Timed};
-use orb_player::{Audio, Command};
+use orb_player::{Audio, Command, TimedMidi};
 
 use crate::instance::{Mode, ROWS, Shared};
 use crate::params::{self, COUNT, SPECS};
@@ -563,6 +563,7 @@ impl Engine {
                 velocity,
             },
             Message::NoteOn { channel: 1..=3, .. } => return None,
+            Message::NoteOn { channel: 4, .. } if target != 4 => return None,
             Message::NoteOff {
                 channel: 0,
                 note,
@@ -573,6 +574,7 @@ impl Engine {
                 velocity,
             },
             Message::NoteOff { channel: 1..=3, .. } => return None,
+            Message::NoteOff { channel: 4, .. } if target != 4 => return None,
             Message::PolyPressure {
                 channel: 0,
                 note,
@@ -583,6 +585,7 @@ impl Engine {
                 pressure,
             },
             Message::PolyPressure { channel: 1..=3, .. } => return None,
+            Message::PolyPressure { channel: 4, .. } if target != 4 => return None,
             Message::ControlChange {
                 channel: 0,
                 controller,
@@ -593,6 +596,7 @@ impl Engine {
                 value,
             },
             Message::ControlChange { channel: 1..=3, .. } => return None,
+            Message::ControlChange { channel: 4, .. } if target != 4 => return None,
             m => m,
         })
     }
@@ -608,6 +612,46 @@ impl Engine {
         };
         let m = &m;
         if self.previewing() {
+            return;
+        }
+        // a module single (an extra RACK module, e.g. a second 303): channel 1's notes
+        // go to the module, not to the fixed machine on a section channel; the other
+        // section channels are another machine's and are dropped, as a fixed single
+        // drops them
+        if let Some(module) = self.shared.single_module() {
+            match *m {
+                Message::NoteOn { channel: 0, .. } | Message::NoteOff { channel: 0, .. } => {
+                    self.send(Command::ModuleMidi {
+                        module,
+                        events: vec![TimedMidi {
+                            frame: 0,
+                            message: *m,
+                        }],
+                    });
+                    return;
+                }
+                Message::NoteOn { channel: 1..=4, .. }
+                | Message::NoteOff { channel: 1..=4, .. } => return,
+                _ => {}
+            }
+        }
+        // channel 5 (the sampler's section channel): in Note mode a note-on plays the
+        // General MIDI lane (`tr909::gm_note` — the sampler shares the 909's lanes);
+        // a note-off is a one-shot's release, and any other mode falls through to the
+        // remote mapping, as before
+        if let Message::NoteOn {
+            channel: 4,
+            note,
+            velocity,
+        } = *m
+            && self.shared.mode() == Mode::Note
+            && velocity > 0
+            && let Some(lane) = orb_engine::tr909::gm_note(note)
+        {
+            self.send(Command::StudioAudition {
+                lane: lane as u8,
+                step: 0,
+            });
             return;
         }
         if let Message::ControlChange {

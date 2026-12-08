@@ -7,8 +7,9 @@
 ;   BINDIR    the folder with OpenRB-338.exe, orb.exe and orb-play.exe (dist/<target>/bin)
 ;   STAGEDIR  the folder with LICENSE.txt and README.txt (CRLF)
 ;   PATHPS1   scripts/installer/path.ps1
-;   PLUGINDIR the folder with OpenRB-338.vst3 (a folder)
-;   ICON      assets/app_icon.ico (the icon of the installer and the uninstaller)
+;   PLUGINDIR the folder with the five .vst3 bundles (folders)
+;   ICON      scripts/installer/phoenix.ico (the Reborn phoenix: the icon of the installer
+;             and the uninstaller; generated from site/img/icon-fenix.png)
 ;   OUTFILE   the installer to write
 ;
 ; All users only (the user's decision, 2026-11-17: the plugins belong in the machine-wide plugin
@@ -17,9 +18,9 @@
 ; starts, and none of the per-user layout of the versions before task-237 is used. The program
 ; goes to $PROGRAMFILES64\OpenRB-338, the shortcuts to the common Start menu and desktop, the
 ; uninstall entry and the install record to HKLM (64-bit view), the optional PATH change to the
-; machine's PATH, OpenRB-338.vst3 to $COMMONFILES64\VST3 (an optional component, on by default).
-; The uninstaller removes what the record in HKLM names (InstallDir, Vst3Dir): the bundle only,
-; never the shared plugin folder. A reinstall replaces the bundle.
+; machine's PATH, the five .vst3 bundles to $COMMONFILES64\VST3 (an optional component, on by
+; default). The uninstaller removes what the record in HKLM names (InstallDir, Vst3Dir): the
+; bundles only, never the shared plugin folder. A reinstall replaces the bundles.
 ;
 ; CLAP was dropped (task-278, the user's decision of 2026-11-22). The releases up to
 ; v2026.1118.0919 installed OpenRB-338.clap to $COMMONFILES64\CLAP (a component "CLAP plugin",
@@ -49,6 +50,10 @@ ManifestDPIAware true
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NAME}"
 !define APP_KEY "Software\${NAME}"
 !define VST3_NAME "${NAME}.vst3"
+!define VST3_303 "Reborn 303.vst3"
+!define VST3_808 "Reborn 808.vst3"
+!define VST3_909 "Reborn 909.vst3"
+!define VST3_SMPL "Reborn 3-M4T1C.vst3"
 !define CLAP_NAME "${NAME}.clap"
 
 ; the plugin folder (set by .onInit; /VST3DIR= changes it)
@@ -80,7 +85,7 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-only"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
 
-!define MUI_WELCOMEPAGE_TEXT "This installs ${NAME} ${VERSION} (${ARCH}), a reimplementation of the audio engine of Propellerhead ReBirth RB-338 2.01, and its command line tool orb, for all users of this computer, with the optional VST3 plugin.$\r$\n$\r$\nIt needs no file of the original program: the standard drum kit is built in.$\r$\n$\r$\nThe installer is not signed, which is why Windows asks whether to run it. It needs administrator rights (the plugin folders are shared by all users), so Windows asks for your permission when it starts."
+!define MUI_WELCOMEPAGE_TEXT "This installs ${NAME} ${VERSION} (${ARCH}), a reimplementation of the audio engine of Propellerhead ReBirth RB-338 2.01, and its command line tool orb, for all users of this computer, with the optional VST3 plugins (the rack and the four single-machine plugins).$\r$\n$\r$\nIt needs no file of the original program: the standard drum kit is built in.$\r$\n$\r$\nThe installer is not signed, which is why Windows asks whether to run it. It needs administrator rights (the plugin folders are shared by all users), so Windows asks for your permission when it starts."
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_LICENSEPAGE_TEXT_TOP "${NAME} is free software under the GNU General Public License, version 3 only."
 !insertmacro MUI_PAGE_LICENSE "${STAGEDIR}\LICENSE.txt"
@@ -231,24 +236,48 @@ Section /o "Desktop shortcut" SecDesktop
   CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\${NAME}.exe"
 SectionEnd
 
+; One bundle of the suite, in the plugin folder: remove the old folder first (a folder that is
+; not ours is never touched), then copy the staged one. A host that holds the old folder open
+; keeps it, and the installer says so (a message, then it aborts).
+!macro InstallVst3Bundle NAME
+  RMDir /r "$Vst3Dir\${NAME}"
+  ${If} ${FileExists} "$Vst3Dir\${NAME}"
+    MessageBox MB_OK|MB_ICONEXCLAMATION "The old $Vst3Dir\${NAME} could not be removed: a host may have it open. Close the host and install again." /SD IDOK
+    Abort "The old ${NAME} could not be removed."
+  ${EndIf}
+  SetOutPath "$Vst3Dir\${NAME}"
+  File /r "${PLUGINDIR}\${NAME}\*.*"
+!macroend
+
+; One bundle of the suite, from a folder the installer wrote down: remove it, and say so in
+; the log when a host holds it open (best effort: it never aborts).
+!macro RemoveVst3Bundle DIR NAME
+  RMDir /r "${DIR}\${NAME}"
+  ${If} ${FileExists} "${DIR}\${NAME}"
+    DetailPrint "${DIR}\${NAME} could not be removed (a host has it open?). Delete it by hand."
+  ${EndIf}
+!macroend
+
 ; The bundles are the program's own names: an earlier copy goes first (a folder that is not
 ; ours is never touched), so a reinstall or an upgrade leaves no stale file. VST3: a host that
 ; holds the old folder open keeps it, and the installer says so (a message, then it aborts).
-Section "VST3 plugin" SecVst3
-  ; the folder of an earlier install is not ours any more when another one was chosen
+Section "VST3 plugins" SecVst3
+  ; the folders of an earlier install are not ours any more when another one was chosen
   ReadRegStr $2 HKLM "${APP_KEY}" "Vst3Dir"
   ${If} $2 != ""
   ${AndIf} $2 != $Vst3Dir
-    RMDir /r "$2\${VST3_NAME}"
+    !insertmacro RemoveVst3Bundle $2 ${VST3_NAME}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_303}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_808}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_909}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_SMPL}
   ${EndIf}
   CreateDirectory "$Vst3Dir"
-  RMDir /r "$Vst3Dir\${VST3_NAME}"
-  ${If} ${FileExists} "$Vst3Dir\${VST3_NAME}"
-    MessageBox MB_OK|MB_ICONEXCLAMATION "The old $Vst3Dir\${VST3_NAME} could not be removed: a host may have it open. Close the host and install again." /SD IDOK
-    Abort "The old ${VST3_NAME} could not be removed."
-  ${EndIf}
-  SetOutPath "$Vst3Dir\${VST3_NAME}"
-  File /r "${PLUGINDIR}\${VST3_NAME}\*.*"
+  !insertmacro InstallVst3Bundle ${VST3_NAME}
+  !insertmacro InstallVst3Bundle ${VST3_303}
+  !insertmacro InstallVst3Bundle ${VST3_808}
+  !insertmacro InstallVst3Bundle ${VST3_909}
+  !insertmacro InstallVst3Bundle ${VST3_SMPL}
   WriteRegStr HKLM "${APP_KEY}" "Vst3Dir" "$Vst3Dir"
 SectionEnd
 
@@ -270,7 +299,7 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SecApp} "The app ${NAME}.exe, the command line tool orb.exe and its player orb-play.exe."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} "A shortcut to ${NAME} in the Start menu of all users."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "A shortcut to ${NAME} on the desktop of all users."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecVst3} "The VST3 instrument ${VST3_NAME}, in the common VST3 folder (Program Files\Common Files\VST3). Rescan plugins in your host."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecVst3} "The five VST3 instruments (the rack ${VST3_NAME} and the four singles), in the common VST3 folder (Program Files\Common Files\VST3). Rescan plugins in your host."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecPath} "Adds the install folder to the PATH of all users, so orb works in any new terminal."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
@@ -324,14 +353,15 @@ Section "Uninstall"
     SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
   ${EndIf}
 
-  ; the plugin, from the folder the installer wrote down in HKLM; only our name (the shared
+  ; the plugins, from the folder the installer wrote down in HKLM; only our names (the shared
   ; folder stays)
   ReadRegStr $2 HKLM "${APP_KEY}" "Vst3Dir"
   ${If} $2 != ""
-    RMDir /r "$2\${VST3_NAME}"
-    ${If} ${FileExists} "$2\${VST3_NAME}"
-      DetailPrint "$2\${VST3_NAME} could not be removed (a host has it open?). Delete it by hand."
-    ${EndIf}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_NAME}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_303}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_808}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_909}
+    !insertmacro RemoveVst3Bundle $2 ${VST3_SMPL}
   ${EndIf}
   ; an old CLAP plugin of an earlier release, if one is still there
   Call un.RemoveOldClap

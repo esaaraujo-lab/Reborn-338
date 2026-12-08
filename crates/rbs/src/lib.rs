@@ -476,6 +476,10 @@ pub struct MixChannel {
     pub delay_send: u8,
     /// Distortion insert on/off.
     pub dist: u8,
+    /// Reverb send (Reborn extension): the MIXR channel slot's first spare byte
+    /// (offset 16 + 12 * channel + 7), zero in every pre-extension file, so an old
+    /// song parses as reverb off. The chunk stays 64 bytes.
+    pub reverb_send: u8,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -503,6 +507,7 @@ impl Mixer {
                 pan: r[o + 2],
                 delay_send: r[o + 3],
                 dist: r[o + 4],
+                reverb_send: r[o + 7],
             }
         };
         Ok(Mixer {
@@ -516,7 +521,9 @@ impl Mixer {
 
     /// The 64-byte MIXR body as it is written. A version 4.0 file stores 7-byte channels at the
     /// same offsets (16 + 12 * channel), whose bytes 5 and 6 (PCF and compressor flags) only
-    /// this gives access to (docs/song_load.md section 4.1).
+    /// this gives access to (docs/song_load.md section 4.1). Byte 7 of each channel slot is
+    /// the Reborn reverb send; the five gap bytes (7..12) are zero in every pre-extension
+    /// file, so writing it here changes no old song.
     pub fn bytes(&self) -> Vec<u8> {
         self.build()
     }
@@ -529,6 +536,7 @@ impl Mixer {
         for (i, c) in self.channels.iter().enumerate() {
             let o = 16 + 12 * i;
             r[o..o + 5].copy_from_slice(&[c.enabled, c.level, c.pan, c.delay_send, c.dist]);
+            r[o + 7] = c.reverb_send;
         }
         r
     }
@@ -1966,6 +1974,7 @@ impl Song {
             pan: 64,
             delay_send: 0,
             dist: 0,
+            reverb_send: 0,
         };
         Song {
             container: Container::Rb40,

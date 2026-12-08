@@ -372,6 +372,9 @@ pub struct App {
     /// on a row, cleared by a double-click again or the back button. Session-only: the
     /// rack, the song and the row focus are untouched.
     pub focus: Option<usize>,
+    /// Whether the focus mode is pinned on one row (a single-machine plugin's row,
+    /// Fase 1b): the back button is hidden and nothing leaves the focus.
+    pub focus_pinned: bool,
     /// The focused skin of the last frame, by its base skin and row.
     focus_cached: Option<FocusCached>,
     /// Where the focus mode's back button was drawn last (None: not in focus mode).
@@ -570,6 +573,7 @@ impl App {
             holds: Vec::new(),
             skin: crate::skin::svg::modern(),
             focus: None,
+            focus_pinned: false,
             focus_cached: None,
             focus_back: None,
             dj: Default::default(),
@@ -2302,8 +2306,9 @@ impl App {
             self.generate_ui(ui, &view, layout);
             // The focus mode's way back: a button at the desk's top-left, below the menu
             // bar, never over the module (the module is centered; the button sits in the
-            // desk above it).
-            if self.focus.is_some() {
+            // desk above it). Not while the focus is pinned on a single-machine
+            // plugin's row: there is no rack to go back to.
+            if self.focus.is_some() && !self.focus_pinned {
                 let rect =
                     Rect::from_min_size(avail.min + Vec2::new(12.0, 12.0), Vec2::new(96.0, 28.0));
                 self.focus_back = Some(rect);

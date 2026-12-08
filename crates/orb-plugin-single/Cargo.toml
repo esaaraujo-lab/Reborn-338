@@ -19,8 +19,12 @@ default = []
 sampler = []
 
 [dependencies]
+# default-features = false: the rack's `export` entry points must stay off, or the single's
+# cdylib and the rack rlib define the same VST3 symbols (the workspace build links both).
 orb-plugin = { path = "../orb-plugin", default-features = false }
-orb-ui = { path = "../orb-ui", default-features = false }
+# The editor's app feature brings eframe: the single always ships the editor, and its
+# isolated build (no feature unification with the standalone app) needs it to compile.
+orb-ui = { path = "../orb-ui", default-features = false, features = ["app"] }
 # The plugin framework (ISC), the community fork of nih-plug; its VST3 bindings are the `vst3`
 # crate (MIT OR Apache-2.0). No logger.
 nice-plug = { version = "0.4.2", default-features = false, features = ["vst3", "editor"] }

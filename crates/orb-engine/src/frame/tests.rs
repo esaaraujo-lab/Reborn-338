@@ -342,6 +342,7 @@ fn pan_law_and_sends() {
         pan: 0,
         send: 127,
         dist: 0,
+        reverb_send: 0,
     };
     p.channels[1] = ChannelParams {
         enabled: 1,
@@ -349,6 +350,7 @@ fn pan_law_and_sends() {
         pan: 127,
         send: 64,
         dist: 0,
+        reverb_send: 0,
     };
     p.channels[2] = ChannelParams {
         enabled: 0,
@@ -356,6 +358,7 @@ fn pan_law_and_sends() {
         pan: 64,
         send: 127,
         dist: 0,
+        reverb_send: 0,
     };
     p.channels[3] = ChannelParams {
         enabled: 1,
@@ -363,6 +366,7 @@ fn pan_law_and_sends() {
         pan: 96,
         send: 0,
         dist: 0,
+        reverb_send: 0,
     };
     e.frame.mixer_update();
     let c = &e.frame.state.channels;

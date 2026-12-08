@@ -592,6 +592,7 @@ fn mixer_device_rules() {
             pan: 12,
             send: 13,
             dist: 1,
+            reverb_send: 0,
         }
     );
     assert_eq!(m.live.channels[0], ChannelParams::default());

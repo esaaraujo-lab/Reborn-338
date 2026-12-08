@@ -5,7 +5,7 @@
 //! The plugin delegates to orb-plugin's instance and process side ([`orb_plugin::OrbPlugin`]:
 //! the same parameters, the same engine, the same editor); the song loads filtered to the
 //! machine ([`orb_plugin::single`]) and channel 1 plays as its section channel. The editor
-//! shows the full panel for now; the filtered single-row editor is Phase 1b.
+//! shows only that machine's row (Phase 1b: the focus mode, pinned on the row).
 
 use std::num::NonZeroU32;
 use std::sync::Arc;

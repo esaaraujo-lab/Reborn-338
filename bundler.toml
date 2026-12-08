@@ -1,3 +1,6 @@
 # The plugin bundles' names (`cargo xtask bundle orb-plugin --release`, docs/plugin.md).
+# The singles share one package (orb-plugin-single), so they share one name here too:
+# the bundler falls back to the package name, and the scripts rename the bundle to the
+# plugin's name (scripts/bundle-plugin-suite.sh, scripts/build.sh).
 [orb-plugin]
 name = "OpenRB-338"

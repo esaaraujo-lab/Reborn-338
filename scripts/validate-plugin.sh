@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Runs the plugin validators on the bundles of `cargo xtask bundle orb-plugin --release`
-# (task-204; docs/building.md "Validating the plugin"):
-#   pluginval (Tracktion; it validates VST3) on OpenRB-338.vst3. It is downloaded as a pinned
+# Runs the plugin validators on the bundles of `scripts/bundle-plugin-suite.sh`
+# (task-204, Fase 5; docs/building.md "Validating the plugin"):
+#   pluginval (Tracktion; it validates VST3) on every .vst3 in the folder: the rack
+#   (OpenRB-338.vst3) and the four singles. It is downloaded as a pinned
 #   release asset, checked against its SHA-256, into a temporary folder, and run from there.
 #   A failure exits 1.
 #
@@ -14,9 +15,11 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 bundles=${1:-$root/target/bundled}
-vst3_bundle=$bundles/OpenRB-338.vst3
-[ -e "$vst3_bundle" ] || {
-    echo "no bundle in $bundles (cargo xtask bundle orb-plugin --release)" >&2
+# every bundle in the folder, sorted, so a missing single is caught here rather than in a host
+shopt -s nullglob
+vst3_bundles=("$bundles"/*.vst3)
+[ "${#vst3_bundles[@]}" -gt 0 ] || {
+    echo "no bundle in $bundles (scripts/bundle-plugin-suite.sh)" >&2
     exit 1
 }
 
@@ -56,13 +59,15 @@ fi
 chmod +x "$pv"
 
 status=0
-echo "=== pluginval (strictness 5): $vst3_bundle"
-run_pv=("$pv" --strictness-level 5 --skip-gui-tests --validate "$vst3_bundle")
-if [ "$(uname -s)" = Linux ] && [ -z "${DISPLAY:-}" ]; then
-    xvfb-run -a "${run_pv[@]}" || status=1
-else
-    "${run_pv[@]}" || status=1
-fi
+for vst3_bundle in "${vst3_bundles[@]}"; do
+    echo "=== pluginval (strictness 5): $vst3_bundle"
+    run_pv=("$pv" --strictness-level 5 --skip-gui-tests --validate "$vst3_bundle")
+    if [ "$(uname -s)" = Linux ] && [ -z "${DISPLAY:-}" ]; then
+        xvfb-run -a "${run_pv[@]}" || status=1
+    else
+        "${run_pv[@]}" || status=1
+    fi
+done
 
-[ $status -eq 0 ] && echo "validator: passed" || echo "validator: FAILED" >&2
+[ $status -eq 0 ] && echo "validator: passed (${#vst3_bundles[@]} bundles)" || echo "validator: FAILED" >&2
 exit $status

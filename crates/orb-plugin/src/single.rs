@@ -110,6 +110,21 @@ pub fn pick_fixed(kind: Kind) -> Pick {
     }
 }
 
+/// The song row the instance plays: the panel row a fixed single-machine plugin shows
+/// alone (Fase 1b) and the Converter's `only` (suite plan §6.1). The 303s are rows 0/1,
+/// the drums row 2, the sampler row 4 (its track is named, with no device notes).
+/// `None`: the full rack — the rack itself, and a module single, whose module is no
+/// fixed row.
+pub fn focus_row(kind: Kind, instance: Single) -> Option<usize> {
+    match (kind, instance) {
+        (Kind::Tb303, Single::Fixed(i)) if i < 2 => Some(i),
+        (Kind::Tr808, Single::Fixed(_)) => Some(2),
+        (Kind::Tr909, Single::Fixed(_)) => Some(3),
+        (Kind::Sampler, Single::Fixed(_)) => Some(4),
+        _ => None,
+    }
+}
+
 /// A pattern with no length: the frame plays it as silence (frame/mod.rs: the step
 /// function also handles a pattern of no length).
 fn empty_303() -> rbs::Pattern303 {
@@ -223,6 +238,17 @@ mod tests {
             pick(Kind::Tr808, &song),
             Pick::Ask(vec![Single::Fixed(0), Single::Module(7)])
         );
+    }
+
+    #[test]
+    fn the_single_editor_focuses_only_its_own_row() {
+        assert_eq!(focus_row(Kind::Tb303, Single::Fixed(0)), Some(0));
+        assert_eq!(focus_row(Kind::Tb303, Single::Fixed(1)), Some(1));
+        assert_eq!(focus_row(Kind::Tr808, Single::Fixed(0)), Some(2));
+        assert_eq!(focus_row(Kind::Tr909, Single::Fixed(0)), Some(3));
+        assert_eq!(focus_row(Kind::Sampler, Single::Fixed(0)), Some(4));
+        // a module single is no fixed row: the full rack stays
+        assert_eq!(focus_row(Kind::Tb303, Single::Module(7)), None);
     }
 
     #[test]

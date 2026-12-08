@@ -134,6 +134,11 @@ pub struct Doc {
     /// parameter id; `None` until the first preview, which starts from the parameters' values.
     /// An id it lacks takes the parameter's value.
     pub preview: Option<BTreeMap<String, i32>>,
+    /// The sampler's samples as the panel holds them (a LOAD in the editor replaces a lane):
+    /// the song file's SMPL chunk is the file's own samples, so a sample loaded after the
+    /// song opened lives only here — the state saves it and `send_studio` sends it, so the
+    /// sample survives a state save and restore and an editor reopen.
+    pub samples: [Option<orb_ui::model::SampleRef>; 11],
     /// Options > Output Routing (task-300): what goes to Mix-L/R and to the drum machines'
     /// buses; everything by default.
     pub routing: OutputRouting,
@@ -151,6 +156,7 @@ impl Default for Doc {
             remote_channel: DEFAULT_REMOTE_CHANNEL,
             mode: Mode::default(),
             preview: None,
+            samples: Default::default(),
             routing: OutputRouting::default(),
         }
     }
@@ -220,6 +226,10 @@ pub struct Shared {
     /// rack, every section on its own channel). Read live by the process side, so a pick
     /// after activation takes effect at once.
     single_channel: AtomicU8,
+    /// The RACK module id channel 1 plays as in a module single-machine plugin
+    /// (`u32::MAX`: not a module single). Read live by the process side, like
+    /// `single_channel`: a module single has no section channel.
+    single_module: AtomicU32,
 }
 
 impl Default for Shared {
@@ -232,6 +242,7 @@ impl Default for Shared {
             preview_values: std::array::from_fn(|i| AtomicI32::new(SPECS[i].default as i32)),
             routing: AtomicU32::new(OutputRouting::default().to_bits()),
             single_channel: AtomicU8::new(u8::MAX),
+            single_module: AtomicU32::new(u32::MAX),
         }
     }
 }
@@ -258,6 +269,21 @@ impl Shared {
     pub fn set_single_channel(&self, channel: Option<u8>) {
         self.single_channel
             .store(channel.unwrap_or(u8::MAX), Ordering::Relaxed);
+    }
+
+    /// The RACK module id channel 1 plays as in a module single-machine plugin
+    /// (`None`: not a module single).
+    pub fn single_module(&self) -> Option<u32> {
+        match self.single_module.load(Ordering::Relaxed) {
+            u32::MAX => None,
+            id => Some(id),
+        }
+    }
+
+    /// Sets the RACK module id channel 1 plays as (`None`: not a module single).
+    pub fn set_single_module(&self, module: Option<u32>) {
+        self.single_module
+            .store(module.unwrap_or(u32::MAX), Ordering::Relaxed);
     }
 
     /// Whether the preview runs.
@@ -315,6 +341,14 @@ struct SavedMod {
     data: String,
 }
 
+/// One sampler lane's loaded sample, as the panel holds it.
+#[derive(Serialize, Deserialize)]
+struct SavedSample {
+    name: String,
+    format: String,
+    data: String,
+}
+
 #[derive(Serialize, Deserialize)]
 struct Saved {
     version: u32,
@@ -333,6 +367,10 @@ struct Saved {
     mode: Mode,
     /// Null: no preview yet.
     preview: Option<BTreeMap<String, i32>>,
+    /// The sampler's loaded samples, one per lane (`None`: the lane holds the file's
+    /// sample or nothing); absent in a state of the released build.
+    #[serde(default)]
+    samples: Vec<Option<SavedSample>>,
     /// Options > Output Routing (task-300), each box by its key
     /// ([`crate::routing::ROUTING_IDS`]); absent (a state of the released build), or a key
     /// absent: checked.
@@ -375,6 +413,17 @@ impl Doc {
             remote_channel: self.remote_channel,
             mode: self.mode,
             preview: self.preview.clone(),
+            samples: self
+                .samples
+                .iter()
+                .map(|s| {
+                    s.as_ref().map(|s| SavedSample {
+                        name: s.name.clone(),
+                        format: s.format.clone(),
+                        data: B64.encode(s.bytes.as_slice()),
+                    })
+                })
+                .collect(),
             routing: routing::to_saved(&self.routing),
         };
         serde_json::to_string(&s).expect("the document serializes")
@@ -417,6 +466,20 @@ impl Doc {
         };
         // a section's channel as the remote channel is checked by the restore, which keeps the
         // rest of the document (`OrbParams::deserialize_fields`)
+        if s.samples.len() != 11 && !s.samples.is_empty() {
+            return Err(format!("{} sampler samples, not 11", s.samples.len()));
+        }
+        let mut samples: [Option<orb_ui::model::SampleRef>; 11] = Default::default();
+        for (i, s) in s.samples.iter().enumerate() {
+            samples[i] = match s {
+                None => None,
+                Some(s) => Some(orb_ui::model::SampleRef {
+                    name: s.name.clone(),
+                    format: s.format.clone(),
+                    bytes: std::sync::Arc::new(bytes(&s.data)?),
+                }),
+            };
+        }
         Ok(Doc {
             song: s.song.as_deref().map(bytes).transpose()?,
             patterns,
@@ -427,6 +490,7 @@ impl Doc {
             remote_channel: s.remote_channel,
             mode: s.mode,
             preview: s.preview,
+            samples,
             routing: routing::from_saved(&s.routing),
         })
     }
@@ -540,7 +604,22 @@ fn studio_of_doc(
                     }
                 }
             }
+            // the samples loaded in the editor after the song opened (a LOAD replaces a
+            // lane): they ride after the file's waves, so the lane's wave is the loaded
+            // one, and a state restore sends them without the editor open
+            for (lane, sample) in doc.samples.iter().enumerate() {
+                let Some(sample) = sample else {
+                    continue;
+                };
+                if let Ok(wave) = Wave::decode(&sample.bytes) {
+                    waves.push((lane as u8, wave));
+                }
+            }
             settings.dedicated = dedicated_specs(&song);
+            // The Studio convolver's sends: the song's mixer reverb sends, 0..1.
+            for (c, ch) in song.mixer.channels.iter().enumerate() {
+                settings.sends[c] = ch.reverb_send as f64 / 127.0;
+            }
             (Some(settings), waves)
         }
         None => {
@@ -686,6 +765,20 @@ fn single_channel_of(
         (Some(Kind::Tr808), Some(Single::Fixed(_))) => Some(2),
         (Some(Kind::Tr909), Some(Single::Fixed(_))) => Some(3),
         (Some(Kind::Sampler), Some(Single::Fixed(_))) => Some(4),
+        _ => None,
+    }
+}
+
+/// The RACK module id a module single-machine plugin plays as (`None`: a fixed
+/// instance, or the rack — a module single has no section channel, its notes go
+/// to [`Command::ModuleMidi`](orb_player::Command::ModuleMidi) instead).
+fn single_module_of(
+    kind: Option<crate::single::Kind>,
+    instance: Option<crate::single::Single>,
+) -> Option<u32> {
+    use crate::single::Single;
+    match (kind, instance) {
+        (Some(_), Some(Single::Module(id))) => Some(id),
         _ => None,
     }
 }
@@ -849,6 +942,7 @@ impl Main {
             mode: self.doc.mode,
             preview: None,
             routing: self.doc.routing,
+            samples: Default::default(),
         };
         let samples = self.samples();
         let e = match &self.player {
@@ -1016,7 +1110,7 @@ impl OrbParams {
         self.main().doc.song = Some(bytes);
     }
 
-    /// The parameters of a single-machine plugin (suite plan §2): the same 119 parameters,
+    /// The parameters of a single-machine plugin (suite plan §2): the same 123 parameters,
     /// but the song loads filtered to `kind` (its other machines emptied, their mixer
     /// channels muted; the file bytes are preserved).
     pub fn new_single(kind: crate::single::Kind) -> Self {
@@ -1055,6 +1149,8 @@ impl OrbParams {
         self.main().instance = Some(instance);
         self.shared
             .set_single_channel(single_channel_of(self.kind(), Some(instance)));
+        self.shared
+            .set_single_module(single_module_of(self.kind(), Some(instance)));
         self.load_song(data)
     }
 
@@ -1348,6 +1444,7 @@ impl OrbParams {
         if song.is_none() {
             m.instance = None;
             self.shared.set_single_channel(None);
+            self.shared.set_single_module(None);
         }
         let (e, doc) = m.build_song(song)?;
         let values = values_of(&e);

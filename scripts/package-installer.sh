@@ -38,8 +38,10 @@ for f in OpenRB-338.exe orb.exe orb-play.exe; do
     [ -f "$bin/$f" ] || { echo "missing $bin/$f (run scripts/build.sh $target)" >&2; exit 1; }
 done
 plugins=$dist/$target/plugins
-p=OpenRB-338.vst3
-[ -e "$plugins/$p" ] || { echo "missing $plugins/$p (run scripts/build.sh $target)" >&2; exit 1; }
+# the suite's five bundles (Fase 5): the rack and the four singles
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    [ -e "$plugins/$p" ] || { echo "missing $plugins/$p (run scripts/build.sh $target)" >&2; exit 1; }
+done
 
 # The license page and the readme are shown by Windows programs: CRLF line ends.
 stage=$dist/$target/installer-stage
@@ -74,10 +76,10 @@ Variables. The uninstaller (Settings > Apps) removes what the installer added; y
 settings file (%APPDATA%\OpenRB-338) are kept.
 
 The installer is for all users and asks for administrator rights: the program goes to Program
-Files, the optional PATH entry to the machine's PATH. The VST3 plugin (component "VST3 plugin",
-on by default) goes to the plugin folder every host scans: OpenRB-338.vst3 to
-%COMMONPROGRAMFILES%\VST3. Rescan plugins in your host. The uninstaller removes the plugin and
-nothing else in that folder.
+Files, the optional PATH entry to the machine's PATH. The VST3 plugins (component "VST3 plugins",
+on by default) go to the plugin folder every host scans: the five bundles (OpenRB-338.vst3, Reborn
+303.vst3, Reborn 808.vst3, Reborn 909.vst3, Reborn 3-M4T1C.vst3) to %COMMONPROGRAMFILES%\VST3.
+Rescan plugins in your host. The uninstaller removes the plugins and nothing else in that folder.
 
 An earlier per-user install (versions before the plugins) is not removed: take it out in
 Settings > Apps.
@@ -100,11 +102,12 @@ rm "$stage/readme.in"
 # NSIS stores the time of every file it packs: copy all of them here and give them the build
 # time, so two runs of one build make the same installer (BSD date -r, GNU date -d)
 cp "$bin/OpenRB-338.exe" "$bin/orb.exe" "$bin/orb-play.exe" "$root/scripts/installer/path.ps1" "$stage/"
-# the plugin bundle (task-237): a .vst3 folder on Windows
+# the plugin bundles (Fase 5): five .vst3 folders on Windows
 mkdir "$stage/plugins"
-cp -R "$plugins/OpenRB-338.vst3" "$stage/plugins/"
-[ -d "$stage/plugins/OpenRB-338.vst3" ] \
-    || { echo "OpenRB-338.vst3 must be a folder" >&2; exit 1; }
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    cp -R "$plugins/$p" "$stage/plugins/"
+    [ -d "$stage/plugins/$p" ] || { echo "$p must be a folder" >&2; exit 1; }
+done
 stamp=$(TZ=UTC date -r "$SOURCE_DATE_EPOCH" +%Y%m%d%H%M.%S 2>/dev/null \
     || TZ=UTC date -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M.%S)
 find "$stage" -exec touch -t "$stamp" {} +
@@ -113,7 +116,7 @@ out=$dist/$target/OpenRB-338-$version-$arch-setup.exe
 rm -f "$out"
 # shellcheck disable=SC2086  # the flags are words on purpose
 # -WX (the default of MAKENSIS_FLAGS; set it empty to drop it): a warning fails the build. The time inside the file comes from SOURCE_DATE_EPOCH.
-"$makensis" -V2 ${MAKENSIS_FLAGS--WX} "-DICON=$root/assets/app_icon.ico" \
+"$makensis" -V2 ${MAKENSIS_FLAGS--WX} "-DICON=$root/scripts/installer/phoenix.ico" \
     "-DVERSION=$version" "-DARCH=$arch" "-DBINDIR=$stage" "-DSTAGEDIR=$stage" \
     ${notices:+"-DNOTICES=$stage/THIRD-PARTY-NOTICES.txt"} \
     "-DPATHPS1=$stage/path.ps1" "-DPLUGINDIR=$stage/plugins" "-DOUTFILE=$out" \

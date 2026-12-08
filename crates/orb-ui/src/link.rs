@@ -400,6 +400,7 @@ pub fn mixer_target(id: &str) -> Option<MixerTarget> {
         "pan" => 2,
         "delay" => 3,
         "dist" => 4,
+        "reverb" => 5,
         _ => return None,
     };
     (c < 4).then_some(MixerTarget::Channel(c, k))
@@ -438,6 +439,9 @@ fn new_song_knobs(
         let v = match mixer_target(&c.id) {
             Some(MixerTarget::Channel(ch, 2)) => Some(d.mixer.live.channels[ch as usize].pan),
             Some(MixerTarget::Channel(ch, 3)) => Some(d.mixer.live.channels[ch as usize].send),
+            Some(MixerTarget::Channel(ch, 5)) => {
+                Some(d.mixer.live.channels[ch as usize].reverb_send)
+            }
             Some(_) => None,
             None if c.id == "transport.shuffle" => Some(f.seq.globals.shuffle),
             None => controls.get(&c.id).and_then(|&(dev, ctrl)| live(dev, ctrl)),
@@ -1452,6 +1456,7 @@ impl Link {
             panel.adopt(&format!("mixer{n}.pan"), ch.pan as i32);
             panel.adopt(&format!("mixer{n}.delay"), ch.send as i32);
             panel.adopt(&format!("mixer{n}.dist"), ch.dist as i32);
+            panel.adopt(&format!("mixer{n}.reverb"), ch.reverb_send as i32);
         }
     }
 

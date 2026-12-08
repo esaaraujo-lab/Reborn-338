@@ -361,6 +361,7 @@ impl OrbEditor {
             notifier: notifier.clone(),
             clock: None,
             app: None,
+            doc_serial: 0,
             probe: None,
         };
         let editor = create_egui_editor(state, notifier, settings, app)
@@ -394,6 +395,10 @@ struct EditorApp {
     /// egui's repaint requests, turned into `notifier` at their time ([`RepaintClock`]).
     clock: Option<RepaintClock>,
     app: Option<App>,
+    /// The panel's document serial the sampler samples were last restored for: the panel
+    /// is rebuilt on a doc revision change, so a new serial restores the samples from the
+    /// document instead of saving the fresh panel's empty lanes over them.
+    doc_serial: u64,
     /// The window's diagnostics while the plugin log is on (task-260).
     probe: Option<plugin_log::Probe>,
 }
@@ -455,11 +460,35 @@ impl NiceEguiApp for EditorApp {
         if let Some(p) = &mut self.probe {
             p.frame(ui.ctx().content_rect().size(), ui.ctx().pixels_per_point());
         }
+        // a single-machine plugin shows only its own row (Fase 1b): the focus mode,
+        // pinned on that row, so the Back button cannot open the whole rack; the
+        // rack and a module single keep the full panel
+        if let Some(app) = &mut self.app {
+            let row = self.params.instance().and_then(|i| {
+                self.params
+                    .kind()
+                    .and_then(|k| crate::single::focus_row(k, i))
+            });
+            app.focus_pinned = row.is_some();
+            app.focus = row;
+        }
         if let Some(app) = &mut self.app
             && guard("frame", || app.show(ui)).is_err()
         {
             // the panel is gone until the editor is opened again
             self.app = None;
+        }
+        // the sampler's samples: a LOAD in the frame goes into the document, so the
+        // state saves it; a rebuilt panel (a new doc serial) gets the document's samples
+        // back instead — the fresh panel's empty lanes would wipe them
+        if let Some(app) = &mut self.app {
+            let serial = app.doc_serial();
+            if serial != self.doc_serial {
+                self.doc_serial = serial;
+                Self::restore_sampler_samples(&self.params, app);
+            } else {
+                Self::sync_sampler_samples(&self.params, app);
+            }
         }
         // a pattern drag-out asked for in the frame: the native drag, after the frame
         if let Some(path) = self.drag.take() {
@@ -505,6 +534,42 @@ impl NiceEguiApp for EditorApp {
             drag::editor_closed();
             clip::sweep(&clip::clips_dir(), clip::KEEP);
         });
+    }
+}
+
+impl EditorApp {
+    /// The panel's sampler samples into the document, so the state saves a sample a LOAD
+    /// brought in. Only when a lane changed: the samples share their bytes (`Arc`), so an
+    /// unchanged lane is a pointer comparison.
+    fn sync_sampler_samples(params: &OrbParams, app: &App) {
+        let mut main = params.main();
+        if main
+            .doc
+            .samples
+            .iter()
+            .zip(app.panel.sampler_samples.iter())
+            .any(|(a, b)| a != b)
+        {
+            main.doc.samples = app.panel.sampler_samples.clone();
+        }
+    }
+
+    /// The document's sampler samples onto a rebuilt panel: the song file's SMPL chunk
+    /// first, then the samples a LOAD brought in — the loaded lane wins. A song load
+    /// builds a fresh document, so the samples of the old song never land on the new one.
+    fn restore_sampler_samples(params: &OrbParams, app: &mut App) {
+        let main = params.main();
+        if let Some(bytes) = &main.doc.song
+            && let Ok(song) = rbs::Song::parse(bytes)
+            && let Some(smpl) = &song.smpl
+        {
+            app.panel.apply_smpl(smpl);
+        }
+        for (lane, sample) in main.doc.samples.iter().enumerate() {
+            if let Some(sample) = sample {
+                app.panel.sampler_samples[lane] = Some(sample.clone());
+            }
+        }
     }
 }
 
@@ -1156,6 +1221,9 @@ pub struct EditorEmbed {
     /// A song waiting for the single-machine picker (D7): the file's bytes, the instances
     /// of this plugin's kind in it, and the selected one (the first, pre-selected).
     pending_single: Option<(Vec<u8>, Vec<crate::single::Single>, usize)>,
+    /// The parallel-suite suggestion after a load (the modular ask): the song's other
+    /// instances of this kind, each one in its own DAW track.
+    hint: Option<String>,
     /// The way to the host's resize request.
     route: Option<HostRoute>,
     /// Where a pattern drag-out leaves its clip for the native drag (`None`: no drag-out).
@@ -1169,6 +1237,7 @@ impl EditorEmbed {
             gui,
             pending: None,
             pending_single: None,
+            hint: None,
             route: None,
             drag: None,
         }
@@ -1253,6 +1322,27 @@ impl EditorEmbed {
         }
         self.pending = Some(changes);
     }
+
+    /// The parallel-suite suggestion (the modular ask): one window with the hint, Ok closes.
+    fn show_hint(&mut self, ui: &mut egui::Ui) {
+        let Some(hint) = self.hint.clone() else {
+            return;
+        };
+        let mut close = false;
+        egui::Window::new("Reborn 338 — as outras instâncias")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .show(ui.ctx(), |ui| {
+                ui.label(hint);
+                if ui.button("Ok").clicked() {
+                    close = true;
+                }
+            });
+        if close {
+            self.hint = None;
+        }
+    }
 }
 
 impl Embed for EditorEmbed {
@@ -1304,24 +1394,34 @@ impl Embed for EditorEmbed {
             return Err("no song loaded".into());
         };
         // the Converter walks the .rbs file's fields (`clip::FullSong`); a ReBirth 1.x song
-        // has no .rbs to walk, so it cannot be converted yet
+        // has no .rbs to walk, so the engine song it loads as stands in (`clip::song_of_1x`)
         let song = match rbs::Song::parse(&bytes) {
             Ok(s) => s,
             Err(e) => {
                 if rbs::rb1x::is_1x(&bytes) {
-                    return Err(
-                        "the Converter needs a .rbs song; ReBirth 1.x songs cannot be converted yet"
-                            .into(),
-                    );
+                    let s1x = rbs::rb1x::Song1x::parse(&bytes)
+                        .map_err(|e| format!("not a valid ReBirth 1.x song: {e}"))?;
+                    let engine = orb_engine::load::convert_1x(&s1x)
+                        .map_err(|e| format!("cannot load the song: {e}"))?;
+                    crate::clip::song_of_1x(&engine, &s1x)
+                } else {
+                    return Err(format!("not a valid .rbs song: {e}"));
                 }
-                return Err(format!("not a valid .rbs song: {e}"));
             }
         };
         let patterns = self.params.patterns();
+        // the single-machine plugin exports its own machine's track (suite plan §6.1); the
+        // rack exports the whole song
+        let only = self
+            .params
+            .kind()
+            .zip(self.params.instance())
+            .and_then(|(k, i)| crate::single::focus_row(k, i));
         let f = crate::clip::FullSong {
             song: &song,
             patterns: &patterns,
             remote_channel: self.params.shared().remote_channel(),
+            only,
         };
         Ok(crate::clip::full_song(&f))
     }
@@ -1346,6 +1446,7 @@ impl Embed for EditorEmbed {
     /// load from the song that waits. The first is pre-selected; Carregar loads it, Cancelar
     /// keeps the song that plays.
     fn show_windows(&mut self, ui: &mut egui::Ui) {
+        self.show_hint(ui);
         let Some((_bytes, instances, selected)) = &mut self.pending_single else {
             return;
         };
@@ -1385,9 +1486,16 @@ impl Embed for EditorEmbed {
         if cancel {
             self.pending_single = None;
         } else if let Some(instance) = load {
-            let (bytes, _, _) = self.pending_single.take().unwrap();
+            let (bytes, instances, selected) = self.pending_single.take().unwrap();
             match self.params.load_song_single(bytes, instance) {
-                Ok(changes) => self.sync_params(changes),
+                Ok(changes) => {
+                    self.sync_params(changes);
+                    // the suite's modular ask: the song's other instances of this kind load
+                    // in their own DAW tracks (the second 303, the rack modules)
+                    if let Some(hint) = parallel_hint(kind, &instances, selected) {
+                        self.hint = Some(hint);
+                    }
+                }
                 Err(e) => {
                     // the panel shows the error at the next refresh (take_error)
                     self.params.fail_load(e);
@@ -1457,12 +1565,61 @@ impl Embed for EditorEmbed {
     }
 }
 
+/// The suite's modular suggestion after a single load (the user's ask): the song's other
+/// instances of this kind each play in their own DAW track. `None` when this was the only
+/// one.
+fn parallel_hint(
+    kind: crate::single::Kind,
+    instances: &[crate::single::Single],
+    chosen: usize,
+) -> Option<String> {
+    let others: Vec<String> = instances
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| i != chosen)
+        .map(|(_, s)| s.name(kind))
+        .collect();
+    if others.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "O arquivo também tem {}. Abra outra faixa MIDI com este plugin, carregue o mesmo \
+         arquivo e escolha {} na pergunta: as faixas tocam juntas, no tempo do host.",
+        others.join(", "),
+        others.join(" ou ")
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::atomic::AtomicU32;
     use std::time::{Duration, Instant};
 
     use super::*;
+
+    /// The parallel-suite hint after a single load: it lists the song's other instances of
+    /// the kind (the second 303, the rack modules), and is `None` when this was the only one.
+    #[test]
+    fn the_parallel_hint_lists_the_song_s_other_instances() {
+        let hint = parallel_hint(
+            crate::single::Kind::Tb303,
+            &[
+                crate::single::Single::Fixed(0),
+                crate::single::Single::Fixed(1),
+            ],
+            0,
+        )
+        .expect("the song's second 303 hints");
+        assert!(hint.contains("303-2"), "{hint}");
+        assert_eq!(
+            parallel_hint(
+                crate::single::Kind::Tr909,
+                &[crate::single::Single::Fixed(0)],
+                0
+            ),
+            None
+        );
+    }
 
     /// Waits up to a second for `n` wake-ups.
     fn wait_for(count: &AtomicU32, n: u32) -> bool {

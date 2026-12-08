@@ -124,9 +124,11 @@ pub fn control_range(track: u8, ctrl: u8) -> Option<(u8, u8)> {
     match (track, ctrl) {
         (0, 1) => Some((0, 5)),
         (0, 2) => Some((0, 4)),
-        (0, 6..=27) => match (ctrl - 6) % 6 {
+        (0, 6..=28) => match (ctrl - 6) % 6 {
             0..=2 => full,
             3 => Some((0, 1)),
+            // 4 is the Reborn reverb send (channel_ctrl k=4); 5 stays rejected.
+            4 => full,
             _ => None,
         },
         (1 | 2, 0 | 8) => Some((0, 1)),
@@ -282,6 +284,8 @@ fn mixer(m: &rbs::Mixer, v: Version) -> Mixer {
                 pan: ch[2],
                 delay_send: ch[3],
                 dist: ch[4],
+                // A 4.0/4.1 file predates the reverb send: off.
+                reverb_send: 0,
             };
             if ch[5] != 0 {
                 out.pcf_id = c as u8 + 1;
@@ -299,6 +303,7 @@ fn mixer(m: &rbs::Mixer, v: Version) -> Mixer {
         pan: c.pan,
         delay_send: c.delay_send,
         dist: c.dist,
+        reverb_send: c.reverb_send,
     };
     Mixer {
         master: m.master,
