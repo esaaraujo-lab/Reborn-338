@@ -2175,6 +2175,8 @@ impl Panel {
     pub fn background<'a>(&self, name: &'a str) -> &'a str {
         match name {
             "bg_tr808" if self.flipped(0) => "bg_tr808_flip",
+            // the modern skin's 808 row wears its RBR look, so its FLIP face does too
+            "bg_tr808_808" if self.flipped(0) => "bg_tr808_flip_808",
             "bg_tr909" if self.flipped(1) => "bg_tr909_flip",
             // the modern skin's 909 row wears its RBR look
             "bg_tr909_909" if self.flipped(1) => "bg_tr909_flip_909",
@@ -3242,6 +3244,7 @@ mod tests {
         assert!(!p.flipped(0) && !p.hidden(&ctl("tr808.bd_level")));
         assert!(p.hidden(&ctl("tr808f.pan1")));
         assert_eq!(p.background("bg_tr808"), "bg_tr808");
+        assert_eq!(p.background("bg_tr808_808"), "bg_tr808_808");
         // on: the knobs hide (the 909's FLAM stays), the face shows, the
         // background swaps; the FLIP button and the lamps stay on both faces
         p.press("tr808.flip", 0.0);
@@ -3251,6 +3254,7 @@ mod tests {
         assert!(!p.hidden(&ctl("tr808.flip")));
         assert!(!p.hidden(&ctl("tr808.mute1")));
         assert_eq!(p.background("bg_tr808"), "bg_tr808_flip");
+        assert_eq!(p.background("bg_tr808_808"), "bg_tr808_flip_808");
         p.press("tr909.flip", 0.0);
         assert!(p.flipped(1));
         assert!(!p.hidden(&ctl("tr909.flam")));

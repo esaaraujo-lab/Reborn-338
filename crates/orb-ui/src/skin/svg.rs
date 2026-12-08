@@ -631,7 +631,7 @@ mod tests {
                 .find(|r| r.part == part)
                 .map(|r| (r.x, r.y, r.w, r.h))
         };
-        assert_eq!(bg("bg_tr808"), Some((90.0 - 16.0, 0.0, 518.0, 115.0)));
+        assert_eq!(bg("bg_tr808_808"), Some((90.0 - 16.0, 0.0, 518.0, 115.0)));
         assert_eq!(bg("wood_left_1"), None);
         assert_eq!(bg("wood_left_2"), None);
         // the row's focus area is the whole focused panel, and it still names row 2

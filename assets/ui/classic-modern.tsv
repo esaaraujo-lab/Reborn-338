@@ -4,8 +4,8 @@ wood_left.bg	wood_left	bg	wood_left	0	0	16	625
 wood_right.bg	wood_right	bg	wood_right	608	0	16	625
 transport.bg	transport	bg	bg_transport	16	0	592	50	plugin=bg_transport_plugin
 logo	transport	logo	logo	474	1	134	48
-pattern1.bg	pattern1	bg	bg_pattern_1	16	50	70	115
-tb303_1.bg	tb303_1	bg	bg_tb303_narrow	90	50	366	115
+pattern1.bg	pattern1	bg	bg_pattern_303	16	50	70	115
+tb303_1.bg	tb303_1	bg	bg_tb303_narrow_303	90	50	366	115
 tb303_1.wave	tb303_1	hswitch	switch_wave_1	164.2	90.5	24	11
 tb303_1.sub	tb303_1	knob	knob_lfo	184.3	90	12	12	span=62
 tb303_1.tune	tb303_1	knob	knob_303	162.7	59	27	27	span=62
@@ -86,8 +86,8 @@ tb303_1.slide_led	tb303_1	led	led_8_off	408.6	130.8	8	8
 tb303_1.note_pause	tb303_1	trigger	btn_flag_rest	429.9	140	10	15
 tb303_1.note_led	tb303_1	led	led_8_on	430.9	130.8	8	8
 mixer1.bg	mixer1	bg	bg_mixer_wide_1	456	50	70	115
-pattern2.bg	pattern2	bg	bg_pattern_2	16	165	70	115
-tb303_2.bg	tb303_2	bg	bg_tb303_narrow	90	165	366	115
+pattern2.bg	pattern2	bg	bg_pattern_303	16	165	70	115
+tb303_2.bg	tb303_2	bg	bg_tb303_narrow_303	90	165	366	115
 tb303_2.wave	tb303_2	hswitch	switch_wave_0	164.2	205.5	24	11
 tb303_2.sub	tb303_2	knob	knob_lfo	184.3	205	12	12	span=62
 tb303_2.tune	tb303_2	knob	knob_303	162.7	174	27	27	span=62
@@ -171,17 +171,17 @@ mixer2.bg	mixer2	bg	bg_mixer_wide_2	456	165	70	115
 pattern_s3m.bg	pattern_s3m	bg	bg_pattern_707	16	280	70	115	
 ondamoler.bg	ondamoler	bg	bg_ondamoler_707	90	280	366	115	
 mixs3m.bg	mixs3m	bg	bg_mixs3m_707	456	280	70	115
-pattern3.bg	pattern3	bg	bg_pattern_3	16	395	70	115
-tr808.bg	tr808	bg	bg_tr808	90	395	366	115
+pattern3.bg	pattern3	bg	bg_pattern_808	16	395	70	115
+tr808.bg	tr808	bg	bg_tr808_808	90	395	366	115
 mixer3.bg	mixer3	bg	bg_mixer_wide_3	456	395	70	115
-pattern4.bg	pattern4	bg	bg_pattern_4	16	510	70	115
-tr909.bg	tr909	bg	bg_tr909	90	510	366	115
+pattern4.bg	pattern4	bg	bg_pattern_909	16	510	70	115
+tr909.bg	tr909	bg	bg_tr909_909	90	510	366	115
 mixer4.bg	mixer4	bg	bg_mixer_wide_4	456	510	70	115
-master.bg	master	bg	bg_master	526	50	82	115
-pcf.bg	pcf	bg	bg_pcf	526	165	82	115
-delay.bg	delay	bg	bg_delay	526	280	82	115
-dist.bg	dist	bg	bg_dist	526	395	82	115
-comp.bg	comp	bg	bg_comp	526	510	82	115
+master.bg	master	bg	bg_master_707	526	50	82	115
+pcf.bg	pcf	bg	bg_pcf_707	526	165	82	115
+delay.bg	delay	bg	bg_delay_707	526	280	82	115
+dist.bg	dist	bg	bg_dist_707	526	395	82	115
+comp.bg	comp	bg	bg_comp_707	526	510	82	115
 pattern1.focus	pattern1	focus	focus_off	86	50	4	115	row=0 on=focus_on
 pattern1.row	pattern1	row	-	16	50	510	115	row=0
 pattern2.focus	pattern2	focus	focus_off	86	165	4	115	row=1 on=focus_on
@@ -213,37 +213,37 @@ transport.loop_length_up	transport	repeat	arrow_inc_rest	417	26	11	9
 transport.loop_length_down	transport	repeat	arrow_dec_rest	417	35	11	9
 transport.loop	transport	toggle	toggle_loop_on	333	3	15	18
 pattern1.on	pattern1	toggle	power_pat_on	21	54	13	13.6
-pattern1.pattern1	pattern1	grid	pat_btn_1_on	20.3	73.6	14.6	14.6
-pattern1.pattern2	pattern1	grid	pat_btn_2_off	35.9	73.6	14.6	14.6
-pattern1.pattern3	pattern1	grid	pat_btn_3_off	51.5	73.6	14.6	14.6
-pattern1.pattern4	pattern1	grid	pat_btn_4_off	67.1	73.6	14.6	14.6
-pattern1.pattern5	pattern1	grid	pat_btn_5_off	20.3	89.2	14.6	14.6
-pattern1.pattern6	pattern1	grid	pat_btn_6_off	35.9	89.2	14.6	14.6
-pattern1.pattern7	pattern1	grid	pat_btn_7_off	51.5	89.2	14.6	14.6
-pattern1.pattern8	pattern1	grid	pat_btn_8_off	67.1	89.2	14.6	14.6
-pattern1.bankA	pattern1	grid	bank_btn_A_on	20.3	115.6	14.6	14.6
-pattern1.bankB	pattern1	grid	bank_btn_B_off	35.9	115.6	14.6	14.6
-pattern1.bankC	pattern1	grid	bank_btn_C_off	51.5	115.6	14.6	14.6
-pattern1.bankD	pattern1	grid	bank_btn_D_off	67.1	115.6	14.6	14.6
+pattern1.pattern1	pattern1	grid	pat303_1_on	20.3	73.6	14.6	14.6
+pattern1.pattern2	pattern1	grid	pat303_2_off	35.9	73.6	14.6	14.6
+pattern1.pattern3	pattern1	grid	pat303_3_off	51.5	73.6	14.6	14.6
+pattern1.pattern4	pattern1	grid	pat303_4_off	67.1	73.6	14.6	14.6
+pattern1.pattern5	pattern1	grid	pat303_5_off	20.3	89.2	14.6	14.6
+pattern1.pattern6	pattern1	grid	pat303_6_off	35.9	89.2	14.6	14.6
+pattern1.pattern7	pattern1	grid	pat303_7_off	51.5	89.2	14.6	14.6
+pattern1.pattern8	pattern1	grid	pat303_8_off	67.1	89.2	14.6	14.6
+pattern1.bankA	pattern1	grid	bank303_A_on	20.3	115.6	14.6	14.6
+pattern1.bankB	pattern1	grid	bank303_B_off	35.9	115.6	14.6	14.6
+pattern1.bankC	pattern1	grid	bank303_C_off	51.5	115.6	14.6	14.6
+pattern1.bankD	pattern1	grid	bank303_D_off	67.1	115.6	14.6	14.6
 pattern1.shuffle	pattern1	toggle	toggle_shuffle_off	20.5	144.7	15	15
-pattern1.steps	pattern1	display	seg_0..9,seg_blank	52	145	19	16
+pattern1.steps	pattern1	display	lcd303_0..9,lcd303_blank	52	145	19	16
 pattern1.steps_up	pattern1	repeat	arrow_inc_rest	72	144	11	9
 pattern1.steps_down	pattern1	repeat	arrow_dec_rest	72	153	11	9
 pattern2.on	pattern2	toggle	power_pat_off	21	169	13	13.6
-pattern2.pattern1	pattern2	grid	pat_btn_1_on	20.3	188.6	14.6	14.6
-pattern2.pattern2	pattern2	grid	pat_btn_2_off	35.9	188.6	14.6	14.6
-pattern2.pattern3	pattern2	grid	pat_btn_3_off	51.5	188.6	14.6	14.6
-pattern2.pattern4	pattern2	grid	pat_btn_4_off	67.1	188.6	14.6	14.6
-pattern2.pattern5	pattern2	grid	pat_btn_5_off	20.3	204.2	14.6	14.6
-pattern2.pattern6	pattern2	grid	pat_btn_6_off	35.9	204.2	14.6	14.6
-pattern2.pattern7	pattern2	grid	pat_btn_7_off	51.5	204.2	14.6	14.6
-pattern2.pattern8	pattern2	grid	pat_btn_8_off	67.1	204.2	14.6	14.6
-pattern2.bankA	pattern2	grid	bank_btn_A_on	20.3	230.6	14.6	14.6
-pattern2.bankB	pattern2	grid	bank_btn_B_off	35.9	230.6	14.6	14.6
-pattern2.bankC	pattern2	grid	bank_btn_C_off	51.5	230.6	14.6	14.6
-pattern2.bankD	pattern2	grid	bank_btn_D_off	67.1	230.6	14.6	14.6
+pattern2.pattern1	pattern2	grid	pat303_1_on	20.3	188.6	14.6	14.6
+pattern2.pattern2	pattern2	grid	pat303_2_off	35.9	188.6	14.6	14.6
+pattern2.pattern3	pattern2	grid	pat303_3_off	51.5	188.6	14.6	14.6
+pattern2.pattern4	pattern2	grid	pat303_4_off	67.1	188.6	14.6	14.6
+pattern2.pattern5	pattern2	grid	pat303_5_off	20.3	204.2	14.6	14.6
+pattern2.pattern6	pattern2	grid	pat303_6_off	35.9	204.2	14.6	14.6
+pattern2.pattern7	pattern2	grid	pat303_7_off	51.5	204.2	14.6	14.6
+pattern2.pattern8	pattern2	grid	pat303_8_off	67.1	204.2	14.6	14.6
+pattern2.bankA	pattern2	grid	bank303_A_on	20.3	230.6	14.6	14.6
+pattern2.bankB	pattern2	grid	bank303_B_off	35.9	230.6	14.6	14.6
+pattern2.bankC	pattern2	grid	bank303_C_off	51.5	230.6	14.6	14.6
+pattern2.bankD	pattern2	grid	bank303_D_off	67.1	230.6	14.6	14.6
 pattern2.shuffle	pattern2	toggle	toggle_shuffle_on	20.5	259.7	15	15
-pattern2.steps	pattern2	display	seg_0..9,seg_blank	52	260	19	16
+pattern2.steps	pattern2	display	lcd303_0..9,lcd303_blank	52	260	19	16
 pattern2.steps_up	pattern2	repeat	arrow_inc_rest	72	259	11	9
 pattern2.steps_down	pattern2	repeat	arrow_dec_rest	72	268	11	9
 pattern_s3m.on	pattern_s3m	toggle	power_pat_on	21	284	13	13.6	
@@ -264,37 +264,37 @@ pattern_s3m.steps	pattern_s3m	display	lcd707_0..9,lcd707_blank	52	375	19	16
 pattern_s3m.steps_up	pattern_s3m	repeat	arrow_inc_rest	72	374	11	9	
 pattern_s3m.steps_down	pattern_s3m	repeat	arrow_dec_rest	72	383	11	9	
 pattern3.on	pattern3	toggle	power_pat_on	21	399	13	13.6
-pattern3.pattern1	pattern3	grid	pat_btn_1_on	20.3	418.6	14.6	14.6
-pattern3.pattern2	pattern3	grid	pat_btn_2_off	35.9	418.6	14.6	14.6
-pattern3.pattern3	pattern3	grid	pat_btn_3_off	51.5	418.6	14.6	14.6
-pattern3.pattern4	pattern3	grid	pat_btn_4_off	67.1	418.6	14.6	14.6
-pattern3.pattern5	pattern3	grid	pat_btn_5_off	20.3	434.2	14.6	14.6
-pattern3.pattern6	pattern3	grid	pat_btn_6_off	35.9	434.2	14.6	14.6
-pattern3.pattern7	pattern3	grid	pat_btn_7_off	51.5	434.2	14.6	14.6
-pattern3.pattern8	pattern3	grid	pat_btn_8_off	67.1	434.2	14.6	14.6
-pattern3.bankA	pattern3	grid	bank_btn_A_on	20.3	460.6	14.6	14.6
-pattern3.bankB	pattern3	grid	bank_btn_B_off	35.9	460.6	14.6	14.6
-pattern3.bankC	pattern3	grid	bank_btn_C_off	51.5	460.6	14.6	14.6
-pattern3.bankD	pattern3	grid	bank_btn_D_off	67.1	460.6	14.6	14.6
+pattern3.pattern1	pattern3	grid	pat808_1_on	20.3	418.6	14.6	14.6
+pattern3.pattern2	pattern3	grid	pat808_2_off	35.9	418.6	14.6	14.6
+pattern3.pattern3	pattern3	grid	pat808_3_off	51.5	418.6	14.6	14.6
+pattern3.pattern4	pattern3	grid	pat808_4_off	67.1	418.6	14.6	14.6
+pattern3.pattern5	pattern3	grid	pat808_5_off	20.3	434.2	14.6	14.6
+pattern3.pattern6	pattern3	grid	pat808_6_off	35.9	434.2	14.6	14.6
+pattern3.pattern7	pattern3	grid	pat808_7_off	51.5	434.2	14.6	14.6
+pattern3.pattern8	pattern3	grid	pat808_8_off	67.1	434.2	14.6	14.6
+pattern3.bankA	pattern3	grid	bank808_A_on	20.3	460.6	14.6	14.6
+pattern3.bankB	pattern3	grid	bank808_B_off	35.9	460.6	14.6	14.6
+pattern3.bankC	pattern3	grid	bank808_C_off	51.5	460.6	14.6	14.6
+pattern3.bankD	pattern3	grid	bank808_D_off	67.1	460.6	14.6	14.6
 pattern3.shuffle	pattern3	toggle	toggle_shuffle_off	20.5	489.7	15	15
-pattern3.steps	pattern3	display	seg_0..9,seg_blank	52	490	19	16
+pattern3.steps	pattern3	display	lcd808_0..9,lcd808_blank	52	490	19	16
 pattern3.steps_up	pattern3	repeat	arrow_inc_rest	72	489	11	9
 pattern3.steps_down	pattern3	repeat	arrow_dec_rest	72	498	11	9
 pattern4.on	pattern4	toggle	power_pat_on	21	514	13	13.6
-pattern4.pattern1	pattern4	grid	pat_btn_1_off	20.3	533.6	14.6	14.6
-pattern4.pattern2	pattern4	grid	pat_btn_2_on	35.9	533.6	14.6	14.6
-pattern4.pattern3	pattern4	grid	pat_btn_3_off	51.5	533.6	14.6	14.6
-pattern4.pattern4	pattern4	grid	pat_btn_4_off	67.1	533.6	14.6	14.6
-pattern4.pattern5	pattern4	grid	pat_btn_5_off	20.3	549.2	14.6	14.6
-pattern4.pattern6	pattern4	grid	pat_btn_6_off	35.9	549.2	14.6	14.6
-pattern4.pattern7	pattern4	grid	pat_btn_7_off	51.5	549.2	14.6	14.6
-pattern4.pattern8	pattern4	grid	pat_btn_8_off	67.1	549.2	14.6	14.6
-pattern4.bankA	pattern4	grid	bank_btn_A_on	20.3	575.6	14.6	14.6
-pattern4.bankB	pattern4	grid	bank_btn_B_off	35.9	575.6	14.6	14.6
-pattern4.bankC	pattern4	grid	bank_btn_C_off	51.5	575.6	14.6	14.6
-pattern4.bankD	pattern4	grid	bank_btn_D_off	67.1	575.6	14.6	14.6
+pattern4.pattern1	pattern4	grid	pat909_1_off	20.3	533.6	14.6	14.6
+pattern4.pattern2	pattern4	grid	pat909_2_on	35.9	533.6	14.6	14.6
+pattern4.pattern3	pattern4	grid	pat909_3_off	51.5	533.6	14.6	14.6
+pattern4.pattern4	pattern4	grid	pat909_4_off	67.1	533.6	14.6	14.6
+pattern4.pattern5	pattern4	grid	pat909_5_off	20.3	549.2	14.6	14.6
+pattern4.pattern6	pattern4	grid	pat909_6_off	35.9	549.2	14.6	14.6
+pattern4.pattern7	pattern4	grid	pat909_7_off	51.5	549.2	14.6	14.6
+pattern4.pattern8	pattern4	grid	pat909_8_off	67.1	549.2	14.6	14.6
+pattern4.bankA	pattern4	grid	bank909_A_on	20.3	575.6	14.6	14.6
+pattern4.bankB	pattern4	grid	bank909_B_off	35.9	575.6	14.6	14.6
+pattern4.bankC	pattern4	grid	bank909_C_off	51.5	575.6	14.6	14.6
+pattern4.bankD	pattern4	grid	bank909_D_off	67.1	575.6	14.6	14.6
 pattern4.shuffle	pattern4	toggle	toggle_shuffle_off	20.5	604.7	15	15
-pattern4.steps	pattern4	display	seg_0..9,seg_blank	52	605	19	16
+pattern4.steps	pattern4	display	lcd909_0..9,lcd909_blank	52	605	19	16
 pattern4.steps_up	pattern4	repeat	arrow_inc_rest	72	604	11	9
 pattern4.steps_down	pattern4	repeat	arrow_dec_rest	72	613	11	9
 ondamoler.lane1	ondamoler	toggle	step707_0	170	281	16.4	16.8	on=step707_1 off=step707_0
@@ -531,7 +531,7 @@ comp.gr9	comp	meter	gr_led_off_r	590	536.5	7	7	on=gr_led_red off=gr_led_off_r
 comp.ratio	comp	knob	knob_gray	538	567	18	19	span=64
 comp.threshold	comp	knob	knob_gray	579	567	18	19	span=64
 tr808.fg	tr808	fg	fg_tr808	168	439	107	10
-pcf.fg	pcf	fg	fg_pcf	530	268	76	7
+pcf.fg	pcf	fg	fg_pcf_707	530	268	76	7
 tr808.strip	tr808	strip	-	104	485	256	20	cells=16
 tr909.strip	tr909	strip	-	116	595	336	18	cells=16
 tr808.legend	tr808	select	-	100	466	264	14	cells=100:22:0 count=12

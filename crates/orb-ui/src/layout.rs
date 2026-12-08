@@ -106,14 +106,28 @@ mod tests {
         assert_eq!(at("pattern1.pattern1"), "pat303_1_on");
         assert_eq!(at("pattern1.bankA"), "bank303_A_on");
         assert_eq!(at("pattern1.steps"), "lcd303_0..9,lcd303_blank");
-        assert_eq!(at("tb303_1.bg"), "bg_tb303");
+        assert_eq!(at("tb303_1.bg"), "bg_tb303_303");
         assert_eq!(at("tb303_1.tune"), "knob_303");
-        assert_eq!(at("tb303_2.bg"), "bg_tb303");
+        assert_eq!(at("tb303_2.bg"), "bg_tb303_303");
         assert_eq!(at("mix303_1.bg"), "bg_mix303_303");
         assert_eq!(at("mix303_1.dist_label"), "mixlbl303_dist");
         assert_eq!(at("mix303_2.bg"), "bg_mix303_303");
-        // the 808's row stays the modern row's: no RBR 808 yet
-        assert_eq!(at("tr808.bg"), "bg_tr808");
+        // the 808's row wears its RBR look too: the cream faces, the 808's
+        // pattern plate, keys and steps display
+        assert_eq!(at("pattern3.bg"), "bg_pattern_808");
+        assert_eq!(at("pattern3.pattern1"), "pat808_1_on");
+        assert_eq!(at("pattern3.bankA"), "bank808_A_on");
+        assert_eq!(at("pattern3.steps"), "lcd808_0..9,lcd808_blank");
+        assert_eq!(at("tr808.bg"), "bg_tr808_808");
+        assert_eq!(at("tr808f.bg"), "bg_tr808_flip_808");
+        // the top strip's effects wear the cream faces too
+        assert_eq!(at("master.bg"), "bg_master_707");
+        assert_eq!(at("mixer1.bg"), "bg_mixer_707_1");
+        assert_eq!(at("pcf.bg"), "bg_pcf_707");
+        assert_eq!(at("pcf.fg"), "fg_pcf_707");
+        assert_eq!(at("delay.bg"), "bg_delay_707");
+        assert_eq!(at("dist.bg"), "bg_dist_707");
+        assert_eq!(at("comp.bg"), "bg_comp_707");
     }
 
     /// The rows meet after each row's top: no row but the panel's own and the

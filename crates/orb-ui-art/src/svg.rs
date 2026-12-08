@@ -396,6 +396,14 @@ pub fn defs() -> Vec<(String, String)> {
         &[st(0.0, "#b9b9b9"), st(0.6, "#a7a5a6"), st(1.0, "#919193")],
         down,
     ));
+    // the Classic 303's light plate (its upstream `g303top` stops, silver-white):
+    // the Classic Modern 303 rows wear this gradient with the 707's grain on
+    // top, so the plate reads as the 303's color, textured like the 707
+    v.push(lg(
+        "g303light",
+        &[st(0.0, "#f6f6f6"), st(0.6, "#e3e4e5"), st(1.0, "#cfd0d2")],
+        down,
+    ));
     v.push(lg(
         "g303bezel",
         &[st(0.0, "#a3a3a3"), st(1.0, "#929091")],

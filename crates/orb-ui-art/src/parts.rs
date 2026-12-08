@@ -1113,11 +1113,12 @@ fn header_tinted(
     text(s, tx, by, title, size, St::plain(title_color).ls(ls), "");
 }
 
-/// The printed scale and title of a gray knob at (kx, ky).
-fn knob_scale(s: &mut Svg, kx: f32, ky: f32, lo: &str, hi: &str, title: &str) {
-    stext(s, kx - 2.6, ky + 24.2, lo, 5.4, St::label());
-    stext(s, kx + 20.8, ky + 24.2, hi, 5.4, St::label());
-    stext(s, kx + 9.0, ky + 31.2, title, 6.2, St::label());
+/// The printed scale and title of a gray knob at (kx, ky), in `st`'s ink:
+/// the label style on the dark plates, dark ink on the cream ones.
+fn knob_scale(s: &mut Svg, kx: f32, ky: f32, lo: &str, hi: &str, title: &str, st: St) {
+    stext(s, kx - 2.6, ky + 24.2, lo, 5.4, st);
+    stext(s, kx + 20.8, ky + 24.2, hi, 5.4, st);
+    stext(s, kx + 9.0, ky + 31.2, title, 6.2, st);
 }
 
 /// A gray plate of w x h at the part's origin, placed at (ox, oy) of the panel.
@@ -1131,6 +1132,14 @@ fn gray_plate(s: &mut Svg, w: f32, h: f32, ox: f32, oy: f32) {
 /// dark fill (the strip's panels and the sampler row's own FX plates).
 fn fx_plate(s: &mut Svg, w: f32, h: f32, ox: f32, oy: f32) {
     plate(s, 0.0, 0.0, w, h, GRAY_FX);
+    grain(s, (0.0, 0.0, w, h), ox, oy, &GRAIN_GRAY);
+    plate_edges(s, 0.0, 0.0, w, h);
+}
+
+/// The effects strip's cream plate (the modern cream-gray standard, the 707's
+/// plate): the same grain and edges as `fx_plate`, on the cream fill.
+fn fx_plate_light(s: &mut Svg, w: f32, h: f32, ox: f32, oy: f32) {
+    plate(s, 0.0, 0.0, w, h, "#D8D9D3");
     grain(s, (0.0, 0.0, w, h), ox, oy, &GRAIN_GRAY);
     plate_edges(s, 0.0, 0.0, w, h);
 }
@@ -1843,8 +1852,8 @@ fn pattern_bg(out: &mut Vec<Part>) {
             },
         ));
     }
-    // the RBR 707's, RBR 909's and RBR 303's pattern plates, 70 x 115: the light panel with
-    // a dark header bar; the black keycaps sit on the plate, no wells behind
+    // the RBR 707's, RBR 909's, RBR 303's and RBR 808's pattern plates, 70 x 115: the light panel
+    // with a dark header bar; the black keycaps sit on the plate, no wells behind
     // them, and the labels are dark. The shuffle toggle keeps its dark well
     // (its keycap is light) and so do the steps display and the arrows.
     out.push(Part::new(
@@ -1861,6 +1870,12 @@ fn pattern_bg(out: &mut Vec<Part>) {
     ));
     out.push(Part::new(
         "bg_pattern_303",
+        70.0,
+        115.0,
+        pattern_plate_light,
+    ));
+    out.push(Part::new(
+        "bg_pattern_808",
         70.0,
         115.0,
         pattern_plate_light,
@@ -1981,6 +1996,30 @@ fn pattern_bg(out: &mut Vec<Part>) {
         for (state, on) in [("off", false), ("on", true)] {
             out.push(Part::with_bleed(
                 format!("bank303_{bank}_{state}"),
+                KEYCAP,
+                KEYCAP,
+                3.0,
+                |s| keycap_dark(s, KEYCAP / 2.0, KEYCAP / 2.0, KEYCAP, bank, on),
+            ));
+        }
+    }
+    // the RBR 808's pattern and bank keys: the same black keycaps as the
+    // 707's, under the 808's own names
+    for k in 1..=8 {
+        for (state, on) in [("off", false), ("on", true)] {
+            out.push(Part::with_bleed(
+                format!("pat808_{k}_{state}"),
+                KEYCAP,
+                KEYCAP,
+                3.0,
+                |s| keycap_dark(s, KEYCAP / 2.0, KEYCAP / 2.0, KEYCAP, &k.to_string(), on),
+            ));
+        }
+    }
+    for bank in ["A", "B", "C", "D"] {
+        for (state, on) in [("off", false), ("on", true)] {
+            out.push(Part::with_bleed(
+                format!("bank808_{bank}_{state}"),
                 KEYCAP,
                 KEYCAP,
                 3.0,
@@ -2227,15 +2266,50 @@ const TB303_NARROW_GEOM: Tb303Geom = Tb303Geom {
 /// diagonal sheen and the fine dark mesh over the whole face, with corner
 /// rivets; the knob row's labels and ticks, the LFO row, the key band with
 /// the piano's paper, keys and flags.
-fn tb303_face(s: &mut Svg, g: &Tb303Geom) {
-    rect(s, 0.0, 0.0, g.w, 115.0, 0.0, "#101216", "");
-    rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 3.0, "url(#metal303)", "");
-    let mesh = s.uid("mesh303");
-    let w = g.w - 2.0;
-    s.raw(&format!(
-        r##"<defs><pattern id="{mesh}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#000000" fill-opacity="0.20"/><circle cx="4.5" cy="4.5" r="0.7" fill="#ffffff" fill-opacity="0.05"/></pattern></defs><rect x="1" y="1" width="{w}" height="113" rx="3" fill="url(#{mesh})"/>"##
-    ));
-    rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 3.0, "url(#sheen303)", "");
+/// The 303's face: the industrial plate (`light` false) or the 707's cream
+/// plate (`light` true, the modern cream-gray standard — the plate, its grain
+/// and edges, the knob row's labels and ticks in dark ink); the key band, its
+/// paper and grille, the keys' names, EDIT STEP, PITCH, CLEAR and the flags
+/// are the same on both, the band being its own dark keyboard.
+/// The 303 face's plate: the dark industrial plate, the cream plate (the
+/// 707's, for the Modern rows), or the Classic's light plate (the Classic
+/// 303's silver-white gradient with the 707's grain, for the Classic Modern
+/// rows — Elton 2026-12-08: same color as the Classic 303, grain + gradient
+/// from the 707, to integrate with the cream patterns and the FX rack).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tb303Plate {
+    Dark,
+    Cream,
+    Classic,
+}
+
+fn tb303_face(s: &mut Svg, g: &Tb303Geom, plate_kind: Tb303Plate) {
+    match plate_kind {
+        Tb303Plate::Dark => {
+            rect(s, 0.0, 0.0, g.w, 115.0, 0.0, "#101216", "");
+            rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 3.0, "url(#metal303)", "");
+            let mesh = s.uid("mesh303");
+            let w = g.w - 2.0;
+            s.raw(&format!(
+                r##"<defs><pattern id="{mesh}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#000000" fill-opacity="0.20"/><circle cx="4.5" cy="4.5" r="0.7" fill="#ffffff" fill-opacity="0.05"/></pattern></defs><rect x="1" y="1" width="{w}" height="113" rx="3" fill="url(#{mesh})"/>"##
+            ));
+            rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 3.0, "url(#sheen303)", "");
+        }
+        Tb303Plate::Cream => {
+            plate(s, 0.0, 0.0, g.w, 115.0, "#D8D9D3");
+            grain(s, (0.0, 0.0, g.w, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+            plate_edges(s, 0.0, 0.0, g.w, 115.0);
+        }
+        Tb303Plate::Classic => {
+            // the Classic 303's silver-white gradient with the 707's grain on
+            // top: the same light color as the Classic 303, textured like the
+            // 707, so the plate integrates with the cream patterns and the FX
+            // rack instead of reading as flat white
+            plate(s, 0.0, 0.0, g.w, 115.0, "url(#g303light)");
+            grain(s, (0.0, 0.0, g.w, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+            plate_edges(s, 0.0, 0.0, g.w, 115.0);
+        }
+    }
     for (sx, sy) in [
         (8.0, 8.0),
         (g.w - 8.0, 8.0),
@@ -2253,8 +2327,12 @@ fn tb303_face(s: &mut Svg, g: &Tb303Geom) {
         );
     }
     let ink = St::plain(INK_303);
-    let bold = St::plain(LIGHT_303).w(700).ls(0.15);
-    let face = St::plain(LIGHT_303).ls(0.15);
+    // the knob row's and LFO row's labels: light ink on the industrial plate,
+    // dark ink on the light plates (cream or Classic)
+    let light = plate_kind != Tb303Plate::Dark;
+    let label_ink = if light { "#1A1A1A" } else { LIGHT_303 };
+    let bold = St::plain(label_ink).w(700).ls(0.15);
+    let face = St::plain(label_ink).ls(0.15);
     // the knob row's labels, the approved background's sizes (bold, 6.5)
     for (k, name) in ["TUNE", "CUTOFF", "RESO", "ENV MOD", "DECAY", "ACCENT"]
         .into_iter()
@@ -2264,6 +2342,7 @@ fn tb303_face(s: &mut Svg, g: &Tb303Geom) {
     }
     // each knob's tick marks: eleven ticks fanning over the top, 15.5 to 18 px
     // from the knob's center, drawn over the labels like the approved background
+    let tick = if light { "#1A1A1A" } else { "#c9cbd1" };
     for k in 0..6 {
         let cx = g.knob_cx[k];
         for a in (-135..=135).step_by(27) {
@@ -2274,7 +2353,7 @@ fn tb303_face(s: &mut Svg, g: &Tb303Geom) {
                 22.5 + 15.5 * sn,
                 cx + 18.0 * cs,
                 22.5 + 18.0 * sn,
-                "#c9cbd1",
+                tick,
                 0.7,
                 r#"opacity="0.7""#,
             );
@@ -2384,10 +2463,20 @@ fn tb303_face(s: &mut Svg, g: &Tb303Geom) {
 
 fn tb303_bg(out: &mut Vec<Part>) {
     out.push(Part::new("bg_tb303", 518.0, 115.0, |s| {
-        tb303_face(s, &TB303_GEOM);
+        tb303_face(s, &TB303_GEOM, Tb303Plate::Dark);
     }));
     out.push(Part::new("bg_tb303_narrow", 366.0, 115.0, |s| {
-        tb303_face(s, &TB303_NARROW_GEOM);
+        tb303_face(s, &TB303_NARROW_GEOM, Tb303Plate::Dark);
+    }));
+    // the 303's cream face (the modern cream-gray standard, the 707's plate)
+    // for the Modern skin
+    out.push(Part::new("bg_tb303_303", 518.0, 115.0, |s| {
+        tb303_face(s, &TB303_GEOM, Tb303Plate::Cream);
+    }));
+    // the narrow face for the Classic Modern skin: the Classic 303's
+    // silver-white gradient with the 707's grain (Elton 2026-12-08)
+    out.push(Part::new("bg_tb303_narrow_303", 366.0, 115.0, |s| {
+        tb303_face(s, &TB303_NARROW_GEOM, Tb303Plate::Classic);
     }));
 }
 
@@ -2895,30 +2984,47 @@ const LAB_808: &str = "#e9edf2";
 
 fn tr808_bg(out: &mut Vec<Part>) {
     // the face and its FLIP face (the ORB-338X fork's): the same industrial
-    // panel, the FLIP one with the KIT, PAN and FX labels instead of the knobs'
-    for (name, flip) in [("bg_tr808", false), ("bg_tr808_flip", true)] {
+    // panel, the FLIP one with the KIT, PAN and FX labels instead of the knobs';
+    // the cream faces are the same face on the 707's plate (the modern
+    // cream-gray standard)
+    for (name, flip, light) in [
+        ("bg_tr808", false, false),
+        ("bg_tr808_flip", true, false),
+        ("bg_tr808_808", false, true),
+        ("bg_tr808_flip_808", true, true),
+    ] {
         out.push(Part::new(name, 518.0, 115.0, move |s| {
-            bg_808_face(s, flip);
+            bg_808_face(s, flip, light);
         }));
     }
 }
 
 /// The 808's industrial face (the ORB-338X 808/909 clone), redrawn at 518 px
 /// (never stretched); `flip`: the FLIP face's labels (KIT, PAN, FX) instead of
-/// the knobs' (LEVEL, TONE/TUNE, DECAY/SNAPPY).
-fn bg_808_face(s: &mut Svg, flip: bool) {
+/// the knobs' (LEVEL, TONE/TUNE, DECAY/SNAPPY); `light`: the 707's cream plate
+/// with dark labels instead of the gunmetal one (the modern cream-gray standard).
+fn bg_808_face(s: &mut Svg, flip: bool, light: bool) {
     {
-        // the approved industrial panel background (the ORB-338X 808/909 clone),
-        // redrawn at 518 px (never stretched): gunmetal, its diagonal gloss and
-        // the fine dark mesh over the whole face, the perforated grille strip
-        // between the knobs and the step keys, with rivets
-        rect(s, 0.0, 0.0, 518.0, 115.0, 0.0, SEAM, "");
-        rect(s, 1.0, 1.0, 516.0, 113.0, 2.0, "url(#m808)", "");
-        let mesh = s.uid("mesh808");
-        s.raw(&format!(
-            r##"<defs><pattern id="{mesh}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.4" fill="#000000" fill-opacity="0.45"/></pattern></defs><rect x="1" y="1" width="516" height="113" rx="2" fill="url(#{mesh})"/>"##
-        ));
-        rect(s, 1.0, 1.0, 516.0, 113.0, 2.0, "url(#gloss808)", "");
+        if light {
+            // the 808's cream panel: the light plate, its grain and edges, the
+            // dark rivets and the perforated grille strip between the knobs and
+            // the step keys
+            plate(s, 0.0, 0.0, 518.0, 115.0, "#D8D9D3");
+            grain(s, (0.0, 0.0, 518.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+            plate_edges(s, 0.0, 0.0, 518.0, 115.0);
+        } else {
+            // the approved industrial panel background (the ORB-338X 808/909 clone),
+            // redrawn at 518 px (never stretched): gunmetal, its diagonal gloss and
+            // the fine dark mesh over the whole face, the perforated grille strip
+            // between the knobs and the step keys, with rivets
+            rect(s, 0.0, 0.0, 518.0, 115.0, 0.0, SEAM, "");
+            rect(s, 1.0, 1.0, 516.0, 113.0, 2.0, "url(#m808)", "");
+            let mesh = s.uid("mesh808");
+            s.raw(&format!(
+                r##"<defs><pattern id="{mesh}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.4" fill="#000000" fill-opacity="0.45"/></pattern></defs><rect x="1" y="1" width="516" height="113" rx="2" fill="url(#{mesh})"/>"##
+            ));
+            rect(s, 1.0, 1.0, 516.0, 113.0, 2.0, "url(#gloss808)", "");
+        }
         for (sx, sy) in [
             (8.0, 8.0),
             (259.0, 8.0),
@@ -2941,7 +3047,10 @@ fn bg_808_face(s: &mut Svg, flip: bool) {
         // above the first knob row, the second and third rows' names above theirs.
         // The FLIP face (the ORB-338X fork's) labels KIT over the AC column, PAN
         // over each sound's column and FX over the lamps' rows instead.
-        let lab = St::plain(LAB_808).w(500).ls(0.1);
+        // Light ink on the gunmetal face, dark ink on the cream face.
+        let lab = St::plain(if light { "#1A1A1A" } else { LAB_808 })
+            .w(500)
+            .ls(0.1);
         if flip {
             text(s, 23.6, 7.9, "KIT", 5.3, lab, "");
             for i in 1..12 {
@@ -3020,14 +3129,22 @@ fn foregrounds(out: &mut Vec<Part>) {
             );
         }
     }));
-    // the PCF's fader captions, over the handles at the bottom of their travel
+    // the PCF's fader captions, over the handles at the bottom of their travel:
+    // light ink on the dark plate, dark ink on the cream one
     let (fx, fy, fw, fh) = FG_PCF;
-    out.push(Part::with_bleed("fg_pcf", fw, fh, 1.0, |s| {
-        for (i, name) in ["FREQ", "Q", "AMT", "DEC"].into_iter().enumerate() {
-            let x = 11.5 + 19.0 * i as f32 - fx;
-            stext(s, x, 108.4 - fy, name, 5.8, St::label().ls(0.1));
-        }
-    }));
+    for (name, dark) in [("fg_pcf", false), ("fg_pcf_707", true)] {
+        out.push(Part::with_bleed(name, fw, fh, 1.0, move |s| {
+            let l = if dark {
+                St::label().fill("#1A1A1A").ls(0.1)
+            } else {
+                St::label().ls(0.1)
+            };
+            for (i, name) in ["FREQ", "Q", "AMT", "DEC"].into_iter().enumerate() {
+                let x = 11.5 + 19.0 * i as f32 - fx;
+                stext(s, x, 108.4 - fy, name, 5.8, l);
+            }
+        }));
+    }
 }
 
 fn tr808_controls(out: &mut Vec<Part>) {
@@ -4004,18 +4121,32 @@ fn mixer_bg(out: &mut Vec<Part>) {
         // side; the keys' labels sit in the gaps below their keys, the knobs'
         // titles in the gap above the fader. The channel's name sits at the
         // plate's foot: the header bar holds only the mute lamp and the meter
-        // (the "CHn" title does not fit between them in 44 px)
-        out.push(Part::new(format!("bg_mixer_{}", c + 1), 44.0, 115.0, |s| {
-            fx_plate(s, 44.0, 115.0, 86.0 + 44.0 * c as f32, 50.0);
-            header(s, 2.0, 4.0, 40.0, 13.0, "gHdrMix", "", 22.0, 8.4, 0.5);
-            let l = St::label();
-            stext(s, 11.0, 48.5, "PAN", 5.2, l);
-            stext(s, 33.0, 48.5, "DLY", 5.2, l);
-            stext(s, 31.0, 66.5, "DIST", 5.2, l);
-            stext(s, 31.0, 84.5, "PCF", 5.2, l);
-            stext(s, 31.0, 102.5, "COMP", 5.2, l);
-            stext(s, 22.0, 112.0, &format!("CH{}", c + 1), 6.2, l);
-        }));
+        // (the "CHn" title does not fit between them in 44 px); the cream face
+        // is the same channel on the 707's plate, its labels in dark ink
+        for (name, light) in [
+            (format!("bg_mixer_{}", c + 1), false),
+            (format!("bg_mixer_707_{}", c + 1), true),
+        ] {
+            out.push(Part::new(name, 44.0, 115.0, move |s| {
+                if light {
+                    fx_plate_light(s, 44.0, 115.0, 86.0 + 44.0 * c as f32, 50.0);
+                } else {
+                    fx_plate(s, 44.0, 115.0, 86.0 + 44.0 * c as f32, 50.0);
+                }
+                header(s, 2.0, 4.0, 40.0, 13.0, "gHdrMix", "", 22.0, 8.4, 0.5);
+                let l = if light {
+                    St::label().fill("#1A1A1A")
+                } else {
+                    St::label()
+                };
+                stext(s, 11.0, 48.5, "PAN", 5.2, l);
+                stext(s, 33.0, 48.5, "DLY", 5.2, l);
+                stext(s, 31.0, 66.5, "DIST", 5.2, l);
+                stext(s, 31.0, 84.5, "PCF", 5.2, l);
+                stext(s, 31.0, 102.5, "COMP", 5.2, l);
+                stext(s, 22.0, 112.0, &format!("CH{}", c + 1), 6.2, l);
+            }));
+        }
     }
     // the routing keys (DIST, PCF, COMP, the master's COMP), 24 x 11: a key that shows pressed
     // only while the mouse is down on it (the user's choice; it never stays down) and a yellow
@@ -4228,29 +4359,49 @@ fn mix303_parts(out: &mut Vec<Part>) {
     }
 }
 
+/// The master's face: the dark plate (`light` false) or the 707's cream plate
+/// (`light` true, the modern cream-gray standard); the dark header with its
+/// orange title, the meters' dark wells and the COMP label (dark ink on the
+/// cream plate) are the same on both.
+fn master_face(s: &mut Svg, light: bool) {
+    if light {
+        fx_plate_light(s, 66.0, 115.0, 16.0, 50.0);
+    } else {
+        fx_plate(s, 66.0, 115.0, 16.0, 50.0);
+    }
+    header_tinted(
+        s,
+        3.0,
+        4.0,
+        60.0,
+        14.0,
+        "gHdrMaster",
+        "MASTER",
+        33.0,
+        9.0,
+        0.6,
+        "#ff9a3a",
+    );
+    for x in [5.0, 46.0] {
+        rect(s, x + 4.2, 26.4, 6.6, 51.2, 0.8, "#0d0f10", "");
+    }
+    let l = if light {
+        St::label().fill("#1A1A1A")
+    } else {
+        St::label()
+    };
+    stext(s, 33.0, 89.0, "COMP", 6.2, l);
+}
+
 fn master_bg(out: &mut Vec<Part>) {
     // the top strip's master, 66 x 115: the two meters flank the fader, the comp radio
-    // below them; the old plate's side scales (Clip/-6/-12/-24/-36) do not fit in 66 px
-    out.push(Part::new("bg_master", 66.0, 115.0, |s| {
-        fx_plate(s, 66.0, 115.0, 16.0, 50.0);
-        header_tinted(
-            s,
-            3.0,
-            4.0,
-            60.0,
-            14.0,
-            "gHdrMaster",
-            "MASTER",
-            33.0,
-            9.0,
-            0.6,
-            "#ff9a3a",
-        );
-        for x in [5.0, 46.0] {
-            rect(s, x + 4.2, 26.4, 6.6, 51.2, 0.8, "#0d0f10", "");
-        }
-        stext(s, 33.0, 89.0, "COMP", 6.2, St::label());
-    }));
+    // below them; the old plate's side scales (Clip/-6/-12/-24/-36) do not fit in 66 px;
+    // the cream face is the same master on the 707's plate
+    for (name, light) in [("bg_master", false), ("bg_master_707", true)] {
+        out.push(Part::new(name, 66.0, 115.0, move |s| {
+            master_face(s, light);
+        }));
+    }
     // the master's two meters: 10 segments in a 15 x 56 column, 11 states
     for level in 0..=10 {
         out.push(Part::with_bleed(
@@ -4304,54 +4455,125 @@ fn fx_header(s: &mut Svg, title: &str, y: f32, ls: f32, w: f32) {
     );
 }
 
+/// The PCF's face: the dark plate (`light` false) or the 707's cream plate
+/// (`light` true, the modern cream-gray standard); the dark header with its
+/// orange title, the displays' dark frames and the labels (dark ink on the
+/// cream plate) are the same on both. (The fader captions are `fg_pcf`.)
+fn pcf_face(s: &mut Svg, light: bool) {
+    if light {
+        fx_plate_light(s, 82.0, 115.0, 266.0, 50.0);
+    } else {
+        fx_plate(s, 82.0, 115.0, 266.0, 50.0);
+    }
+    fx_header(s, "PCF", 2.5, 3.2, 76.0);
+    display_frame(s, 10.0, 23.0, 18.0, 16.0);
+    arrows_frame(s, 29.0, 22.0);
+    let l = if light {
+        St::label().fill("#1A1A1A")
+    } else {
+        St::label()
+    };
+    stext(s, 61.0, 28.2, "BP", 5.8, l.start());
+    stext(s, 61.0, 37.6, "LP", 5.8, l.start());
+    stext(s, 24.5, 46.8, "PATTERN", 6.0, l);
+    stext(s, 63.0, 46.8, "MODE", 6.0, l);
+}
+
+/// The delay's face: the dark plate (`light` false) or the 707's cream plate
+/// (`light` true); the dark header with its orange title, the display's dark
+/// frame and the labels and knob scales (dark ink on the cream plate) are the
+/// same on both.
+fn delay_face(s: &mut Svg, light: bool) {
+    if light {
+        fx_plate_light(s, 82.0, 115.0, 352.0, 50.0);
+    } else {
+        fx_plate(s, 82.0, 115.0, 352.0, 50.0);
+    }
+    fx_header(s, "DELAY", 3.0, 0.4, 76.0);
+    display_frame(s, 9.0, 23.0, 19.0, 16.0);
+    arrows_frame(s, 29.0, 22.0);
+    // the triplet sign and a note, light on the dark plate, dark on the cream one
+    let ink = if light { "#1A1A1A" } else { "#edf1f3" };
+    s.raw(&format!(
+        concat!(
+            r##"<path d="M60.6 26.6 Q61.4 23.6 64.2 23.4 M68.6 23.4 Q71.4 23.6 72.2 26.6" "##,
+            r##"fill="none" stroke="{}" stroke-width="0.6" stroke-linecap="round"/>"##,
+        ),
+        ink
+    ));
+    let l = if light {
+        St::label().fill("#1A1A1A")
+    } else {
+        St::label()
+    };
+    stext(s, 66.4, 26.4, "3", 5.6, l.ls(0.0));
+    note_icon(s, 66.0, 39.2, 0.62, ink);
+    stext(s, 18.5, 46.6, "STEPS", 6.0, l);
+    knob_scale(s, 12.0, 58.0, "L", "R", "PAN", l);
+    knob_scale(s, 53.0, 58.0, "0", "10", "F.BACK", l);
+}
+
+/// The distortion's face: the dark plate (`light` false) or the 707's cream
+/// plate (`light` true); the dark header with its orange title and the knob
+/// scales (dark ink on the cream plate) are the same on both.
+fn dist_face(s: &mut Svg, light: bool) {
+    if light {
+        fx_plate_light(s, 82.0, 115.0, 438.0, 50.0);
+    } else {
+        fx_plate(s, 82.0, 115.0, 438.0, 50.0);
+    }
+    fx_header(s, "DIST", 3.0, 0.6, 76.0);
+    // the knobs rise to center them in the 115 px band (they were at y 28 in the
+    // 65 px plate); their titles rise with them
+    let l = if light {
+        St::label().fill("#1A1A1A")
+    } else {
+        St::label()
+    };
+    knob_scale(s, 12.0, 48.0, "0", "10", "AMOUNT", l);
+    knob_scale(s, 53.0, 48.0, "0", "10", "SHAPE", l);
+}
+
+/// The compressor's face: the dark plate (`light` false) or the 707's cream
+/// plate (`light` true); the dark header with its orange title, the meter's
+/// scale and the knob scales (dark ink on the cream plate) are the same on both.
+fn comp_face(s: &mut Svg, light: bool) {
+    if light {
+        fx_plate_light(s, 82.0, 115.0, 524.0, 50.0);
+    } else {
+        fx_plate(s, 82.0, 115.0, 524.0, 50.0);
+    }
+    fx_header(s, "COMP", 3.0, 0.8, 76.0);
+    let l = if light {
+        St::label().fill("#1A1A1A")
+    } else {
+        St::label()
+    };
+    for (i, t) in ["-40", "-20", "0", "+20", "+40"].into_iter().enumerate() {
+        stext(s, 11.5 + 14.0 * i as f32, 41.4, t, 5.2, l.ls(0.0));
+    }
+    knob_scale(s, 12.0, 57.0, "0", "10", "RATIO", l);
+    knob_scale(s, 53.0, 57.0, "0", "10", "THRES", l);
+}
+
 fn fx_bg(out: &mut Vec<Part>) {
     // the top strip's effects: same width (82) and same locals as the old column, only
-    // the origins move to the strip and the backgrounds grow to the band's 115 px
-    out.push(Part::new("bg_pcf", 82.0, 115.0, |s| {
-        fx_plate(s, 82.0, 115.0, 266.0, 50.0);
-        fx_header(s, "PCF", 2.5, 3.2, 76.0);
-        display_frame(s, 10.0, 23.0, 18.0, 16.0);
-        arrows_frame(s, 29.0, 22.0);
-        let l = St::label();
-        stext(s, 61.0, 28.2, "BP", 5.8, l.start());
-        stext(s, 61.0, 37.6, "LP", 5.8, l.start());
-        stext(s, 24.5, 46.8, "PATTERN", 6.0, l);
-        stext(s, 63.0, 46.8, "MODE", 6.0, l);
-        // (the fader captions are `fg_pcf`)
-    }));
-    out.push(Part::new("bg_delay", 82.0, 115.0, |s| {
-        fx_plate(s, 82.0, 115.0, 352.0, 50.0);
-        fx_header(s, "DELAY", 3.0, 0.4, 76.0);
-        display_frame(s, 9.0, 23.0, 19.0, 16.0);
-        arrows_frame(s, 29.0, 22.0);
-        // the triplet sign and a note
-        s.raw(concat!(
-            r##"<path d="M60.6 26.6 Q61.4 23.6 64.2 23.4 M68.6 23.4 Q71.4 23.6 72.2 26.6" "##,
-            r##"fill="none" stroke="#edf1f3" stroke-width="0.6" stroke-linecap="round"/>"##
-        ));
-        stext(s, 66.4, 26.4, "3", 5.6, St::label().ls(0.0));
-        note_icon(s, 66.0, 39.2, 0.62, "#edf1f3");
-        stext(s, 18.5, 46.6, "STEPS", 6.0, St::label());
-        knob_scale(s, 12.0, 58.0, "L", "R", "PAN");
-        knob_scale(s, 53.0, 58.0, "0", "10", "F.BACK");
-    }));
-    out.push(Part::new("bg_dist", 82.0, 115.0, |s| {
-        fx_plate(s, 82.0, 115.0, 438.0, 50.0);
-        fx_header(s, "DIST", 3.0, 0.6, 76.0);
-        // the knobs rise to center them in the 115 px band (they were at y 28 in the
-        // 65 px plate); their titles rise with them
-        knob_scale(s, 12.0, 48.0, "0", "10", "AMOUNT");
-        knob_scale(s, 53.0, 48.0, "0", "10", "SHAPE");
-    }));
-    out.push(Part::new("bg_comp", 82.0, 115.0, |s| {
-        fx_plate(s, 82.0, 115.0, 524.0, 50.0);
-        fx_header(s, "COMP", 3.0, 0.8, 76.0);
-        for (i, t) in ["-40", "-20", "0", "+20", "+40"].into_iter().enumerate() {
-            stext(s, 11.5 + 14.0 * i as f32, 41.4, t, 5.2, St::label().ls(0.0));
-        }
-        knob_scale(s, 12.0, 57.0, "0", "10", "RATIO");
-        knob_scale(s, 53.0, 57.0, "0", "10", "THRES");
-    }));
+    // the origins move to the strip and the backgrounds grow to the band's 115 px;
+    // the cream faces are the same effects on the 707's plate
+    for (name, face, light) in [
+        ("bg_pcf", pcf_face as fn(&mut Svg, bool), false),
+        ("bg_pcf_707", pcf_face as fn(&mut Svg, bool), true),
+        ("bg_delay", delay_face as fn(&mut Svg, bool), false),
+        ("bg_delay_707", delay_face as fn(&mut Svg, bool), true),
+        ("bg_dist", dist_face as fn(&mut Svg, bool), false),
+        ("bg_dist_707", dist_face as fn(&mut Svg, bool), true),
+        ("bg_comp", comp_face as fn(&mut Svg, bool), false),
+        ("bg_comp_707", comp_face as fn(&mut Svg, bool), true),
+    ] {
+        out.push(Part::new(name, 82.0, 115.0, move |s| {
+            face(s, light);
+        }));
+    }
     // the PCF's BP / LP and the delay's triplet / sixteenth switch, 9 x 18
     for pos in 0..2 {
         out.push(Part::with_bleed(
@@ -4481,9 +4703,9 @@ fn digits(out: &mut Vec<Part>) {
 }
 
 /// A dot-matrix LCD's digits, 9 x 16: 0..9 and blank, a 5 x 7 dot grid in
-/// the pale-green LCD color (the RBR 707's, RBR 909's and RBR 303's steps displays);
+/// the pale-green LCD color (the RBR 707's, RBR 909's, RBR 303's and RBR 808's steps displays);
 /// the unlit dots stay faintly visible. `prefix` is the parts' stem
-/// (`lcd707`, `lcd909`, `lcd303`).
+/// (`lcd707`, `lcd909`, `lcd303`, `lcd808`).
 fn lcd_dot_matrix(out: &mut Vec<Part>, prefix: &str) {
     const DOTS: [(char, [u16; 7]); 11] = [
         (
@@ -4675,6 +4897,7 @@ pub fn all_parts() -> Vec<Part> {
     lcd_dot_matrix(&mut v, "lcd707");
     lcd_dot_matrix(&mut v, "lcd909");
     lcd_dot_matrix(&mut v, "lcd303");
+    lcd_dot_matrix(&mut v, "lcd808");
     about_plate(&mut v);
     desk_tile(&mut v);
     app_icon(&mut v);

@@ -1443,6 +1443,9 @@ pub fn tsv_unified(parts: &[Part], l: &Layout) -> String {
             "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2" => {
                 swap_303(&mut cols)
             }
+            "pattern3" | "tr808" | "tr808f" | "mix808" => swap_808(&mut cols),
+            "master" | "mixer1" | "mixer2" | "mixer3" | "mixer4" | "pcf" | "delay" | "dist"
+            | "comp" => swap_fx(&mut cols),
             _ => {}
         }
         out.push_str(&cols.join("\t"));
@@ -1625,6 +1628,7 @@ fn swap_303(cols: &mut Vec<String>) {
         ("pattern1.bg", "bg_pattern_1") | ("pattern2.bg", "bg_pattern_2") => {
             set(cols, "bg_pattern_303", "")
         }
+        ("tb303_1.bg", "bg_tb303") | ("tb303_2.bg", "bg_tb303") => set(cols, "bg_tb303_303", ""),
         ("mix303_1.bg", "bg_mix303") | ("mix303_2.bg", "bg_mix303") => {
             set(cols, "bg_mix303_303", "")
         }
@@ -1638,15 +1642,14 @@ fn swap_303(cols: &mut Vec<String>) {
         _ if let Some(rest) = part.strip_prefix("mixlbl_") => {
             set(cols, &format!("mixlbl303_{rest}"), &params);
         }
-        // the 303's body keeps its identity: the industrial plate, the six
-        // big knobs, the LFO knobs, the waveform switch, the LFO modes, the
-        // step LEDs, the piano keys and their LEDs, the RNDM / pitch / clear
-        // pills; the pattern plates' power and shuffle toggles and arrows,
-        // the MIX columns' LEDs, meter, pan knob, fader, small knobs and C key
+        // the 303's body keeps its knobs, LFO, wave switch, step LEDs, piano keys
+        // and their LEDs, the RNDM / pitch / clear pills; its plate is the cream
+        // one now (the repoint above), not the industrial one. The pattern plates'
+        // power and shuffle toggles and arrows, the MIX columns' LEDs, meter, pan
+        // knob, fader, small knobs and C key
         _ if [
             "-",
             "focus_off",
-            "bg_tb303",
             "power_pat_on",
             "power_pat_off",
             "toggle_shuffle_off",
@@ -1678,6 +1681,111 @@ fn swap_303(cols: &mut Vec<String>) {
         ]
         .contains(&part.as_str()) => {}
         _ => panic!("the unified table does not know the 303 part {part} ({id})"),
+    }
+}
+
+/// Repoint one 808 row at the 808's parts (in place: the part column and the
+/// `on`/`off` parameters). Panics on a 808 part the unified table does not know, so
+/// the generator fails loudly instead of shipping an unpainted row.
+fn swap_808(cols: &mut Vec<String>) {
+    let id = cols[0].clone();
+    let part = cols[3].clone();
+    let params = cols.get(8).cloned().unwrap_or_default();
+    let set = |cols: &mut Vec<String>, part: &str, params: &str| {
+        cols[3] = part.to_string();
+        if params.is_empty() {
+            cols.truncate(8);
+        } else if cols.len() < 9 {
+            cols.push(params.to_string());
+        } else {
+            cols[8] = params.to_string();
+        }
+    };
+    match (id.as_str(), part.as_str()) {
+        ("pattern3.bg", "bg_pattern_3") => set(cols, "bg_pattern_808", ""),
+        ("tr808.bg", "bg_tr808") => set(cols, "bg_tr808_808", ""),
+        ("tr808f.bg", "bg_tr808_flip") => set(cols, "bg_tr808_flip_808", ""),
+        (_, "seg_0..9,seg_blank") => set(cols, "lcd808_0..9,lcd808_blank", ""),
+        _ if let Some(rest) = part.strip_prefix("pat_btn_") => {
+            set(cols, &format!("pat808_{rest}"), &params);
+        }
+        _ if let Some(rest) = part.strip_prefix("bank_btn_") => {
+            set(cols, &format!("bank808_{rest}"), &params);
+        }
+        // the 808's body keeps its knobs, step keys, switches, selectors, lamps
+        // and its MIX column's face (already the light one): only the pattern
+        // plate, the machine's faces and the steps display change
+        _ if part.starts_with("step808_")
+            || part.starts_with("sel808_")
+            || part.starts_with("drum808")
+            || part.starts_with("switch_808_")
+            || part.starts_with("flip808")
+            || [
+                "-",
+                "focus_off",
+                "power_pat_on",
+                "toggle_shuffle_off",
+                "arrow_inc_rest",
+                "arrow_dec_rest",
+                "bg_mix808_808",
+                "knob_808_red",
+                "knob_808_white",
+                "flip_off",
+                "fg_tr808",
+                "sel_22x14",
+                "power_14x14_off",
+                "solo_14x14_off",
+                "meter_8x12_8",
+                "knob_22",
+                "fader_track",
+                "knob_small",
+            ]
+            .contains(&part.as_str()) => {}
+        _ => panic!("the unified table does not know the 808 part {part} ({id})"),
+    }
+}
+
+/// Repoint the top strip's effects at the cream faces (in place: the part
+/// column). Panics on an effects part the unified table does not know, so the
+/// generator fails loudly instead of shipping an unpainted effect.
+fn swap_fx(cols: &mut Vec<String>) {
+    let id = cols[0].clone();
+    let part = cols[3].clone();
+    // the effects' repoints are all backgrounds and captions: no parameters
+    // to carry, so the row truncates to its eight columns
+    let set = |cols: &mut Vec<String>, part: &str| {
+        cols[3] = part.to_string();
+        cols.truncate(8);
+    };
+    match (id.as_str(), part.as_str()) {
+        ("master.bg", "bg_master") => set(cols, "bg_master_707"),
+        ("mixer1.bg", "bg_mixer_1") => set(cols, "bg_mixer_707_1"),
+        ("mixer2.bg", "bg_mixer_2") => set(cols, "bg_mixer_707_2"),
+        ("mixer3.bg", "bg_mixer_3") => set(cols, "bg_mixer_707_3"),
+        ("mixer4.bg", "bg_mixer_4") => set(cols, "bg_mixer_707_4"),
+        ("pcf.bg", "bg_pcf") => set(cols, "bg_pcf_707"),
+        ("pcf.fg", "fg_pcf") => set(cols, "fg_pcf_707"),
+        ("delay.bg", "bg_delay") => set(cols, "bg_delay_707"),
+        ("dist.bg", "bg_dist") => set(cols, "bg_dist_707"),
+        ("comp.bg", "bg_comp") => set(cols, "bg_comp_707"),
+        // the effects keep their controls, meters, switches, lamps and
+        // displays: only the plates and the PCF's fader captions change
+        _ if part.starts_with("meter_")
+            || part.starts_with("mixsw_")
+            || part.starts_with("gr_led_")
+            || [
+                "-",
+                "fader_track",
+                "knob_gray",
+                "power_mix_on",
+                "power_fx_on",
+                "switch_fx_1",
+                "seg_0..9,seg_blank",
+                "arrow_inc_rest",
+                "arrow_dec_rest",
+            ]
+            .contains(&part.as_str()) => {}
+        _ => panic!("the unified table does not know the effects part {part} ({id})"),
     }
 }
 
@@ -1777,8 +1885,10 @@ mod tests {
     /// exists.
     /// The unified table: the same controls in the same places, only the
     /// sampler's row repointed at the 707's parts, the 909's row at the 909's
-    /// and the two 303 rows at the 303's, and every part it names exists. The
-    /// 303's body is untouched (its plate, its six big knobs, its piano).
+    /// and the two 303 rows at the 303's, the 808's row at the 808's and the
+    /// top strip's effects at the cream faces, and every part it names exists.
+    /// The 303's body keeps its six big knobs and its piano (its plate is the
+    /// cream one now, not the industrial one).
     #[test]
     fn the_unified_table_repoints_only_the_rbr_rows() {
         let parts = crate::parts::all_parts();
@@ -1800,7 +1910,7 @@ mod tests {
                 .collect()
         };
         assert_eq!(modern.lines().count(), unified.lines().count());
-        let mut swapped = [0; 3];
+        let mut swapped = [0; 5];
         for (m, v) in modern.lines().zip(unified.lines()) {
             let mc: Vec<&str> = m.split('\t').collect();
             let vc: Vec<&str> = v.split('\t').collect();
@@ -1811,6 +1921,9 @@ mod tests {
                 "pattern1" | "pattern2" | "tb303_1" | "tb303_2" | "mix303_1" | "mix303_2" => {
                     Some(2)
                 }
+                "pattern3" | "tr808" | "tr808f" | "mix808" => Some(3),
+                "master" | "mixer1" | "mixer2" | "mixer3" | "mixer4" | "pcf" | "delay" | "dist"
+                | "comp" => Some(4),
                 _ => None,
             };
             if let Some(set) = set {
@@ -1847,6 +1960,8 @@ mod tests {
         assert!(swapped[0] > 50, "707 swapped {} rows", swapped[0]);
         assert!(swapped[1] > 50, "909 swapped {} rows", swapped[1]);
         assert!(swapped[2] > 50, "303 swapped {} rows", swapped[2]);
+        assert!(swapped[3] > 10, "808 swapped {} rows", swapped[3]);
+        assert!(swapped[4] > 5, "effects swapped {} rows", swapped[4]);
         for part in [
             "bg_pattern_707",
             "bg_ondamoler_707",
@@ -1869,18 +1984,32 @@ mod tests {
             "lcd909_0..9,lcd909_blank",
             "mixlbl909_dist",
             "bg_pattern_303",
+            "bg_tb303_303",
             "bg_mix303_303",
             "pat303_1_on",
             "bank303_A_on",
             "lcd303_0..9,lcd303_blank",
             "mixlbl303_dist",
             "mixlbl303_rvrb",
+            "bg_pattern_808",
+            "bg_tr808_808",
+            "bg_tr808_flip_808",
+            "pat808_1_on",
+            "bank808_A_on",
+            "lcd808_0..9,lcd808_blank",
+            "bg_master_707",
+            "bg_mixer_707_1",
+            "bg_pcf_707",
+            "fg_pcf_707",
+            "bg_delay_707",
+            "bg_dist_707",
+            "bg_comp_707",
         ] {
             assert!(unified.contains(part), "{part} in the unified table");
         }
-        // the 303's body is the unified table's too: the same plate, the same
+        // the 303's body is the unified table's too: the cream plate, the same
         // six big knobs, the same piano
-        for part in ["bg_tb303", "knob_303", "key_white_rest"] {
+        for part in ["bg_tb303_303", "knob_303", "key_white_rest"] {
             assert!(unified.contains(part), "{part} in the unified table");
         }
     }

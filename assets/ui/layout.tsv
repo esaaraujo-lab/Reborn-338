@@ -7,24 +7,24 @@ wood_right_1.bg	wood_right_1	bg	wood_right_1	608	0	16	370
 wood_right_2.bg	wood_right_2	bg	wood_right_2	608	370	16	370
 transport.bg	transport	bg	bg_transport	16	0	592	50	plugin=bg_transport_plugin
 logo	transport	logo	logo	474	1	134	48
-master.bg	master	bg	bg_master	16	50	66	115
-mixer1.bg	mixer1	bg	bg_mixer_1	86	50	44	115
-mixer2.bg	mixer2	bg	bg_mixer_2	130	50	44	115
-mixer3.bg	mixer3	bg	bg_mixer_3	174	50	44	115
-mixer4.bg	mixer4	bg	bg_mixer_4	218	50	44	115
-pcf.bg	pcf	bg	bg_pcf	266	50	82	115
-delay.bg	delay	bg	bg_delay	352	50	82	115
-dist.bg	dist	bg	bg_dist	438	50	82	115
-comp.bg	comp	bg	bg_comp	524	50	82	115
+master.bg	master	bg	bg_master_707	16	50	66	115
+mixer1.bg	mixer1	bg	bg_mixer_707_1	86	50	44	115
+mixer2.bg	mixer2	bg	bg_mixer_707_2	130	50	44	115
+mixer3.bg	mixer3	bg	bg_mixer_707_3	174	50	44	115
+mixer4.bg	mixer4	bg	bg_mixer_707_4	218	50	44	115
+pcf.bg	pcf	bg	bg_pcf_707	266	50	82	115
+delay.bg	delay	bg	bg_delay_707	352	50	82	115
+dist.bg	dist	bg	bg_dist_707	438	50	82	115
+comp.bg	comp	bg	bg_comp_707	524	50	82	115
 pattern1.bg	pattern1	bg	bg_pattern_303	16	165	70	115
-tb303_1.bg	tb303_1	bg	bg_tb303	90	165	518	115
+tb303_1.bg	tb303_1	bg	bg_tb303_303	90	165	518	115
 mix303_1.bg	mix303_1	bg	bg_mix303_303	538	165	70	115
 pattern2.bg	pattern2	bg	bg_pattern_303	16	280	70	115
-tb303_2.bg	tb303_2	bg	bg_tb303	90	280	518	115
+tb303_2.bg	tb303_2	bg	bg_tb303_303	90	280	518	115
 mix303_2.bg	mix303_2	bg	bg_mix303_303	538	280	70	115
-pattern3.bg	pattern3	bg	bg_pattern_3	16	395	70	115
-tr808.bg	tr808	bg	bg_tr808	90	395	518	115
-tr808f.bg	tr808f	bg	bg_tr808_flip	90	395	518	115
+pattern3.bg	pattern3	bg	bg_pattern_808	16	395	70	115
+tr808.bg	tr808	bg	bg_tr808_808	90	395	518	115
+tr808f.bg	tr808f	bg	bg_tr808_flip_808	90	395	518	115
 mix808.bg	mix808	bg	bg_mix808_808	538	395	70	115
 pattern4.bg	pattern4	bg	bg_pattern_909	16	510	70	115
 tr909.bg	tr909	bg	bg_tr909_909	90	510	518	115
@@ -170,20 +170,20 @@ pattern2.steps	pattern2	display	lcd303_0..9,lcd303_blank	52	375	19	16
 pattern2.steps_up	pattern2	repeat	arrow_inc_rest	72	374	11	9
 pattern2.steps_down	pattern2	repeat	arrow_dec_rest	72	383	11	9
 pattern3.on	pattern3	toggle	power_pat_on	21	399	13	13.6
-pattern3.pattern1	pattern3	grid	pat_btn_1_on	20.3	418.6	14.6	14.6
-pattern3.pattern2	pattern3	grid	pat_btn_2_off	35.9	418.6	14.6	14.6
-pattern3.pattern3	pattern3	grid	pat_btn_3_off	51.5	418.6	14.6	14.6
-pattern3.pattern4	pattern3	grid	pat_btn_4_off	67.1	418.6	14.6	14.6
-pattern3.pattern5	pattern3	grid	pat_btn_5_off	20.3	434.2	14.6	14.6
-pattern3.pattern6	pattern3	grid	pat_btn_6_off	35.9	434.2	14.6	14.6
-pattern3.pattern7	pattern3	grid	pat_btn_7_off	51.5	434.2	14.6	14.6
-pattern3.pattern8	pattern3	grid	pat_btn_8_off	67.1	434.2	14.6	14.6
-pattern3.bankA	pattern3	grid	bank_btn_A_on	20.3	460.6	14.6	14.6
-pattern3.bankB	pattern3	grid	bank_btn_B_off	35.9	460.6	14.6	14.6
-pattern3.bankC	pattern3	grid	bank_btn_C_off	51.5	460.6	14.6	14.6
-pattern3.bankD	pattern3	grid	bank_btn_D_off	67.1	460.6	14.6	14.6
+pattern3.pattern1	pattern3	grid	pat808_1_on	20.3	418.6	14.6	14.6
+pattern3.pattern2	pattern3	grid	pat808_2_off	35.9	418.6	14.6	14.6
+pattern3.pattern3	pattern3	grid	pat808_3_off	51.5	418.6	14.6	14.6
+pattern3.pattern4	pattern3	grid	pat808_4_off	67.1	418.6	14.6	14.6
+pattern3.pattern5	pattern3	grid	pat808_5_off	20.3	434.2	14.6	14.6
+pattern3.pattern6	pattern3	grid	pat808_6_off	35.9	434.2	14.6	14.6
+pattern3.pattern7	pattern3	grid	pat808_7_off	51.5	434.2	14.6	14.6
+pattern3.pattern8	pattern3	grid	pat808_8_off	67.1	434.2	14.6	14.6
+pattern3.bankA	pattern3	grid	bank808_A_on	20.3	460.6	14.6	14.6
+pattern3.bankB	pattern3	grid	bank808_B_off	35.9	460.6	14.6	14.6
+pattern3.bankC	pattern3	grid	bank808_C_off	51.5	460.6	14.6	14.6
+pattern3.bankD	pattern3	grid	bank808_D_off	67.1	460.6	14.6	14.6
 pattern3.shuffle	pattern3	toggle	toggle_shuffle_off	20.5	489.7	15	15
-pattern3.steps	pattern3	display	seg_0..9,seg_blank	52	490	19	16
+pattern3.steps	pattern3	display	lcd808_0..9,lcd808_blank	52	490	19	16
 pattern3.steps_up	pattern3	repeat	arrow_inc_rest	72	489	11	9
 pattern3.steps_down	pattern3	repeat	arrow_dec_rest	72	498	11	9
 pattern4.on	pattern4	toggle	power_pat_on	21	514	13	13.6
@@ -828,7 +828,7 @@ mixs3m.eq_hi	mixs3m	knob	knob_small	590.5	660.42	14	14	span=64
 mixs3m.eq_mid	mixs3m	knob	knob_small	590.5	682.42	14	14	span=64
 mixs3m.eq_lo	mixs3m	knob	knob_small	590.5	704.42	14	14	span=64
 mixs3m.c	mixs3m	ccompkey	mixc_off	592.5	725	10	12
-pcf.fg	pcf	fg	fg_pcf	270	153	76	7
+pcf.fg	pcf	fg	fg_pcf_707	270	153	76	7
 tr808.fg	tr808	fg	fg_tr808	213.1	439	167.6	10
 tr808.strip	tr808	strip	-	99.6	485	430.4	20	cells=16
 tr909.strip	tr909	strip	-	121.8	595	411.2	18	cells=16
