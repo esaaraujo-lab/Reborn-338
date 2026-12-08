@@ -1426,7 +1426,7 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let Some(path) = rfd::FileDialog::new()
-                .set_file_name("Reborn-338-full.mid")
+                .set_file_name("Rebirth-Curereca-full.mid")
                 .add_filter("MIDI", &["mid", "midi"])
                 .save_file()
             else {
