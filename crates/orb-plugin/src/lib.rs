@@ -39,14 +39,16 @@ use orb_player::midi::Message;
 use crate::core::{AuxOut, Core, HostEvent, HostTransport};
 use crate::instance::OrbParams;
 
-/// The plugin's name, permanent after the first release (task-185).
-pub const NAME: &str = "Reborn 338";
+/// The plugin's name, permanent after the first release (task-185): the Rebirth Curereca
+/// suite's rack, the modular suite's full workstation.
+pub const NAME: &str = "Rebirth Curereca Rack";
 /// The vendor, permanent.
-pub const VENDOR: &str = "Reborn 338";
-/// The VST3 class id, the GUID EFAB08AF-B39D-4399-8A80-3DC1F84ED3D6 made once with `uuidgen`
-/// (2026-11-16, task-197). It never changes: hosts find the plugin in saved projects by it.
+pub const VENDOR: &str = "Rebirth Curereca";
+/// The VST3 class id, the GUID F1427895-0925-41F8-9E71-2F6C2BB817D2 made once with `uuidgen`
+/// (2026-12-08, the Rebirth Curereca suite: fresh GUIDs, so the suite installs beside the
+/// older Reborn 338 builds). It never changes: hosts find the plugin in saved projects by it.
 pub const VST3_CLASS_ID: [u8; 16] = [
-    0xEF, 0xAB, 0x08, 0xAF, 0xB3, 0x9D, 0x43, 0x99, 0x8A, 0x80, 0x3D, 0xC1, 0xF8, 0x4E, 0xD3, 0xD6,
+    0xF1, 0x42, 0x78, 0x95, 0x09, 0x25, 0x41, 0xF8, 0x9E, 0x71, 0x2F, 0x6C, 0x2B, 0xB8, 0x17, 0xD2,
 ];
 /// The project's page.
 pub const URL: &str = "https://pingw33n.github.io/OpenRB-338/";

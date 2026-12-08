@@ -1,4 +1,5 @@
-//! One machine of Reborn 338 as a VST3 instrument plugin (suite plan §2): the 303, 808,
+//! One machine of the Rebirth Curereca suite as a VST3 instrument plugin (suite plan §2): the
+//! 303, 808,
 //! 909 or 3-M4T1C alone, with its dedicated FX rack, on nice-plug. One feature builds one
 //! plugin (own name, own VST3 class id); the rack plugin stays orb-plugin's.
 //!
@@ -37,32 +38,33 @@ const _: () = assert!(
 
 /// The plugin's name, permanent after the first release.
 #[cfg(feature = "303")]
-pub const NAME: &str = "Reborn 303";
+pub const NAME: &str = "Rebirth Curereca 303";
 #[cfg(feature = "808")]
-pub const NAME: &str = "Reborn 808";
+pub const NAME: &str = "Rebirth Curereca 808";
 #[cfg(feature = "909")]
-pub const NAME: &str = "Reborn 909";
+pub const NAME: &str = "Rebirth Curereca 909";
 #[cfg(feature = "sampler")]
-pub const NAME: &str = "Reborn 3-M4T1C";
+pub const NAME: &str = "Rebirth Curereca 3-M4T1C";
 
-/// The VST3 class id, a fresh GUID per plugin (made with `uuidgen`, 2026-12-06). It never
-/// changes: hosts find the plugin in saved projects by it. None reuses the rack's
-/// `EFAB08AF-B39D-4399-8A80-3DC1F84ED3D6`.
+/// The VST3 class id, a fresh GUID per plugin (made with `uuidgen`, 2026-12-08, the Rebirth
+/// Curereca suite's parallel identity: fresh GUIDs, so the suite installs beside the older
+/// Reborn 338 builds). It never changes: hosts find the plugin in saved projects by it. None
+/// reuses the rack's `F1427895-0925-41F8-9E71-2F6C2BB817D2`.
 #[cfg(feature = "303")]
 pub const VST3_CLASS_ID: [u8; 16] = [
-    0xEC, 0xA1, 0x3E, 0xCD, 0x30, 0xA4, 0x40, 0x01, 0x91, 0x3F, 0x88, 0x7B, 0x11, 0x6B, 0xB8, 0xFD,
+    0xBE, 0xE4, 0xED, 0xF9, 0x5B, 0x05, 0x4F, 0x77, 0x85, 0x2F, 0xD7, 0xA8, 0xBE, 0x81, 0x27, 0xD5,
 ];
 #[cfg(feature = "808")]
 pub const VST3_CLASS_ID: [u8; 16] = [
-    0x05, 0x0C, 0x23, 0xE8, 0xF9, 0x5C, 0x49, 0x89, 0x92, 0xC1, 0xCE, 0xA0, 0xFF, 0x3E, 0x0C, 0x6B,
+    0x0D, 0xAC, 0xD4, 0xA4, 0x84, 0xF6, 0x44, 0xB2, 0xBC, 0xB7, 0xC6, 0x26, 0x01, 0x22, 0x2B, 0xB1,
 ];
 #[cfg(feature = "909")]
 pub const VST3_CLASS_ID: [u8; 16] = [
-    0x2D, 0x75, 0x3D, 0x21, 0x43, 0x21, 0x4D, 0xDA, 0x87, 0x59, 0xAE, 0xD9, 0xA7, 0x4D, 0x7E, 0x5E,
+    0xAE, 0xB6, 0x19, 0x75, 0xA1, 0xDB, 0x42, 0xB3, 0xA2, 0xBE, 0xC5, 0xC2, 0xD5, 0x7C, 0xBA, 0x49,
 ];
 #[cfg(feature = "sampler")]
 pub const VST3_CLASS_ID: [u8; 16] = [
-    0x33, 0x3C, 0x51, 0x5E, 0xEA, 0x4C, 0x4D, 0x25, 0xBA, 0xCD, 0xC6, 0x0C, 0x97, 0x97, 0x53, 0xC0,
+    0x90, 0x73, 0xB9, 0x8B, 0x07, 0xDC, 0x4E, 0x46, 0x8B, 0x36, 0xCC, 0x5E, 0x48, 0xC3, 0xAA, 0xD3,
 ];
 
 const STEREO: NonZeroU32 = NonZeroU32::new(2).unwrap();

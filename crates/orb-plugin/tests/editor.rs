@@ -640,10 +640,10 @@ fn the_edit_menu_opens_the_909_pattern_editor_and_undoes_its_changes() {
 fn the_help_menu_opens_the_plugin_usage_page() {
     let mut h = Harness::new(with("303_accent0"));
     // the Help menu, last in the bar (File, Edit, Mods, Options, Help)
-    let x = h.open_menu_with("About Reborn 338...");
+    let x = h.open_menu_with("About Rebirth Curereca Rack...");
     let texts = h.texts.join("|");
     assert!(texts.contains("Plugin Usage..."), "{texts}");
-    assert!(texts.contains("About Reborn 338..."), "{texts}");
+    assert!(texts.contains("About Rebirth Curereca Rack..."), "{texts}");
     assert!(!texts.contains("Keyboard Shortcuts"), "{texts}");
     assert!(!h.app.plugin_usage_is_open());
 

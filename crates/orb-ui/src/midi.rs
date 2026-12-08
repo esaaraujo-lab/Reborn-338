@@ -26,8 +26,8 @@ use orb_player::{Command, Snapshot};
 use crate::settings::MidiSettings;
 
 /// The names of the virtual ports the app creates when no real port is chosen.
-pub const VIRTUAL_IN: &str = "Reborn 338 Virtual In";
-pub const VIRTUAL_OUT: &str = "Reborn 338 Virtual Out";
+pub const VIRTUAL_IN: &str = "Rebirth Curereca Virtual In";
+pub const VIRTUAL_OUT: &str = "Rebirth Curereca Virtual Out";
 
 /// Which input port is open: none, the virtual port, or a real port by name.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -127,7 +127,7 @@ fn the_vst3_factory_has_the_single_plugin_identity() {
         let vt = &*(*f).vtbl;
         let mut fi: PFactoryInfo = std::mem::zeroed();
         assert_eq!((vt.getFactoryInfo)(f, &mut fi), kResultOk);
-        assert_eq!(chars(&fi.vendor), "Reborn 338");
+        assert_eq!(chars(&fi.vendor), "Rebirth Curereca");
         assert_eq!(chars(&fi.url), "https://pingw33n.github.io/OpenRB-338/");
         assert!((vt.countClasses)(f) >= 1);
         let mut f2: *mut c_void = null_mut();
@@ -150,7 +150,7 @@ fn the_vst3_factory_has_the_single_plugin_identity() {
         assert_eq!(chars(&ci.name), NAME);
         assert_eq!(chars(&ci.category), "Audio Module Class");
         assert_eq!(chars(&ci.subCategories), "Instrument|Synth");
-        assert_eq!(chars(&ci.vendor), "Reborn 338");
+        assert_eq!(chars(&ci.vendor), "Rebirth Curereca");
         // the About box's version string, not Cargo's 0.1.0 (task-291). The date and minute are
         // not compared with the About box's: the cdylib and this test binary are built at
         // different times, so their build minutes differ. The shape and the git part are.
