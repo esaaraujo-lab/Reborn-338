@@ -78,8 +78,10 @@ jobs:
         shell: bash
         run: scripts/install-llvm-windows.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked --no-fail-fast
+      # the workspace build needs one feature on orb-plugin-single (it is exactly one plugin
+      # per feature set; the assert in its lib.rs fails feature-less)
+      - run: cargo clippy --workspace --all-targets --locked --features orb-plugin-single/303 -- -D warnings
+      - run: cargo test --workspace --locked --no-fail-fast --features orb-plugin-single/303
 
   experimental:
     # The build flags (ROADMAP §5.10, docs/building.md "Build flags"): every flag on at

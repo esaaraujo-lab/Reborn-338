@@ -15,7 +15,9 @@ crate-type = ["cdylib", "lib"]
 # The VST3 entry points (`GetPluginFactory`, `ModuleEntry`, `ModuleExit`): on by default, so
 # the rack bundle exports them; orb-plugin-single turns them off, so its own export (for the
 # single plugin) is the only one in its cdylib — two exports in one library do not link.
-default = ["export"]
+# The editor's `orb-ui/app` is on by default too: the plugin always ships the editor, and
+# orb-ui's eframe-gated code only compiles with it (the isolated `-p orb-plugin` build).
+default = ["export", "orb-ui/app"]
 export = []
 
 [dependencies]
