@@ -402,13 +402,15 @@ For the editor (task-201), on `OrbParams` (`OrbPlugin::orb_params`):
 
 ## 7. Building and testing
 
-`cargo xtask bundle orb-plugin --release` builds the library and lays out `OpenRB-338.vst3`
-under `target/bundled/` (`xtask/` on nice-plug-xtask 0.1.1, `bundler.toml`
-for the bundle name, the alias in `.cargo/config.toml`). The xtask finds the workspace from its
+`scripts/bundle-plugin-suite.sh [--release]` builds the libraries and lays out the suite's
+five bundles under `target/bundled/` (`xtask/` on nice-plug-xtask 0.1.1, `bundler.toml`
+for the bundle name, the alias in `.cargo/config.toml`); `cargo xtask bundle orb-plugin
+--release` builds the library and lays out the rack (`OpenRB-338.vst3`) alone.
+The xtask finds the workspace from its
 own manifest: nice-plug-xtask's own entry point takes the topmost ancestor directory with a
 `Cargo.toml` as the workspace, which is the wrong one for a checkout inside another (the
 worktrees under `.claude/worktrees/`). Signing, the packages and the validators
-(pluginval on the VST3 bundle) are task-204: docs/building.md,
+(pluginval on every VST3 bundle) are task-204: docs/building.md,
 "The plugin".
 
 The tests (`cargo test -p orb-plugin`; `tests/` and the resampler's unit tests): the buffer

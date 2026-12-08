@@ -275,7 +275,7 @@ pub enum Command {
     /// 2 the PCF id.
     MixerGlobal { id: u8, value: u8 },
     /// Mixer msg 147 `{c, k, v}` ([`Engine::mixer_channel`]): channel c's field k, 0 enabled,
-    /// 1 level, 2 pan, 3 delay send, 4 dist.
+    /// 1 level, 2 pan, 3 delay send, 4 dist, 5 reverb send (Reborn extension).
     MixerChannel { channel: u8, field: u8, value: u8 },
     /// A pattern's shuffle flag (field 0) or length (1) ([`Engine::pattern_field`]: 303 sub 42,
     /// 808 59, 909 76).
@@ -344,6 +344,13 @@ pub enum Command {
     /// Audition a lane (its pad pressed; not a message of the original's): the step
     /// plays the AutoCut's slice at that index, 0 the whole region.
     StudioAudition { lane: u8, step: u8 },
+    /// The sampler bus's reverb send (the Reborn extension; the packed CCs 8..10 carry
+    /// it, `docs/standard_midi_mapping.md` section 11): the process side patches the
+    /// frame's Studio `sampler_bus.reverb_send`, 0..127 to 0..1. No Studio yet: nothing
+    /// to patch, the value is dropped (the settings box that creates the Studio
+    /// carries the bus). Unlike the four mixer channels, the sampler's send is not
+    /// in the song file: it is a live Studio setting, like the bus's gain and pan.
+    SamplerReverb(u8),
     /// The pattern editor's notes for a rack module by id (not a message of the
     /// original's): into the slot's MIDI queue ([`Engine::module_midi`]), for the
     /// block loop to drain into the module's device.
@@ -1172,6 +1179,11 @@ impl Audio {
                         _ => continue,
                     };
                     engine.module_midi(module, midi);
+                }
+            }
+            Command::SamplerReverb(value) => {
+                if let Some(studio) = self.target().frame.studio.as_mut() {
+                    studio.settings.sampler_bus.reverb_send = value as f64 / 127.0;
                 }
             }
             Command::StudioAudition { lane, step } => {

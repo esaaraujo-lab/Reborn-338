@@ -2,7 +2,7 @@
 # The preinstall script of the plugin's .pkg (scripts/package-pkg.sh; tested by
 # scripts/test-pkg-scripts.sh). $3 is the target volume ("/" for the startup disk).
 #
-# 1. The old VST3 bundle goes, so an upgrade leaves no stale file inside it.
+# 1. The old VST3 bundles go, so an upgrade leaves no stale file inside them.
 # 2. CLAP was dropped (task-278, the user's decision of 2026-11-22): the OpenRB-338.clap of the
 #    earlier releases goes too, and ONLY that bundle: never the CLAP folder, which holds other
 #    vendors' plugins. The pkg of those releases (identifier ...plugin.clap) left a receipt; it
@@ -10,7 +10,9 @@
 #    ~/Library/Audio/Plug-Ins/CLAP is not ours to touch (this script runs as root): the welcome
 #    text says to delete it.
 vol=${3:-/}
-rm -rf "$vol/Library/Audio/Plug-Ins/VST3/OpenRB-338.vst3"
+for b in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    rm -rf "$vol/Library/Audio/Plug-Ins/VST3/$b"
+done
 rm -rf "$vol/Library/Audio/Plug-Ins/CLAP/OpenRB-338.clap"
 pkgutil --volume "$vol" --forget net.emphased.openrb338.plugin.clap >/dev/null 2>&1 || true
 exit 0

@@ -630,10 +630,11 @@ fn mix_fx(r: usize) -> String {
 /// the channel's dedicated rack's (Module 5, Passo 5) — the delay's feedback,
 /// the distortion's amount, the PCF's amount, the compressor's ratio. The
 /// sampler's are its own plates (`s3m_dist`, `s3m_comp` — no delay or PCF:
-/// the sampler has neither, Elton 05/12 13:39). The EQ and the shared-FX
-/// sends have no engine parameter (the original has no channel EQ; the
-/// second-instance sends are not routed), so they keep their own id and store UI
-/// state only.
+/// the sampler has neither, Elton 05/12 13:39). The RVRB knob is the channel's
+/// reverb send (`mixer{n}.reverb`, the Reborn extension's CCs 8..10); the EQ and
+/// the other shared-FX sends (cho/fla/pha) have no engine parameter (the original
+/// has no channel EQ; the second-instance sends are not routed), so they keep
+/// their own id and store UI state only.
 pub(crate) fn mix_target(id: &str) -> Option<String> {
     let (sec, name) = id.split_once('.')?;
     let r = mix_channel(sec)?;
@@ -657,6 +658,7 @@ pub(crate) fn mix_target(id: &str) -> Option<String> {
             "dist" => format!("{fx}_dist.amount"),
             "pcf" => format!("{fx}_pcf.amt"),
             "comp" => format!("{fx}_comp.ratio"),
+            "rvrb" | "rvrb_b" => format!("mixer{n}.reverb"),
             _ => return None,
         }
     };

@@ -23,8 +23,8 @@ pub enum Target {
     CompId,
     /// The PCF's place (0 off, 1..4 channel 1..4): msg 145 `{2, v}`.
     PcfId,
-    /// Mixer channel `c`'s field `k` (0 on, 1 level, 2 pan, 3 delay send, 4 distortion):
-    /// msg 147 `{c, k, v}`.
+    /// Mixer channel `c`'s field `k` (0 on, 1 level, 2 pan, 3 delay send, 4 distortion,
+    /// 5 reverb send): msg 147 `{c, k, v}`.
     Channel(u8, u8),
     /// Controller `ctrl` of a device other than the mixer: its `{ctrl, v}` message
     /// (`docs/song_load.md` section 4.10).
@@ -76,7 +76,7 @@ pub fn round(s: &Spec, x: f32) -> i32 {
 
 /// The number of parameters. The mode (`g1`, orb's Play/Stop) was one until task-217: it is the
 /// plugin state's [`crate::instance::Mode`] now, and the panel's Play/Stop is the preview.
-pub const COUNT: usize = 119;
+pub const COUNT: usize = 123;
 
 const fn value(target: Target, min: u8, max: u8, default: u8) -> Spec {
     Spec {
@@ -191,7 +191,8 @@ const fn build() -> [Spec; COUNT] {
         s[i + 2] = value(Target::Channel(c, 2), 0, 127, 64);
         s[i + 3] = value(Target::Channel(c, 3), 0, 127, 0);
         s[i + 4] = switch(Target::Channel(c, 4), 0);
-        i += 5;
+        s[i + 5] = value(Target::Channel(c, 5), 0, 127, 0);
+        i += 6;
         c += 1;
     }
     let mut c = 0;
@@ -387,7 +388,14 @@ pub fn name(t: Target) -> String {
         Target::CompId => "Compressor Insert".into(),
         Target::PcfId => "PCF Insert".into(),
         Target::Channel(c, k) => {
-            let f = ["On", "Level", "Pan", "Delay Send", "Distortion"][k as usize];
+            let f = [
+                "On",
+                "Level",
+                "Pan",
+                "Delay Send",
+                "Distortion",
+                "Reverb Send",
+            ][k as usize];
             format!("Channel {} {f}", c + 1)
         }
         Target::Ctrl(d, c) => format!("{} {}", device_name(d), ctrl(d, c)),
@@ -443,7 +451,14 @@ pub fn engine_byte(e: &Engine, t: Target) -> Option<u8> {
         Target::PcfId => m.pcf_id,
         Target::Channel(c, k) => {
             let ch = &m.channels[c as usize];
-            [ch.enabled, ch.level, ch.pan, ch.send, ch.dist][k as usize]
+            [
+                ch.enabled,
+                ch.level,
+                ch.pan,
+                ch.send,
+                ch.dist,
+                ch.reverb_send,
+            ][k as usize]
         }
         Target::Ctrl(dev, c) => {
             let c = c as usize;

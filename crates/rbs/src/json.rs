@@ -1240,6 +1240,7 @@ pub fn default_song() -> Song {
         pan: 64,
         delay_send: 0,
         dist: 0,
+        reverb_send: 0,
     });
     s.delay.values = vec![1, 3, 1, 80, 64];
     s.pcf.values = vec![1, 70, 64, 40, 24, 90, 1];

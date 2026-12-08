@@ -3,7 +3,10 @@
 # hand, or for a pull request. Needs no secret, and fetches no Propellerhead file: the standard
 # mod is in the repository (assets/Standard.rbm). The draft release, the installers, the .dmg
 # and the AppImages build on this file (tasks 110 to 113): `bin-<target>` holds the binaries
-# they pack.
+# they pack. The installers are the release's deliverables: the Windows .exe (NSIS, x64 and
+# arm64, the Reborn phoenix as its icon) and the macOS .pkg (the universal installer, Intel
+# and Apple Silicon in the same .pkg, the phoenix in its Installer window; the per-arch .pkgs
+# stay as assets too). The Linux plugin tarball is the Linux release asset next to them.
 #
 # A pull request is built from its head commit (refs/pull/N/head, a fork's too), never
 # released, when the user adds the label `build-release` to it, or by hand with the `pr` input
@@ -204,6 +207,39 @@ jobs:
           path: dist/${{ matrix.target }}/OpenRB-338-Plugins-*.pkg
           if-no-files-found: error
 
+  pkg-universal:
+    # The universal plugin .pkg (Intel and Apple Silicon in the same installer): the
+    # universal binaries are made with lipo from the two macOS `plugins-` artifacts, so
+    # the job needs a macOS runner and no Rust. The .pkg is the macOS installer, the one
+    # file for every Mac; the per-arch .pkgs of the dmg job stay as release assets too.
+    name: plugin .pkg (universal)
+    needs: [prepare, package]
+    runs-on: macos-15
+    env:
+      SOURCE_DATE_EPOCH: ${{ needs.prepare.outputs.source_date_epoch }}
+      ORB_BUILD_BRANCH: ${{ needs.prepare.outputs.build_branch }}
+    steps:
+      - name: Refuse an empty build time
+        run: '[ -n "$SOURCE_DATE_EPOCH" ] || { echo "empty SOURCE_DATE_EPOCH from prepare" >&2; exit 1; }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BUILD_REF }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: plugins-x86_64-apple-darwin
+          path: dist/x86_64-apple-darwin/plugins
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: plugins-aarch64-apple-darwin
+          path: dist/aarch64-apple-darwin/plugins
+      - name: Build the universal plugin .pkg
+        run: scripts/package-pkg.sh --universal x86_64-apple-darwin aarch64-apple-darwin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pkg-universal
+          path: dist/universal/OpenRB-338-Plugins-*.pkg
+          if-no-files-found: error
+
   installer:
     # The Windows installers (task-111): NSIS, one per architecture, from the Windows `bin-`
     # and `plugins-` artifacts of the package jobs. makensis runs on Linux (apt install nsis),
@@ -296,6 +332,40 @@ jobs:
           path: dist/${{ matrix.target }}/OpenRB-338-*.AppImage
           if-no-files-found: error
 
+  plugins-tarball:
+    # The Linux plugin tarballs (Fase 5): the suite's five VST3 bundles per Linux target,
+    # the Linux release asset next to the macOS .pkg and the Windows installer. From the
+    # Linux `plugins-` artifacts of the package jobs; no Rust, no build.
+    name: plugins tarball (${{ matrix.target }})
+    needs: [prepare, package]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
+    env:
+      SOURCE_DATE_EPOCH: ${{ needs.prepare.outputs.source_date_epoch }}
+      ORB_BUILD_BRANCH: ${{ needs.prepare.outputs.build_branch }}
+    steps:
+      - name: Refuse an empty build time
+        run: '[ -n "$SOURCE_DATE_EPOCH" ] || { echo "empty SOURCE_DATE_EPOCH from prepare" >&2; exit 1; }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BUILD_REF }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: plugins-${{ matrix.target }}
+          path: dist/${{ matrix.target }}/plugins
+      - name: Build the plugins tarball
+        run: scripts/package-plugins.sh "${{ matrix.target }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugins-tarball-${{ matrix.target }}
+          path: dist/${{ matrix.target }}/OpenRB-338-Plugins-*.tar.gz
+          if-no-files-found: error
+
   release:
     # The draft release (task-113), only for a tag (a run by hand on a branch, or any pull
     # request run, builds the artifacts and stops here; a pr input on a tag too). The one job
@@ -304,7 +374,7 @@ jobs:
     # release already published is not touched.
     name: draft release
     if: github.ref_type == 'tag' && github.event_name != 'pull_request' && !inputs.pr
-    needs: [prepare, package, dmg, installer, appimage]
+    needs: [prepare, package, dmg, pkg-universal, installer, appimage, plugins-tarball]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -320,7 +390,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          pattern: "{package-*,dmg-*,pkg-*,installer-*,appimage-*}"
+          pattern: "{package-*,dmg-*,pkg-*,installer-*,appimage-*,plugins-tarball-*}"
           path: release-in
           merge-multiple: true
       - name: Check the packages and write SHA256SUMS.txt

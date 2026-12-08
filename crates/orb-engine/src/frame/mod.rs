@@ -634,11 +634,13 @@ pub struct ChannelParams {
     pub pan: u8,
     pub send: u8,
     pub dist: u8,
+    /// Reverb send (Reborn extension): the Studio convolver's send for this channel.
+    pub reverb_send: u8,
 }
 
 impl Default for ChannelParams {
     /// The mixer device ctor's values (`sub_10019D50`): enabled, level 100, centered, no send,
-    /// no distortion.
+    /// no distortion, no reverb send.
     fn default() -> Self {
         ChannelParams {
             enabled: 1,
@@ -646,6 +648,7 @@ impl Default for ChannelParams {
             pan: 64,
             send: 0,
             dist: 0,
+            reverb_send: 0,
         }
     }
 }
@@ -686,6 +689,7 @@ impl From<&song::Mixer> for MixerParams {
                 pan: c.pan,
                 send: c.delay_send,
                 dist: c.dist,
+                reverb_send: c.reverb_send,
             }),
         }
     }
@@ -693,7 +697,8 @@ impl From<&song::Mixer> for MixerParams {
 
 impl MixerParams {
     /// The msg 41 `0/143` block (`sub_10019DE0`): master, comp id, PCF id, two unused bytes,
-    /// then per channel enabled, level, pan, send, dist and an unused byte.
+    /// then per channel enabled, level, pan, send, dist and the reverb send (the slot's
+    /// sixth byte, zero in the original).
     fn from_payload(b: &[u8]) -> Self {
         let mut p = MixerParams {
             master: b[0],
@@ -709,6 +714,7 @@ impl MixerParams {
                 pan: b[o + 2],
                 send: b[o + 3],
                 dist: b[o + 4],
+                reverb_send: b[o + 5],
             };
         }
         p
@@ -776,6 +782,9 @@ impl SongDevice for MixerDevice {
     /// compressor id (controller 1, `+0x5C`) and PCF id (2, `+0x60`), then for each channel c
     /// its level, pan, send and dist (`6..9 + 6c`, `+0x69..+0x6C + 6c`) inserted into the
     /// mixer's track (`sub_1001F900`). The master and the enables have no controller.
+    /// The reverb send (the Reborn extension, `10 + 6c`) is inserted only when non-zero:
+    /// a zero send is the default, and inserting it would change the saved file of every
+    /// song that never had one.
     fn insert_pattern(&mut self, track: &mut crate::seq::TrackMut, tick: i32) {
         let p = self.pattern;
         track.insert(tick, 1, p.comp_id);
@@ -786,14 +795,19 @@ impl SongDevice for MixerDevice {
             track.insert(tick, base + 2, ch.pan);
             track.insert(tick, base + 3, ch.send);
             track.insert(tick, base + 4, ch.dist);
+            if ch.reverb_send != 0 {
+                track.insert(tick, base + 5, ch.reverb_send);
+            }
         }
     }
 
     /// Slot 11, 0x10015C00: controller 1 is the compressor id, 2 the PCF id, and `5 + 6c + k`
-    /// sets channel c's field k (1 level, 2 pan, 3 send, 4 dist); field 0 (enabled) and the
-    /// controllers below 5 are not set. The exe accepts only 1, 2 and `6..9 + 6c` (c = 0..3) on
-    /// track 0 at load (`sub_42F8F0`, `docs/song_load.md` section 5; `load::control_range`), so
-    /// c is at most 3 (a larger c would write past the channel blocks in the original).
+    /// sets channel c's field k (1 level, 2 pan, 3 send, 4 dist, 5 reverb send); field 0
+    /// (enabled) and the controllers below 5 are not set. The exe accepts only 1, 2 and
+    /// `6..9 + 6c` (c = 0..3) on track 0 at load (`sub_42F8F0`, `docs/song_load.md`
+    /// section 5; `load::control_range`), so c is at most 3 (a larger c would write past
+    /// the channel blocks in the original). The reverb send (k=5, TRAK ctrl `10 + 6c`) is
+    /// the Reborn extension: `load::control_range` accepts it, and the exe never sees it.
     fn set_param(&mut self, ctrl: u8, value: u8) {
         match ctrl {
             1 => self.live.comp_id = value,
@@ -807,6 +821,7 @@ impl SongDevice for MixerDevice {
                         2 => ch.pan = value,
                         3 => ch.send = value,
                         4 => ch.dist = value,
+                        5 => ch.reverb_send = value,
                         _ => {}
                     }
                 }

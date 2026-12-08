@@ -520,7 +520,7 @@ pub enum Action {
         value: u8,
     },
     /// [`Command::MixerChannel`]: channel 0..=3's field (0 on, 1 level, 2 pan, 3 delay send,
-    /// 4 dist).
+    /// 4 dist, 5 reverb send).
     MixerChannel {
         channel: u8,
         field: u8,
@@ -536,6 +536,9 @@ pub enum Action {
         knob: orb_engine::studio::DedicatedKnob,
         value: u8,
     },
+    /// The sampler bus's reverb send (the Reborn extension's packed CCs 8..10):
+    /// [`Command::SamplerReverb`]. The value is the send's, 0..127.
+    SamplerReverb(u8),
     Play,
     Stop,
     Record(bool),
@@ -597,6 +600,7 @@ impl Action {
                 knob,
                 value: value as f64 / 127.0,
             },
+            Action::SamplerReverb(value) => Command::SamplerReverb(value),
             Action::Play => Command::Play,
             Action::Stop => Command::Stop,
             Action::Record(on) => Command::Record(on),
@@ -712,6 +716,10 @@ pub struct StandardMapping {
     pub state: State,
     /// The bank each pattern section shows.
     bank: [u8; 4],
+    /// The last values of the reverb CCs 8..10, for unpacking the packed sends.
+    reverb_cc: [u8; 3],
+    /// The reverb sends last emitted from the packed CCs (channel 0..3, sampler).
+    reverb_sends: [u8; 5],
     parser: Parser,
     messages: Vec<Timed<Message>>,
 }
@@ -762,7 +770,27 @@ impl StandardMapping {
                 controller,
                 value,
             } if channel == self.channel => {
-                if let Some(a) = control_change(controller, value) {
+                if REVERB_CCS.contains(&controller) {
+                    // The packed reverb sends (CCs 8..10): one CC carries only part
+                    // of the sends, so keep all three values and re-emit the sends
+                    // that changed.
+                    self.reverb_cc[(controller - 8) as usize] = value;
+                    let sends: [u8; 5] = std::array::from_fn(|i| reverb_send_of(self.reverb_cc, i));
+                    for (i, &v) in sends.iter().enumerate() {
+                        if v != self.reverb_sends[i] {
+                            self.reverb_sends[i] = v;
+                            if i < 4 {
+                                push(Action::MixerChannel {
+                                    channel: i as u8,
+                                    field: 5,
+                                    value: v,
+                                });
+                            } else {
+                                push(Action::SamplerReverb(v));
+                            }
+                        }
+                    }
+                } else if let Some(a) = control_change(controller, value) {
                     push(a);
                 }
             }
@@ -928,6 +956,37 @@ impl StandardMapping {
 
 /// The 808's controllers that are two-position switches (the shared-slot selectors).
 const TR808_SWITCHES: [u8; 5] = [11, 14, 17, 19, 21];
+
+/// The reverb sends' CCs (the Reborn extension's reserved CCs,
+/// `docs/standard_midi_mapping.md` section 11): the five sends — the four mixer
+/// channels and the sampler — packed at 4 bits each (0..15, mapped to 0..127) into
+/// a 21-bit field `cc8 | cc9 << 7 | cc10 << 14`. A send's 4 bits span CC boundaries,
+/// so unpacking needs all three CCs' current values (`StandardMapping::reverb_cc`).
+/// Four bits (16 levels) is the resolution the packed space affords; the Studio
+/// smooths the sends, so an automated sweep glides instead of stepping.
+pub const REVERB_CCS: [u8; 3] = [8, 9, 10];
+
+/// The reverb send `i` (0..4: channel 0..3, then the sampler) of the packed CC
+/// values, as a 0..127 byte.
+pub fn reverb_send_of(cc: [u8; 3], i: usize) -> u8 {
+    let v = u32::from(cc[0]) | (u32::from(cc[1]) << 7) | (u32::from(cc[2]) << 14);
+    let nib = ((v >> (4 * i)) & 0xF) as u16;
+    ((nib * 127 + 7) / 15) as u8
+}
+
+/// The packed CC values for five reverb sends (0..127 each), quantised to 4 bits.
+pub fn pack_reverb_sends(sends: [u8; 5]) -> [u8; 3] {
+    let mut v: u32 = 0;
+    for (i, &s) in sends.iter().enumerate() {
+        let nib = (u16::from(s) * 15 + 63) / 127;
+        v |= u32::from(nib as u8) << (4 * i);
+    }
+    [
+        (v & 0x7F) as u8,
+        ((v >> 7) & 0x7F) as u8,
+        ((v >> 14) & 0x7F) as u8,
+    ]
+}
 
 /// What a control change does (`sub_42EAAF` from 0x42EE8B and the handlers it calls).
 pub fn control_change(cc: u8, v: u8) -> Option<Action> {

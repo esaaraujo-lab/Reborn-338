@@ -386,6 +386,10 @@ pub struct FullSong<'a> {
     pub patterns: &'a [Vec<u8>; 4],
     /// The MIDI channel (0-based) the Standard Mapping listens on: the CCs go on it.
     pub remote_channel: u8,
+    /// Only this machine's track (the single-machine export, suite plan §6.1): the export
+    /// keeps the conductor, this row's track and the Master, so each DAW track holds one
+    /// instrument and its own master FX. `None`: the whole song's 7 tracks (the rack).
+    pub only: Option<usize>,
 }
 
 /// The file version as the engine compares it (`orb_engine::load::Version::key`).
@@ -1072,6 +1076,54 @@ fn master_notes(song: &rbs::Song, mixer: &[(u32, u8, u8)], fx: [&[(u32, u8, u8)]
     out
 }
 
+/// The reverb sends' CC lanes: the four mixer channels' reverb sends (TRAK ctrl
+/// `10 + 6c`) plus the sampler's (0: not in the song), packed into CCs 8..10
+/// (`orb_player::midi::pack_reverb_sends`). The tick-0 values are the mixer's static
+/// sends, overridden by tick-0 events; a later event re-packs the sends and emits
+/// the CCs that changed.
+fn reverb_ccs(song: &rbs::Song, events: &[(u32, u8, u8)]) -> Vec<(u32, u8, u8)> {
+    use orb_player::midi::pack_reverb_sends;
+    let mut out = Vec::new();
+    let mut sends = [
+        song.mixer.channels[0].reverb_send,
+        song.mixer.channels[1].reverb_send,
+        song.mixer.channels[2].reverb_send,
+        song.mixer.channels[3].reverb_send,
+        0,
+    ];
+    let is_reverb = |ctrl: u8| (10..=28).contains(&ctrl) && (ctrl - 10).is_multiple_of(6);
+    for &(tick, ctrl, value) in events {
+        if tick == 0 && is_reverb(ctrl) {
+            sends[((ctrl - 10) / 6) as usize] = value;
+        }
+    }
+    let mut packed = pack_reverb_sends(sends);
+    for (i, &v) in packed.iter().enumerate() {
+        out.push((0, 8 + i as u8, v));
+    }
+    let mut evs: Vec<(u32, u8, u8)> = events
+        .iter()
+        .copied()
+        .filter(|&(tick, ctrl, _)| tick != 0 && is_reverb(ctrl))
+        .collect();
+    evs.sort_by_key(|&(tick, _, _)| tick);
+    for (tick, ctrl, value) in evs {
+        let c = ((ctrl - 10) / 6) as usize;
+        if sends[c] == value {
+            continue;
+        }
+        sends[c] = value;
+        let next = pack_reverb_sends(sends);
+        for (i, &v) in next.iter().enumerate() {
+            if v != packed[i] {
+                out.push((tick, 8 + i as u8, v));
+            }
+        }
+        packed = next;
+    }
+    out
+}
+
 /// The Master track's CC lanes: the Master level (DEVL only — no TRAK event carries it), the
 /// mixer channels (level/pan/delay send), the Master FX (the Standard Mapping's CC 94..107)
 /// and the shuffle (CC 108). The initial values are the tick-0 TRAK events, else the chunk's
@@ -1094,6 +1146,7 @@ fn master_ccs(song: &rbs::Song, timelines: &[Vec<(u32, u8, u8)>; 9]) -> Vec<(u32
         })
         .collect();
     out.extend(cc_lane(&timelines[0], &mixer_devl, cc_mixer));
+    out.extend(reverb_ccs(song, &timelines[0]));
     out.extend(cc_lane(
         &timelines[5],
         &devl(&song.delay, &[1, 2, 3, 4]),
@@ -1185,6 +1238,61 @@ pub fn smf1(tracks: &[FullTrack], remote_channel: u8) -> Vec<u8> {
         f.extend(tr);
     }
     f
+}
+
+/// The `rbs::Song` of a ReBirth 1.x song, for the Converter: the 1.x format has no `.rbs`
+/// to walk, so the engine song it loads as stands in — [`source_of_1x`] for the head, the
+/// glob and the USRI, [`set_engine_tracks`] for the TRAK events, and the engine's device
+/// and mixer values copied field by field. The head stays the empty song's (4, 2), so
+/// `version_key` reads 4.2 and the 808 tom tuning is not remapped: the 1.x loader already
+/// applied `tom_tune(v) = v / 2 + 64` to the 808 tom-tuning params and the track events,
+/// and `full_song`'s pre-4.2 mapping would double-map them. The sampler track stays empty
+/// by design (the .rbs has no 5th device), and `rfxd` stays `None`, so the dedicated
+/// racks read their defaults.
+pub fn song_of_1x(engine: &orb_engine::song::Song, song1x: &rbs::rb1x::Song1x) -> rbs::Song {
+    let mut s = orb_ui::document::source_of_1x(engine, song1x);
+    // the engine's tracks hold the song's own event type; the writer takes the
+    // sequencer's, same fields (tick, ctrl, value)
+    let tracks: [Vec<orb_engine::seq::Event>; 9] = std::array::from_fn(|t| {
+        engine.tracks[t]
+            .iter()
+            .map(|e| orb_engine::seq::Event {
+                tick: e.tick as i32,
+                ctrl: e.ctrl,
+                value: e.value,
+            })
+            .collect()
+    });
+    orb_ui::document::set_engine_tracks(&mut s, &tracks);
+    let g = &engine.globals;
+    s.glob.song_mode = g.song_mode;
+    s.glob.loop_on = g.loop_on;
+    s.glob.tempo = g.tempo;
+    s.glob.loop_start = g.loop_start;
+    s.glob.loop_end = g.loop_end;
+    s.glob.shuffle = g.shuffle;
+    for (i, t) in engine.tb303.iter().enumerate() {
+        s.tb303[i].params.copy_from_slice(&t.params[..9]);
+    }
+    s.tr808.params = engine.tr808.params[..rbs::TR808_PARAMS.len()].to_vec();
+    s.tr909.params = engine.tr909.params[..rbs::TR909_PARAMS.len()].to_vec();
+    s.delay.values = engine.delay.params[..5].to_vec();
+    s.pcf.values = engine.pcf.params[..7].to_vec();
+    s.dist.values = engine.dist.params[..3].to_vec();
+    s.comp.values = engine.comp.params[..3].to_vec();
+    s.mixer.master = engine.mixer.master;
+    s.mixer.comp_id = engine.mixer.comp_id;
+    s.mixer.pcf_id = engine.mixer.pcf_id;
+    for (c, ch) in engine.mixer.channels.iter().enumerate() {
+        let d = &mut s.mixer.channels[c];
+        d.enabled = ch.enabled;
+        d.level = ch.level;
+        d.pan = ch.pan;
+        d.delay_send = ch.delay_send;
+        d.dist = ch.dist;
+        d.reverb_send = ch.reverb_send;
+    }
+    s
 }
 
 /// The whole song as a type-1 file (the "Converter para MIDI" button): in song mode the
@@ -1312,6 +1420,18 @@ pub fn full_song(f: &FullSong) -> Vec<u8> {
         tempo_us: None,
         markers: Vec::new(),
     });
+    // the single-machine export keeps the conductor, its machine's track and the Master (the
+    // machine's own master FX): one DAW track, one instrument
+    if let Some(row) = f.only {
+        let keep = row + 1;
+        let last = tracks.len() - 1;
+        tracks = tracks
+            .into_iter()
+            .enumerate()
+            .filter(|&(i, _)| i == 0 || i == keep || i == last)
+            .map(|(_, t)| t)
+            .collect();
+    }
     smf1(&tracks, f.remote_channel)
 }
 

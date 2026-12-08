@@ -80,6 +80,12 @@ build_docker() {
         echo "docker build finished but $dist/$target/plugins/OpenRB-338.vst3 is missing" >&2
         exit 1
     }
+    for s in "Reborn 303" "Reborn 808" "Reborn 909" "Reborn 3-M4T1C"; do
+        [ -e "$dist/$target/plugins/$s.vst3" ] || {
+            echo "docker build finished but $dist/$target/plugins/$s.vst3 is missing" >&2
+            exit 1
+        }
+    done
     echo "built $target -> $bin_dir"
 }
 
@@ -116,7 +122,8 @@ case $os in
             export CARGO_BUILD_JOBS=1
             export CARGO_PROFILE_DIST_LTO=off
             export CARGO_PROFILE_DIST_OPT_LEVEL=0
-            cargo build "${cargo_args[@]}"
+            build_cmd=(cargo build)
+            "${build_cmd[@]}" "${cargo_args[@]}"
         else
             command -v cargo-xwin >/dev/null || {
                 echo "cargo-xwin is missing: cargo install cargo-xwin --locked" >&2
@@ -137,7 +144,9 @@ case $os in
             export CARGO_PROFILE_DIST_OPT_LEVEL=0
             # the first run downloads the Microsoft CRT and SDK into the cargo-xwin cache
             # (~/Library/Caches/cargo-xwin on macOS, ~/.cache/cargo-xwin on Linux)
-            XWIN_ACCEPT_LICENSE=1 cargo xwin build "${cargo_args[@]}"
+            export XWIN_ACCEPT_LICENSE=1
+            build_cmd=(cargo xwin build)
+            "${build_cmd[@]}" "${cargo_args[@]}"
         fi
         ;;
     macos)
@@ -147,10 +156,12 @@ case $os in
         # default of aarch64; the x86_64 default would be 10.12. LSMinimumSystemVersion is
         # read back from the binary.
         export MACOSX_DEPLOYMENT_TARGET=11.0
-        cargo build "${cargo_args[@]}"
+        build_cmd=(cargo build)
+        "${build_cmd[@]}" "${cargo_args[@]}"
         ;;
     linux)
-        cargo build "${cargo_args[@]}"
+        build_cmd=(cargo build)
+        "${build_cmd[@]}" "${cargo_args[@]}"
         ;;
 esac
 
@@ -159,12 +170,16 @@ for b in orb orb-play OpenRB-338; do
     cp "$target_dir/$target/$profile/$b$exe" "$bin_dir/$b$exe"
 done
 
-# The plugin (task-204): the library was built with the apps above; the xtask only lays out
-# OpenRB-338.vst3 (docs/plugin.md section 7; the macOS bundle is signed ad hoc by the bundler)
-# and it is copied to dist/<target>/plugins/, which package.sh and
+# The plugin suite (task-204, Fase 5): the rack's library was built with the apps above; the
+# xtask only lays out OpenRB-338.vst3 (docs/plugin.md section 7; the macOS bundle is signed
+# ad hoc by the bundler) and it is copied to dist/<target>/plugins/, which package.sh and
 # package-dmg.sh pack. The xtask is a host tool: `cargo xtask` builds it for the host.
 # target/bundled is shared by all targets, so the bundler could meet the leftovers of another
-# target: start empty
+# target: start empty. The singles share one package (orb-plugin-single) and so one bundle
+# name: each is built, bundled and moved aside before the next feature builds over its
+# library; the bundle names are the plugins' names
+# (crates/orb-plugin-single/src/lib.rs NAME). Keep the list in step with
+# scripts/bundle-plugin-suite.sh, the native bundler of the same suite.
 rm -rf "$target_dir/bundled"
 plugin_dir=$dist/$target/plugins
 rm -rf "$plugin_dir"
@@ -174,5 +189,16 @@ p=OpenRB-338.vst3
 [ -e "$target_dir/bundled/$p" ] || { echo "the bundler made no $p" >&2; exit 1; }
 # -R: a bundle is a folder (cp -R keeps a macOS bundle's signature files)
 cp -R "$target_dir/bundled/$p" "$plugin_dir/$p"
-echo "bundled the plugin -> $plugin_dir"
+for spec in "303:Reborn 303" "808:Reborn 808" "909:Reborn 909" "sampler:Reborn 3-M4T1C"; do
+    f=${spec%%:*}
+    name=${spec#*:}.vst3
+    "${build_cmd[@]}" --profile "$profile" --locked --target "$target" -p orb-plugin-single --features "$f"
+    (cd "$root" && cargo xtask bundle orb-plugin-single --no-build --profile "$profile" --target "$target")
+    [ -e "$target_dir/bundled/orb-plugin-single.vst3" ] || {
+        echo "the bundler made no orb-plugin-single.vst3 for --features $f" >&2
+        exit 1
+    }
+    mv "$target_dir/bundled/orb-plugin-single.vst3" "$plugin_dir/$name"
+done
+echo "bundled the plugin suite -> $plugin_dir"
 echo "built $target -> $bin_dir"

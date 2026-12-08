@@ -370,6 +370,7 @@ mod c {
     pub const STUDIO_AUDITION: u8 = 36;
     pub const MODULE_MIDI: u8 = 37;
     pub const DEDICATED_FX: u8 = 38;
+    pub const SAMPLER_REVERB: u8 = 39;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -654,6 +655,10 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
             });
             w.f64(*value);
         }
+        Command::SamplerReverb(value) => {
+            w.u8(c::SAMPLER_REVERB);
+            w.u8(*value);
+        }
         // The module's notes as (frame, on, channel, note, velocity) per note: only
         // NoteOn/NoteOff travel, any other message is skipped (the frame is clamped
         // to the 64-frame block).
@@ -820,6 +825,7 @@ fn read_command(r: &mut Rd) -> R<Command> {
             },
             value: r.f64()?,
         },
+        c::SAMPLER_REVERB => Command::SamplerReverb(r.u8()?),
         c::MODULE_MIDI => {
             let module = r.u32()?;
             let count = r.u16()?;
@@ -1051,7 +1057,14 @@ fn write_mixer(w: &mut W, m: &MixerParams) {
     w.u8(m.comp_id);
     w.u8(m.pcf_id);
     for ch in &m.channels {
-        for v in [ch.enabled, ch.level, ch.pan, ch.send, ch.dist] {
+        for v in [
+            ch.enabled,
+            ch.level,
+            ch.pan,
+            ch.send,
+            ch.dist,
+            ch.reverb_send,
+        ] {
             w.u8(v);
         }
     }
@@ -1071,6 +1084,7 @@ fn read_mixer(r: &mut Rd) -> R<MixerParams> {
             pan: r.u8()?,
             send: r.u8()?,
             dist: r.u8()?,
+            reverb_send: r.u8()?,
         };
     }
     Ok(m)

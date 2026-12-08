@@ -73,6 +73,7 @@ fn fill(s: &mut rbs::Song, e: &EngineSong) {
             pan: c.pan,
             delay_send: c.delay_send,
             dist: c.dist,
+            reverb_send: c.reverb_send,
         };
     }
     s.delay.values = e.delay.params[..5].to_vec();

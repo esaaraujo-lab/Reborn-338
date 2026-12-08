@@ -159,6 +159,8 @@ fn mixer(b: &[u8]) -> Mixer {
             pan: r[3],
             delay_send: r[4],
             dist: (b[0x37] as usize == j) as u8,
+            // A 1.x file predates the reverb send: off.
+            reverb_send: 0,
         }
     };
     Mixer {
@@ -176,6 +178,7 @@ fn mixer(b: &[u8]) -> Mixer {
                 pan: 64,
                 delay_send: 0,
                 dist: 0,
+                reverb_send: 0,
             },
         ],
     }

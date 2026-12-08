@@ -178,7 +178,10 @@ The Windows build of OpenRB-338 is a GUI-subsystem exe (task-111), see "The Wind
 |---|---|
 | `scripts/build.sh TARGET` | builds `orb`, `orb-play` and `OpenRB-338` (profile `dist`) for the target into `dist/<target>/bin/` |
 | `scripts/package.sh TARGET` | `build.sh`, then packs `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.tar.gz|zip` (`SKIP_BUILD=1` packs the existing `bin/`) |
-| `scripts/validate-plugin.sh [DIR]` | downloads the pinned pluginval and runs it on `OpenRB-338.vst3` in `DIR` (default `target/bundled`); exit 1 on a failure (below, "The plugin") |
+| `scripts/bundle-plugin-suite.sh [DIR]` | bundles the plugin suite (the rack and the four singles) into `DIR` (default `target/bundled`); the singles share one package, so each is bundled and moved aside before the next builds (below, "The plugin") |
+| `scripts/validate-plugin.sh [DIR]` | downloads the pinned pluginval and runs it on every `.vst3` in `DIR` (default `target/bundled`); exit 1 on a failure (below, "The plugin") |
+| `scripts/package-plugins.sh TARGET` | packs the Linux plugin tarball `dist/<target>/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.tar.gz` from `dist/<target>/plugins/` (below, "The plugin") |
+| `scripts/package-pkg.sh TARGET` / `--universal T1 T2` | builds the macOS plugin `.pkg` `dist/<target>/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.pkg` from `dist/<target>/plugins/`; `--universal` makes the universal `.pkg` `dist/universal/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-universal.pkg` from both macOS targets (below, "The plugin") |
 | `scripts/wasm-check.sh` | renders the corpus natively and on wasm32-wasip1 under the pinned wasmtime and requires equal SHA-256s; exit 1 on a difference (below, "The wasm build") |
 | `scripts/web-demo.sh [--serve [PORT]]` | builds the web player's worklet module and test page into `target/web-demo/` and serves it at `http://localhost:PORT/` (below, "The web player") |
 | `scripts/build-web.sh [--index FILE] [--serve [PORT]]` | builds OpenRB-338 as a web page into `dist/web/` (with the collection index FILE) and serves it at `http://localhost:PORT/OpenRB-338/web/` (below, "The web page") |
@@ -378,8 +381,9 @@ ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 ## The portable Windows zip (task-289, GitHub issue 19; the marker file, task-295)
 
 The Windows `.zip` of `scripts/package.sh` unpacks to one folder with `OpenRB-338.exe`,
-`orb.exe`, the plugin as the single file `OpenRB-338.vst3` (the binary of the bundle,
-which Windows hosts accept as it is), `OpenRB-338.portable` (the marker, a one-line text),
+`orb.exe`, the plugins as single files (`OpenRB-338.vst3` and the four singles: the binaries
+of the bundles,
+which Windows hosts accept as they are), `OpenRB-338.portable` (the marker, a one-line text),
 `LICENSE` and `README.txt`; the README explains it. There is no `OpenRB-338.toml` in the zip, so
 unzipping a new version over an old folder never touches the settings. The marker turns
 portable mode on (Windows only, the
@@ -757,6 +761,13 @@ Actions are pinned to a commit SHA (the version in a comment). No workflow uses 
     `scripts/package-pkg.sh <target>` and uploads `pkg-<target>`
     (`OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.pkg`, task-238). It reuses the package
     build and the `prepare` build time, so the app's version string is theirs.
+  - `pkg-universal`, one job on `macos-15` after the package jobs: downloads both macOS
+    `plugins-<target>` artifacts, runs `scripts/package-pkg.sh --universal
+    x86_64-apple-darwin aarch64-apple-darwin` (the universal binaries are made with lipo
+    from the two targets' bundles, re-signed ad hoc) and uploads the artifact
+    `pkg-universal` (`OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-universal.pkg`). It is the
+    macOS installer, the one file for every Mac; the per-arch `.pkg` of the `dmg` job
+    stay as release assets too. It needs no Rust, and takes the `prepare` build time.
   - `installer` (task-111), one job per Windows architecture on `ubuntu-latest` after the package
     jobs: installs NSIS (`apt-get install nsis`), downloads `bin-x86_64-pc-windows-msvc` or
     `bin-aarch64-pc-windows-msvc` and the matching `plugins-<target>` (the optional plugin
@@ -832,15 +843,16 @@ git push origin v2026.1028.1930
 - The push starts `release.yml`. `prepare` checks the tag against
   `^v[0-9]{4}\.[0-9]{4}\.[0-9]{4}$` (and that the date exists); another tag (`v1`, `vfoo`) fails
   there with a message, the other jobs are skipped and no release is created.
-- When `package`, `dmg`, `installer` and `appimage` all pass, the `release` job:
-  1. downloads `package-*`, `dmg-*`, `pkg-*`, `installer-*` and `appimage-*`;
-  2. `scripts/release-assets.sh` checks that exactly the 14 files of a release are there (four
-     `.tar.gz`, two `.zip`, the two `.dmg`, the two plugin `.pkg`, the two `-setup.exe`, the two
+- When `package`, `dmg`, `pkg-universal`, `installer`, `appimage` and `plugins-tarball` all pass, the `release` job:
+  1. downloads `package-*`, `dmg-*`, `pkg-*`, `installer-*`, `appimage-*` and `plugins-tarball-*`;
+  2. `scripts/release-assets.sh` checks that exactly the 17 files of a release are there (four
+     `.tar.gz`, two `.zip`, the two `.dmg`, the two plugin `.pkg` plus the universal
+     `.pkg`, the two Linux plugin tarballs, the two `-setup.exe`, the two
      `.AppImage`, all named with the tag's version) and writes `SHA256SUMS.txt` over them (`sha256sum -c` form, sorted);
      a missing or foreign file fails the job, so a release never ships without a package;
   3. `scripts/changelog.sh` writes the release body;
   4. creates a draft release with `gh release create --draft --verify-tag`, titled
-     `OpenRB-338 <version>`, with the 14 files and `SHA256SUMS.txt` attached (15 assets).
+     `OpenRB-338 <version>`, with the 17 files and `SHA256SUMS.txt` attached (18 assets).
 - It never publishes. The release is a draft that only the user can see: read the body and the
   assets on the Releases page, then press "Publish release" (or `gh release edit TAG --draft=false`).
   Nothing is signed (Gatekeeper and SmartScreen: "What the system shows for an unsigned
@@ -919,7 +931,8 @@ Mac can run it under Rosetta but should take the aarch64 one.
   The cost is a longer path; `README.txt` in the image gives
   `sudo ln -s /Applications/OpenRB-338.app/Contents/MacOS/orb /usr/local/bin/orb`.
 - An `Applications` link, `LICENSE` and `README.txt` (install, Gatekeeper, a note that the
-  plugins come as the separate `OpenRB-338-Plugins-<version>-<target>.pkg` of the same release,
+  plugins come as the separate `OpenRB-338-Plugins-<version>-universal.pkg` of the same release
+  (the universal installer, Intel and Apple Silicon; the per-arch `.pkg` are assets too),
   the `orb` link). The plugins are not in the image (task-238; "The macOS pkg" in the plugin
   section). There is no background picture or icon layout (that needs Finder scripting, which
   is not reproducible on a runner).
@@ -971,7 +984,7 @@ per user (no UAC prompt, `%LOCALAPPDATA%\Programs\OpenRB-338`, HKCU).
 | Registry (64-bit view) | `HKLM\Software\OpenRB-338`, `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenRB-338` |
 | Shortcuts | the common Start menu and desktop (`SetShellVarContext all`) |
 | PATH | the machine's: `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment\Path` |
-| VST3 | `$COMMONFILES64\VST3\OpenRB-338.vst3` (`C:\Program Files\Common Files\VST3`) |
+| VST3 | `$COMMONFILES64\VST3` (`C:\Program Files\Common Files\VST3`): the five bundles `OpenRB-338.vst3`, `Reborn 303.vst3`, `Reborn 808.vst3`, `Reborn 909.vst3`, `Reborn 3-M4T1C.vst3` |
 
 **What it installs.** `OpenRB-338.exe`, `orb.exe`, `LICENSE.txt` (the GPLv3, also the installer's
 license page) and `README.txt`, `Uninstall.exe`, and what the components below add. The pages:
@@ -985,7 +998,7 @@ installer deletes); the uninstaller removes what it names.
 | OpenRB-338 and orb | required | the files above; deletes the `OpenRB-338.clap` of an earlier release (task-278, below); the uninstaller; the entry in Settings > Apps > Installed apps (Add or remove programs) under `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenRB-338`: `DisplayName`, `DisplayVersion` = `YYYY.MMDD.HHMM`, `Publisher`, `DisplayIcon`, `InstallLocation`, `UninstallString`, `QuietUninstallString`, `EstimatedSize`, no Modify or Repair |
 | Start menu shortcut | on | `OpenRB-338` in the common Start menu |
 | Desktop shortcut | off | `OpenRB-338` on the common desktop |
-| VST3 plugin | on | the bundle folder `OpenRB-338.vst3` into the VST3 folder above |
+| VST3 plugins | on | the five bundle folders into the VST3 folder above |
 | Add orb to the PATH | off | appends the folder to the machine's PATH (`path.ps1 ... machine`) |
 
 **An earlier per-user install (the choice of task-237).** The installer reads the `HKCU` record of
@@ -997,13 +1010,13 @@ as another account, whose `HKCU` is not the user's (then there is no note), and 
 not ours to remove unasked. The cost: until the old copy is removed, its per-user PATH entry and
 shortcut remain beside the new ones.
 
-**The plugin (task-237).** The folder is written to HKLM (`Vst3Dir`); a
-reinstall or an upgrade deletes the old `OpenRB-338.vst3` (and an earlier copy in another folder)
-and copies the new one, so no file of an old version stays; if a host holds the VST3 plugin open
+**The plugins (task-237).** The folder is written to HKLM (`Vst3Dir`); a
+reinstall or an upgrade deletes the old five bundles (and earlier copies in another folder)
+and copies the new ones, so no file of an old version stays; if a host holds a VST3 plugin open
 the copy stops with a message (close the host).
-The uninstaller deletes `OpenRB-338.vst3` (recursively, our own folder) in the recorded folder
-and nothing else; `VST3` itself stays, other vendors' plugins live there. Unticking the plugin on
-a later install leaves the earlier copy (and the uninstaller still removes it).
+The uninstaller deletes the five bundles (recursively, our own folders) in the recorded folder
+and nothing else; `VST3` itself stays, other vendors' plugins live there. Unticking the plugins on
+a later install leaves the earlier copies (and the uninstaller still removes them).
 
 **The old CLAP (task-278).** CLAP was dropped; the releases up to v2026.1118.0919 had a "CLAP
 plugin" component that put `OpenRB-338.clap` into `$COMMONFILES64\CLAP` (recorded as `ClapDir`).
@@ -1093,7 +1106,9 @@ when the target is Windows. A failure fails the build. The test
 committed file's sizes; the pixels are not compared byte for byte (two CPUs can round the last
 bit differently), so regenerate the file when `app_icon.svg` changes.
 
-`setup.exe` and `Uninstall.exe` have the same icon (`MUI_ICON`, from `assets/app_icon.ico`).
+`setup.exe` and `Uninstall.exe` have the same icon (`MUI_ICON`, from
+`scripts/installer/phoenix.ico`, the Reborn phoenix of `site/img/icon-fenix.png` rendered to
+the eight sizes 16 to 256 as PNG entries; the app itself keeps `assets/app_icon.ico`).
 
 **The CI job and old NSIS.** `windows-latest` has no NSIS (the runner-images list has Inno Setup
 and WiX, not NSIS), so the job runs on Ubuntu, whose apt NSIS is older than the 3.13 checked
@@ -1450,24 +1465,30 @@ No framework, no build tool beyond `tools/build_site.py`.
 
 ## The plugin (task-204)
 
-The VST® 3 instrument (`crates/orb-plugin`, docs/plugin.md) ships as the bundle
-`OpenRB-338.vst3` (CLAP was dropped, task-278; docs/plugin.md section 7.2). VST is a registered trademark of Steinberg Media Technologies GmbH.
+The VST® 3 instrument (`crates/orb-plugin`, docs/plugin.md) ships as five bundles: the rack
+`OpenRB-338.vst3` and the four singles (`Reborn 303.vst3`, `Reborn 808.vst3`, `Reborn 909.vst3`,
+`Reborn 3-M4T1C.vst3`), one machine each (CLAP was dropped, task-278; docs/plugin.md section 7.2). VST is a registered trademark of Steinberg Media Technologies GmbH.
 The attribution (Steinberg's logo and the trademark line) is in Help > Plugin Usage only, the VST3
 plugin's page (docs/plugin_usage.md, task-239): no README, package text or release note carries it.
 
-**Building.** For everyday work: `cargo xtask bundle orb-plugin --release` (the alias in
-`.cargo/config.toml`; add `--target T` for another target) lays them out in `target/bundled/`.
-The release scripts build the library together with the apps: `scripts/build.sh TARGET` adds
-`-p orb-plugin` to its `cargo build` (profile `dist`, so also with `cargo-xwin` and in Docker),
-then runs `cargo xtask bundle orb-plugin --no-build --profile dist --target TARGET` and copies the
-two bundles to `dist/<target>/plugins/`. `--no-build` is the xtask's own flag (it only lays out
+**Building.** For everyday work: `scripts/bundle-plugin-suite.sh [--release]` (which runs
+`cargo xtask bundle` for the rack and, once per feature, for the singles) lays the five
+bundles out in `target/bundled/`; `cargo xtask bundle orb-plugin --release` (the alias in
+`.cargo/config.toml`; add `--target T` for another target) lays out the rack alone.
+The release scripts build the libraries together with the apps: `scripts/build.sh TARGET` adds
+`-p orb-plugin` and, once per single feature, `-p orb-plugin-single` to its `cargo build`
+(profile `dist`, so also with `cargo-xwin` and in Docker),
+then runs `cargo xtask bundle orb-plugin --no-build --profile dist --target TARGET` (and the
+same for each single) and copies the five bundles to `dist/<target>/plugins/`. `--no-build` is the xtask's own flag (it only lays out
 the bundles). On macOS the bundler signs each bundle ad hoc (`codesign -f -s -`), like the app;
 there is no Developer ID signing or notarization.
 
-**Where they go.** `scripts/package.sh` puts `plugins/` (both bundles) into every package archive
+**Where they go.** `scripts/package.sh` puts `plugins/` (the five bundles) into every package archive
 (all six targets, with the plugin folders of the OS in its `README.txt`); `scripts/package-dmg.sh`
 is not given them; `scripts/package-pkg.sh` packs them into
-`OpenRB-338-Plugins-<version>-<target>.pkg`, a release asset of its own (task-238; below). It
+`OpenRB-338-Plugins-<version>-<target>.pkg`, a release asset of its own (task-238; below), and
+`scripts/package-plugins.sh` packs them into
+`OpenRB-338-Plugins-<version>-<target>.tar.gz` for the Linux targets. It
 checks the signature (`codesign --verify --strict`) and that the library has the target's
 architecture only. In `release.yml` the package jobs upload `plugins-<target>` (one day) for the
 `dmg` jobs, and for the Windows `installer` jobs, whose optional components copy the bundles to
@@ -1499,16 +1520,28 @@ which ship with the Xcode command line tools, so the macOS jobs need nothing mor
 `dist/<target>/plugins/`. The pkg is a release asset of its own, not part of the `.dmg` (the
 user's decision, 2026-11-17: the image holds only the app, the `Applications` link, `LICENSE`
 and `README.txt`, which names the pkg). The `dmg` job of `release.yml` runs the script after
-`package-dmg.sh` and uploads `pkg-<target>`; `release-assets.sh` requires both pkgs. No icon
-layout: none was ever made, see task-215.
+`package-dmg.sh` and uploads `pkg-<target>`; `release-assets.sh` requires both pkgs.
+- **Universal.** `scripts/package-pkg.sh --universal x86_64-apple-darwin aarch64-apple-darwin`
+  builds one `.pkg` for both architectures, `dist/universal/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-universal.pkg`:
+  for each of the five bundles it takes the two targets' bundles, `lipo -create`s their binaries
+  into one universal binary, re-signs the bundle ad hoc (`codesign -s -`, lipo broke the
+  bundler's signature) and verifies it. The `pkg-universal` job of `release.yml` runs it on
+  `macos-15` from both `plugins-<target>` artifacts and uploads `pkg-universal`; it is the
+  macOS installer, the one file for every Mac. `hostArchitectures` is `x86_64,arm64`.
+- **The phoenix.** The Installer's window shows the Reborn phoenix: `scripts/pkg/background.png`
+  (the phoenix of `site/img/icon-fenix.png`, 192 px, in the bottom-right corner of a light
+  1240x836 background, so the dark welcome text reads), copied into the resources and named by
+  the Distribution's `<background file="background.png" alignment="topleft" scaling="tofit"/>`.
+  `scripts/test-pkg-scripts.sh` checks the file is 1240x836.
 - The Installer's welcome page (`productbuild --resources`, `welcome.txt`) carries what the
   `.dmg` README cannot: how to open the unsigned pkg, what is installed where, the quarantine
   note and the removal (the README repeats it in short).
 - One component package, `net.emphased.openrb338.plugin.vst3`, with
   `--install-location /Library/Audio/Plug-Ins/VST3` (the Installer creates the folder), owner
-  root:wheel (`--ownership recommended`), version = the build time. (Until task-278 a second
+  root:wheel (`--ownership recommended`), version = the build time. It installs the suite's
+  five bundles: the rack and the four singles. (Until task-278 a second
   package, `.clap`, installed the CLAP bundle.)
-- A Distribution with one choice, "VST3 plugin" (`customize="never"`). Machine-wide only (`enable_localSystem`; the Installer asks
+- A Distribution with one choice, "VST3 plugins" (`customize="never"`). Machine-wide only (`enable_localSystem`; the Installer asks
   for the admin password once). `hostArchitectures` is `arm64` in the aarch64 pkg, `x86_64,arm64`
   in the x86_64 one.
 - Upgrade: the component plist is an empty array, so `pkgbuild` records no bundle (the default
@@ -1516,8 +1549,8 @@ layout: none was ever made, see task-215.
   identifier, and both plugins have the same `CFBundleIdentifier`, `com.nice-plug.orb-plugin`; a
   relocatable bundle is also updated wherever the Installer finds it, say a build in a project
   folder). The package is plain files at the fixed install path, and a `preinstall` script
-  (`scripts/pkg/preinstall`, `$3` the target volume) removes the old VST3 bundle first, so a file
-  the new version no longer has is not left inside it, and **removes the old CLAP** (task-278):
+  (`scripts/pkg/preinstall`, `$3` the target volume) removes the old VST3 bundles first, so a file
+  the new version no longer has is not left inside one, and **removes the old CLAP** (task-278):
   `rm -rf "$3/Library/Audio/Plug-Ins/CLAP/OpenRB-338.clap"`, that one bundle and never the
   folder, then `pkgutil --volume "$3" --forget net.emphased.openrb338.plugin.clap`, so the
   receipt of the earlier release's CLAP package does not keep claiming the gone bundle. A copy in
@@ -1539,10 +1572,11 @@ layout: none was ever made, see task-215.
   `._` entries in the pkg's Bom, but they did not land as files. The Destination page offers
   only the whole disk (machine-wide, as built); "for me only" and "specific disk" are greyed
   out, which is accepted.
-- No uninstaller: delete the bundle from its folder (`README.txt` says so).
+- No uninstaller: delete the bundles from their folder (`README.txt` says so).
 
 For a manual copy from a `.tar.gz` (which is quarantined when downloaded in a browser; with the
-ad hoc signature only, a host can refuse it), remove the flag from the copied bundles:
+ad hoc signature only, a host can refuse it), remove the flag from the copied bundles, one
+command per bundle (e.g.):
 `sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/OpenRB-338.vst3`
 (a bundle copied into `/Library` with an admin password is owned by root), or without
 `sudo` for the one in `~/Library/Audio/Plug-Ins/VST3/`. Windows may show SmartScreen for the unsigned DLL the first
@@ -1550,7 +1584,8 @@ time a host loads it. The dev tasks do not install into the user's plugin folder
 
 **Validating.** `scripts/validate-plugin.sh` (after the bundling command above) runs, with
 a downloaded release asset pinned by version and SHA-256:
-- pluginval 1.0.4 at strictness level 5, no GUI tests, on the `.vst3` (it runs VST3 plugins; it
+- pluginval 1.0.4 at strictness level 5, no GUI tests, on every `.vst3` in the folder (the
+  rack and the four singles; it runs VST3 plugins; it
   is used instead of Steinberg's validator, which has to be built from the SDK with CMake).
 It runs on macOS and Linux x86_64 (xvfb for pluginval there). `ci.yml`'s job `plugin validators`
 runs it on `ubuntu-22.04` and `macos-latest` on every push and pull request that is not

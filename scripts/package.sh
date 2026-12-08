@@ -26,15 +26,22 @@ rm -rf "$dist/$target/stage"
 mkdir -p "$stage"
 cp "$dist/$target/bin/"* "$stage/"
 cp "$root/LICENSE" "$stage/LICENSE"
-# the plugin bundle (task-204; scripts/build.sh made it)
+# the plugin suite (task-204, Fase 5; scripts/build.sh made it): the rack and the four singles
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    [ -e "$dist/$target/plugins/$p" ] || { echo "missing $dist/$target/plugins/$p" >&2; exit 1; }
+done
 p=OpenRB-338.vst3
-[ -e "$dist/$target/plugins/$p" ] || { echo "missing $dist/$target/plugins/$p" >&2; exit 1; }
 case $target in
     *-windows-*)
-        # portable by default (task-289): the app, the plugin as the single file (the binary
-        # of the bundle, which hosts on Windows accept as it is) and the portable marker in one
-        # folder; no OpenRB-338.toml, so unzipping over an old folder keeps its settings (task-295)
+        # portable by default (task-289): the app, the plugins as single files (the binaries
+        # of the bundles, which hosts on Windows accept as they are) and the portable marker in one
+        # folder; no OpenRB-338.toml, so unzipping over an old folder keeps its settings (task-295).
+        # The singles' binaries keep the bundler's name (orb-plugin-single.vst3): the bundles
+        # were renamed after the bundling.
         cp "$dist/$target/plugins/$p"/Contents/*-win/"$p" "$stage/$p"
+        for s in "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+            cp "$dist/$target/plugins/$s"/Contents/*-win/orb-plugin-single.vst3 "$stage/$s"
+        done
         printf '%s\n' 'Portable mode is on while this file exists (see README.txt). Its content is ignored.' \
             > "$stage/OpenRB-338.portable"
         # the ASIO SDK's license and notices (task-193): ASIO is in the x86_64 build only
@@ -44,7 +51,9 @@ case $target in
         ;;
     *)
         mkdir -p "$stage/plugins"
-        cp -R "$dist/$target/plugins/$p" "$stage/plugins/"
+        for b in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+            cp -R "$dist/$target/plugins/$b" "$stage/plugins/"
+        done
         ;;
 esac
 
@@ -87,15 +96,17 @@ EOF
 case $target in
     *-windows-*) ;;
     *) cat >> "$stage/README.txt" <<'EOF'
-plugins/ holds OpenRB-338.vst3. Copy it into a plugin folder, then rescan plugins in the host:
+plugins/ holds the five VST3 bundles: OpenRB-338.vst3 (the rack) and Reborn 303.vst3,
+Reborn 808.vst3, Reborn 909.vst3 and Reborn 3-M4T1C.vst3 (one machine each). Copy them
+into a plugin folder, then rescan plugins in the host:
 EOF
     ;;
 esac
 case $target in
     *-linux-*) plugin_dirs='  VST3: ~/.vst3/   (or /usr/lib/vst3)' ;;
-    *-windows-*) plugin_dirs='The plugin is the file OpenRB-338.vst3 in this same folder as OpenRB-338.exe. Point the host'"'"'s VST3
-plugin path (its custom VST3 folder setting) at this folder and rescan plugins; the plugin is then
-portable (see below). Or copy the file into a plugin folder, where it is not portable:
+    *-windows-*) plugin_dirs='The plugins are the files OpenRB-338.vst3, Reborn 303.vst3, Reborn 808.vst3, Reborn 909.vst3 and Reborn 3-M4T1C.vst3 in this same folder as OpenRB-338.exe. Point the host'"'"'s VST3
+plugin path (its custom VST3 folder setting) at this folder and rescan plugins; the plugins are then
+portable (see below). Or copy the files into a plugin folder, where they are not portable:
 
   VST3: %COMMONPROGRAMFILES%\VST3\
   (or %LOCALAPPDATA%\Programs\Common\VST3\ for the current user only)

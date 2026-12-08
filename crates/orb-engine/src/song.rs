@@ -169,6 +169,8 @@ pub struct MixerChannel {
     pub delay_send: u8,
     /// The distortion insert on this channel (0/1).
     pub dist: u8,
+    /// Reverb send (Reborn extension): the Studio convolver's send for this channel.
+    pub reverb_send: u8,
 }
 
 /// The mixer block (`docs/song_load.md` section 4.1; DLL unpack `sub_10019DE0`).
@@ -191,14 +193,16 @@ impl Mixer {
     pub const CTRL_PCF_ID: u8 = 2;
 
     /// The mixer track controller of channel `c`'s field `k` (0 level, 1 pan, 2 delay send,
-    /// 3 dist): `6 + 6c + k`. The DLL's setParam (`0x10015C00`) decodes `(ctrl-5)/6` and
-    /// `(ctrl-5)%6`.
+    /// 3 dist, 4 reverb send): `6 + 6c + k`. The DLL's setParam (`0x10015C00`) decodes
+    /// `(ctrl-5)/6` and `(ctrl-5)%6`. Field 4 is the Reborn extension (the DLL ignores
+    /// its slot); its CCs are 8..10, packed, `docs/standard_midi_mapping.md` section 11.
     pub fn channel_ctrl(c: usize, k: usize) -> u8 {
         (6 + 6 * c + k) as u8
     }
 
     /// The msg 41 `0/143` payload: master, comp id, PCF id, two zero bytes, then per channel
-    /// enabled, level, pan, delay send, dist and a zero byte.
+    /// enabled, level, pan, delay send, dist and the reverb send (the slot's sixth byte,
+    /// zero in the original).
     pub fn payload(&self) -> [u8; Self::PAYLOAD_LEN] {
         let mut b = [0; Self::PAYLOAD_LEN];
         b[0] = self.master;
@@ -207,6 +211,7 @@ impl Mixer {
         for (c, ch) in self.channels.iter().enumerate() {
             let o = 5 + 6 * c;
             b[o..o + 5].copy_from_slice(&[ch.enabled, ch.level, ch.pan, ch.delay_send, ch.dist]);
+            b[o + 5] = ch.reverb_send;
         }
         b
     }
@@ -591,6 +596,7 @@ mod tests {
                 pan: 20 + c,
                 delay_send: 30 + c,
                 dist: c & 1,
+                reverb_send: 40 + c,
             };
         }
         let p = m.payload();

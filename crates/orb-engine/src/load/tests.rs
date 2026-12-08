@@ -94,6 +94,7 @@ fn set_channels(s: &mut rbs::Song) {
             pan: 20 + c,
             delay_send: 30 + c,
             dist: (c == 2) as u8,
+            reverb_send: 40 + c,
         };
     }
 }
@@ -113,7 +114,8 @@ fn mixer_4_2_as_stored() {
             level: 12,
             pan: 22,
             delay_send: 32,
-            dist: 1
+            dist: 1,
+            reverb_send: 42,
         }
     );
 }
@@ -177,7 +179,8 @@ fn mixer_4_0_converter() {
             level: 11,
             pan: 21,
             delay_send: 31,
-            dist: 0
+            dist: 0,
+            reverb_send: 41,
         }
     );
     // No flags: comp id = (MIXR[1] != 0), PCF id 0.

@@ -429,15 +429,16 @@ pub fn compose(
         let n = c + 1;
         let get = |name: &str| panel.value(&format!("mixer{n}.{name}"));
         let was = lm.map(|m| m.channels[c]);
-        let new: [Option<u8>; 4] = match sm.map(|m| m.channels[c]) {
-            Some(e) => [e.level, e.pan, e.send, e.dist].map(Some),
-            None => ["level", "pan", "delay", "dist"].map(get),
+        let new: [Option<u8>; 5] = match sm.map(|m| m.channels[c]) {
+            Some(e) => [e.level, e.pan, e.send, e.dist, e.reverb_send].map(Some),
+            None => ["level", "pan", "delay", "dist", "reverb"].map(get),
         };
         put(&mut ch.enabled, get("mute"), was.map(|w| w.enabled));
         put(&mut ch.level, new[0], was.map(|w| w.level));
         put(&mut ch.pan, new[1], was.map(|w| w.pan));
         put(&mut ch.delay_send, new[2], was.map(|w| w.delay_send));
         put(&mut ch.dist, new[3], was.map(|w| w.dist));
+        put(&mut ch.reverb_send, new[4], was.map(|w| w.reverb_send));
     }
 
     // The controllers: controller c of a device is parameter c of its block.
