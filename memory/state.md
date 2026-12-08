@@ -3,6 +3,26 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-09 (a documentação do desenvolvimento na pasta do agente; frente `rebirth-curereca`)
+
+- `memory/rebirth-curereca-dev.md` criado — a documentação do desenvolvimento da suíte
+  vive agora na pasta de conhecimento do agente local, ao lado dos planos: o estado da
+  frente com os commits, o mapa pedido→implementado→pendente, a análise das skills
+  (`.claude/agents`) com o responsável por cada item, as próximas tarefas com escopo e
+  aceitação (T-CUR-M1 Mesclar .rbs, T-CUR-RV reverb send, T-CUR-D9, T-CUR-UI1,
+  T-CUR-P5) e as regras da frente. Fontes: `docs/suite.md`, `docs/plugin.md` §14,
+  `memory/vst-plugin-suite-plano.md` e as skills de `.claude/agents`.
+- Estado verificado antes do doc: clone em `rebirth-curereca` sincronizado com
+  `origin/rebirth-curereca` (410725d); `origin/main` seguiu adiante com trabalho de UI
+  (skins creme-moderno, DJ LIVE, radio) que NÃO está no PR #3 — o merge do PR #3
+  precisará do rebase contra esse main (as frentes tocam crates diferentes: main = ui/
+  player/radio, curereca = plugin/export; conflito esperado só em docs e CI).
+- Commit deste registro: a documentação + esta entrada, nada mais (regra: mexer só no
+  que a tarefa pede). Nenhum código tocado nesta sessão até aqui.
+- Próximo agente: seguir a ordem do §4 do documento novo — T-CUR-M1 (Mesclar .rbs,
+  worker) é a próxima tarefa fechada; T-CUR-RV precisa de Decide antes do CC. O PR #3
+  segue aberto para o dono decidir o merge.
+
 ## 2026-12-08 (PR #3 — o CI da frente pela primeira vez; 4 dívidas latentes corrigidas, 1 herdada documentada, frente `rebirth-curereca`)
 
 - O PR **#3** (`rebirth-curereca` → `vst3-suite`) aberto no repo **renomeado**:
