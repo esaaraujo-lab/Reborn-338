@@ -1434,17 +1434,20 @@ impl Bcsh {
 }
 
 /// The fork's `RVRB` chunk (suite plan T-CUR-RV, the D10-RV decide of
-/// `memory/vst-plugin-suite-plano.md` §12): the shared reverb's per-channel
-/// sends and its return level. Body: `u16` version = 1, then five bytes — the
-/// send of each mixer channel (by `CHANNELS`: 303-1, 303-2, 808, 909) and the
-/// unit's return level, each 0..127 (`value / 127` → the knob's 0..1, the same
-/// scale the CC extension of `docs/standard_midi_mapping.md` §11 carries).
-/// Absent, the sends are off (the unit stays silent), so every old song loads
-/// and writes back unchanged. A parse failure (a bad version, a short body, a
+/// `memory/vst-plugin-suite-plano.md` §12): the shared reverb's on switch, its
+/// per-channel sends and its return level. Body: `u16` version = 1, then six
+/// bytes — the unit's enabled flag, the send of each mixer channel (by
+/// `CHANNELS`: 303-1, 303-2, 808, 909) and the return level, the sends and the
+/// return each 0..127 (`value / 127` → the knob's 0..1, the same scale the CC
+/// extension of `docs/standard_midi_mapping.md` §11 carries). Absent, the unit
+/// is off (it stays silent), so every old song loads and writes back
+/// unchanged. A parse failure (a bad version, a short body, a send or return
 /// byte over 127) does not fail the song: `Song::parse` keeps the chunk as an
 /// [`Unknown`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rvrb {
+    /// The unit's on switch (the engine's gate for the sends and the return).
+    pub enabled: bool,
     /// The send of each mixer channel, by `CHANNELS`.
     pub sends: [u8; 4],
     /// The unit's return level.
@@ -1455,7 +1458,7 @@ impl Rvrb {
     /// The only version written and read so far.
     pub const VERSION: u16 = 1;
     /// The body length of version 1.
-    pub const SIZE: usize = 7;
+    pub const SIZE: usize = 8;
 
     fn parse(c: &RawChunk) -> Result<Self, Error> {
         let body = c.body;
@@ -1469,18 +1472,20 @@ impl Rvrb {
         if u16::from_le_bytes(body[..2].try_into().unwrap()) != Self::VERSION {
             return err("RVRB", c.start - 8, "unsupported version");
         }
-        if body[2..].iter().any(|&v| v > 127) {
+        if body[3..].iter().any(|&v| v > 127) {
             return err("RVRB", c.start - 8, "a send or return byte is over 127");
         }
         Ok(Rvrb {
-            sends: [body[2], body[3], body[4], body[5]],
-            return_level: body[6],
+            enabled: body[2] != 0,
+            sends: [body[3], body[4], body[5], body[6]],
+            return_level: body[7],
         })
     }
 
     fn build(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(Self::SIZE);
         out.extend_from_slice(&Self::VERSION.to_le_bytes());
+        out.push(u8::from(self.enabled));
         out.extend_from_slice(&self.sends);
         out.push(self.return_level);
         out
@@ -2070,13 +2075,15 @@ impl Song {
         // The reverb send is the channel's mix property (the fork's RVRB chunk,
         // T-CUR-RV): it follows the merged machine both ways, like its mixer
         // channel does. A song that had no reverb inherits the other's unit —
-        // its return level with it, the way the drum kits' RKIT does; a song
-        // that has one keeps its own unit. The other song without an RVRB
-        // played its merged machines dry, so their sends come over as off.
+        // its return level and on switch with it, the way the drum kits' RKIT
+        // does; a song that has one keeps its own unit. The other song without
+        // an RVRB played its merged machines dry, so their sends come over as
+        // off.
         let merged = [which.tb303_1, which.tb303_2, which.tr808, which.tr909];
         if merged.iter().any(|&m| m) {
             let f = from.rvrb.as_ref();
             let mut mine = self.rvrb.take().unwrap_or(Rvrb {
+                enabled: f.map(|r| r.enabled).unwrap_or(false),
                 sends: [0; 4],
                 return_level: f.map(|r| r.return_level).unwrap_or(0),
             });
@@ -2592,6 +2599,7 @@ mod tests {
     fn rvrb_round_trips_and_an_unparsable_one_is_kept_as_unknown() {
         let mut song = Song::empty();
         song.rvrb = Some(Rvrb {
+            enabled: true,
             sends: [90, 0, 64, 20],
             return_level: 100,
         });
@@ -2623,11 +2631,13 @@ mod tests {
     fn the_merge_brings_the_merged_machines_reverb_send() {
         let mut mine = Song::empty();
         mine.rvrb = Some(Rvrb {
+            enabled: true,
             sends: [10, 20, 0, 0],
             return_level: 80,
         });
         let mut other = Song::empty();
         other.rvrb = Some(Rvrb {
+            enabled: true,
             sends: [111, 112, 113, 114],
             return_level: 90,
         });
@@ -2639,7 +2649,11 @@ mod tests {
             },
         );
         let rv = mine.rvrb.as_ref().unwrap();
-        assert_eq!(rv.sends, [10, 20, 113, 0], "the 808's send came, the rest stayed");
+        assert_eq!(
+            rv.sends,
+            [10, 20, 113, 0],
+            "the 808's send came, the rest stayed"
+        );
         assert_eq!(rv.return_level, 80, "our unit stays");
 
         // a song without any reverb inherits the other's unit with the send
@@ -2658,6 +2672,7 @@ mod tests {
         // the other song dry: the merged machine's send goes off, the rest stays
         let mut mine = Song::empty();
         mine.rvrb = Some(Rvrb {
+            enabled: true,
             sends: [10, 20, 30, 40],
             return_level: 80,
         });
