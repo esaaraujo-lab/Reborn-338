@@ -1035,6 +1035,22 @@ fn show_error_box(text: &str) {
     }
 }
 
+/// Hides the page's error box (the `#orb-error` element's `shown` class).
+fn hide_error_box() {
+    let Some(doc) = document() else {
+        return;
+    };
+    if let Some(b) = doc.get_element_by_id("orb-error") {
+        let _ = b.class_list().remove_1("shown");
+    }
+}
+
+/// How long the unknown-`?skin=` error box stays up before dismissing
+/// itself: long enough to read, then the page is Modern underneath — no click
+/// needed. Only the skin error dismisses itself; a panic's box stays until
+/// Reload, because the app has stopped.
+const SKIN_ERROR_DISMISS_MS: i32 = 5_000;
+
 /// Chains a hook to the one installed before (eframe's, which logs the message and the stack to
 /// the console): it logs the version and shows the page's error box. `version` is the About
 /// box's.
@@ -1233,11 +1249,18 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
             );
             // an unknown skin is a visible error, not a silent fall back to
             // Modern: the page's error box says so, and the app still loads
-            // Modern below
+            // Modern below; the box dismisses itself, no click needed
             show_error_box(&format!(
                 "?skin={v} is not a skin. Use ?skin=modern, ?skin=classic or \
                  ?skin=classic-modern. Loading Modern."
             ));
+            if let Some(w) = window() {
+                let hide = Closure::once_into_js(hide_error_box);
+                let _ = w.set_timeout_with_callback_and_timeout_and_arguments_0(
+                    hide.unchecked_ref(),
+                    SKIN_ERROR_DISMISS_MS,
+                );
+            }
         }
     }
     let initial_link = crate::collection::Link::parse(&search);

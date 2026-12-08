@@ -2118,141 +2118,276 @@ const INK_303: &str = "#1b1c1e";
 const LIGHT_303: &str = "#d7d9dc";
 const ORANGE_303: &str = "#f08a24";
 
-fn tb303_bg(out: &mut Vec<Part>) {
-    out.push(Part::new("bg_tb303", 518.0, 115.0, |s| {
-        // the 303's industrial panel background (Elton 05/12: a unique industrial
-        // face for the 303s, the light metal did not match his), redrawn at 518 px
-        // (never stretched): the gunmetal gradient, its faint diagonal sheen and
-        // the fine dark mesh over the whole face, with corner rivets
-        rect(s, 0.0, 0.0, 518.0, 115.0, 0.0, "#101216", "");
-        rect(s, 1.0, 1.0, 516.0, 113.0, 3.0, "url(#metal303)", "");
-        let mesh = s.uid("mesh303");
-        s.raw(&format!(
-            r##"<defs><pattern id="{mesh}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#000000" fill-opacity="0.20"/><circle cx="4.5" cy="4.5" r="0.7" fill="#ffffff" fill-opacity="0.05"/></pattern></defs><rect x="1" y="1" width="516" height="113" rx="3" fill="url(#{mesh})"/>"##
-        ));
-        rect(s, 1.0, 1.0, 516.0, 113.0, 3.0, "url(#sheen303)", "");
-        for (sx, sy) in [(8.0, 8.0), (510.0, 8.0), (8.0, 107.0), (510.0, 107.0)] {
-            circle(s, sx, sy, 2.2, "#0e0f11", "");
-            circle(s, sx - 0.7, sy - 0.7, 0.6, "#ffffff", r#"fill-opacity="0.28""#);
+/// The 303 face's geometry: every x the face draws — the knob row's centers,
+/// the key band's paper, keys and flags, the step LEDs' line and the RNDM
+/// pill. The y values never change (the face is 115 tall in every skin);
+/// only the x layout does. The 518 geometry is the Modern face; the 366
+/// geometry is the Classic Modern face: the knob row keeps the VST-standard
+/// centers the classic-modern table already uses, and the key band is re-laid
+/// to fill the panel (the 518 face squeezed into 366 left the keyboard at
+/// half width with narrow keys and a black void right of the flags).
+struct Tb303Geom {
+    /// the face's width (518 Modern, 366 Classic Modern)
+    w: f32,
+    /// the six big knobs' centers
+    knob_cx: [f32; 6],
+    /// the LFO knobs' offset from their big knob's center
+    lfo_dx: f32,
+    /// whether the LFO row also labels SYN and WF above the mode button: the
+    /// narrow face has no room (at 13.5 px offset the four labels collide),
+    /// so it labels only RATE and AMT and the mode button's note/wave icons
+    /// carry SYN/WF
+    lfo_syn_wf: bool,
+    /// the TUNE knob's center (the WAVEFORM label sits above it)
+    tune_x: f32,
+    /// the key band's rect
+    band: (f32, f32, f32, f32),
+    /// the keys' paper, left and right edges
+    paper: (f32, f32),
+    /// the pitch/clear and flags blocks' light-below splits (y)
+    pitch_split: f32,
+    flags_split: f32,
+    /// the key separators' first x, pitch and bottom (y)
+    line_x0: f32,
+    line_pitch: f32,
+    line_end: f32,
+    /// the black keys' slots: width and bottom (y)
+    slot_w: f32,
+    slot_end: f32,
+    /// the pitch/clear block's center
+    left_x: f32,
+    /// the eight white keys' left edges
+    key_x: [f32; 8],
+    /// the five flags' left edges
+    flags: [f32; 5],
+    /// the five black keys' centers and notes
+    black: [(f32, u8); 5],
+    /// the EDIT STEP label's center
+    edit_label_x: f32,
+    /// the grille's rect (over the keys)
+    grille: (f32, f32, f32, f32),
+}
+
+/// The Modern face's geometry (see `Tb303Geom`): the 518-wide industrial
+/// panel, the approved face's sizes.
+const TB303_GEOM: Tb303Geom = Tb303Geom {
+    w: 518.0,
+    knob_cx: [122.0, 178.0, 234.0, 290.0, 346.0, 402.0],
+    lfo_dx: LFO_DX_303,
+    lfo_syn_wf: true,
+    tune_x: TUNE_X_303,
+    band: BAND_303,
+    paper: PAPER_X_303,
+    pitch_split: PITCH_SPLIT_303,
+    flags_split: FLAGS_SPLIT_303,
+    line_x0: LINE_X0_303,
+    line_pitch: 26.0,
+    line_end: LINE_END_303,
+    slot_w: SLOT_W_303,
+    slot_end: SLOT_END_303,
+    left_x: LEFT_X_303,
+    key_x: KEY_X_303,
+    flags: FLAGS_303,
+    black: BLACK_303,
+    edit_label_x: EDIT_LABEL_X_303,
+    grille: (93.5, 62.0, 165.0, 24.0),
+};
+
+/// The Classic Modern face's geometry (see `Tb303Geom`): the same 115
+/// height, 366 wide — the knob row on the VST-standard centers (86.2..284.0,
+/// the classic-modern table's knobs), the key band re-laid to the full width
+/// (band 8..358, keys at 21.46 pitch, flags at 22.3 pitch, the step LEDs and
+/// RNDM beside them), so the keyboard fills the panel.
+const TB303_NARROW_GEOM: Tb303Geom = Tb303Geom {
+    w: 366.0,
+    knob_cx: [86.2, 125.8, 165.3, 204.9, 244.5, 284.0],
+    lfo_dx: 13.5,
+    lfo_syn_wf: false,
+    tune_x: 86.2,
+    band: (8.0, 54.0, 350.0, 58.0),
+    paper: (42.7, 245.7),
+    pitch_split: PITCH_SPLIT_303,
+    flags_split: FLAGS_SPLIT_303,
+    line_x0: 57.5,
+    line_pitch: 21.46,
+    line_end: LINE_END_303,
+    slot_w: 11.1,
+    slot_end: SLOT_END_303,
+    left_x: 25.4,
+    key_x: [64.1, 85.6, 107.0, 128.5, 150.0, 171.4, 192.9, 214.3],
+    flags: [250.7, 273.0, 295.3, 317.6, 339.9],
+    black: [(79.0, 1), (100.5, 3), (143.4, 6), (164.9, 8), (186.3, 10)],
+    edit_label_x: 283.1,
+    grille: (81.8, 62.0, 136.2, 24.0),
+};
+
+/// Draw the 303 face for the given geometry (see `Tb303Geom`): the 303's
+/// industrial panel background (Elton 05/12: a unique industrial face for the
+/// 303s, the light metal did not match his) — the gunmetal gradient, its faint
+/// diagonal sheen and the fine dark mesh over the whole face, with corner
+/// rivets; the knob row's labels and ticks, the LFO row, the key band with
+/// the piano's paper, keys and flags.
+fn tb303_face(s: &mut Svg, g: &Tb303Geom) {
+    rect(s, 0.0, 0.0, g.w, 115.0, 0.0, "#101216", "");
+    rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 3.0, "url(#metal303)", "");
+    let mesh = s.uid("mesh303");
+    let w = g.w - 2.0;
+    s.raw(&format!(
+        r##"<defs><pattern id="{mesh}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#000000" fill-opacity="0.20"/><circle cx="4.5" cy="4.5" r="0.7" fill="#ffffff" fill-opacity="0.05"/></pattern></defs><rect x="1" y="1" width="{w}" height="113" rx="3" fill="url(#{mesh})"/>"##
+    ));
+    rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 3.0, "url(#sheen303)", "");
+    for (sx, sy) in [
+        (8.0, 8.0),
+        (g.w - 8.0, 8.0),
+        (8.0, 107.0),
+        (g.w - 8.0, 107.0),
+    ] {
+        circle(s, sx, sy, 2.2, "#0e0f11", "");
+        circle(
+            s,
+            sx - 0.7,
+            sy - 0.7,
+            0.6,
+            "#ffffff",
+            r#"fill-opacity="0.28""#,
+        );
+    }
+    let ink = St::plain(INK_303);
+    let bold = St::plain(LIGHT_303).w(700).ls(0.15);
+    let face = St::plain(LIGHT_303).ls(0.15);
+    // the knob row's labels, the approved background's sizes (bold, 6.5)
+    for (k, name) in ["TUNE", "CUTOFF", "RESO", "ENV MOD", "DECAY", "ACCENT"]
+        .into_iter()
+        .enumerate()
+    {
+        text(s, g.knob_cx[k], 7.0, name, 6.5, bold, "");
+    }
+    // each knob's tick marks: eleven ticks fanning over the top, 15.5 to 18 px
+    // from the knob's center, drawn over the labels like the approved background
+    for k in 0..6 {
+        let cx = g.knob_cx[k];
+        for a in (-135..=135).step_by(27) {
+            let (sn, cs) = ((a - 90) as f32).to_radians().sin_cos();
+            line(
+                s,
+                cx + 15.5 * cs,
+                22.5 + 15.5 * sn,
+                cx + 18.0 * cs,
+                22.5 + 18.0 * sn,
+                "#c9cbd1",
+                0.7,
+                r#"opacity="0.7""#,
+            );
         }
-        let ink = St::plain(INK_303);
-        let bold = St::plain(LIGHT_303).w(700).ls(0.15);
-        let face = St::plain(LIGHT_303).ls(0.15);
-        // the knob row's labels, the approved background's sizes (bold, 6.5)
-        for (k, name) in ["TUNE", "CUTOFF", "RESO", "ENV MOD", "DECAY", "ACCENT"]
-            .into_iter()
-            .enumerate()
-        {
-            text(s, 122.0 + 56.0 * k as f32, 7.0, name, 6.5, bold, "");
-        }
-        // each knob's tick marks: eleven ticks fanning over the top, 15.5 to 18 px
-        // from the knob's center, drawn over the labels like the approved background
-        for k in 0..6 {
-            let cx = 122.0 + 56.0 * k as f32;
-            for a in (-135..=135).step_by(27) {
-                let (sn, cs) = ((a - 90) as f32).to_radians().sin_cos();
-                line(
-                    s,
-                    cx + 15.5 * cs,
-                    22.5 + 15.5 * sn,
-                    cx + 18.0 * cs,
-                    22.5 + 18.0 * sn,
-                    "#c9cbd1",
-                    0.7,
-                    r#"opacity="0.7""#,
-                );
-            }
-        }
-        // the waveform switch under TUNE, labeled above it like the LFO row's knobs
-        text(s, TUNE_X_303, 38.8, "WAVEFORM", 5.0, face, "");
-        // each large knob's LFO row: RATE and AMOUNT above their knobs, SYN over the
-        // note (tempo sync) and WF over the wave, then AMT
-        for k in 1..6 {
-            let cx = 122.0 + 56.0 * k as f32;
-            text(s, cx - LFO_DX_303, 38.8, "RATE", 4.5, face, "");
+    }
+    // the waveform switch under TUNE, labeled above it like the LFO row's knobs
+    text(s, g.tune_x, 38.8, "WAVEFORM", 5.0, face, "");
+    // each large knob's LFO row: RATE and AMOUNT above their knobs, SYN over the
+    // note (tempo sync) and WF over the wave, then AMT
+    for k in 1..6 {
+        let cx = g.knob_cx[k];
+        text(s, cx - g.lfo_dx, 38.8, "RATE", 4.5, face, "");
+        if g.lfo_syn_wf {
             text(s, cx - 6.0, 38.8, "SYN", 4.5, face, "");
             text(s, cx + 6.0, 38.8, "WF", 4.5, face, "");
-            text(s, cx + LFO_DX_303, 38.8, "AMT", 4.5, face, "");
         }
-        // the key band (the ORB's, re-derived for the wide plate): one black frame;
-        // the pitch/clear and the flags blocks black above and light below; the keys
-        // on light paper with lines between the white keys, the black keys in black
-        // slots, every key named under it
-        let (bx, by, bw, bh) = BAND_303;
-        rect(s, bx, by, bw, bh, 4.0, "#1b1c1e", "");
-        let bottom = by + bh - 1.0;
-        let (px0, px1) = PAPER_X_303;
-        rect(s, px0, by + 1.0, px1 - px0, bh - 2.0, 0.0, "#e4e5e9", "");
-        // the industrial face's perforated grille panel: it sits where the
-        // piano's paper is, so it is drawn over the paper and shows through the gaps
-        // between the keys — centered on our keys (80..272), the approved panel's size;
-        // the orange hairline on its top edge is the 303's own industrial accent
-        let grille = s.uid("meshBold303");
-        s.raw(&format!(
-            r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.6" fill="#000000" opacity="0.55"/><circle cx="2.5" cy="2.5" r="0.9" fill="#000000" opacity="0.5"/><circle cx="3.1" cy="3.1" r="0.4" fill="#ffffff" opacity="0.10"/></pattern></defs><rect x="93.5" y="62" width="165" height="24" rx="1" fill="#23262b"/><rect x="93.5" y="62" width="165" height="24" rx="1" fill="url(#{grille})"/><rect x="93.5" y="62" width="165" height="24" rx="1" fill="none" stroke="#3a3e45" stroke-width="0.8"/>"##
-        ));
-        line(s, 93.5, 62.0, 258.5, 62.0, ORANGE_303, 0.8, r#"opacity="0.65""#);
-        // square where they meet the lines, rounded only at the frame's corners
-        for (x0, x1, split, left) in [
-            (bx + 1.0, 53.0, PITCH_SPLIT_303, true),
-            (301.0, bx + bw - 1.0, FLAGS_SPLIT_303, false),
-        ] {
-            rect(s, x0, split, x1 - x0, bottom - split, 3.0, "#e4e5e9", "");
-            rect(s, x0, split, x1 - x0, 4.0, 0.0, "#e4e5e9", "");
-            let sq = if left { x1 - 4.0 } else { x0 };
-            rect(s, sq, split, 4.0, bottom - split, 0.0, "#e4e5e9", "");
-        }
-        for k in 0..9 {
-            let x = LINE_X0_303 + 26.0 * k as f32;
-            line(s, x, by + 1.0, x, LINE_END_303, "#727274", 0.7, "");
-        }
-        for (cx, _) in BLACK_303 {
-            rect(
-                s,
-                cx - SLOT_W_303 / 2.0,
-                by,
-                SLOT_W_303,
-                SLOT_END_303 - by,
-                2.0,
-                "#1b1c1e",
-                "",
-            );
-        }
-        for (x, name) in KEY_X_303
-            .into_iter()
-            .zip(["C", "D", "E", "F", "G", "A", "B", "C"])
-        {
-            text(s, x + WHITE_KEY_W_303 / 2.0, 109.2, name, 4.5, ink.ls(0.1), "");
-        }
-        for ((cx, _), name) in BLACK_303
-            .into_iter()
-            .zip(["C#", "D#", "F#", "G#", "A#"])
-        {
-            text(s, cx, 109.2, name, 4.5, ink.ls(0.1), "");
-        }
-        // "EDIT STEP" above the step LEDs (the approved background's collision with
-        // the 4th RATE group is not ours: our RATE labels sit at 38.8, EDIT STEP at
-        // 59.2, on the band's black top strip)
-        let light_bold = St::plain(LIGHT_303).w(700).ls(0.15);
-        let orange_bold = St::plain(ORANGE_303).w(700).ls(0.15);
-        text(s, EDIT_LABEL_X_303, 59.2, "EDIT STEP", 5.5, orange_bold, "");
-        text(s, LEFT_X_303, 59.2, "PITCH", 5.0, light_bold, "");
-        // on the light lower halves: black
-        text(s, LEFT_X_303, 92.9, "CLEAR", 5.0, ink.ls(0.15), "");
-        for (x, name) in FLAGS_303
-            .into_iter()
-            .zip(["DOWN", "UP", "ACCENT", "SLIDE", "NOTE"])
-        {
-            text(
-                s,
-                x + WHITE_KEY_W_303 / 2.0,
-                109.2,
-                name,
-                4.5,
-                ink.ls(0.15),
-                "",
-            );
-        }
+        text(s, cx + g.lfo_dx, 38.8, "AMT", 4.5, face, "");
+    }
+    // the key band (the ORB's, re-derived for the wide plate): one black frame;
+    // the pitch/clear and the flags blocks black above and light below; the keys
+    // on light paper with lines between the white keys, the black keys in black
+    // slots, every key named under it
+    let (bx, by, bw, bh) = g.band;
+    rect(s, bx, by, bw, bh, 4.0, "#1b1c1e", "");
+    let bottom = by + bh - 1.0;
+    let (px0, px1) = g.paper;
+    rect(s, px0, by + 1.0, px1 - px0, bh - 2.0, 0.0, "#e4e5e9", "");
+    // the industrial face's perforated grille panel: it sits where the
+    // piano's paper is, so it is drawn over the paper and shows through the gaps
+    // between the keys — centered on our keys, the approved panel's size;
+    // the orange hairline on its top edge is the 303's own industrial accent
+    let grille = s.uid("meshBold303");
+    let (gx, gy, gw, gh) = g.grille;
+    s.raw(&format!(
+        r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.6" fill="#000000" opacity="0.55"/><circle cx="2.5" cy="2.5" r="0.9" fill="#000000" opacity="0.5"/><circle cx="3.1" cy="3.1" r="0.4" fill="#ffffff" opacity="0.10"/></pattern></defs><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="1" fill="#23262b"/><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="1" fill="url(#{grille})"/><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="1" fill="none" stroke="#3a3e45" stroke-width="0.8"/>"##
+    ));
+    line(s, gx, gy, gx + gw, gy, ORANGE_303, 0.8, r#"opacity="0.65""#);
+    // square where they meet the lines, rounded only at the frame's corners
+    for (x0, x1, split, left) in [
+        (bx + 1.0, g.paper.0 - 1.0, g.pitch_split, true),
+        (g.paper.1 + 1.0, bx + bw - 1.0, g.flags_split, false),
+    ] {
+        rect(s, x0, split, x1 - x0, bottom - split, 3.0, "#e4e5e9", "");
+        rect(s, x0, split, x1 - x0, 4.0, 0.0, "#e4e5e9", "");
+        let sq = if left { x1 - 4.0 } else { x0 };
+        rect(s, sq, split, 4.0, bottom - split, 0.0, "#e4e5e9", "");
+    }
+    for k in 0..9 {
+        let x = g.line_x0 + g.line_pitch * k as f32;
+        line(s, x, by + 1.0, x, g.line_end, "#727274", 0.7, "");
+    }
+    for (cx, _) in g.black {
+        rect(
+            s,
+            cx - g.slot_w / 2.0,
+            by,
+            g.slot_w,
+            g.slot_end - by,
+            2.0,
+            "#1b1c1e",
+            "",
+        );
+    }
+    for (x, name) in g
+        .key_x
+        .into_iter()
+        .zip(["C", "D", "E", "F", "G", "A", "B", "C"])
+    {
+        text(
+            s,
+            x + WHITE_KEY_W_303 / 2.0,
+            109.2,
+            name,
+            4.5,
+            ink.ls(0.1),
+            "",
+        );
+    }
+    for ((cx, _), name) in g.black.into_iter().zip(["C#", "D#", "F#", "G#", "A#"]) {
+        text(s, cx, 109.2, name, 4.5, ink.ls(0.1), "");
+    }
+    // "EDIT STEP" above the step LEDs (the approved background's collision with
+    // the 4th RATE group is not ours: our RATE labels sit at 38.8, EDIT STEP at
+    // 59.2, on the band's black top strip)
+    let light_bold = St::plain(LIGHT_303).w(700).ls(0.15);
+    let orange_bold = St::plain(ORANGE_303).w(700).ls(0.15);
+    text(s, g.edit_label_x, 59.2, "EDIT STEP", 5.5, orange_bold, "");
+    text(s, g.left_x, 59.2, "PITCH", 5.0, light_bold, "");
+    // on the light lower halves: black
+    text(s, g.left_x, 92.9, "CLEAR", 5.0, ink.ls(0.15), "");
+    for (x, name) in g
+        .flags
+        .into_iter()
+        .zip(["DOWN", "UP", "ACCENT", "SLIDE", "NOTE"])
+    {
+        text(
+            s,
+            x + WHITE_KEY_W_303 / 2.0,
+            109.2,
+            name,
+            4.5,
+            ink.ls(0.15),
+            "",
+        );
+    }
+}
+
+fn tb303_bg(out: &mut Vec<Part>) {
+    out.push(Part::new("bg_tb303", 518.0, 115.0, |s| {
+        tb303_face(s, &TB303_GEOM);
+    }));
+    out.push(Part::new("bg_tb303_narrow", 366.0, 115.0, |s| {
+        tb303_face(s, &TB303_NARROW_GEOM);
     }));
 }
 
@@ -3947,15 +4082,19 @@ fn mix_column_bg_light(s: &mut Svg) {
     rect(s, 2.0, 2.0, 66.0, 18.0, 2.0, "#20242a", "");
     text(s, 43.0, 13.2, "MIX", 6.0, St::plain("#fbfbf8"), "");
     text(s, 19.0, 54.0, "PAN", 4.1, St::plain("#1A1A1A"), "");
-    // the EQ's labels, left of its HI, MID and LO knobs
+    // the EQ's labels, below their HI, MID and LO knobs (centered on the
+    // knob, like the wide mixer's labels below their toggles): left of the
+    // knobs they collide with the DIST and COMP label parts, which sit at
+    // the same heights (the 707's DIST at 40 and COMP at 62, the 303/909's
+    // DIST at 62) — below the knobs every label has its own line
     for (i, name) in ["HI", "MID", "LO"].into_iter().enumerate() {
         text(
             s,
-            50.0,
-            43.9 + 22.0 * i as f32,
+            59.5,
+            54.0 + 22.0 * i as f32,
             name,
             4.1,
-            St::plain("#1A1A1A").end(),
+            St::plain("#1A1A1A"),
             "",
         );
     }
