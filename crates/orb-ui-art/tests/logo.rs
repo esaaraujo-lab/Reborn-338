@@ -84,3 +84,45 @@ fn the_underline_is_four_colored_segments() {
     }
     assert!(parts.iter().all(|p| p.name != "logo_line"));
 }
+
+/// The cream transport's wordmark (`logo_707`): the same run and pieces, REBORN
+/// and the subtitle in dark ink so they read on the cream plate; 338 keeps its
+/// amber.
+#[test]
+fn the_cream_logos_wordmark_is_dark_ink() {
+    let parts = all_parts();
+    let get = |name: &str| parts.iter().find(|p| p.name == name).expect(name);
+    let logo = get("logo_707");
+    assert_eq!((logo.w, logo.h, logo.bleed), (LOGO_W, LOGO_H, 0.0));
+    let mut joined = String::new();
+    for name in [
+        "logo_707_reborn",
+        "logo_707_338",
+        "logo_707_line_0",
+        "logo_707_line_1",
+        "logo_707_line_2",
+        "logo_707_line_3",
+        "logo_707_sub",
+    ] {
+        let p = get(name);
+        assert_eq!((p.w, p.h, p.bleed), (LOGO_W, LOGO_H, 0.0), "{name}");
+        assert!(!p.body.is_empty(), "{name}");
+        joined += &p.body;
+    }
+    assert_eq!(logo.body, joined);
+    assert!(logo.body.contains(ORANGE), "338 keeps its amber");
+    assert!(
+        get("logo_707_reborn").body.contains("#1A1A1A")
+            && !get("logo_707_reborn").body.contains(INK),
+        "REBORN in dark ink, not the dark plate's white"
+    );
+    assert!(
+        get("logo_707_sub").body.contains("#1A1A1A"),
+        "the subtitle in dark ink"
+    );
+    // the cream transport background has none of the wordmark
+    assert!(
+        !get("bg_transport_707").body.contains(ORANGE),
+        "bg_transport_707 holds no wordmark"
+    );
+}

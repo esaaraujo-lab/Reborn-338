@@ -1454,6 +1454,7 @@ pub fn tsv_unified(parts: &[Part], l: &Layout) -> String {
             "pattern3" | "tr808" | "tr808f" | "mix808" => swap_808(&mut cols),
             "master" | "mixer1" | "mixer2" | "mixer3" | "mixer4" | "pcf" | "delay" | "dist"
             | "comp" => swap_fx(&mut cols),
+            "transport" => swap_transport(&mut cols),
             _ => {}
         }
         out.push_str(&cols.join("\t"));
@@ -1845,6 +1846,47 @@ fn swap_fx(cols: &mut Vec<String>) {
     }
 }
 
+/// Repoint the transport at the cream faces (in place: the part column and the
+/// `on`/`off` parameters). Panics on a transport part the unified table does
+/// not know, so the generator fails loudly instead of shipping an unpainted bar.
+fn swap_transport(cols: &mut Vec<String>) {
+    let id = cols[0].clone();
+    let part = cols[3].clone();
+    let params = cols.get(8).cloned().unwrap_or_default();
+    let set = |cols: &mut Vec<String>, part: &str, params: &str| {
+        cols[3] = part.to_string();
+        if params.is_empty() {
+            cols.truncate(8);
+        } else if cols.len() < 9 {
+            cols.push(params.to_string());
+        } else {
+            cols[8] = params.to_string();
+        }
+    };
+    match (id.as_str(), part.as_str()) {
+        // the plugin keeps the dark background: the param carries it
+        ("transport.bg", "bg_transport") => set(cols, "bg_transport_707", &params),
+        ("logo", "logo") => set(cols, "logo_707", ""),
+        // the transport keeps its knob, displays, arrows, switch, keys and loop
+        // toggle: only the plate and the wordmark change
+        _ if [
+            "knob_gray",
+            "seg_0..9,seg_blank",
+            "arrow_inc_rest",
+            "arrow_dec_rest",
+            "switch_mode_1",
+            "btn_play_lit",
+            "btn_stop_rest",
+            "btn_rewind_rest",
+            "btn_ff_rest",
+            "btn_record_rest",
+            "toggle_loop_on",
+        ]
+        .contains(&part.as_str()) => {}
+        _ => panic!("the unified table does not know the transport part {part} ({id})"),
+    }
+}
+
 /// The whole panel as one SVG (the demo state), 624 x 740 panel pixels.
 pub fn compose(parts: &[Part], l: &Layout) -> String {
     let by: HashMap<&str, &Part> = parts.iter().map(|p| (p.name.as_str(), p)).collect();
@@ -1946,9 +1988,13 @@ mod tests {
     /// sampler's row repointed at the 707's parts, and every part it names
     /// exists.
     /// The unified table: the same controls in the same places, only the
-    /// sampler's row repointed at the 707's parts, the 909's row at the 909's
-    /// and the two 303 rows at the 303's, the 808's row at the 808's and the
-    /// top strip's effects at the cream faces, and every part it names exists.
+    /// 909's row at the 909's and the two 303 rows at the 303's, the 808's
+    /// row at the 808's, the top strip's effects at the cream faces and the
+    /// transport at the cream faces, and every part it names exists.
+    /// The 707's row is already the 707's in the modern table (the
+    /// 707-padrão merge builds it natively in `layout()`), so the unified
+    /// table repoints nothing there — `swapped[0]` must be 0, and the 707
+    /// parts are still asserted present below.
     /// The 303's body keeps its six big knobs and its piano (its plate is the
     /// cream one now, not the industrial one).
     #[test]
@@ -1972,7 +2018,7 @@ mod tests {
                 .collect()
         };
         assert_eq!(modern.lines().count(), unified.lines().count());
-        let mut swapped = [0; 5];
+        let mut swapped = [0; 6];
         for (m, v) in modern.lines().zip(unified.lines()) {
             let mc: Vec<&str> = m.split('\t').collect();
             let vc: Vec<&str> = v.split('\t').collect();
@@ -1986,6 +2032,7 @@ mod tests {
                 "pattern3" | "tr808" | "tr808f" | "mix808" => Some(3),
                 "master" | "mixer1" | "mixer2" | "mixer3" | "mixer4" | "pcf" | "delay" | "dist"
                 | "comp" => Some(4),
+                "transport" => Some(5),
                 _ => None,
             };
             if let Some(set) = set {
@@ -2019,11 +2066,14 @@ mod tests {
                 assert_eq!(m, v, "{m} vs {v}");
             }
         }
-        assert!(swapped[0] > 50, "707 swapped {} rows", swapped[0]);
+        // the 707's row is already the 707's in the modern table, so the
+        // unified table repoints nothing there (see the doc above)
+        assert_eq!(swapped[0], 0, "707 swapped {} rows", swapped[0]);
         assert!(swapped[1] > 50, "909 swapped {} rows", swapped[1]);
         assert!(swapped[2] > 50, "303 swapped {} rows", swapped[2]);
         assert!(swapped[3] > 10, "808 swapped {} rows", swapped[3]);
         assert!(swapped[4] > 5, "effects swapped {} rows", swapped[4]);
+        assert!(swapped[5] == 2, "transport swapped {} rows", swapped[5]);
         for part in [
             "bg_pattern_707",
             "bg_ondamoler_707",
@@ -2066,6 +2116,8 @@ mod tests {
             "bg_delay_707",
             "bg_dist_707",
             "bg_comp_707",
+            "bg_transport_707",
+            "logo_707",
         ] {
             assert!(unified.contains(part), "{part} in the unified table");
         }
