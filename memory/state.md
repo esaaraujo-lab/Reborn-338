@@ -3,6 +3,21 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
+## 2026-12-09 (veredito do CI do T-CUR-M1: zero regressão, a dívida herdada nos 3 SOs)
+
+- Run **48132646840** (commit `66ed7aa`, o merge): **verde** — fmt, os 4 singles, os
+  validators do bundle (ubuntu + macOS: os .vst3 constroem nos dois), orb sem áudio, wasm32
+  build+renders. **Vermelho** só nos jobs de teste: clippy/test nos 3 SOs e experimental
+  flags (ubuntu).
+- As falhas são EXATAMENTE a dívida herdada, provado por contra-prova: o commit
+  `499e91b` (só .md, zero código) falha no MESMO conjunto, com as mesmas contagens por
+  suite, nos 3 SOs — web_loopback 4 (orb-player), no_alloc 2 (orb-plugin), reaper fixtures
+  1, `the_standalone_has_no_plugin_usage` 1 (orb-ui/tests/menu.rs), part_textures 1,
+  os 6 do wired.rs (experimental flags) e companhia. Nenhuma falha nova do merge; o
+  clippy dos 3 SOs passou (nenhum `error[` no log).
+- Nota para a próxima frente: a dívida de teste do workspace merece um diagnóstico
+  próprio (cada suite uma tarefa), antes ou junto do rebase do PR #3 contra o main.
+
 ## 2026-12-09 (T-CUR-M1: o File > Mesclar .rbs dentro do plugin; frente `rebirth-curereca`)
 
 - **File > Mesclar .rbs...** implementado (a 2ª tarefa fechada do roadmap, agora feita):
