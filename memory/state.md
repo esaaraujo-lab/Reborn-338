@@ -3,7 +3,41 @@
 One entry per delivered change or diagnosed problem. Format: date, what, the commit, and the
 next agent's takeaway. Read this file at session start; do not re-derive what is here.
 
-## 2026-12-08 (Suíte "Rebirth Curereca" — identidade própria, export por máquina e sugestão de instâncias, frente `rebirth-curereca`)
+## 2026-12-08 (PR #3 — o CI da frente pela primeira vez; 4 dívidas latentes corrigidas, 1 herdada documentada, frente `rebirth-curereca`)
+
+- O PR **#3** (`rebirth-curereca` → `vst3-suite`) aberto no repo **renomeado**:
+  `esaaraujo-lab/Reborn-338` (URLs antigas redirecionam; o remote local atualizado e o
+  credential helper reconfigurado no .git/config após a reciclagem da sandbox).
+- O ci.yml só dispara em push para main e PRs — a frente inteira nunca tinha rodado em
+  CI. O run 1 pegou 4 falhas latentes, todas corrigidas:
+  1. `cargo clippy/test --workspace` constrói o `orb-plugin-single` sem feature (o const
+     assert) → o workspace agora **exclui** o single e um job novo `single` (matriz
+     303/808/909/sampler) dá clippy+exports por feature — **verde nos 4**.
+  2. O `xtask bundle` isolado falhava no eframe (`orb-ui` precisa de app) → o job
+     `plugin validators` passa `--features orb-ui/app` (o xtask já repassa opções de
+     build) — **verde nos 2 SOs**.
+  3. **Símbolos VST3 duplicados** (GetPluginFactory etc.): a unificação de features do
+     workspace liga o `export` do rack e o cdylib do single define os mesmos pontos de
+     entrada → a exclusão do item 1 resolve; o single traz `orb-ui/app` na própria dep.
+  4. Faltavam headers X11 nos jobs Linux (egui-baseview/winit liga -lxcb etc.).
+- Uma tentativa de colocar `orb-ui/app` no default do orb-plugin foi **revertida**
+  (d573656): mudava a unificação de todo o workspace (o `no_alloc` do plugin passou a
+  ver 409 alocações no primeiro process call e o build deixou de casar com o main). O
+  workspace voltou ao comportamento do main; o validator mantém a feature via flag.
+- **Dívida herdada documentada** (não deste PR): o job `experimental flags` falha em 4
+  testes de UI da própria frente (`wired.rs`: double-click de knobs, setas de efeito,
+  rasterização 243×244, `fx_tb303_3.label` — território rack-modular/fx-dedicado). O
+  main está verde porque não tem essas features. E o job workspace (run 5, commit
+  d573656) ainda podia falhar em `web_loopback` (orb-player, snapshot web×nativo) e
+  `no_alloc` — os diffs deste PR não tocam engine/player; se falharem, é dívida dos
+  commits da frente (engine deadband/studio). Ver o veredito do run 48117137379.
+- Documento da suíte salvo: `docs/suite.md` (visão, identidade, fluxos, receita do
+  Ableton Live Mac/Win, testes, roadmap) — cópia para o Elton em
+  `/home/z/my-project/download/SUITE-Rebirth-Curereca.md`.
+- Próximo agente: o PR #3 fica aberto para o dono decidir o merge (a dívida de UI é da
+  frente, o estado dela está nas notas do PR). A sandbox reciclada: toolchain
+  reinstalada em `work/` (o bin do cargo volta com rustup-init; o registry volta no
+  primeiro build com rede para o crates.io).
 
 - O pedido do Elton (08/12): a suíte modular paralela chama-se **Rebirth Curereca**; abrir
   um 303 carrega o .rbs e os racks de efeito daquela faixa; o Converter exporta as
