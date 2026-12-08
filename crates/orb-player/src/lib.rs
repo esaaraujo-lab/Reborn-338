@@ -340,6 +340,12 @@ pub enum Command {
         knob: studio::DedicatedKnob,
         value: f64,
     },
+    /// The shared reverb's extension CC (the D10-RV decide of the suite plan,
+    /// T-CUR-RV): one CC per channel's send, raw 0..127 — CC 8 the 303-1's, 9
+    /// the 303-2's, 10 the 808's, 1 the 909's (`channel` 0..=3). Sets the send
+    /// and turns the unit on — a DAW automating a send means to hear it. No
+    /// Studio yet: dropped, like the knob.
+    Reverb { channel: u8, value: u8 },
     /// Audition a lane (its pad pressed; not a message of the original's): the step
     /// plays the AutoCut's slice at that index, 0 the whole region.
     StudioAudition { lane: u8, step: u8 },
@@ -1136,6 +1142,20 @@ impl Audio {
                 };
                 if let Some(specs) = specs {
                     self.target().frame.set_dedicated(&specs);
+                }
+            }
+            Command::Reverb { channel, value } => {
+                // the D10-RV decide: one CC per channel's send, raw 0..127
+                // (CC 8 the 303-1's, 9 the 303-2's, 10 the 808's, 1 the 909's).
+                // A moved CC turns the unit on — the DAW automating a send
+                // means to hear it. No Studio yet: the settings box that
+                // creates one carries the values, so the CC is dropped.
+                if let Some(studio) = self.target().frame.studio.as_mut() {
+                    let s = &mut studio.settings;
+                    if usize::from(channel) < s.sends.len() {
+                        s.sends[usize::from(channel)] = f64::from(value) / 127.0;
+                    }
+                    s.enabled = true;
                 }
             }
             Command::ModuleMidi { module, events } => {

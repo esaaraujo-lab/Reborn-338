@@ -834,6 +834,73 @@ fn full_song_pattern_mode_has_seven_tracks_with_notes_and_cc_lanes() {
     );
 }
 
+/// The Master track carries the shared reverb's tick-0 CCs (the D10-RV decide:
+/// one CC per channel's send, raw 0..127 — CC 8 the 303-1's, 9 the 303-2's,
+/// 10 the 808's, 1 the 909's) when the song's unit is on, and none when it is
+/// off or absent — so the receiving side keeps its unit off.
+#[test]
+fn full_song_carries_the_reverbs_ccs_when_the_unit_is_on() {
+    let (mut song, patterns) = song_and_patterns();
+    song.rvrb = Some(rbs::Rvrb {
+        enabled: true,
+        sends: [64, 0, 127, 32],
+        return_level: 102,
+    });
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+        only: None,
+    };
+    let master = &parse1(&full_song(&f)).1[6];
+    assert!(
+        master.ccs.contains(&(0, 15, 8, 64)),
+        "send 303-1 {:?}",
+        master.ccs
+    );
+    assert!(
+        master.ccs.contains(&(0, 15, 9, 0)),
+        "send 303-2 {:?}",
+        master.ccs
+    );
+    assert!(
+        master.ccs.contains(&(0, 15, 10, 127)),
+        "send 808 {:?}",
+        master.ccs
+    );
+    assert!(
+        master.ccs.contains(&(0, 15, 1, 32)),
+        "send 909 {:?}",
+        master.ccs
+    );
+    // the unit off, or no chunk at all: none of the reverb's CCs
+    for rv in [
+        Some(rbs::Rvrb {
+            enabled: false,
+            sends: [64, 0, 127, 32],
+            return_level: 102,
+        }),
+        None,
+    ] {
+        let mut dry = song.clone();
+        dry.rvrb = rv;
+        let master = &parse1(&full_song(&FullSong {
+            song: &dry,
+            patterns: &patterns,
+            remote_channel: 15,
+            only: None,
+        }))
+        .1[6];
+        for cc in [8, 9, 10] {
+            assert!(
+                !master.ccs.iter().any(|&(_, ch, c, _)| ch == 15 && c == cc),
+                "CC {cc} {:?}",
+                master.ccs
+            );
+        }
+    }
+}
+
 #[test]
 fn full_song_song_mode_walks_the_arrangement_bar_by_bar() {
     let (mut song, mut patterns) = song_and_patterns();

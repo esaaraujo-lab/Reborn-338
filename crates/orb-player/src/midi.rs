@@ -44,9 +44,11 @@ use crate::{Command, Snapshot};
 /// the PCF's amount, the delay's feedback, the distortion's amount. The
 /// Standard Mapping's own CCs run to 108 (CC 83..92 are the 909's, CC 94..107
 /// the Master FX, CC 108 the shuffle), so the extension lives on the CCs the
-/// original leaves free: 109..119 and 2..6 (CC 0 is bank select, CC 1 the mod
-/// wheel, CC 7 the Master level; CC 8..10 stay reserved for the extension's
-/// next knobs, and 120..127 are the channel-mode messages).
+/// original leaves free: 109..119 and 2..6 (CC 0 is bank select, CC 7 the
+/// Master level, and 120..127 are the channel-mode messages). The extension's
+/// reverb rides one CC per channel's send (`Action::Reverb`): 8 the 303-1's,
+/// 9 the 303-2's, 10 the 808's and 1 the 909's — the binary acts on none of
+/// 0..6 (section 3 of the Standard Mapping).
 pub const DEDICATED_CC: [[u8; 4]; 4] = [
     [109, 110, 111, 112], // 303-1
     [113, 114, 115, 116], // 303-2
@@ -528,6 +530,14 @@ pub enum Action {
         knob: orb_engine::studio::DedicatedKnob,
         value: u8,
     },
+    /// The shared reverb's extension CC (the D10-RV decide of the suite plan:
+    /// one CC per channel's send, raw 0..127 — CC 8 the 303-1's, 9 the
+    /// 303-2's, 10 the 808's, 1 the 909's): [`Command::Reverb`]. `channel` is
+    /// the mixer channel 0..=3 the CC addresses.
+    Reverb {
+        channel: u8,
+        value: u8,
+    },
     Play,
     Stop,
     Record(bool),
@@ -582,6 +592,7 @@ impl Action {
                 knob,
                 value: value as f64 / 127.0,
             },
+            Action::Reverb { channel, value } => Command::Reverb { channel, value },
             Action::Play => Command::Play,
             Action::Stop => Command::Stop,
             Action::Record(on) => Command::Record(on),
@@ -994,6 +1005,19 @@ pub fn control_change(cc: u8, v: u8) -> Option<Action> {
             knob,
             value: v,
         }),
+        // The Reborn extension's reverb (T-CUR-RV, the D10-RV decide): one CC
+        // per channel's send, raw 0..127 — 8 the 303-1's, 9 the 303-2's, 10
+        // the 808's and 1 the 909's (the binary acts on none of 0..6, section
+        // 3 of the Standard Mapping, and orb's layer mapped none of them).
+        1 | 8 | 9 | 10 => Some(Action::Reverb {
+            channel: match cc {
+                8 => 0,
+                9 => 1,
+                10 => 2,
+                _ => 3,
+            },
+            value: v,
+        }),
         _ => None,
     }
 }
@@ -1024,6 +1048,49 @@ mod tests {
             ctrl,
             value,
         }
+    }
+
+    /// The reverb's extension CCs (the D10-RV decide): one CC per channel's
+    /// send, raw 0..127 — 8 the 303-1's, 9 the 303-2's, 10 the 808's, 1 the
+    /// 909's — each one `Action::Reverb` naming its mixer channel.
+    #[test]
+    fn the_reverbs_extension_ccs_map_to_the_reverb_action() {
+        assert_eq!(
+            control_change(8, 100),
+            Some(Action::Reverb {
+                channel: 0,
+                value: 100
+            })
+        );
+        assert_eq!(
+            control_change(9, 0),
+            Some(Action::Reverb {
+                channel: 1,
+                value: 0
+            })
+        );
+        assert_eq!(
+            control_change(10, 127),
+            Some(Action::Reverb {
+                channel: 2,
+                value: 127
+            })
+        );
+        assert_eq!(
+            control_change(1, 32),
+            Some(Action::Reverb {
+                channel: 3,
+                value: 32
+            })
+        );
+        // the bytes through the mapping: the same, on the mapping's channel
+        assert_eq!(
+            one(&[0xB0, 8, 100]),
+            [Action::Reverb {
+                channel: 0,
+                value: 100
+            }]
+        );
     }
 
     #[test]
@@ -1123,9 +1190,6 @@ mod tests {
             })
             .collect();
         assert_eq!(all, want);
-        for cc in [8, 9, 10] {
-            assert!(one(&[0xB0, cc, 5]).is_empty());
-        }
     }
 
     #[test]
@@ -1242,8 +1306,11 @@ mod tests {
 
     #[test]
     fn unmapped_controllers_and_messages_do_nothing() {
+        // CC 0 (bank select in the original's book) and the channel-mode
+        // messages stay unmapped; the reverb's extension took 1 and 8..10
+        // (the D10-RV decide), so they act now.
         let mut bytes = vec![];
-        for cc in (0..=1).chain(8..=10).chain(120..=127) {
+        for cc in [0].into_iter().chain(120..=127) {
             bytes.extend([0xB0, cc, 64]);
         }
         // pitch bend, aftertouch, program change, real-time, sysex, unmapped notes

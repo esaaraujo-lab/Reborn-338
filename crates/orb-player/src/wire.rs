@@ -370,6 +370,7 @@ mod c {
     pub const STUDIO_AUDITION: u8 = 36;
     pub const MODULE_MIDI: u8 = 37;
     pub const DEDICATED_FX: u8 = 38;
+    pub const REVERB: u8 = 39;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -654,6 +655,11 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
             });
             w.f64(*value);
         }
+        Command::Reverb { channel, value } => {
+            w.u8(c::REVERB);
+            w.u8(*channel);
+            w.u8(*value);
+        }
         // The module's notes as (frame, on, channel, note, velocity) per note: only
         // NoteOn/NoteOff travel, any other message is skipped (the frame is clamped
         // to the 64-frame block).
@@ -819,6 +825,13 @@ fn read_command(r: &mut Rd) -> R<Command> {
                 _ => return Err(Malformed),
             },
             value: r.f64()?,
+        },
+        c::REVERB => Command::Reverb {
+            channel: match r.u8()? {
+                c @ 0..=3 => c,
+                _ => return Err(Malformed),
+            },
+            value: r.u8()?,
         },
         c::MODULE_MIDI => {
             let module = r.u32()?;

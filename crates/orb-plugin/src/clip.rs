@@ -1082,6 +1082,17 @@ fn master_notes(song: &rbs::Song, mixer: &[(u32, u8, u8)], fx: [&[(u32, u8, u8)]
 /// static values; the later TRAK events are the lanes.
 fn master_ccs(song: &rbs::Song, timelines: &[Vec<(u32, u8, u8)>; 9]) -> Vec<(u32, u8, u8)> {
     let mut out = vec![(0, 7, song.mixer.master), (0, 108, song.glob.shuffle)];
+    // The shared reverb (T-CUR-RV, the D10-RV decide): one CC per channel's
+    // send, raw 0..127 — 8 the 303-1's, 9 the 303-2's, 10 the 808's and 1 the
+    // 909's (the binary acts on none of 0..6) — from the song's `RVRB` chunk.
+    // A song with the unit off emits none, so the receiving side keeps its
+    // unit off (a moved CC is what turns it on).
+    if let Some(rv) = song.rvrb.as_ref().filter(|r| r.enabled) {
+        out.push((0, 8, rv.sends[0]));
+        out.push((0, 9, rv.sends[1]));
+        out.push((0, 10, rv.sends[2]));
+        out.push((0, 1, rv.sends[3]));
+    }
     let devl = |p: &rbs::Params, ctrls: &[u8]| -> Vec<(u8, u8)> {
         ctrls
             .iter()
