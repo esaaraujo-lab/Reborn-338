@@ -79,10 +79,12 @@ jobs:
         shell: bash
         run: scripts/install-llvm-windows.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      # the workspace build needs one feature on orb-plugin-single (it is exactly one plugin
-      # per feature set; the assert in its lib.rs fails feature-less)
-      - run: cargo clippy --workspace --all-targets --locked --features orb-plugin-single/303 -- -D warnings
-      - run: cargo test --workspace --locked --no-fail-fast --features orb-plugin-single/303
+      # the workspace build excludes orb-plugin-single: its cdylib defines the VST3 entry
+      # points itself, and the workspace's feature unification turns the rack's `export` on
+      # (the rack's default), so both would define GetPluginFactory — the link fails. The
+      # single gets its own job below, one per feature, which is the coverage it needs.
+      - run: cargo clippy --workspace --exclude orb-plugin-single --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --exclude orb-plugin-single --locked --no-fail-fast
 
   experimental:
     # The build flags (ROADMAP §5.10, docs/building.md "Build flags"): every flag on at
@@ -100,6 +102,27 @@ jobs:
           key: experimental
       - run: cargo clippy --locked -p orb-ui --all-targets --features rack-modular,skin-nova,fx-dedicado,vst-host -- -D warnings
       - run: cargo test --locked --no-fail-fast -p orb-ui --features rack-modular,skin-nova,fx-dedicado,vst-host
+
+  single:
+    # The four single-machine plugins (the Rebirth Curereca suite): the crate is exactly one
+    # plugin per feature set (the assert in its lib.rs), so the workspace cannot build them
+    # and they get their own job, one build per feature — clippy and the exports test (the
+    # factory identity: own name, own class id, never the rack's).
+    name: single (${{ matrix.feature }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        feature: [303, 808, 909, sampler]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the ALSA and X11 headers (cpal, egui-baseview)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: single-${{ matrix.feature }}
+      - run: cargo clippy --locked -p orb-plugin-single --all-targets --features ${{ matrix.feature }} -- -D warnings
+      - run: cargo test --locked --no-fail-fast -p orb-plugin-single --features ${{ matrix.feature }}
 
   cli:
     # orb builds, tests and renders on a Linux machine with no audio libraries (task-296): the
