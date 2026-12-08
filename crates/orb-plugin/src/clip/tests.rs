@@ -733,6 +733,28 @@ fn pattern_303_note(note: u8) -> Vec<u8> {
     pattern_303(false, &steps)
 }
 
+/// The single-machine export keeps only the chosen machine's track, the conductor and the
+/// Master (suite plan §6.1): one DAW track, one instrument and its own master FX.
+#[test]
+fn full_song_only_keeps_the_machine_track_and_the_master() {
+    let (song, mut patterns) = song_and_patterns();
+    patterns[1][..LEN_303].copy_from_slice(&pattern_303_note(12));
+    let f = FullSong {
+        song: &song,
+        patterns: &patterns,
+        remote_channel: 15,
+        only: Some(1),
+    };
+    let (_, tracks) = parse1(&full_song(&f));
+    assert_eq!(
+        tracks.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(),
+        ["Rebirth Curereca", "303-2", "Master"]
+    );
+    // the machine's track keeps its section's channel (303-2: channel 1), so the host's
+    // clip plays the instance that listens on it
+    assert!(tracks[1].channels.contains(&1), "{:?}", tracks[1].channels);
+}
+
 #[test]
 fn full_song_pattern_mode_has_seven_tracks_with_notes_and_cc_lanes() {
     let (mut song, mut patterns) = song_and_patterns();
@@ -749,13 +771,14 @@ fn full_song_pattern_mode_has_seven_tracks_with_notes_and_cc_lanes() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (format, tracks) = parse1(&full_song(&f));
     assert_eq!(format, 1);
     assert_eq!(
         tracks.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(),
         [
-            "Reborn 338",
+            "Rebirth Curereca",
             "303-1",
             "303-2",
             "808",
@@ -832,6 +855,7 @@ fn full_song_song_mode_walks_the_arrangement_bar_by_bar() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert_eq!(tracks[1].notes, [n(0, 24, 48, 80), n(768, 792, 50, 80)]);
@@ -857,6 +881,7 @@ fn full_song_dedicated_rack_knobs_ride_the_extension_ccs() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     // 500/999, 1000/999, 250/1000, 750/1000 of 127
@@ -876,6 +901,7 @@ fn full_song_sampler_track_is_empty_only_named() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     // the .rbs has no 5th device: the sampler track is empty, only named, so the host creates
@@ -896,6 +922,7 @@ fn full_song_loop_end_is_capped_at_1000_bars() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert!(tracks.iter().all(|t| t.notes.is_empty()));
@@ -928,6 +955,7 @@ fn full_song_trak_events_become_cc_lanes_with_tick0_initial_state() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     let t303 = &tracks[1];
@@ -965,6 +993,7 @@ fn full_song_enabled_gates_notes_bar_by_bar() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert_eq!(tracks[1].notes, [n(768, 792, 48, 80)]);
@@ -984,6 +1013,7 @@ fn full_song_short_pattern_repeats_inside_the_bar() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     let want: Vec<Note> = (0..16)
@@ -1000,6 +1030,7 @@ fn full_song_short_pattern_repeats_inside_the_bar() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert!(tracks[1].notes.is_empty());
@@ -1017,6 +1048,7 @@ fn full_song_tempo_and_loop_markers_on_the_conductor() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert_eq!(tracks[0].tempo, Some(340909));
@@ -1046,6 +1078,7 @@ fn full_song_range_is_the_whole_arrangement_not_the_loop() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     // the last bar's note still plays, and the late CC is in the file
@@ -1075,6 +1108,7 @@ fn full_song_mixer_routing_travels_as_toggle_notes() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     let master = &tracks[6];
@@ -1109,6 +1143,7 @@ fn full_song_mixer_routing_toggles_follow_trak_events() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert_eq!(
@@ -1130,6 +1165,7 @@ fn full_song_909_flam_is_a_grace_note_after_the_hit() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert_eq!(
@@ -1161,6 +1197,7 @@ fn full_song_events_past_pos_32000_are_dropped() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     assert!(
@@ -1195,6 +1232,7 @@ fn full_song_old808_tom_tuning() {
         song: &song,
         patterns: &patterns,
         remote_channel: 15,
+        only: None,
     };
     let (_, tracks) = parse1(&full_song(&f));
     let t808 = &tracks[3];
