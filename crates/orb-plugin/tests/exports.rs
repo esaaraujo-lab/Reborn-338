@@ -15,7 +15,8 @@ use std::ptr::null_mut;
 use std::sync::{Mutex, OnceLock};
 
 use common::activate;
-use nice_plug::prelude::Vst3Plugin;
+use nice_plug::prelude::{Params, Vst3Plugin};
+use orb_plugin::instance::Mode;
 use orb_plugin::{OrbPlugin, params};
 
 /// The plugin library, built once per test process.
@@ -195,6 +196,9 @@ impl FirstNote {
         use orb_player::midi::Message;
         use orb_plugin::core::{HostEvent, HostTransport};
         let p = orb_plugin::instance::OrbParams::new();
+        // note mode: the default is Song now, and in Song mode the note is ignored and the
+        // template song would play alongside it
+        p.set_mode(Mode::Note);
         let mut core = activate(&p, self.rate);
         let note = [HostEvent {
             frame: 0,
@@ -283,6 +287,93 @@ impl vst3::Steinberg::Vst::IEventListTrait for Events {
     }
 }
 
+/// An in-memory `IBStream` over the bytes of a state: `setState` reads the whole stream
+/// (tell, seek to the end, seek back, read).
+struct Stream(std::cell::RefCell<(Vec<u8>, usize)>);
+
+impl vst3::Class for Stream {
+    type Interfaces = (vst3::Steinberg::IBStream,);
+}
+
+impl vst3::Steinberg::IBStreamTrait for Stream {
+    unsafe fn read(
+        &self,
+        buffer: *mut c_void,
+        num_bytes: i32,
+        num_bytes_read: *mut i32,
+    ) -> vst3::Steinberg::tresult {
+        let mut s = self.0.borrow_mut();
+        let n = (s.0.len() - s.1).min(num_bytes.max(0) as usize);
+        unsafe {
+            std::ptr::copy_nonoverlapping(s.0[s.1..].as_ptr(), buffer as *mut u8, n);
+            // `setState` always passes one, but the stream may be read without it
+            if !num_bytes_read.is_null() {
+                *num_bytes_read = n as i32;
+            }
+        }
+        s.1 += n;
+        vst3::Steinberg::kResultOk
+    }
+
+    unsafe fn write(
+        &self,
+        _buffer: *mut c_void,
+        _num_bytes: i32,
+        _num_bytes_written: *mut i32,
+    ) -> vst3::Steinberg::tresult {
+        vst3::Steinberg::kResultFalse
+    }
+
+    unsafe fn seek(&self, pos: i64, mode: i32, result: *mut i64) -> vst3::Steinberg::tresult {
+        use vst3::Steinberg::IBStream_::IStreamSeekMode_::*;
+        let mut s = self.0.borrow_mut();
+        let len = s.0.len() as i64;
+        // the constants are i32 on Windows and u32 elsewhere: compare in i64, a real cast
+        // on both
+        let mode = mode as i64;
+        let at = if mode == kIBSeekSet as i64 {
+            pos
+        } else if mode == kIBSeekCur as i64 {
+            s.1 as i64 + pos
+        } else if mode == kIBSeekEnd as i64 {
+            len + pos
+        } else {
+            return vst3::Steinberg::kInvalidArgument;
+        };
+        let at = at.clamp(0, len) as usize;
+        s.1 = at;
+        unsafe {
+            // `setState` passes null here when it seeks back: the position is not wanted
+            if !result.is_null() {
+                *result = at as i64;
+            }
+        }
+        vst3::Steinberg::kResultOk
+    }
+
+    unsafe fn tell(&self, pos: *mut i64) -> vst3::Steinberg::tresult {
+        unsafe {
+            if !pos.is_null() {
+                *pos = self.0.borrow().1 as i64;
+            }
+        }
+        vst3::Steinberg::kResultOk
+    }
+}
+
+/// The state of a new instance in note mode, as a host's project carries it: the fields of a
+/// new instance set to note mode, with no parameters (the defaults stand).
+fn note_state() -> Vec<u8> {
+    let p = orb_plugin::instance::OrbParams::new();
+    p.set_mode(Mode::Note);
+    let state = serde_json::json!({
+        "version": "",
+        "params": {},
+        "fields": p.serialize_fields(),
+    });
+    serde_json::to_vec(&state).unwrap()
+}
+
 /// task-226 through the VST3 wrapper: an offline render (`setupProcessing` in offline mode,
 /// `setActive`, `setProcessing`, then `process` with the playing flag in the first block's
 /// `processContext` and a note-on at sample offset 0), and a realtime start (realtime mode,
@@ -345,6 +436,13 @@ unsafe fn vst3_first_note(
         let obj = create_instance(f, &ci.cid, &vst3::Steinberg::Vst::IComponent_iid);
         let component = ComPtr::<IComponent>::from_raw(obj as *mut IComponent).unwrap();
         assert_eq!(component.initialize(null_mut()), kResultOk);
+        // note mode, as `reference`: the default is Song now, and in Song mode the note is
+        // ignored and the template song plays (its start follows the host position, so the
+        // wrapper and the process side would not agree). A host restores the mode with the
+        // state, as a project would.
+        let stream = vst3::ComWrapper::new(Stream(std::cell::RefCell::new((note_state(), 0))));
+        let stream = stream.to_com_ptr::<vst3::Steinberg::IBStream>().unwrap();
+        assert_eq!(component.setState(stream.as_ptr()), kResultOk);
         // task-256: the main Mix bus and the four per-device aux buses, stereo; task-300:
         // the 22 per-drum aux buses
         // `as _`: the vst3 enum constants are i32 on Windows and u32 elsewhere, and clippy's

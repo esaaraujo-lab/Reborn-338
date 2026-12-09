@@ -9,7 +9,7 @@ mod common;
 use common::{activate, peak};
 use orb_player::midi::Message;
 use orb_plugin::core::{Core, HostEvent, HostTransport};
-use orb_plugin::instance::OrbParams;
+use orb_plugin::instance::{Mode, OrbParams};
 
 fn ev(frame: u32, message: Message) -> HostEvent {
     HostEvent { frame, message }
@@ -63,9 +63,10 @@ fn rolling(f: usize) -> HostTransport {
     }
 }
 
-/// A new instance (note mode, the default), past the mixer's rise from 0.
+/// A new instance in note mode, past the mixer's rise from 0.
 fn instance() -> (OrbParams, Core) {
     let p = OrbParams::new();
+    p.set_mode(Mode::Note);
     let mut core = activate(&p, 44_100);
     let (mut l, mut r) = (vec![0f32; 4096], vec![0f32; 4096]);
     core.process_with(&mut l, &mut r, &p.values(), &STOPPED, &[]);

@@ -47,7 +47,7 @@ const STOPPED: HostTransport = HostTransport {
 
 #[test]
 fn the_preview_plays_free_running_at_the_hosts_tempo() {
-    for mode in [Mode::Latch, Mode::Gate, Mode::Note] {
+    for mode in [Mode::Song, Mode::Latch, Mode::Gate, Mode::Note] {
         for t in [
             STOPPED,
             HostTransport {
@@ -233,7 +233,7 @@ fn the_preview_set_is_kept_apart_from_the_host_values() {
     let saved: Vec<(String, i32)> = p.ids().iter().cloned().zip(p.values()).collect();
     let fields: BTreeMap<String, String> = p.serialize_fields();
     let q = OrbParams::new();
-    assert_eq!(q.mode(), Mode::Note, "a new instance is in note mode");
+    assert_eq!(q.mode(), Mode::Song, "a new instance is in song mode");
     for (id, v) in &saved {
         set(&q, id, *v);
     }

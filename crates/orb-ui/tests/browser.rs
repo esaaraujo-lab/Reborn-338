@@ -424,6 +424,32 @@ fn export_formats_follow_the_extension() {
 }
 
 #[test]
+fn export_midi_takes_a_mid_name() {
+    let d = tree();
+    fs::write(d.path().join("song.mid"), b"MThd").unwrap();
+    fs::write(d.path().join("song.midi"), b"MThd").unwrap();
+    let (mut b, mut s) = browser(Mode::ExportMidi, d.path());
+    // the list shows the MIDI files only (and the folders, first)
+    assert_eq!(b.names(), ["sub", "Zeta", "song.mid", "song.midi"]);
+    // the default name the plugin offers
+    b.set_name("Reborn-338-full.mid");
+    assert_eq!(b.target().unwrap(), d.path().join("Reborn-338-full.mid"));
+    // no extension: .mid is added, not the audio format's
+    b.set_name("mix");
+    assert_eq!(b.target().unwrap(), d.path().join("mix.mid"));
+    b.set_name("mix.midi");
+    assert_eq!(b.target().unwrap(), d.path().join("mix.midi"));
+    // an unknown extension keeps the name and gains .mid
+    b.set_name("mix.txt");
+    assert_eq!(b.target().unwrap(), d.path().join("mix.txt.mid"));
+    // choosing an existing file asks before overwriting it
+    b.select(b.names().iter().position(|n| *n == "song.mid").unwrap());
+    assert_eq!(b.name(), "song.mid");
+    b.accept(&mut s);
+    assert!(b.pending_overwrite().is_some());
+}
+
+#[test]
 fn mods_that_are_not_recrypted_are_listed_and_refused() {
     let d = tempfile::tempdir().unwrap();
     // The smallest valid container: an empty CAT of type PRBM. It parses but has no orb key

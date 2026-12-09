@@ -884,3 +884,87 @@ fn the_snapshot_has_the_sync_led_and_midi_activity() {
     assert!(!snap(&p).host_sync, "note mode");
     assert!(!core2.following());
 }
+
+/// Drives the core for `calls` process calls of `buf` frames at 44.1 kHz, with the
+/// transport from `transport` at each call's start frame. Returns the engine's position
+/// in ticks after each call.
+fn drive(
+    p: &OrbParams,
+    core: &mut Core,
+    calls: usize,
+    buf: usize,
+    mut transport: impl FnMut(usize) -> HostTransport,
+) -> Vec<f64> {
+    let (mut l, mut r) = (vec![0f32; buf], vec![0f32; buf]);
+    let mut positions = Vec::with_capacity(calls);
+    for i in 0..calls {
+        core.process_with(&mut l, &mut r, &p.values(), &transport(i * buf), &[]);
+        positions.push(pos(core));
+    }
+    positions
+}
+
+/// The clock (the ModLoader's `ClockMode`): a host that never reports `isPlaying`, but
+/// whose position rolls at 120 BPM, still plays the song — the rolling playhead is
+/// playing, even unflagged.
+#[test]
+fn the_song_follows_a_rolling_playhead_when_the_host_omits_playing() {
+    let p = with_song("full_mix");
+    p.set_mode(Mode::Song);
+    let mut core = activate(&p, 44_100);
+    let buf = 512;
+    let positions = drive(&p, &mut core, 20, buf, |frame| HostTransport {
+        playing: false,
+        tempo: Some(120.0),
+        pos_beats: Some(frame as f64 * 120.0 / 60.0 / 44_100.0),
+    });
+    assert!(
+        core.following(),
+        "the rolling playhead is playing, even unflagged"
+    );
+    let last = *positions.last().unwrap();
+    assert!(last > 0.0, "the song advanced to {last}");
+    let before = positions[positions.len() - 2];
+    let advance = (buf as f64 * 120.0 / 60.0 / 44_100.0) * TICKS_PER_BEAT;
+    assert!(
+        (last - before - advance).abs() < 1.0,
+        "the position follows the host: {before} -> {last}, a buffer is {advance}"
+    );
+}
+
+/// The clock (the ModLoader's `ClockMode::FreeRun`): a host that reports playing but
+/// whose position freezes keeps the song playing on the internal clock, instead of
+/// freezing it on the same pattern.
+#[test]
+fn the_song_free_runs_when_the_host_position_freezes() {
+    let p = with_song("full_mix");
+    p.set_mode(Mode::Song);
+    let mut core = activate(&p, 44_100);
+    let buf = 512;
+    let frozen_at = 4 * buf;
+    let frozen_beats = frozen_at as f64 * 120.0 / 60.0 / 44_100.0;
+    let positions = drive(&p, &mut core, 12, buf, |frame| HostTransport {
+        playing: true,
+        tempo: Some(120.0),
+        pos_beats: Some(if frame < frozen_at {
+            frame as f64 * 120.0 / 60.0 / 44_100.0
+        } else {
+            frozen_beats
+        }),
+    });
+    assert!(
+        core.following(),
+        "the song keeps playing on a frozen position"
+    );
+    let before = positions[7];
+    let last = *positions.last().unwrap();
+    assert!(
+        last > before,
+        "the position advances in FreeRun: {before} -> {last}"
+    );
+    let advance = (buf as f64 * 120.0 / 60.0 / 44_100.0) * TICKS_PER_BEAT;
+    assert!(
+        (last - before - 4.0 * advance).abs() < 2.0,
+        "FreeRun advances like the host tempo: {before} -> {last}"
+    );
+}

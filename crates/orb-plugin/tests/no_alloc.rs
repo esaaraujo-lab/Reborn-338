@@ -259,7 +259,7 @@ fn session(rate: u32) {
     events += run(&p, &mut core, &mut h, 5000, 100);
     // task-225: in each mode, the garbage queue full of 128 pattern edits the main thread does
     // not collect, while the host plays, stops and sends its notes
-    for mode in [Mode::Latch, Mode::Gate, Mode::Note] {
+    for mode in [Mode::Song, Mode::Latch, Mode::Gate, Mode::Note] {
         p.set_mode(mode);
         for k in 0..128 {
             p.edit(Command::Pattern {

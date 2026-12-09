@@ -39,9 +39,10 @@ fn call(p: &OrbParams, core: &mut Core, n: usize, t: &HostTransport, ev: &[HostE
     l.into_iter().zip(r).flat_map(|(a, b)| [a, b]).collect()
 }
 
-/// A new instance (note mode, the default).
+/// A new instance in note mode.
 fn instance() -> (OrbParams, Core) {
     let p = OrbParams::new();
+    p.set_mode(Mode::Note);
     let core = activate(&p, 44_100);
     (p, core)
 }

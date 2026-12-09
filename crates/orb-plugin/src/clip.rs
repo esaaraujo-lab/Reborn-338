@@ -1443,6 +1443,69 @@ pub fn clip(row: usize, pattern: u8, bytes: &[u8], c: &Controls) -> Vec<u8> {
     smf(row as u8, &name, &notes(row, bytes, c), length(bytes))
 }
 
+/// The whole song of one section as a MIDI file (the ModLoader's `fromSong`): bar 1 to
+/// the end of the loop, the arrangement's pattern per bar, empty where the section's
+/// `enabled` is off at the bar's start. The 909's flam is a grace note after the main
+/// hit, as in [`full_song`].
+pub fn song_clip(row: usize, song: &rbs::Song, patterns: &[Vec<u8>; 4]) -> Vec<u8> {
+    use orb_engine::song::TICKS_PER_BAR;
+    let row = row.min(3);
+    let timelines: [Vec<(u32, u8, u8)>; 9] = std::array::from_fn(|t| track_ticks(song, t));
+    let bars = bar_count(&timelines, song);
+    let timelines: [Vec<(u32, u8, u8)>; 9] = timelines.map(|t| {
+        t.into_iter()
+            .filter(|&(tick, _, _)| tick < bars * TICKS_PER_BAR)
+            .collect()
+    });
+    let arr = arrangement(&timelines, bars, song);
+    let len = if row < 2 { LEN_303 } else { LEN_DRUM };
+    let mut notes = Vec::new();
+    for (b, pats) in arr.iter().enumerate() {
+        let bar_start = b as u32 * TICKS_PER_BAR;
+        // the section's notes stop where its `enabled` is off at the bar's start
+        let devl = match row {
+            0 => song.tb303[0].params[0],
+            1 => song.tb303[1].params[0],
+            2 => song.tr808.params.first().copied().unwrap_or(0),
+            _ => song.tr909.params.first().copied().unwrap_or(0),
+        };
+        if value_at(&timelines[1 + row], 0, bar_start, devl) == 0 {
+            continue;
+        }
+        let c = Controls {
+            shuffle: song.glob.shuffle,
+            switches_808: [11, 14, 17, 19, 21].map(|ctrl| {
+                value_at(
+                    &timelines[3],
+                    ctrl,
+                    bar_start,
+                    song.tr808.params.get(ctrl as usize).copied().unwrap_or(0),
+                ) != 0
+            }),
+        };
+        let p = pats[row] as usize;
+        let bytes = patterns[row].get(p * len..(p + 1) * len).unwrap_or(&[]);
+        if row == 3 {
+            let flam = value_at(
+                &timelines[4],
+                29,
+                bar_start,
+                song.tr909.params.get(29).copied().unwrap_or(0),
+            );
+            notes.extend(bar_notes_909(bytes, &c, flam, song.glob.tempo, bar_start));
+        } else {
+            notes.extend(bar_notes(row, bytes, &c, bar_start));
+        }
+    }
+    let name = format!("{} song", SECTIONS[row]);
+    smf(row as u8, &name, &notes, bars * TICKS_PER_BAR)
+}
+
+/// The file name of a whole-song clip of section `row`.
+pub fn song_file_name(row: usize) -> String {
+    format!("{} song.mid", SECTIONS[row.min(3)])
+}
+
 /// The folder of the clips: `OpenRB-338/clips` in the temporary folder.
 pub fn clips_dir() -> PathBuf {
     std::env::temp_dir().join("OpenRB-338").join("clips")

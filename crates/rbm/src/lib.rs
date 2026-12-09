@@ -33,6 +33,7 @@ use orb_engine::samples::{self, Sample, SampleSet};
 
 pub mod dat;
 pub mod embedded;
+pub mod iso;
 pub mod pack;
 mod recrypt;
 pub mod standard;
