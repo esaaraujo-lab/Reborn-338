@@ -374,11 +374,17 @@ pub fn defs() -> Vec<(String, String)> {
         &[st(0.0, "#3d62b8"), st(0.5, "#2c4b9c"), st(1.0, "#213a80")],
         down,
     ));
-    // the effects strip's headers: dark, with orange titles (the blue gHdrFx is the
-    // task-179 theme; the strip is black/orange)
+    // the effects strip's headers: dark, with orange titles, on the dark plates
+    // (the blue gHdrFx is the task-179 theme; the strip is black/orange), and
+    // cream-gray, with dark titles, on the cream plates
     v.push(lg(
         "gHdrFxDark",
         &[st(0.0, "#23252b"), st(1.0, "#121216")],
+        down,
+    ));
+    v.push(lg(
+        "gHdrFxLight",
+        &[st(0.0, "#C8C9C3"), st(1.0, "#B6B7B1")],
         down,
     ));
     v.push(lg(

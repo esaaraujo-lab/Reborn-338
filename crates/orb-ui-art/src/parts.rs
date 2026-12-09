@@ -1064,7 +1064,8 @@ fn header(
     header_tinted(s, x, y, w, h, grad, title, tx, size, ls, "#f7f7f2");
 }
 
-/// A header bar with the title in `title_color` (the effects strip's titles are orange).
+/// A header bar with the title in `title_color` (the effects strip's titles are
+/// orange on the dark plates, dark on the cream ones).
 fn header_tinted(
     s: &mut Svg,
     x: f32,
@@ -4613,27 +4614,33 @@ fn mix303_parts(out: &mut Vec<Part>) {
 }
 
 /// The master's face: the dark plate (`light` false) or the 707's cream plate
-/// (`light` true, the modern cream-gray standard); the dark header with its
-/// orange title, the meters' dark wells and the COMP label (dark ink on the
-/// cream plate) are the same on both.
+/// (`light` true, the modern cream-gray standard); the header follows the plate
+/// (dark with an orange title on the dark plate, cream-gray with a dark title
+/// on the cream one), while the meters' dark wells and the COMP label (dark ink
+/// on the cream plate) are the same on both.
 fn master_face(s: &mut Svg, light: bool) {
     if light {
         fx_plate_light(s, 66.0, 115.0, 16.0, 50.0);
     } else {
         fx_plate(s, 66.0, 115.0, 16.0, 50.0);
     }
+    let (grad, title_color) = if light {
+        ("gHdrFxLight", "#1A1A1A")
+    } else {
+        ("gHdrMaster", "#ff9a3a")
+    };
     header_tinted(
         s,
         3.0,
         4.0,
         60.0,
         14.0,
-        "gHdrMaster",
+        grad,
         "MASTER",
         33.0,
         9.0,
         0.6,
-        "#ff9a3a",
+        title_color,
     );
     for x in [5.0, 46.0] {
         rect(s, x + 4.2, 26.4, 6.6, 51.2, 0.8, "#0d0f10", "");
@@ -4692,33 +4699,41 @@ fn master_bg(out: &mut Vec<Part>) {
 
 // ---------------------------------------------------------------- the effects
 
-fn fx_header(s: &mut Svg, title: &str, y: f32, ls: f32, w: f32) {
+/// The effects strip's header: dark with an orange title on the dark plates,
+/// cream-gray with a dark title on the cream ones (`light` true).
+fn fx_header(s: &mut Svg, title: &str, y: f32, ls: f32, w: f32, light: bool) {
+    let (grad, title_color) = if light {
+        ("gHdrFxLight", "#1A1A1A")
+    } else {
+        ("gHdrFxDark", "#ff9a3a")
+    };
     header_tinted(
         s,
         3.0,
         y,
         w,
         15.0,
-        "gHdrFxDark",
+        grad,
         title,
         3.0 + w / 2.0,
         9.2,
         ls,
-        "#ff9a3a",
+        title_color,
     );
 }
 
 /// The PCF's face: the dark plate (`light` false) or the 707's cream plate
-/// (`light` true, the modern cream-gray standard); the dark header with its
-/// orange title, the displays' dark frames and the labels (dark ink on the
-/// cream plate) are the same on both. (The fader captions are `fg_pcf`.)
+/// (`light` true, the modern cream-gray standard); the header follows the plate
+/// (dark with an orange title on the dark plate, cream-gray with a dark title
+/// on the cream one), while the displays' dark frames and the labels (dark ink
+/// on the cream plate) are the same on both. (The fader captions are `fg_pcf`.)
 fn pcf_face(s: &mut Svg, light: bool) {
     if light {
         fx_plate_light(s, 82.0, 115.0, 266.0, 50.0);
     } else {
         fx_plate(s, 82.0, 115.0, 266.0, 50.0);
     }
-    fx_header(s, "PCF", 2.5, 3.2, 76.0);
+    fx_header(s, "PCF", 2.5, 3.2, 76.0, light);
     display_frame(s, 10.0, 23.0, 18.0, 16.0);
     arrows_frame(s, 29.0, 22.0);
     let l = if light {
@@ -4733,16 +4748,17 @@ fn pcf_face(s: &mut Svg, light: bool) {
 }
 
 /// The delay's face: the dark plate (`light` false) or the 707's cream plate
-/// (`light` true); the dark header with its orange title, the display's dark
-/// frame and the labels and knob scales (dark ink on the cream plate) are the
-/// same on both.
+/// (`light` true); the header follows the plate (dark with an orange title on
+/// the dark plate, cream-gray with a dark title on the cream one), while the
+/// display's dark frame and the labels and knob scales (dark ink on the cream
+/// plate) are the same on both.
 fn delay_face(s: &mut Svg, light: bool) {
     if light {
         fx_plate_light(s, 82.0, 115.0, 352.0, 50.0);
     } else {
         fx_plate(s, 82.0, 115.0, 352.0, 50.0);
     }
-    fx_header(s, "DELAY", 3.0, 0.4, 76.0);
+    fx_header(s, "DELAY", 3.0, 0.4, 76.0, light);
     display_frame(s, 9.0, 23.0, 19.0, 16.0);
     arrows_frame(s, 29.0, 22.0);
     // the triplet sign and a note, light on the dark plate, dark on the cream one
@@ -4767,15 +4783,16 @@ fn delay_face(s: &mut Svg, light: bool) {
 }
 
 /// The distortion's face: the dark plate (`light` false) or the 707's cream
-/// plate (`light` true); the dark header with its orange title and the knob
-/// scales (dark ink on the cream plate) are the same on both.
+/// plate (`light` true); the header follows the plate (dark with an orange
+/// title on the dark plate, cream-gray with a dark title on the cream one),
+/// while the knob scales (dark ink on the cream plate) are the same on both.
 fn dist_face(s: &mut Svg, light: bool) {
     if light {
         fx_plate_light(s, 82.0, 115.0, 438.0, 50.0);
     } else {
         fx_plate(s, 82.0, 115.0, 438.0, 50.0);
     }
-    fx_header(s, "DIST", 3.0, 0.6, 76.0);
+    fx_header(s, "DIST", 3.0, 0.6, 76.0, light);
     // the knobs rise to center them in the 115 px band (they were at y 28 in the
     // 65 px plate); their titles rise with them
     let l = if light {
@@ -4788,15 +4805,17 @@ fn dist_face(s: &mut Svg, light: bool) {
 }
 
 /// The compressor's face: the dark plate (`light` false) or the 707's cream
-/// plate (`light` true); the dark header with its orange title, the meter's
-/// scale and the knob scales (dark ink on the cream plate) are the same on both.
+/// plate (`light` true); the header follows the plate (dark with an orange
+/// title on the dark plate, cream-gray with a dark title on the cream one),
+/// while the meter's scale and the knob scales (dark ink on the cream plate)
+/// are the same on both.
 fn comp_face(s: &mut Svg, light: bool) {
     if light {
         fx_plate_light(s, 82.0, 115.0, 524.0, 50.0);
     } else {
         fx_plate(s, 82.0, 115.0, 524.0, 50.0);
     }
-    fx_header(s, "COMP", 3.0, 0.8, 76.0);
+    fx_header(s, "COMP", 3.0, 0.8, 76.0, light);
     let l = if light {
         St::label().fill("#1A1A1A")
     } else {
@@ -5094,7 +5113,7 @@ fn fx_label(out: &mut Vec<Part>) {
     ] {
         out.push(Part::new(name, 264.0, 115.0, |s| {
             fx_plate(s, 264.0, 115.0, 16.0, 0.0);
-            fx_header(s, title, 3.0, 1.0, 258.0);
+            fx_header(s, title, 3.0, 1.0, 258.0, false);
             s.raw(r##"<rect x="100" y="88.5" width="12" height="3" fill="#edf1f3"/>"##);
             s.raw(r##"<path d="M112 85 L122 90 L112 95 Z" fill="#edf1f3"/>"##);
             stext(s, 146.0, 93.0, "MASTER", 9.0, St::label());
