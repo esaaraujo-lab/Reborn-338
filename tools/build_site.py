@@ -2,7 +2,7 @@
 """Builds the GitHub Pages site into one folder (task-212).
 
     tools/build_site.py --tag v2026.1117.1748 --out _site [--release-sizes] [--check-urls]
-        [--web DIR]
+        [--web DIR] [--live-pa DIR]
 
 The landing page is site/ (index.html, style.css, app.js, detect.js, img/, fonts/). The download
 links are written into the HTML at build time from the release TAG: the asset names are the ones
@@ -12,6 +12,8 @@ writes each file's size on its button (without it a button names the format only
 when the release lacks a file the page links. --check-urls sends an HTTP HEAD for every link
 and fails on any that does not answer 200 (a draft release's assets are not public, so the
 check fails until it is published). --web DIR copies the web app's build to OUT/web/ (task-175).
+--live-pa DIR copies the Live PA web app's build to OUT/live-pa/ (the separate DJ app,
+scripts/build-live-pa-web.sh).
 """
 import argparse
 import html
@@ -328,6 +330,9 @@ def main(argv=None):
                     help="read the release with gh: put each file's size on its button and "
                          "fail when the release lacks a file the page links")
     ap.add_argument("--web", help="the web app's build, copied to OUT/web/ (task-175)")
+    ap.add_argument("--live-pa",
+                    help="the Live PA web app's build, copied to OUT/live-pa/ "
+                         "(scripts/build-live-pa-web.sh)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"v\d{4}\.\d{4}\.\d{4}|standalone-latest", a.tag):
         sys.exit(f"not a release tag: {a.tag}")
@@ -377,6 +382,8 @@ def main(argv=None):
             os.makedirs(folder)
             with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
                 f.write(redirect)
+    if a.live_pa:
+        shutil.copytree(a.live_pa, os.path.join(a.out, "live-pa"))
     print(f"built {a.out} for {a.tag}: {len(items)} release assets linked")
 
 

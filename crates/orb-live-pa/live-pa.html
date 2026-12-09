@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- Live PA as a web page (the separate /live-pa/ route, wired by the Pages
+     integration). scripts/build-live-pa-web.sh copies it to dist/live-pa/.
+     Every URL is relative, so the page works from any sub-path. The page's
+     module (crates/orb-live-pa, through wasm-bindgen) calls start(canvas,
+     worklet_url): the worklet starts the audio, the app runs in the canvas.
+     The loading screen is removed by this page once the app has started —
+     unlike the main app, Live PA does not hide it itself. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live PA — Reborn 338</title>
+<!-- the landing page's icons and the logo plate (site/index.html), copied by scripts/build-live-pa-web.sh -->
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #141518; }
+  #live-pa-canvas { display: block; width: 100%; height: 100%; }
+  /* The loading screen: opaque, above the canvas, takes every click until
+     this page removes it once the app has started. */
+  #live-pa-loading {
+    position: absolute; inset: 0; z-index: 10; background: #141518;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; color: #b8d8c0; font: 14px system-ui, sans-serif; cursor: progress;
+  }
+  /* The loading screen's logo: the approved Reborn 338 plate (site/img/
+     logo-reborn-338-phoenix.webp, copied by scripts/build-live-pa-web.sh).
+     Capped so it fits a phone held upright. */
+  #live-pa-loading-logo { width: min(420px, 86vw); height: auto; display: block; }
+  #live-pa-loading-track { width: 260px; height: 6px; background: #333; border-radius: 3px; }
+  #live-pa-loading-bar { width: 0%; height: 100%; background: #f0a030; border-radius: 3px; }
+  #live-pa-error {
+    display: none; position: absolute; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.6);
+    align-items: center; justify-content: center;
+  }
+  #live-pa-error.shown { display: flex; }
+  #live-pa-error > div {
+    max-width: 36em; background: #2b2b2b; color: #e6e6e6; border: 1px solid #555;
+    border-radius: 6px; padding: 1.2em 1.4em; font: 14px system-ui, sans-serif;
+  }
+  #live-pa-error h1 { font-size: 15px; margin: 0 0 0.8em; }
+  #live-pa-error-text { white-space: pre-wrap; margin: 0 0 1em; }
+  #live-pa-error button { font: inherit; padding: 0.3em 1.2em; }
+</style>
+</head>
+<body>
+<canvas id="live-pa-canvas"></canvas>
+<div id="live-pa-loading">
+  <img id="live-pa-loading-logo" src="img/logo-reborn-338-phoenix.webp" width="2736" height="912"
+       alt="Live PA, the two-deck DJ app of Reborn 338">
+  <div id="live-pa-loading-track"><div id="live-pa-loading-bar"></div></div>
+  <div id="live-pa-loading-text">Loading...</div>
+</div>
+<div id="live-pa-error" role="alertdialog" aria-labelledby="live-pa-error-title">
+  <div>
+    <h1 id="live-pa-error-title">Live PA</h1>
+    <p id="live-pa-error-text"></p>
+    <button id="live-pa-error-reload">Reload</button>
+  </div>
+</div>
+<script type="module">
+import init, { start } from "./pkg/orb_live_pa.js";
+
+const $ = (id) => document.getElementById(id);
+const showError = (text) => {
+  $("live-pa-error-text").textContent = text;
+  $("live-pa-error").classList.add("shown");
+};
+$("live-pa-error-reload").onclick = () => location.reload();
+const progress = (text, fraction) => {
+  $("live-pa-loading-text").textContent =
+    fraction == null ? text + "..." : `${text}... ${Math.round(fraction * 100)}%`;
+  $("live-pa-loading-bar").style.width = fraction == null ? "0%" : `${fraction * 100}%`;
+};
+
+// The page's module, fetched with its progress shown (it is the bulk of the download).
+async function fetchModule(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status} ${r.statusText}`);
+  const total = Number(r.headers.get("content-length")) || 0;
+  if (!r.body || !total) {
+    progress("Downloading");
+    return await r.arrayBuffer();
+  }
+  // (a compressed response's content-length is the compressed size: the share is a guess then)
+  const reader = r.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    progress("Downloading", Math.min(1, got / total));
+  }
+  const bytes = new Uint8Array(got);
+  let at = 0;
+  for (const c of chunks) { bytes.set(c, at); at += c.length; }
+  return bytes;
+}
+
+try {
+  const wasm = await fetchModule(new URL("pkg/orb_live_pa_bg.wasm", import.meta.url));
+  progress("Starting");
+  await init({ module_or_path: wasm });
+  // the app shows its own steps from here; this page removes the loading
+  // screen once the app has started (Live PA does not hide it itself)
+  await start($("live-pa-canvas"), new URL("orb_worklet.wasm", import.meta.url).href);
+  $("live-pa-loading")?.remove();
+} catch (e) {
+  console.error(e);
+  $("live-pa-loading")?.remove();
+  showError("Live PA could not start: " + e);
+}
+</script>
+</body>
+</html>

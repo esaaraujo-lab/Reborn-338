@@ -88,6 +88,28 @@ class Build(unittest.TestCase):
                       "schema/pattern-v1.json"):
                 self.assertTrue(os.path.exists(os.path.join(out, f)), f)
 
+    def test_live_pa_build(self):
+        # --live-pa copies the Live PA web app's build to OUT/live-pa/
+        with tempfile.TemporaryDirectory() as d:
+            live_pa = os.path.join(d, "live-pa")
+            os.makedirs(os.path.join(live_pa, "pkg"))
+            for rel, text in (("index.html", "<html>Live PA</html>"),
+                              ("pkg/orb_live_pa.js", "// live-pa"),
+                              ("orb_worklet.wasm", "wasm")):
+                with open(os.path.join(live_pa, rel), "w") as f:
+                    f.write(text)
+            out = os.path.join(d, "site")
+            build_site.main(["--tag", TAG, "--out", out, "--live-pa", live_pa])
+            for f in ("live-pa/index.html", "live-pa/pkg/orb_live_pa.js",
+                      "live-pa/orb_worklet.wasm"):
+                self.assertTrue(os.path.exists(os.path.join(out, f)), f)
+            self.assertIn("Live PA",
+                          open(os.path.join(out, "live-pa", "index.html")).read())
+            # without --live-pa there is no live-pa/ folder
+            out2 = os.path.join(d, "site2")
+            build_site.main(["--tag", TAG, "--out", out2])
+            self.assertFalse(os.path.exists(os.path.join(out2, "live-pa")))
+
     def test_sizes_and_formats(self):
         sizes = {a["name"]: 13859023 for a in build_site.assets(TAG[1:])}
         page, _ = build_site.render("{{PANELS}}{{ALL_LIST}}{{MODS_BUTTON}}", TAG, sizes)

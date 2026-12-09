@@ -1,0 +1,398 @@
+//! The online catalog: the `index.json` of the two collections
+//! (orb-web-index v2, the same index the web app reads), the song and mod
+//! downloads, and the Standard fallback.
+//!
+//! The fallback is Elton's order (09/12 10:12): when the download of the
+//! song's mod fails — a transient network error, like the DarkStar.rbm
+//! failure he photographed ("the download failed (no connection to the
+//! server?): network error", while the URL works) — the song still loads
+//! with the built-in Standard kit and a visible warning, and the radio
+//! keeps going. The song never fails outright because of its mod.
+//!
+//! The download is retried once before the fallback (the error is usually
+//! transient). The mod bytes land in a cache folder on disk, so a
+//! downloaded mod is reused and `orb_cli::render::load_mod` can read it.
+
+use std::path::Path;
+use std::sync::Arc;
+
+use orb_engine::samples::SampleSet;
+use orb_engine::song::Song;
+use serde_json::Value;
+
+/// The live index.
+pub const INDEX_URL: &str = "https://esaaraujo-lab.github.io/Reborn-338/web/index.json";
+
+/// One song of the catalog.
+#[derive(Clone, Debug)]
+pub struct CatalogSong {
+    /// The index path (`songs/...`), the library's key.
+    pub path: String,
+    /// The download URL (the commit-pinned raw base + the path).
+    pub url: String,
+    pub title: Option<String>,
+    /// The mod the song names (`None`: the built-in Standard kit).
+    pub mod_name: Option<String>,
+    /// The style (`None`: "Sem Estilo").
+    pub style: Option<String>,
+    /// The BPM, when the index knows it.
+    pub bpm: Option<f32>,
+}
+
+/// One mod of the catalog.
+#[derive(Clone, Debug)]
+pub struct CatalogMod {
+    pub path: String,
+    pub url: String,
+    /// Its INFO menu name; `None` for a file that is no mod with an INFO.
+    pub name: Option<String>,
+    /// Whether its embedded key covers every sample slot.
+    pub recrypted: bool,
+}
+
+/// The catalog: the songs and the mods of the live index.
+#[derive(Clone, Debug, Default)]
+pub struct Catalog {
+    pub songs: Vec<CatalogSong>,
+    pub mods: Vec<CatalogMod>,
+}
+
+impl Catalog {
+    /// Fetch the live index (native: HTTP; web: the browser's fetch).
+    pub async fn fetch() -> Result<Self, String> {
+        let text = download_text(INDEX_URL).await?;
+        Self::parse(&text)
+    }
+
+    /// Parse the text of `index.json` (orb-web-index v2).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        let v: Value = serde_json::from_str(text).map_err(|e| format!("not JSON: {e}"))?;
+        if v["format"] != "orb-web-index" {
+            return Err("not an orb web index".into());
+        }
+        if v["version"] != 2 {
+            return Err(format!("index version {} is not 2", v["version"]));
+        }
+        let repo = |k: &str| -> Result<(String, Option<String>), String> {
+            let r = &v[k];
+            let name = r["name"]
+                .as_str()
+                .ok_or_else(|| format!("{k}: no name"))?
+                .to_string();
+            Ok((name, r["raw_base"].as_str().map(str::to_string)))
+        };
+        let (_songs_repo, songs_raw) = repo("songs_repo")?;
+        let (_mods_repo, mods_raw) = repo("mods_repo")?;
+        let mods_dir = v["mods_dir"].as_str().ok_or("no mods_dir")?.to_string();
+        let song_dirs: Vec<String> = v["song_dirs"]
+            .as_array()
+            .ok_or("no song_dirs")?
+            .iter()
+            .filter_map(|s| s.as_str().map(str::to_string))
+            .collect();
+        let table = |columns: &str, rows: &str| -> Result<(Vec<String>, Vec<Value>), String> {
+            let cols: Vec<String> = v[columns]
+                .as_array()
+                .ok_or_else(|| format!("no {columns}"))?
+                .iter()
+                .filter_map(|s| s.as_str().map(str::to_string))
+                .collect();
+            let rows: Vec<Value> = v[rows]
+                .as_array()
+                .ok_or_else(|| format!("no {rows}"))?
+                .clone();
+            Ok((cols, rows))
+        };
+        let cell = |cols: &[String], row: &Value, c: &str| -> Value {
+            cols.iter()
+                .position(|x| x == c)
+                .and_then(|i| row.get(i))
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
+        let text_of = |v: &Value| v.as_str().map(str::to_string);
+        let url_of = |raw: &Option<String>, path: &str| -> Option<String> {
+            raw.as_ref().map(|b| format!("{b}{}", encode_path(path)))
+        };
+        let (mod_cols, mod_rows) = table("mod_columns", "mods")?;
+        let mut mods = Vec::new();
+        for row in &mod_rows {
+            let get = |c: &str| cell(&mod_cols, row, c);
+            let file = text_of(&get("file")).ok_or("a mod with no file")?;
+            let path = format!("{mods_dir}/{file}");
+            let Some(url) = url_of(&mods_raw, &path) else {
+                continue;
+            };
+            mods.push(CatalogMod {
+                path,
+                url,
+                name: text_of(&get("name")),
+                recrypted: get("recrypted").as_u64() == Some(1),
+            });
+        }
+        let (song_cols, song_rows) = table("song_columns", "songs")?;
+        let mut songs = Vec::new();
+        for row in &song_rows {
+            let get = |c: &str| cell(&song_cols, row, c);
+            let dir = get("dir")
+                .as_u64()
+                .and_then(|d| song_dirs.get(d as usize))
+                .ok_or("a song with no folder")?;
+            let file = text_of(&get("file")).ok_or("a song with no file")?;
+            let path = format!("{dir}/{file}");
+            let Some(url) = url_of(&songs_raw, &path) else {
+                continue;
+            };
+            songs.push(CatalogSong {
+                path,
+                url,
+                title: text_of(&get("title")),
+                mod_name: text_of(&get("mod_name")),
+                style: text_of(&get("style")),
+                bpm: get("tempo_bpm").as_f64().map(|t| t as f32),
+            });
+        }
+        Ok(Catalog { songs, mods })
+    }
+
+    /// The mod a song names, by its INFO name: a recrypted one first.
+    pub fn mod_for(&self, mod_name: &str) -> Option<&CatalogMod> {
+        self.mods
+            .iter()
+            .filter(|m| m.name.as_deref() == Some(mod_name))
+            .max_by_key(|m| m.recrypted)
+    }
+
+    /// The songs of a style (`None`: every song).
+    pub fn songs_of_style<'a>(&'a self, style: Option<&str>) -> Vec<&'a CatalogSong> {
+        self.songs
+            .iter()
+            .filter(|s| match style {
+                None => true,
+                Some(want) => s.style.as_deref() == Some(want),
+            })
+            .collect()
+    }
+}
+
+/// A loaded song: the song, its kit, and the warning when the mod fell
+/// back to Standard (shown on the status line, never a modal that blocks
+/// the song).
+pub struct LoadedSong {
+    pub song: Song,
+    pub samples: Option<Arc<SampleSet>>,
+    pub warning: Option<String>,
+}
+
+/// Load a catalog song with its kit: the `.rbs` downloads and parses; the
+/// mod it names downloads into `cache_dir` and loads on top of the
+/// built-in kit. When the mod's download or load fails, the song loads
+/// with the built-in Standard kit and a warning — the Standard fallback
+/// (Elton, 09/12 10:12). A failed `.rbs` download or an unparsable song
+/// is still an error: there is no song to play then.
+pub async fn load_catalog_song(
+    catalog: &Catalog,
+    song: &CatalogSong,
+    cache_dir: &Path,
+) -> Result<LoadedSong, String> {
+    let bytes = download_bytes_retry(&song.url).await?;
+    let rbs = rbs::Song::parse(&bytes)
+        .map_err(|e| format!("{}: the song does not parse ({e})", song.path))?;
+    let engine_song = orb_engine::load::convert(&rbs).map_err(|e| format!("{}: {e}", song.path))?;
+    let builtin = rbm::standard::builtin_samples();
+    let mod_name = engine_song.mod_name.clone();
+    if mod_name == orb_cli::mods::STANDARD {
+        return Ok(LoadedSong {
+            song: engine_song,
+            samples: Some(builtin),
+            warning: None,
+        });
+    }
+    let Some(m) = catalog.mod_for(&mod_name) else {
+        return Ok(LoadedSong {
+            song: engine_song,
+            samples: Some(builtin),
+            warning: Some(format!(
+                "The mod \"{mod_name}\" is not in the catalog; the built-in kit plays."
+            )),
+        });
+    };
+    let cache = cache_dir.join(m.path.replace('/', "_"));
+    let samples = match download_bytes_retry(&m.url).await {
+        Ok(bytes) => {
+            std::fs::create_dir_all(cache_dir)
+                .and_then(|()| std::fs::write(&cache, &bytes))
+                .map_err(|e| format!("{}: cannot cache the mod ({e})", m.path))?;
+            match orb_cli::render::load_mod(&cache, &builtin) {
+                Ok(s) => Some(Arc::new(s)),
+                Err(orb_cli::Fail(_, m)) => {
+                    return Ok(LoadedSong {
+                        song: engine_song,
+                        samples: Some(builtin),
+                        warning: Some(format!(
+                            "The mod \"{mod_name}\" failed to load ({m}); the built-in kit plays."
+                        )),
+                    });
+                }
+            }
+        }
+        Err(e) => {
+            return Ok(LoadedSong {
+                song: engine_song,
+                samples: Some(builtin),
+                warning: Some(format!(
+                    "The mod \"{mod_name}\" failed to download ({e}); the built-in kit plays."
+                )),
+            });
+        }
+    };
+    Ok(LoadedSong {
+        song: engine_song,
+        samples,
+        warning: None,
+    })
+}
+
+/// Download bytes, retried once: the failure is usually transient (the
+/// DarkStar.rbm error was intermittent while its URL worked).
+pub async fn download_bytes_retry(url: &str) -> Result<Vec<u8>, String> {
+    match download_bytes(url).await {
+        Ok(b) => Ok(b),
+        Err(_) => download_bytes(url).await,
+    }
+}
+
+/// Run an async load on a worker thread (native): the native futures
+/// never yield (ureq blocks), so one poll with a noop waker finishes.
+/// On web the same loads run on `spawn_local` instead.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn block_on<F: std::future::Future>(f: F) -> F::Output {
+    use std::task::{Context, Poll, RawWaker, RawWakerVTable, Waker};
+    fn noop(_: *const ()) {}
+    fn clone(_: *const ()) -> RawWaker {
+        RawWaker::new(std::ptr::null(), &VTABLE)
+    }
+    static VTABLE: RawWakerVTable = RawWakerVTable::new(clone, noop, noop, noop);
+    let waker = unsafe { Waker::from_raw(RawWaker::new(std::ptr::null(), &VTABLE)) };
+    let mut cx = Context::from_waker(&waker);
+    let mut f = Box::pin(f);
+    loop {
+        match f.as_mut().poll(&mut cx) {
+            Poll::Ready(v) => return v,
+            // the native futures never yield; a Pending here would spin,
+            // so yield the thread instead of burning it
+            Poll::Pending => std::thread::yield_now(),
+        }
+    }
+}
+
+/// Download bytes (native: ureq; web: the browser's fetch).
+pub async fn download_bytes(url: &str) -> Result<Vec<u8>, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        // the same shape as the main app's radio download (orb-ui
+        // radio.rs): an agent with a global timeout, a non-2xx status is
+        // an error naming it, the body read whole. The timeout matters:
+        // the DarkStar download had none on web, so a stalled fetch hung
+        // until the browser gave up with "network error".
+        let config = ureq::Agent::config_builder()
+            .timeout_global(Some(std::time::Duration::from_secs(30)))
+            .build();
+        let agent = ureq::Agent::new_with_config(config);
+        let res = agent
+            .get(url)
+            .call()
+            .map_err(|e| format!("{url}: the download failed: {e}"))?;
+        let status = res.status();
+        if !(200..300).contains(&status.as_u16()) {
+            return Err(format!("{url}: the server answered HTTP {status}"));
+        }
+        res.into_body()
+            .read_to_vec()
+            .map_err(|e| format!("{url}: the download failed: {e}"))
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+        use wasm_bindgen_futures::JsFuture;
+        let window = web_sys::window().ok_or("no window")?;
+        let resp: web_sys::Response = JsFuture::from(window.fetch_with_str(url))
+            .await
+            .map_err(|e| format!("{url}: the download failed: {e:?}"))?
+            .dyn_into()
+            .map_err(|_| "not a response".to_string())?;
+        if !resp.ok() {
+            return Err(format!("{url}: the server answered HTTP {}", resp.status()));
+        }
+        let buf = JsFuture::from(resp.array_buffer().map_err(|e| format!("{e:?}"))?)
+            .await
+            .map_err(|e| format!("{e:?}"))?;
+        Ok(js_sys::Uint8Array::new(&buf).to_vec())
+    }
+}
+
+/// Download text (native: ureq; web: the browser's fetch).
+async fn download_text(url: &str) -> Result<String, String> {
+    let bytes = download_bytes(url).await?;
+    String::from_utf8(bytes).map_err(|e| format!("{url}: not UTF-8 ({e})"))
+}
+
+/// `path` with every byte but the unreserved characters and `/`
+/// percent-encoded (the index's URLs are built this way).
+fn encode_path(path: &str) -> String {
+    let mut out = String::with_capacity(path.len());
+    for b in path.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_reads_the_index_tables() {
+        let text = serde_json::json!({
+            "format": "orb-web-index",
+            "version": 2,
+            "songs_repo": {"name": "rb-songs", "commit": "abc", "raw_base": "https://example.invalid/songs/"},
+            "mods_repo": {"name": "rb-mods", "commit": "def", "raw_base": "https://example.invalid/mods/"},
+            "mods_dir": "mods",
+            "song_dirs": ["songs"],
+            "mod_columns": ["file", "size", "sha256", "name", "recrypted"],
+            "mods": [["DarkStar.rbm", 100, null, "DarkStar", 1]],
+            "song_columns": ["dir", "file", "size", "sha256", "title", "mod_name", "style", "tempo_bpm"],
+            "songs": [[0, "Dark.rbs", 200, null, "Dark", "DarkStar", "hard techno", 140.0]],
+        })
+        .to_string();
+        let cat = Catalog::parse(&text).expect("the index parses");
+        assert_eq!(cat.songs.len(), 1);
+        assert_eq!(cat.mods.len(), 1);
+        assert_eq!(cat.songs[0].bpm, Some(140.0));
+        assert_eq!(cat.songs[0].style.as_deref(), Some("hard techno"));
+        assert!(
+            cat.songs[0]
+                .url
+                .starts_with("https://example.invalid/songs/")
+        );
+        let m = cat
+            .mod_for("DarkStar")
+            .expect("the mod resolves by INFO name");
+        assert!(m.recrypted);
+        assert!(m.url.starts_with("https://example.invalid/mods/"));
+    }
+
+    #[test]
+    fn parse_rejects_a_wrong_format_or_version() {
+        let bad = r#"{"format": "other", "version": 2}"#;
+        assert!(Catalog::parse(bad).is_err());
+        let bad = r#"{"format": "orb-web-index", "version": 1}"#;
+        assert!(Catalog::parse(bad).is_err());
+    }
+}
