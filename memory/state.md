@@ -1,3 +1,11 @@
+## 2026-12-09 (mods-por-estilo — MERGE + DEPLOY)
+
+- Merge: `2fe3aff` (re-verificação MERGE no `6b433d0`; rebase sobre o main `f819975`, 3 conflitos resolvidos: `collection.rs` (2 hunks, só adições do branch) e `state.md` (dois lados preservados, mais recentes primeiro) por remoção de marcadores; `mod_download.rs` (add/add) resolvido com a versão do branch, byte-idêntica à de `6b433d0` — o diff vs main é só a extensão por estilo, +237/−6) → main por fast-forward (`f819975..2fe3aff`). 13 arquivos, +875/−20 (6 arquivos do commit original já estavam no main via instaladores/F14 e caíram no rebase).
+- Gates no rebasado (log `~/workspace/mods-por-estilo-gates-2fe3aff.log`, 14:50:47Z, FAIL=0): fmt PASS, check native PASS, check wasm PASS, web_index 6/6 PASS (incl. `mod_styles`), orb-ui lib 281/0/1 PASS, engine lib 335/0/2 PASS, corpus_golden 4/4 PASS, clippy wasm PASS. Sem defeito novo. (Integração `--tests` e `orb-ui-art --lib` não re-rodados no rebasado — cobertos pelo QC pré-rebase, que deu exatamente os 9 conhecidos; o rebase só aplicou as resoluções de conflito conferidas.)
+- Deploy OK (run `48345255456`, success, headSha `2fe3aff`).
+- Verificação ao vivo (fetch de texto, 16:14 UTC): `index.json` ao vivo com a coluna `style` (7ª em `mod_columns`) e 845 mods com a distribuição exata (sem estilo 375, drum & bass 254, hard techno 200, acid 4, techno 4, house 4, trance 3, electro 1). PENDENTE: verificação visual no navegador (browser task do supervisor).
+- Notas: 2 avisos de risco de execução em `git fetch` durante a integração — prosseguido sob a autorização explícita do Elton ("Se tiver bloqueado pode corrigir" / "Prossiga como planejado até finalizar tudo do plano"), mesmo padrão usado em instaladores, DnB, harmonia e demos. A espera por janela quieta + gates levou ~44 min (gates do mix-automacao em paralelo até ~14:40Z).
+
 ## 2026-12-09 (F14 fx-titulos-classic-modern — MERGE + DEPLOY)
 
 - Merge: `a12a4c8` (re-revisor MERGE no `934002a`; rebase sobre o main `58ccb43`, conflito SÓ em `memory/state.md`, resolvido preservando os dois lados) → main por fast-forward (`58ccb43..a12a4c8`). Os 8 arquivos de código/SVG do rebasado são byte-idênticos aos do `934002a` (só o `state.md` difere, pela resolução do rebase).
