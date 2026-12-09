@@ -154,6 +154,9 @@ pub struct Mod {
     /// Whether its embedded key covers every sample slot (`docs/rbm.md` 12.4).
     pub recrypted: bool,
     pub error: Option<String>,
+    /// Its style in the catalog (`--mod-styles`); none when the catalog does not list it,
+    /// or the index has no style column (an index from before the style column).
+    pub style: Option<String>,
 }
 
 /// The index of the two collections (`index.json`, format 1).
@@ -216,6 +219,7 @@ impl Index {
                 name: text_of(get("name")),
                 recrypted: get("recrypted").as_u64() == Some(1),
                 error: text_of(get("error")),
+                style: text_of(get("style")),
             });
         }
 
@@ -530,6 +534,49 @@ impl Index {
     /// The mod of the index at `path` (`mods/Mod.rbm`).
     pub fn mod_at(&self, path: &str) -> Option<&Mod> {
         self.mods.iter().find(|m| m.file.path == path)
+    }
+
+    /// The recrypted mod of the index whose INFO name is `name`; none when the
+    /// index has no recrypted mod of that name. Only a recrypted mod plays
+    /// (docs/rbm.md 12.4), so a non-recrypted mod is never the choice, even when
+    /// it is the only one of that name. ASCII case is ignored, like the Mods
+    /// folder's lookup (`orb_cli::mods::names_match`).
+    pub fn find_mod(&self, name: &str) -> Option<&Mod> {
+        self.mods.iter().find(|m| {
+            m.recrypted
+                && m.name
+                    .as_deref()
+                    .is_some_and(|n| n.eq_ignore_ascii_case(name))
+        })
+    }
+
+    /// The styles of its recrypted mods, each with how many recrypted mods carry it, in
+    /// the order the styles first appear in the index: what the Mods > Download Mods by
+    /// Style dialog lists. A mod with no style is not listed.
+    pub fn mod_styles(&self) -> Vec<(String, usize)> {
+        let mut out: Vec<(String, usize)> = Vec::new();
+        for m in &self.mods {
+            if !m.recrypted {
+                continue;
+            }
+            let Some(style) = &m.style else { continue };
+            if let Some((_, n)) = out.iter_mut().find(|(s, _)| s == style) {
+                *n += 1;
+            } else {
+                out.push((style.clone(), 1));
+            }
+        }
+        out
+    }
+
+    /// Its recrypted mods of the style `style`, in the order of the index: what the Mods >
+    /// Download Mods by Style dialog downloads when that style is chosen. Only recrypted
+    /// mods download (a non-recrypted mod never plays, docs/rbm.md 12.4).
+    pub fn mods_of_style(&self, style: &str) -> Vec<&Mod> {
+        self.mods
+            .iter()
+            .filter(|m| m.recrypted && m.style.as_deref() == Some(style))
+            .collect()
     }
 
     /// File > Open Random from Collection and Options > Radio Mode: one song chosen uniformly
@@ -922,6 +969,87 @@ mod tests {
     }
 
     #[test]
+    fn find_mod_prefers_a_recrypted_mod() {
+        let text = concat!(
+            r#"{"format":"orb-web-index","version":2,"#,
+            r#""songs_repo":{"name":"rb-songs","raw_base":null},"#,
+            r#""mods_repo":{"name":"rb-mods","raw_base":null},"#,
+            r#""mods_dir":"mods","song_dirs":["songs"],"#,
+            r#""song_columns":["dir","file","size","sha256","error","format","version","title","#,
+            r#""mod_name","tempo_bpm","last_event_bar","mode","loop_on","loop_start_bar","#,
+            r#""loop_bars","style","mod_variants"],"#,
+            r#""songs":[],"#,
+            r#""mod_columns":["file","size","sha256","name","recrypted","error"],"#,
+            r#""mods":[["a.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Same",0,null],"#,
+            r#"["b.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Same",1,null],"#,
+            r#"["c.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Other",0,null]]}"#
+        );
+        let i = Index::parse(text).unwrap();
+        // the recrypted one wins, even though it is second
+        assert_eq!(i.find_mod("Same").unwrap().file.name(), "b.rbm");
+        // ASCII case is ignored, like the Mods folder's lookup
+        assert_eq!(i.find_mod("same").unwrap().file.name(), "b.rbm");
+        // a name with only a non-recrypted mod resolves to nothing: it never plays
+        assert!(i.find_mod("Other").is_none());
+        assert!(i.find_mod("Missing").is_none());
+    }
+
+    #[test]
+    fn mod_style_and_mods_by_style() {
+        let text = concat!(
+            r#"{"format":"orb-web-index","version":2,"#,
+            r#""songs_repo":{"name":"rb-songs","raw_base":null},"#,
+            r#""mods_repo":{"name":"rb-mods","raw_base":null},"#,
+            r#""mods_dir":"mods","song_dirs":["songs"],"#,
+            r#""song_columns":["dir","file","size","sha256","error","format","version","title","#,
+            r#""mod_name","tempo_bpm","last_event_bar","mode","loop_on","loop_start_bar","#,
+            r#""loop_bars","style","mod_variants"],"#,
+            r#""songs":[],"#,
+            r#""mod_columns":["file","size","sha256","name","recrypted","error","style"],"#,
+            r#""mods":[["a.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","A",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["b.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","B",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["c.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","C",1,null,"#,
+            r#""drum & bass"],"#,
+            r#"["d.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","D",0,null,"#,
+            r#""hard techno"],"#,
+            r#"["e.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","E",1,null,null]]}"#
+        );
+        let i = Index::parse(text).unwrap();
+        assert_eq!(i.mods[0].style.as_deref(), Some("hard techno"));
+        assert_eq!(i.mods[2].style.as_deref(), Some("drum & bass"));
+        // a mod the catalog does not list has no style
+        assert_eq!(i.mods[4].style, None);
+        // only recrypted mods count, in the order the styles first appear; the
+        // non-recrypted "hard techno" mod and the style-less mod are not listed
+        assert_eq!(
+            i.mod_styles(),
+            vec![
+                ("hard techno".to_string(), 2),
+                ("drum & bass".to_string(), 1),
+            ]
+        );
+        let names: Vec<&str> = i
+            .mods_of_style("hard techno")
+            .iter()
+            .map(|m| m.file.name())
+            .collect();
+        assert_eq!(names, vec!["a.rbm", "b.rbm"]);
+        let names: Vec<&str> = i
+            .mods_of_style("drum & bass")
+            .iter()
+            .map(|m| m.file.name())
+            .collect();
+        assert_eq!(names, vec!["c.rbm"]);
+        assert!(i.mods_of_style("house").is_empty());
+        // an index from before the style column still parses, with no style
+        let old = Index::parse(&index()).unwrap();
+        assert!(old.mods.iter().all(|m| m.style.is_none()));
+        assert!(old.mod_styles().is_empty());
+    }
+
+    #[test]
     fn refuses_other_formats_and_paths() {
         assert!(Index::parse("{}").is_err());
         assert!(Index::parse("[").is_err());
@@ -966,6 +1094,7 @@ mod tests {
             owner: "pingw33n",
             exclude_dirs: &[],
             styles: None,
+            mod_styles: None,
         })
         .unwrap();
         let i = Index::parse(&text).unwrap();

@@ -158,6 +158,10 @@ pub enum Cmd {
     DemoSong,
     /// "Refresh List" of the Mods menu: reads the Mods folder again (task-101).
     RefreshMods,
+    /// "Download Mods by Style..." of the Mods menu (the unified installers): the
+    /// dialog with the styles of the collection's recrypted mods, and the
+    /// download of every recrypted mod of the checked styles. Standalone only.
+    DownloadModsByStyle,
     /// "Info" of the Mods menu: the current mod's splash and details (task-106).
     ModInfo,
     /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
@@ -418,20 +422,39 @@ impl App {
     /// that name with ASCII case folded, lowercase first on a tie, then by path
     /// (`mod_name_order`, task-167). The files that share a name are the variants of one entry,
     /// in byte order of the file names, and the first of them owns the name (docs/rbm.md 11.3,
-    /// task-151).
+    /// task-151). The Reborn folder (the mods the app downloaded, mod_download.rs) is
+    /// merged after it, but only under the names the Mods folder does not have: an explicit
+    /// mod beats a downloaded one.
     pub fn list_mods(&self) -> Result<Vec<ModEntry>, String> {
-        let dir = match self.mod_opts().mod_dir() {
-            Ok(Some(d)) => d,
-            Ok(None) => return Ok(Vec::new()),
-            Err(orb_cli::Fail(_, m)) => return Err(m),
-        };
-        let found = mods::scan(&dir).map_err(|orb_cli::Fail(_, m)| m)?;
         let mut groups: Vec<(String, Vec<PathBuf>)> = Vec::new();
-        for (path, name) in found {
-            let Some(name) = name else { continue };
-            match groups.iter_mut().find(|(n, _)| mods::names_match(n, &name)) {
-                Some((_, files)) => files.push(path),
-                None => groups.push((name, vec![path])),
+        // the Mods folder first
+        match self.mod_opts().mod_dir() {
+            Ok(Some(dir)) => {
+                let found = mods::scan(&dir).map_err(|orb_cli::Fail(_, m)| m)?;
+                for (path, name) in found {
+                    let Some(name) = name else { continue };
+                    match groups.iter_mut().find(|(n, _)| mods::names_match(n, &name)) {
+                        Some((_, files)) => files.push(path),
+                        None => groups.push((name, vec![path])),
+                    }
+                }
+            }
+            Ok(None) => {}
+            Err(orb_cli::Fail(_, m)) => return Err(m),
+        }
+        // then the Reborn folder, but only the names the Mods folder does not have.
+        // The standalone app only, the web page has no downloads.
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(dir) = crate::mod_download::reborn_mods_dir() {
+            if orb_cli::fs::is_dir(&dir) {
+                let found = mods::scan(&dir).map_err(|orb_cli::Fail(_, m)| m)?;
+                for (path, name) in found {
+                    let Some(name) = name else { continue };
+                    if groups.iter().any(|(n, _)| mods::names_match(n, &name)) {
+                        continue;
+                    }
+                    groups.push((name, vec![path]));
+                }
             }
         }
         // by name, then by the owner's path as the last tie-break (it never fires, because
@@ -585,22 +608,36 @@ impl App {
         }
     }
 
-    /// The file of the mod called `mod_name` in the Mods folder: of the files that share the
-    /// name, the preferred one if it is there, else the first by file name bytes (task-151).
+    /// The file of the mod called `mod_name`: in the Mods folder first, then in
+    /// the Reborn folder (the mods the app downloaded, mod_download.rs). An
+    /// explicit mod beats a downloaded one. Of the files that share the name, the
+    /// preferred one if it is there, else the first by file name bytes (task-151).
     /// The one rule of the UI: a song open, and the Mods menu's entries
     /// ([`ModEntry::resolve`]) use it.
     pub fn resolve_mod_file(&self, mod_name: &str) -> Result<Option<PathBuf>, orb_cli::Fail> {
-        match self.mod_opts().mod_dir()? {
-            Some(dir) => {
-                let pref = self.settings.preferred_mod(mod_name);
-                mods::find_preferring(&dir, mod_name, pref)
+        if let Some(dir) = self.mod_opts().mod_dir()? {
+            let pref = self.settings.preferred_mod(mod_name);
+            if let Some(p) = mods::find_preferring(&dir, mod_name, pref)? {
+                return Ok(Some(p));
             }
-            None => Ok(None),
         }
+        // the Reborn folder (the mods the app downloaded, mod_download.rs):
+        // the standalone app only, the web page has no downloads
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(dir) = crate::mod_download::reborn_mods_dir() {
+            if orb_cli::fs::is_dir(&dir) {
+                let pref = self.settings.preferred_mod(mod_name);
+                return mods::find_preferring(&dir, mod_name, pref);
+            }
+        }
+        Ok(None)
     }
 
-    /// The kit a song names: the standard kit, or the mod of that name in the Mods folder.
-    /// A mod that is not there gives the standard kit and an error.
+    /// The kit a song names: the standard kit, or the mod of that name in the Mods folder
+    /// (or the Reborn folder, the mods the app downloaded). A mod that is not there is
+    /// downloaded in the background by the standalone app (the frame applies it when it
+    /// lands, if the song still names it) and the built-in kit plays meanwhile; a mod
+    /// the collection does not have gives the standard kit and an error.
     /// (`pub(crate)`: the deck loader resolves its kit the same way.)
     pub(crate) fn kit_for(&mut self, mod_name: &str) -> Kit {
         if mod_name == STANDARD {
@@ -609,6 +646,16 @@ impl App {
         match self.resolve_mod_file(mod_name) {
             Ok(Some(p)) => Kit::Mod(p),
             Ok(None) => {
+                // the mod is not installed: the standalone app downloads it in the
+                // background; the web page and the plugin have no downloads
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.download_mod(mod_name) {
+                    self.status = Some(format!(
+                        "The mod \"{mod_name}\" is not installed; downloading it. The \
+                         built-in kit plays meanwhile."
+                    ));
+                    return Kit::Standard;
+                }
                 self.fail(format!(
                     "The mod \"{mod_name}\" was not found in the Mods folder; the built-in kit \
                      plays. Choose it in the Mods menu."
@@ -1847,6 +1894,12 @@ impl App {
             Cmd::ChooseVariant(p) => self.choose_variant(p),
             Cmd::DemoSong => self.demo_song(),
             Cmd::RefreshMods => self.refresh_mods_reported(),
+            Cmd::DownloadModsByStyle => {
+                // the menu item is standalone only; on the web the command is
+                // never made, and here it does nothing
+                #[cfg(not(target_arch = "wasm32"))]
+                self.open_style_download_dialog();
+            }
             Cmd::ModInfo => self.show_mod_info(),
             Cmd::SetTheme(t) => self.set_theme(t),
             Cmd::ToggleVintage => {
@@ -2949,6 +3002,12 @@ impl App {
             }
             if item(ui, "Refresh List", None) {
                 *cmd = Some(Cmd::RefreshMods);
+            }
+            // the unified installers: the styles of the collection's recrypted
+            // mods, downloaded by style. Standalone only (the plugin has no
+            // collection, and the web page has its own downloads).
+            if cfg!(not(target_arch = "wasm32")) && item(ui, "Download Mods by Style...", None) {
+                *cmd = Some(Cmd::DownloadModsByStyle);
             }
             ui.separator();
             let has_demo = self.has_demo();

@@ -438,6 +438,9 @@ pub struct App {
     /// Radio mode of the standalone app (task-339).
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) radio: crate::radio::Radio,
+    /// The mod downloads of the standalone app (the unified installers).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) mod_downloads: crate::mod_download::ModDownloads,
     #[cfg(target_arch = "wasm32")]
     pub(crate) web_target: Option<crate::document::SaveSlot<crate::web::SaveTarget>>,
 }
@@ -596,6 +599,8 @@ impl App {
             web_radio: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
             radio: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            mod_downloads: Default::default(),
         }
     }
 
@@ -2452,6 +2457,8 @@ impl App {
         self.pattern_editors_ui(&ctx);
         self.drum_editors_ui(&ctx);
         self.about_ui(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.style_download_ui(&ctx);
         self.key_help_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.audio_ui(&ctx);
@@ -2476,6 +2483,11 @@ impl App {
         // plays, the next one opens at the loop end; nothing in the plugin
         #[cfg(not(target_arch = "wasm32"))]
         self.radio_frame();
+        // the mod downloads of the standalone app (the unified installers): the
+        // standard mods of the first opening, and the mod of a song whose mod is
+        // not installed; nothing in the plugin
+        #[cfg(not(target_arch = "wasm32"))]
+        self.mod_download_frame();
         self.shown += 1;
         if self.shown == 2 {
             // the first frame draws no part (`track_resize`): the second is the first complete

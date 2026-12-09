@@ -676,8 +676,9 @@ a folder out of the listing: it is not walked, so its songs are not listed and i
 not in `song_dirs`. The run fails when an excluded folder does not exist under `--songs`, so a
 rename never silently lists it again. `--styles assets/rbs-styles.json` gives each song its
 style in the catalog (and leaves out the files the catalog found to be MIDI with an `.rbs`
-extension); without it every song's style is null. Code: `crates/orb-cli/src/webindex.rs`; test:
-`crates/orb-cli/tests/web_index.rs`.
+extension); without it every song's style is null. `--mod-styles assets/rbm-styles.json`
+gives each mod its style in the catalog; without it every mod's style is null. Code:
+`crates/orb-cli/src/webindex.rs`; test: `crates/orb-cli/tests/web_index.rs`.
 
 **The output is deterministic**: compact JSON on one line, tables sorted by the bytes of the
 path, no timestamp, one trailing newline; the same files and commits give the same bytes. A path
@@ -696,7 +697,7 @@ arrays (no key names per entry), folders and mods are numbers, a hash is base64u
 | Key | Value |
 |---|---|
 | `format` | `"orb-web-index"` |
-| `version` | `2` (task-338); a change of a key's meaning, or a removed key or column, raises it; a column added at the end does not. Version 2 added four columns before `mod_variants` (which `combine` appends to the part rows), so the cached parts of version 1 are not read. The `style` column was added the same way (before `mod_variants`, computed by `combine`): the parts are unchanged, so a part of version 2 stays valid |
+| `version` | `2` (task-338); a change of a key's meaning, or a removed key or column, raises it; a column added at the end does not. Version 2 added four columns before `mod_variants` (which `combine` appends to the part rows), so the cached parts of version 1 are not read. The `style` column was added the same way (before `mod_variants`, computed by `combine`): the parts are unchanged, so a part of version 2 stays valid. The mods' `style` column was added at the end the same way (computed by `combine`): the parts are unchanged, so a part of version 2 stays valid |
 | `songs_repo`, `mods_repo` | `{name, commit, raw_base}`: `name` is `"rb-songs"` / `"rb-mods"`, `commit` the `--songs-commit` / `--mods-commit` text or null, `raw_base` `https://raw.githubusercontent.com/<owner>/<name>/<commit>/` (`--owner`, default `pingw33n`) (pinned to the commit, so a later push never mismatches the index) or null without the commit |
 | `mods_dir` | the mods' folder in `rb-mods` (`"mods"`) |
 | `song_dirs` | the songs' folders, sorted, each relative to the repository root (`"songs"`, `"songs/Some/Folder"`) |
@@ -729,14 +730,20 @@ A **song row** has the columns `dir`, `file`, `size`, `sha256`, `error`, `format
   like `mod_variants`, so the parts carry no style column; an index without the column still
   reads (every style null), and the page's Open song dialog filters by it (section 9).
 
-A **mod row** has the columns `file`, `size`, `sha256`, `name`, `recrypted`, `error`. The mod's
-path is `mods_dir + "/" + file`.
+A **mod row** has the columns `file`, `size`, `sha256`, `name`, `recrypted`, `error`, `style`.
+The mod's path is `mods_dir + "/" + file`.
 - `size`, `sha256`: as for a song.
 - `name`: its INFO menu name, null when the file does not parse or has no INFO, which is when
   `Rbm::parse` and `info()` give none, `orb_cli::mods::scan`'s rule and the web page's.
 - `recrypted`: 1 when the embedded key bytes cover every sample slot (the test of orb-ui's
   `ModStatus`, docs/rbm.md 12.4), else 0 (an unrecrypted mod, a file that does not parse).
 - `error`: null, or why the file does not parse or cannot be read.
+- `style`: the mod's style in the catalog (`assets/rbm-styles.json`, made by
+  `tools/rbm_styles.py` from the mod's INFO name and file name, with the Elton Matic mods as
+  hard techno by origin), null for a mod the catalog does not list. The style is computed
+  when the parts are combined, like the songs' `style`, so the parts carry no style column;
+  an index without the column still reads (every style null), and the standalone app's
+  Mods > Download Mods by Style dialog lists by it.
 
 ### 8.2 The mod lookup rule
 

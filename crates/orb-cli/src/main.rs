@@ -213,7 +213,7 @@ enum Cmd {
     /// repository's root (they start with the folder's own name, `songs/` or `mods/`), so
     /// `raw_base` + path is the URL. With `--styles` each song also carries its style in the
     /// catalog, and the files the catalog found to be MIDI with an `.rbs` extension are left
-    /// out of the index.
+    /// out of the index; with `--mod-styles` each mod also carries its style in the catalog.
     ///
     /// Top-level keys: format ("orb-web-index"), version (2), songs_repo and mods_repo
     /// (name, commit, raw_base; null without --songs-commit / --mods-commit), mods_dir,
@@ -223,8 +223,9 @@ enum Cmd {
     /// title, mod_name, tempo_bpm, last_event_bar and mod_variants (indexes in mods of every mod
     /// whose INFO name matches, ignoring ASCII case, in orb's order: the bytes of the file
     /// name); mods file, size, sha256, name (INFO name, null when it has none or is no mod),
-    /// recrypted (0 or 1) and error. Mods are read in the top level of the folder only, as orb
-    /// does; songs in all folders below. docs/web.md section 8.
+    /// recrypted (0 or 1), error and style (null when the catalog does not list it).
+    /// Mods are read in the top level of the folder only, as orb does; songs in all
+    /// folders below. docs/web.md section 8.
     // a developer tool (task-137): not in `orb --help`, still works
     #[command(hide = true)]
     WebIndex {
@@ -257,6 +258,12 @@ enum Cmd {
         /// is null. Only for the combine step, not for `--write-songs-part`.
         #[arg(long, value_name = "FILE")]
         styles: Option<PathBuf>,
+        /// The styles of the mods: a JSON object of repository paths (`mods/...`) to
+        /// styles (`assets/rbm-styles.json`, made by `tools/rbm_styles.py` from the mod
+        /// style catalog). The index carries each mod's style; without it every mod's
+        /// style is null. Only for the combine step, not for `--write-mods-part`.
+        #[arg(long, value_name = "FILE")]
+        mod_styles: Option<PathBuf>,
         /// The GitHub owner of the collection repositories (rb-songs, rb-mods): the raw_base
         /// of the index is https://raw.githubusercontent.com/<owner>/<name>/<commit>/.
         #[arg(long, value_name = "OWNER", default_value = "pingw33n")]
@@ -537,6 +544,7 @@ fn main() -> ExitCode {
             songs_commit,
             mods_commit,
             styles,
+            mod_styles,
             owner,
             exclude_dir,
             songs_part,
@@ -550,6 +558,7 @@ fn main() -> ExitCode {
             songs_commit,
             mods_commit,
             styles,
+            mod_styles,
             owner,
             exclude_dir,
             songs_part,
@@ -871,6 +880,7 @@ struct WebIndexArgs {
     songs_commit: Option<String>,
     mods_commit: Option<String>,
     styles: Option<PathBuf>,
+    mod_styles: Option<PathBuf>,
     owner: String,
     exclude_dir: Vec<String>,
     output: Option<PathBuf>,
@@ -905,6 +915,10 @@ fn web_index(a: WebIndexArgs) -> Result<(), Fail> {
         Some(p) => Some(webindex::Styles::read(p)?),
         None => None,
     };
+    let mod_styles = match &a.mod_styles {
+        Some(p) => Some(webindex::Styles::read(p)?),
+        None => None,
+    };
     let out = webindex::build(&webindex::Options {
         songs: source(&a.songs, &a.songs_part),
         mods: source(&a.mods, &a.mods_part),
@@ -913,6 +927,7 @@ fn web_index(a: WebIndexArgs) -> Result<(), Fail> {
         owner: &a.owner,
         exclude_dirs: &exclude,
         styles: styles.as_ref(),
+        mod_styles: mod_styles.as_ref(),
     })?;
     let output = a.output.expect("clap requires --output");
     put(&output, out)

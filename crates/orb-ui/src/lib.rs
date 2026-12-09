@@ -42,6 +42,8 @@ pub mod menu;
 pub mod midi;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod midi_window;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod mod_download;
 pub mod mod_info;
 pub mod model;
 pub mod palette;
