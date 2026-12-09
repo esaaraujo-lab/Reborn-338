@@ -370,8 +370,10 @@ fn loaded() {
 pub enum Pick {
     /// File > Open: one song.
     Song,
-    /// File > Copy Patterns from Another Song...: one song to copy patterns from.
+    /// File > Merge .rbs...: one song to merge patterns from.
     CopySong,
+    /// The merge dialog's "Add source file...": one more song for the open dialog.
+    AddMergeSong,
     /// Mods > Choose File...: one mod.
     Mod,
     /// Mods > Choose Mods Folder...: a folder, whose mods become the Mods folder.
@@ -386,6 +388,7 @@ impl Pick {
         match self {
             Pick::Song => "orb-pick-song",
             Pick::CopySong => "orb-pick-copy-song",
+            Pick::AddMergeSong => "orb-pick-add-merge-song",
             Pick::Mod => "orb-pick-mod",
             Pick::ModsFolder => "orb-pick-mods-folder",
             Pick::Sample => "orb-pick-sample",
@@ -435,8 +438,10 @@ impl SaveTarget {
 #[derive(Clone, Debug)]
 pub enum Picked {
     Song(PathBuf),
-    /// A song to copy patterns from (File > Copy Patterns from Another Song...).
+    /// A song to merge patterns from (File > Merge .rbs...).
     CopySong(PathBuf),
+    /// A further song for the open merge dialog (its "Add source file...").
+    AddMergeSong(PathBuf),
     /// A song whose unsaved-changes question was answered, once it and its mod are read
     /// (`App::web_fetch_and_open`).
     OpenNow(PathBuf),
@@ -613,7 +618,7 @@ fn input(kind: Pick) -> Result<web_sys::HtmlInputElement, String> {
         .set_property("display", "none")
         .map_err(js_text)?;
     match kind {
-        Pick::Song | Pick::CopySong => input.set_accept(".rbs"),
+        Pick::Song | Pick::CopySong | Pick::AddMergeSong => input.set_accept(".rbs"),
         Pick::Mod => input.set_accept(".rbm"),
         Pick::ModsFolder => {
             input.set_multiple(true);
@@ -801,7 +806,7 @@ const PARALLEL_CHECKS: usize = 128;
 /// Reads the picked `files` into the memory file system.
 async fn read_picked(kind: Pick, files: Vec<web_sys::File>) -> Result<Picked, String> {
     match kind {
-        Pick::Song | Pick::Mod | Pick::CopySong => {
+        Pick::Song | Pick::Mod | Pick::CopySong | Pick::AddMergeSong => {
             let f = &files[0];
             let path = Path::new(SONGS_DIR).join(safe_name(&f.name()));
             orb_cli::fs::write(&path, &bytes_of(f).await?).map_err(|e| e.to_string())?;
@@ -809,6 +814,8 @@ async fn read_picked(kind: Pick, files: Vec<web_sys::File>) -> Result<Picked, St
                 Picked::Song(path)
             } else if kind == Pick::CopySong {
                 Picked::CopySong(path)
+            } else if kind == Pick::AddMergeSong {
+                Picked::AddMergeSong(path)
             } else {
                 Picked::Mod(path)
             })
@@ -1646,6 +1653,7 @@ impl crate::app::App {
         match p {
             Picked::Song(path) => self.web_open_song(&path),
             Picked::CopySong(path) => self.copy_patterns_from(&path),
+            Picked::AddMergeSong(path) => self.add_merge_source(&path),
             Picked::OpenNow(path) => self.web_fetch_and_open(&path),
             Picked::DeckLoad(path) => self.web_fetch_and_open_deck(&path),
             Picked::Demo(path) => self.web_demo_of(&path),

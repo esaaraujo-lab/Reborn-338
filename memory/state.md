@@ -1,3 +1,19 @@
+## 2026-12-08 (Mesclar .rbs — branch `mesclar-rbs`, em andamento)
+
+- Ordem do Elton (15:12): "Sim, cria a frente do Mesclar.rbs" (doc task T-CUR-M1 da Curereca). Refinamentos: 15:13 o merge tem a opção do QUE mesclar (ex. 303-1 de um RBS na 303-2 do outro, mapeamento cruzado); 15:15 cada máquina de destino pode vir de um arquivo diferente; 15:16 "Pode extrapolar e aumentar a mesclagem com mais opções". 15:29 correção: a importação por máquina JÁ EXISTE (o diálogo "qual 303" dos singles) — o Mesclar DEVE reutilizar esse mecanismo, não criar um caminho paralelo.
+- Verificação do reuso (código lido): o merge NÃO duplica o mecanismo D7 de forma que justifique refactor para `single::filter` — `single::filter` é carregamento de música inteira para um plugin single, não copia uma máquina para dentro de uma música já aberta, não faz mapeamento cruzado de drums nem multi-arquivo; orb-ui NÃO pode chamar `orb-plugin::single` (dependência circular). O merge reutiliza o que é aplicável: `session::open_bytes` (parse, nunca carrega) + `Engine::copy_machine` (payload + track, com guarda do pool) + o conceito de seleção D7 generalizado para ComboBoxes por fileira (arquivo, máquina). Lacuna registrada: o merge não enumera os módulos RACK como fontes (o `instances_of` do D7 faz); o motor de cópia trabalha só com `Device`s fixos. O que o mecanismo existente NÃO cobre: importar 808+909 juntas num só comando; cruzamento 303-1 → 303-2; fontes multi-arquivo; copiar para dentro de uma música já aberta.
+- Decisão do Elton (16:28): "Sim, aproveita os três na nossa" — adotados os três itens do Mesclar da Curereca (commit `66ed7aa`, branch `rebirth-curereca`, leitura autorizada 16:26), portada SÓ A LÓGICA, sem o rebranding (sem o título "Rebirth Curereca — mesclar .rbs", sem a doc `suite.md`, sem a restrição a só-plugin). O desenho multi-arquivo/cruzado foi MANTIDO (estritamente mais capaz que o 1:1 de arquivo único da Curereca): (1) RFXD (rack dedicado) segue a máquina nos dois sentidos — a máquina mesclada toma o rack da outra, e perde o nosso quando a outra não tem; (2) RKIT (kit explícito) só quando a outra tem — traz o kit da outra só se ela tiver um explícito; (3) FX master como opção — checkbox para trazer delay/PCF/dist/comp + tracks + master level/ids da outra. Também: opção "salvar como novo (`A + B.rbs`)" além do in-place (padrão, com Undo); recusa explícita de 1.x com a mensagem da Curereca ("a mescla precisa de um .rbs; músicas do ReBirth 1.x não mesclam ainda").
+- Mudanças (branch `mesclar-rbs`, base main `18bbfc8` após rebase 2026-12-09 (era `d5d4cab`), HEAD (merge sobre o commit copy-patterns rebaseado; branch pushed após o rebase; sem push no main nem deploy)): `copy_patterns.rs` — diálogo `CopyDialog` com fontes multi-arquivo, mapeamento por fileira, opções sequence/knobs/tempo/master_fx/save_as_new; `read_source` com recusa 1.x e RFXD/RKIT da fonte; `merged_rfxd` (regra pura, testada); `apply_copy` com comandos CopyMachine para máquinas + FX master + patch do mixer, RFXD no painel (rack-modular) + envio do settings box, RKIT com reload dos kits ao vivo, Undo com fx/rkit/dedicated, save-as-new via browser/picker; `menu.rs` — `Undo` com `tempo`/`shuffle` `pub(crate)` + campos `fx`/`rkit`/`dedicated`, e o `undo()` restaura FX, kit e racks; `link.rs` — `Link::set_device_payload`; `app.rs` — `open_browser_named`; `orb-player` — `CopyMachine` aceita Delay/Distortion/Pcf/Compressor/Mixer. Limitações: sampler/707 NÃO é destino de merge (v2, como no copy-patterns); RFXD só no build com `rack-modular` (o painel não tem racks sem ele — o `merged_rfxd` puro é testado no build padrão); master FX e tempo vêm da primeira fonte; o merge não enumera módulos RACK como fontes.
+- Gates: rodar uma vez no código final (log `~/workspace/mesclar-rbs-gates.log`): fmt (nightly-2026-10-18), wasm check (`orb-ui --lib`), clippy `-p orb-ui -p orb-cli --all-targets -- -D warnings`, `cargo test -p orb-ui --lib`, `cargo test -p orb-cli`, `corpus_golden` 4/4, integração `--no-fail-fast` só as 9 conhecidas, `frame_cost` 1/1. Correção do script de gates: o `frame_cost` é teste de INTEGRAÇÃO (`crates/orb-ui/tests/frame_cost.rs`, doc: `cargo test -p orb-ui --test frame_cost`), não teste de lib — a linha antiga (`--lib frame_cost`) casava 0 testes; corrigida para `--test frame_cost`.
+- Correção do motor (2026-12-08 noite, `crates/orb-engine/src/frame/mod.rs`, `Engine::copy_machine`): o teste `copy_machine_brings_patterns_track_and_live_params` falhava (pré-existente no `a10dee1`, nunca verificado por gates — esta frente não tocava orb-engine antes): o `replace_track` apagava a cópia de parâmetros tick-0 da track de destino (os params do pattern-mode que o `Engine::new` insere via `init_track`/`insert_pattern`, slot 8), e um load NÃO toca nela. Correção: o `copy_machine` agora reconstrói a track na ordem de um load — os eventos tick-0 do destino primeiro (ordenados por ctrl, para caírem na ordem do `init_track`), depois os eventos do arquivo (que substituem o mesmo ctrl no lugar). A guarda do pool passou a contar também os eventos tick-0 preservados (`events.len() + tick0.len() + 1 > free`). Teste: `cargo test -p orb-engine --test copy_machine` 3/3 (antes 2/3). Sem tocar no `copy_machine_without_a_track` (track intacta quando `events` é `None`).
+- Falta: gates finais no código final → commit único → QC (qc-reborn-338 + dev master) → revisor independente → merge → deploy → verificação ao vivo.
+- Gates finais (log `~/workspace/mesclar-rbs-gates.log`, 2026-12-09 01:10–01:37Z): fmt exit 0; wasm check limpo; clippy limpo; orb-ui lib 279 passed, 0 failed, 1 ignored; copy/merge 8 passed; orb-cli 5 passed; engine copy_machine 3 passed; corpus_golden 4/4; integração só as 9 conhecidas (part_textures 1 `the_textures_of_a_size_left_behind_are_dropped`, skin 2, wired 6 — nomes idênticos a `~/workspace/ui-known9.log`, conferidos um a um; o log das gates truncava a seção de integração com `tail -30`, por isso part_textures/skin foram re-rodados à parte); frame_cost 1 passed (teste de integração, `--test frame_cost`).
+- Gates pós-rebase (log `~/workspace/mesclar-rbs-gates.log`, 2026-12-09 05:02–06:57Z): fmt exit 0; wasm check limpo; clippy limpo; orb-ui lib 285 passed, 0 failed, 1 ignored; orb-ui lib rack-modular 285 passed, 0 failed, 1 ignored; copy/merge 8 passed; orb-cli 5 passed; engine copy_machine 3 passed; corpus_golden 4/4; integração só as 9 conhecidas (part_textures 1, skin 2, wired 6 — os 6 wired com os mesmos nomes da base); frame_cost 1 passed. Dois restarts da VM mataram a corrida do script (04:01Z e 06:10Z); os dois últimos passos (integração + frame_cost) foram rodados pelo script final `~/workspace/mesclar-rbs-gates-final.sh`. O orb-ui lib subiu 279 → 285 com o rebase (testes novos do main).
+- Commit único ("ui,engine,player: merge .rbs songs across files and machines", 60 caracteres), sobre o commit copy-patterns rebaseado; 9 arquivos, +1087/−159 (era +1066/−159 antes do rebase — +20 linhas no `state.md` pela preservação dos dois lados no conflito e +1 linha com as gates pós-rebase); árvore limpa; branch pushed, sem push no main nem deploy.
+- QC APROVADO (qc-reborn-338 + dev master, 2026-12-08 noite): ordens do Elton cumpridas (15:12 criar, 15:13 mapeamento cruzado, 15:15 multi-arquivo, 15:16 extrapolar opções, 15:29 reutilizar importação por máquina, 16:28 três itens Curereca + save-as-new + recusa 1.x); gates acima; corpus 4/4; skins intocadas; regras do repo (commit único, assunto ≤72, sem #N, sem push/deploy, state.md atualizado); sem regressões; limitações registradas (RACK como fonte, sampler/707 v2) sem decidir pelo Elton.
+- Revisor independente DEVOLVER (4 defeitos: Undo do RKIT quando o destino não tinha kit, Undo do RFXD idem, erro de digitação na mensagem 1.x, state.md desatualizado); correções da revisão amendadas neste commit (mesmo commit, sem mexer no commit copy-patterns).
+- Re-revisor independente MERGE (2026-12-09: D1–D4 corrigidos com evidência + build `rack-modular` corrigido; testes 279/0/1 nos dois builds no `6b2da21`). Falta: merge → deploy → verificação ao vivo.
+
 ## 2026-12-08 (pagina-skins — branch `pagina-skins`, base main `15afa10`, QC DEVOLVER corrigido, pronto para revisor)
 
 - Ordem do Elton (08/12 23:33): "Atualiza a página com as novas skins e links de download dos instaladores."
@@ -46,6 +62,7 @@
 - Verificação (testes existentes da branch, a rodar nos gates): `recording_a_part_change_in_song_mode_writes_a_song_event`, `recording_a_knob_move_in_song_mode_writes_a_song_event` (bd_level + F2 não gravado), `apply_sampler_song_bar_switches_pattern_and_knobs`, `smpl_v3_round_trips_the_707_song_section`, `smpl_v3_with_no_song_events_writes_back_as_v1`.
 - Gates PASS (log `~/workspace/707-automacao-integracao-gates.log`): art check 628×3 0 problemas; fmt 0; wasm check 0; clippy 0; clippy_wasm (orb-web) 0; engine 0 (335 lib + demais binários, 0 falhas); orb-ui lib **277/0/1** (271 da base + 6 novos de song); orb-cli **112**; corpus_golden **4/4**; integração `--no-fail-fast` só as 9 conhecidas (1 part_textures + 2 skin + 6 wired, nomes idênticos a `~/workspace/ui-known9.log`, lista não cresceu); frame_cost 1/1. QC (skill qc-reborn-338) **APROVADO** com a ressalva do fader do MIX (abaixo): roadmap ok, plano verificado com evidência, compatibilidade ok (corpus 4/4, SMPL v3 sem eventos escreve v1), skins ok (Classic intacta; 707 nas duas skins modernas), um commit, state.md atualizado, sem regressões, Decide do MIX registrado. Ressalva: a VM reiniciou no meio dos gates (18:02, up 1 min) e interrompeu o clippy — refeito do zero após o restart; as frentes vst3-lacunas e barra-transporte rodaram Cargo em paralelo em vários momentos (a espera por VM quieta passou de 2h) — os gates rodaram com `CARGO_BUILD_JOBS=1` e os resultados são os mesmos da base.
 - Falta: QC → revisor → merge → deploy → verificação ao vivo (música antiga com sampler soa igual no pattern 0; gravar parte + knob da 707 em song mode e confirmar repetição no bar e persistência).
+
 ## 2026-12-08 (808-alinhamento — branch `808-alinhamento`, gates verdes, QC APROVADO, aguardando revisor)
 
 - Ordem do Elton (08/12 16:07, foto do celular `~/workspace/user/files/ba4374c4-c380-4127-816d-f4643b587b92_0_eu7m.jpg`): "E notei um desalinhamento. Os knobs do 808 estão desalinhado com as serigrafias."
@@ -126,6 +143,7 @@
 - Verificação ao vivo OK (17:29–17:36, browser task): Modern padrão (?skin=modern, 303s RBR 303 + 909 RBR 909 + 707 SAMPLER juntos, FX horizontal no topo); Classic (?skin=classic, layout OpenRB modern, 4 fileiras, efeitos em coluna vertical à direita, SEM FX horizontal, SEM sampler, marca REBORN 338); Classic Modern (?skin=classic-modern, 5 fileiras 303-1/303-2/707/808/909, efeitos + Mixer à direita, sem FX horizontal); menu View oferece as 3 e a troca funciona; rotas antigas /web-303/, /web-909/, /web-707/ redirecionam para /web/.
 - RESSALVAS (defeitos menores, não bloqueantes, viram frente de conserto): (1) `?skin=bogus` NÃO mostra erro visível — carrega Modern silenciosamente e reescreve a URL para ?skin=modern. O código retorna Err (`settings.rs: from_load`), mas o chamador (`web.rs:1222-1231`) só grava um aviso no console e cai para Modern sem avisar o usuário. (2) No Classic e no Classic Modern, alguns rótulos da coluna direita de efeitos/mixer ficam cortados/truncados (DIST parcialmente cortado, textos CH sobrepostos) e o gráfico "ReBirth RB-338 2.0 Original Edition" sobre a fileira de bateria à direita cobre parte dos controles.
 - Itens skins CONCLUÍDOS (revisor + QC + gates + merge + deploy + verificação ao vivo, com as 2 ressalvas acima). Próximo: rádio-catalogo (gates do rebase rodando), depois 707-padrão (rebase + gates + merge).
+
 ## 2026-12-07 (rádio usa o estilo do catálogo — gates do rebase, base `c8ebc2a`)
 
 - Branch `radio-catalogo` HEAD `c074b3c` (`ui: radio uses the catalog style`, commit único), rebaseada sobre o main `c8ebc2a` (que inclui as skins unificadas). Único delta vs o rebase anterior (`b960e81`): o código das skins (que passou nos próprios gates). Rebase limpo, sem conflitos.
@@ -176,6 +194,7 @@
 - Merge no main por fast-forward `c979e80..e43b1b1`; deploy Pages run 47864921007 (success, head e43b1b1).
 - Verificação ao vivo OK (13:24–13:26, browser task): app carrega, rack completo sem erros; View > DJ LIVE abre; dois decks com LOAD/PLAY/CUE/SYNC, pitch −/+ (190.0 no A, 0.0 no B), waveform e GAIN; XFADE + MASTER no centro; modos Simples (padrão, decks empilhados) e Reborn (dois racks lado a lado) funcionam; LOAD no Deck A carrega "4- Binha.rbs" (Elton Matic, 190 BPM, 267 bars, paused, not synced), waveform preenchida, URL com ?song=. Console não lido diretamente — nada de errado na tela.
 - Item DJ LIVE P3 CONCLUÍDO (revisor + QC + gates + merge + deploy + verificação ao vivo). Próximo: BCD3000 rebase/integração (DeviceParam sem consumidor até aqui), depois P4/P5/P6 (AUTO MIX).
+
 ## 2026-12-07 (Rádio usa o estilo do catálogo — branch `radio-catalogo`)
 
 - Decisão do Elton (07/12 12:57, resolve o Decide aberto do fix do rádio): o rádio usa o estilo do catálogo (USRI+nome), não a inferência própria (pasta/título/BPM). O filtro do rádio e o do catálogo passam a concordar, seguindo a regra v2 (BPM não atribui estilo).
@@ -277,6 +296,7 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   mataram as rodadas 11 e 15 (SIGTERM); re-rodar do cache quente.
 - Próximo: revisor independente → merge → deploy → verificação ao
   vivo (ficam com o supervisor; não lançar revisor/merge/deploy aqui).
+
 ## 2026-12-07 (707 padrão no lugar do sampler — branch rbr-707-padrao — no main)
 
 - O quê: a fileira do sampler 3-M4T1C vira a bateria TR-707 padrão no rack (Elton 09:49
@@ -391,6 +411,7 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
 - Revisor independente: MERGE (7/7 itens com evidência). QC: APROVADO (clip lib 45/45 com `--features orb-ui/app`, fmt pinado, wasm lib check OK; orb-ui com as 9 conhecidas). Observação do QC: o registro de gates no `state.md` não é reproduzível como escrito (o single sem feature falha no assert `KIND_COUNT == 1`) — corrigir o registro, não o código.
 - Atenção: `cargo test -p orb-plugin --lib` sozinho NÃO compila (`orb-ui` precisa de eframe) — usar `--features orb-ui/app` (workaround documentado). Os 7 vermelhos pré-existentes (web_loopback 4, no_alloc 2, texture_free 1) continuam fora desta frente.
 - Depois do deploy, verificar ao vivo: o webapp abre sem regressão (o Fluxo A é do plugin, não muda a UI web).
+
 ## 2026-12-06 (RBR 707 — F2 sequenciador, frente `sampler-707-f2`, em andamento)
 
 - Ordem do Elton (22:48): "Pode prosseguir com essas correções" (o 707 novo é só
@@ -688,6 +709,7 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   por SIGTERM (VM reiniciou no meio do build); passou na 2ª tentativa.
 - Merge da `merge-bitcrusher-meters` sobre o main `90d7d66`. Deploy do Pages
   fica com o supervisor (não foi feito aqui).
+
 ## 2026-12-06 (Análise dos Actions dos outros repos — iterar até os executáveis)
 
 - Ordem do Elton (06/12/2026 13:06): analisar os Actions dos OUTROS repos
@@ -919,6 +941,7 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   fmt pinned, clippy nos crates tocados, `cargo test -p orb-plugin -p orb-plugin-single
   -p orb-player -p rbs -p orb-engine` (+ `corpus_golden`), wasm lib gate se orb-ui tocado
   (foi: `cargo check -p orb-ui --lib --target wasm32-unknown-unknown`), QC skill.
+
 ## 2026-12-06 (Suíte VST3, item 13 do plano sequencial — frente `vst3-suite`)
 
 - Spec do Elton (06/12 12:32, confirmada "Tá correto" 12:37): 5 plugins — 4
@@ -954,6 +977,7 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   fileira (o separado mostra o painel inteiro por enquanto), instalador
   (Fase 5, só o `cargo xtask bundle` por feature), arrastar multi-ficheiro
   (Fase 3), input dos CCs novos sem o `Command::DedicatedFx` (entra aqui).
+
 ## 2026-12-06 (Integração da landing page com o rack atual no main)
 
 - Ordem do Elton (06/12/2026 11:51): atualizar a página do gh Pages com a nossa
@@ -1154,6 +1178,7 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
 - Atenção: a VM resetou no meio da tarefa (uptime 0) e matou 2 rodadas de
   testes por SIGTERM — o progresso já estava no remoto (ordem do Elton
   16:12). Testes longos: rodar um alvo por vez, com `CARGO_BUILD_JOBS=1`.
+
 ## 2026-12-06 (Integração do 808 MIX-only no main — item 4)
 
 - **Continuação:** a frente anterior parou porque o sistema bloqueou a consulta
@@ -1284,6 +1309,7 @@ next agent's takeaway. Read this file at session start; do not re-derive what is
   sem placa; PATTERN, painel central e steps intocados.
 - **Não feito:** `scripts/qc.sh --ui` (VM sem ALSA headers — fica para o parent).
   Deploy no Pages NÃO feito (integração + deploy com o parent).
+
 ## 2026-12-06 (Integração do preenchimento da 808 no main — item 3b)
 
 - **O que é:** rebase do `808-preenchimento-orb` (`8da07d7`, 1 commit, revisor MERGE 02:19,
@@ -1333,6 +1359,7 @@ termina 358,6, MIX em 538 → vão de 179,4 px). Correção da ordem 14:51: a 80
 NÃO é a referência — o padrão é a **808 do ORB**.
 
 ## Derivação (tudo ×448/366 = 1,224 sobre a geometria do ORB, NUNCA sobre as
+
 ## coords atuais — elas já não são as do ORB)
 
 - LEVEL: ORB local 14+29,5j → 17,1+36,1j (último 414,3, termina 520,3 abs).
@@ -1823,6 +1850,7 @@ como consequência do tamanho fixo da parte, precedente da 909).
 - **Para o próximo (fiação):** ver o plano, § "Fiação (fora do escopo)" — os
   ids são `tr808.flip`, `tr808.mute1..11`, `tr808.solo1..11`, `tr909.flip`,
   `tr909.mute1..11`, `tr909.solo1..11`, `mix808.*`, `mix909.*`.
+
 ## 2026-12-05 (3-M4T1C como 909 — Passos 2 a 6; branch sampler-909-engine)
 
 - **Passo 2 — painel novo + dono do estado** (`59a4547` + `e7f4d92`):
@@ -2191,6 +2219,7 @@ como consequência do tamanho fixo da parte, precedente da 909).
   tem um travessão). Instalação e primeiro uso no celular do dono ainda
   NÃO validados — sem emulador/dispositivo nesta VM; validar após o
   primeiro build (ver `android/README.md`).
+
 ## 2026-12-04 (sampler: formatos de importação do 3-M4T1C)
 
 - **Ordem do dono** (04/12 08:14): testar o sampler carregando samples de WAV,
@@ -3352,6 +3381,7 @@ implementing:
   bars).
 
 ## Interaction design: rack menus, VSTi slots, pattern editor per plugin
+
 ## (owner's decision 2026-12-03 18:12 — APPROVED, move to implementation)
 
 1. **Add instrument / rack:** right-click on the rack (empty slot or background)
@@ -3822,6 +3852,7 @@ implementing:
   re-salvo como `.rbsx` mantém header v1 (sem migração no Reborn; o ORB migra
   ao ler). Reabertura no ORB verificada por identidade de formato (mesmo header,
   linhas e pad par do `encode` do ORB, com asserts nos testes), não rodando o ORB.
+
 ## Rádio web: bug da próxima música + filtro por estilo (task-340, Elton 2026-12-04 13:13)
 
 - **O bug.** O modo rádio não tocava a próxima música na build web. Causa raiz: a
@@ -4499,6 +4530,7 @@ Verificação ao vivo pendente (pai, após merge + deploy): Options >
 Master com som tocando — os 6 medidores (L, R, 303-1, 303-2, 808, 909)
 acendem por segmento conforme o nível, CLIP acende no overload, e o LED
 CRUSH acende com o bitcrusher ligado.
+
 ## Fix LED do sampler 3-M4T1C — MIX activity apagado com o sampler ativo (branch `fix-sampler-led`, 06/12/2026)
 
 Ordem do Elton (06/12 15:45, screenshot `~/workspace/user/files/1000476164_1_13i5.jpg`): o sampler já inicia aberto com o kit padrão — certo — mas o LED indicador dele mostra desativado enquanto ele está ativo e tocando; as outras máquinas mostram o LED verde aceso na mesma tela.
@@ -4532,6 +4564,7 @@ Exclusão: `songs/propellerheads.se/1999` (104 arquivos) via novo `--exclude-dir
 Gates no branch: `cargo test -p orb-cli` 109/109 (inclui o novo `owner_and_excluded_dir`); clippy limpo; fmt pinado OK. QC APROVADO. Revisor independente MERGE sem defeitos (confirmou repos e contagens na API do GitHub; gates não re-rodados por ele — verificação de risco bloqueou a execução no branch — lógica do teste novo conferida por leitura; QC sem registro escrito no branch, observação de processo).
 
 Integração (06/12/2026): rebase sobre main `e6f5ca4` sem conflitos (novo HEAD `3233e8f`, diff vs main só os 7 arquivos da maquinaria do web-index + docs + workflow + clone script). Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo ficam com o supervisor.
+
 ## 2026-12-06 (Modo foco no mobile — item 26 do plano, branch `fix-focus-mobile`)
 
 Ordem do Elton 15:25, screenshot `~/workspace/user/files/1000476163_0_gfam.jpg`:
@@ -4617,6 +4650,7 @@ Back" ou dois toques.
 ## Integração (06/12/2026): fix do foco no mobile — branch fix-focus-mobile
 
 Rebase sobre main `2f8bd4d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `fecab7c` (diff vs main só os 4 arquivos do fix: `app.rs`, `interaction.rs`, `focus_mobile.rs`, `state.md`). Revisor independente MERGE sem defeitos (causa raiz confirmada no screenshot e no código — fileira 592×115, borda direita ~2052 px numa tela de 2048; `FOCUS_MARGIN = 16.0` = `embed::MARGIN_X`, mesma constante; gates reconciliados: lib 246/0/1, 9 conhecidos idênticos à base). QC APROVADO. Observação de processo: o registro de QC no branch cita só `qc-reborn-338`, sem menção à skill de dev — a substância dos gates é a da lista da skill de dev, falta a citação; anotado aqui. Merge no main por fast-forward deste branch; deploy Pages e verificação ao vivo no celular (retrato e paisagem) ficam com o supervisor.
+
 ## DJ LIVE fase P3 — visão DJ (branch `dj-live`, a partir de `31c2c8f`)
 
 A frente anterior fez só o layout do pitch (§2.3/§7 do spec) + o rebase
@@ -4643,6 +4677,7 @@ e o que ficou para depois em `memory/dj-live-integracao.md` §P3.6.
 ## Integração (06/12/2026): RBR 707 F1 (visual) — branch sampler-707-visual
 
 Rebase sobre main `969f797` (limpo, sem conflitos); novo HEAD `02db6f6` (diff vs main só os 74 arquivos da F1: arte vetorial 707, variante Theme::Sampler707, rota própria /web-707/). Revisor independente MERGE sem defeitos (9/9 itens conferidos com evidência — rota própria, nome RBR 707, arte vetorial, motor intocado, layout.tsv sem diff, bug KNOB_* corrigido, every_section_has_its_row provado pré-existente por código, gates conferidos incl. fmt re-rodado pelo revisor; observações: state.md erra a aritmética "247 + 2 novos" — base 246, 3 testes novos, 249/0/1 certo; clippy host e test de orb-engine/rbs não rodados, lacuna de registro). QC APROVADO (implementador; gates: fmt/check/wasm/clippy limpos, orb-ui lib 249/0/1, 9 conhecidas inalteradas, corpus_golden 4/4). Merge no main por fast-forward deste branch; deploy Pages run 47712918849 (success, head 02db6f6); verificação ao vivo fica com o supervisor (View > RBR 707, ?skin=sampler-707, /web-707/).
+
 ## 2026-12-06 (Elton Matic em primeiro na escolha — branch `elton-matic-first`)
 
 Ordem do Elton 18:31: na lista de músicas/coleção SONGS, a pasta `songs/Elton Matic/` aparece em primeiro lugar, antes das outras pastas. As 19 já estão no repo (commit `f79013b`, `songs/Elton Matic/`, 19 arquivos).
@@ -4660,6 +4695,7 @@ Como verificar (quando o deploy sair): File > Open from Collection, a pasta `Elt
 ## Integração (06/12/2026): Elton Matic em primeiro — branch elton-matic-first
 
 Rebase sobre main `0fb500d` (conflito trivial em `memory/state.md`, resolvido mantendo as duas seções); novo HEAD `28c8b86` (diff vs main só os 4 arquivos: sort em `browser.rs`, inicializador em `collection.rs`, teste novo, `state.md`). Revisor independente MERGE sem defeitos (4/4 itens com evidência; gates reconciliados: browser 30/30, lib 247/0/1, fmt exit 0, 9 conhecidos; observações: wasm lib não re-executado pelo revisor; pin exato e case-sensitive). QC APROVADO. Merge no main por fast-forward; deploy Pages e verificação ao vivo ficam com o supervisor.
+
 ## Catálogo por estilo na UI — branch catalogo-estilos (base main `969f797`)
 
 Pedido do Elton (06/12/2026 19:22, com foto do diálogo "Open song"): as músicas

@@ -67,8 +67,11 @@ pub enum Mode {
     ExportStandardRbs,
     /// An existing `.rbm` mod.
     ChooseMod,
-    /// A `.rbs` song to copy patterns from (File > Copy Patterns from Another Song...).
+    /// A `.rbs` song to merge patterns from (File > Merge .rbs...).
     CopyPatterns,
+    /// A further `.rbs` song to add to the open merge dialog (its "Add source
+    /// file..." button).
+    AddMergeSource,
 }
 
 impl Mode {
@@ -83,15 +86,18 @@ impl Mode {
             Mode::Export => "Export audio",
             Mode::ExportStandardRbs => "Export standard .rbs",
             Mode::ChooseMod => "Choose mod",
-            Mode::CopyPatterns => "Copy patterns from",
+            Mode::CopyPatterns => "Merge .rbs",
+            Mode::AddMergeSource => "Add a source song",
         }
     }
 
     fn button(self) -> &'static str {
         match self {
-            Mode::OpenSong | Mode::OpenDeck(_) | Mode::ChooseMod | Mode::CopyPatterns => {
-                "Open"
-            }
+            Mode::OpenSong
+            | Mode::OpenDeck(_)
+            | Mode::ChooseMod
+            | Mode::CopyPatterns
+            | Mode::AddMergeSource => "Open",
             Mode::SaveSong => "Save",
             Mode::Export | Mode::ExportStandardRbs => "Export",
         }
@@ -408,7 +414,11 @@ impl Browser {
     /// The extensions the mode lists (lowercase).
     fn extensions(&self) -> Vec<&'static str> {
         match self.mode {
-            Mode::OpenSong | Mode::OpenDeck(_) | Mode::SaveSong => vec!["rbs", "rbse", "rbsx"],
+            Mode::OpenSong
+            | Mode::OpenDeck(_)
+            | Mode::SaveSong
+            | Mode::CopyPatterns
+            | Mode::AddMergeSource => vec!["rbs", "rbse", "rbsx"],
             Mode::ExportStandardRbs => vec!["rbs"],
             Mode::Export => vec![self.format.extension()],
             Mode::ChooseMod => vec!["rbm"],

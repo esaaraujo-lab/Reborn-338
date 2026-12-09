@@ -285,8 +285,7 @@ pub struct App {
     /// The question of Edit > Initialize Song from Pattern Mode is open
     /// ([`App::init_song_ui`]).
     pub(crate) confirm_init: bool,
-    /// File > Copy Patterns from Another Song...: the dialog, when open
-    /// ([`App::copy_patterns_ui`]).
+    /// File > Merge .rbs...: the dialog, when open ([`App::copy_patterns_ui`]).
     pub(crate) copy_dialog: Option<crate::copy_patterns::CopyDialog>,
     /// The unsaved-changes prompt's rectangle as last drawn (for tests).
     pub(crate) prompt_rect: Option<Rect>,
@@ -1099,6 +1098,12 @@ impl App {
     /// for a song.
     pub fn open_browser(&mut self, mode: Mode) {
         self.browser = Some(Browser::new(mode, &self.settings));
+    }
+
+    /// Opens the file browser for `mode` with the file name `name` filled in (the
+    /// merge's "save as new": the suggested name is `A + B.rbs`).
+    pub fn open_browser_named(&mut self, mode: Mode, name: &str) {
+        self.browser = Some(Browser::new(mode, &self.settings).with_name(name));
     }
 
     /// Opens the file browser for `mode` in the folder `dir` (the web's collections, task-174),

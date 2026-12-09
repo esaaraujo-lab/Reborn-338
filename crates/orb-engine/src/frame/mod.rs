@@ -2003,10 +2003,24 @@ impl Engine {
         events: Option<&[song::TrackEvent]>,
     ) -> Result<(), LoadRefused> {
         let t = device.id() as usize;
+        // a load leaves the destination track's tick-0 parameter copy alone (it is
+        // the pattern-mode params the device was built with, slot 8), so the copy
+        // rebuilds the track in a load's order: the destination's tick-0 events
+        // first, then the file's, which replace the same controller in place
+        let mut tick0: Vec<(u8, u8)> = Vec::new();
         if let Some(events) = events {
+            tick0 = self
+                .frame
+                .seq
+                .events(t)
+                .iter()
+                .filter(|e| e.tick == 0)
+                .map(|e| (e.ctrl, e.value))
+                .collect();
+            tick0.sort_by_key(|&(ctrl, _)| ctrl);
             let old = self.frame.seq.events(t).len();
             let free = self.frame.seq.free_nodes() + old;
-            if events.len() + 1 > free {
+            if events.len() + tick0.len() + 1 > free {
                 let r = LoadRefused {
                     track: t as u8,
                     first: 0,
@@ -2019,7 +2033,14 @@ impl Engine {
         }
         self.device_data(device, payload);
         if let Some(events) = events {
-            debug_assert!(self.frame.seq.replace_track(t, events));
+            debug_assert!(self.frame.seq.replace_track(t, &[]));
+            let mut track = self.frame.seq.track_mut(t);
+            for (ctrl, value) in tick0 {
+                track.insert(0, ctrl, value);
+            }
+            for e in events {
+                track.insert(e.tick as i32, e.ctrl, e.value);
+            }
         }
         self.relocate();
         Ok(())

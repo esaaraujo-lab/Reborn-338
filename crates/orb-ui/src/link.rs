@@ -873,6 +873,19 @@ impl Link {
         self.fill_views(panel);
     }
 
+    /// The device's data block into the panel's controls (the merge's master FX and
+    /// its Undo): the same adopt as [`Link::set_machine_payload`], for a device that
+    /// is not a pattern row — the delay, distortion, PCF, compressor and mixer. The
+    /// panel adopts only the controls it holds; the engine still gets the whole
+    /// block through the command.
+    pub fn set_device_payload(&self, device: Device, payload: &[u8], panel: &mut Panel) {
+        for (id, &(dev, c)) in &self.controls {
+            if dev == device && (c as usize) < payload.len() {
+                panel.set_knob(id, payload[c as usize] as i32);
+            }
+        }
+    }
+
     /// The open song built again for a new audio worklet ([`Port::reconnect`], task-329):
     /// `song`, the open song as Save writes it, with the open song's kit. Nothing is sent: the
     /// caller reconnects only when this succeeds, then queues the engine with [`Link::reload`].

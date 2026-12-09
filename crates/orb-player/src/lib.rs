@@ -263,9 +263,10 @@ pub enum Command {
     /// Copy one pattern machine from another song into the open one (the File menu's
     /// copy-patterns command, [`Engine::copy_machine`]): the machine's data block (patterns
     /// + params, as song msg 41) and, when `events` is `Some`, its whole track (a replace).
-    /// `snapshot` is the Undo snapshot, made off the audio thread and carried by the first
-    /// of the copy's commands when any machine replaces its track (`None` otherwise and on
-    /// the later machines); the engine keeps it for [`Command::UndoInit`], as
+    ///
+    /// The `snapshot` is the Undo snapshot, made off the audio thread and carried by the
+    /// first of the copy's commands when any machine replaces its track (`None` otherwise
+    /// and on the later machines); the engine keeps it for [`Command::UndoInit`], as
     /// [`Command::InitSong`] does.
     CopyMachine {
         machine: CopyMachine,
@@ -768,7 +769,16 @@ impl Player {
         if let Command::CopyMachine { machine, .. } = &c
             && (!matches!(
                 machine.device,
-                Device::Tb303_1 | Device::Tb303_2 | Device::Tr808 | Device::Tr909
+                Device::Tb303_1
+                    | Device::Tb303_2
+                    | Device::Tr808
+                    | Device::Tr909
+                    // the merge's master FX (its four FX units and the mixer patch)
+                    | Device::Delay
+                    | Device::Distortion
+                    | Device::Pcf
+                    | Device::Compressor
+                    | Device::Mixer
             ) || machine.payload.len() != machine.device.data_len())
         {
             return Err(c);
@@ -1020,10 +1030,10 @@ impl Audio {
                 }
             }
             Command::CopyMachine { machine, snapshot } => {
-                if let Some(s) = snapshot {
-                    if let Some(old) = self.target().keep_undo(s) {
-                        self.throw(Garbage::Pool(old));
-                    }
+                if let Some(s) = snapshot
+                    && let Some(old) = self.target().keep_undo(s)
+                {
+                    self.throw(Garbage::Pool(old));
                 }
                 // a refused track leaves the machine as it was; the machines already
                 // copied stay, and Edit > Undo puts the whole copy back

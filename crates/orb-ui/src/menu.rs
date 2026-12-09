@@ -89,8 +89,8 @@ pub enum Answer {
 pub enum Cmd {
     New,
     Open,
-    /// File > Copy Patterns from Another Song...: the patterns of another song into the open
-    /// one ([`crate::copy_patterns`]).
+    /// File > Merge .rbs...: the patterns of other songs into the open one
+    /// ([`crate::copy_patterns`]).
     CopyPatterns,
     Save,
     SaveAs,
@@ -224,15 +224,41 @@ pub enum Cmd {
 /// `usize::MAX`, so no pattern editor keeps it).
 #[derive(Clone, Debug)]
 pub struct Undo {
-    what: &'static str,
+    pub(crate) what: &'static str,
     pub(crate) row: usize,
     pub(crate) pattern: u8,
-    bytes: Vec<u8>,
-    select: Option<u8>,
-    tracks: bool,
+    pub(crate) bytes: Vec<u8>,
+    pub(crate) select: Option<u8>,
+    pub(crate) tracks: bool,
     /// Copy-patterns: the former data block of each machine the copy wrote, by row, so
     /// Edit > Undo puts the patterns and the params back as well as the tracks.
-    machines: Vec<(usize, Vec<u8>)>,
+    pub(crate) machines: Vec<(usize, Vec<u8>)>,
+    /// Merge .rbs: the former tempo and shuffle, when the merge copied them from the
+    /// first source, so Edit > Undo puts them back too.
+    pub(crate) tempo: Option<u32>,
+    pub(crate) shuffle: Option<u8>,
+    /// Merge .rbs: the former master FX blocks (delay, distortion, PCF, compressor,
+    /// mixer) the merge wrote, by device, so Edit > Undo puts them back too.
+    pub(crate) fx: Vec<(orb_engine::song::Device, Vec<u8>)>,
+    /// Merge .rbs: the former explicit kit (RKIT) the merge replaced, so Edit >
+    /// Undo puts it back too. `None` when the destination had none.
+    pub(crate) rkit: Option<rbs::Rkit>,
+    /// Merge .rbs: whether the merge wrote a kit at all (a merged drum machine's
+    /// source had one), so Edit > Undo restores it even when the former kit was
+    /// `None`: without this, `None` is ambiguous between "the destination had
+    /// no kit" and "the kit was not touched".
+    pub(crate) rkit_changed: bool,
+    /// Merge .rbs: the former dedicated FX racks (RFXD) the merge replaced, so
+    /// Edit > Undo puts them back too. `None` when the destination had none. The
+    /// racks themselves live in the panel (rack-modular), so the restore is
+    /// cfg-gated. Only read with the rack-modular feature.
+    #[allow(dead_code)]
+    pub(crate) dedicated: Option<rbs::Rfxd>,
+    /// Merge .rbs: whether the merge changed the dedicated racks, so Edit >
+    /// Undo restores them even when the former racks were `None`. Only read
+    /// with the rack-modular feature.
+    #[allow(dead_code)]
+    pub(crate) dedicated_changed: bool,
 }
 
 /// The names of the four rows on the status line.
@@ -1977,6 +2003,13 @@ impl App {
                 select: None,
                 tracks: false,
                 machines: Vec::new(),
+                tempo: None,
+                shuffle: None,
+                fx: Vec::new(),
+                rkit: None,
+                rkit_changed: false,
+                dedicated: None,
+                dedicated_changed: false,
             });
         }
         changed
@@ -2013,14 +2046,60 @@ impl App {
                         payload: payload.clone().into(),
                     });
                 }
+                // the master FX the merge wrote, back to what they were
+                for (device, payload) in &u.fx {
+                    commands.push(orb_player::Command::DeviceData {
+                        device: *device,
+                        payload: payload.clone().into(),
+                    });
+                }
+                // the tempo and shuffle the merge copied, back to what they were
+                if let Some(t) = u.tempo {
+                    commands.push(orb_player::Command::Tempo(t));
+                }
+                if let Some(s) = u.shuffle {
+                    commands.push(orb_player::Command::Shuffle(s));
+                }
                 link.send(commands);
                 // the former blocks back into the mirror and the panel, as the copy put
                 // the new ones there
                 for (row, payload) in &u.machines {
                     link.set_machine_payload(*row, payload, &mut self.panel);
                 }
+                for (device, payload) in &u.fx {
+                    link.set_device_payload(*device, payload, &mut self.panel);
+                }
                 self.doc.modified = true;
                 self.status = Some(format!("{} undone", u.what));
+            }
+            // the explicit kit the merge brought, back to what it was, with the live
+            // kits reloaded for it; the flag (not the former value) says the merge
+            // wrote one, so a former `None` restores to no kit — with the live kits
+            // reloaded for the kit the song had before — instead of keeping the
+            // merged one
+            if u.rkit_changed {
+                let mut probe = rbs::Song::empty();
+                probe.rkit = u.rkit.clone();
+                self.doc.source.rkit = u.rkit.clone();
+                let kit = self.doc.kit.clone();
+                let (_, samples) = self.samples_for(&probe, kit);
+                if let (Some(samples), Some(link)) = (samples, self.link.as_mut()) {
+                    link.set_mod(samples, &mut self.panel);
+                }
+                self.doc.modified = true;
+            }
+            // the dedicated racks the merge replaced, back to what they were, with the
+            // settings box sent so the engine hears them at once; the flag (not the
+            // former value) says the merge changed them, so a former `None`
+            // restores to no racks instead of keeping the merged ones
+            #[cfg(feature = "rack-modular")]
+            if u.dedicated_changed {
+                self.apply_merged_rfxd(&u.dedicated);
+                let settings = self.sampler_settings();
+                if let Some(link) = self.link.as_mut() {
+                    link.send_extension(orb_player::Command::StudioSettings(Box::new(settings)));
+                }
+                self.doc.modified = true;
             }
             return;
         }
@@ -2160,6 +2239,13 @@ impl App {
             select: Some(p),
             tracks: false,
             machines: Vec::new(),
+            tempo: None,
+            shuffle: None,
+            fx: Vec::new(),
+            rkit: None,
+            rkit_changed: false,
+            dedicated: None,
+            dedicated_changed: false,
         });
         let (from, to) = (pattern_name(p), pattern_name(to));
         self.status = Some(format!("{row}: {from} duplicated to {to}"));
@@ -2238,6 +2324,13 @@ impl App {
             select: None,
             tracks: true,
             machines: Vec::new(),
+            tempo: None,
+            shuffle: None,
+            fx: Vec::new(),
+            rkit: None,
+            rkit_changed: false,
+            dedicated: None,
+            dedicated_changed: false,
         });
         self.status = Some(
             if song {
@@ -2430,6 +2523,7 @@ impl App {
             Mode::ExportStandardRbs => self.export_standard_rbs_to(&path),
             Mode::ChooseMod => self.choose_mod(path),
             Mode::CopyPatterns => self.copy_patterns_from(&path),
+            Mode::AddMergeSource => self.add_merge_source(&path),
         }
     }
 
@@ -2825,14 +2919,7 @@ impl App {
                 *cmd = Some(Cmd::ExportStandardRbs);
                 ui.close();
             }
-            if item_if(
-                ui,
-                self.link.is_some(),
-                "Copy Patterns from Another Song...",
-                None,
-            )
-            .clicked()
-            {
+            if item_if(ui, self.link.is_some(), "Merge .rbs...", None).clicked() {
                 *cmd = Some(Cmd::CopyPatterns);
                 ui.close();
             }
