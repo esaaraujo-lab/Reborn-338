@@ -169,7 +169,7 @@ tb303_2.note_pause	tb303_2	trigger	btn_flag_rest	429.9	255	10	15
 tb303_2.note_led	tb303_2	led	led_8_on	430.9	245.8	8	8
 mixer2.bg	mixer2	bg	bg_mixer_wide_2	456	165	70	115
 pattern_s3m.bg	pattern_s3m	bg	bg_pattern_707	16	280	70	115	
-ondamoler.bg	ondamoler	bg	bg_ondamoler_707	90	280	366	115	
+ondamoler.bg	ondamoler	bg	bg_ondamoler_707_narrow	90	280	366	115	
 mixs3m.bg	mixs3m	bg	bg_mixs3m_707	456	280	70	115
 pattern3.bg	pattern3	bg	bg_pattern_808	16	395	70	115
 tr808.bg	tr808	bg	bg_tr808_narrow_808	90	395	366	115

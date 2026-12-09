@@ -791,8 +791,10 @@ impl Panel {
             )),
             "display" => match (c.section.as_str(), c.name()) {
                 // the master's pattern and length, and a dedicated rack's (the pattern
-                // 25, the length 3 — the plates' demo values)
-                ("pcf", "pattern") => Some(ControlDefault::Number(0)),
+                // 25, the length 3 — the plates' demo values). The master's pattern
+                // is the engine's WAVE default (24, `pcf::DEFAULTS`), so the side
+                // panel does not jump from 0 on the first command.
+                ("pcf", "pattern") => Some(ControlDefault::Number(24)),
                 ("delay", "steps") => Some(ControlDefault::Number(3)),
                 (s, "pattern") if is_fx_section(s) && fx_plate(s) == Some("pcf") => {
                     Some(ControlDefault::Number(25))

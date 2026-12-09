@@ -4252,17 +4252,9 @@ fn bg_ondamoler_707(out: &mut Vec<Part>) {
         plate_edges(s, 0.0, 0.0, 518.0, 115.0);
         let frame = format!(r#"{} opacity="0.7""#, sk("#8f8f8a", 0.4));
         rect(s, 2.4, 2.4, 513.2, 110.2, 1.0, "none", &frame);
-        // the name, dark on the light plate
+        // the name, dark on the light plate (no "SAMPLER": the 707 is a drum
+        // machine now, not a sampler)
         text(s, 42.0, 11.0, "RBR 707", 8.0, St::plain("#1A1A1A"), "");
-        text(
-            s,
-            42.0,
-            19.0,
-            "SAMPLER",
-            4.6,
-            St::plain("#1A1A1A").ls(0.2),
-            "",
-        );
         // the lane pads' names, dark, over the step keys
         for (i, name) in NAMES_909.into_iter().enumerate() {
             let x = 80.8 + 23.3 * i as f32;
@@ -4365,6 +4357,138 @@ fn bg_ondamoler_707(out: &mut Vec<Part>) {
             text(s, x + 29.0, 111.0, label, 5.5, St::plain("#fbfbf8"), "");
         }
     }));
+}
+
+/// The 707's narrow face for the Classic Modern skin (366 wide, cream): the
+/// same 707 face redrawn at 366 px (never stretched) on the Classic Modern
+/// row's grid, so every label sits over its control. The 518 face squeezed
+/// into the 366 row drifted the labels left of their controls, worst the
+/// LOAD label 51 px left of its pill (Elton 2026-12-08). No "SAMPLER": the
+/// 707 is a drum machine now, not a sampler.
+fn bg_ondamoler_707_narrow(out: &mut Vec<Part>) {
+    // the narrow face for the Classic Modern skin: the same cream face redrawn
+    // at 366 px on the narrow row's grid
+    out.push(Part::new("bg_ondamoler_707_narrow", 366.0, 115.0, |s| {
+        bg_707_narrow_face(s);
+    }));
+}
+
+/// The 707's narrow face (366 wide, cream): the same 707 face redrawn at 366 px
+/// on the Classic Modern row's grid, so every label sits over its control.
+fn bg_707_narrow_face(s: &mut Svg) {
+    // the 707's cream panel: the light plate, its grain and edges
+    plate(s, 0.0, 0.0, 366.0, 115.0, "#D8D9D3");
+    grain(s, (0.0, 0.0, 366.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+    plate_edges(s, 0.0, 0.0, 366.0, 115.0);
+    let frame = format!(r#"{} opacity="0.7""#, sk("#8f8f8a", 0.4));
+    rect(s, 2.4, 2.4, 361.2, 110.2, 1.0, "none", &frame);
+    // the name, dark on the light plate
+    text(s, 42.0, 11.0, "RBR 707", 8.0, St::plain("#1A1A1A"), "");
+    // the lane pads' names, dark, over the step keys (the Classic Modern
+    // table's pads: 80 + 21 i)
+    for (i, name) in NAMES_909.into_iter().enumerate() {
+        let x = 80.0 + 21.0 * i as f32;
+        text(s, x + 4.7, 12.9, name, 5.2, St::plain("#1A1A1A"), "");
+    }
+    // the load pill's label, at its right, start-anchored: the text is
+    // center-anchored by default, which would center it at 353 and slide its
+    // left edge under the pill (the Classic Modern table's pill ends at 352,
+    // and the face's edge leaves no room for the 518 face's 10 px gap)
+    text(
+        s,
+        353.0,
+        11.4,
+        "LOAD",
+        4.6,
+        St::plain("#1A1A1A").ls(0.1).start(),
+        "",
+    );
+    // the level row's color bar under each knob, in the lane's color
+    for (x, col) in [
+        (9.0, "#e8722a"),
+        (50.0, "#e8722a"),
+        (92.0, "#e8b73a"),
+        (134.0, "#3f9e4d"),
+        (176.0, "#3f9e4d"),
+        (218.0, "#3f9e4d"),
+        (240.0, "#e8b73a"),
+        (260.0, "#e8b73a"),
+        (302.0, "#3a7bd5"),
+        (324.0, "#3a7bd5"),
+        (344.0, "#3a7bd5"),
+    ] {
+        rect(s, x - 5.0, 41.5, 10.0, 2.0, 0.5, col, "");
+    }
+    // the knob rows' divider and the instruments' names over the level row
+    rect(
+        s,
+        6.0,
+        72.0,
+        354.0,
+        0.5,
+        0.0,
+        "#1A1A1A",
+        r#"opacity="0.25""#,
+    );
+    for (x, name) in [
+        (9.0, "AC"),
+        (50.0, "BD"),
+        (92.0, "SD"),
+        (134.0, "LT"),
+        (176.0, "MT"),
+        (218.0, "HT"),
+        (240.0, "RS"),
+        (260.0, "CP"),
+        (302.0, "HH"),
+        (324.0, "CC"),
+        (344.0, "RC"),
+    ] {
+        text(s, x, 26.5, name, 4.2, St::plain("#1A1A1A"), "");
+    }
+    // the tune/decay row's titles, over each knob that has one
+    let titles: [(f32, &str); 14] = [
+        (9.0, "FLAM"),
+        (30.0, "TUNE"),
+        (50.0, "DEC"),
+        (72.0, "TUNE"),
+        (114.0, "TUNE"),
+        (134.0, "DEC"),
+        (156.0, "TUNE"),
+        (176.0, "DEC"),
+        (198.0, "TUNE"),
+        (218.0, "DEC"),
+        (282.0, "DEC"),
+        (302.0, "DEC"),
+        (324.0, "TUNE"),
+        (344.0, "TUNE"),
+    ];
+    for (x, name) in titles {
+        text(s, x, 47.5, name, 4.2, St::plain("#1A1A1A"), "");
+    }
+    // the step keys' sage window (the Classic Modern table's strip: 26..362)
+    rect(s, 21.5, 80.0, 340.5, 22.0, 2.0, "#9CA99E", "");
+    rect(
+        s,
+        21.5,
+        80.0,
+        340.5,
+        22.0,
+        2.0,
+        "none",
+        r##"stroke="#8B978C" stroke-width="0.4""##,
+    );
+    // the five function buttons under the step keys, aligned with the keys
+    for (i, label) in [
+        (0, "FLAM"),
+        (1, "LAST STEP"),
+        (2, "WEAK"),
+        (3, "ALT"),
+        (4, "SUB STEP"),
+    ] {
+        let x = 29.0 + 68.0 * i as f32;
+        rect(s, x, 103.5, 58.0, 11.0, 1.5, "#1a1a1a", "");
+        text(s, x + 29.0, 111.0, label, 5.5, St::plain("#fbfbf8"), "");
+    }
 }
 
 fn mixer_bg(out: &mut Vec<Part>) {
@@ -5132,6 +5256,7 @@ pub fn all_parts() -> Vec<Part> {
     tr909_bg(&mut v);
     ondamoler_bg(&mut v);
     bg_ondamoler_707(&mut v);
+    bg_ondamoler_707_narrow(&mut v);
     mixer_bg(&mut v);
     mix303_parts(&mut v);
     master_bg(&mut v);
