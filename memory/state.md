@@ -3,7 +3,7 @@
 - Merge: `e562cb3` (re-revisão MERGE após corrigir D1 — `state.md` citava o pré-amend `200e50a`; amend só no `state.md`, 2 linhas) → main por fast-forward (`18bbfc8..e562cb3`).
 - Deploy 1 falhou (run `48283161918`, 20s): `test_names_are_the_release_assets` — `build_site.py` gerava 13 links, mas `release-assets.sh` espera 14 (a branch adicionou os 2 tarballs de plugins Linux ao `release-assets.sh` sem adicioná-los ao site). Fix no main `712d182` (`tools: link the Linux plugin tarballs on the site`): `assets()` ganha `linux-{x64,arm64}-plugins-tar` (`OpenRB-338-Plugins-...tar.gz`, `plugins, .tar.gz`); teste atualizado (12→14 arquivos, 13→15 itens, Linux 4→6). Teste local: 5/5 OK, 15 assets.
 - Deploy 2 OK (run `48283591921`, sucesso, headSha `712d182`): build do site + deploy no Pages.
-- Falta: verificação ao vivo (browser task em andamento — landing page com os 2 tarballs de plugins + web app carregando).
+- Verificação ao vivo OK (browser task 07:44–07:45): landing page carrega sem erro (Release 2026.1209.0244); web app carrega e mostra o rack completo (REBORN 338, Tempo 140, transporte, Pattern, 2×303, 707, 808, 909, MASTER/PCF/DELAY/DIST/COMP). Os 2 tarballs de plugins, .dmg, setup.exe e AppImage NÃO aparecem na landing page — esperado: a página mostra a release rolante `standalone-latest` (5 pacotes Rebirth), não uma release com tag; os assets com tag (14, incluindo os Plugins) só aparecem quando uma release com tag for criada e o site for construído para ela. O fix `712d182` garante que essa renderização com tag está certa (o teste que travava o deploy agora passa).
 
 ## 2026-12-09 (VST3 lacunas — INTEGRAÇÃO: rebase no main `18bbfc8` + gates verdes, pronto para merge)
 
