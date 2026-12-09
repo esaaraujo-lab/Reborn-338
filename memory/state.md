@@ -1,3 +1,10 @@
+## 2026-12-09 (VST3 lacunas — MERGE + DEPLOY; verificação ao vivo pendente)
+
+- Merge: `e562cb3` (re-revisão MERGE após corrigir D1 — `state.md` citava o pré-amend `200e50a`; amend só no `state.md`, 2 linhas) → main por fast-forward (`18bbfc8..e562cb3`).
+- Deploy 1 falhou (run `48283161918`, 20s): `test_names_are_the_release_assets` — `build_site.py` gerava 13 links, mas `release-assets.sh` espera 14 (a branch adicionou os 2 tarballs de plugins Linux ao `release-assets.sh` sem adicioná-los ao site). Fix no main `712d182` (`tools: link the Linux plugin tarballs on the site`): `assets()` ganha `linux-{x64,arm64}-plugins-tar` (`OpenRB-338-Plugins-...tar.gz`, `plugins, .tar.gz`); teste atualizado (12→14 arquivos, 13→15 itens, Linux 4→6). Teste local: 5/5 OK, 15 assets.
+- Deploy 2 OK (run `48283591921`, sucesso, headSha `712d182`): build do site + deploy no Pages.
+- Falta: verificação ao vivo (browser task em andamento — landing page com os 2 tarballs de plugins + web app carregando).
+
 ## 2026-12-09 (VST3 lacunas — INTEGRAÇÃO: rebase no main `18bbfc8` + gates verdes, pronto para merge)
 
 - Rebase: `c71ee8d` (base `faf084e`) rebasado no main `18bbfc8` → commit único `f883af4`, 45 arquivos, +1203/−173, sem push no main nem deploy. Conflitos resolvidos: `release.yml` (job `pkg-universal` descartado, `needs` do draft sem ele, padrão de assets sem `.pkg`), `ci.yml` (frase do preinstall removida), `docs/building.md` (5 hunks, contagem 14 arquivos/15 assets, linha do `package-pkg.sh` e bullet do `pkg-universal` removidos), `scripts/release-assets.sh` (14 entradas), `memory/state.md` (dois lados preservados, mais recentes primeiro). Remoção do `.pkg` mantida: `scripts/package-pkg.sh`, `scripts/pkg/preinstall`, `scripts/pkg/background.png`, `scripts/test-pkg-scripts.sh` fora; sem referências a `.pkg` em código, scripts, workflows ou docs (só a seção histórica "The macOS pkg is gone" e o histórico do state.md). Verificação pós-rebase: sem rebranding Curereca no diff, sem marcadores de conflito, sem linhas Rust >100 colunas nas adições, YAMLs válidos.
