@@ -63,6 +63,10 @@ pub enum Mode {
     SaveSong,
     /// The audio file to write: `.wav`, `.flac` or `.ogg`.
     Export,
+    /// The MIDI file to write: `.mid` or `.midi` (the plugin's "Converter para
+    /// MIDI", through this browser, not a native dialog: a native dialog from
+    /// the plugin window leaves the editor black on macOS).
+    ExportMidi,
     /// A standard `.rbs` song to write: the song as a plain ReBirth file.
     ExportStandardRbs,
     /// An existing `.rbm` mod.
@@ -79,6 +83,7 @@ impl Mode {
             },
             Mode::SaveSong => "Save song",
             Mode::Export => "Export audio",
+            Mode::ExportMidi => "Export MIDI",
             Mode::ExportStandardRbs => "Export standard .rbs",
             Mode::ChooseMod => "Choose mod",
         }
@@ -88,14 +93,14 @@ impl Mode {
         match self {
             Mode::OpenSong | Mode::OpenDeck(_) | Mode::ChooseMod => "Open",
             Mode::SaveSong => "Save",
-            Mode::Export | Mode::ExportStandardRbs => "Export",
+            Mode::Export | Mode::ExportMidi | Mode::ExportStandardRbs => "Export",
         }
     }
 
     fn writes(self) -> bool {
         matches!(
             self,
-            Mode::SaveSong | Mode::Export | Mode::ExportStandardRbs
+            Mode::SaveSong | Mode::Export | Mode::ExportMidi | Mode::ExportStandardRbs
         )
     }
 }
@@ -406,6 +411,7 @@ impl Browser {
             Mode::OpenSong | Mode::OpenDeck(_) | Mode::SaveSong => vec!["rbs", "rbse", "rbsx"],
             Mode::ExportStandardRbs => vec!["rbs"],
             Mode::Export => vec![self.format.extension()],
+            Mode::ExportMidi => vec!["mid", "midi"],
             Mode::ChooseMod => vec!["rbm"],
         }
     }
@@ -642,6 +648,15 @@ impl Browser {
                     name.to_string()
                 } else {
                     format!("{name}.rbs")
+                }
+            }
+            Mode::ExportMidi => {
+                if ext.is_some_and(|e| {
+                    e.eq_ignore_ascii_case("mid") || e.eq_ignore_ascii_case("midi")
+                }) {
+                    name.to_string()
+                } else {
+                    format!("{name}.mid")
                 }
             }
             _ => match (ext, ExportFormat::from_extension(ext)) {

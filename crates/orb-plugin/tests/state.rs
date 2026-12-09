@@ -5,10 +5,11 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::{activate, host, set, song_bytes, test_mod, with_song};
+use common::{activate, host, host_with, set, song_bytes, test_mod, with_song};
 use nice_plug::prelude::Params;
 use orb_engine::song::Device;
 use orb_player::Command;
+use orb_plugin::core::HostTransport;
 use orb_plugin::instance::{Kit, OrbParams};
 
 const FRAMES: usize = 80_000;
@@ -103,13 +104,13 @@ fn a_restored_state_plays_as_the_saved_one() {
     assert!(saved.1["orb"].contains("\"data\""));
 }
 
-/// A new instance is in Note Mode, and each mode survives a save and a restore (the persisted
+/// A new instance is in Song Mode, and each mode survives a save and a restore (the persisted
 /// fields are what the VST3 state carries, through nice-plug).
 #[test]
-fn the_mode_defaults_to_note_and_is_kept_in_the_state() {
+fn the_mode_defaults_to_song_and_is_kept_in_the_state() {
     use orb_plugin::instance::Mode;
-    assert_eq!(OrbParams::new().mode(), Mode::Note);
-    for m in [Mode::Latch, Mode::Gate, Mode::Note] {
+    assert_eq!(OrbParams::new().mode(), Mode::Song);
+    for m in [Mode::Song, Mode::Latch, Mode::Gate, Mode::Note] {
         let a = OrbParams::new();
         a.set_mode(m);
         let saved = save(&a);
@@ -172,7 +173,15 @@ fn a_restore_into_a_running_instance_replaces_its_song() {
     let saved = save(&a);
     let b = OrbParams::new();
     let mut core = activate(&b, 44_100);
-    let silent = host(&b, &mut core, 4096, 512, &[]);
+    // a new song, stopped: the host stopped, so the fresh instance is silent in any mode.
+    // Song is the default, so with the host playing it would play the template's A1
+    // (lead, bass and drums) instead.
+    let stopped = HostTransport {
+        playing: false,
+        tempo: None,
+        pos_beats: None,
+    };
+    let silent = host_with(&b, &mut core, 4096, 512, &[], &stopped);
     assert!(silent.iter().all(|&x| x == 0.0), "a new song, stopped");
     restore(&b, &saved);
     let out = host(&b, &mut core, FRAMES, 512, &[]);

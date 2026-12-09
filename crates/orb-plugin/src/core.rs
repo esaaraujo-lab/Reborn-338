@@ -153,6 +153,21 @@ pub struct HostTransport {
     pub pos_beats: Option<f64>,
 }
 
+/// How the song's position is derived from the host (the ModLoader's `ClockMode`):
+/// Follow uses the host's position; FreeRun uses the internal clock when the host
+/// plays but its position does not advance; Hold when the host is stopped.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ClockMode {
+    /// The host is stopped: the song holds its position.
+    #[default]
+    Hold,
+    /// The host plays and its position advances: follow it.
+    Follow,
+    /// The host plays but its position is frozen or missing: advance by the internal
+    /// clock at the host's tempo.
+    FreeRun,
+}
+
 /// A host MIDI message at a frame of the call.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HostEvent {
@@ -230,6 +245,17 @@ struct Engine {
     /// The block before followed the host's position, which was `last_tick`.
     following: bool,
     last_tick: f64,
+    /// The host's position (quarter notes) at the block before, for the rolling check
+    /// ([`Engine::clock_mode`]); `None` when the host reported none.
+    last_pos_beats: Option<f64>,
+    /// The start frame of the record the clock mode was computed from; `None` before the
+    /// first record. A new record (a new process call) is the only new information:
+    /// within a call the transport does not change.
+    last_rec_start: Option<u64>,
+    /// The host's playing, from the flag or from its position rolling.
+    clock_playing: bool,
+    /// The clock mode of the block before.
+    clock_mode: ClockMode,
     /// The host played at the block before (its record's transport): its stop lets go of
     /// note mode's held notes (task-258).
     host_was_playing: bool,
@@ -381,7 +407,15 @@ impl Engine {
 
     /// Before a block: the mode, and the preview's entry, exit and changes (task-217).
     fn modes(&mut self) {
-        self.mode = self.shared.mode();
+        let mode = self.shared.mode();
+        if mode != self.mode {
+            // the mode changed; the engine's song mode follows it (Song: the song plays, its
+            // arrangement and automations; otherwise the current pattern)
+            if (mode == Mode::Song) != (self.mode == Mode::Song) {
+                self.send(Command::SongMode(mode == Mode::Song));
+            }
+            self.mode = mode;
+        }
         let preview = self.shared.previewing();
         if preview != self.preview {
             self.preview = preview;
@@ -435,6 +469,55 @@ impl Engine {
         self.len > 0 && self.records[(self.next + RECORDS - 1) % RECORDS].t.playing
     }
 
+    /// The host's playing and clock mode this block (the ModLoader's `update_clock_mode`):
+    /// `playing` from the host's flag, or from its position rolling — a host that omits
+    /// `isPlaying` still rolls the playhead by about one buffer — while a locate is a
+    /// jump, not play. The check runs per RECORD (a new process call), not per block:
+    /// within a call the transport does not change, and the position advance is measured
+    /// over the host frames between the records' starts. Follow when the position moves
+    /// (rolling, a jump, a wobble — the locate deadband below decides whether to
+    /// relocate), on a transport start, or on the first record; FreeRun only when the
+    /// host plays but its position does not move at all; Hold when it is stopped.
+    /// Updates `last_rec_start`, `last_pos_beats`, `clock_playing` and `clock_mode`.
+    fn clock_mode(&mut self, rec: &Record, tempo: u32) -> (bool, ClockMode) {
+        if self.last_rec_start == Some(rec.start) {
+            return (self.clock_playing, self.clock_mode);
+        }
+        let frames = match self.last_rec_start {
+            Some(prev) => rec.start.saturating_sub(prev) as f64,
+            None => 0.0,
+        };
+        let expected = frames * (tempo as f64 / 1000.0) / 60.0 / self.rate as f64;
+        let (rolling, frozen) = match (rec.t.pos_beats, self.last_pos_beats) {
+            (Some(p), Some(prev)) if p.is_finite() => {
+                let delta = p - prev;
+                let rolling =
+                    delta > 1e-9 && (delta - expected).abs() < 1e-4f64.max(expected * 0.5);
+                (rolling, delta.abs() < 1e-9)
+            }
+            _ => (false, false),
+        };
+        let playing = rec.t.playing || rolling;
+        let mode = if !playing {
+            ClockMode::Hold
+        } else if !self.clock_playing || self.last_pos_beats.is_none() {
+            // a transport start, or the first record: trust the new position
+            ClockMode::Follow
+        } else if frozen {
+            // the host plays but its position does not move at all: the internal clock
+            ClockMode::FreeRun
+        } else {
+            // any other movement — rolling, a jump, a wobble — is real position
+            // information; the locate deadband below decides whether to relocate
+            ClockMode::Follow
+        };
+        self.last_rec_start = Some(rec.start);
+        self.last_pos_beats = rec.t.pos_beats.filter(|p| p.is_finite());
+        self.clock_playing = playing;
+        self.clock_mode = mode;
+        (playing, mode)
+    }
+
     /// Before block `blocks` renders: the tempo, whether the song plays, and the position while
     /// it follows the host.
     fn sync(&mut self) {
@@ -446,12 +529,6 @@ impl Engine {
         // the block's host timeline frame
         let h = (self.blocks * BLOCK as u64) as f64 * self.rate as f64 / ENGINE_RATE as f64;
         let rec = self.record_at(h);
-        // the host stops: note mode lets go of every held note, which a note-off the host
-        // lost would otherwise keep sliding (task-258)
-        if self.host_was_playing && !rec.t.playing && self.mode == Mode::Note && !self.preview {
-            self.notes_off_all();
-        }
-        self.host_was_playing = rec.t.playing;
         // the host's tempo also in the preview and while the host is stopped (hosts report it
         // then; the user, 2026-11-16); the song's only when the host reports none
         let host_tempo = rec.t.tempo.filter(|t| t.is_finite() && *t > 0.0);
@@ -462,19 +539,43 @@ impl Engine {
         if self.audio.newest().frame.seq.globals.tempo != tempo {
             self.send(Command::Tempo(tempo));
         }
-        let host_plays = self.mode.patterns() && rec.t.playing;
+        // the host's playing, from its flag or from its position rolling (a host that omits
+        // `isPlaying` still rolls the playhead); the clock mode follows it
+        let (playing, mode) = self.clock_mode(&rec, tempo);
+        // the host stops: note mode lets go of every held note, which a note-off the host
+        // lost would otherwise keep sliding (task-258)
+        if self.host_was_playing && !playing && self.mode == Mode::Note && !self.preview {
+            self.notes_off_all();
+        }
+        self.host_was_playing = playing;
+        let host_plays = self.mode.patterns() && playing;
         // the host's tick at `h` while it plays with a position, 192 a quarter note
         let host_tick = match rec.t.pos_beats {
-            Some(p) if rec.t.playing && p.is_finite() => {
+            Some(p) if playing && p.is_finite() => {
                 let bpm = host_tempo.unwrap_or(tempo as f64 / 1000.0);
                 let beats = p + (h - rec.start as f64) * bpm / 60.0 / self.rate as f64;
                 Some((beats * TICKS_PER_BEAT).clamp(0.0, MAX_TICK))
             }
             _ => None,
         };
-        let tick = match host_tick {
-            Some(t) if !self.preview && host_plays => t,
-            _ => {
+        let tick = if !self.preview && host_plays {
+            match mode {
+                // Follow: the host's tick (Some: Follow requires a finite position).
+                ClockMode::Follow => host_tick,
+                // FreeRun: the host plays but its position is frozen or missing, so the
+                // internal clock advances the song instead of freezing it on the same
+                // pattern.
+                ClockMode::FreeRun => {
+                    Some((self.last_tick + tempo as f64 * TEMPO_STEP).clamp(0.0, MAX_TICK))
+                }
+                ClockMode::Hold => None,
+            }
+        } else {
+            None
+        };
+        let tick = match tick {
+            Some(t) => t,
+            None => {
                 self.following = false;
                 self.audio.set_host_sync(false);
                 // before the Stop note mode owes: a clock that starts takes the position the
@@ -853,6 +954,10 @@ impl Core {
                 len: 0,
                 following: false,
                 last_tick: 0.0,
+                last_pos_beats: None,
+                last_rec_start: None,
+                clock_playing: false,
+                clock_mode: ClockMode::Hold,
                 host_was_playing: false,
                 song: None,
                 song_tempo: 0,

@@ -862,6 +862,53 @@ fn full_song_song_mode_walks_the_arrangement_bar_by_bar() {
     assert_eq!(tracks[1].end, 792);
 }
 
+/// The whole-song drag (the ModLoader's `fromSong`): the song clip of one section walks
+/// the arrangement bar by bar, like the full-song export's track of that section.
+#[test]
+fn song_clip_walks_the_arrangement_bar_by_bar() {
+    let (mut song, mut patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    // bar 0: A1 (note 12), bar 1: A2 (note 14)
+    song.tracks[1].events.push(rbs::Event {
+        pos: 0,
+        ctrl: 1,
+        value: 0,
+    });
+    song.tracks[1].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 1,
+        value: 1,
+    });
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303_note(12));
+    patterns[0][LEN_303..2 * LEN_303].copy_from_slice(&pattern_303_note(14));
+    let parsed = parse(&song_clip(0, &song, &patterns));
+    assert_eq!(parsed.name, "303-1 song");
+    assert_eq!(parsed.notes, [n(0, 24, 48, 80), n(768, 792, 50, 80)]);
+    assert_eq!(parsed.end, 1536, "two bars");
+}
+
+/// The whole-song drag: a bar whose `enabled` is off at its start is empty, as in the
+/// full-song export.
+#[test]
+fn song_clip_enabled_gates_notes_bar_by_bar() {
+    let (mut song, mut patterns) = song_and_patterns();
+    song.glob.song_mode = 1;
+    patterns[0][..LEN_303].copy_from_slice(&pattern_303_note(12));
+    // 303-1 off from the start, on at bar 1
+    song.tracks[1].events.push(rbs::Event {
+        pos: 0,
+        ctrl: 0,
+        value: 0,
+    });
+    song.tracks[1].events.push(rbs::Event {
+        pos: 32,
+        ctrl: 0,
+        value: 1,
+    });
+    let parsed = parse(&song_clip(0, &song, &patterns));
+    assert_eq!(parsed.notes, [n(768, 792, 48, 80)]);
+}
+
 #[test]
 fn full_song_dedicated_rack_knobs_ride_the_extension_ccs() {
     let (mut song, patterns) = song_and_patterns();

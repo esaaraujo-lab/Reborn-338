@@ -25,9 +25,8 @@ use orb_plugin::editor::{
 use orb_plugin::instance::{self, Kit, Mode, OrbParams};
 use orb_ui::app::App;
 use orb_ui::embed::{
-    CORNER, DRAG_OUT, Embed, MARGIN_X, MARGIN_Y, MENU_H, MODE_DRAG_STEP, PLUGIN_HIDDEN,
-    PLUGIN_MODE_KNOB, PLUGIN_MODE_LED_X, PLUGIN_MODE_ROWS, PluginFormat, PluginMode, corner_rect,
-    on_corner, window_height,
+    CORNER, DRAG_OUT, MARGIN_X, MARGIN_Y, MENU_H, MODE_DRAG_STEP, PLUGIN_HIDDEN, PLUGIN_MODE_KNOB,
+    PLUGIN_MODE_LED_X, PLUGIN_MODE_ROWS, PluginMode, corner_rect, on_corner, window_height,
 };
 use orb_ui::layout::{self, PANEL_H, PANEL_W};
 use orb_ui::menu::Cmd;
@@ -956,9 +955,9 @@ fn file_open_and_new_keep_the_mode() {
         Some(&bytes[..]),
         "the state keeps the file"
     );
-    assert_eq!(h.params.mode(), Mode::Note, "File > Open keeps Note Mode");
+    assert_eq!(h.params.mode(), Mode::Song, "File > Open keeps Song Mode");
     // every mode stays (task-228)
-    for m in [Mode::Latch, Mode::Gate, Mode::Note] {
+    for m in [Mode::Song, Mode::Latch, Mode::Gate, Mode::Note] {
         h.params.set_mode(m);
         h.app.open_song(&path);
         h.frame(vec![]);
@@ -972,7 +971,7 @@ fn file_open_and_new_keep_the_mode() {
         orb_ui::behavior::knob_from_engine(h.value("d1c7"))
     );
     // File > New: a new song, the mode kept
-    for m in [Mode::Latch, Mode::Gate, Mode::Note] {
+    for m in [Mode::Song, Mode::Latch, Mode::Gate, Mode::Note] {
         h.params.set_mode(m);
         h.app.new_song();
         h.frame(vec![]);
@@ -1594,7 +1593,8 @@ fn a_click_on_a_pattern_button_still_selects_it() {
     assert_eq!(h.value("d1c1"), 4, "A5");
 }
 
-/// The center of the mode selector's row `i` (0 Latch, 1 Gate, 2 Note) in the window: its label.
+/// The center of the mode selector's row `i` (0 Song, 1 Latch, 2 Gate, 3 Note) in the window: its
+/// label.
 fn mode_row(i: usize) -> Pos2 {
     at(PLUGIN_MODE_LED_X + 30.0, PLUGIN_MODE_ROWS[i])
 }
@@ -1616,6 +1616,7 @@ fn a_click_on_a_row_of_the_mode_selector_sets_the_mode() {
     let mut h = Harness::new(with("303_accent0"));
     assert_eq!(h.app.embed().unwrap().mode(), Some(PluginMode::Note));
     for (i, (mode, want)) in [
+        (PluginMode::Song, Mode::Song),
         (PluginMode::Latch, Mode::Latch),
         (PluginMode::Gate, Mode::Gate),
         (PluginMode::Note, Mode::Note),
@@ -1635,11 +1636,11 @@ fn a_click_on_a_row_of_the_mode_selector_sets_the_mode() {
         assert_eq!(orb_ui::embed::MODE_ITEMS[i].0, mode);
     }
     // a click on the row of the mode it is in changes nothing
-    h.click(mode_row(2));
+    h.click(mode_row(3));
     assert_eq!(h.params.mode(), Mode::Note);
 }
 
-/// task-231: a vertical drag on the knob steps through the modes (up toward Latch), a click on
+/// task-231: a vertical drag on the knob steps through the modes (up toward Song), a click on
 /// it does nothing.
 #[test]
 fn a_drag_on_the_mode_knob_steps_the_modes() {
@@ -1654,7 +1655,7 @@ fn a_drag_on_the_mode_knob_steps_the_modes() {
     h.move_to(at + Vec2::new(0.0, -2.0 * MODE_DRAG_STEP));
     assert_eq!(h.params.mode(), Mode::Latch);
     h.move_to(at + Vec2::new(0.0, -80.0));
-    assert_eq!(h.params.mode(), Mode::Latch, "stops at the end");
+    assert_eq!(h.params.mode(), Mode::Song, "stops at the end");
     h.move_to(at + Vec2::new(0.0, -MODE_DRAG_STEP));
     assert_eq!(
         h.params.mode(),
@@ -1669,19 +1670,13 @@ fn a_drag_on_the_mode_knob_steps_the_modes() {
 #[test]
 fn the_mode_from_the_selector_is_saved_with_the_state() {
     let mut h = Harness::new(with("303_accent0"));
-    h.click(mode_row(1));
+    // row 2 is Gate in the four-row selector (0 Song, 1 Latch, 2 Gate, 3 Note)
+    h.click(mode_row(2));
     assert_eq!(h.params.mode(), Mode::Gate);
     let fields = h.params.serialize_fields();
     let b = OrbParams::new();
     b.deserialize_fields(&fields);
     assert_eq!(b.mode(), Mode::Gate);
-}
-
-/// task-231: the editor tells its plugin format (the logo) from the wrapper's context.
-#[test]
-fn the_editor_knows_its_plugin_format() {
-    let mut h = Harness::new(with("303_accent0"));
-    assert_eq!(h.app.embed().unwrap().format(), Some(PluginFormat::Vst3));
 }
 
 /// task-231: the whole line of a row is a hit area, from the knob's edge (x 14 right of the
@@ -1692,15 +1687,17 @@ fn a_click_on_a_rows_line_selects_it() {
     let mut h = Harness::new(with("303_accent0"));
     let near = |row: usize| at(PLUGIN_MODE_KNOB.0 + 14.0, PLUGIN_MODE_ROWS[row]);
     h.click(near(0));
-    assert_eq!(h.params.mode(), Mode::Latch);
+    assert_eq!(h.params.mode(), Mode::Song);
     h.click(near(1));
-    assert_eq!(h.params.mode(), Mode::Gate);
+    assert_eq!(h.params.mode(), Mode::Latch);
     h.click(near(2));
+    assert_eq!(h.params.mode(), Mode::Gate);
+    h.click(near(3));
     assert_eq!(h.params.mode(), Mode::Note);
     // a drag starting there is no knob drag
-    h.move_to(near(2));
+    h.move_to(near(3));
     h.button(true);
-    h.move_to(near(2) + Vec2::new(0.0, -2.0 * MODE_DRAG_STEP));
+    h.move_to(near(3) + Vec2::new(0.0, -2.0 * MODE_DRAG_STEP));
     h.button(false);
     assert_eq!(h.params.mode(), Mode::Note);
 }
@@ -1726,36 +1723,6 @@ fn the_mode_selector_takes_no_hit_under_the_browser_or_the_error_box() {
     h.frame(vec![]);
     h.click(mode_row(0));
     assert_eq!(h.params.mode(), Mode::Note, "the browser is open");
-}
-
-/// A stand-in host that reports `PluginApi` and does nothing else.
-struct ApiHost(PluginApi);
-
-impl GuiContextInner for ApiHost {
-    fn plugin_api(&self) -> PluginApi {
-        self.0
-    }
-    unsafe fn raw_begin_set_parameter(&self, _param: ParamPtr) {}
-    unsafe fn raw_set_parameter_normalized(&self, _param: ParamPtr, _normalized: f32) {}
-    unsafe fn raw_end_set_parameter(&self, _param: ParamPtr) {}
-    fn get_state(&self) -> PluginState {
-        unimplemented!()
-    }
-    fn set_state(&self, _state: PluginState) {}
-    fn request_restart(&self) {}
-}
-
-/// task-231: the logo's format is the wrapper's: VST3, and none in a standalone.
-#[test]
-fn the_format_follows_the_wrappers_plugin_api() {
-    for (api, want) in [
-        (PluginApi::Vst3, Some(PluginFormat::Vst3)),
-        (PluginApi::Standalone, None),
-    ] {
-        let gui = GuiContext::new(Arc::new(ApiHost(api)));
-        let e = editor::EditorEmbed::new(Arc::new(OrbParams::new()), gui);
-        assert_eq!(Embed::format(&e), want, "{api:?}");
-    }
 }
 
 /// task-279: the plugin editor shows the About window with the copy-version button, and a click

@@ -13,6 +13,9 @@
 //! `Command::Load`.
 
 use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
@@ -73,6 +76,11 @@ pub enum Kit {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
+    /// Song Mode: the whole song plays while the host plays, following its arrangement
+    /// (pattern changes), automations (TRAK and SMPL v3) and patterns. The default: a plugin
+    /// just inserted plays the loaded song, as the standalone does in song mode.
+    #[default]
+    Song,
     /// Latch Pattern Mode (task-217's pattern mode): the patterns play while the host plays,
     /// the step following the host position; with the host stopped there is no sound, and
     /// notes 0..31 on channels 1..4 select patterns until the next note.
@@ -81,20 +89,19 @@ pub enum Mode {
     /// held, the held note's pattern, from the note-on to the note-off; with the host playing
     /// the step follows the host position, with the host stopped it starts at step 1.
     Gate,
-    /// The song is stopped; notes on channels 1..4 play the devices (task-200). The default: a
-    /// plugin just inserted makes no sound of its own, as the mode parameter's Stop before.
-    #[default]
+    /// The song is stopped; notes on channels 1..4 play the devices (task-200).
     Note,
 }
 
 impl Mode {
-    /// Latch or Gate Pattern Mode: the patterns play while the host plays.
+    /// Song, Latch or Gate Pattern Mode: the patterns play while the host plays.
     pub fn patterns(self) -> bool {
         self != Mode::Note
     }
 
     fn to_u8(self) -> u8 {
         match self {
+            Mode::Song => 3,
             Mode::Latch => 0,
             Mode::Gate => 1,
             Mode::Note => 2,
@@ -105,6 +112,7 @@ impl Mode {
         match v {
             0 => Mode::Latch,
             1 => Mode::Gate,
+            3 => Mode::Song,
             _ => Mode::Note,
         }
     }
@@ -520,17 +528,104 @@ pub fn parse_song(data: &[u8]) -> Result<Song, String> {
     orb_engine::load::convert(&s).map_err(|e| format!("cannot load the song: {e}"))
 }
 
-/// The kit of a recrypted mod's bytes: the built-in kit for the standard mod, else the mod,
-/// with the built-in samples in the slots it lacks.
+/// The `RB20FUL.DAT` (or a CD image holding it) for an original mod: the `ORB_RB20FUL`
+/// environment variable, then an `RB20FUL.DAT` in the mod folder (`ORB_MOD_DIR`) or its
+/// parent. `None` when none is found. (The ModLoader's `find_dat`.)
+fn find_dat() -> Option<PathBuf> {
+    if let Some(p) = std::env::var_os("ORB_RB20FUL")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        && p.is_file()
+    {
+        return Some(p);
+    }
+    let mut dirs = Vec::new();
+    if let Some(d) = std::env::var_os("ORB_MOD_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+    {
+        dirs.push(d.clone());
+        if let Some(parent) = d.parent() {
+            dirs.push(parent.to_path_buf());
+        }
+    }
+    for d in dirs {
+        for name in ["RB20FUL.DAT", "rb20ful.dat", "Rb20ful.dat"] {
+            let p = d.join(name);
+            if p.is_file() {
+                return Some(p);
+            }
+        }
+    }
+    None
+}
+
+/// A key source: a loose `RB20FUL.DAT` or an ISO 9660 image holding one. The DAT body
+/// is read in place; nothing is copied out of the image.
+enum KeySource {
+    Dat(File),
+    Iso(rbm::iso::Window),
+}
+
+impl Read for KeySource {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        match self {
+            Self::Dat(f) => f.read(buf),
+            Self::Iso(w) => w.read(buf),
+        }
+    }
+}
+
+impl Seek for KeySource {
+    fn seek(&mut self, to: SeekFrom) -> std::io::Result<u64> {
+        match self {
+            Self::Dat(f) => f.seek(to),
+            Self::Iso(w) => w.seek(to),
+        }
+    }
+}
+
+/// Open a loose `RB20FUL.DAT` (big-endian `DAT_MAGIC` at the start) or an ISO 9660
+/// image that contains one.
+fn open_key(path: &Path) -> Result<KeySource, String> {
+    let mut file = File::open(path).map_err(|_| "needs DAT/ISO".to_string())?;
+    let mut head = [0u8; 4];
+    if file.read_exact(&mut head).is_ok() && head == rbm::DAT_MAGIC.to_be_bytes() {
+        file.seek(SeekFrom::Start(0))
+            .map_err(|_| "needs DAT/ISO".to_string())?;
+        return Ok(KeySource::Dat(file));
+    }
+    drop(file);
+    rbm::iso::open_dat(path)
+        .map(KeySource::Iso)
+        .map_err(|_| "needs DAT/ISO".to_string())
+}
+
+/// The kit of a mod's bytes: the built-in kit for the standard mod, else the mod, with
+/// the built-in samples in the slots it lacks. A recrypted mod loads from its embedded
+/// key table; an original mod reads the key from the DAT or CD image ([`find_dat`]),
+/// so the user need not run `orb mod recrypt` first.
 pub fn load_kit(bytes: Vec<u8>) -> Result<(Kit, Arc<SampleSet>), String> {
     let sha256 = sha256_hex(&bytes);
     let rbm = rbm::Rbm::parse(bytes.clone()).map_err(|e| format!("not a mod: {e}"))?;
     if rbm.is_standard() {
         return Ok((Kit::Standard, rbm::standard::builtin_samples()));
     }
-    let table = rbm::KeyTable::embedded(&rbm)
-        .filter(|t| rbm.slots_covered(t))
-        .ok_or("the mod is not recrypted (run `orb mod recrypt` on it once)")?;
+    let table = match rbm::KeyTable::embedded(&rbm).filter(|t| rbm.slots_covered(t)) {
+        Some(t) => t,
+        None => {
+            let dat_path = find_dat().ok_or(
+                "the mod is not recrypted (run `orb mod recrypt` on it once), and no \
+                 RB20FUL.DAT or CD image was found (set ORB_RB20FUL or put it next to \
+                 the mods)",
+            )?;
+            let mut key = open_key(&dat_path)?;
+            rbm::KeyTable::read(&rbm, &mut key).map_err(|e| match e {
+                rbm::RbmError::KeyFile(_) | rbm::RbmError::Io(_) => "needs DAT/ISO".to_string(),
+                other => other.to_string(),
+            })?
+        }
+    };
     let set = rbm
         .load_samples(&table, &rbm::standard::builtin_samples())
         .map_err(|e| e.to_string())?
@@ -680,7 +775,8 @@ fn apply_to(e: &mut Engine, c: Command) {
 }
 
 /// Builds the engine of `doc`: its song (or a new one) on `player`'s process globals with
-/// `samples`, in pattern mode and stopped, with the document's patterns (when it has them) and
+/// `samples`, in the document's mode (Song: the song plays, its arrangement and automations;
+/// otherwise pattern mode) and stopped, with the document's patterns (when it has them) and
 /// sound model, then `values` where the engine does not already hold them. The document's
 /// patterns and sound model are then the engine's.
 pub fn build(
@@ -698,7 +794,13 @@ pub fn build(
         }
         None => player.build_new(Some(samples.clone())),
     };
-    if e.frame.seq.globals.song_mode != 0 {
+    // Song mode plays the song (its arrangement, automations and patterns); the other modes
+    // play the current pattern, so the engine stays in pattern mode.
+    if doc.mode == Mode::Song {
+        if e.frame.seq.globals.song_mode == 0 {
+            e.set_song_mode(1);
+        }
+    } else if e.frame.seq.globals.song_mode != 0 {
         e.set_song_mode(0);
     }
     if e.playing() {
@@ -1281,7 +1383,7 @@ impl OrbParams {
         Ok(())
     }
 
-    /// The mode (default Note Mode), kept in the state.
+    /// The mode (default Song Mode), kept in the state.
     pub fn mode(&self) -> Mode {
         self.main().doc.mode
     }
@@ -1669,5 +1771,73 @@ pub fn migrate_state(state: &mut PluginState) {
         {
             *v = ParamValue::F32(i as f32);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Mode;
+
+    #[test]
+    fn the_default_mode_is_song() {
+        assert_eq!(Mode::default(), Mode::Song);
+    }
+
+    #[test]
+    fn song_latch_and_gate_play_patterns_note_does_not() {
+        assert!(Mode::Song.patterns());
+        assert!(Mode::Latch.patterns());
+        assert!(Mode::Gate.patterns());
+        assert!(!Mode::Note.patterns());
+    }
+
+    #[test]
+    fn the_mode_survives_its_byte() {
+        for m in [Mode::Song, Mode::Latch, Mode::Gate, Mode::Note] {
+            assert_eq!(Mode::from_u8(m.to_u8()), m, "{m:?}");
+        }
+        assert_eq!(Mode::from_u8(3), Mode::Song);
+        // an unknown byte stops the song rather than playing it
+        assert_eq!(Mode::from_u8(9), Mode::Note);
+    }
+
+    /// Song mode builds the engine in song mode (its arrangement and automations play);
+    /// the other modes build it in pattern mode (the current pattern repeats).
+    #[test]
+    fn build_follows_the_modes_song_mode() {
+        use orb_player::Player;
+
+        use super::{Doc, build};
+        use crate::instance::tables;
+
+        let (player, _) = Player::new(tables(), None);
+        let samples = rbm::standard::builtin_samples();
+        let mut song = Doc {
+            mode: Mode::Song,
+            ..Default::default()
+        };
+        let e = build(&player, &mut song, &samples, None).expect("a song builds");
+        assert_eq!(
+            e.frame.seq.globals.song_mode, 1,
+            "Song mode builds song mode"
+        );
+        let mut note = Doc {
+            mode: Mode::Note,
+            ..Default::default()
+        };
+        let e = build(&player, &mut note, &samples, None).expect("a song builds");
+        assert_eq!(
+            e.frame.seq.globals.song_mode, 0,
+            "Note mode builds pattern mode"
+        );
+        let mut latch = Doc {
+            mode: Mode::Latch,
+            ..Default::default()
+        };
+        let e = build(&player, &mut latch, &samples, None).expect("a song builds");
+        assert_eq!(
+            e.frame.seq.globals.song_mode, 0,
+            "Latch builds pattern mode"
+        );
     }
 }

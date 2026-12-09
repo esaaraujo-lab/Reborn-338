@@ -1318,14 +1318,6 @@ fn transport_bg(out: &mut Vec<Part>) {
 /// was removed by the user's decision of 2026-11-16.)
 pub const PLUGIN_BAR: (f32, f32, f32, f32) = (184.0, 27.0, 27.0, 16.0);
 
-/// The plugin format's logo part (`plugin_logo_vst3`): x, y, w, h in the transport, where
-/// orb-ui paints it.
-pub const PLUGIN_LOGO: (f32, f32, f32, f32) = (344.0, 0.0, 112.0, 50.0);
-/// The size of the "VST3" text (`plugin_logo_vst3`) and the x of its right edge in the logo
-/// part.
-const PLUGIN_VST_TEXT_SIZE: f32 = 28.0;
-const PLUGIN_LOGO_RIGHT: f32 = 107.5;
-
 /// The plugin's mode selector (task-231): the center of its knob in the transport, the
 /// knob's size as a multiple of the gray knob's, and each position's pointer angle (degrees,
 /// 0 = up, clockwise) and label, top to bottom.
@@ -1333,8 +1325,9 @@ pub const PLUGIN_MODE_KNOB: (f32, f32) = (250.0, 26.0);
 pub const PLUGIN_MODE_SCALE: f32 = 1.6;
 /// The x of the positions' LEDs (their labels follow) and the y of each row.
 pub const PLUGIN_MODE_LED_X: f32 = 285.0;
-pub const PLUGIN_MODE_ROWS: [f32; 3] = [13.0, 26.0, 39.0];
-pub const PLUGIN_MODE_LABELS: [(f32, &str); 3] = [
+pub const PLUGIN_MODE_ROWS: [f32; 4] = [8.0, 20.0, 32.0, 44.0];
+pub const PLUGIN_MODE_LABELS: [(f32, &str); 4] = [
+    (0.0, "Song"),
     (45.0, "Latch Pattern"),
     (90.0, "Gate Pattern"),
     (135.0, "Note"),
@@ -1423,20 +1416,6 @@ fn transport_plugin_bg(out: &mut Vec<Part>) {
         );
         gray_knob_cap(s, 0.0, 0.0);
         s.end_g();
-    }));
-    // the plugin format's mark in a part of PLUGIN_LOGO (112 x 50 at x = 344 of the transport),
-    // right-aligned 6 px before the wordmark. VST3 (task-232, the user's decision of
-    // 2026-11-17): the plain text "VST3" in the panel's label font (Inter, bold), engraved, not
-    // Steinberg's logo (which does not fit the panel)
-    out.push(Part::new("plugin_logo_vst3", 112.0, 50.0, |s| {
-        let (size, right) = (PLUGIN_VST_TEXT_SIZE, PLUGIN_LOGO_RIGHT);
-        // the baseline puts the capitals' middle (0.727 of the size high) at y = 25
-        let y = 25.0 + size * 0.727 / 2.0;
-        let st = St::plain("").end();
-        for (dy, fill, op) in [(0.6, "#edf1f3", 0.22), (0.0, "#1b262c", 0.38)] {
-            let d = text::outline(&label(right, y + dy, "VST3", size, st));
-            s.raw(&format!(r#"<path d="{d}" fill="{fill}" opacity="{op}"/>"#));
-        }
     }));
     // the mode selector's labels, 62 x 10 each: bold when selected
     for (i, (_, label)) in PLUGIN_MODE_LABELS.into_iter().enumerate() {

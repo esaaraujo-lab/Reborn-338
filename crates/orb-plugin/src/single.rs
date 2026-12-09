@@ -125,6 +125,19 @@ pub fn focus_row(kind: Kind, instance: Single) -> Option<usize> {
     }
 }
 
+/// The row a single-machine plugin of `kind` shows when its picked instance is
+/// `instance`: the picked instance's row, or — with no instance picked yet (the
+/// first open, and after File > New, which clears the pick) — the kind's first
+/// fixed instance (303-1, the 808, the 909, the sampler). So the single shows
+/// only its own machine from the first open and after New, not the full rack.
+/// `None`: the full rack — a module single, whose module is no fixed row.
+pub fn focus_row_or_default(kind: Kind, instance: Option<Single>) -> Option<usize> {
+    match instance {
+        Some(i) => focus_row(kind, i),
+        None => focus_row(kind, Single::Fixed(0)),
+    }
+}
+
 /// A pattern with no length: the frame plays it as silence (frame/mod.rs: the step
 /// function also handles a pattern of no length).
 fn empty_303() -> rbs::Pattern303 {
@@ -249,6 +262,26 @@ mod tests {
         assert_eq!(focus_row(Kind::Sampler, Single::Fixed(0)), Some(4));
         // a module single is no fixed row: the full rack stays
         assert_eq!(focus_row(Kind::Tb303, Single::Module(7)), None);
+    }
+
+    #[test]
+    fn no_instance_picked_shows_the_kinds_first_row() {
+        // the first open and after File > New: no instance is picked, so the
+        // single shows its kind's first fixed instance, not the full rack
+        assert_eq!(focus_row_or_default(Kind::Tb303, None), Some(0));
+        assert_eq!(focus_row_or_default(Kind::Tr808, None), Some(2));
+        assert_eq!(focus_row_or_default(Kind::Tr909, None), Some(3));
+        assert_eq!(focus_row_or_default(Kind::Sampler, None), Some(4));
+        // a picked instance keeps its own row
+        assert_eq!(
+            focus_row_or_default(Kind::Tb303, Some(Single::Fixed(1))),
+            Some(1)
+        );
+        // a module single is no fixed row: the full rack stays
+        assert_eq!(
+            focus_row_or_default(Kind::Tb303, Some(Single::Module(7))),
+            None
+        );
     }
 
     #[test]

@@ -202,19 +202,20 @@ The engine runs only at 44.1 kHz, in blocks of 64 frames; the host's buffers can
   plugin follows the host's position (section 7.1, task-263). A call of no frames takes no changes; they are seen at the next
   call.
 - **The mode** (task-217, task-218; a setting of the state, not a parameter, section 5) is
-  read before each block and at each section note. In **Latch Pattern Mode** (task-217's
-  pattern mode, renamed) the song plays (song msg 35 `{1,1}`) only while the host plays, its
-  step following the host's position (section 8), and is stopped (`{1,0}`, which locates to the
-  bar start) when the host stops: no sound with the host stopped. **Gate Pattern Mode**
-  follows the host the same way, but a section sounds only while a note on its channel is
-  held, and a held note also plays with the host stopped (section 11). In **note mode** the
-  song is stopped and host notes play the devices whatever the host's transport does (section
-  9). The default is note mode: a plugin just inserted makes no sound of its own, as the old
-  mode parameter's Stop default (the original starts stopped). File > Open and File > New
-  keep the mode (task-228; File > Open used to turn note mode into Latch Pattern Mode). The preview (section
-  4.2) overrides all three while it runs. A song loaded over the playing one waits (pending)
-  until the next block, which switches to it (Play) and then plays or stops it as the mode
-  says.
+  read before each block and at each section note. In **Song Mode** the whole song plays
+  while the host plays, following its arrangement (pattern changes), automations (TRAK and
+  SMPL v3) and patterns, its step following the host's position (section 8). In **Latch
+  Pattern Mode** (task-217's pattern mode, renamed) the song plays (song msg 35 `{1,1}`)
+  only while the host plays, its step following the host's position (section 8), and is
+  stopped (`{1,0}`, which locates to the bar start) when the host stops: no sound with the
+  host stopped. **Gate Pattern Mode** follows the host the same way, but a section sounds
+  only while a note on its channel is held, and a held note also plays with the host stopped
+  (section 11). In **note mode** the song is stopped and host notes play the devices whatever
+  the host's transport does (section 9). The default is Song mode: a plugin just inserted
+  plays the loaded song. File > Open and File > New keep the mode (task-228; File > Open
+  used to turn note mode into Latch Pattern Mode). The preview (section 4.2) overrides all
+  four while it runs. A song loaded over the playing one waits (pending) until the next
+  block, which switches to it (Play) and then plays or stops it as the mode says.
 - **Activation.** Every activation makes a new player and builds the engine from the state and
   the parameters (section 5), so an offline bounce does not depend on what played before it and
   reads no clock. The UI side's commands are applied at the start of the next block, as the
@@ -376,8 +377,12 @@ For the editor (task-201), on `OrbParams` (`OrbPlugin::orb_params`):
   host (`ParamSetter`), so that the host, its automation and the state follow. Until then the
   parameters keep their old values, and nothing is sent for them: a parameter is sent only when
   it changes.
-- `set_mod(Some(rbm) | None)` (the Mods menu): the drum machines take the recrypted mod (song
-  msg 19, `Command::Mod`); `None` or the standard mod is the built-in kit.
+- `set_mod(Some(rbm) | None)` (the Mods menu): the drum machines take the mod (song
+  msg 19, `Command::Mod`); `None` or the standard mod is the built-in kit. A recrypted mod
+  loads from its embedded key table; an original mod reads the key from `RB20FUL.DAT` or
+  the ReBirth CD image (`ORB_RB20FUL`, else the DAT in `ORB_MOD_DIR` or its parent;
+  `rbm::iso::open_dat` reads the DAT inside the image without extracting it), so the user
+  need not run `orb mod recrypt` first.
 - `edit(command)`: a pattern edit (`PatternField`, `PatternHeader`, `Pattern`, `StepField`,
   `Step`), sent and kept in the document; any other command is refused.
 - `set_vintage(on)`, `editor_size()`, `set_editor_size(size)`.
@@ -745,6 +750,14 @@ the last record that starts at or before `h`, extrapolated at its tempo while th
   `{1,0}`), so pattern mode makes no sound, except in Gate Pattern Mode while a gate note is
   held (section 11: free-running from step 1). A host that plays but reports no position plays
   the song free-running from where it is (the clock alone).
+- **The clock** (the ModLoader's `ClockMode`, `src/core.rs` `Engine::clock_mode`): whether
+  the host plays comes from its flag, or from its position rolling — a host that omits
+  `isPlaying` still rolls the playhead by about one buffer, so the song plays. The mode is
+  per record (a new process call, since the transport does not change within one): Follow
+  when the position moves (rolling, a jump, a wobble — the 48-tick deadband above decides
+  the relocate), on a transport start, or on the first record; FreeRun when the host plays
+  but its position does not move at all (the song advances by the internal clock at the
+  host's tempo, so it does not freeze on the same pattern); Hold when the host is stopped.
 - An offline bounce reads nothing but the calls' frames and transports: two renders of the same
   timeline are identical, and with a host whose positions do not depend on where its buffers
   start, so are different buffer sizes (`sync.rs`).
@@ -1430,29 +1443,21 @@ are pixel-identical):
 - **The mode selector** (task-231; the user's design of 2026-11-17): in the transport, after the
   Bar display. A gray knob (Shuffle's design at 1.6 times its size, no ticks) at transport
   (250, 26) with an engraved line per position running to a yellow LED (the mixer routing keys'
-  lamp) and a label: "Latch Pattern" (row y 13, pointer at 45 degrees), "Gate Pattern" (26,
-  90) and "Note" (39, 135). The selected mode's LED is lit, its label bold and bright, the
-  others as Sync and MIDI. Art (orb-ui-art `parts.rs`, constants `PLUGIN_MODE_*`, mirrored and
-  checked in orb-ui `embed.rs`): the body, lines and dark LEDs are in `bg_transport_plugin`;
-  orb-ui draws the pointer (`knob_gray_pointer` turned), `led_mode_on` and the parts
-  `mode_label_{0,1,2}_{off,on}` (`mode_selector`). Behavior: a click on a row (its line, LED or
-  label) selects that mode; a vertical drag on the knob steps through the modes, one per
-  `MODE_DRAG_STEP` (12) panel pixels from the mode the drag started in, up toward Latch and
-  down toward Note; a click on the knob does nothing; no keys; no tooltips (the
+  lamp) and a label: "Song" (row y 8, pointer at 0 degrees), "Latch Pattern" (20, 45),
+  "Gate Pattern" (32, 90) and "Note" (44, 135). The selected mode's LED is lit, its label bold
+  and bright, the others as Sync and MIDI. Art (orb-ui-art `parts.rs`, constants `PLUGIN_MODE_*`,
+  mirrored and checked in orb-ui `embed.rs`): the body, lines and dark LEDs are in
+  `bg_transport_plugin`; orb-ui draws the pointer (`knob_gray_pointer` turned), `led_mode_on`
+  and the parts `mode_label_{0,1,2,3}_{off,on}` (`mode_selector`). Behavior: a click on a row
+  (its line, LED or label) selects that mode; a vertical drag on the knob steps through the
+  modes, one per `MODE_DRAG_STEP` (12) panel pixels from the mode the drag started in, up
+  toward Song and down toward Note; a click on the knob does nothing; no keys; no tooltips (the
   user's decision of 2026-11-17). It calls `Embed::set_mode` (`Cmd::SetPluginMode`), which sets `OrbParams::mode`,
   and the state keeps it (section 5). Nothing is hit while
   the file browser, a prompt or the error box is open. The standalone app has none of it.
-- **The plugin format's mark**: one mark right of the selector, before the wordmark, right-aligned
-  6 px before it, engraved (a dark copy at 0.38 opacity over a light copy 0.6 px lower): the
-  plain text "VST3" in the panel's label font (Inter bold, 28 px; part `plugin_logo_vst3`,
-  112 x 50 at transport x 344; the CLAP logo of the first releases went with the format,
-  task-278). The user's decision of 2026-11-17 (task-232): Steinberg's official
-  VST Compatible Logo does not fit the panel, so the text names the format (the guidelines'
-  section 2 allow "VST" in a standard font to denote compatibility); the logo and the
-  attribution go to Help > Plugin Usage only (task-233; the README and the package texts dropped
-  them, task-239). VST® is a registered trademark of Steinberg Media Technologies GmbH. The editor
-  knows its format from the wrapper in use: nice-plug's `GuiContext::plugin_api()` is `Vst3`
-  (`Embed::format`, `EditorEmbed::format`); the stand-in host of `editor_preview` reports `Vst3`.
+- The transport carries no format mark: the plain text "VST3" (task-232, the user's decision of
+  2026-11-17) was removed by the user's order of 2026-12-09 ("fica feio"); the format's logo and
+  the attribution stay in Help > Plugin Usage only (task-233).
 - The Sync LED is lit while the snapshot's `host_sync` is; the MIDI LED for 0.1 s after the
   snapshot's `midi_in` count changes (art part `led_transport_on`), in the preview too. The editor redraws at least
   every 50 ms while open so that the LEDs follow.
@@ -1737,7 +1742,11 @@ full corpus renders as before, 175 of 175 equal):
 A press on one of a section's eight pattern buttons that moves 6 points or more (`embed::DRAG_OUT`,
 egui's own click tolerance) starts the operating system's drag of a MIDI file of that pattern
 (the button's pattern in the bank shown). The user drops it on a track of the host, which
-makes a MIDI item of it, as a MIDI file dragged from the file manager. The details:
+makes a MIDI item of it, as a MIDI file dragged from the file manager. Shift-dragging a pattern
+button drags the whole song of that section instead (the ModLoader's `fromSong`,
+`Embed::drag_song`): bar 1 to the end of the loop, the arrangement's pattern per bar, empty
+where the section's `enabled` is off at the bar's start (`clip::song_clip`, the file
+`<section> song.mid`). The details:
 
 - The press has already selected the pattern at mouse down, as a click does (the original's
   pattern buttons act at mouse down), so a drag-out also selects the pattern it drags (the

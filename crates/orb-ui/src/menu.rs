@@ -1517,24 +1517,35 @@ impl App {
                 return;
             }
         };
-        // the plugin never runs on the web: the save dialog is native only
+        // the in-app browser, not a native dialog: a native save dialog from the
+        // plugin window leaves the editor black on macOS (its modal run loop
+        // stops the redraws), while the browser is part of the egui frame, so the
+        // editor keeps drawing while it is open (docs/plugin.md: no native dialog
+        // is opened from the plugin window)
+        self.midi_export = Some(bytes);
+        self.open_browser(Mode::ExportMidi);
+        self.set_browser_name("Reborn-338-full.mid");
+    }
+
+    /// Writes the converted MIDI bytes (the browser's answer to Export MIDI) to
+    /// `path`: the plugin's "Converter para MIDI" (suite plan §6.1).
+    pub fn export_midi_to(&mut self, path: &Path) {
+        let Some(bytes) = self.midi_export.take() else {
+            self.fail("No MIDI conversion is pending.");
+            return;
+        };
+        // the plugin never runs on the web: the file is written directly
         #[cfg(target_arch = "wasm32")]
-        let _ = bytes;
-        #[cfg(not(target_arch = "wasm32"))]
         {
-            let Some(path) = rfd::FileDialog::new()
-                .set_file_name("Reborn-338-full.mid")
-                .add_filter("MIDI", &["mid", "midi"])
-                .save_file()
-            else {
-                return;
-            };
-            match std::fs::write(&path, &bytes) {
-                Ok(()) => {
-                    self.status = Some(format!("Converted to MIDI: {}", path.display()));
-                }
-                Err(e) => self.fail(format!("cannot write {}: {e}", path.display())),
+            let _ = (path, bytes);
+            self.fail("MIDI export is not available on the web.");
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        match std::fs::write(path, &bytes) {
+            Ok(()) => {
+                self.status = Some(format!("Converted to MIDI: {}", path.display()));
             }
+            Err(e) => self.fail(format!("cannot write {}: {e}", path.display())),
         }
     }
 
@@ -2451,6 +2462,7 @@ impl App {
             Mode::OpenDeck(orb_player::dj::DeckId::B) => self.web_fetch_and_open_deck(&path),
             Mode::SaveSong => self.save_to(&path),
             Mode::Export => self.export_to(&path),
+            Mode::ExportMidi => self.export_midi_to(&path),
             Mode::ExportStandardRbs => self.export_standard_rbs_to(&path),
             Mode::ChooseMod => self.choose_mod(path),
         }

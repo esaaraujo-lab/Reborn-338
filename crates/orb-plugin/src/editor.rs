@@ -35,8 +35,8 @@ use orb_engine::frame::{Engine, LoadRefused};
 use orb_engine::samples::SampleSet;
 use orb_engine::song::Song;
 use orb_player::{Command, Snapshot, Tracks};
-use orb_ui::app::App;
-use orb_ui::embed::{Embed, MARGIN_X, MARGIN_Y, MENU_H, PluginFormat, PluginMode, SongView};
+use orb_ui::app::{App, FOCUS_MARGIN};
+use orb_ui::embed::{Embed, MARGIN_X, MARGIN_Y, MENU_H, PluginMode, SongView};
 use orb_ui::layout::{MIN_WINDOW_H, MIN_WINDOW_W, PANEL_H, PANEL_W};
 use orb_ui::link::{Link, Port};
 use orb_ui::settings::Settings;
@@ -49,11 +49,25 @@ use crate::plugin_log;
 
 /// The editor's size before the state has one, in logical points: the panel at its native
 /// size, the margins of desk beside it (`orb_ui::embed::MARGIN_X`, `MARGIN_Y`) and the menu bar
-/// above: 656 x 647.
+/// above: 656 x 762.
 pub const DEFAULT_SIZE: (u32, u32) = (
     PANEL_W as u32 + 2 * MARGIN_X as u32,
     PANEL_H as u32 + MENU_H as u32 + 2 * MARGIN_Y as u32,
 );
+
+/// The focused row's layout size (logical points): every row's focused skin is 592 x 115
+/// (`SvgSkin::focused_skin`, orb-ui `the_focused_skin_holds_one_row`).
+const FOCUSED_ROW_SIZE: (f32, f32) = (592.0, 115.0);
+
+/// The single-machine editor's window (logical points): the focused row fitted in the panel
+/// area with the menu bar and the focus margin around it, so a single opens as its own
+/// window, only its instrument, without the rack's dark empty area: 656 x 169.
+pub fn single_size() -> (u32, u32) {
+    (
+        (FOCUSED_ROW_SIZE.0 + 2.0 * MARGIN_X + 2.0 * FOCUS_MARGIN) as u32,
+        (FOCUSED_ROW_SIZE.1 + MENU_H + 2.0 * MARGIN_Y + 2.0 * FOCUS_MARGIN) as u32,
+    )
+}
 
 /// The engine frames after which the panel takes the engine's values again after it set a
 /// parameter: the host passes the change to `process` in its next buffer, so this is longer
@@ -65,7 +79,9 @@ pub const FOLLOW_FRAMES: u64 = 8192;
 /// to any size of at least `MIN_WINDOW_W` x `MIN_WINDOW_H` (536 x 485, the standalone window's
 /// minimum, task-297), with no aspect ratio. The editor takes any size the host gives
 /// ([`adjust_logical`]) and letterboxes the panel in it (task-234, the user's decision of
-/// 2026-11-17; `docs/plugin.md` section 10).
+/// 2026-11-17; `docs/plugin.md` section 10). A single uses a shorter minimum (its
+/// instrument's window height) through [`OrbEditor::hint`], so the host does not force it
+/// back to the rack's height.
 pub fn resize_hint() -> ResizeHint {
     ResizeHint::RESIZABLE.with_min_max_logical_size(
         Some(LogicalSize {
@@ -78,17 +94,22 @@ pub fn resize_hint() -> ResizeHint {
 
 /// The size (logical points) the editor takes for a size `new` the host proposes (CLAP
 /// `gui.adjust_size`, VST3 `IPlugView::checkSizeConstraint`): the host's size itself, at least
-/// the minimum of [`resize_hint`] (536 x 485), with no maximum. The panel
-/// is letterboxed in whatever size the window has (orb-ui `View::fit`). Any answer that changed
-/// the host's size failed somewhere (task-234, `docs/plugin.md` section 10): Live (VST3) and
-/// Bitwig (CLAP) ask on every mouse event of a drag and make the answer the window's size, so
-/// an answer that depended on the window's current size flipped; REAPER (CLAP) sets the
-/// editor to the answer but keeps its own window at the size it asked for, so a larger answer
-/// was cropped.
-pub fn adjust_logical(new: (f64, f64)) -> (f64, f64) {
-    let min = (MIN_WINDOW_W as f64, MIN_WINDOW_H as f64);
+/// `MIN_WINDOW_W` wide and `min_h` tall, with no maximum. The panel is letterboxed in
+/// whatever size the window has (orb-ui `View::fit`). Any answer that changed the host's size
+/// failed somewhere (task-234, `docs/plugin.md` section 10): Live (VST3) and Bitwig (CLAP)
+/// ask on every mouse event of a drag and make the answer the window's size, so an answer
+/// that depended on the window's current size flipped; REAPER (CLAP) sets the editor to the
+/// answer but keeps its own window at the size it asked for, so a larger answer was cropped.
+pub fn adjust_logical_min(new: (f64, f64), min_h: f64) -> (f64, f64) {
+    let min = (MIN_WINDOW_W as f64, min_h);
     // NaN (none seen) becomes the minimum
     (new.0.max(min.0), new.1.max(min.1))
+}
+
+/// The size (logical points) the editor takes for a size `new` the host proposes: the host's
+/// size itself, at least the minimum of [`resize_hint`] (536 x 485), with no maximum.
+pub fn adjust_logical(new: (f64, f64)) -> (f64, f64) {
+    adjust_logical_min(new, MIN_WINDOW_H as f64)
 }
 
 /// The editor window's handle: egui's, taking the host's sizes ([`adjust_logical`]).
@@ -96,6 +117,10 @@ pub struct OrbHandle {
     inner: EguiEditorHandle,
     /// The window's way to the host, told of `set_parent` and `set_size` ([`HostProxy`]).
     route: Option<HostRoute>,
+    /// The editor's minimum height (logical points): a single's instrument window, the
+    /// rack's minimum otherwise, so the host does not force a single back to the rack's
+    /// height ([`adjust_size`]).
+    min_h: f64,
 }
 
 impl EditorHandle for OrbHandle {
@@ -166,7 +191,7 @@ impl EditorHandle for OrbHandle {
             let cur = window.size();
             let scale = cur.scale_factor;
             let l = new_size.cast::<f64>().to_logical(scale);
-            let (w, h) = adjust_logical((l.width, l.height));
+            let (w, h) = adjust_logical_min((l.width, l.height), self.min_h);
             // the host's size given back as it came (no round trip through logical points)
             let a = if (w, h) == (l.width, l.height) {
                 new_size
@@ -266,8 +291,45 @@ impl OrbEditor {
         }
     }
 
-    /// The size the state keeps, or [`DEFAULT_SIZE`] (logical points).
+    /// Whether this plugin shows only its own row (a fixed single): the focus row exists.
+    /// A module single keeps the full rack.
+    fn is_single(&self) -> bool {
+        self.params
+            .kind()
+            .and_then(|k| crate::single::focus_row_or_default(k, self.params.instance()))
+            .is_some()
+    }
+
+    /// How the host may resize the editor: a single may be as short as its instrument's
+    /// window, so the host does not force it back to the rack's height; the rack keeps its
+    /// minimum ([`resize_hint`]).
+    fn hint(&self) -> ResizeHint {
+        if self.is_single() {
+            ResizeHint::RESIZABLE.with_min_max_logical_size(
+                Some(LogicalSize {
+                    width: MIN_WINDOW_W,
+                    height: single_size().1 as f32,
+                }),
+                None,
+            )
+        } else {
+            resize_hint()
+        }
+    }
+
+    /// The size the state keeps, or [`DEFAULT_SIZE`] (logical points). A single opens at
+    /// its instrument's size ([`single_size`]): a saved size from when the single showed
+    /// the full rack (at least the rack's minimum height) is discarded, a saved single size
+    /// kept, so the single never reopens as the tall rack window.
     pub fn logical_size(&self) -> (u32, u32) {
+        if self.is_single() {
+            if let Some((w, h)) = self.params.editor_size()
+                && h < MIN_WINDOW_H as u32
+            {
+                return (w, h);
+            }
+            return single_size();
+        }
         self.params.editor_size().unwrap_or(DEFAULT_SIZE)
     }
 }
@@ -310,7 +372,7 @@ impl Editor for OrbEditor {
 
     fn resize_hint(&self) -> ResizeHint {
         size_log(format_args!("resize_hint"));
-        guard("resize_hint", resize_hint).unwrap_or_default()
+        guard("resize_hint", || self.hint()).unwrap_or_default()
     }
 }
 
@@ -333,7 +395,7 @@ impl OrbEditor {
         ));
         let settings = EguiNiceSettings::new()
             .with_tile(crate::NAME)
-            .with_resize_hint(resize_hint())
+            .with_resize_hint(self.hint())
             .with_graphics_config(plugin_log::graphics_config());
         // the host's callbacks through a proxy, so that the resize corner reaches them
         let (route, host) = match host {
@@ -377,6 +439,11 @@ impl OrbEditor {
             handle: OrbHandle {
                 inner: s.handle,
                 route: handle_route,
+                min_h: if self.is_single() {
+                    single_size().1 as f64
+                } else {
+                    MIN_WINDOW_H as f64
+                },
             },
             window: s.window,
         })
@@ -462,15 +529,28 @@ impl NiceEguiApp for EditorApp {
         }
         // a single-machine plugin shows only its own row (Fase 1b): the focus mode,
         // pinned on that row, so the Back button cannot open the whole rack; the
-        // rack and a module single keep the full panel
+        // rack and a module single keep the full panel. With no instance picked
+        // yet — the first open, and after File > New, which clears the pick —
+        // the kind's first fixed instance is the row, so the single never shows
+        // the full rack
         if let Some(app) = &mut self.app {
-            let row = self.params.instance().and_then(|i| {
-                self.params
-                    .kind()
-                    .and_then(|k| crate::single::focus_row(k, i))
-            });
+            let row = self
+                .params
+                .kind()
+                .and_then(|k| crate::single::focus_row_or_default(k, self.params.instance()));
             app.focus_pinned = row.is_some();
             app.focus = row;
+        }
+        // Song mode plays the song (its arrangement and automations): the panel's song mode
+        // follows the plugin's mode, so the 707's per-bar automation applies
+        // (`studio_frame`); the other modes play the current pattern. Pattern mode turns
+        // record off, as `set_switch("transport.mode", 0)` does.
+        if let Some(app) = &mut self.app {
+            let song = self.params.mode() == Mode::Song;
+            app.panel.transport.song_mode = song;
+            if !song {
+                app.panel.transport.recording = false;
+            }
         }
         if let Some(app) = &mut self.app
             && guard("frame", || app.show(ui)).is_err()
@@ -1269,6 +1349,38 @@ impl EditorEmbed {
         clip::write_temp(&clip::clips_dir(), &clip::file_name(row, pattern), &data)
             .map_err(|e| format!("the clip could not be written: {e}"))
     }
+
+    /// The clip of the whole song of section `row` as the plugin plays it (its pattern
+    /// arrays and the song's arrangement), written to a temporary file
+    /// ([`clip::write_temp`]).
+    fn clip_song_file(&self, row: usize) -> Result<PathBuf, String> {
+        if row > 3 {
+            return Err("no such section".into());
+        }
+        let Some(bytes) = self.params.song() else {
+            return Err("no song loaded".into());
+        };
+        // the Converter walks the .rbs file's fields; a ReBirth 1.x song has no .rbs to
+        // walk, so the engine song it loads as stands in (`clip::song_of_1x`)
+        let song = match rbs::Song::parse(&bytes) {
+            Ok(s) => s,
+            Err(e) => {
+                if rbs::rb1x::is_1x(&bytes) {
+                    let s1x = rbs::rb1x::Song1x::parse(&bytes)
+                        .map_err(|e| format!("not a valid ReBirth 1.x song: {e}"))?;
+                    let engine = orb_engine::load::convert_1x(&s1x)
+                        .map_err(|e| format!("cannot load the song: {e}"))?;
+                    crate::clip::song_of_1x(&engine, &s1x)
+                } else {
+                    return Err(format!("not a valid .rbs song: {e}"));
+                }
+            }
+        };
+        let patterns = self.params.patterns();
+        let data = clip::song_clip(row, &song, &patterns);
+        clip::write_temp(&clip::clips_dir(), &clip::song_file_name(row), &data)
+            .map_err(|e| format!("the clip could not be written: {e}"))
+    }
 }
 
 /// The clip's controls of the parameter values `values` ([`SPECS`] order).
@@ -1411,12 +1523,12 @@ impl Embed for EditorEmbed {
         };
         let patterns = self.params.patterns();
         // the single-machine plugin exports its own machine's track (suite plan §6.1); the
-        // rack exports the whole song
+        // rack exports the whole song. With no instance picked yet the kind's first
+        // fixed instance is the track, so a single never exports the whole song
         let only = self
             .params
             .kind()
-            .zip(self.params.instance())
-            .and_then(|(k, i)| crate::single::focus_row(k, i));
+            .and_then(|k| crate::single::focus_row_or_default(k, self.params.instance()));
         let f = crate::clip::FullSong {
             song: &song,
             patterns: &patterns,
@@ -1510,6 +1622,7 @@ impl Embed for EditorEmbed {
 
     fn mode(&self) -> Option<PluginMode> {
         Some(match self.params.mode() {
+            Mode::Song => PluginMode::Song,
             Mode::Latch => PluginMode::Latch,
             Mode::Gate => PluginMode::Gate,
             Mode::Note => PluginMode::Note,
@@ -1529,18 +1642,9 @@ impl Embed for EditorEmbed {
         self.params.set_routing(r);
     }
 
-    /// The wrapper in use tells: nice-plug's
-    /// `GuiContext::plugin_api` is `Vst3` in the VST3 wrapper's editor (wrapper/vst3/context.rs);
-    /// no logo in a standalone.
-    fn format(&self) -> Option<PluginFormat> {
-        match self.gui.plugin_api() {
-            PluginApi::Vst3 => Some(PluginFormat::Vst3),
-            _ => None,
-        }
-    }
-
     fn set_mode(&mut self, mode: PluginMode) {
         self.params.set_mode(match mode {
+            PluginMode::Song => Mode::Song,
             PluginMode::Latch => Mode::Latch,
             PluginMode::Gate => Mode::Gate,
             PluginMode::Note => Mode::Note,
@@ -1559,6 +1663,24 @@ impl Embed for EditorEmbed {
             }
             Err(e) => {
                 nice_plug::nice_warn!("the pattern drag: {e}");
+                false
+            }
+        }
+    }
+
+    /// The whole-song drag-out (the ModLoader's `fromSong`): the song clip's file, for
+    /// the native drag after the frame.
+    fn drag_song(&mut self, row: usize) -> bool {
+        let Some(pending) = &self.drag else {
+            return false;
+        };
+        match self.clip_song_file(row) {
+            Ok(path) => {
+                pending.put(path);
+                true
+            }
+            Err(e) => {
+                nice_plug::nice_warn!("the song drag: {e}");
                 false
             }
         }
@@ -1685,5 +1807,73 @@ mod tests {
         })
         .unwrap_err();
         assert!(e.to_string().contains("set_parent panicked: boom"), "{e}");
+    }
+
+    /// The single's window is its focused row (592 x 115) fitted in the panel area with
+    /// the menu bar and the focus margin around it: 656 x 169, not the rack's 656 x 762.
+    #[test]
+    fn single_size_is_the_focused_row_fitted() {
+        assert_eq!(single_size(), (656, 169));
+        assert_ne!(single_size(), DEFAULT_SIZE);
+    }
+
+    /// A single editor opens at its instrument's size, and a saved size from when the
+    /// single showed the full rack is discarded while a saved single size is kept.
+    #[test]
+    fn a_single_editor_opens_at_its_instruments_size() {
+        use std::sync::Arc;
+
+        use crate::instance::OrbParams;
+        use crate::single::Kind;
+
+        let p = Arc::new(OrbParams::new_single(Kind::Tb303));
+        let e = OrbEditor::new(p.clone());
+        assert_eq!(e.logical_size(), single_size());
+        // a saved rack size (tall) is discarded
+        p.set_editor_size(DEFAULT_SIZE);
+        assert_eq!(e.logical_size(), single_size());
+        // a saved single size is kept, as is a resized single window
+        p.set_editor_size(single_size());
+        assert_eq!(e.logical_size(), single_size());
+        p.set_editor_size((700, 200));
+        assert_eq!(e.logical_size(), (700, 200));
+        // the rack keeps its size
+        let r = OrbEditor::new(Arc::new(OrbParams::new()));
+        assert_eq!(r.logical_size(), DEFAULT_SIZE);
+    }
+
+    /// A single's resize hint lets the window be as short as its instrument, so the host
+    /// does not force it back to the rack's height; the rack keeps its minimum.
+    #[test]
+    fn a_singles_resize_hint_is_as_short_as_its_instrument() {
+        use std::sync::Arc;
+
+        use nice_plug::editor::SizeConstraints;
+
+        use crate::instance::OrbParams;
+        use crate::single::Kind;
+
+        fn min_h(hint: ResizeHint) -> f32 {
+            match hint.size_constraints {
+                SizeConstraints::Logical { min_size, .. } => {
+                    min_size.map(|s| s.height).unwrap_or(0.0)
+                }
+                _ => panic!("expected logical size constraints"),
+            }
+        }
+
+        let s = OrbEditor::new(Arc::new(OrbParams::new_single(Kind::Tr808)));
+        assert_eq!(min_h(s.hint()), 169.0);
+        let r = OrbEditor::new(Arc::new(OrbParams::new()));
+        assert_eq!(min_h(r.hint()), 485.0);
+    }
+
+    /// The single's minimum height lets its window through, where the rack's minimum
+    /// would clamp it back to the rack's height.
+    #[test]
+    fn adjust_logical_min_lets_a_single_window_through() {
+        assert_eq!(adjust_logical_min((656.0, 169.0), 169.0), (656.0, 169.0));
+        assert_eq!(adjust_logical_min((656.0, 100.0), 169.0), (656.0, 169.0));
+        assert_eq!(adjust_logical((656.0, 169.0)), (656.0, 485.0));
     }
 }

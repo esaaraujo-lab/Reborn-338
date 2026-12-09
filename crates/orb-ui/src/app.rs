@@ -289,6 +289,10 @@ pub struct App {
     pub(crate) prompt_rect: Option<Rect>,
     pub(crate) after_save: Option<Then>,
     pub(crate) export: Option<Job>,
+    /// The converted MIDI bytes waiting for the Export MIDI browser's answer
+    /// (`App::convert_full_midi`): taken by `App::export_midi_to`, dropped when
+    /// the browser is cancelled.
+    pub(crate) midi_export: Option<Vec<u8>>,
     pub(crate) mod_list: Option<Result<Vec<ModEntry>, String>>,
     /// Whether a mod file has a `Demo.rbs`, for the file last asked (the Mods menu's item).
     pub(crate) demo_cache: Option<(PathBuf, bool)>,
@@ -531,6 +535,7 @@ impl App {
             prompt_rect: None,
             after_save: None,
             export: None,
+            midi_export: None,
             mod_list: None,
             demo_cache: None,
             splash: None,
@@ -1122,6 +1127,13 @@ impl App {
         );
     }
 
+    /// Sets the open browser's file name (the Export MIDI default name).
+    pub fn set_browser_name(&mut self, name: &str) {
+        if let Some(b) = &mut self.browser {
+            b.set_name(name);
+        }
+    }
+
     /// Where the open browser drew its part `name` last (for tests; `Browser::hit`).
     pub fn browser_hit(&self, name: &str) -> Option<Rect> {
         self.browser.as_ref().and_then(|b| b.hit(name))
@@ -1159,6 +1171,8 @@ impl App {
                 }
                 // a Save As that the prompt's Save started, and was cancelled, ends that action
                 self.after_save = None;
+                // an Export MIDI whose browser was cancelled drops its bytes
+                self.midi_export = None;
             }
             Poll::Chosen(path) => {
                 self.browser = None;

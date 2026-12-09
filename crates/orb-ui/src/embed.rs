@@ -96,11 +96,6 @@ pub trait Embed: Send {
     fn set_mode(&mut self, mode: PluginMode) {
         let _ = mode;
     }
-    /// The plugin format the editor runs in (task-231): its logo shows on the transport. `None`
-    /// (the default): no logo.
-    fn format(&self) -> Option<PluginFormat> {
-        None
-    }
     /// Whether the plugin's preview runs (task-217): the Play light shows this, not whether
     /// the engine plays, so the host's transport does not change Play and Stop. `None`: the
     /// light follows the engine.
@@ -113,6 +108,14 @@ pub trait Embed: Send {
     /// none. Called once per press; the press has selected the pattern already.
     fn drag_pattern(&mut self, row: usize, pattern: u8) -> bool {
         let _ = (row, pattern);
+        false
+    }
+    /// A press on a pattern button of section `row` (0..3) moved [`DRAG_OUT`] points
+    /// while Shift is held: the plugin drags the whole song of that section out to the
+    /// host as a MIDI clip (the ModLoader's `fromSong`, bar 1 to the end of the loop).
+    /// Returns whether a drag starts; `false` (the default) when the plugin has none.
+    fn drag_song(&mut self, row: usize) -> bool {
+        let _ = row;
         false
     }
     /// The whole song as a type-1 MIDI file (the "Converter para MIDI" button, suite plan
@@ -141,6 +144,8 @@ pub const DRAG_OUT: f32 = 6.0;
 /// patterns play.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PluginMode {
+    /// The whole song plays while the host plays, following its arrangement and automations.
+    Song,
     /// The patterns play while the host plays; notes select patterns until the next note.
     Latch,
     /// A section plays its pattern only while its note is held.
@@ -149,42 +154,33 @@ pub enum PluginMode {
     Note,
 }
 
-/// The plugin format of an editor ([`Embed::format`]).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PluginFormat {
-    Vst3,
-}
-
 /// The modes of [`PluginMode`] in the order of the mode selector's rows (top to bottom), with
 /// their full names.
-pub const MODE_ITEMS: [(PluginMode, &str); 3] = [
+pub const MODE_ITEMS: [(PluginMode, &str); 4] = [
+    (PluginMode::Song, "Song Mode"),
     (PluginMode::Latch, "Latch Pattern Mode"),
     (PluginMode::Gate, "Gate Pattern Mode"),
     (PluginMode::Note, "Note Mode"),
 ];
 
 /// The mode selector (task-231) in panel pixels: the art's `PLUGIN_MODE_*` moved by the
-/// transport's x (16). The knob's center, its scale, the x of the LEDs and the y of the three
-/// rows (Latch, Gate, Note), and the pointer's angle per row (degrees, 0 = up, clockwise).
+/// transport's x (16). The knob's center, its scale, the x of the LEDs and the y of the four
+/// rows (Song, Latch, Gate, Note), and the pointer's angle per row (degrees, 0 = up, clockwise).
 pub const PLUGIN_MODE_KNOB: (f32, f32) = (16.0 + 250.0, 26.0);
 pub const PLUGIN_MODE_SCALE: f32 = 1.6;
 /// The knob's collar radius (the art's 7.7 times the scale): the knob's drag area is its square.
 pub const PLUGIN_MODE_KNOB_RADIUS: f32 = 7.7 * PLUGIN_MODE_SCALE;
 pub const PLUGIN_MODE_LED_X: f32 = 16.0 + 285.0;
-pub const PLUGIN_MODE_ROWS: [f32; 3] = [13.0, 26.0, 39.0];
-pub const PLUGIN_MODE_ANGLES: [f32; 3] = [45.0, 90.0, 135.0];
-
-/// The plugin format's logo part in panel pixels (x, y, w, h): the art's `PLUGIN_LOGO` moved by
-/// the transport's x.
-pub const PLUGIN_LOGO: (f32, f32, f32, f32) = (16.0 + 344.0, 0.0, 112.0, 50.0);
+pub const PLUGIN_MODE_ROWS: [f32; 4] = [8.0, 20.0, 32.0, 44.0];
+pub const PLUGIN_MODE_ANGLES: [f32; 4] = [0.0, 45.0, 90.0, 135.0];
 
 /// A vertical drag on the mode knob moves one mode per this many panel pixels.
 pub const MODE_DRAG_STEP: f32 = 12.0;
 
-/// The mode index (0 Latch, 1 Gate, 2 Note) a drag of `dy` panel pixels (down is positive)
+/// The mode index (0 Song, 1 Latch, 2 Gate, 3 Note) a drag of `dy` panel pixels (down is positive)
 /// reaches from the mode `start`.
 fn drag_mode(start: usize, dy: f32) -> usize {
-    (start as f32 + (dy / MODE_DRAG_STEP).round()).clamp(0.0, 2.0) as usize
+    (start as f32 + (dy / MODE_DRAG_STEP).round()).clamp(0.0, 3.0) as usize
 }
 
 /// The transport controls the plugin's panel does not have (task-185's list, and Fast forward
@@ -571,9 +567,9 @@ impl App {
         self.resize_corner(ui, view, size);
     }
 
-    /// The mode selector of the plugin's transport (task-231) and the plugin format's logo: the
+    /// The mode selector of the plugin's transport (task-231): the
     /// background has the gray knob's body, the lines and the dark LEDs; here the pointer, the
-    /// selected row's LED, the labels (the selected one bold) and the logo. The only way to
+    /// selected row's LED and the labels (the selected one bold). The only way to
     /// set the mode (the Options menu has no mode items), through [`Embed::set_mode`]
     /// ([`Cmd::SetPluginMode`]):
     /// - a click on a row (its line, LED or label) selects its mode;
@@ -588,14 +584,7 @@ impl App {
             return;
         };
         let mode = p.embed.mode().unwrap_or(PluginMode::Note);
-        let current = MODE_ITEMS.iter().position(|(m, _)| *m == mode).unwrap_or(2);
-        if let Some(format) = p.embed.format() {
-            let name = match format {
-                PluginFormat::Vst3 => "plugin_logo_vst3",
-            };
-            let (x, y, w, h) = PLUGIN_LOGO;
-            crate::app::paint_part(ui, name, view.rect(x, y, w, h));
-        }
+        let current = MODE_ITEMS.iter().position(|(m, _)| *m == mode).unwrap_or(3);
         let k = crate::art::knob_design("knob_gray");
         let (cx, cy) = PLUGIN_MODE_KNOB;
         let s = PLUGIN_MODE_SCALE;
@@ -620,7 +609,7 @@ impl App {
         let from = cx + rc;
         let mut chosen = None;
         for (i, y) in PLUGIN_MODE_ROWS.into_iter().enumerate() {
-            let rect = view.rect(from, y - 6.5, lx + 5.5 + 62.0 - from, 13.0);
+            let rect = view.rect(from, y - 6.0, lx + 5.5 + 62.0 - from, 12.0);
             let r = ui.interact(rect, Id::unique(("orb mode row", i)), Sense::click());
             if r.clicked() {
                 chosen = Some(i);
@@ -686,7 +675,13 @@ impl App {
         ui.data_mut(|d| d.insert_temp(id, true));
         let pattern = self.panel.rows[row - 1].bank * 8 + (button - 1);
         if let Some(p) = &mut self.plugin {
-            p.embed.drag_pattern(row - 1, pattern);
+            // Shift drags the whole song of the section out, a plain drag its pattern
+            let shift = ui.input(|i| i.modifiers.shift);
+            if shift {
+                p.embed.drag_song(row - 1);
+            } else {
+                p.embed.drag_pattern(row - 1, pattern);
+            }
         }
     }
 
@@ -962,10 +957,6 @@ mod tests {
         for (i, (deg, _)) in art::PLUGIN_MODE_LABELS.into_iter().enumerate() {
             assert_eq!(PLUGIN_MODE_ANGLES[i], deg);
         }
-        let (x, y, w, h) = art::PLUGIN_LOGO;
-        assert_eq!(PLUGIN_LOGO, (16.0 + x, y, w, h));
-        let p = crate::art::part("plugin_logo_vst3").expect("plugin_logo_vst3");
-        assert_eq!((p.w, p.h), (w, h));
         let led = crate::art::part("led_mode_on").expect("the lit mode LED");
         assert_eq!((led.w, led.h), (11.0, 11.0));
         for i in 0..3 {
@@ -982,7 +973,8 @@ mod tests {
         assert_eq!(drag_mode(2, -MODE_DRAG_STEP), 1);
         assert_eq!(drag_mode(2, -2.0 * MODE_DRAG_STEP), 0);
         assert_eq!(drag_mode(2, -500.0), 0);
-        assert_eq!(drag_mode(0, 500.0), 2);
+        assert_eq!(drag_mode(0, 500.0), 3);
+        assert_eq!(drag_mode(2, MODE_DRAG_STEP), 3);
         assert_eq!(drag_mode(1, MODE_DRAG_STEP * 0.4), 1);
         assert_eq!(drag_mode(1, MODE_DRAG_STEP * 0.6), 2);
     }
