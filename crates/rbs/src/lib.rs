@@ -1490,20 +1490,34 @@ pub const FLAM_MS: [u32; 9] = [0, 20, 24, 28, 32, 36, 40, 44, 48];
 /// part change or a knob move recorded in song mode replays there. Bar-level,
 /// like the pattern changes: the 707 has no tick-level automation yet (a TRAK
 /// track of its own would break RB40, and the nine tracks are all used).
+/// Kind 2 is the mixer's: the MIX fader and DIST/COMP knobs have no TRAK
+/// controller (the dedicated racks and the sampler's channel live outside
+/// RB40), so they ride this list instead. The mixer's level and pan on
+/// channels 0..3 are NOT recorded here — the TRAK mixer track owns them
+/// (`Mixer::channel_ctrl`), and a second recording would fight it.
 /// Encoded as 7 bytes: the bar little-endian u32, the kind, a, b.
 ///   kind 0 = pattern (a = the pattern 0..=31, b = 0)
 ///   kind 1 = parameter (a = the 909 parameter byte 0..=32, b = the value
 ///     0..=127)
+///   kind 2 = mixer (a = channel * 4 + param, channel 0..=4, param
+///     0 level, 1 pan, 2 dist, 3 comp; b = the value 0..=127)
 /// Bars run 0..1000 (the engine drops track events at or beyond 1000 bars).
 pub const SMPL_SONG_EVENT_LEN: usize = 7;
-/// The most song events a file holds (a bar, a pattern and 25 knobs: far above
-/// any song's).
+/// The most song events a file holds (a bar, a pattern, 25 knobs and the
+/// mixer: far above any song's).
 pub const SMPL_SONG_MAX_EVENTS: usize = 4096;
+
+/// A mixer song event's parameter: the MIX column's fader and knobs.
+pub const MIXER_PARAM_LEVEL: u8 = 0;
+pub const MIXER_PARAM_PAN: u8 = 1;
+pub const MIXER_PARAM_DIST: u8 = 2;
+pub const MIXER_PARAM_COMP: u8 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SmplSongEventKind {
     Pattern(u8),
     Param { ctrl: u8, value: u8 },
+    Mixer { channel: u8, param: u8, value: u8 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1527,10 +1541,26 @@ impl SmplSongEvent {
         }
     }
 
+    pub fn mixer(bar: u32, channel: u8, param: u8, value: u8) -> Self {
+        Self {
+            bar,
+            kind: SmplSongEventKind::Mixer {
+                channel,
+                param,
+                value,
+            },
+        }
+    }
+
     fn to_bytes(self) -> [u8; SMPL_SONG_EVENT_LEN] {
         let (kind, a, b) = match self.kind {
             SmplSongEventKind::Pattern(p) => (0u8, p, 0u8),
             SmplSongEventKind::Param { ctrl, value } => (1u8, ctrl, value),
+            SmplSongEventKind::Mixer {
+                channel,
+                param,
+                value,
+            } => (2u8, channel * 4 + param, value),
         };
         let mut out = [0u8; SMPL_SONG_EVENT_LEN];
         out[0..4].copy_from_slice(&self.bar.to_le_bytes());
@@ -1551,6 +1581,14 @@ impl SmplSongEvent {
             1 if a < 33 && c < 128 && bar < 1000 => Some(Self {
                 bar,
                 kind: SmplSongEventKind::Param { ctrl: a, value: c },
+            }),
+            2 if a < 20 && c < 128 && bar < 1000 => Some(Self {
+                bar,
+                kind: SmplSongEventKind::Mixer {
+                    channel: a / 4,
+                    param: a % 4,
+                    value: c,
+                },
             }),
             _ => None,
         }
@@ -1646,8 +1684,10 @@ impl SmplPatternExt {
 /// whose extension is all-default writes back as v1, byte-identical.
 /// Version 3 appends the 707 song section after the extension: a `u16`
 /// little-endian event count, then that many 7-byte [`SmplSongEvent`]s (bar,
-/// kind, a, b), sorted by bar. A v1/v2 file reads with no song events, and a
-/// file with no song events writes back as v1/v2, byte-identical.
+/// kind, a, b), sorted by bar: the 707's pattern and parameter events and the
+/// mixer's DIST/COMP (and the sampler channel's level/pan) events. A v1/v2
+/// file reads with no song events, and a file with no song events writes back
+/// as v1/v2, byte-identical.
 /// Absent, the sampler loads empty, and a song without it writes back
 /// unchanged. A parse failure (a bad version, a short body, a bad flag, a bad
 /// name or format, a bad song event, trailing bytes) does not fail the song:
@@ -1659,7 +1699,7 @@ pub struct Smpl {
     pub lanes: [Option<SmplLane>; SMPL_LANES],
     /// The 707 sequencer data, one block per pattern. Defaulted for a v1 file.
     pub ext: [SmplPatternExt; 32],
-    /// The 707 song events, sorted by bar. Empty for a v1/v2 file.
+    /// The 707 and mixer song events, sorted by bar. Empty for a v1/v2 file.
     pub song: Vec<SmplSongEvent>,
 }
 
@@ -2754,6 +2794,52 @@ mod tests {
             ]
         );
         assert_eq!(back.write().unwrap(), bytes);
+    }
+
+    #[test]
+    fn smpl_v3_round_trips_mixer_events() {
+        let mut song = Song::parse(&silent()).unwrap();
+        let mut smpl = smpl_sample();
+        // the 808's DIST at bar 1, the sampler's level at bar 3, the 303-1's
+        // COMP at bar 0: the writer sorts by bar.
+        smpl.song = vec![
+            SmplSongEvent::mixer(1, 2, MIXER_PARAM_DIST, 90),
+            SmplSongEvent::mixer(3, 4, MIXER_PARAM_LEVEL, 100),
+            SmplSongEvent::mixer(0, 0, MIXER_PARAM_COMP, 64),
+        ];
+        song.smpl = Some(smpl);
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(
+            back.smpl.as_ref().unwrap().song,
+            vec![
+                SmplSongEvent::mixer(0, 0, MIXER_PARAM_COMP, 64),
+                SmplSongEvent::mixer(1, 2, MIXER_PARAM_DIST, 90),
+                SmplSongEvent::mixer(3, 4, MIXER_PARAM_LEVEL, 100),
+            ]
+        );
+        assert_eq!(back.write().unwrap(), bytes);
+    }
+
+    #[test]
+    fn smpl_v3_rejects_a_bad_mixer_event() {
+        let mut song = Song::parse(&silent()).unwrap();
+        let mut smpl = smpl_sample();
+        // a mixer value above 127: the reader rejects the event, and the
+        // song still loads with the SMPL chunk kept as unknown.
+        smpl.song = vec![SmplSongEvent::mixer(2, 4, MIXER_PARAM_DIST, 200)];
+        song.smpl = Some(smpl);
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.smpl, None);
+        // a channel above 4 (a = 20): the same rejection.
+        let mut song = Song::parse(&silent()).unwrap();
+        let mut smpl = smpl_sample();
+        smpl.song = vec![SmplSongEvent::mixer(2, 5, MIXER_PARAM_LEVEL, 90)];
+        song.smpl = Some(smpl);
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.smpl, None);
     }
 
     #[test]

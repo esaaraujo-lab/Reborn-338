@@ -1571,4 +1571,28 @@ mod tests {
         assert!(link.backlog.iter().any(|c| matches!(c, Command::Tempo(_))));
         assert!(link.log.as_ref().is_some_and(|l| l.len() == 2));
     }
+
+    #[test]
+    fn mixer_level_and_pan_become_mixer_channel_messages() {
+        // the MIX fader and pan knob reach the engine as msg 147, so the
+        // engine's record hook records them into the TRAK mixer track in
+        // song mode + record on (the MIX automation's TRAK half)
+        let (mut link, _audio) = Link::new(Arc::new(Tables::new()), None);
+        assert_eq!(
+            link.set_messages("mixer1.level", 90),
+            vec![Msg::Device {
+                dev: Device::Mixer.id(),
+                sub: 147,
+                data: vec![0, 1, 90],
+            }]
+        );
+        assert_eq!(
+            link.set_messages("mixer3.pan", 60),
+            vec![Msg::Device {
+                dev: Device::Mixer.id(),
+                sub: 147,
+                data: vec![2, 2, 60],
+            }]
+        );
+    }
 }

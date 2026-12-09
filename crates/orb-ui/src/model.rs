@@ -624,6 +624,55 @@ fn mix_fx(r: usize) -> String {
     }
 }
 
+/// The mixer channel and parameter of a dedicated rack knob's canonical id
+/// (`fx_tb303_1_dist.amount`, `fx_tr909_comp.ratio`): the MIX column's DIST
+/// and COMP knobs are the rack's, so they share the id. Only the DIST amount
+/// and COMP ratio record (the MIX automation's scope); the delay feedback,
+/// the PCF amount and the master/module racks' knobs return `None`.
+fn fx_mix_channel(id: &str) -> Option<(usize, u8)> {
+    let (prefix, param) = id
+        .strip_suffix("_dist.amount")
+        .map(|p| (p, rbs::MIXER_PARAM_DIST))
+        .or_else(|| {
+            id.strip_suffix("_comp.ratio")
+                .map(|p| (p, rbs::MIXER_PARAM_COMP))
+        })?;
+    let channel = match prefix.strip_prefix("fx_")? {
+        "tb303_1" => 0,
+        "tb303_2" => 1,
+        "tr808" => 2,
+        "tr909" => 3,
+        _ => return None,
+    };
+    Some((channel, param))
+}
+
+/// The canonical control id of a mixer song event (and whether it is a
+/// fader): the MIX column's DIST/COMP are the dedicated rack's amount/ratio,
+/// the sampler channel's are its own plates. The level and pan of channels
+/// 0..3 return `None` — the TRAK mixer track owns them, so this list never
+/// applies them (a second application would fight the engine's).
+fn mixer_song_target(channel: usize, param: u8) -> Option<(String, bool)> {
+    use rbs::{MIXER_PARAM_COMP, MIXER_PARAM_DIST, MIXER_PARAM_LEVEL, MIXER_PARAM_PAN};
+    if channel == 4 {
+        return Some(match param {
+            MIXER_PARAM_LEVEL => ("mixer5.level".to_string(), true),
+            MIXER_PARAM_PAN => ("mixer5.pan".to_string(), false),
+            MIXER_PARAM_DIST => ("s3m_dist.amount".to_string(), false),
+            MIXER_PARAM_COMP => ("s3m_comp.ratio".to_string(), false),
+            _ => return None,
+        });
+    }
+    if channel > 3 {
+        return None;
+    }
+    Some(match param {
+        MIXER_PARAM_DIST => (format!("{}_dist.amount", mix_fx(channel)), false),
+        MIXER_PARAM_COMP => (format!("{}_comp.ratio", mix_fx(channel)), false),
+        _ => return None,
+    })
+}
+
 /// The canonical id of a MIX column control (`mix303_N.*`, `mix808.*`,
 /// `mix909.*`, `mixs3m.*`): the MIX column is the mixer's channel at the row's
 /// right end, so its PAN and level are the channel's, and its effect knobs are
@@ -1120,6 +1169,13 @@ impl Panel {
             let old = self.knobs.insert(id.into(), p).unwrap_or(-1);
             if old < 0 || old != p {
                 self.emit(Event::Studio(StudioUiEvent::Edit));
+                // song mode + recording: the sampler channel's pan is a mixer
+                // song event at this bar (the MIX automation, SMPL v3 kind 2).
+                // Its level is a fader (`set_fader`); the DIST/COMP toggles
+                // are switches, not knobs.
+                if self.transport.recording && self.transport.song_mode && id == "mixer5.pan" {
+                    self.record_mixer_param(4, rbs::MIXER_PARAM_PAN, behavior::knob_send(p) as u8);
+                }
             }
             return;
         }
@@ -1138,6 +1194,23 @@ impl Panel {
             let old = self.knobs.insert(id.into(), p).unwrap_or(-1);
             if old < 0 || old != p {
                 self.emit(Event::Studio(StudioUiEvent::Edit));
+                // song mode + recording: the sampler channel's DIST/COMP are
+                // mixer song events at this bar (the MIX automation, SMPL v3
+                // kind 2). Only the amount/ratio record: the shape and
+                // threshold knobs share the plate but are not the MIX
+                // automation's DIST/COMP.
+                if self.transport.recording && self.transport.song_mode {
+                    let param = if id == "s3m_dist.amount" {
+                        Some(rbs::MIXER_PARAM_DIST)
+                    } else if id == "s3m_comp.ratio" {
+                        Some(rbs::MIXER_PARAM_COMP)
+                    } else {
+                        None
+                    };
+                    if let Some(param) = param {
+                        self.record_mixer_param(4, param, behavior::knob_send(p) as u8);
+                    }
+                }
             }
             return;
         }
@@ -1147,6 +1220,16 @@ impl Panel {
             let old = self.knobs.insert(id.into(), p).unwrap_or(-1);
             if old < 0 || old != p {
                 self.emit(Event::Studio(StudioUiEvent::Edit));
+                // song mode + recording: a MIX DIST/COMP move is a mixer song
+                // event at this bar, so it replays there (the MIX automation,
+                // SMPL v3 kind 2). The delay/PCF knobs and the master/module
+                // racks' knobs are not recorded: `fx_mix_channel` says so.
+                if self.transport.recording
+                    && self.transport.song_mode
+                    && let Some((channel, param)) = fx_mix_channel(id)
+                {
+                    self.record_mixer_param(channel, param, behavior::knob_send(p) as u8);
+                }
             }
             return;
         }
@@ -1305,10 +1388,11 @@ impl Panel {
     }
 
     /// Apply the song events in force at `bar` (song mode only): the pattern
-    /// and, per knob, the latest recorded value. A knob with no event keeps
-    /// its value. Writes the knobs directly (not through `set_knob`, which
-    /// would re-record them) and emits one Edit, so the settings box carries
-    /// the bar's state to the engine.
+    /// and, per knob, the latest recorded value, plus the mixer's (the DIST/COMP
+    /// knobs of every channel and the sampler channel's level and pan). A knob
+    /// with no event keeps its value. Writes the knobs directly (not through
+    /// `set_knob`, which would re-record them) and emits one Edit, so the
+    /// settings box carries the bar's state to the engine.
     pub fn apply_sampler_song_bar(&mut self, bar: i32) {
         self.sampler_song_bar = bar;
         let mut changed = false;
@@ -1327,6 +1411,36 @@ impl Panel {
             if self.knobs.get(&id).copied().unwrap_or(-1) != pos {
                 self.knobs.insert(id, pos);
                 changed = true;
+            }
+        }
+        // The mixer's song events: the DIST/COMP knobs of every channel and
+        // the sampler channel's level and pan. The level and pan of channels
+        // 0..3 are the TRAK mixer track's, not this list's — `mixer_song_target`
+        // returns `None` for them, so they are skipped here.
+        for channel in 0..5 {
+            for param in [
+                rbs::MIXER_PARAM_LEVEL,
+                rbs::MIXER_PARAM_PAN,
+                rbs::MIXER_PARAM_DIST,
+                rbs::MIXER_PARAM_COMP,
+            ] {
+                let Some(v) = self.mixer_song_param(bar, channel, param) else {
+                    continue;
+                };
+                let Some((id, is_fader)) = mixer_song_target(channel, param) else {
+                    continue;
+                };
+                let pos = (i32::from(v) * 1000) / 127;
+                if is_fader {
+                    let pos = pos.min(behavior::FADER_MAX);
+                    if self.faders.get(&id).copied().unwrap_or(-1) != pos {
+                        self.faders.insert(id, pos);
+                        changed = true;
+                    }
+                } else if self.knobs.get(&id).copied().unwrap_or(-1) != pos {
+                    self.knobs.insert(id, pos);
+                    changed = true;
+                }
             }
         }
         if changed {
@@ -1360,6 +1474,47 @@ impl Panel {
         self.sampler_song
             .push(rbs::SmplSongEvent::param(bar, ctrl, value));
         self.sampler_song.sort_by_key(|e| e.bar);
+    }
+
+    /// Record a MIX move as a song event at the transport's bar (song mode +
+    /// recording): mixer channel `channel` (0..=4), parameter `param`
+    /// (`MIXER_PARAM_*`), at `value` (0..=127). It replaces any event for
+    /// that channel and parameter already at that bar. The level and pan of
+    /// channels 0..3 are NOT recorded here — the TRAK mixer track owns them
+    /// (the engine's record hook on msg 147).
+    pub fn record_mixer_param(&mut self, channel: usize, param: u8, value: u8) {
+        let bar = self.song_bar() as u32;
+        self.sampler_song.retain(|e| {
+            !(e.bar == bar
+                && matches!(e.kind, rbs::SmplSongEventKind::Mixer { channel: c, param: p, .. }
+                    if c as usize == channel && p == param))
+        });
+        self.sampler_song
+            .push(rbs::SmplSongEvent::mixer(bar, channel as u8, param, value));
+        self.sampler_song.sort_by_key(|e| e.bar);
+    }
+
+    /// The MIX value (0..=127) in force at `bar` for mixer channel `channel`
+    /// and parameter `param`: the latest mixer event at or before it, or
+    /// `None` when the song has none (the control keeps its value).
+    pub fn mixer_song_param(&self, bar: i32, channel: usize, param: u8) -> Option<u8> {
+        let mut value = None;
+        for e in &self.sampler_song {
+            if e.bar as i32 > bar {
+                break;
+            }
+            if let rbs::SmplSongEventKind::Mixer {
+                channel: c,
+                param: p,
+                value: v,
+            } = e.kind
+                && c as usize == channel
+                && p == param
+            {
+                value = Some(v);
+            }
+        }
+        value
     }
 
     /// The last step (0..=15) of `lane` in the selected pattern; 15 is the full row.
@@ -1510,6 +1665,17 @@ impl Panel {
             let old = self.faders.insert(id.into(), p).unwrap_or(-1);
             if old < 0 || old != p {
                 self.emit(Event::Studio(StudioUiEvent::Edit));
+                // song mode + recording: the sampler channel's level is a mixer
+                // song event at this bar (the MIX automation, SMPL v3 kind 2).
+                // The level faders of channels 0..3 are NOT recorded here —
+                // the TRAK mixer track owns them (the engine's record hook).
+                if self.transport.recording && self.transport.song_mode {
+                    self.record_mixer_param(
+                        4,
+                        rbs::MIXER_PARAM_LEVEL,
+                        behavior::fader_send(p) as u8,
+                    );
+                }
             }
             return;
         }
@@ -2972,6 +3138,127 @@ mod tests {
         p.apply_sampler_song_bar(2);
         assert_eq!(p.sampler_pattern, 7);
         assert_eq!(p.knob("ondamoler.bd_level"), 503);
+    }
+
+    #[test]
+    fn mixer_song_param_follows_the_latest_event() {
+        let mut p = Panel::new();
+        p.sampler_song = vec![
+            rbs::SmplSongEvent::mixer(4, 2, rbs::MIXER_PARAM_DIST, 100),
+            rbs::SmplSongEvent::mixer(1, 2, rbs::MIXER_PARAM_DIST, 64),
+            rbs::SmplSongEvent::mixer(1, 2, rbs::MIXER_PARAM_COMP, 20),
+        ];
+        p.sampler_song.sort_by_key(|e| e.bar);
+        assert_eq!(p.mixer_song_param(0, 2, rbs::MIXER_PARAM_DIST), None);
+        assert_eq!(p.mixer_song_param(1, 2, rbs::MIXER_PARAM_DIST), Some(64));
+        assert_eq!(p.mixer_song_param(1, 2, rbs::MIXER_PARAM_COMP), Some(20));
+        assert_eq!(p.mixer_song_param(3, 2, rbs::MIXER_PARAM_DIST), Some(64));
+        assert_eq!(p.mixer_song_param(4, 2, rbs::MIXER_PARAM_DIST), Some(100));
+        assert_eq!(p.mixer_song_param(4, 2, rbs::MIXER_PARAM_COMP), Some(20));
+    }
+
+    #[test]
+    fn recording_a_mix_dist_move_in_song_mode_writes_a_song_event() {
+        let mut p = Panel::new();
+        p.transport.song_mode = true;
+        p.transport.recording = true;
+        p.transport.position = 3 * BAR;
+        // the MIX column's DIST is the 808's dedicated rack's amount
+        p.set_knob("mix808.dist", 800);
+        // 800/1000 of 127 is 102, on channel 2 (the 808)
+        assert_eq!(
+            p.sampler_song,
+            vec![rbs::SmplSongEvent::mixer(3, 2, rbs::MIXER_PARAM_DIST, 102)]
+        );
+        // a re-take at the same bar overwrites the take
+        p.set_knob("mix808.dist", 400);
+        assert_eq!(
+            p.sampler_song,
+            vec![rbs::SmplSongEvent::mixer(3, 2, rbs::MIXER_PARAM_DIST, 51)]
+        );
+        // the delay knob of the same column is not recorded
+        p.set_knob("mix808.delay", 700);
+        assert_eq!(p.sampler_song.len(), 1);
+    }
+
+    #[test]
+    fn recording_a_mixer5_level_move_in_song_mode_writes_a_song_event() {
+        let mut p = Panel::new();
+        p.transport.song_mode = true;
+        p.transport.recording = true;
+        p.transport.position = 2 * BAR;
+        p.set_fader("mixer5.level", 800);
+        // 800/1000 of 127 is 102, on channel 4 (the sampler)
+        assert_eq!(
+            p.sampler_song,
+            vec![rbs::SmplSongEvent::mixer(2, 4, rbs::MIXER_PARAM_LEVEL, 102)]
+        );
+        // the sampler channel's pan records too
+        p.set_knob("mixer5.pan", 250);
+        assert_eq!(p.sampler_song.len(), 2);
+    }
+
+    #[test]
+    fn shape_and_threshold_knobs_do_not_write_mixer_events() {
+        let mut p = Panel::new();
+        p.transport.song_mode = true;
+        p.transport.recording = true;
+        p.transport.position = 2 * BAR;
+        // the shape and threshold knobs share the DIST/COMP plates, but
+        // only the amount/ratio are the MIX automation's DIST/COMP
+        p.set_knob("s3m_dist.shape", 800);
+        p.set_knob("s3m_comp.threshold", 800);
+        assert!(p.sampler_song.is_empty());
+        // the amount/ratio next to them still record
+        p.set_knob("s3m_dist.amount", 800);
+        p.set_knob("s3m_comp.ratio", 800);
+        assert_eq!(p.sampler_song.len(), 2);
+    }
+
+    #[test]
+    fn mix_level_and_pan_do_not_write_fork_events() {
+        let mut p = Panel::new();
+        p.transport.song_mode = true;
+        p.transport.recording = true;
+        p.transport.position = 2 * BAR;
+        // the level and pan of channels 0..3 are the TRAK mixer track's
+        // (the engine's record hook), not this list's
+        p.set_fader("mixer1.level", 800);
+        p.set_knob("mixer1.pan", 600);
+        p.set_fader("mix909.level", 700);
+        assert!(p.sampler_song.is_empty());
+    }
+
+    #[test]
+    fn apply_sampler_song_bar_applies_mixer_events() {
+        let mut p = Panel::new();
+        p.sampler_song = vec![
+            rbs::SmplSongEvent::mixer(1, 2, rbs::MIXER_PARAM_DIST, 64),
+            rbs::SmplSongEvent::mixer(1, 4, rbs::MIXER_PARAM_LEVEL, 127),
+            rbs::SmplSongEvent::mixer(1, 4, rbs::MIXER_PARAM_PAN, 0),
+            // the 303-1's level is the TRAK mixer track's, not this list's:
+            // the event is stored, but the apply skips it
+            rbs::SmplSongEvent::mixer(1, 0, rbs::MIXER_PARAM_LEVEL, 127),
+        ];
+        p.sampler_song.sort_by_key(|e| e.bar);
+        p.apply_sampler_song_bar(1);
+        // 64/127 of 1000 is 503, on the 808's dedicated DIST amount
+        assert_eq!(p.knob("fx_tr808_dist.amount"), 503);
+        // the MIX column reads its canonical id
+        assert_eq!(p.knob("mix808.dist"), 503);
+        // the sampler's level fader goes to the top (127/127 of 1000,
+        // clamped to the fader max 999) and its pan to the left
+        assert_eq!(p.fader("mixer5.level"), 999);
+        assert_eq!(p.knob("mixer5.pan"), 0);
+        // the 303-1's level is untouched by the apply (a fresh panel's
+        // mixer fader sits at 750)
+        assert_eq!(p.fader("mixer1.level"), 750);
+        // applying does not record: the list is unchanged
+        assert_eq!(p.sampler_song.len(), 4);
+        // a bar with no events keeps the controls
+        p.apply_sampler_song_bar(2);
+        assert_eq!(p.knob("fx_tr808_dist.amount"), 503);
+        assert_eq!(p.fader("mixer5.level"), 999);
     }
 
     #[test]
