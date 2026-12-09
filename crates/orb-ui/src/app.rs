@@ -2462,6 +2462,8 @@ impl App {
         self.pattern_editors_ui(&ctx);
         self.drum_editors_ui(&ctx);
         self.about_ui(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.style_download_ui(&ctx);
         self.key_help_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.audio_ui(&ctx);

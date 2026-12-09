@@ -158,6 +158,10 @@ pub enum Cmd {
     DemoSong,
     /// "Refresh List" of the Mods menu: reads the Mods folder again (task-101).
     RefreshMods,
+    /// "Download Mods by Style..." of the Mods menu (the unified installers): the
+    /// dialog with the styles of the collection's recrypted mods, and the
+    /// download of every recrypted mod of the checked styles. Standalone only.
+    DownloadModsByStyle,
     /// "Info" of the Mods menu: the current mod's splash and details (task-106).
     ModInfo,
     /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
@@ -1890,6 +1894,12 @@ impl App {
             Cmd::ChooseVariant(p) => self.choose_variant(p),
             Cmd::DemoSong => self.demo_song(),
             Cmd::RefreshMods => self.refresh_mods_reported(),
+            Cmd::DownloadModsByStyle => {
+                // the menu item is standalone only; on the web the command is
+                // never made, and here it does nothing
+                #[cfg(not(target_arch = "wasm32"))]
+                self.open_style_download_dialog();
+            }
             Cmd::ModInfo => self.show_mod_info(),
             Cmd::SetTheme(t) => self.set_theme(t),
             Cmd::ToggleVintage => {
@@ -2992,6 +3002,12 @@ impl App {
             }
             if item(ui, "Refresh List", None) {
                 *cmd = Some(Cmd::RefreshMods);
+            }
+            // the unified installers: the styles of the collection's recrypted
+            // mods, downloaded by style. Standalone only (the plugin has no
+            // collection, and the web page has its own downloads).
+            if cfg!(not(target_arch = "wasm32")) && item(ui, "Download Mods by Style...", None) {
+                *cmd = Some(Cmd::DownloadModsByStyle);
             }
             ui.separator();
             let has_demo = self.has_demo();

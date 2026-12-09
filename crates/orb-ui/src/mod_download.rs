@@ -85,6 +85,13 @@ enum IndexState {
     Failed,
 }
 
+/// The Mods > Download Mods by Style dialog: the styles of the collection's
+/// recrypted mods, each with how many mods carry it, and which are checked.
+struct StyleDialog {
+    styles: Vec<(String, usize)>,
+    checked: Vec<bool>,
+}
+
 /// The mod downloads of the standalone app: the index, the downloads in flight
 /// and the first-run check. The downloads run on threads; the frame takes their
 /// answers.
@@ -109,6 +116,17 @@ pub struct ModDownloads {
     song_mods: Vec<String>,
     /// the song mods waiting for the index (their INFO names)
     song_mods_queued: Vec<String>,
+    /// the Download Mods by Style dialog, when it is open
+    style_dialog: Option<StyleDialog>,
+    /// the user asked for the style dialog, but the index is not ready yet: it
+    /// opens when the index lands
+    style_dialog_pending: bool,
+    /// the style mods with a download in flight (their INFO names)
+    style_pending: Vec<String>,
+    /// how many style mods this download downloads (for the progress line)
+    style_total: usize,
+    /// whether any style mod of this download failed
+    style_failed: bool,
 }
 
 impl Default for ModDownloads {
@@ -126,6 +144,11 @@ impl Default for ModDownloads {
             standard_failed: false,
             song_mods: Vec::new(),
             song_mods_queued: Vec::new(),
+            style_dialog: None,
+            style_dialog_pending: false,
+            style_pending: Vec::new(),
+            style_total: 0,
+            style_failed: false,
         }
     }
 }
@@ -230,15 +253,94 @@ impl crate::app::App {
                         }
                         Err(e) => {
                             self.mod_downloads.index = IndexState::Failed;
-                            self.status = Some(format!(
-                                "The standard mods could not be downloaded: {e}. The built-in \
-                                 kit plays; it will be tried again the next time the app opens."
-                            ));
+                            if std::mem::take(&mut self.mod_downloads.style_dialog_pending) {
+                                self.status = Some(format!(
+                                    "The mods by style could not be listed: {e}. Try again from \
+                                     Mods > Download Mods by Style…."
+                                ));
+                            } else {
+                                self.status = Some(format!(
+                                    "The standard mods could not be downloaded: {e}. The built-in \
+                                     kit plays; it will be tried again the next time the app opens."
+                                ));
+                            }
                         }
                     }
                 }
                 Msg::Mod(done) => self.adopt_mod_download(done),
             }
+        }
+    }
+
+    /// Draws the Mods > Download Mods by Style dialog when it is open: the
+    /// styles of the collection's recrypted mods, each with how many mods carry
+    /// it, and a Download button for the checked ones. Escape and the close
+    /// button close it. Nothing in the plugin (it has no collection); the web
+    /// page has its own downloads.
+    pub(crate) fn style_download_ui(&mut self, ctx: &egui::Context) {
+        if self.is_plugin() {
+            return;
+        }
+        if self.mod_downloads.style_dialog.is_none() {
+            return;
+        }
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+            self.mod_downloads.style_dialog = None;
+            return;
+        }
+        let mut open = true;
+        let mut download: Option<Vec<String>> = None;
+        // the window owns `open` (its close button writes it), so Cancel uses
+        // its own flag instead of writing `open` from inside the window
+        let mut cancelled = false;
+        egui::Window::new("Download Mods by Style")
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(ctx.content_rect().center())
+            .show(ctx, |ui| {
+                let Some(dialog) = &mut self.mod_downloads.style_dialog else {
+                    return;
+                };
+                ui.label(
+                    "Downloads every recrypted mod of the checked styles into the Reborn \
+                     mods folder.",
+                );
+                if dialog.styles.is_empty() {
+                    ui.label("The collection has no mods with a style yet.");
+                }
+                egui::ScrollArea::vertical()
+                    .max_height(300.0)
+                    .show(ui, |ui| {
+                        for (i, (style, n)) in dialog.styles.iter().enumerate() {
+                            let label = format!("{style} ({n})");
+                            ui.checkbox(&mut dialog.checked[i], label);
+                        }
+                    });
+                ui.horizontal(|ui| {
+                    let any = dialog.checked.iter().any(|c| *c);
+                    if ui.add_enabled(any, egui::Button::new("Download")).clicked() {
+                        download = Some(
+                            dialog
+                                .styles
+                                .iter()
+                                .zip(dialog.checked.iter())
+                                .filter(|(_, c)| **c)
+                                .map(|((s, _), _)| s.clone())
+                                .collect(),
+                        );
+                    }
+                    if ui.button("Cancel").clicked() {
+                        cancelled = true;
+                    }
+                });
+            });
+        if let Some(styles) = download {
+            self.mod_downloads.style_dialog = None;
+            self.start_style_downloads(styles);
+        } else if !open || cancelled {
+            self.mod_downloads.style_dialog = None;
         }
     }
 
@@ -302,6 +404,91 @@ impl crate::app::App {
         true
     }
 
+    /// Mods > Download Mods by Style...: the dialog with the styles of the
+    /// collection's recrypted mods, each with how many mods carry it. When the
+    /// index is not ready yet, the index is fetched and the dialog opens when
+    /// it lands ([`Self::start_pending_downloads`]). Nothing in the plugin, and
+    /// nothing without a Reborn folder to download into.
+    pub(crate) fn open_style_download_dialog(&mut self) {
+        if self.is_plugin() {
+            return;
+        }
+        if self.mod_downloads.style_dialog.is_some() {
+            return;
+        }
+        if reborn_mods_dir().is_none() {
+            self.status = Some("The mods by style could not be listed: no Reborn folder.".into());
+            return;
+        }
+        if matches!(self.mod_downloads.index, IndexState::Ready(_)) {
+            let styles = {
+                let IndexState::Ready(index) = &self.mod_downloads.index else {
+                    unreachable!()
+                };
+                index.mod_styles()
+            };
+            self.mod_downloads.style_dialog = Some(StyleDialog {
+                checked: vec![false; styles.len()],
+                styles,
+            });
+            return;
+        }
+        self.mod_downloads.style_dialog_pending = true;
+        if matches!(self.mod_downloads.index, IndexState::Loading) {
+            return;
+        }
+        self.status = Some("Fetching the collection…".into());
+        self.start_index_fetch();
+    }
+
+    /// The styles the user checked in the dialog, downloaded: every recrypted
+    /// mod of those styles, in the order of the index. A mod already in the
+    /// Reborn folder with the index's bytes is not fetched again
+    /// ([`download_mod_file`]).
+    fn start_style_downloads(&mut self, styles: Vec<String>) {
+        let Some(dir) = reborn_mods_dir() else {
+            self.status = Some("The mods could not be downloaded: no Reborn folder.".into());
+            return;
+        };
+        let files = {
+            let IndexState::Ready(index) = &self.mod_downloads.index else {
+                return;
+            };
+            let mut files = Vec::new();
+            for style in &styles {
+                for m in index.mods_of_style(style) {
+                    let name = m.name.clone().unwrap_or_else(|| m.file.name().into());
+                    files.push((name, m.file.clone()));
+                }
+            }
+            files
+        };
+        if files.is_empty() {
+            self.status = Some("No mods of those styles are in the collection.".into());
+            return;
+        }
+        self.mod_downloads.style_total = files.len();
+        self.mod_downloads.style_failed = false;
+        self.mod_downloads.style_pending = files.iter().map(|(n, _)| n.clone()).collect();
+        self.status = Some(format!(
+            "Downloading the mods of {} (0/{})…",
+            styles.join(", "),
+            self.mod_downloads.style_total
+        ));
+        for (name, file) in files {
+            let ok = fetch_mod(
+                self.mod_downloads.tx.clone(),
+                file,
+                dir.clone(),
+                name.clone(),
+                false,
+            );
+            if !ok {
+                self.adopt_style_done(&name, Err("could not start the download".into()));
+            }
+        }
+    }
+
     /// The first-run check: when the marker is missing, the standard mods are
     /// downloaded in the background. Nothing when there is no Reborn folder or
     /// the marker is already there.
@@ -346,7 +533,8 @@ impl crate::app::App {
     }
 
     /// The index landed: start the downloads it was waited for (the standard
-    /// mods of the first opening, and the song mods queued meanwhile).
+    /// mods of the first opening, and the song mods queued meanwhile), and open
+    /// the style dialog when the user asked for it before the index was ready.
     fn start_pending_downloads(&mut self) {
         let Some(dir) = reborn_mods_dir() else {
             return;
@@ -426,13 +614,21 @@ impl crate::app::App {
                 ));
             }
         }
+        if std::mem::take(&mut self.mod_downloads.style_dialog_pending) {
+            self.open_style_download_dialog();
+        }
     }
 
     /// A download landed: a standard mod moves the progress (and writes the
-    /// marker when none is left); a song mod plays when the song still names it.
+    /// marker when none is left); a style mod moves its own progress; a song
+    /// mod plays when the song still names it.
     fn adopt_mod_download(&mut self, done: ModDone) {
         if done.standard {
             self.adopt_standard_done(&done.name, done.result);
+            return;
+        }
+        if self.mod_downloads.style_pending.contains(&done.name) {
+            self.adopt_style_done(&done.name, done.result);
             return;
         }
         self.mod_downloads.song_mods.retain(|n| *n != done.name);
@@ -465,6 +661,41 @@ impl crate::app::App {
                 ));
             }
         }
+    }
+
+    /// A style mod finished (or could not start): the progress line, and when
+    /// none is left, the Mods menu reads the folder again. Only one entry is
+    /// taken out: two mods of a style can share an INFO name, so the same name
+    /// can be pending twice.
+    fn adopt_style_done(&mut self, name: &str, result: Result<PathBuf, String>) {
+        if let Some(pos) = self
+            .mod_downloads
+            .style_pending
+            .iter()
+            .position(|n| n == name)
+        {
+            self.mod_downloads.style_pending.remove(pos);
+        }
+        if let Err(e) = result {
+            self.mod_downloads.style_failed = true;
+            self.status = Some(format!("The mod \"{name}\" could not be downloaded: {e}"));
+        }
+        if !self.mod_downloads.style_pending.is_empty() {
+            let done = self.mod_downloads.style_total - self.mod_downloads.style_pending.len();
+            let total = self.mod_downloads.style_total;
+            self.status = Some(format!("Downloading the mods ({done}/{total})…"));
+            return;
+        }
+        self.refresh_mods();
+        if self.mod_downloads.style_failed {
+            self.status = Some(
+                "Some mods could not be downloaded; the built-in kit plays. Try again from \
+                 Mods > Download Mods by Style…."
+                    .into(),
+            );
+            return;
+        }
+        self.status = Some("The mods are installed.".into());
     }
 
     /// A standard mod finished (or could not start): the progress line, and

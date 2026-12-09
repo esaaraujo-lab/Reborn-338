@@ -56,7 +56,8 @@ pub const MIDI_STYLE: &str = "midi (não é .rbs)";
 /// The styles of the songs, from `assets/rbs-styles.json` (`tools/rbs_styles.py`): the path
 /// of a song in the repository (`songs/...`) to its style in the catalog
 /// (`research_notes/rbs-catalogo-estilos/catalogo.md`). A song the catalog does not list has
-/// no style.
+/// no style. The same file shape serves the mods (`assets/rbm-styles.json`,
+/// `tools/rbm_styles.py`): the path of a mod (`mods/...`) to its style.
 pub struct Styles {
     map: HashMap<String, String>,
 }
@@ -81,14 +82,23 @@ impl Styles {
     }
 
     /// The style of the song at `path` (its path in the repository), none when the catalog
-    /// does not list it.
+    /// does not list it. The same lookup serves a mod at its path (`mods/...`).
     pub fn of(&self, path: &str) -> Option<&str> {
         self.map.get(path).map(String::as_str)
     }
 }
 
-/// The columns of a row of `mods`.
-pub const MOD_COLUMNS: [&str; 6] = ["file", "size", "sha256", "name", "recrypted", "error"];
+/// The columns of a row of `mods`: the file, its size and hash, its INFO name,
+/// whether it is recrypted, an error, and its style in the catalog (`--mod-styles`).
+pub const MOD_COLUMNS: [&str; 7] = [
+    "file",
+    "size",
+    "sha256",
+    "name",
+    "recrypted",
+    "error",
+    "style",
+];
 
 /// Where the raw files of a GitHub repository are served (with `Access-Control-Allow-Origin: *`).
 const RAW: &str = "https://raw.githubusercontent.com";
@@ -114,6 +124,8 @@ pub struct Options<'a> {
     pub exclude_dirs: &'a [&'a str],
     /// The styles of the songs (`--styles`), none without it: every song's style is null.
     pub styles: Option<&'a Styles>,
+    /// The styles of the mods (`--mod-styles`), none without it: every mod's style is null.
+    pub mod_styles: Option<&'a Styles>,
 }
 
 /// What the index derives from the rb-songs collection alone (task-322): the song rows without
@@ -409,7 +421,8 @@ impl ModsPart {
 
 /// The index of the two parts, as compact JSON ending in a newline. `style` and
 /// `mod_variants` are computed here, from the styles file and from both parts, so a part made
-/// long ago resolves against the styles and the mods of today.
+/// long ago resolves against the styles and the mods of today. The mods' `style` is computed
+/// here too, from the mod styles file and the mods part.
 pub fn combine(
     songs: SongsPart,
     mods: ModsPart,
@@ -417,6 +430,7 @@ pub fn combine(
     mods_commit: Option<&str>,
     owner: &str,
     styles: Option<&Styles>,
+    mod_styles: Option<&Styles>,
 ) -> String {
     let names: Vec<Option<&str>> = mods.rows.iter().map(|r| r[3].as_str()).collect();
     let file = |i: usize| mods.rows[i][0].as_str().unwrap_or("");
@@ -457,6 +471,19 @@ pub fn combine(
         row.push(variants);
         song_rows.push(Value::Array(row));
     }
+    let mut mod_rows: Vec<Value> = Vec::with_capacity(mods.rows.len());
+    for mut row in mods.rows {
+        // the mod's path in the repository, for the style lookup
+        let path = row
+            .first()
+            .and_then(|v| v.as_str())
+            .map(|f| format!("{}/{f}", mods.dir));
+        let style = path
+            .as_deref()
+            .and_then(|p| mod_styles.and_then(|s| s.of(p)));
+        row.push(style.into());
+        mod_rows.push(Value::Array(row));
+    }
     let index = json!({
         "format": "orb-web-index",
         "version": VERSION,
@@ -467,7 +494,7 @@ pub fn combine(
         "song_columns": SONG_COLUMNS,
         "songs": song_rows,
         "mod_columns": MOD_COLUMNS,
-        "mods": mods.rows,
+        "mods": mod_rows,
     });
     let mut out = serde_json::to_string(&index).expect("a JSON value serializes");
     out.push('\n');
@@ -491,5 +518,6 @@ pub fn build(o: &Options) -> Result<String, Fail> {
         o.mods_commit,
         o.owner,
         o.styles,
+        o.mod_styles,
     ))
 }
