@@ -101,6 +101,9 @@ Planning, progress and decisions live in `backlog/` (Backlog.md). The shared age
   - An engine change is checked against the reference corpus.
   - Spell "color" the American way.
   - Lines of Rust are at most 100 columns, enforced by nightly rustfmt (`rustfmt.toml`). Long string literals are split by hand (`\` continuation or `concat!`); rustfmt does not wrap them.
+  - Links: Help > About keeps the original project's links (the project page, the song
+    collection, the mod collection) and our Pages link (Elton Matic - Black Tie); every new
+    version updates the links (the About, the standalone program, the plugins).
 
 ## Commit messages
 

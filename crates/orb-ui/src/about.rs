@@ -18,9 +18,12 @@ const ICON_SIZE: f32 = 64.0;
 /// Widened from 380 to 450 (task-138): "Song collection: <link>" ends at about 434 pt (x 108 + 326)
 /// and with 380 the line grew the window or touched its edge.
 const CONTENT_W: f32 = 450.0;
-/// 156 with one link line (task-115), plus two lines at the same 22 pt spacing (task-138),
-/// plus 6 since the text rows moved down to clear the wordmark's plate (task-179).
-const CONTENT_H: f32 = 206.0;
+/// The width of the label column of the collection lines (the links start at TEXT_X + this).
+const LABEL_W: f32 = 100.0;
+/// Seven rows at 22 pt spacing from ROW0 (version, attribution, MIDI credit, the project
+/// page, the two collections, Elton Matic - Black Tie): the last row ends at ROW0 + 132 + 18,
+/// plus 6 of bottom margin.
+const CONTENT_H: f32 = 266.0;
 const TEXT_X: f32 = 108.0;
 /// The gray plate under the wordmark (task-179): the part and its place in the content (the
 /// logo canvas at 2x, 4 less below); the icon is centered on it.
@@ -37,6 +40,27 @@ pub const NAME: &str = "Reborn 338";
 pub const BASED_ON: &str = "Based on OpenRB-338 by pingw33n";
 /// The MIDI improvements' copyright holder.
 pub const MIDI_CREDIT: &str = "MIDI Clock sync & Standard Mapping  © 2026 Black Tie";
+/// The project page (the original OpenRB-338).
+pub const URL: &str = "https://pingw33n.github.io/OpenRB-338/";
+/// The original project's public collections, shown under the project page as `label url`
+/// (task-138).
+/// The original project's song collection.
+pub const SONGS_URL: &str = "https://github.com/pingw33n/rb-songs";
+/// The original project's mod collection.
+pub const MODS_URL: &str = "https://github.com/pingw33n/rb-mods";
+/// The label and the link of each collection line.
+pub const COLLECTIONS: [(&str, &str); 2] = [
+    ("Song collection:", SONGS_URL),
+    ("Mod collection:", MODS_URL),
+];
+/// Our Pages: the Elton Matic / Black Tie collection (the Reborn web app; the Elton Matic
+/// folder is pinned first in File > Open from Collection...).
+/// Decide D-ABOUT-LINK: the alternative is the GitHub folder
+/// `https://github.com/esaaraujo-lab/rb-songs/tree/main/songs/Elton%20Matic`, which lists
+/// the 68 songs directly but is not a Pages site (rb-songs has no Pages).
+pub const ELTON_MATIC_URL: &str = "https://esaaraujo-lab.github.io/Reborn-338/web/";
+/// The label of the Elton Matic link, shown as the link's text.
+pub const ELTON_MATIC_LABEL: &str = "Elton Matic - Black Tie";
 /// The version: `YYYY.MMDD.HHMM (<[dev-]hash[-dirty]>)` (`src/version.rs`).
 pub const VERSION: &str = env!("ORB_UI_VERSION");
 
@@ -214,6 +238,23 @@ impl App {
                 line(ui, ROW0 + 44.0, &|ui| {
                     ui.label(RichText::new(MIDI_CREDIT).color(INK_DIM));
                 });
+                line(ui, ROW0 + 66.0, &|ui| {
+                    ui.hyperlink_to(URL, URL);
+                });
+                for (i, (label, url)) in COLLECTIONS.into_iter().enumerate() {
+                    // the label and the link each in a rect of their own, so the links start at
+                    // exactly the same x whatever the width of the label
+                    let y = ROW0 + 88.0 + 22.0 * i as f32;
+                    line(ui, y, &|ui| {
+                        ui.label(RichText::new(label).color(INK_DIM));
+                    });
+                    line_at(ui, TEXT_X + LABEL_W, y, &|ui| {
+                        ui.hyperlink_to(url, url);
+                    });
+                }
+                line(ui, ROW0 + 132.0, &|ui| {
+                    ui.hyperlink_to(ELTON_MATIC_LABEL, ELTON_MATIC_URL);
+                });
             });
         if !open {
             self.about_open = false;
@@ -253,5 +294,26 @@ mod tests {
         assert_eq!(w, LOGO_W * LOGO_SCALE);
         assert!(ROW0 > y + h, "the version line clears the plate");
         assert_eq!(ICON_Y + ICON_SIZE / 2.0, y + h / 2.0);
+    }
+
+    /// The About links: the original project's page and collections, and our Pages
+    /// (Elton Matic - Black Tie).
+    #[test]
+    fn the_about_links_keep_the_original_and_add_ours() {
+        assert_eq!(URL, "https://pingw33n.github.io/OpenRB-338/");
+        assert_eq!(SONGS_URL, "https://github.com/pingw33n/rb-songs");
+        assert_eq!(MODS_URL, "https://github.com/pingw33n/rb-mods");
+        assert_eq!(
+            COLLECTIONS,
+            [
+                ("Song collection:", SONGS_URL),
+                ("Mod collection:", MODS_URL),
+            ]
+        );
+        assert_eq!(
+            ELTON_MATIC_URL,
+            "https://esaaraujo-lab.github.io/Reborn-338/web/"
+        );
+        assert_eq!(ELTON_MATIC_LABEL, "Elton Matic - Black Tie");
     }
 }

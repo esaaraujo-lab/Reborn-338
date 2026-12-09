@@ -2819,6 +2819,22 @@ fn the_about_window_opens_centered_and_closes() {
         shapes.contains(orb_ui::about::MIDI_CREDIT),
         "the MIDI credit is drawn"
     );
+    assert!(
+        shapes.contains(orb_ui::about::URL),
+        "the project link is drawn"
+    );
+    assert!(
+        shapes.contains(orb_ui::about::SONGS_URL),
+        "the song collection link is drawn"
+    );
+    assert!(
+        shapes.contains(orb_ui::about::MODS_URL),
+        "the mod collection link is drawn"
+    );
+    assert!(
+        shapes.contains(orb_ui::about::ELTON_MATIC_LABEL),
+        "the Elton Matic - Black Tie link is drawn"
+    );
     // the icon, the wordmark's gray plate (task-179) and the wordmark: three more images than
     // without the window
     assert_eq!(
