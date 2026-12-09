@@ -15,7 +15,7 @@ TAG = "v2026.1117.1748"
 
 class Names(unittest.TestCase):
     def test_names_are_the_release_assets(self):
-        # the 12 files of scripts/release-assets.sh, read from the script
+        # the 14 files of scripts/release-assets.sh, read from the script
         sh = open(os.path.join(build_site.ROOT, "scripts", "release-assets.sh")).read()
         expected = set()
         for m in re.finditer(r'^\s+"([^"]+)"$', sh, re.M):
@@ -23,7 +23,7 @@ class Names(unittest.TestCase):
             expected.add(name.replace("$version", TAG[1:]))
         ours = {a["name"] for a in build_site.assets(TAG[1:]) if a["name"] != "SHA256SUMS.txt"}
         self.assertEqual(ours, expected)
-        self.assertEqual(len(expected), 12)
+        self.assertEqual(len(expected), 14)
 
 
 class Rolling(unittest.TestCase):
@@ -92,8 +92,8 @@ class Build(unittest.TestCase):
         sizes = {a["name"]: 13859023 for a in build_site.assets(TAG[1:])}
         page, _ = build_site.render("{{PANELS}}{{ALL_LIST}}{{MODS_BUTTON}}", TAG, sizes)
         # the list has every asset of the release, each system's with its mark
-        self.assertEqual(page.count('<li>'), 13)
-        for os_, n in (("mac", 4), ("windows", 4), ("linux", 4)):
+        self.assertEqual(page.count('<li>'), 15)
+        for os_, n in (("mac", 4), ("windows", 4), ("linux", 6)):
             self.assertEqual(page.count(f'<li><svg class="osi" aria-hidden="true" width="16" '
                                         f'height="16"><use href="#i-{os_}"/>'), n)
         for text in (".dmg, 13.9 MB", ".exe, 13.9 MB", "AppImage, 13.9 MB",

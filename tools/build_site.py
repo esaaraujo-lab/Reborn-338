@@ -70,6 +70,11 @@ def assets(version):
         out.append(asset(f"linux-{arch}-tar", "linux", arch, ["plugin", "archive"],
                          f"Linux, {ARCH_LABEL[arch]}", "archive, .tar.gz",
                          f"OpenRB-338-{v}-{LIN[arch]}.tar.gz"))
+    # the Linux plugin-only tarballs (the five VST3 bundles, no standalone)
+    for arch in ("x64", "arm64"):
+        out.append(asset(f"linux-{arch}-plugins-tar", "linux", arch, ["plugin", "archive"],
+                         f"Linux, {ARCH_LABEL[arch]}", "plugins, .tar.gz",
+                         f"OpenRB-338-Plugins-{v}-{LIN[arch]}.tar.gz"))
     # the plain archives with the two binaries
     for arch in ("arm64", "x64"):
         out.append(asset(f"mac-{arch}-tar", "mac", arch, ["archive"],
