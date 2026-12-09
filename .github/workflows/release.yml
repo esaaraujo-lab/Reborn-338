@@ -3,7 +3,11 @@
 # hand, or for a pull request. Needs no secret, and fetches no Propellerhead file: the standard
 # mod is in the repository (assets/Standard.rbm). The draft release, the installers, the .dmg
 # and the AppImages build on this file (tasks 110 to 113): `bin-<target>` holds the binaries
-# they pack.
+# they pack. The installers are the release's deliverables, one per operating system with
+# standalone and plugins together: the Windows .exe (NSIS, x64 and arm64, the Reborn phoenix
+# as its icon) and the macOS .dmg (one per architecture, the app plus the five VST3 bundles
+# in a VST3 folder). The plugin .pkg installer is gone, removed 2026-12-08 (deprecated and
+# buggy). The Linux plugin tarball is the Linux release asset next to them.
 #
 # A pull request is built from its head commit (refs/pull/N/head, a fork's too), never
 # released, when the user adds the label `build-release` to it, or by hand with the `pr` input
@@ -149,9 +153,11 @@ jobs:
 
   dmg:
     # The macOS .dmg (task-110, task-136): one per architecture, each an OpenRB-338.app of that
-    # architecture only with the CLI inside, signed ad hoc only (no Developer ID, no
-    # notarization). Each runs on the runner of its target, like the package jobs, so the
-    # target's own tools check it and no job needs the other build.
+    # architecture only with the CLI inside, plus the five VST3 plugin bundles in a VST3
+    # folder, signed ad hoc only (no Developer ID, no notarization). Each runs on the runner
+    # of its target, like the package jobs, so the target's own tools check it and no job
+    # needs the other build. The .dmg is the macOS installer: standalone and plugins in the
+    # same image.
     name: dmg (${{ matrix.target }})
     needs: [prepare, package]
     runs-on: ${{ matrix.os }}

@@ -40,6 +40,21 @@ fn samples() -> Arc<SampleSet> {
     rbm::standard::builtin_samples()
 }
 
+/// A temp config dir shared by all tests in this binary, so the Reborn folder
+/// (the mods the app downloaded) is empty and the first-run download goes
+/// there, not to the real config dir. Set once; the download is off in the
+/// harness too, so no test paints a download status.
+fn test_config_dir() -> &'static Path {
+    static DIR: OnceLock<tempfile::TempDir> = OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = tempfile::tempdir().unwrap();
+        // SAFETY: set once, before any App is created; all tests share the dir.
+        unsafe { std::env::set_var("ORB_UI_CONFIG", dir.path().join("ui.toml")) };
+        dir
+    })
+    .path()
+}
+
 /// The standard mod orb embeds, as a file: `assets/Standard.rbm`.
 fn standard_mod() -> PathBuf {
     root().join("assets/Standard.rbm")
@@ -74,10 +89,12 @@ struct Harness {
 
 impl Harness {
     fn new() -> Self {
+        test_config_dir();
         let ctx = egui::Context::default();
         egui_extras::install_image_loaders(&ctx);
         let (link, audio) = Link::new(tables(), Some(samples()));
         let mut app = App::with_link(Panel::new(), link, None);
+        app.disable_mod_downloads();
         app.samples = Some(samples());
         let mut h = Self {
             ctx,

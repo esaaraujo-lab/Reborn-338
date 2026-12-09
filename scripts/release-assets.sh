@@ -13,6 +13,8 @@
 #   OpenRB-338-Plugins-<version>-<target>.tar.gz   the Linux plugin tarballs (Fase 5)
 #   OpenRB-338-<version>-<x64|arm64>-setup.exe
 #   OpenRB-338-<version>-<x86_64|aarch64>.AppImage
+# The plugin .pkg installer is gone, removed 2026-12-08 (deprecated and buggy): the macOS
+# .dmg carries the five VST3 bundles in a VST3 folder instead.
 # SHA256SUMS.txt lists them by name, sorted, in the format of `sha256sum -c`.
 set -euo pipefail
 

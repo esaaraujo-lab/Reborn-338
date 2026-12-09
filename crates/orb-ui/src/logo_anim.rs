@@ -203,8 +203,13 @@ mod tests {
         let ctx = egui::Context::default();
         egui_extras::install_image_loaders(&ctx);
         let mut still = crate::app::App::new(crate::model::Panel::new(), None);
+        // the first-run mod download paints a status line that changes as the
+        // background download progresses, so the two apps would not paint the
+        // same shapes; the download has its own tests (mod_download.rs)
+        still.mod_downloads.checked = true;
         let want = painted(&ctx, &mut still, 100.0);
         let mut anim = crate::app::App::new(crate::model::Panel::new(), None);
+        anim.mod_downloads.checked = true;
         anim.logo_anim = true;
         anim.logo_start = Some(100.0);
         if frozen_time().is_none() {

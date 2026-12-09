@@ -532,6 +532,20 @@ impl Index {
         self.mods.iter().find(|m| m.file.path == path)
     }
 
+    /// The recrypted mod of the index whose INFO name is `name`; none when the
+    /// index has no recrypted mod of that name. Only a recrypted mod plays
+    /// (docs/rbm.md 12.4), so a non-recrypted mod is never the choice, even when
+    /// it is the only one of that name. ASCII case is ignored, like the Mods
+    /// folder's lookup (`orb_cli::mods::names_match`).
+    pub fn find_mod(&self, name: &str) -> Option<&Mod> {
+        self.mods.iter().find(|m| {
+            m.recrypted
+                && m.name
+                    .as_deref()
+                    .is_some_and(|n| n.eq_ignore_ascii_case(name))
+        })
+    }
+
     /// File > Open Random from Collection and Options > Radio Mode: one song chosen uniformly
     /// among those that [`Song::can_open`] and the index says are in song mode with the loop on
     /// and a loop of 1 to 16 minutes ([`PlayFacts::is_radio_ok`], task-338), of the `style`
@@ -919,6 +933,32 @@ mod tests {
         assert_eq!(i.mods[0].file.url(), None);
         assert_eq!(i.songs_folder(), std::path::Path::new("/rb-songs/songs"));
         assert_eq!(i.mods_folder(), std::path::Path::new("/rb-mods/mods"));
+    }
+
+    #[test]
+    fn find_mod_prefers_a_recrypted_mod() {
+        let text = concat!(
+            r#"{"format":"orb-web-index","version":2,"#,
+            r#""songs_repo":{"name":"rb-songs","raw_base":null},"#,
+            r#""mods_repo":{"name":"rb-mods","raw_base":null},"#,
+            r#""mods_dir":"mods","song_dirs":["songs"],"#,
+            r#""song_columns":["dir","file","size","sha256","error","format","version","title","#,
+            r#""mod_name","tempo_bpm","last_event_bar","mode","loop_on","loop_start_bar","#,
+            r#""loop_bars","style","mod_variants"],"#,
+            r#""songs":[],"#,
+            r#""mod_columns":["file","size","sha256","name","recrypted","error"],"#,
+            r#""mods":[["a.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Same",0,null],"#,
+            r#"["b.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Same",1,null],"#,
+            r#"["c.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Other",0,null]]}"#
+        );
+        let i = Index::parse(text).unwrap();
+        // the recrypted one wins, even though it is second
+        assert_eq!(i.find_mod("Same").unwrap().file.name(), "b.rbm");
+        // ASCII case is ignored, like the Mods folder's lookup
+        assert_eq!(i.find_mod("same").unwrap().file.name(), "b.rbm");
+        // a name with only a non-recrypted mod resolves to nothing: it never plays
+        assert!(i.find_mod("Other").is_none());
+        assert!(i.find_mod("Missing").is_none());
     }
 
     #[test]

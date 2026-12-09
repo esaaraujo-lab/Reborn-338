@@ -56,8 +56,9 @@ def assets(version):
     v = version
     out = []
     for arch in ("arm64", "x64"):
-        out.append(asset(f"mac-{arch}-dmg", "mac", arch, ["app"], f"macOS, {MAC_LABEL[arch]}",
-                         "standalone, .dmg", f"OpenRB-338-{v}-{MAC[arch]}.dmg"))
+        out.append(asset(f"mac-{arch}-dmg", "mac", arch, ["app", "plugin"],
+                         f"macOS, {MAC_LABEL[arch]}",
+                         "standalone and plugins, .dmg", f"OpenRB-338-{v}-{MAC[arch]}.dmg"))
     for arch in ("x64", "arm64"):
         out.append(asset(f"windows-{arch}-setup", "windows", arch, ["app", "plugin"],
                          f"Windows, {ARCH_LABEL[arch]}", "standalone and plugins, .exe",
@@ -70,7 +71,7 @@ def assets(version):
         out.append(asset(f"linux-{arch}-tar", "linux", arch, ["plugin", "archive"],
                          f"Linux, {ARCH_LABEL[arch]}", "archive, .tar.gz",
                          f"OpenRB-338-{v}-{LIN[arch]}.tar.gz"))
-    # the Linux plugin-only tarballs (the five VST3 bundles, no standalone)
+    # the Linux plugin tarballs: the suite's five VST3 bundles per target
     for arch in ("x64", "arm64"):
         out.append(asset(f"linux-{arch}-plugins-tar", "linux", arch, ["plugin", "archive"],
                          f"Linux, {ARCH_LABEL[arch]}", "plugins, .tar.gz",
@@ -221,7 +222,7 @@ def panels(tag, items):
             ("windows", "Windows", ("x64", "arm64"), ARCH_LABEL),
             ("linux", "Linux", ("x64", "arm64"), ARCH_LABEL)):
         if os_ == "mac":
-            candidates = lambda arch: [(f"mac-{arch}-dmg", "Standalone"),
+            candidates = lambda arch: [(f"mac-{arch}-dmg", "Standalone and plugins"),
                                        (f"mac-{arch}-tar", "Standalone")]
         elif os_ == "windows":
             candidates = lambda arch: [(f"windows-{arch}-setup", "Standalone and plugins"),
