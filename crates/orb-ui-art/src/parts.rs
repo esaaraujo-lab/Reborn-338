@@ -3780,8 +3780,14 @@ fn bg_909_face(s: &mut Svg, flip: bool, light: bool) {
 /// the RC column (Elton 2026-12-08, photo of the 808 row; the 909 shares
 /// the defect). No FLIP label: the Classic Modern row has no flip button.
 fn bg_909_narrow_face(s: &mut Svg) {
-    // the 909's cream panel: the light plate, its grain and edges, the dark
-    // rivets and the perforated grille at the right end
+    // the 909's cream panel: the light plate, its grain and edges and the dark
+    // rivets. No perforated grille: the 518 face's grille sits at the right
+    // end (487..515) where no knob reaches, but the 366 face's knob grid ends
+    // at RC (344..356) and the face ends at 366, so a grille flush right
+    // (335..363) would sit under the RC knobs and the right edge of CC — and
+    // the near-black 909 knobs vanish against the near-black grille. The 518
+    // face keeps its grille; the 808 narrow face has no such block either
+    // (its grille is a strip between the knobs and the step keys).
     plate(s, 0.0, 0.0, 366.0, 115.0, "#dcd9d0");
     grain(s, (0.0, 0.0, 366.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
     plate_edges(s, 0.0, 0.0, 366.0, 115.0);
@@ -3795,11 +3801,6 @@ fn bg_909_narrow_face(s: &mut Svg) {
     ] {
         circle(s, sx, sy, 2.2, "#3a3c40", "");
     }
-    // the grille, flush right like the approved background's
-    let grille = s.uid("meshB909n");
-    s.raw(&format!(
-        r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="#000000" fill-opacity="0.55"/><circle cx="3.2" cy="3.2" r="0.6" fill="#ffffff" fill-opacity="0.15"/></pattern></defs><rect x="335" y="28" width="28" height="40" rx="1" fill="#1b1d1f"/><rect x="335" y="28" width="28" height="40" rx="1" fill="url(#{grille})"/><rect x="335" y="28" width="28" height="40" rx="1" fill="none" stroke="#3a3d41" stroke-width="0.8"/>"##
-    ));
     // the instrument chips, unlit (the app lays the selected one's lit label over it)
     let chip = |s: &mut Svg, x: f32, w: f32, labels: &[(f32, &str)]| {
         rect(s, x, 4.6, w, 9.2, 0.6, "url(#g909hdr)", &sk("#1e1e1e", 0.3));
