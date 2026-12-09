@@ -175,7 +175,6 @@ jobs:
           key: plugin
       - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
       - run: scripts/validate-plugin.sh
-      - run: scripts/test-pkg-scripts.sh
 
   wasm:
     # The web engine (task-169, docs/building.md "The wasm build"): orb-engine, rbs and rbm build

@@ -93,10 +93,10 @@ class Build(unittest.TestCase):
         page, _ = build_site.render("{{PANELS}}{{ALL_LIST}}{{MODS_BUTTON}}", TAG, sizes)
         # the list has every asset of the release, each system's with its mark
         self.assertEqual(page.count('<li>'), 15)
-        for os_, n in (("mac", 6), ("windows", 4), ("linux", 4)):
+        for os_, n in (("mac", 4), ("windows", 4), ("linux", 6)):
             self.assertEqual(page.count(f'<li><svg class="osi" aria-hidden="true" width="16" '
                                         f'height="16"><use href="#i-{os_}"/>'), n)
-        for text in (".dmg, 13.9 MB", ".pkg, 13.9 MB", ".exe, 13.9 MB", "AppImage, 13.9 MB",
+        for text in (".dmg, 13.9 MB", ".exe, 13.9 MB", "AppImage, 13.9 MB",
                      ".tar.gz, 13.9 MB", "portable archive, .zip, 13.9 MB", ".zip, about 1 GB"):
             self.assertIn(text, page)
         self.assertEqual(build_site.size_text(1640), "2 kB")

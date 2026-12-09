@@ -7,6 +7,11 @@ Regra deste plano:
 ler código e documentos apenas; nenhum `cargo` foi rodado aqui; nenhum
 arquivo-fonte foi editado; só este plano + a seção T11 no ROADMAP.
 
+> Nota 2026-12-08: o instalador `.pkg` do macOS foi removido (Elton: deprecado e com bug)
+> e substituído pelo `.dmg` unificado (standalone + os 5 plugins na pasta `VST3/`, frente
+> instaladores-unificados). As referências ao `.pkg` neste plano (§9, Fase 5) estão
+> desatualizadas; o NSIS (Windows) não muda.
+
 ## 0. Decisões fechadas (o pedido do Elton, 2026-12-03 18:55)
 
 1. **Plugins VST de cada instrumento, num ÚNICO instalador:** um plugin com o

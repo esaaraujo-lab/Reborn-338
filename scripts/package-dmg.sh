@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Builds dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg for one macOS target (the
 # version is the UTC build time, scripts/version.sh; task-110, task-136): a single-architecture
-# OpenRB-338.app with the CLI inside, an /Applications link for drag-install, the license and a
-# readme. One image per architecture, Apple silicon and Intel; there is no universal binary.
-# The plugins are not in the image: scripts/package-pkg.sh makes their installer, a release
-# asset of its own (task-238).
+# OpenRB-338.app with the CLI inside, the five VST3 plugin bundles in a VST3 folder, an
+# /Applications link for drag-install, the license and a readme. One image per architecture,
+# Apple silicon and Intel; there is no universal binary. The .dmg is the macOS installer:
+# standalone and plugins in the same image (the plugin .pkg installer is gone, removed
+# 2026-12-08: deprecated and buggy).
 #
 #   scripts/package-dmg.sh aarch64-apple-darwin|x86_64-apple-darwin
 #
@@ -39,12 +40,74 @@ for b in orb orb-play OpenRB-338; do
     [ "$archs" = "$arch" ] || { echo "$b is not $arch only: $archs" >&2; exit 1; }
 done
 
+plugins=$out/plugins
+# the suite's five bundles (Fase 5): the rack and the four singles
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    [ -e "$plugins/$p" ] || { echo "missing $plugins/$p" >&2; exit 1; }
+    for b in "$plugins/$p/Contents/MacOS/"*; do
+        [ -f "$b" ] || continue
+        archs=$(lipo -archs "$b")
+        [ "$archs" = "$arch" ] || { echo "$p binary is not $arch only: $archs" >&2; exit 1; }
+    done
+done
+
 stage=$out/stage
 rm -rf "$stage"
 mkdir -p "$stage"
 "$root/scripts/macos-app.sh" "$stage" "$out/bin/OpenRB-338" "$out/bin/orb" "$out/bin/orb-play"
 ln -s /Applications "$stage/Applications"
 cp "$root/LICENSE" "$stage/LICENSE"
+# the VST3 plugins: the five bundles, with a readme on how to install and allow them
+mkdir "$stage/VST3"
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    cp -R "$plugins/$p" "$stage/VST3/"
+done
+cat > "$stage/VST3/README.txt" <<EOF
+OpenRB-338 VST3 plugins $version
+
+The five VST3 plugin bundles: the full rack (OpenRB-338.vst3) and the four
+single-machine plugins (Reborn 303, Reborn 808, Reborn 909, Reborn 3-M4T1C).
+
+Install: copy the bundles to your VST3 folder (one of):
+    ~/Library/Audio/Plug-Ins/VST3/      (just you)
+    /Library/Audio/Plug-Ins/VST3/       (all users; needs administrator rights)
+Then rescan plugins in your DAW. To remove a plugin, delete its bundle from that folder.
+
+The plugins are unsigned too: the first time your DAW loads one, macOS may refuse it
+("cannot be opened because the developer cannot be verified"). Allow it in
+System Settings > Privacy & Security (scroll to Security, click "Allow Anyway"), or
+in Terminal, for each bundle you use:
+    xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/OpenRB-338.vst3
+Allowing the app with "Allow OpenRB-338.command" does not cover the plugins: allow
+each plugin once, the same way.
+EOF
+# Gatekeeper helper: installs the app into /Applications (if not there yet), removes
+# the quarantine attribute, and opens Privacy & Security, so macOS stops refusing the
+# app. Double-click it in the image; it asks for the administrator password to copy.
+cat > "$stage/Allow OpenRB-338.command" <<'EOF'
+#!/bin/bash
+# Allow OpenRB-338: copies the app to /Applications (if not there yet), removes the
+# quarantine attribute, and opens Privacy & Security, so macOS stops refusing the app
+# ("cannot be opened because the developer cannot be verified"). Double-click this
+# file in the image. The VST3 plugins in the VST3 folder need the same treatment once
+# each (see VST3/README.txt).
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+app="/Applications/OpenRB-338.app"
+if [ ! -e "$app" ]; then
+    echo "copying OpenRB-338.app to /Applications (needs your administrator password)"
+    sudo cp -R "$here/OpenRB-338.app" "$app" || {
+        echo "could not copy: drag OpenRB-338.app onto Applications yourself, then run this again" >&2
+    }
+fi
+if [ -e "$app" ]; then
+    echo "removing quarantine from $app"
+    xattr -dr com.apple.quarantine "$app"
+fi
+open "x-apple.systempreferences:com.apple.preference.security"
+echo "Done. Open OpenRB-338 from /Applications."
+EOF
+chmod +x "$stage/Allow OpenRB-338.command"
 cat > "$stage/README.txt" <<EOF
 OpenRB-338 $version
 
@@ -55,6 +118,8 @@ standard drum kit is built in). This image is for $desc.
 
 The app is not signed or notarized, so macOS blocks it the first time ("cannot be opened because
 the developer cannot be verified"). Pick one:
+  - Double-click "Allow OpenRB-338.command" in this image: it copies the app to
+    /Applications, removes the quarantine attribute, and opens Privacy & Security.
   - macOS 15 (Sequoia) and newer: open the app once (it is refused), then System Settings >
     Privacy & Security, scroll to Security, click "Open Anyway" for OpenRB-338 and confirm.
     Control-click > Open no longer bypasses the check there.
@@ -62,11 +127,10 @@ the developer cannot be verified"). Pick one:
   - Any version, in Terminal:
         xattr -dr com.apple.quarantine /Applications/OpenRB-338.app
 
-The plugin (a VST 3 instrument for a DAW) is not in this image: it comes as a separate
-installer, OpenRB-338-Plugins-$version-$target.pkg, from the same release. It is unsigned too
-(open it as the app above); it installs OpenRB-338.vst3 for all users into
-/Library/Audio/Plug-Ins/VST3, and its first page says how to open it and how to remove the
-plugin (delete that bundle).
+The VST3 plugins are in the VST3 folder of this image: the full rack and the four
+single-machine plugins. Copy the bundles to ~/Library/Audio/Plug-Ins/VST3 (just you) or
+/Library/Audio/Plug-Ins/VST3 (all users), then rescan plugins in your DAW; see
+VST3/README.txt. Each plugin needs to be allowed once, the same way as the app.
 
 The command line tool orb is inside the app, with its player orb-play next to it ("orb play" runs
 it from orb's own folder, through the link too). To use it from a terminal:

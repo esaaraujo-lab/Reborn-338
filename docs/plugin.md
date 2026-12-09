@@ -667,7 +667,6 @@ replaces, so each way of installing deals with it:
 | Install | The old CLAP |
 |---|---|
 | Windows installer (`scripts/installer/openrb.nsi`) | deletes `%COMMONPROGRAMFILES%\CLAP\OpenRB-338.clap` (and the one in the folder the earlier install recorded as `ClapDir`) on every install, whether or not the VST3 component is picked; the uninstaller deletes it too; nothing else in a CLAP folder is touched; the options `/CLAP=` and `/CLAPDIR=` are ignored |
-| macOS plugin `.pkg` (`scripts/pkg/preinstall`) | removes only `/Library/Audio/Plug-Ins/CLAP/OpenRB-338.clap` (never the folder) and forgets the old package's receipt (`pkgutil --forget net.emphased.openrb338.plugin.clap`); a copy in `~/Library/Audio/Plug-Ins/CLAP` is not touched; checked by `scripts/test-pkg-scripts.sh` against a scratch folder (no `/Library`) |
 | `.dmg`, the archives | nothing can run: the `.dmg`'s README and the archives' README.txt say to delete `OpenRB-338.clap` from `/Library/Audio/Plug-Ins/CLAP` or `~/Library/Audio/Plug-Ins/CLAP` (macOS), `~/.clap` or `/usr/lib/clap` (Linux), `%COMMONPROGRAMFILES%\CLAP` or `%LOCALAPPDATA%\Programs\Common\CLAP` (Windows) |
 
 **A project saved with the CLAP plugin** keeps a reference to the CLAP plugin id, which no

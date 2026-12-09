@@ -455,8 +455,10 @@ Reborn 338 as a VST3 host (the full plan in `memory/vst3-plano.md`):
 Reborn 338 as a suite of VST3 plugins in one installer (the full plan in
 `memory/vst-plugin-suite-plano.md`):
 
-- One installer (NSIS on Windows, `.pkg` on macOS, extending `release.yml` /
-  `scripts/package-installer.sh` / `scripts/package-pkg.sh`) with five plugins:
+- One installer (NSIS on Windows; the unified `.dmg` on macOS, standalone and the five
+  plugins in the same image — the `.pkg` was removed 2026-12-08 as deprecated and buggy —
+  extending `release.yml` /
+  `scripts/package-installer.sh`) with five plugins:
   the full rack plus the separate TB-303, TR-808, TR-909 and 3-M4T1C — each with
   its own VST3 class ID (the rack keeps `EFAB08AF-…-D3D6`; four new UUIDs for the
   separate ones) and all with the Master rack and its effects. One codebase

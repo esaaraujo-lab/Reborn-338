@@ -99,8 +99,8 @@ fn prune(dir: &Path, cap: u64) {
 }
 
 /// The bytes of `url` (a GET with a timeout); an HTTP status that is not 2xx is an
-/// error naming it.
-fn fetch(url: &str) -> Result<Vec<u8>, String> {
+/// error naming it. (`pub(crate)`: the mod downloads fetch the same way.)
+pub(crate) fn fetch(url: &str) -> Result<Vec<u8>, String> {
     let config = ureq::Agent::config_builder()
         .timeout_global(Some(FETCH_TIMEOUT))
         .build();

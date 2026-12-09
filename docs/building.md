@@ -181,7 +181,6 @@ The Windows build of OpenRB-338 is a GUI-subsystem exe (task-111), see "The Wind
 | `scripts/bundle-plugin-suite.sh [DIR]` | bundles the plugin suite (the rack and the four singles) into `DIR` (default `target/bundled`); the singles share one package, so each is bundled and moved aside before the next builds (below, "The plugin") |
 | `scripts/validate-plugin.sh [DIR]` | downloads the pinned pluginval and runs it on every `.vst3` in `DIR` (default `target/bundled`); exit 1 on a failure (below, "The plugin") |
 | `scripts/package-plugins.sh TARGET` | packs the Linux plugin tarball `dist/<target>/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.tar.gz` from `dist/<target>/plugins/` (below, "The plugin") |
-| `scripts/package-pkg.sh TARGET` / `--universal T1 T2` | builds the macOS plugin `.pkg` `dist/<target>/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.pkg` from `dist/<target>/plugins/`; `--universal` makes the universal `.pkg` `dist/universal/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-universal.pkg` from both macOS targets (below, "The plugin") |
 | `scripts/wasm-check.sh` | renders the corpus natively and on wasm32-wasip1 under the pinned wasmtime and requires equal SHA-256s; exit 1 on a difference (below, "The wasm build") |
 | `scripts/web-demo.sh [--serve [PORT]]` | builds the web player's worklet module and test page into `target/web-demo/` and serves it at `http://localhost:PORT/` (below, "The web player") |
 | `scripts/build-web.sh [--index FILE] [--serve [PORT]]` | builds OpenRB-338 as a web page into `dist/web/` (with the collection index FILE) and serves it at `http://localhost:PORT/OpenRB-338/web/` (below, "The web page") |
@@ -719,8 +718,7 @@ Actions are pinned to a commit SHA (the version in a comment). No workflow uses 
     audio libraries (the `orb play` tests there use a stub `orb-play`; the real one is built and
     tested by the `test` jobs).
   - `plugin validators` (task-204) on `ubuntu-22.04` and `macos-latest`: bundles the plugin and
-    runs `scripts/validate-plugin.sh` (pluginval) and `scripts/test-pkg-scripts.sh` (the macOS
-    plugin installer's preinstall script; see "The plugin").
+    runs `scripts/validate-plugin.sh` (pluginval).
   - `wasm32 build and wasm-vs-native renders` (task-169) on `ubuntu-latest`: `cargo build
     --locked --target wasm32-unknown-unknown -p orb-engine -p rbs -p rbm`, the web player's
     crates (task-171: `-p orb-player -p orb-worklet`, then `-p orb-web-demo`), the web page (task-172: `-p orb-web`, and its wasm32 clippy), then
@@ -755,19 +753,12 @@ Actions are pinned to a commit SHA (the version in a comment). No workflow uses 
   - `dmg` (task-110, task-136), one job per macOS target after the package jobs, on the runner
     of its target (`macos-15-intel`, `macos-15`; not one runner for both, so each job needs only
     its own `bin-<target>` and the target's own tools check the image): downloads that
-    `bin-<target>` and `plugins-<target>` artifacts (the bundles go into the plugin pkg,
-    task-204, task-238), runs `SKIP_BUILD=1 scripts/package-dmg.sh <target>` and uploads the
-    artifact `dmg-<target>` (`OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg`), then runs
-    `scripts/package-pkg.sh <target>` and uploads `pkg-<target>`
-    (`OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.pkg`, task-238). It reuses the package
-    build and the `prepare` build time, so the app's version string is theirs.
-  - `pkg-universal`, one job on `macos-15` after the package jobs: downloads both macOS
-    `plugins-<target>` artifacts, runs `scripts/package-pkg.sh --universal
-    x86_64-apple-darwin aarch64-apple-darwin` (the universal binaries are made with lipo
-    from the two targets' bundles, re-signed ad hoc) and uploads the artifact
-    `pkg-universal` (`OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-universal.pkg`). It is the
-    macOS installer, the one file for every Mac; the per-arch `.pkg` of the `dmg` job
-    stay as release assets too. It needs no Rust, and takes the `prepare` build time.
+    `bin-<target>` and `plugins-<target>` artifacts (the bundles go into the image's `VST3/`
+    folder, task-204, task-238), runs `SKIP_BUILD=1 scripts/package-dmg.sh <target>` and
+    uploads the artifact `dmg-<target>` (`OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg`). The
+    `.dmg` is the macOS installer: standalone and the five plugins in the same image. It
+    reuses the package build and the `prepare` build time, so the app's version string is
+    theirs.
   - `installer` (task-111), one job per Windows architecture on `ubuntu-latest` after the package
     jobs: installs NSIS (`apt-get install nsis`), downloads `bin-x86_64-pc-windows-msvc` or
     `bin-aarch64-pc-windows-msvc` and the matching `plugins-<target>` (the optional plugin
@@ -843,16 +834,15 @@ git push origin v2026.1028.1930
 - The push starts `release.yml`. `prepare` checks the tag against
   `^v[0-9]{4}\.[0-9]{4}\.[0-9]{4}$` (and that the date exists); another tag (`v1`, `vfoo`) fails
   there with a message, the other jobs are skipped and no release is created.
-- When `package`, `dmg`, `pkg-universal`, `installer`, `appimage` and `plugins-tarball` all pass, the `release` job:
-  1. downloads `package-*`, `dmg-*`, `pkg-*`, `installer-*`, `appimage-*` and `plugins-tarball-*`;
-  2. `scripts/release-assets.sh` checks that exactly the 17 files of a release are there (four
-     `.tar.gz`, two `.zip`, the two `.dmg`, the two plugin `.pkg` plus the universal
-     `.pkg`, the two Linux plugin tarballs, the two `-setup.exe`, the two
-     `.AppImage`, all named with the tag's version) and writes `SHA256SUMS.txt` over them (`sha256sum -c` form, sorted);
+- When `package`, `dmg`, `installer`, `appimage` and `plugins-tarball` all pass, the `release` job:
+  1. downloads `package-*`, `dmg-*`, `installer-*`, `appimage-*` and `plugins-tarball-*`;
+  2. `scripts/release-assets.sh` checks that exactly the 14 files of a release are there (four
+     `.tar.gz`, two `.zip`, the two `.dmg`, the two Linux plugin tarballs, the two `-setup.exe`,
+     the two `.AppImage`, all named with the tag's version) and writes `SHA256SUMS.txt` over them (`sha256sum -c` form, sorted);
      a missing or foreign file fails the job, so a release never ships without a package;
   3. `scripts/changelog.sh` writes the release body;
   4. creates a draft release with `gh release create --draft --verify-tag`, titled
-     `OpenRB-338 <version>`, with the 17 files and `SHA256SUMS.txt` attached (18 assets).
+     `OpenRB-338 <version>`, with the 14 files and `SHA256SUMS.txt` attached (15 assets).
 - It never publishes. The release is a draft that only the user can see: read the body and the
   assets on the Releases page, then press "Publish release" (or `gh release edit TAG --draft=false`).
   Nothing is signed (Gatekeeper and SmartScreen: "What the system shows for an unsigned
@@ -930,12 +920,12 @@ Mac can run it under Rosetta but should take the aarch64 one.
   and nothing is left behind, the bundle's seal covers both, and an update replaces both.
   The cost is a longer path; `README.txt` in the image gives
   `sudo ln -s /Applications/OpenRB-338.app/Contents/MacOS/orb /usr/local/bin/orb`.
-- An `Applications` link, `LICENSE` and `README.txt` (install, Gatekeeper, a note that the
-  plugins come as the separate `OpenRB-338-Plugins-<version>-universal.pkg` of the same release
-  (the universal installer, Intel and Apple Silicon; the per-arch `.pkg` are assets too),
-  the `orb` link). The plugins are not in the image (task-238; "The macOS pkg" in the plugin
-  section). There is no background picture or icon layout (that needs Finder scripting, which
-  is not reproducible on a runner).
+- An `Applications` link, `LICENSE` and `README.txt` (install, Gatekeeper, the `orb` link),
+  a `VST3/` folder with the five plugin bundles and their README, and the `Allow
+  OpenRB-338.command` helper (copies the app to Applications, removes the quarantine
+  attribute, opens Privacy & Security). The plugins are in the image (task-238). There is no
+  background picture or icon layout (that needs Finder scripting, which is not reproducible
+  on a runner).
 - Signing is ad hoc only (Apple silicon refuses an unsigned bundle; no Developer ID, no
   notarization): `orb` is signed explicitly (`codesign --force -s -`; before, only the linker had
   signed it on its own), then the bundle without `--deep`, whose seal covers both executables,
@@ -1344,7 +1334,7 @@ No framework, no build tool beyond `tools/build_site.py`.
   groups; Linux's `x86_64`/`aarch64` in the user agent is trusted; a phone or an unknown system
   gets the macOS tab. Clicking a macOS button starts the download and shows the box of
   `app.js`: the binaries are not signed or notarized, with the steps for the file just
-  downloaded (Open Anyway, and the `xattr` command: on the `.pkg` itself, or on the app copied
+  downloaded (Open Anyway, and the `xattr` command: on the app copied
   out of the `.dmg`, since the image needs none), as README's Quick
   start. Without JavaScript the page lists every system and both architectures. Tested by
   `node site/detect_test.js` on macOS, Windows, Linux and phone user agents.
@@ -1485,12 +1475,11 @@ there is no Developer ID signing or notarization.
 
 **Where they go.** `scripts/package.sh` puts `plugins/` (the five bundles) into every package archive
 (all six targets, with the plugin folders of the OS in its `README.txt`); `scripts/package-dmg.sh`
-is not given them; `scripts/package-pkg.sh` packs them into
-`OpenRB-338-Plugins-<version>-<target>.pkg`, a release asset of its own (task-238; below), and
+puts them into the image's `VST3/` folder (task-238; below), and
 `scripts/package-plugins.sh` packs them into
 `OpenRB-338-Plugins-<version>-<target>.tar.gz` for the Linux targets. It
-checks the signature (`codesign --verify --strict`) and that the library has the target's
-architecture only. In `release.yml` the package jobs upload `plugins-<target>` (one day) for the
+checks that each bundle has the target's architecture only (`lipo`). In `release.yml` the
+package jobs upload `plugins-<target>` (one day) for the
 `dmg` jobs, and for the Windows `installer` jobs, whose optional components copy the bundles to
 the machine-wide plugin folders ("The Windows installer").
 `scripts/build-all.sh` needs no change: it calls `package.sh`, so a skipped target skips its
@@ -1506,73 +1495,20 @@ uses the machine-wide folders, the per-user ones below are for a manual install 
 | Windows | `%COMMONPROGRAMFILES%\VST3\` (current user only: `%LOCALAPPDATA%\Programs\Common\VST3\`) |
 | Linux | `~/.vst3/` (or `/usr/lib/vst3/`) |
 
-**Removing the old CLAP** (task-278): the Windows installer and the macOS pkg delete the
+**Removing the old CLAP** (task-278): the Windows installer deletes the
 `OpenRB-338.clap` of an earlier release; a `.dmg` or archive install cannot, so their READMEs say
 to delete it by hand: `/Library/Audio/Plug-Ins/CLAP` or `~/Library/Audio/Plug-Ins/CLAP` (macOS),
 `~/.clap` or `/usr/lib/clap` (Linux), `%COMMONPROGRAMFILES%\CLAP` or
 `%LOCALAPPDATA%\Programs\Common\CLAP` (Windows, a manual copy).
 
-**The macOS pkg** (task-238). The `.dmg` held links to the two system folders to drag the
-bundles onto; macOS creates neither folder (only plugin installers do), so a link was broken on
-a fresh Mac and a drop did not work. Now `scripts/package-pkg.sh TARGET` builds
-`dist/<target>/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.pkg` (`pkgbuild` and `productbuild`,
-which ship with the Xcode command line tools, so the macOS jobs need nothing more) from
-`dist/<target>/plugins/`. The pkg is a release asset of its own, not part of the `.dmg` (the
-user's decision, 2026-11-17: the image holds only the app, the `Applications` link, `LICENSE`
-and `README.txt`, which names the pkg). The `dmg` job of `release.yml` runs the script after
-`package-dmg.sh` and uploads `pkg-<target>`; `release-assets.sh` requires both pkgs.
-- **Universal.** `scripts/package-pkg.sh --universal x86_64-apple-darwin aarch64-apple-darwin`
-  builds one `.pkg` for both architectures, `dist/universal/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-universal.pkg`:
-  for each of the five bundles it takes the two targets' bundles, `lipo -create`s their binaries
-  into one universal binary, re-signs the bundle ad hoc (`codesign -s -`, lipo broke the
-  bundler's signature) and verifies it. The `pkg-universal` job of `release.yml` runs it on
-  `macos-15` from both `plugins-<target>` artifacts and uploads `pkg-universal`; it is the
-  macOS installer, the one file for every Mac. `hostArchitectures` is `x86_64,arm64`.
-- **The phoenix.** The Installer's window shows the Reborn phoenix: `scripts/pkg/background.png`
-  (the phoenix of `site/img/icon-fenix.png`, 192 px, in the bottom-right corner of a light
-  1240x836 background, so the dark welcome text reads), copied into the resources and named by
-  the Distribution's `<background file="background.png" alignment="topleft" scaling="tofit"/>`.
-  `scripts/test-pkg-scripts.sh` checks the file is 1240x836.
-- The Installer's welcome page (`productbuild --resources`, `welcome.txt`) carries what the
-  `.dmg` README cannot: how to open the unsigned pkg, what is installed where, the quarantine
-  note and the removal (the README repeats it in short).
-- One component package, `net.emphased.openrb338.plugin.vst3`, with
-  `--install-location /Library/Audio/Plug-Ins/VST3` (the Installer creates the folder), owner
-  root:wheel (`--ownership recommended`), version = the build time. It installs the suite's
-  five bundles: the rack and the four singles. (Until task-278 a second
-  package, `.clap`, installed the CLAP bundle.)
-- A Distribution with one choice, "VST3 plugins" (`customize="never"`). Machine-wide only (`enable_localSystem`; the Installer asks
-  for the admin password once). `hostArchitectures` is `arm64` in the aarch64 pkg, `x86_64,arm64`
-  in the x86_64 one.
-- Upgrade: the component plist is an empty array, so `pkgbuild` records no bundle (the default
-  would write `<bundle>`, `<upgrade-bundle>` and `<relocate/>` entries keyed by the bundle
-  identifier, and both plugins have the same `CFBundleIdentifier`, `com.nice-plug.orb-plugin`; a
-  relocatable bundle is also updated wherever the Installer finds it, say a build in a project
-  folder). The package is plain files at the fixed install path, and a `preinstall` script
-  (`scripts/pkg/preinstall`, `$3` the target volume) removes the old VST3 bundles first, so a file
-  the new version no longer has is not left inside one, and **removes the old CLAP** (task-278):
-  `rm -rf "$3/Library/Audio/Plug-Ins/CLAP/OpenRB-338.clap"`, that one bundle and never the
-  folder, then `pkgutil --volume "$3" --forget net.emphased.openrb338.plugin.clap`, so the
-  receipt of the earlier release's CLAP package does not keep claiming the gone bundle. A copy in
-  `~/Library/Audio/Plug-Ins/CLAP` is not touched (the script runs as root); the welcome page says
-  to delete it. `scripts/test-pkg-scripts.sh` runs the script against a scratch volume with a
-  stand-in `pkgutil` (the bundles go, neighbors and the CLAP folder stay, the receipt is forgotten;
-  no `/Library`), in the `plugin validators` job of `ci.yml`; `package-pkg.sh` was also run on a
-  built bundle and the pkg expanded (`pkgutil --expand`) to see the script and the Distribution.
-  Checked on the package (`pkgutil --expand`: `relocatable="false"`, no bundle entries, the
-  scripts); the user then ran the Installer on macOS 15 (2026-11-17) and it worked (below).
-- Unsigned (no Developer ID), like the app: macOS blocks the downloaded pkg the first time;
-  right-click > Open (macOS 14 and older) or Open Anyway in System Settings > Privacy & Security
-  (15 and newer). The files an Installer package writes are not quarantined (only the pkg is), so
-  the bundles need no `xattr` command; they are signed ad hoc only. Verified on macOS 15 after
-  the user's install of the pkg (2026-11-17): `xattr -lr` on the installed `OpenRB-338.vst3`
-  and `.clap` (the CLAP bundle of that time) shows only `com.apple.provenance`, no `com.apple.quarantine`; `find -name '._*'`
-  finds nothing in either; `pkgutil --pkgs` lists `net.emphased.openrb338.plugin.vst3` and
-  `.clap`. Local builds on a Mac whose sandbox adds `com.apple.provenance` to every file show
-  `._` entries in the pkg's Bom, but they did not land as files. The Destination page offers
-  only the whole disk (machine-wide, as built); "for me only" and "specific disk" are greyed
-  out, which is accepted.
-- No uninstaller: delete the bundles from their folder (`README.txt` says so).
+**The macOS pkg is gone.** The `.pkg` installer (task-238) was removed on 2026-12-08
+(Elton: deprecated and buggy): `scripts/package-pkg.sh`, `scripts/pkg/preinstall` and
+`scripts/test-pkg-scripts.sh` are deleted, `release.yml` no longer builds or uploads it,
+and `release-assets.sh` expects 14 files. The `.dmg` is now the macOS installer: standalone
+and the five plugins in the same image (the `VST3/` folder), so the plugins also come in the
+release archives (`plugins/` in every `.tar.gz`/`.zip`); install them by copying the bundle
+(above). The design and the 2026-11-17 verification of the removed installer stay in
+the history of task-238.
 
 For a manual copy from a `.tar.gz` (which is quarantined when downloaded in a browser; with the
 ad hoc signature only, a host can refuse it), remove the flag from the copied bundles, one

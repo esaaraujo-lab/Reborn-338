@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds dist/<target>/OpenRB-338-Plugins-<YYYY.MMDD.HHMM>-<target>.tar.gz for one Linux
 # target (Fase 5): the plugin suite's five VST3 bundles, the Linux release asset next to
-# the macOS .pkg and the Windows installer. It takes the bundles scripts/build.sh made in
+# the macOS .dmg and the Windows installer. It takes the bundles scripts/build.sh made in
 # dist/<target>/plugins/ (release.yml downloads them from the Linux package job); it
 # builds nothing. Environment as scripts/package.sh.
 #

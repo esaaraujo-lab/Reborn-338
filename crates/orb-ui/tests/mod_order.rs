@@ -19,6 +19,11 @@ fn empty_mod(name: &str) -> Vec<u8> {
 
 #[test]
 fn list_mods_orders_the_entries_by_folded_name_lowercase_first() {
+    // The Reborn folder (the mods the app downloaded) is merged into the mod
+    // list, so point it at a fresh temp dir: the real one would add its mods.
+    // SAFETY: this is the only test in this binary that touches the variable.
+    let cfg = tempfile::tempdir().unwrap();
+    unsafe { std::env::set_var("ORB_UI_CONFIG", cfg.path().join("ui.toml")) };
     let dir = tempfile::tempdir().unwrap();
     // the file names are in an order of their own (byte order: a, b, c, ...), the INFO names
     // are what the menu shows
@@ -40,6 +45,7 @@ fn list_mods_orders_the_entries_by_folded_name_lowercase_first() {
         std::fs::write(dir.path().join(f), empty_mod(n)).unwrap();
     }
     let mut app = App::new(Panel::new(), None);
+    app.disable_mod_downloads();
     app.settings.mods_dir = Some(dir.path().to_path_buf());
     let list = app.list_mods().unwrap();
     let names: Vec<&str> = list.iter().map(|e| e.name.as_str()).collect();
