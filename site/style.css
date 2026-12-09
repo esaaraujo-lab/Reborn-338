@@ -60,6 +60,14 @@ h4 { font-size: .85rem; margin: 14px 0 4px; }
 .note, .small { font-size: .9rem; }
 p { margin: 12px 0; }
 
+/* the skins: three cards in a row, like the screenshots */
+.skins { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.skin { padding: 16px 18px 18px; border: 1px solid #000; border-radius: 3px;
+  background: var(--seam); color: #e6eaed; box-shadow: 1px 1px 0 #ffffff40; }
+.skin h3 { margin: 0 0 8px; }
+.skin p { margin: 8px 0; }
+.skin p:last-child { margin-bottom: 0; }
+
 /* the screenshots, each in a dark window like the mod's picture */
 #shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
 figure { margin: 0; }
