@@ -2982,6 +2982,44 @@ fn chip808_ring(
 /// The 808's knobs' column lines and labels color.
 const LAB_808: &str = "#e9edf2";
 
+/// The 808 face's geometry: the panel width, the voice columns' first center
+/// and pitch, the legend chips' width, the grille's rect and the STEP
+/// SEQUENCER label's center, and whether the FLIP button's label is drawn
+/// (the Classic Modern row has no flip button, so its narrow face omits it).
+/// The Modern face's 518-wide industrial panel and the Classic Modern face's
+/// 366-wide narrow panel — the narrow row's knobs are on the 22 px grid, so
+/// the labels and chips follow it instead of the squeezed 518 face (which
+/// drifted the labels up to 35 px right of their knobs by the CH column).
+struct Geom808 {
+    w: f32,
+    first: f32,
+    pitch: f32,
+    chip_w: f32,
+    grille: (f32, f32),
+    seq_x: f32,
+    flip_label: bool,
+}
+
+const GEOM_808: Geom808 = Geom808 {
+    w: 518.0,
+    first: 23.6,
+    pitch: 36.1,
+    chip_w: 21.8,
+    grille: (17.1, 413.7),
+    seq_x: 224.0,
+    flip_label: true,
+};
+
+const GEOM_808_NARROW: Geom808 = Geom808 {
+    w: 366.0,
+    first: 20.5,
+    pitch: 22.0,
+    chip_w: 19.0,
+    grille: (15.0, 256.0),
+    seq_x: 142.3,
+    flip_label: false,
+};
+
 fn tr808_bg(out: &mut Vec<Part>) {
     // the face and its FLIP face (the ORB-338X fork's): the same industrial
     // panel, the FLIP one with the KIT, PAN and FX labels instead of the knobs';
@@ -2994,44 +3032,51 @@ fn tr808_bg(out: &mut Vec<Part>) {
         ("bg_tr808_flip_808", true, true),
     ] {
         out.push(Part::new(name, 518.0, 115.0, move |s| {
-            bg_808_face(s, flip, light);
+            bg_808_face(s, flip, light, &GEOM_808);
         }));
     }
+    // the narrow face for the Classic Modern skin: the same cream face redrawn
+    // at 366 px on the narrow row's 22 px grid (no FLIP face: the Classic
+    // Modern row has no flip button)
+    out.push(Part::new("bg_tr808_narrow_808", 366.0, 115.0, |s| {
+        bg_808_face(s, false, true, &GEOM_808_NARROW);
+    }));
 }
 
 /// The 808's industrial face (the ORB-338X 808/909 clone), redrawn at 518 px
 /// (never stretched); `flip`: the FLIP face's labels (KIT, PAN, FX) instead of
 /// the knobs' (LEVEL, TONE/TUNE, DECAY/SNAPPY); `light`: the 707's cream plate
 /// with dark labels instead of the gunmetal one (the modern cream-gray standard).
-fn bg_808_face(s: &mut Svg, flip: bool, light: bool) {
+fn bg_808_face(s: &mut Svg, flip: bool, light: bool, g: &Geom808) {
     {
         if light {
             // the 808's cream panel: the light plate, its grain and edges, the
             // dark rivets and the perforated grille strip between the knobs and
             // the step keys
-            plate(s, 0.0, 0.0, 518.0, 115.0, "#D8D9D3");
-            grain(s, (0.0, 0.0, 518.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
-            plate_edges(s, 0.0, 0.0, 518.0, 115.0);
+            plate(s, 0.0, 0.0, g.w, 115.0, "#D8D9D3");
+            grain(s, (0.0, 0.0, g.w, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+            plate_edges(s, 0.0, 0.0, g.w, 115.0);
         } else {
             // the approved industrial panel background (the ORB-338X 808/909 clone),
             // redrawn at 518 px (never stretched): gunmetal, its diagonal gloss and
             // the fine dark mesh over the whole face, the perforated grille strip
             // between the knobs and the step keys, with rivets
-            rect(s, 0.0, 0.0, 518.0, 115.0, 0.0, SEAM, "");
-            rect(s, 1.0, 1.0, 516.0, 113.0, 2.0, "url(#m808)", "");
+            rect(s, 0.0, 0.0, g.w, 115.0, 0.0, SEAM, "");
+            rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 2.0, "url(#m808)", "");
             let mesh = s.uid("mesh808");
             s.raw(&format!(
-                r##"<defs><pattern id="{mesh}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.4" fill="#000000" fill-opacity="0.45"/></pattern></defs><rect x="1" y="1" width="516" height="113" rx="2" fill="url(#{mesh})"/>"##
+                r##"<defs><pattern id="{mesh}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.4" fill="#000000" fill-opacity="0.45"/></pattern></defs><rect x="1" y="1" width="{}" height="113" rx="2" fill="url(#{mesh})"/>"##,
+                n(g.w - 2.0)
             ));
-            rect(s, 1.0, 1.0, 516.0, 113.0, 2.0, "url(#gloss808)", "");
+            rect(s, 1.0, 1.0, g.w - 2.0, 113.0, 2.0, "url(#gloss808)", "");
         }
         for (sx, sy) in [
             (8.0, 8.0),
-            (259.0, 8.0),
-            (510.0, 8.0),
+            (g.w / 2.0, 8.0),
+            (g.w - 8.0, 8.0),
             (8.0, 107.0),
-            (259.0, 107.0),
-            (510.0, 107.0),
+            (g.w / 2.0, 107.0),
+            (g.w - 8.0, 107.0),
         ] {
             circle(s, sx, sy, 2.2, "#3a3c40", "");
         }
@@ -3039,8 +3084,15 @@ fn bg_808_face(s: &mut Svg, flip: bool, light: bool) {
         // the approved background, spread by 448/366 with the row (17.1..430.8
         // of the 518 px panel; the legend chips paint over its middle)
         let grille = s.uid("meshB808");
+        let (gx, gw) = g.grille;
         s.raw(&format!(
-            r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="#000000" fill-opacity="0.55"/><circle cx="3.2" cy="3.2" r="0.6" fill="#ffffff" fill-opacity="0.15"/></pattern></defs><rect x="17.1" y="74" width="413.7" height="9" fill="#1b1d1f"/><rect x="17.1" y="74" width="413.7" height="9" fill="url(#{grille})"/><rect x="17.1" y="74" width="413.7" height="9" fill="none" stroke="#3a3d41" stroke-width="0.7"/>"##
+            r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="#000000" fill-opacity="0.55"/><circle cx="3.2" cy="3.2" r="0.6" fill="#ffffff" fill-opacity="0.15"/></pattern></defs><rect x="{}" y="74" width="{}" height="9" fill="#1b1d1f"/><rect x="{}" y="74" width="{}" height="9" fill="url(#{grille})"/><rect x="{}" y="74" width="{}" height="9" fill="none" stroke="#3a3d41" stroke-width="0.7"/>"##,
+            n(gx),
+            n(gw),
+            n(gx),
+            n(gw),
+            n(gx),
+            n(gw)
         ));
         // the labels stay the ORB's scheme (the approved background's names-on-top
         // would duplicate the legend pills and collide with the LEVEL row): LEVEL
@@ -3051,19 +3103,23 @@ fn bg_808_face(s: &mut Svg, flip: bool, light: bool) {
         let lab = St::plain(if light { "#1A1A1A" } else { LAB_808 })
             .w(500)
             .ls(0.1);
+        // the columns' centers, from the geometry (the narrow face's 22 px grid)
+        let col = |i: usize| g.first + g.pitch * i as f32;
         if flip {
-            text(s, 23.6, 7.9, "KIT", 5.3, lab, "");
+            text(s, col(0), 7.9, "KIT", 5.3, lab, "");
             for i in 1..12 {
-                let x = 23.6 + 36.1 * i as f32;
+                let x = col(i);
                 text(s, x, 7.9, "PAN", 5.3, lab, "");
                 text(s, x, 29.6, "FX", 5.3, lab, "");
             }
             // FLIP's label, on the second row's label line (the AC column has no
             // second-row knob), over its button
-            text(s, 23.2, 29.6, "FLIP", 5.3, lab, "");
+            if g.flip_label {
+                text(s, g.first - 0.4, 29.6, "FLIP", 5.3, lab, "");
+            }
         } else {
             for i in 0..12 {
-                text(s, 23.6 + 36.1 * i as f32, 7.9, "LEVEL", 5.3, lab, "");
+                text(s, col(i), 7.9, "LEVEL", 5.3, lab, "");
             }
             let row2 = [
                 (1, "TONE"),
@@ -3074,24 +3130,26 @@ fn bg_808_face(s: &mut Svg, flip: bool, light: bool) {
                 (9, "TONE"),
             ];
             for (i, name) in row2 {
-                text(s, 23.6 + 36.1 * i as f32, 29.6, name, 5.3, lab, "");
+                text(s, col(i), 29.6, name, 5.3, lab, "");
             }
             // FLIP's label, on the second row's label line (the AC column has no
             // second-row knob), over its button
-            text(s, 23.2, 29.6, "FLIP", 5.3, lab, "");
+            if g.flip_label {
+                text(s, g.first - 0.4, 29.6, "FLIP", 5.3, lab, "");
+            }
             for (i, name) in [(1, "DECAY"), (2, "SNAPPY"), (9, "DECAY"), (10, "DECAY")] {
                 let (size, st) = if name == "SNAPPY" {
                     (5.0, lab.ls(0.0))
                 } else {
                     (5.3, lab)
                 };
-                text(s, 23.6 + 36.1 * i as f32, 52.3, name, size, st, "");
+                text(s, col(i), 52.3, name, size, st, "");
             }
         }
         // "STEP SEQUENCER" over the step keys, orange like the approved background
         text(
             s,
-            224.0,
+            g.seq_x,
             88.0,
             "STEP SEQUENCER",
             5.0,
@@ -3099,9 +3157,12 @@ fn bg_808_face(s: &mut Svg, flip: bool, light: bool) {
             "",
         );
         // (the upper labels' chips lie over the tone knobs' shadows: `fg_tr808`)
-        let (lx, ly, lw, lh) = LEGEND_808;
+        // the legend chips, centered 1.5 px right of their knob's center like
+        // the 518 face's (the chip's visual center)
+        let (_, ly, _, lh) = LEGEND_808;
         for (i, name) in NAMES_808.into_iter().enumerate() {
-            chip808(s, lx + 36.1 * i as f32, ly, lw, lh, name, false, true);
+            let cx = col(i) + 1.5;
+            chip808(s, cx - g.chip_w / 2.0, ly, g.chip_w, lh, name, false, true);
         }
     }
 }
@@ -3127,6 +3188,17 @@ fn foregrounds(out: &mut Vec<Part>) {
                 false,
                 true,
             );
+        }
+    }));
+    // the narrow face's upper labels (LC/MC/HC/CL/MA) for the Classic Modern
+    // skin: the 518 fg squeezed into the 107 px row drifted the chips up to
+    // 3 px off their sliders, so they are redrawn at 107 px on the narrow
+    // row's 22 px grid, centered on the slot switches' centers (fg-local
+    // 8.5 + 22 k, 19 wide so the chips keep a 3 px gap)
+    out.push(Part::with_bleed("fg_tr808_narrow", 107.0, 10.0, 2.0, |s| {
+        for (k, name) in UPPER_808.into_iter().enumerate() {
+            let cx = 8.5 + 22.0 * k as f32;
+            chip808(s, cx - 9.5, 0.4, 19.0, 8.8, name, false, true);
         }
     }));
     // the PCF's fader captions, over the handles at the bottom of their travel:
@@ -3403,6 +3475,41 @@ pub const KNOBS_909: [(f32, f32, &str, &str); 28] = [
     (11.0, 76.0, "flam", ""),
 ];
 
+/// The 909's knobs on the Classic Modern row's grid (bg-local x, y, id, label):
+/// the same 28 knobs as `KNOBS_909`, re-laid on the narrow row's centers
+/// (row 1: 15, 36, 56, 78, 98, 120, 140, 162, 182, 204, 224, 246, 266, 308,
+/// 330, 350; row 2 under their row-1 knobs; the flam knob under AC).
+const KNOBS_909_NARROW: [(f32, f32, &str, &str); 28] = [
+    (9.0, 28.0, "ac_level", ""),
+    (30.0, 28.0, "bd_tune", "TUNE"),
+    (50.0, 28.0, "bd_level", "LEVEL"),
+    (72.0, 28.0, "sd_tune", "TUNE"),
+    (92.0, 28.0, "sd_level", "LEVEL"),
+    (114.0, 28.0, "lt_tune", "TUNE"),
+    (134.0, 28.0, "lt_level", "LEVEL"),
+    (156.0, 28.0, "mt_tune", "TUNE"),
+    (176.0, 28.0, "mt_level", "LEVEL"),
+    (198.0, 28.0, "ht_tune", "TUNE"),
+    (218.0, 28.0, "ht_level", "LEVEL"),
+    (240.0, 28.0, "rs_level", "LEVEL"),
+    (260.0, 28.0, "cp_level", "LEVEL"),
+    (302.0, 28.0, "hh_level", "LEVEL"),
+    (324.0, 28.0, "cc_level", "LEVEL"),
+    (344.0, 28.0, "rc_level", "LEVEL"),
+    (30.0, 54.0, "bd_attack", "ATT"),
+    (50.0, 54.0, "bd_decay", "DEC"),
+    (72.0, 54.0, "sd_tone", "TONE"),
+    (92.0, 54.0, "sd_snappy", "SNAP"),
+    (114.0, 54.0, "lt_decay", "DEC"),
+    (156.0, 54.0, "mt_decay", "DEC"),
+    (198.0, 54.0, "ht_decay", "DEC"),
+    (282.0, 54.0, "ch_decay", "DEC"),
+    (302.0, 54.0, "oh_decay", "DEC"),
+    (324.0, 54.0, "cc_tune", "TUNE"),
+    (344.0, 54.0, "rc_tune", "TUNE"),
+    (9.0, 76.0, "flam", ""),
+];
+
 fn tr909_bg(out: &mut Vec<Part>) {
     // the face and its FLIP face (the ORB-338X fork's): the same industrial
     // panel, the FLIP one with the KIT, PAN and FX labels instead of the knobs'
@@ -3419,6 +3526,12 @@ fn tr909_bg(out: &mut Vec<Part>) {
             bg_909_face(s, flip, true);
         }));
     }
+    // the narrow face for the Classic Modern skin: the same cream face redrawn
+    // at 366 px on the narrow row's knob grid (no FLIP face: the Classic
+    // Modern row has no flip button)
+    out.push(Part::new("bg_tr909_narrow_909", 366.0, 115.0, |s| {
+        bg_909_narrow_face(s);
+    }));
 }
 
 /// The 909's industrial face (the ORB-338X 808/909 clone), redrawn at 518 px
@@ -3600,6 +3713,146 @@ fn bg_909_face(s: &mut Svg, flip: bool, light: bool) {
             let st = St::plain("#f1f1ee");
             text(s, x + 8.2, 109.25, &(i + 1).to_string(), 5.2, st, "");
         }
+    }
+}
+
+/// The 909's narrow face for the Classic Modern skin (366 wide, cream): the
+/// same 909 face redrawn at 366 px (never stretched) on the Classic Modern
+/// row's knob grid, so every label sits over its knob. The 518 face squeezed
+/// into the 366 row drifted the labels up to 48 px left of their knobs by
+/// the RC column (Elton 2026-12-08, photo of the 808 row; the 909 shares
+/// the defect). No FLIP label: the Classic Modern row has no flip button.
+fn bg_909_narrow_face(s: &mut Svg) {
+    // the 909's cream panel: the light plate, its grain and edges, the dark
+    // rivets and the perforated grille at the right end
+    plate(s, 0.0, 0.0, 366.0, 115.0, "#dcd9d0");
+    grain(s, (0.0, 0.0, 366.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+    plate_edges(s, 0.0, 0.0, 366.0, 115.0);
+    for (sx, sy) in [
+        (8.0, 8.0),
+        (183.0, 8.0),
+        (358.0, 8.0),
+        (8.0, 107.0),
+        (183.0, 107.0),
+        (358.0, 107.0),
+    ] {
+        circle(s, sx, sy, 2.2, "#3a3c40", "");
+    }
+    // the grille, flush right like the approved background's
+    let grille = s.uid("meshB909n");
+    s.raw(&format!(
+        r##"<defs><pattern id="{grille}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="#000000" fill-opacity="0.55"/><circle cx="3.2" cy="3.2" r="0.6" fill="#ffffff" fill-opacity="0.15"/></pattern></defs><rect x="335" y="28" width="28" height="40" rx="1" fill="#1b1d1f"/><rect x="335" y="28" width="28" height="40" rx="1" fill="url(#{grille})"/><rect x="335" y="28" width="28" height="40" rx="1" fill="none" stroke="#3a3d41" stroke-width="0.8"/>"##
+    ));
+    // the instrument chips, unlit (the app lays the selected one's lit label over it)
+    let chip = |s: &mut Svg, x: f32, w: f32, labels: &[(f32, &str)]| {
+        rect(s, x, 4.6, w, 9.2, 0.6, "url(#g909hdr)", &sk("#1e1e1e", 0.3));
+        rect(
+            s,
+            x + 0.4,
+            4.9,
+            w - 0.8,
+            0.5,
+            0.0,
+            "#fff",
+            r#"opacity="0.25""#,
+        );
+        for &(lx, lab) in labels {
+            text(s, lx, 12.3, lab, 8.2, St::plain("#f0732a").ls(0.5), "");
+        }
+    };
+    // AC alone, then the five two-knob groups, then the three voice pairs —
+    // each chip centered on its knob group (the Classic Modern table's marks)
+    chip(s, 4.35, 22.5, &[(15.6, "AC")]);
+    for (k, name) in ["BD", "SD", "LT", "MT", "HT"].into_iter().enumerate() {
+        let cx = 46.6 + 42.0 * k as f32;
+        chip(s, cx - 17.0, 34.0, &[(cx, name)]);
+    }
+    for (k, (a, b)) in [("RS", "CP"), ("CH", "OH"), ("CC", "RC")]
+        .into_iter()
+        .enumerate()
+    {
+        let cx = 256.6 + 42.0 * k as f32;
+        chip(s, cx - 17.0, 34.0, &[(cx - 9.0, a), (cx + 9.0, b)]);
+    }
+    // the dividers between the chips, at each chip's right edge + 1.5
+    for x in [
+        2.6, 28.35, 65.1, 107.1, 149.1, 191.1, 233.1, 275.1, 317.1, 359.1,
+    ] {
+        let y1 = if x > 31.8 { 67.0 } else { 61.0 };
+        line(s, x, 15.5, x, y1, "#8f8e86", 0.5, "");
+        line(
+            s,
+            x + 0.5,
+            15.5,
+            x + 0.5,
+            y1,
+            "#fff",
+            0.4,
+            r#"opacity="0.5""#,
+        );
+    }
+    // the knob labels: dark ink on the RBR 909's cream, at the ORB's small size
+    let lab = St::plain("#1A1A1A").ls(0.1);
+    for (x, y, _, name) in KNOBS_909_NARROW {
+        if !name.is_empty() {
+            let ly = if y < 50.0 { 26.2 } else { 53.2 };
+            text(s, x + 6.0, ly, name, 3.8, lab, "");
+        }
+    }
+    // the AC box, its selection LED unlit: between the AC chip and the AC knob
+    rect(
+        s,
+        5.6,
+        15.0,
+        21.5,
+        8.4,
+        1.0,
+        "none",
+        r##"stroke="#8f8e86" stroke-width="0.5""##,
+    );
+    led_round(s, 10.2, 19.2, 1.1, "R", false);
+    text(s, 18.8, 21.2, "AC", 5.0, lab, "");
+    // the flam box, below FLIP's place (the Classic Modern row has no flip
+    // button, so no FLIP label): around the flam knob and button
+    rect(
+        s,
+        2.4,
+        70.0,
+        25.2,
+        42.8,
+        1.0,
+        "none",
+        r##"stroke="#8f8e86" stroke-width="0.5""##,
+    );
+    text(s, 15.0, 74.5, "FLAM", 3.8, lab, "");
+    // the name labels, their selection LEDs unlit
+    let names = ["BASS DRUM", "SNARE DRUM", "LOW TOM", "MID TOM", "HI TOM"];
+    let cell = r##"stroke="#4c4c47" stroke-width="0.5""##;
+    for (k, full) in names.into_iter().enumerate() {
+        let cx = 46.6 + 42.0 * k as f32;
+        let x = cx - 19.0;
+        rect(s, x, 74.4, 38.0, 7.8, 1.2, "#f6f5f1", cell);
+        led_round(s, x + 4.4, 78.3, 1.05, "R", false);
+        text(s, cx, 79.8, full, 3.9, St::plain(INK_909_DARK), "");
+    }
+    for k in 0..3 {
+        let cx = 256.6 + 42.0 * k as f32;
+        let x = cx - 19.0;
+        rect(s, x, 74.4, 38.0, 7.8, 1.2, "#f6f5f1", cell);
+        led_round(s, x + 4.4, 78.3, 1.05, "R", false);
+        led_round(s, x + 33.6, 78.3, 1.05, "R", false);
+        let dark = St::plain(INK_909_DARK);
+        let pairs = [("RS", "CP"), ("CH", "OH"), ("CC", "RC")];
+        text(s, cx - 8.1, 80.0, pairs[k].0, 4.6, dark, "");
+        text(s, cx + 8.1, 80.0, pairs[k].1, 4.6, dark, "");
+    }
+    // the dark strip under the step keys with their numbers, centered on the
+    // Classic Modern row's step keys (21 px pitch from 37.2)
+    rect(s, 29.0, 103.6, 331.2, 7.6, 0.6, "url(#g909hdr)", "");
+    for i in 0..16 {
+        let x = 37.2 + 21.0 * i as f32;
+        let st = St::plain("#f1f1ee");
+        text(s, x, 109.25, &(i + 1).to_string(), 5.2, st, "");
     }
 }
 
