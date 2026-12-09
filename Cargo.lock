@@ -3710,6 +3710,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "orb-live-pa"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "js-sys",
+ "midir",
+ "orb-cli",
+ "orb-engine",
+ "orb-player",
+ "rbm",
+ "rbs",
+ "serde",
+ "serde_json",
+ "ureq",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+]
+
+[[package]]
 name = "orb-play"
 version = "0.1.0"
 dependencies = [
