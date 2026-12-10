@@ -2,7 +2,7 @@
 <!-- Live PA as a web page (the separate /live/ route, wired by the Pages
      integration). scripts/build-live-web.sh copies it to dist/live/.
      Every URL is relative, so the page works from any sub-path. The page's
-     module (crates/orb-live, through wasm-bindgen) calls start(canvas,
+     module (crates/orb-live, through wasm-bindgen) calls start_live(canvas,
      worklet_url): the worklet starts the audio, the app runs in the canvas.
      The loading screen is removed by this page once the app has started —
      unlike the main app, Live PA does not hide it itself. -->
@@ -61,7 +61,7 @@
   </div>
 </div>
 <script type="module">
-import init, { start } from "./pkg/orb_live.js";
+import init, { start_live } from "./pkg/orb_live.js";
 
 const $ = (id) => document.getElementById(id);
 const showError = (text) => {
@@ -107,7 +107,7 @@ try {
   await init({ module_or_path: wasm });
   // the app shows its own steps from here; this page removes the loading
   // screen once the app has started (Live PA does not hide it itself)
-  await start($("live-canvas"), new URL("orb_worklet.wasm", import.meta.url).href);
+  await start_live($("live-canvas"), new URL("orb_worklet.wasm", import.meta.url).href);
   $("live-loading")?.remove();
 } catch (e) {
   console.error(e);

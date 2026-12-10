@@ -1,7 +1,7 @@
 //! The Live PA web entry: the separate web route's runner.
 //!
 //! The page (`live.html`, wired by the Pages integration) calls
-//! `start(canvas, worklet_url)`: the worklet starts the audio, the app
+//! `start_live(canvas, worklet_url)`: the worklet starts the audio, the app
 //! runs in the canvas. The audio context stays suspended until the first
 //! user gesture, as the main app's does; LOAD before that gesture does
 //! nothing until the audio is up.
@@ -17,8 +17,16 @@ use orb_player::dj::DjMix;
 
 /// Start the Live PA app in `canvas`, with the worklet's wasm module at
 /// `worklet_url` for the audio.
+///
+/// The name is `start_live`, not `start`: `orb-live-pa` (the library this
+/// app builds on) also exports a `#[wasm_bindgen] start` for the `/live-pa/`
+/// page, and wasm-bindgen refuses two `start` exports in one build — the
+/// deploy of the Live PA merge failed on exactly that collision.
 #[wasm_bindgen]
-pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: String) -> Result<(), JsValue> {
+pub async fn start_live(
+    canvas: web_sys::HtmlCanvasElement,
+    worklet_url: String,
+) -> Result<(), JsValue> {
     std::panic::set_hook(Box::new(|info| {
         web_sys::console::error_1(&format!("Live PA panic: {info}").into());
     }));

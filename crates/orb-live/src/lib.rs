@@ -8,7 +8,7 @@
 //! the window, the header, the transport, the Learn UI and the map.
 //!
 //! The web route (`/live/`) is Pages integration work, not this
-//! crate's: `web::start` is the entry the page calls.
+//! crate's: `web::start_live` is the entry the page calls.
 
 pub mod app;
 pub mod learn;
