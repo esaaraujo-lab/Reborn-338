@@ -2,7 +2,9 @@
 # tools/build_site.py, deployed at https://pingw33n.github.io/OpenRB-338/. It runs when a
 # release is PUBLISHED (a tag push only makes a draft whose assets are not public yet) and by
 # hand. The download links come from the release's tag at build time, and the build HEADs every
-# one of them, so it fails instead of deploying a dead link. One Pages artifact holds the whole
+# one of them, so it fails instead of deploying a dead link — except when dispatched with
+# skip_checks for a draft release, whose assets are not public yet: then the links are
+# deployed unchecked, without sizes, and start working when the draft is published. One Pages artifact holds the whole
 # site: the web app (task-175) is built in the same job, with the tag's version when HEAD is
 # the tag's commit and with the build time (UTC, now) otherwise (task-333), and the
 # collection index of the two repositories' current commits, and goes into the folder under
@@ -24,6 +26,11 @@ on:
         description: "Release tag to take the downloads from (empty: the latest published release)"
         required: false
         type: string
+      skip_checks:
+        description: "Skip --release-sizes and --check-urls (for a draft release, whose assets are not public yet)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -194,9 +201,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.rel.outputs.tag }}
-        run: >
-          python3 tools/build_site.py --tag "$TAG" --out _site
-          --release-sizes --check-urls --web dist/web --live-pa dist/live-pa --live dist/live
+          SKIP_CHECKS: ${{ inputs.skip_checks }}
+        run: |
+          sizes="--release-sizes"
+          check_urls="--check-urls"
+          if [ "$SKIP_CHECKS" = "true" ]; then sizes=""; check_urls=""; fi
+          python3 tools/build_site.py --tag "$TAG" --out _site \
+            $sizes $check_urls --web dist/web --live-pa dist/live-pa --live dist/live
       # GitHub Pages publishes at most 1 GB; stop well before it (409600 KiB = 400 MiB).
       - name: Check the size of the site
         run: |
