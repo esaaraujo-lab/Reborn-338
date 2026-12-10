@@ -637,6 +637,28 @@ impl App {
         return self.radio.style;
     }
 
+    /// The styles the radio selector offers (task-340 fix): the index's
+    /// `radio_styles`, computed when the index lands; every style while the
+    /// collection is loading (the selector cannot know yet).
+    pub(crate) fn radio_styles(&self) -> &[crate::collection::Style] {
+        #[cfg(target_arch = "wasm32")]
+        {
+            if self.web_radio.available_styles.is_empty() {
+                &crate::collection::Style::ALL
+            } else {
+                &self.web_radio.available_styles
+            }
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if self.radio.available_styles.is_empty() {
+                &crate::collection::Style::ALL
+            } else {
+                &self.radio.available_styles
+            }
+        }
+    }
+
     /// Sets the style the radio picks are filtered by (task-340). Session-only, like
     /// radio mode itself; turning radio mode off and on keeps it.
     pub(crate) fn set_radio_style(&mut self, style: crate::collection::Style) {

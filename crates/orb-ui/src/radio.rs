@@ -186,6 +186,10 @@ pub struct Radio {
     loops: Option<u32>,
     /// The style the picks are filtered by (task-340): `All` takes every style.
     pub(crate) style: collection::Style,
+    /// The styles the selector offers (task-340 fix): the index's
+    /// [`Index::radio_styles`], computed when the index lands; empty until then
+    /// (the selector offers every style while the collection is loading).
+    pub(crate) available_styles: Vec<collection::Style>,
     seen: u64,
     current: Option<Current>,
     rng: Rng,
@@ -206,6 +210,7 @@ impl Default for Radio {
             prev: None,
             loops: None,
             style: collection::Style::default(),
+            available_styles: Vec::new(),
             seen: 0,
             current: None,
             rng: Rng::new(),
@@ -409,7 +414,14 @@ impl crate::app::App {
                 .random_song(Some(&mut lookup), current.as_deref(), self.radio.style, r)
                 .cloned()
             else {
-                self.status = Some("No song of the collection can be opened".into());
+                // the style names the failure (task-340 fix): with the selector
+                // offering only playable styles, a pick fails only when no song
+                // of the style can open (its mod does not resolve)
+                let style = self.radio.style;
+                self.status = Some(match style {
+                    collection::Style::All => "No song of the collection can be opened".into(),
+                    s => format!("No {} song of the collection can be opened", s.name()),
+                });
                 return false;
             };
             // the collection mod the song resolves to (none for the built-in kit, or
@@ -454,6 +466,20 @@ impl crate::app::App {
                     }
                     match r {
                         Ok(index) => {
+                            // the selector offers only the styles with a playable
+                            // song (task-340 fix); a style picked while the
+                            // collection was loading that has none falls back to
+                            // All, so the radio never sits on a style with no
+                            // song to open
+                            self.radio.available_styles = index.radio_styles();
+                            if !self.radio.available_styles.contains(&self.radio.style) {
+                                let name = self.radio.style.name();
+                                self.radio.style = collection::Style::All;
+                                self.status = Some(format!(
+                                    "No {name} song in the collection: Radio Style \
+                                     reset to All styles"
+                                ));
+                            }
                             self.radio.index = IndexState::Ready(index);
                             if self.radio.on {
                                 self.radio_pick();
@@ -728,6 +754,60 @@ mod tests {
         );
     }
 
+    /// The style falls back to All when the index lands and it has no playable
+    /// song (task-340 fix): a style picked while the collection was loading
+    /// never leaves the radio with nothing to open, so Next always has a song.
+    #[test]
+    fn the_style_falls_back_when_the_index_has_none_of_it() {
+        use std::sync::Arc;
+
+        use orb_engine::tables::Tables;
+
+        // the index holds one Techno song: Acid Techno has none
+        let mut index = Index::default();
+        index.songs.push(collection::Song {
+            file: collection::File {
+                repo: "rb-songs".into(),
+                path: "songs/techno.rbs".into(),
+                size: Some(1),
+                sha256: Some([0; 32]),
+                raw_base: None,
+            },
+            error: None,
+            title: None,
+            mod_name: Some(rbm::standard::NAME.into()),
+            mod_variants: vec![],
+            style: Some("techno".into()),
+            play: Some(collection::PlayFacts {
+                song_mode: true,
+                loop_on: true,
+                loop_bars: 60,
+                tempo_bpm: 120.0,
+            }),
+        });
+        let samples = Some(rbm::standard::builtin_samples());
+        let (link, _audio) = crate::link::Link::new(Arc::new(Tables::new()), samples);
+        let panel = crate::model::Panel::new();
+        let mut app = crate::app::App::with_link(panel, link, None);
+        // the style was picked while the collection was loading (epoch 0: the
+        // index was never fetched)
+        app.radio.style = collection::Style::AcidTechno;
+        app.radio.tx.send(Msg::Index(0, Ok(index))).unwrap();
+        app.radio_frame();
+        assert_eq!(app.radio.style, collection::Style::All);
+        assert_eq!(
+            app.radio.available_styles,
+            vec![collection::Style::All, collection::Style::Techno]
+        );
+        assert!(
+            app.status
+                .as_deref()
+                .is_some_and(|s| s.contains("Acid Techno")),
+            "the status names the style: {:?}",
+            app.status
+        );
+    }
+
     /// The loop end advances the radio even when the frames are sparse (task-340): the
     /// engine wraps while no frame runs, and the counted loops are the signal that the
     /// next song opens and plays. The position test alone cannot fire here: the last
@@ -839,6 +919,136 @@ mod tests {
         app.radio_frame();
         // the radio tracks the current song's collection path itself (radio.current);
         // the document has no local path (the song came from bytes, not a file)
+        assert!(
+            app.radio
+                .current
+                .as_ref()
+                .is_some_and(|c| c.path.ends_with("b.rbs")),
+            "B opened: {:?}",
+            app.radio.current.as_ref().map(|c| &c.path)
+        );
+        for _ in 0..10 {
+            calls(&mut audio, 2);
+            app.link.as_mut().unwrap().sync(&mut app.panel);
+            app.radio_frame();
+            if app.panel.transport.playing {
+                break;
+            }
+        }
+        assert!(app.panel.transport.playing, "the next song plays");
+    }
+
+    /// The song ends (its loop wraps) after the style was switched: the radio
+    /// advances by itself to a song of the NEW style, and it plays. The
+    /// advance and the Next button share the pick, so a style with no song
+    /// broke both; with a style that has songs, the loop-end pick opens the
+    /// next song of that style.
+    #[test]
+    fn the_radio_advances_to_the_new_style_when_the_song_ends() {
+        use std::sync::Arc;
+
+        use orb_engine::tables::Tables;
+        use orb_player::{Audio, CALL_FRAMES};
+
+        /// Calm with a 2-bar loop (4 s at 120 BPM), song mode, the loop on.
+        fn looped(data: &[u8]) -> Vec<u8> {
+            let mut song = rbs::Song::parse(data).unwrap();
+            song.glob.song_mode = 1;
+            song.glob.loop_on = 1;
+            song.glob.loop_start = 0;
+            song.glob.loop_end = 1536;
+            song.glob.tempo = 120_000;
+            song.write().unwrap()
+        }
+
+        fn calls(audio: &mut Audio, n: usize) {
+            let mut out = vec![0i16; 2 * CALL_FRAMES];
+            for _ in 0..n {
+                audio.render_i16(&mut out);
+            }
+        }
+
+        fn index_song(path: &str, style: &str, bytes: &[u8]) -> collection::Song {
+            collection::Song {
+                file: collection::File {
+                    repo: "rb-songs".into(),
+                    path: path.into(),
+                    size: Some(bytes.len() as u64),
+                    sha256: Some(sha2::Sha256::digest(bytes).into()),
+                    raw_base: Some("http://127.0.0.1:9/".into()),
+                },
+                error: None,
+                title: None,
+                mod_name: Some(rbm::standard::NAME.into()),
+                mod_variants: vec![],
+                style: Some(style.into()),
+                play: Some(collection::PlayFacts {
+                    song_mode: true,
+                    loop_on: true,
+                    loop_bars: 60,
+                    tempo_bpm: 120.0,
+                }),
+            }
+        }
+
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let calm = std::fs::read(root.join("tests/songs/shipped/Calm.rbs")).unwrap();
+        let a = looped(&calm);
+        let b = a.clone();
+
+        let samples = Some(rbm::standard::builtin_samples());
+        let (mut link, mut audio) =
+            crate::link::Link::new(Arc::new(Tables::new()), samples.clone());
+        let mut panel = crate::model::Panel::new();
+        let opened = crate::session::open_bytes(&a, "songs/a.rbs").unwrap();
+        link.load(&opened.engine, samples, &mut panel).unwrap();
+        let mut app = crate::app::App::with_link(panel, link, None);
+        app.audio_health = Some(orb_player::output::Health::started());
+
+        // the index holds A (Techno) and B (Acid): the style was switched to
+        // Acid, so the loop-end pick can only open B
+        let mut index = Index::default();
+        index.songs.push(index_song("songs/a.rbs", "techno", &a));
+        index.songs.push(index_song("songs/b.rbs", "acid", &b));
+        app.radio.index = IndexState::Ready(index);
+        app.radio.on = true;
+        app.radio.seen = app.doc_serial;
+        app.radio.prev = None;
+        app.radio.loops = None;
+        // the style was switched (Radio Style menu) while A was playing
+        app.set_radio_style(collection::Style::Acid);
+
+        // play A: a few calls put the position early in the loop, and the first frame
+        // reads loops == 0
+        app.panel.press("transport.play", 0.0);
+        app.link.as_mut().unwrap().sync(&mut app.panel);
+        calls(&mut audio, 5);
+        app.link.as_mut().unwrap().sync(&mut app.panel);
+        app.radio_frame();
+        assert!(app.panel.transport.playing);
+        assert_eq!(app.radio.loops, Some(0));
+
+        // the song ends: 7 s of audio, a whole loop end, with no frame at all
+        calls(&mut audio, 300);
+        app.link.as_mut().unwrap().sync(&mut app.panel);
+        app.radio_frame();
+        assert!(app.radio.picked.is_some(), "the song ended, a pick issued");
+        assert_eq!(app.radio.pick, 1);
+
+        // the download thread's answer (a refused fetch) is spent, so it cannot undo
+        // the adoption below; then the test answers the pick as the thread would
+        let _ = app.radio.rx.recv_timeout(std::time::Duration::from_secs(2));
+        app.radio
+            .tx
+            .send(Msg::Song(Ok(ReadySong {
+                pick: app.radio.pick,
+                path: "songs/b.rbs".into(),
+                song: b,
+                mod_path: None,
+            })))
+            .unwrap();
+        app.radio_frame();
+        // the next song is B, of the new style (Acid), not A again
         assert!(
             app.radio
                 .current
