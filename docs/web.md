@@ -449,14 +449,18 @@ from the desktop app is in `docs/ui_spec.md` section 26.
   name is the suggested one. In Brave, the user's observation (2026-11-27) is that Save keeps
   asking where to save while Chrome writes in place; the likely cause (not confirmed) is that
   the picker appears but the page cannot write to the chosen file, so the save falls back to
-  a download each time. When the picker fails the status line shows "(downloaded: the
-  browser's save picker failed)" (seen with a rejecting stub, not with Brave's own failure)
-  (task-327);
+  a download each time. A download is named a download in the status line, not a save:
+  "Downloaded {name} (the save picker failed; check Downloads)" when the picker failed,
+  "Downloaded {name} (check Downloads)" where the browser has no picker (task-327; the fix
+  for the webapp not saving or exporting, 2026-12-09: the download's link used to be
+  `display: none`, which Safari and some mobile browsers ignore, so no file ever arrived
+  while the status still said "Saved").
   `web::write_target` writes the bytes (`createWritable`, `write`, `close`) or downloads them
-  (a Blob URL on a clicked link), and `Picked::Written` ends the save (the status line, then a
-  pending New or Open goes on; a failure marks the song modified again and shows the error).
-  Like the file pickers, `showSaveFilePicker` needs the user activation of the click or key
-  press that ran the command.
+  (a Blob URL on a link clicked off-screen, the link staying in the page a moment so the
+  browser has started the download), and `Picked::Written` ends the save (the status line,
+  then a pending New or Open goes on; a failure marks the song modified again and shows the
+  error). Like the file pickers, `showSaveFilePicker` needs the user activation of the click
+  or key press that ran the command.
 - **Export** (task-170) runs on the page's thread after the target is chosen: `menu::WebExport`
   steps `orb_engine::frame::export::Export` (the export driver's calls, the same order on the
   same buffer as `export::export`, which is now built on it) for 12 ms per frame, then encodes
