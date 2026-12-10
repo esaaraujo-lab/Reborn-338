@@ -14,7 +14,7 @@ use orb_engine::song::{Song, TICKS_PER_BAR};
 use crate::wave::Waveform;
 
 /// A deck: A or B.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DeckId {
     A,
     B,

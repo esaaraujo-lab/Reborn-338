@@ -81,6 +81,17 @@ pub fn fader_drag(p0: i32, y0: f32, y: f32, f: &Fader) -> i32 {
     (p0 + (f.k() as f32 * (y0 - y) / 10.0) as i32).clamp(0, FADER_MAX)
 }
 
+/// The crossfader's live balance (D-BCD-2, decided 06/12/2026): in live mode the
+/// crossfader balances 303-1 ↔ 303-2 (fader positions 0..`FADER_MAX`).
+pub fn live_balance(value: u8) -> (i32, i32) {
+    let v = value.min(127) as i32;
+    if v <= 64 {
+        (FADER_MAX, FADER_MAX * v / 64)
+    } else {
+        (FADER_MAX * (127 - v) / 63, FADER_MAX)
+    }
+}
+
 /// The extra steps of a held repeat button after `t` ms (`sub_4A6C30`): one per 100 ms from
 /// 400 ms, and from 2400 ms one more per 20 ms. The mouse down itself gives one step.
 pub fn repeat_extra_steps(t_ms: u32) -> u32 {
@@ -340,6 +351,17 @@ mod tests {
         };
         assert_eq!((pcf.travel(), pcf.k()), (34, 294));
         assert_eq!(fader_jump(45.0, &pcf), 0);
+    }
+
+    #[test]
+    fn live_balance_centers_both_full_and_ends_one_silent() {
+        // D-BCD-2, decided 06/12/2026: crossfader in live mode balances
+        // 303-1 ↔ 303-2 (fader positions 0..999).
+        assert_eq!(live_balance(0), (999, 0));
+        assert_eq!(live_balance(64), (999, 999));
+        assert_eq!(live_balance(127), (0, 999));
+        assert_eq!(live_balance(32), (999, 499));
+        assert_eq!(live_balance(96), (491, 999));
     }
 
     #[test]

@@ -56,9 +56,6 @@ const ROW_H: f32 = 20.0;
 pub enum Mode {
     /// An existing `.rbs` song.
     OpenSong,
-    /// An existing `.rbs` song for a DJ deck (P3): deck A opens into the
-    /// rack, deck B into its own engine.
-    OpenDeck(orb_player::dj::DeckId),
     /// A `.rbs` song to write (an existing file is replaced after a confirmation).
     SaveSong,
     /// The audio file to write: `.wav`, `.flac` or `.ogg`.
@@ -77,10 +74,6 @@ impl Mode {
     fn title(self) -> &'static str {
         match self {
             Mode::OpenSong => "Open song",
-            Mode::OpenDeck(deck) => match deck {
-                orb_player::dj::DeckId::A => "Open song for deck A",
-                orb_player::dj::DeckId::B => "Open song for deck B",
-            },
             Mode::SaveSong => "Save song",
             Mode::Export => "Export audio",
             Mode::ExportMidi => "Export MIDI",
@@ -91,7 +84,7 @@ impl Mode {
 
     fn button(self) -> &'static str {
         match self {
-            Mode::OpenSong | Mode::OpenDeck(_) | Mode::ChooseMod => "Open",
+            Mode::OpenSong | Mode::ChooseMod => "Open",
             Mode::SaveSong => "Save",
             Mode::Export | Mode::ExportMidi | Mode::ExportStandardRbs => "Export",
         }
@@ -408,7 +401,7 @@ impl Browser {
     /// The extensions the mode lists (lowercase).
     fn extensions(&self) -> Vec<&'static str> {
         match self.mode {
-            Mode::OpenSong | Mode::OpenDeck(_) | Mode::SaveSong => vec!["rbs", "rbse", "rbsx"],
+            Mode::OpenSong | Mode::SaveSong => vec!["rbs", "rbse", "rbsx"],
             Mode::ExportStandardRbs => vec!["rbs"],
             Mode::Export => vec![self.format.extension()],
             Mode::ExportMidi => vec!["mid", "midi"],

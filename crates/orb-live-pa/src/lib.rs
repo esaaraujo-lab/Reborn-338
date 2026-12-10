@@ -6,6 +6,16 @@
 //! stream, the second deck handed over through the `DjSlot`, mixed by
 //! `DjMix`), `orb-cli` loads songs and mods, `rbs` parses the songs.
 //!
+//! The performance mode (Elton, 09/12/2026 — "o modo performance ao vivo
+//! é para o Reborn e não um modo DJ"): two live Reborn instances side by
+//! side, each a full rack (`orb-ui`: its own `Panel` + `Link`, drawn with
+//! `deck_panel_input` + the skin, as the main app's DJ view drew its
+//! second rack), synced by MIDI and driven by MIDI controllers. It lives
+//! in the separate `orb-live` app (the `/live/` route), NOT in this app:
+//! this crate is its library (`performance`, `deck`, `midi`, `bcd`,
+//! `catalog`, `library`, `wave`). The DJ mode stays in this app
+//! (`/live-pa/`) until Elton decides its fate (D-LIVE-1).
+//!
 //! What the old in-app DJ view taught this app (kept here as design, the
 //! view itself is gone):
 //! - Deck B's commands went into a `Link` backlog nobody ever flushed, so deck B loaded but never
@@ -21,10 +31,12 @@
 
 pub mod app;
 pub mod audio;
+pub mod bcd;
 pub mod catalog;
 pub mod deck;
 pub mod library;
 pub mod midi;
+pub mod performance;
 pub mod radio;
 pub mod wave;
 #[cfg(target_arch = "wasm32")]
