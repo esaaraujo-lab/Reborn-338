@@ -316,47 +316,29 @@ pub fn fx_bank(instrument: BcdInstrument, voice: u8) -> [Option<FxParam>; 4] {
 /// focus, and the flash instants.
 #[derive(Clone, Copy, Debug)]
 pub struct LedInputs {
-    /// `true` is performance mode (the racks), `false` DJ mode (the decks).
-    pub live: bool,
-    /// The transport plays (performance mode: either instance plays).
+    /// The transport plays (either instance plays).
     pub playing: bool,
-    /// The transport records (performance mode).
+    /// The transport records.
     pub recording: bool,
-    /// Song mode (performance mode).
+    /// Song mode.
     pub song_mode: bool,
     /// The MIX channels 1..4 muted (303-1, 303-2, 808, 909).
     pub channel_muted: [bool; 4],
-    /// The 707 muted (performance mode; the Studio path has no live mute
-    /// in v1, so this stays false — D-PERF-2).
+    /// The 707 muted (the Studio path has no live mute, so this stays
+    /// false).
     pub sampler_muted: bool,
-    /// The shared PCF on (performance mode).
+    /// The shared PCF on.
     pub pcf_on: bool,
     /// The focused instrument (of the master instance).
     pub focus: BcdInstrument,
-    /// The focused instrument's MIX channel soloed (performance mode).
+    /// The focused instrument's MIX channel soloed.
     pub focus_solo: bool,
     /// SCRATCH A held.
     pub scratch_a: bool,
     /// SCRATCH B held.
     pub scratch_b: bool,
-    /// The keyboard mode is Program Synth (performance mode).
+    /// The keyboard mode is Program Synth.
     pub key_synth: bool,
-    /// Deck A plays (DJ mode).
-    pub deck_a_playing: bool,
-    /// Deck A is cued (DJ mode).
-    pub deck_a_cue: bool,
-    /// Deck A is synced (DJ mode).
-    pub deck_a_synced: bool,
-    /// Deck B plays (DJ mode).
-    pub deck_b_playing: bool,
-    /// Deck B is cued (DJ mode).
-    pub deck_b_cue: bool,
-    /// Deck B is synced (DJ mode).
-    pub deck_b_synced: bool,
-    /// Split cue on (DJ mode).
-    pub split_cue: bool,
-    /// The deck split cue listens to (DJ mode).
-    pub cue_deck: Option<crate::deck::DeckId>,
     /// The ACTION LED blinks (a TAP within 150 ms).
     pub flash_action: bool,
     /// The RELOOP A LED blinks (a retrigger within 150 ms).
@@ -370,7 +352,6 @@ pub struct LedInputs {
 impl Default for LedInputs {
     fn default() -> Self {
         Self {
-            live: true,
             playing: false,
             recording: false,
             song_mode: false,
@@ -382,14 +363,6 @@ impl Default for LedInputs {
             scratch_a: false,
             scratch_b: false,
             key_synth: false,
-            deck_a_playing: false,
-            deck_a_cue: false,
-            deck_a_synced: false,
-            deck_b_playing: false,
-            deck_b_cue: false,
-            deck_b_synced: false,
-            split_cue: false,
-            cue_deck: None,
             flash_action: false,
             flash_reloop_a: false,
             flash_reloop_b: false,
@@ -404,11 +377,11 @@ pub fn compute_leds(inp: &LedInputs) -> [bool; 26] {
     use BcdInstrument::*;
     let mut l = [false; 26];
     let f = inp.focus;
-    // CUE SELECT B/A: the PFL deck in DJ mode, off in performance mode.
-    l[1] = !inp.live && inp.split_cue && inp.cue_deck == Some(crate::deck::DeckId::B);
-    l[2] = !inp.live && inp.split_cue && inp.cue_deck == Some(crate::deck::DeckId::A);
-    // ACTION: the TAP blink; in DJ mode also the 909 focus (the strip).
-    l[3] = inp.flash_action || (!inp.live && f == Tr909);
+    // CUE SELECT B/A: off — the Live PA has no PFL deck.
+    l[1] = false;
+    l[2] = false;
+    // ACTION: the TAP blink.
+    l[3] = inp.flash_action;
     // The focus strip: FX ▲ (4) = 808, FX ▼ (5) = 303-2, FX ON (6) = 303-1.
     l[4] = f == Tr808;
     l[5] = f == Tb303_2;
@@ -416,70 +389,30 @@ pub fn compute_leds(inp: &LedInputs) -> [bool; 26] {
     // EXT IN B/A: off — the app does not know the analog input.
     l[7] = false;
     l[8] = false;
-    // CUE B: the focus solo (performance) / deck B in cue (DJ).
-    l[9] = if inp.live {
-        inp.focus_solo
-    } else {
-        inp.deck_b_cue
-    };
-    // PLAY B: recording (performance) / deck B playing (DJ).
-    l[10] = if inp.live {
-        inp.recording
-    } else {
-        inp.deck_b_playing
-    };
+    // CUE B: the focus solo.
+    l[9] = inp.focus_solo;
+    // PLAY B: recording.
+    l[10] = inp.recording;
     l[11] = inp.scratch_b;
-    // SYNC B: song mode (performance) / deck B synced (DJ).
-    l[12] = if inp.live {
-        inp.song_mode
-    } else {
-        inp.deck_b_synced
-    };
-    l[13] = if inp.live { inp.flash_reloop_b } else { false };
-    l[14] = if inp.live { !inp.pcf_on } else { false };
-    l[15] = if inp.live { inp.sampler_muted } else { false };
-    l[16] = if inp.live {
-        inp.channel_muted[3]
-    } else {
-        false
-    };
-    // CUE A: the transport stopped (performance) / deck A in cue (DJ).
-    l[17] = if inp.live {
-        !inp.playing
-    } else {
-        inp.deck_a_cue
-    };
-    // PLAY A: playing (performance) / deck A playing (DJ).
-    l[18] = if inp.live {
-        inp.playing
-    } else {
-        inp.deck_a_playing
-    };
+    // SYNC B: song mode.
+    l[12] = inp.song_mode;
+    l[13] = inp.flash_reloop_b;
+    l[14] = !inp.pcf_on;
+    l[15] = inp.sampler_muted;
+    l[16] = inp.channel_muted[3];
+    // CUE A: the transport stopped.
+    l[17] = !inp.playing;
+    // PLAY A: playing.
+    l[18] = inp.playing;
     l[19] = inp.scratch_a;
-    // SYNC A: the resync blink (performance) / deck A synced (DJ).
-    l[20] = if inp.live {
-        inp.flash_sync_a
-    } else {
-        inp.deck_a_synced
-    };
-    l[21] = if inp.live { inp.flash_reloop_a } else { false };
-    l[22] = if inp.live {
-        inp.channel_muted[2]
-    } else {
-        false
-    };
-    l[23] = if inp.live {
-        inp.channel_muted[1]
-    } else {
-        false
-    };
-    l[24] = if inp.live {
-        inp.channel_muted[0]
-    } else {
-        false
-    };
-    // KEY: the key mode (performance) / the 707 focus in DJ mode (the strip).
-    l[25] = if inp.live { inp.key_synth } else { f == Tr707 };
+    // SYNC A: the resync blink.
+    l[20] = inp.flash_sync_a;
+    l[21] = inp.flash_reloop_a;
+    l[22] = inp.channel_muted[2];
+    l[23] = inp.channel_muted[1];
+    l[24] = inp.channel_muted[0];
+    // KEY: the key mode.
+    l[25] = inp.key_synth;
     l
 }
 

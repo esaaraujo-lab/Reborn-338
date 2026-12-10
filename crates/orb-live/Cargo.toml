@@ -10,7 +10,7 @@ description = "Live PA — the live performance app: two Reborn instances with M
 name = "orb_live"
 path = "src/lib.rs"
 # cdylib: the web build (scripts/build-live-web.sh) runs wasm-bindgen on
-# the lib's .wasm, as orb-live-pa does; rlib keeps the native checks/tests.
+# the lib's .wasm, as orb-web does; rlib keeps the native checks/tests.
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]

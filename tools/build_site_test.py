@@ -89,25 +89,31 @@ class Build(unittest.TestCase):
                 self.assertTrue(os.path.exists(os.path.join(out, f)), f)
 
     def test_live_pa_build(self):
-        # --live-pa copies the Live PA web app's build to OUT/live-pa/
+        # --live copies the Live PA web app's build to OUT/live/ and
+        # redirects the old DJ app's route OUT/live-pa/ to it (D-LIVE-1)
         with tempfile.TemporaryDirectory() as d:
-            live_pa = os.path.join(d, "live-pa")
-            os.makedirs(os.path.join(live_pa, "pkg"))
+            live = os.path.join(d, "live")
+            os.makedirs(os.path.join(live, "pkg"))
             for rel, text in (("index.html", "<html>Live PA</html>"),
-                              ("pkg/orb_live_pa.js", "// live-pa"),
+                              ("pkg/orb_live.js", "// live"),
                               ("orb_worklet.wasm", "wasm")):
-                with open(os.path.join(live_pa, rel), "w") as f:
+                with open(os.path.join(live, rel), "w") as f:
                     f.write(text)
             out = os.path.join(d, "site")
-            build_site.main(["--tag", TAG, "--out", out, "--live-pa", live_pa])
-            for f in ("live-pa/index.html", "live-pa/pkg/orb_live_pa.js",
-                      "live-pa/orb_worklet.wasm"):
+            build_site.main(["--tag", TAG, "--out", out, "--live", live])
+            for f in ("live/index.html", "live/pkg/orb_live.js",
+                      "live/orb_worklet.wasm", "live-pa/index.html"):
                 self.assertTrue(os.path.exists(os.path.join(out, f)), f)
             self.assertIn("Live PA",
-                          open(os.path.join(out, "live-pa", "index.html")).read())
-            # without --live-pa there is no live-pa/ folder
+                          open(os.path.join(out, "live", "index.html")).read())
+            redirect = open(os.path.join(out, "live-pa", "index.html")).read()
+            self.assertIn('content="0; url=../live/"', redirect)
+            self.assertIn('<link rel="canonical" href="../live/">', redirect)
+            self.assertIn("the Live PA", redirect)
+            # without --live there is no live/ folder and no live-pa/ folder
             out2 = os.path.join(d, "site2")
             build_site.main(["--tag", TAG, "--out", out2])
+            self.assertFalse(os.path.exists(os.path.join(out2, "live")))
             self.assertFalse(os.path.exists(os.path.join(out2, "live-pa")))
 
     def test_sizes_and_formats(self):

@@ -3735,7 +3735,6 @@ dependencies = [
 name = "orb-live-pa"
 version = "0.1.0"
 dependencies = [
- "eframe",
  "egui",
  "js-sys",
  "midir",
@@ -3745,7 +3744,6 @@ dependencies = [
  "orb-ui",
  "rbm",
  "rbs",
- "serde",
  "serde_json",
  "ureq",
  "wasm-bindgen",

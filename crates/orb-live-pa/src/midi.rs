@@ -1,24 +1,24 @@
-//! MIDI: the real MIDI Clock sync and the BCD controllers.
+//! MIDI: the real MIDI Clock sync, the BCD controllers and the device
+//! library.
 //!
 //! The sync is REAL and has no button (Elton, 09/12 09:58): the app
 //! follows an external MIDI Clock when one is present — the clock's tempo
-//! becomes the master tempo, and both decks follow it (the synced deck
-//! tracks the master; the pitch stays the offset). On the web there is no
-//! Web MIDI, so the master tempo is the tempo knob there (a known gap,
-//! shared with the main app).
+//! becomes the master tempo, and both instances follow it (the synced
+//! instance tracks the master; the pitch stays the offset). On the web
+//! there is no Web MIDI, so the master tempo is the tempo knob there (a
+//! known gap, shared with the main app).
 //!
-//! The controller maps are the BCD3000 + BCD2000 maps of
+//! The controller map is the BCD3000 + BCD2000 map of
 //! `memory/dj-live-bcd.md` (the manuals): the two models share almost
-//! everything and swap PLAY/CUE between them. In DJ mode the map is the
-//! deck map (pitch, gain, crossfader, jog, load, nudge, sync); in
-//! performance mode (`live`) the same hardware drives the racks: the
-//! PITCH faders become the master tempo and the shuffle, the rotaries and
-//! the FX Data bank act on the focused instrument (through the soft
-//! takeover), and the buttons become focus, cue, loop, kill and scratch
-//! (`performance.rs` applies them). The EQ rotaries, the FX data, the SET
-//! CUE / RELOOP / SET LOOP / CUT-KILL / SCRATCH buttons have no function
-//! in DJ mode v1 (the per-deck EQ DSP and the loop/scratch do not exist
-//! yet — Mixxx P2).
+//! everything and swap PLAY/CUE between them. The hardware drives the
+//! racks: the PITCH faders are the master tempo and the shuffle, the
+//! rotaries and the FX Data bank act on the focused instrument (through
+//! the soft takeover), and the buttons become focus, cue, loop, kill and
+//! scratch (`performance.rs` applies them). The crossfader (CC 1) and the
+//! CUE buttons have no function in the Live PA (no crossfader, no cue).
+//! The device library (`devices.rs`) identifies the plugged device by
+//! its port name, so a BCD2000 alone switches the map to the 2000 and
+//! an unknown device falls back to the generic live-notes path.
 //!
 //! MIDI output (native only) drives the BCD's LEDs: [`MidiOut`] opens the
 //! output ports, `bcd_connect` runs the connect sequence (CC 99 jog
@@ -36,28 +36,26 @@ type QueuedMidi = Vec<(u64, Vec<u8>)>;
 use orb_player::{Command, Snapshot};
 
 use crate::deck::DeckId;
+use crate::devices::DetectedDevice;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::devices::{identify, model_for};
 
 /// A MIDI action from a controller (a BCD button or fader).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum MidiAction {
     Play(DeckId),
-    Cue(DeckId),
-    /// The pitch fader, 0..127 → −8%..+8%.
-    Pitch(DeckId, u8),
     /// The gain (the VOLUME fader or the GAIN rotary), 0..127.
     Gain(DeckId, u8),
-    /// The crossfader, 0..127.
-    Xfade(u8),
     /// The jog wheel, relative steps (−1 / +1).
     Jog(DeckId, i8),
     /// The BEND −/+ buttons: a fine nudge, one beat back/forward.
     Nudge(DeckId, i8),
     LoadPrev(DeckId),
     LoadNext(DeckId),
-    /// The controller's SYNC: re-sync the deck to the other one now (the
+    /// The controller's SYNC: re-sync the instance to the other one now (the
     /// sync itself is automatic; this is only a manual re-sync).
     Sync(DeckId),
-    // --- the performance mode's live actions (the BCD drives the racks) ---
+    // --- the live actions (the BCD drives the racks) ---
     /// An FX Data rotary (CC 13–16), slot 0..3, value 0..127: the focused
     /// instrument's banked parameter, through the soft takeover.
     FxData(u8, u8),
@@ -75,7 +73,7 @@ pub enum MidiAction {
     FocusHome,
     /// CUE SELECT A/B: the instance the shared controls act on.
     FocusDeck(DeckId),
-    /// KEY: the program-synth mode (LED only in v1).
+    /// KEY: the program-synth mode (LED only — no keyboard in Live PA).
     Key,
     /// SET CUE: the focused pattern on/off.
     SetCue(DeckId),
@@ -90,14 +88,14 @@ pub enum MidiAction {
     /// SCRATCH held (NoteOn) or released (NoteOff): the jog rolls the
     /// position while held, the focus otherwise.
     Scratch(DeckId, bool),
-    /// PITCH A in live mode: the master tempo, absolute, 0..127 →
+    /// PITCH A: the master tempo, absolute, 0..127 →
     /// 60..200 BPM.
     MasterTempo(u8),
-    /// PITCH B in live mode: the shuffle, 0..127.
+    /// PITCH B: the shuffle, 0..127.
     Shuffle(u8),
-    /// FX ON: no function in v1 (no PCF toggle path).
+    /// FX ON: no function (no PCF toggle path).
     FxOn,
-    /// PHONES/PFL MIX (CC 17): no function in v1.
+    /// PHONES/PFL MIX (CC 17): no function.
     PhonesMix(u8),
 }
 
@@ -112,64 +110,49 @@ pub enum BcdModel {
 /// Map one parsed MIDI message to a controller action, if it is one.
 /// The channel is ignored: the BCD sends on channel 1 by default and the
 /// app's mapping channel is a setting the new app does not have yet.
-/// `live` is the performance mode: the same hardware drives the racks
-/// instead of the decks (the PITCH faders become the master tempo and the
-/// shuffle, the rotaries and the FX Data bank act on the focused
-/// instrument, the buttons become focus/cue/loop/kill/scratch).
-pub fn bcd_action(model: BcdModel, m: &Message, live: bool) -> Option<MidiAction> {
+/// This is the live map: the hardware drives the racks — the PITCH
+/// faders are the master tempo and the shuffle, the rotaries and the FX
+/// Data bank act on the focused instrument, the buttons are focus/cue/
+/// loop/kill/scratch. The crossfader (CC 1) and the CUE buttons have no
+/// function in the Live PA (no crossfader, no cue), so they map to
+/// nothing.
+pub fn bcd_action(model: BcdModel, m: &Message) -> Option<MidiAction> {
     match *m {
         Message::ControlChange {
             controller, value, ..
         } => match controller {
-            11 => Some(if live {
-                MidiAction::MasterTempo(value)
-            } else {
-                MidiAction::Pitch(DeckId::A, value)
-            }),
-            12 => Some(if live {
-                MidiAction::Shuffle(value)
-            } else {
-                MidiAction::Pitch(DeckId::B, value)
-            }),
+            11 => Some(MidiAction::MasterTempo(value)),
+            12 => Some(MidiAction::Shuffle(value)),
             0 => Some(MidiAction::Gain(DeckId::A, value)),
             2 => Some(MidiAction::Gain(DeckId::B, value)),
-            6 => Some(if live {
-                MidiAction::RotGain(DeckId::A, value)
-            } else {
-                MidiAction::Gain(DeckId::A, value)
-            }),
-            10 => Some(if live {
-                MidiAction::RotGain(DeckId::B, value)
-            } else {
-                MidiAction::Gain(DeckId::B, value)
-            }),
-            1 => Some(MidiAction::Xfade(value)),
+            6 => Some(MidiAction::RotGain(DeckId::A, value)),
+            10 => Some(MidiAction::RotGain(DeckId::B, value)),
+            // CC 1 (the crossfader) has no function in the Live PA
             19 => Some(MidiAction::Jog(DeckId::A, jog_step(value))),
             18 => Some(MidiAction::Jog(DeckId::B, jog_step(value))),
-            3 if live => Some(MidiAction::RotLow(DeckId::A, value)),
-            4 if live => Some(MidiAction::RotMid(DeckId::A, value)),
-            5 if live => Some(MidiAction::RotHigh(DeckId::A, value)),
-            7 if live => Some(MidiAction::RotLow(DeckId::B, value)),
-            8 if live => Some(MidiAction::RotMid(DeckId::B, value)),
-            9 if live => Some(MidiAction::RotHigh(DeckId::B, value)),
-            13 if live => Some(MidiAction::FxData(0, value)),
-            14 if live => Some(MidiAction::FxData(1, value)),
-            15 if live => Some(MidiAction::FxData(2, value)),
-            16 if live => Some(MidiAction::FxData(3, value)),
-            17 if live => Some(MidiAction::PhonesMix(value)),
+            3 => Some(MidiAction::RotLow(DeckId::A, value)),
+            4 => Some(MidiAction::RotMid(DeckId::A, value)),
+            5 => Some(MidiAction::RotHigh(DeckId::A, value)),
+            7 => Some(MidiAction::RotLow(DeckId::B, value)),
+            8 => Some(MidiAction::RotMid(DeckId::B, value)),
+            9 => Some(MidiAction::RotHigh(DeckId::B, value)),
+            13 => Some(MidiAction::FxData(0, value)),
+            14 => Some(MidiAction::FxData(1, value)),
+            15 => Some(MidiAction::FxData(2, value)),
+            16 => Some(MidiAction::FxData(3, value)),
+            17 => Some(MidiAction::PhonesMix(value)),
             _ => None,
         },
         Message::NoteOn { note, velocity, .. } if velocity > 0 => {
-            // PLAY/CUE are swapped between the models (the doc's table)
-            let (play_a, cue_a, play_b, cue_b) = match model {
-                BcdModel::Bcd3000 => (18, 19, 26, 27),
-                BcdModel::Bcd2000 => (19, 18, 27, 26),
+            // PLAY/CUE are swapped between the models (the doc's table);
+            // the CUE buttons have no function in the Live PA
+            let (play_a, play_b) = match model {
+                BcdModel::Bcd3000 => (18, 26),
+                BcdModel::Bcd2000 => (19, 27),
             };
             match note {
                 n if n == play_a => Some(MidiAction::Play(DeckId::A)),
-                n if n == cue_a => Some(MidiAction::Cue(DeckId::A)),
                 n if n == play_b => Some(MidiAction::Play(DeckId::B)),
-                n if n == cue_b => Some(MidiAction::Cue(DeckId::B)),
                 0 => Some(MidiAction::LoadPrev(DeckId::A)),
                 1 => Some(MidiAction::LoadNext(DeckId::A)),
                 6 => Some(MidiAction::LoadPrev(DeckId::B)),
@@ -180,32 +163,32 @@ pub fn bcd_action(model: BcdModel, m: &Message, live: bool) -> Option<MidiAction
                 9 => Some(MidiAction::Nudge(DeckId::B, 1)),
                 16 => Some(MidiAction::Sync(DeckId::A)),
                 24 => Some(MidiAction::Sync(DeckId::B)),
-                4 if live => Some(MidiAction::SetCue(DeckId::A)),
-                5 if live => Some(MidiAction::Reloop(DeckId::A)),
-                15 if live => Some(MidiAction::SetLoop(DeckId::A)),
-                10 if live => Some(MidiAction::SetCue(DeckId::B)),
-                11 if live => Some(MidiAction::Reloop(DeckId::B)),
-                23 if live => Some(MidiAction::SetLoop(DeckId::B)),
-                12 if live => Some(MidiAction::KillLow(DeckId::A)),
-                13 if live => Some(MidiAction::KillMid(DeckId::A)),
-                14 if live => Some(MidiAction::KillHigh(DeckId::A)),
-                20 if live => Some(MidiAction::KillLow(DeckId::B)),
-                21 if live => Some(MidiAction::KillMid(DeckId::B)),
-                22 if live => Some(MidiAction::KillHigh(DeckId::B)),
-                17 if live => Some(MidiAction::Scratch(DeckId::A, true)),
-                25 if live => Some(MidiAction::Scratch(DeckId::B, true)),
-                28 if live => Some(MidiAction::Key),
-                31 if live => Some(MidiAction::FxOn),
-                32 if live => Some(MidiAction::FocusNext),
-                33 if live => Some(MidiAction::FocusPrev),
-                34 if live => Some(MidiAction::FocusHome),
-                35 if live => Some(MidiAction::FocusDeck(DeckId::A)),
-                36 if live => Some(MidiAction::FocusDeck(DeckId::B)),
+                4 => Some(MidiAction::SetCue(DeckId::A)),
+                5 => Some(MidiAction::Reloop(DeckId::A)),
+                15 => Some(MidiAction::SetLoop(DeckId::A)),
+                10 => Some(MidiAction::SetCue(DeckId::B)),
+                11 => Some(MidiAction::Reloop(DeckId::B)),
+                23 => Some(MidiAction::SetLoop(DeckId::B)),
+                12 => Some(MidiAction::KillLow(DeckId::A)),
+                13 => Some(MidiAction::KillMid(DeckId::A)),
+                14 => Some(MidiAction::KillHigh(DeckId::A)),
+                20 => Some(MidiAction::KillLow(DeckId::B)),
+                21 => Some(MidiAction::KillMid(DeckId::B)),
+                22 => Some(MidiAction::KillHigh(DeckId::B)),
+                17 => Some(MidiAction::Scratch(DeckId::A, true)),
+                25 => Some(MidiAction::Scratch(DeckId::B, true)),
+                28 => Some(MidiAction::Key),
+                31 => Some(MidiAction::FxOn),
+                32 => Some(MidiAction::FocusNext),
+                33 => Some(MidiAction::FocusPrev),
+                34 => Some(MidiAction::FocusHome),
+                35 => Some(MidiAction::FocusDeck(DeckId::A)),
+                36 => Some(MidiAction::FocusDeck(DeckId::B)),
                 _ => None,
             }
         }
         // SCRATCH releases (NoteOff): the jog goes back to the focus.
-        Message::NoteOff { note, .. } if live => match note {
+        Message::NoteOff { note, .. } => match note {
             17 => Some(MidiAction::Scratch(DeckId::A, false)),
             25 => Some(MidiAction::Scratch(DeckId::B, false)),
             _ => None,
@@ -245,15 +228,16 @@ pub struct MidiIn {
     /// The raw bytes the input callbacks queued (time in microseconds,
     /// since `start`), drained by the UI thread.
     queue: Arc<Mutex<QueuedMidi>>,
-    /// The BCD model the map uses (Elton's is the 3000).
+    /// The BCD model the map uses (Elton's is the 3000; the device
+    /// library picks the 2000 when only a BCD2000 is plugged).
     pub model: BcdModel,
-    /// The performance mode: the map drives the racks, not the decks.
-    /// The app sets it on the mode switch.
-    pub live: bool,
+    /// The plugged input ports and what the device library knows about
+    /// them (filled by `open_all`).
+    pub detected: Vec<DetectedDevice>,
     /// The generic MIDI Learn router (the Live PA app sets it): when
     /// present, the raw bytes also feed it, so a learned CC drives its
-    /// target and a Learn arm binds the next CC. `None` in the DJ app —
-    /// it has no Learn, and an un-drained router would grow unbounded.
+    /// target and a Learn arm binds the next CC. `None` when the app has
+    /// no Learn — an un-drained router would grow unbounded.
     pub router: Option<MidiRouter>,
     /// The open input connections (kept alive by holding them).
     #[cfg(not(target_arch = "wasm32"))]
@@ -276,7 +260,7 @@ impl MidiIn {
             actions: Arc::new(Mutex::new(Vec::new())),
             queue: Arc::new(Mutex::new(Vec::new())),
             model: BcdModel::default(),
-            live: false,
+            detected: Vec::new(),
             router: None,
             _connections: Vec::new(),
             start: Arc::new(web_time::Instant::now()),
@@ -293,6 +277,12 @@ impl MidiIn {
             let name = probe
                 .port_name(&port)
                 .unwrap_or_else(|_| "MIDI port".to_string());
+            // plug and play: the device library identifies the port, so
+            // the app knows what is plugged in
+            this.detected.push(DetectedDevice {
+                port: name.clone(),
+                device: identify(&name),
+            });
             let queue = this.queue.clone();
             let start = this.start.clone();
             let input = match midir::MidiInput::new("Live PA") {
@@ -319,6 +309,8 @@ impl MidiIn {
                 }
             }
         }
+        // a plugged BCD2000 alone switches the map to the 2000
+        this.model = model_for(&this.detected);
         this
     }
 
@@ -346,7 +338,7 @@ impl MidiIn {
         self.parser.feed(time_us, bytes, &mut out);
         for t in out {
             self.clock.message(t.time, &t.event);
-            if let Some(a) = bcd_action(self.model, &t.event, self.live)
+            if let Some(a) = bcd_action(self.model, &t.event)
                 && let Ok(mut q) = self.actions.lock()
             {
                 q.push(a);
@@ -372,6 +364,31 @@ impl MidiIn {
     /// The clock's tempo (BPM*1000), when it is following.
     pub fn tempo(&self) -> u32 {
         self.clock.tempo()
+    }
+
+    /// The plugged devices, as one line for the header: the known
+    /// devices' names, then the unknown ports' count ("BCD3000",
+    /// "BCD3000 + 1 more", "no MIDI devices").
+    pub fn device_summary(&self) -> String {
+        if self.detected.is_empty() {
+            return "no MIDI devices".into();
+        }
+        let mut known: Vec<&str> = self
+            .detected
+            .iter()
+            .filter_map(|d| d.device.map(|m| m.name))
+            .collect();
+        known.sort();
+        known.dedup();
+        let unknown = self.detected.iter().filter(|d| d.device.is_none()).count();
+        let mut s = known.join(" + ");
+        if unknown > 0 {
+            if !s.is_empty() {
+                s.push_str(" + ");
+            }
+            s.push_str(&format!("{unknown} more"));
+        }
+        s
     }
 
     /// Drain the queued controller actions.
@@ -460,53 +477,33 @@ mod tests {
     use orb_player::midi::Message;
 
     #[test]
-    fn bcd3000_play_cue_are_not_swapped_with_the_2000() {
-        let play_a_3000 = bcd_action(
-            BcdModel::Bcd3000,
-            &Message::NoteOn {
-                channel: 0,
-                note: 18,
-                velocity: 127,
-            },
-            false,
-        );
-        assert_eq!(play_a_3000, Some(MidiAction::Play(DeckId::A)));
-        let play_a_2000 = bcd_action(
-            BcdModel::Bcd2000,
-            &Message::NoteOn {
-                channel: 0,
-                note: 18,
-                velocity: 127,
-            },
-            false,
-        );
-        assert_eq!(play_a_2000, Some(MidiAction::Cue(DeckId::A)));
-    }
-
-    #[test]
-    fn bcd_pitch_gain_xfade_jog_map() {
-        let cc = |c: u8, v: u8| {
+    fn bcd3000_and_bcd2000_play_are_not_swapped() {
+        let note = |model: BcdModel, n: u8| {
             bcd_action(
-                BcdModel::Bcd3000,
-                &Message::ControlChange {
+                model,
+                &Message::NoteOn {
                     channel: 0,
-                    controller: c,
-                    value: v,
+                    note: n,
+                    velocity: 127,
                 },
-                false,
             )
         };
-        assert_eq!(cc(11, 64), Some(MidiAction::Pitch(DeckId::A, 64)));
-        assert_eq!(cc(12, 64), Some(MidiAction::Pitch(DeckId::B, 64)));
-        assert_eq!(cc(0, 100), Some(MidiAction::Gain(DeckId::A, 100)));
-        assert_eq!(cc(1, 64), Some(MidiAction::Xfade(64)));
-        assert_eq!(cc(19, 65), Some(MidiAction::Jog(DeckId::A, 1)));
-        assert_eq!(cc(18, 63), Some(MidiAction::Jog(DeckId::B, -1)));
-        assert_eq!(cc(3, 0), None);
+        // PLAY is note 18 on the 3000, 19 on the 2000 (swapped with CUE)
+        assert_eq!(
+            note(BcdModel::Bcd3000, 18),
+            Some(MidiAction::Play(DeckId::A))
+        );
+        assert_eq!(
+            note(BcdModel::Bcd2000, 19),
+            Some(MidiAction::Play(DeckId::A))
+        );
+        // the CUE buttons (the swapped notes) have no function in Live PA
+        assert_eq!(note(BcdModel::Bcd3000, 19), None);
+        assert_eq!(note(BcdModel::Bcd2000, 18), None);
     }
 
     #[test]
-    fn bcd_live_map_turns_pitch_into_tempo_and_shuffle() {
+    fn bcd_gain_jog_map() {
         let cc = |c: u8, v: u8| {
             bcd_action(
                 BcdModel::Bcd3000,
@@ -515,7 +512,29 @@ mod tests {
                     controller: c,
                     value: v,
                 },
-                true,
+            )
+        };
+        assert_eq!(cc(11, 64), Some(MidiAction::MasterTempo(64)));
+        assert_eq!(cc(12, 64), Some(MidiAction::Shuffle(64)));
+        assert_eq!(cc(0, 100), Some(MidiAction::Gain(DeckId::A, 100)));
+        // the crossfader has no function in Live PA
+        assert_eq!(cc(1, 64), None);
+        assert_eq!(cc(19, 65), Some(MidiAction::Jog(DeckId::A, 1)));
+        assert_eq!(cc(18, 63), Some(MidiAction::Jog(DeckId::B, -1)));
+        assert_eq!(cc(3, 90), Some(MidiAction::RotLow(DeckId::A, 90)));
+        assert_eq!(cc(6, 90), Some(MidiAction::RotGain(DeckId::A, 90)));
+    }
+
+    #[test]
+    fn bcd_map_turns_pitch_into_tempo_and_shuffle() {
+        let cc = |c: u8, v: u8| {
+            bcd_action(
+                BcdModel::Bcd3000,
+                &Message::ControlChange {
+                    channel: 0,
+                    controller: c,
+                    value: v,
+                },
             )
         };
         assert_eq!(cc(11, 64), Some(MidiAction::MasterTempo(64)));
@@ -527,11 +546,11 @@ mod tests {
         assert_eq!(cc(6, 90), Some(MidiAction::RotGain(DeckId::A, 90)));
         assert_eq!(cc(17, 90), Some(MidiAction::PhonesMix(90)));
         assert_eq!(cc(0, 90), Some(MidiAction::Gain(DeckId::A, 90)));
-        assert_eq!(cc(1, 90), Some(MidiAction::Xfade(90)));
+        assert_eq!(cc(1, 90), None);
     }
 
     #[test]
-    fn bcd_live_map_buttons_are_focus_cue_loop_kill_scratch() {
+    fn bcd_map_buttons_are_focus_cue_loop_kill_scratch() {
         let note = |n: u8| {
             bcd_action(
                 BcdModel::Bcd3000,
@@ -540,7 +559,6 @@ mod tests {
                     note: n,
                     velocity: 127,
                 },
-                true,
             )
         };
         assert_eq!(note(32), Some(MidiAction::FocusNext));
@@ -556,17 +574,6 @@ mod tests {
         assert_eq!(note(12), Some(MidiAction::KillLow(DeckId::A)));
         assert_eq!(note(22), Some(MidiAction::KillHigh(DeckId::B)));
         assert_eq!(note(17), Some(MidiAction::Scratch(DeckId::A, true)));
-        // the same buttons do nothing in DJ mode
-        let dj = bcd_action(
-            BcdModel::Bcd3000,
-            &Message::NoteOn {
-                channel: 0,
-                note: 32,
-                velocity: 127,
-            },
-            false,
-        );
-        assert_eq!(dj, None);
         // SCRATCH releases on NoteOff
         let off = bcd_action(
             BcdModel::Bcd3000,
@@ -575,7 +582,6 @@ mod tests {
                 note: 17,
                 velocity: 0,
             },
-            true,
         );
         assert_eq!(off, Some(MidiAction::Scratch(DeckId::A, false)));
     }

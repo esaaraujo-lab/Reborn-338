@@ -5,7 +5,8 @@
 //! drawn with [`deck_panel_input`] + the skin (the shared rack input
 //! in `orb-ui::panel_input`) — over two engines (one `Player` per
 //! instance, one cpal stream, the second instance handed over through
-//! the `DjSlot`, mixed by `DjMix`).
+//! the `DjSlot`, mixed at a fixed center — both instances always
+//! audible, no crossfader).
 //!
 //! The tempo/sync model is the [`LivePa`] one: the instances hold the
 //! file BPM, the pitch and the synced flag; the frame drains their
@@ -13,7 +14,8 @@
 //! tempo owns the clock, its panel tempo knob moves the master tempo, an
 //! external MIDI Clock owns it when one is following, and TAP sets it.
 //! The slave follows via [`LivePa::follow_master`]; a manual re-sync is
-//! `sync_deck` + a Locate to the aligned tick, as the DJ SYNC action.
+//! `sync_deck` + a Locate to the aligned tick (the sync itself is
+//! automatic — there is no Sync control to press).
 //!
 //! Entry builds the two racks' audio: on native `enter` starts a new
 //! stream; on the web the caller lends the two transports
@@ -23,13 +25,14 @@
 //! the racks keep their songs, so re-entering rebuilds them.
 //!
 //! What is NOT here (v1 limits, recorded in `memory/state.md`):
-//! - the 707 lane knobs have no Studio command path (D-PERF-2): the FX Data slots for the 707 are
-//!   inert, and the surface never draws them as working controls;
-//! - no Web MIDI on the web (native only), as in DJ mode;
-//! - the BCD KEY mode has no keyboard to play through in the Live PA (the keyboard stays with the
-//!   main rack): KEY only lights its LED;
+//! - the 707 lane knobs have no Studio command path: the FX Data slots for the 707 are inert, and
+//!   the surface never draws them as working controls;
+//! - no Web MIDI on the web (native only);
+//! - the BCD KEY mode has no keyboard to play through in the Live PA: KEY only lights its LED; a
+//!   keyboard plays the focused instrument through the live notes (the device library's generic
+//!   path);
 //! - FX ON and PHONES/PFL MIX have no function in v1;
-//! - no stream rebuild on a device switch mid-performance (as in DJ mode).
+//! - no stream rebuild on a device switch mid-performance.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -329,12 +332,12 @@ pub struct PerfMode {
     last_snap: [Snapshot; 2],
     /// The soft takeover for the FX Data bank and the rotaries.
     pub takeover: SoftTakeover,
-    /// KEY mode (the BCD KEY button): lights LED 25; the keyboard it
-    /// gates has no path in the Live PA (v1 limit).
+    /// KEY mode (the BCD KEY button): lights LED 25; a keyboard plays
+    /// the focused instrument through the live notes, not through KEY.
     pub key_synth: bool,
     /// A kept song the entry could not reload (web), shown once.
     pub enter_warning: Option<String>,
-    /// The shared skin (the Modern skin, as the DJ mode's racks).
+    /// The shared skin (the Modern skin).
     pub skin: Arc<dyn Skin>,
 }
 
@@ -501,10 +504,10 @@ impl PerfMode {
         self.last_tempo = [0, 0];
     }
 
-    /// Load a song into an instance (the library/radio path): the engine
+    /// Load a song into an instance (the song-list path): the engine
     /// takes it, the deck model takes the song's tempo and bars, and the
     /// instance auto-syncs to the other one when it has a tempo to
-    /// follow — as `LivePaAudio::load_deck`.
+    /// follow.
     pub fn load_instance(
         &mut self,
         state: &mut LivePa,
@@ -523,6 +526,20 @@ impl PerfMode {
         }
         self.last_tempo[id.index()] = 0;
         Ok(())
+    }
+
+    /// The mix the audio callback applies: the two instances' gains at a
+    /// fixed center (no crossfader — `xfade: 0.5`, both gains 1.0), the
+    /// master. Both instances are always audible, at the same level.
+    pub fn fixed_mix(master: f32) -> DjMix {
+        DjMix {
+            xfade: 0.5,
+            gain_a: 1.0,
+            gain_b: 1.0,
+            master,
+            split_cue: false,
+            cue_deck: None,
+        }
     }
 
     /// The per-frame work: the panels' events into the engines, the
@@ -544,14 +561,11 @@ impl PerfMode {
         state.deck_b.tick = snap_b.tick.max(0) as u32;
         state.deck_a.playing = snap_a.playing;
         state.deck_b.playing = snap_b.playing;
-        // the live peak into the waveform's played column, as the DJ
-        // frame's `apply_snapshot` (the racks' waves are the decks' waves)
+        // the live peak into the meter (the wave is an open Decide, so
+        // the frame does not fill it — see `memory/state.md`)
         for (deck, snap) in [(&mut state.deck_a, &snap_a), (&mut state.deck_b, &snap_b)] {
             let peak = snap.master_meters.iter().max().copied().unwrap_or(0) as f32 / 127.0;
             deck.meter = peak;
-            if snap.playing {
-                deck.wave.push_peak(peak, deck.tick);
-            }
         }
         // the master tempo: the clock owns it when one is following, else
         // the master instance's tempo knob (adopted from its snapshot)
@@ -582,16 +596,9 @@ impl PerfMode {
                 self.last_tempo[id.index()] = tempo;
             }
         }
-        // the mix: the crossfader through its curve, the master, the
-        // racks' own mixers already inside each engine
-        let mix = DjMix {
-            xfade: state.xfade_curve.map(state.xfade),
-            gain_a: 1.0,
-            gain_b: 1.0,
-            master: state.master,
-            split_cue: false,
-            cue_deck: None,
-        };
+        // the mix: fixed at center — both instances at the same level —
+        // the master, the racks' own mixers already inside each engine
+        let mix = Self::fixed_mix(state.master);
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(a) = self.audio.as_ref()
             && let Some(slot) = a.slot()
@@ -632,7 +639,8 @@ impl PerfMode {
     }
 
     /// A manual re-sync of `slave` to the master: the tempo locks and
-    /// the slave jumps to the master's next bar — as the DJ SYNC action.
+    /// the slave jumps to the master's next bar (the sync itself is
+    /// automatic; this is only the manual re-sync).
     pub fn resync(&mut self, state: &mut LivePa, slave: DeckId) {
         state.sync_deck(slave);
         let tick = state.deck(slave).tick;
@@ -682,7 +690,7 @@ impl PerfMode {
             MidiAction::Key => {
                 self.key_synth = !self.key_synth;
                 Some(if self.key_synth {
-                    "KEY: program synth (no keyboard path in the Live PA)".into()
+                    "KEY: program synth (no keyboard in Live PA)".into()
                 } else {
                     "KEY: off".into()
                 })
@@ -731,7 +739,7 @@ impl PerfMode {
                 }
                 None
             }
-            MidiAction::FxOn => Some("FX ON: no function in v1 (no PCF toggle path)".into()),
+            MidiAction::FxOn => Some("FX ON: no function (no PCF toggle path)".into()),
             MidiAction::PhonesMix(_) => None,
             MidiAction::Jog(id, step) => self.apply_jog(id, step),
             _ => None,
@@ -739,8 +747,8 @@ impl PerfMode {
     }
 
     /// An FX Data slot (CC 13–16) on the focused instance's focus: the
-    /// bank's target, through the soft takeover. A 707 slot is inert in
-    /// v1 (D-PERF-2) — the status says so instead of moving nothing.
+    /// bank's target, through the soft takeover. A 707 slot is inert —
+    /// the status says so instead of moving nothing.
     fn apply_fx_data(&mut self, slot: u8, value: u8) -> Option<String> {
         let (id, focus) = {
             let inst = self.focused();
@@ -772,9 +780,7 @@ impl PerfMode {
                 }
                 None
             }
-            FxParam::Knob(id) => Some(format!(
-                "{id}: the 707 lane knobs have no live path in v1 (D-PERF-2)"
-            )),
+            FxParam::Knob(id) => Some(format!("{id}: the 707 lane knobs are not available")),
         }
     }
 
@@ -788,7 +794,7 @@ impl PerfMode {
             // mixer channel (only 0..3 exist), so its GAIN is inert
             let channel = focus.instrument.mix_channel();
             if channel > 3 {
-                return Some("the 707 has no mixer channel in v1 (D-PERF-2)".into());
+                return Some("the 707 has no mixer channel".into());
             }
             let software = self
                 .instance(id)
@@ -824,7 +830,7 @@ impl PerfMode {
                 (device, ctrl)
             }
             BcdInstrument::Tr707 => {
-                return Some("the 707 focus has no rotary path in v1 (D-PERF-2)".into());
+                return Some("the 707 focus has no rotary control".into());
             }
             _ => match fx_bank(focus.instrument, focus.voice())[0] {
                 Some(FxParam::Param(d, c)) => (d, c),
@@ -886,13 +892,13 @@ impl PerfMode {
     }
 
     /// A KILL: the focused instrument's MIX channel mute, toggled.
-    /// LOW/MID/HIGH all mute the focused channel in v1 (the
-    /// per-instrument three-band mute has no DSP path here); the 707 has
-    /// no mixer channel, so its KILLs are inert.
+    /// LOW/MID/HIGH all mute the focused channel (the per-instrument
+    /// three-band mute has no DSP path here); the 707 has no mixer
+    /// channel, so its KILLs are inert.
     fn toggle_mix_mute(&mut self, id: DeckId, _kill: Kill) -> Option<String> {
         let channel = self.instance(id).focus.instrument.mix_channel();
         if channel > 3 {
-            return Some("the 707 has no mixer channel in v1 (D-PERF-2)".into());
+            return Some("the 707 has no mixer channel".into());
         }
         let inst = self.instance(id);
         let on = inst
@@ -1085,5 +1091,84 @@ mod tests {
         assert!(!perf.instance_a.is_loaded());
         assert!(!perf.instance_b.is_loaded());
         assert!(perf.audio.is_none());
+    }
+
+    #[test]
+    fn fixed_mix_is_centered() {
+        // the mix has no crossfader: both instances at the same level,
+        // 1/sqrt(2) of master (equal power at center)
+        let half = std::f32::consts::FRAC_1_SQRT_2;
+        let (a, b) = PerfMode::fixed_mix(1.0).deck_gains();
+        assert!((a - half).abs() < 1e-6);
+        assert!((b - half).abs() < 1e-6);
+        // the master scales both together
+        let (a, b) = PerfMode::fixed_mix(0.5).deck_gains();
+        assert!((a - half * 0.5).abs() < 1e-6);
+        assert!((b - half * 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn both_instances_render_sound() {
+        // Elton, 10/12 12:57: both instances must play, not just one.
+        // Loads a song into each instance through the app's own path
+        // (`load_instance`), plays both, and renders two seconds of
+        // each offline (no audio hardware): both must be non-silent,
+        // and different — the two instances are independent.
+        use orb_ui::link::Link;
+        use rbm::standard::builtin_samples;
+
+        let tables = Arc::new(Tables::new());
+        let samples = Some(builtin_samples());
+        let mut perf = PerfMode::new();
+        let mut state = LivePa::default();
+        let mut audios = Vec::new();
+        for id in [DeckId::A, DeckId::B] {
+            let (link, audio) = Link::new(tables.clone(), samples.clone());
+            perf.instance(id).link = Some(link);
+            audios.push(audio);
+        }
+        let song_a = orb_engine::load::convert(
+            &rbs::Song::parse(include_bytes!(
+                "../../../tests/songs/diag/songs/303_two_voices.rbs"
+            ))
+            .expect("diag song A parses"),
+        )
+        .expect("diag song A converts");
+        let song_b = orb_engine::load::convert(
+            &rbs::Song::parse(include_bytes!(
+                "../../../tests/songs/diag/songs/808_bass.rbs"
+            ))
+            .expect("diag song B parses"),
+        )
+        .expect("diag song B converts");
+        perf.load_instance(
+            &mut state,
+            DeckId::A,
+            song_a,
+            samples.clone(),
+            "A".into(),
+            None,
+        )
+        .expect("instance A loads");
+        perf.load_instance(
+            &mut state,
+            DeckId::B,
+            song_b,
+            samples.clone(),
+            "B".into(),
+            None,
+        )
+        .expect("instance B loads");
+        perf.instance(DeckId::A).send(Command::Play);
+        perf.instance(DeckId::B).send(Command::Play);
+        let mut master = 120_000i32;
+        perf.frame(&mut state, &mut master, false);
+        let mut buf_a = vec![0i16; 44100 * 2 * 2];
+        audios[0].render_i16(&mut buf_a);
+        let mut buf_b = vec![0i16; 44100 * 2 * 2];
+        audios[1].render_i16(&mut buf_b);
+        assert!(buf_a.iter().any(|&s| s != 0), "instance A renders silence");
+        assert!(buf_b.iter().any(|&s| s != 0), "instance B renders silence");
+        assert_ne!(buf_a, buf_b, "the two instances render the same audio");
     }
 }

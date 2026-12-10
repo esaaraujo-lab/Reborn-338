@@ -49,7 +49,7 @@ struct LoadDone {
 }
 
 /// The performance deck id for a player's deck id (both are A/B).
-/// Native only: the learned DJ actions arrive from the MIDI input.
+/// Native only: the learned transport actions arrive from the MIDI input.
 #[cfg(not(target_arch = "wasm32"))]
 fn pa_id(id: orb_player::dj::DeckId) -> DeckId {
     match id {
@@ -127,7 +127,6 @@ impl LiveApp {
                 router.set_learned(map);
             }
             midi.router = Some(router);
-            midi.live = true;
             let mut out = orb_live_pa::midi::MidiOut::open_all();
             out.bcd_connect();
             (
@@ -314,7 +313,7 @@ impl LiveApp {
     }
 
     /// Apply a MIDI controller action (native only): the BCD map drives
-    /// the instances, as the DJ app's performance mode did.
+    /// the instances.
     #[cfg(not(target_arch = "wasm32"))]
     fn apply_midi_action(&mut self, a: orb_live_pa::midi::MidiAction) {
         use orb_live_pa::midi::MidiAction;
@@ -323,14 +322,10 @@ impl LiveApp {
                 let playing = !self.state.deck(id).playing;
                 self.set_perf_playing(id, playing);
             }
-            // the instances have no cue in v1
-            MidiAction::Cue(_) => {}
             // the VOLUME fader: the instance's master volume
             MidiAction::Gain(id, v) => {
                 self.perf.instance(id).send(Command::Master(v));
             }
-            // no crossfader in Live PA: the mix stays at center
-            MidiAction::Xfade(_) => {}
             MidiAction::Nudge(id, step) => {
                 self.nudge(id, step);
             }
@@ -356,8 +351,8 @@ impl LiveApp {
         }
     }
 
-    /// Apply a learned DJ action (the router's `take_dj_actions`): a
-    /// transport action of an instance. Buttons act on the press (value
+    /// Apply a learned transport action (the router's `take_dj_actions`):
+    /// a transport action of an instance. Buttons act on the press (value
     /// 64 and up); knobs take the value. The control names the player's
     /// deck id; the instances take the performance deck id (both A/B).
     /// Native only: the learned actions arrive from the MIDI input.
@@ -422,7 +417,7 @@ impl LiveApp {
                     self.nudge(id, 1);
                 }
             }
-            // no cue in v1; no crossfader in Live PA; Master is the
+            // no cue, no crossfader in Live PA; Master is the
             // header's master gain
             DjControl::Cue(_) | DjControl::Xfade => {}
             DjControl::Master => {
@@ -431,8 +426,11 @@ impl LiveApp {
         }
     }
 
-    /// The instance's transport row: PLAY, LOAD, the title, the BPM, the
-    /// bar/time, SYNC (re-sync to the master), the pitch.
+    /// The instance's transport row: PLAY, LOAD, the focus, the title,
+    /// the BPM, the bar/time, and a "synced" mark when the instance
+    /// follows the master tempo. No SYNC button (the sync is a
+    /// mechanism, never a button — the header has the one Re-sync);
+    /// the prev/next song buttons live in the song list.
     fn ui_transport(&mut self, ui: &mut Ui, id: DeckId) {
         let deck = self.state.deck(id);
         let title = deck.title.clone().unwrap_or_else(|| "— empty —".into());
@@ -468,18 +466,8 @@ impl LiveApp {
             ui.label(RichText::new(title).strong());
             ui.label(format!("{effective:.1} BPM"));
             ui.label(format!("bar {bar}/{total} · {elapsed} · -{remaining}"));
-            if ui
-                .button(if synced { "SYNCED" } else { "SYNC" })
-                .on_hover_text("Re-sync this instance to the master")
-                .clicked()
-            {
-                self.perf.resync(&mut self.state, id);
-            }
-            if ui.button("‹").on_hover_text("Previous song").clicked() {
-                self.step_collection(id, -1);
-            }
-            if ui.button("›").on_hover_text("Next song").clicked() {
-                self.step_collection(id, 1);
+            if synced {
+                ui.label("synced");
             }
         });
     }
@@ -492,6 +480,18 @@ impl LiveApp {
             ui.text_edit_singleline(&mut self.search);
             if ui.button("✕").clicked() {
                 self.show_songs = false;
+            }
+        });
+        // prev/next song for the focused instance (the transport rows
+        // have no ‹ › of their own)
+        ui.horizontal(|ui| {
+            let focus = self.perf.focus_instance;
+            ui.label(format!("Focused: Instance {}", focus.name()));
+            if ui.button("‹ Prev").on_hover_text("Previous song").clicked() {
+                self.step_collection(focus, -1);
+            }
+            if ui.button("Next ›").on_hover_text("Next song").clicked() {
+                self.step_collection(focus, 1);
             }
         });
         let Some(cat) = self.catalog.clone() else {
@@ -584,7 +584,6 @@ impl LiveApp {
             *m = snap.mixer.channels[c].enabled == 0;
         }
         orb_live_pa::bcd::LedInputs {
-            live: true,
             focus: focus.instrument,
             scratch_a: focus.scratch_a,
             scratch_b: focus.scratch_b,
@@ -598,10 +597,6 @@ impl LiveApp {
             song_mode: snap.song_mode,
             pcf_on: snap.mixer.pcf_id != 0,
             channel_muted,
-            deck_a_playing: self.state.deck(DeckId::A).playing,
-            deck_b_playing: self.state.deck(DeckId::B).playing,
-            deck_a_synced: self.state.deck(DeckId::A).synced,
-            deck_b_synced: self.state.deck(DeckId::B).synced,
             ..Default::default()
         }
     }
@@ -685,19 +680,15 @@ impl eframe::App for LiveApp {
         }
         self.drain_catalog();
         self.drain_loads();
-        // the header: the title, the master gain, the MIDI status, the
-        // panels
+        // the header: the title, the master tempo + clock, the one
+        // Re-sync, the master gain, the plugged devices, the panels
         ui.horizontal(|ui| {
             ui.heading("Live PA");
             ui.label("two Reborn instances · MIDI Sync · MIDI Learn");
-            let mut master = self.state.master;
-            ui.label("Master");
-            if ui
-                .add(egui::Slider::new(&mut master, 0.0..=1.0).show_value(false))
-                .changed()
-            {
-                self.state.master = master;
-            }
+            ui.label(format!(
+                "Tempo {:.1} BPM",
+                self.master_tempo_milli as f32 / 1000.0
+            ));
             let clock = {
                 #[cfg(not(target_arch = "wasm32"))]
                 {
@@ -718,6 +709,33 @@ impl eframe::App for LiveApp {
                 }
             };
             ui.label(clock);
+            // the one manual re-sync (the sync itself is automatic):
+            // the other instance, when the master has a song
+            let master_loaded = self.state.deck(self.perf.master).is_loaded();
+            let re_sync = ui
+                .add_enabled(master_loaded, egui::Button::new("Re-sync"))
+                .on_hover_text("Re-sync the other instance to the master");
+            if re_sync.clicked() {
+                let slave = self.perf.master.other();
+                self.perf.resync(&mut self.state, slave);
+            }
+            let mut master = self.state.master;
+            ui.label("Master");
+            if ui
+                .add(egui::Slider::new(&mut master, 0.0..=1.0).show_value(false))
+                .changed()
+            {
+                self.state.master = master;
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                let devices = self
+                    .midi
+                    .as_ref()
+                    .map(|m| m.device_summary())
+                    .unwrap_or_else(|| "no MIDI".into());
+                ui.label(devices);
+            }
             if ui.selectable_label(self.show_songs, "Songs").clicked() {
                 self.show_songs = !self.show_songs;
             }

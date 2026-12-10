@@ -4,18 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
-description = "Live PA — the standalone two-deck DJ app (Reborn 338)"
+description = "Live PA — the live performance library: two Reborn instances with MIDI Sync, MIDI Learn and a controller map (Reborn 338)"
 
 [lib]
 name = "orb_live_pa"
 path = "src/lib.rs"
-# cdylib: the web build (scripts/build-live-pa-web.sh) runs wasm-bindgen on
-# the lib's .wasm, as orb-web does; rlib keeps the native checks/tests.
-crate-type = ["cdylib", "rlib"]
-
-[[bin]]
-name = "live-pa"
-path = "src/main.rs"
 
 [dependencies]
 orb-engine = { path = "../orb-engine" }
@@ -31,21 +24,18 @@ orb-cli = { path = "../orb-cli", default-features = false }
 rbs = { path = "../rbs" }
 rbm = { path = "../rbm" }
 egui = { version = "0.37.0", features = ["default_fonts"] }
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Wall time that works on native and web (the wave slice budget, the
 # MIDI clock's timestamps).
 web-time = "=1.1.0"
 
-# The desktop window (native only): eframe, as the main app's.
+# The online catalog + MIDI input (native only): the index and the
+# song/mod downloads, the clock source and the BCD controller.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-eframe = { version = "0.37.0", features = ["glow"] }
-# The online catalog (native only): the index and the song/mod downloads.
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 # MIDI input + the MIDI Clock sync (native only): the same feature the
 # main app turns on in orb-player.
 orb-player = { path = "../orb-player", features = ["midi"] }
-# MIDI input ports (native only): the clock source and the BCD controller.
 midir = "0.11"
 
 # The web entry (wasm32 only): the browser glue, as orb-player's `web`.
@@ -60,5 +50,4 @@ web-sys = { version = "=0.3.106", features = [
   "Response",
   "Window",
 ] }
-eframe = { version = "0.37.0", features = ["glow"] }
 orb-player = { path = "../orb-player", features = ["web"] }

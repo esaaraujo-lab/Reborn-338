@@ -1,13 +1,12 @@
-//! The Live PA decks: the model of two decks, the automatic sync, the
-//! hotcues with quantize, and the crossfader curve (Mixxx P1, reimplemented
-//! in Rust — no Mixxx code, GPL-2.0, is copied).
+//! The Live PA instances: the model of two instances of the Reborn engine
+//! (`DeckId::A`/`DeckId::B`), the automatic sync and the master gain. The
+//! mix has no crossfader: it is the two instances' gains at a fixed
+//! center, so both instances are always audible.
 //!
-//! The differences from the old in-app DJ view's model (`orb-ui/src/dj.rs`,
-//! discarded with the view): the sync understands double/half BPM (a 140
-//! DnB track syncs to a 70 dubstep one), the hotcues and the intro/outro
-//! are here, and the loudness trim is here. The sync is a mechanism, never
-//! a button (Elton, 09/12 09:58): a deck locks to the master tempo on load
-//! and follows it; there is no Sync control to press.
+//! The sync understands double/half BPM (a 140 DnB track syncs to a 70
+//! dubstep one). The sync is a mechanism, never a button (Elton, 09/12
+//! 09:58): an instance locks to the master tempo on load and follows it;
+//! there is no Sync control to press.
 
 use orb_engine::song::{Song, TICKS_PER_BAR};
 
@@ -34,16 +33,20 @@ impl DeckId {
             DeckId::B => "B",
         }
     }
+
+    /// The index of an instance in the `last_tempo` pair (A 0, B 1).
+    pub fn index(self) -> usize {
+        match self {
+            DeckId::A => 0,
+            DeckId::B => 1,
+        }
+    }
 }
 
 /// The beats in a bar (768 ticks per bar, 192 per beat).
 pub const TICKS_PER_BEAT: u32 = TICKS_PER_BAR / 4;
 
-/// The hotcues of a deck (Mixxx P1): four marked points, each a tick.
-/// `None` is an unset hotcue.
-pub type Hotcues = [Option<u32>; 4];
-
-/// One deck: its song, its state, its waveform.
+/// One instance: its song, its state, its waveform.
 #[derive(Clone, Debug)]
 pub struct Deck {
     pub id: DeckId,
@@ -53,39 +56,26 @@ pub struct Deck {
     pub file_bpm: f32,
     /// Total bars of the CONTENT (the last track event's tick).
     pub total_bars: u32,
-    /// The deck's pitch: −0.08..=0.08 (±8%), the offset on top of the
+    /// The instance's pitch: −0.08..=0.08 (±8%), the offset on top of the
     /// locked tempo while synced.
     pub pitch: f32,
-    /// The deck's gain before the crossfader, 0..=1.
-    pub gain: f32,
-    /// The loudness trim (Mixxx P1, ReplayGain): the factor that brings
-    /// this song to the app's reference loudness, from the pre-compute's
-    /// peak/RMS. 1.0 when the song has no measured loudness yet.
-    pub trim: f32,
     pub playing: bool,
-    pub cue: bool,
-    /// Whether the deck is synced to the other one (and follows its tempo).
+    /// Whether the instance is synced to the other one (and follows its tempo).
     pub synced: bool,
     /// The current position in ticks.
     pub tick: u32,
-    /// The output meter (0..=1) of the deck's own engine, from the last
-    /// snapshot (Mixxx P1: the level meters, green/amber/red, no clip).
+    /// The output meter (0..=1) of the instance's own engine, from the last
+    /// snapshot.
     pub meter: f32,
-    /// The waveform peaks (the whole Wave, pre-computed at load).
+    /// The overview waveform (kept empty in the Live PA: the wave is an
+    /// open Decide, see `memory/state.md`).
     pub wave: Waveform,
-    /// The hotcues (Mixxx P1).
-    pub hotcues: Hotcues,
-    /// The intro's end tick and the outro's start tick (Mixxx P2, intro/
-    /// outro cues): the first/last sound above −60 dBFS in the render.
-    /// `None` until the pre-compute measures them.
-    pub intro_end: Option<u32>,
-    pub outro_start: Option<u32>,
-    /// The song's path in the catalog (for the library and the radio).
+    /// The song's path in the catalog (for the song list).
     pub catalog_path: Option<String>,
 }
 
 impl Deck {
-    /// An empty deck (no song loaded).
+    /// An empty instance (no song loaded).
     pub fn empty(id: DeckId) -> Self {
         Self {
             id,
@@ -93,22 +83,16 @@ impl Deck {
             file_bpm: 0.0,
             total_bars: 0,
             pitch: 0.0,
-            gain: 1.0,
-            trim: 1.0,
             playing: false,
-            cue: false,
             synced: false,
             tick: 0,
             meter: 0.0,
             wave: Waveform::new(0),
-            hotcues: [None; 4],
-            intro_end: None,
-            outro_start: None,
             catalog_path: None,
         }
     }
 
-    /// A deck loaded with `song` (the title is the file name the caller
+    /// An instance loaded with `song` (the title is the file name the caller
     /// passes; the song itself carries no file name).
     pub fn loaded(id: DeckId, song: &Song, title: String) -> Self {
         let total_bars = total_bars(&song.tracks, song.globals.loop_end);
@@ -118,17 +102,11 @@ impl Deck {
             file_bpm: song.globals.tempo as f32 / 1000.0,
             total_bars,
             pitch: 0.0,
-            gain: 1.0,
-            trim: 1.0,
             playing: false,
-            cue: false,
             synced: false,
             tick: 0,
             meter: 0.0,
             wave: Waveform::new(total_bars),
-            hotcues: [None; 4],
-            intro_end: None,
-            outro_start: None,
             catalog_path: None,
         }
     }
@@ -143,12 +121,7 @@ impl Deck {
         self.file_bpm * (1.0 + self.pitch)
     }
 
-    /// The effective gain: the fader gain times the loudness trim.
-    pub fn effective_gain(&self) -> f32 {
-        (self.gain * self.trim).clamp(0.0, 1.0)
-    }
-
-    /// The bar the deck is on (1-based), and the total bars.
+    /// The bar the instance is on (1-based), and the total bars.
     pub fn bar(&self) -> (u32, u32) {
         (self.tick / TICKS_PER_BAR + 1, self.total_bars.max(1))
     }
@@ -163,19 +136,6 @@ impl Deck {
         let total = self.total_bars.saturating_mul(TICKS_PER_BAR);
         (secs(self.tick), secs(total.saturating_sub(self.tick)))
     }
-
-    /// Set hotcue `n` (0..4) at the current position, quantized to the
-    /// beat (Mixxx P1: Quantize — a cue lands exactly on the beat).
-    pub fn set_hotcue(&mut self, n: usize) {
-        if n < 4 {
-            self.hotcues[n] = Some(quantize(self.tick));
-        }
-    }
-
-    /// The tick hotcue `n` jumps to (quantized already at set time).
-    pub fn hotcue_tick(&self, n: usize) -> Option<u32> {
-        self.hotcues.get(n).copied().flatten()
-    }
 }
 
 /// The total bars of the CONTENT: the last track event's tick plus the
@@ -184,8 +144,7 @@ impl Deck {
 /// zero: the last event's tick alone would say the song is empty (that
 /// is what the wave test caught on the 303 diag song). A song with no
 /// events at all has no content, even with a loop range (it plays
-/// silence) — the pre-compute stays off and only the live peaks fill
-/// the wave.
+/// silence).
 pub fn total_bars(tracks: &[Vec<orb_engine::song::TrackEvent>; 9], loop_end: u32) -> u32 {
     let mut end = 0u32;
     let mut any = false;
@@ -202,7 +161,7 @@ pub fn total_bars(tracks: &[Vec<orb_engine::song::TrackEvent>; 9], loop_end: u32
     end.max(loop_end).div_ceil(TICKS_PER_BAR)
 }
 
-/// Quantize a tick to the nearest beat (Mixxx P1: Quantize).
+/// Quantize a tick to the nearest beat (a locate lands exactly on the beat).
 pub fn quantize(tick: u32) -> u32 {
     let beat = TICKS_PER_BEAT;
     ((tick + beat / 2) / beat) * beat
@@ -229,21 +188,14 @@ pub fn sync_target(master_tick: u32, master_bpm: f32, slave_file_bpm: f32) -> (u
     (tempo, next_bar)
 }
 
-/// The two decks, the crossfader, the master, the cue, and the radio.
+/// The two instances and the master gain (the mix is fixed at center:
+/// both instances always audible, no crossfader).
 #[derive(Clone, Debug)]
 pub struct LivePa {
     pub deck_a: Deck,
     pub deck_b: Deck,
-    /// The crossfader, 0 (all A) .. 1 (all B); 0.5 is centered.
-    pub xfade: f32,
-    /// The crossfader's curve (Mixxx P1): how fast the mix cuts.
-    pub xfade_curve: XfadeCurve,
     /// The master gain, 0..=1.
     pub master: f32,
-    /// Split cue: the cue deck in one ear, the mix in the other.
-    pub split_cue: bool,
-    /// The radio (continuous playback) is on.
-    pub radio: bool,
 }
 
 impl Default for LivePa {
@@ -251,44 +203,7 @@ impl Default for LivePa {
         Self {
             deck_a: Deck::empty(DeckId::A),
             deck_b: Deck::empty(DeckId::B),
-            xfade: 0.5,
-            xfade_curve: XfadeCurve::EqualPower,
             master: 1.0,
-            split_cue: false,
-            radio: false,
-        }
-    }
-}
-
-/// The crossfader's curve (Mixxx P1): a fast cut, the equal-power default,
-/// or a long smooth fade. Only the mapping — the equal-power mix itself
-/// lives in `orb_player::dj::DjMix`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub enum XfadeCurve {
-    /// A fast cut: most of the travel is at one end.
-    Cut,
-    /// The equal-power default.
-    #[default]
-    EqualPower,
-    /// A long smooth fade: most of the travel mixes both decks.
-    Smooth,
-}
-
-impl XfadeCurve {
-    /// The crossfader position the mix sees: the curve's mapping of `x`.
-    /// All three pass through (0, 0), (0.5, 0.5) and (1, 1).
-    pub fn map(self, x: f32) -> f32 {
-        let x = x.clamp(0.0, 1.0);
-        match self {
-            // smoothstep: flat at the ends, steep in the middle — the mix
-            // switches fast around the center (a fast cut)
-            XfadeCurve::Cut => x * x * (3.0 - 2.0 * x),
-            XfadeCurve::EqualPower => x,
-            // slow in the middle, fast at the ends — both decks stay up
-            // through most of the travel (a long smooth fade)
-            XfadeCurve::Smooth => {
-                x + (2.0 * std::f32::consts::PI * x).sin() / (2.0 * std::f32::consts::PI)
-            }
         }
     }
 }
@@ -308,7 +223,7 @@ impl LivePa {
         }
     }
 
-    /// Sync `slave` to the other deck (automatic, never a button): copy
+    /// Sync `slave` to the other instance (automatic, never a button): copy
     /// the master's effective BPM (double/half normalized) and align to
     /// its next bar. The slave's base tempo becomes the master's, so the
     /// drain's effective tempo IS the synced tempo and the sync sticks;
@@ -326,35 +241,16 @@ impl LivePa {
         deck.tick = tick;
     }
 
-    /// A synced deck follows the other one (the master): its base tempo
+    /// A synced instance follows the other one (the master): its base tempo
     /// tracks the master's effective tempo, so a master tempo move — or
     /// the external MIDI clock, which owns the master tempo — moves both
-    /// decks together. The pitch stays the offset on top of it.
+    /// instances together. The pitch stays the offset on top of it.
     pub fn follow_master(&mut self) {
         if self.deck_a.synced {
             self.deck_a.file_bpm = self.deck_b.effective_bpm();
         }
         if self.deck_b.synced {
             self.deck_b.file_bpm = self.deck_a.effective_bpm();
-        }
-    }
-
-    /// The mix the audio callback applies: the crossfader (through its
-    /// curve), the decks' effective gains, the master, the split cue.
-    pub fn mix(&self) -> orb_player::dj::DjMix {
-        orb_player::dj::DjMix {
-            xfade: self.xfade_curve.map(self.xfade),
-            gain_a: self.deck_a.effective_gain(),
-            gain_b: self.deck_b.effective_gain(),
-            master: self.master,
-            split_cue: self.split_cue,
-            cue_deck: if self.deck_a.cue {
-                Some(orb_player::dj::DeckId::A)
-            } else if self.deck_b.cue {
-                Some(orb_player::dj::DeckId::B)
-            } else {
-                None
-            },
         }
     }
 }
@@ -389,15 +285,6 @@ mod tests {
         assert_eq!(quantize(100), 192);
         assert_eq!(quantize(96), 192);
         assert_eq!(quantize(95), 0);
-    }
-
-    #[test]
-    fn xfade_curve_maps_the_ends_and_the_center() {
-        for c in [XfadeCurve::Cut, XfadeCurve::EqualPower, XfadeCurve::Smooth] {
-            assert_eq!(c.map(0.0), 0.0);
-            assert_eq!(c.map(1.0), 1.0);
-            assert!((c.map(0.5) - 0.5).abs() < 0.05);
-        }
     }
 
     #[test]

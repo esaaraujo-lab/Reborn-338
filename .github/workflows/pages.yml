@@ -186,16 +186,10 @@ jobs:
             -o "$RUNNER_TEMP/index.json"
       - name: Build the web app
         run: scripts/build-web.sh --index "$RUNNER_TEMP/index.json"
-      # The Live PA web app (the separate DJ app, /live-pa/): the same wasm
-      # toolchain as the web app above (wasm-bindgen-cli, wasm-opt), already
-      # installed. Its catalog is the web app's /web/index.json, so it takes
-      # no --index of its own.
-      - name: Build the Live PA web app
-        run: scripts/build-live-pa-web.sh
-      # The new Live PA web app (the separate live-performance app, /live/):
+      # The Live PA web app (the separate live-performance app, /live/):
       # the same wasm toolchain as the web app above. Its catalog is the
       # web app's /web/index.json, so it takes no --index of its own.
-      - name: Build the new Live PA web app
+      - name: Build the Live PA web app
         run: scripts/build-live-web.sh
       - name: Build the site
         env:
@@ -207,11 +201,11 @@ jobs:
           check_urls="--check-urls"
           if [ "$SKIP_CHECKS" = "true" ]; then sizes=""; check_urls=""; fi
           python3 tools/build_site.py --tag "$TAG" --out _site \
-            $sizes $check_urls --web dist/web --live-pa dist/live-pa --live dist/live
+            $sizes $check_urls --web dist/web --live dist/live
       # GitHub Pages publishes at most 1 GB; stop well before it (409600 KiB = 400 MiB).
       - name: Check the size of the site
         run: |
-          du -sh _site _site/web _site/live-pa _site/live
+          du -sh _site _site/web _site/live
           kb=$(du -sk _site | cut -f1)
           [ "$kb" -lt 409600 ] || { echo "::error::the site is $kb KiB"; exit 1; }
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

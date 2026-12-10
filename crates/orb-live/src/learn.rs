@@ -2,8 +2,8 @@
 //!
 //! Learn binds a controller CC to a target: a device knob/button of the
 //! FOCUSED instance (v1, D-LIVE-3), or a transport action of an instance
-//! (Play, Sync, Pitch, Gain, Load prev/next). The map panel lists every
-//! binding; the map persists to `learn.json` in the app's data dir.
+//! (Play, Re-sync, Tempo, Volume, Prev/Next song). The map panel lists
+//! every binding; the map persists to `learn.json` in the app's data dir.
 //!
 //! The BCD default map (CCs 3–10, 13–17) and Learn share the input: a
 //! CC bound by both fires both, so Learn should pick a free CC — the
@@ -159,7 +159,7 @@ impl LearnUi {
     }
 
     /// The transport quick-learn: one Learn button per instance action.
-    /// `id` is the performance instance; the DJ control takes the
+    /// `id` is the performance instance; the transport control takes the
     /// player's deck id (the two are both A/B, converted here).
     pub fn show_transport_learn(&mut self, ui: &mut Ui, router: &mut MidiRouter, id: DeckId) {
         let dj_id = dj_id(id);
@@ -167,11 +167,11 @@ impl LearnUi {
             ui.label(format!("Instance {}:", id.name()));
             for (label, control) in [
                 ("Play", DjControl::Play(dj_id)),
-                ("Sync", DjControl::Sync(dj_id)),
-                ("Pitch", DjControl::Pitch(dj_id)),
-                ("Gain", DjControl::Gain(dj_id)),
-                ("Load ‹", DjControl::LoadPrev(dj_id)),
-                ("Load ›", DjControl::LoadNext(dj_id)),
+                ("Re-sync", DjControl::Sync(dj_id)),
+                ("Tempo", DjControl::Pitch(dj_id)),
+                ("Volume", DjControl::Gain(dj_id)),
+                ("Prev song", DjControl::LoadPrev(dj_id)),
+                ("Next song", DjControl::LoadNext(dj_id)),
             ] {
                 let target = LearnTarget::Param(LearnedTarget::Dj(control));
                 let arming = router.learn_armed() == Some(target);
@@ -432,7 +432,7 @@ fn device_from_u8(v: u8) -> Option<Device> {
     })
 }
 
-/// A DJ control as a code (`Play:A`, `Pitch:B`, `LoadNext:A`).
+/// A transport control as a code (`Play:A`, `Pitch:B`, `LoadNext:A`).
 fn dj_code(control: DjControl) -> String {
     let (name, id) = match control {
         DjControl::Play(id) => ("Play", id),
@@ -493,4 +493,34 @@ fn dj_from_code(code: &str) -> Option<DjControl> {
         "LoadNext" => DjControl::LoadNext(id),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use orb_player::midi::LearnedTarget;
+
+    #[test]
+    fn learn_round_trips_through_learn_json() {
+        // the map persists (Elton, 10/12 12:53: MIDI Learn must stay):
+        // a knob binding and a transport binding survive a save/load
+        let mut map = LearnedMap::default();
+        map.bind_cc(
+            20,
+            LearnedTarget::Knob {
+                device: Device::Tb303_1,
+                ctrl: 3,
+            },
+        );
+        map.bind_cc(
+            21,
+            LearnedTarget::Dj(DjControl::Play(orb_player::dj::DeckId::A)),
+        );
+        let path = std::env::temp_dir().join("live-pa-learn-roundtrip.json");
+        save_learn(&path, &map).expect("save");
+        let back = load_learn(&path).expect("load");
+        assert_eq!(back.cc, map.cc);
+        assert_eq!(back.anchors, map.anchors);
+        let _ = std::fs::remove_file(&path);
+    }
 }

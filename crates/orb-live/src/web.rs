@@ -18,10 +18,11 @@ use orb_player::dj::DjMix;
 /// Start the Live PA app in `canvas`, with the worklet's wasm module at
 /// `worklet_url` for the audio.
 ///
-/// The name is `start_live`, not `start`: `orb-live-pa` (the library this
-/// app builds on) also exports a `#[wasm_bindgen] start` for the `/live-pa/`
-/// page, and wasm-bindgen refuses two `start` exports in one build — the
-/// deploy of the Live PA merge failed on exactly that collision.
+/// The name is `start_live`, not `start`: the old DJ app's `/live-pa/`
+/// page used to export a `#[wasm_bindgen] start` too, and wasm-bindgen
+/// refuses two `start` exports in one build — the deploy of the Live PA
+/// merge failed on exactly that collision. The old page is gone, but the
+/// name stays (the page calls `start_live`).
 #[wasm_bindgen]
 pub async fn start_live(
     canvas: web_sys::HtmlCanvasElement,

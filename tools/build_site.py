@@ -2,7 +2,7 @@
 """Builds the GitHub Pages site into one folder (task-212).
 
     tools/build_site.py --tag v2026.1117.1748 --out _site [--release-sizes] [--check-urls]
-        [--web DIR] [--live-pa DIR] [--live DIR]
+        [--web DIR] [--live DIR]
 
 The landing page is site/ (index.html, style.css, app.js, detect.js, img/, fonts/). The download
 links are written into the HTML at build time from the release TAG: the asset names are the ones
@@ -12,9 +12,8 @@ writes each file's size on its button (without it a button names the format only
 when the release lacks a file the page links. --check-urls sends an HTTP HEAD for every link
 and fails on any that does not answer 200 (a draft release's assets are not public, so the
 check fails until it is published). --web DIR copies the web app's build to OUT/web/ (task-175).
---live-pa DIR copies the Live PA web app's build to OUT/live-pa/ (the separate DJ app,
-scripts/build-live-pa-web.sh). --live DIR copies the new Live PA web app's build to OUT/live/
-(the separate live-performance app, scripts/build-live-web.sh).
+--live DIR copies the Live PA web app's build to OUT/live/ (the separate live-performance app,
+scripts/build-live-web.sh); the old DJ app's route OUT/live-pa/ redirects to it.
 """
 import argparse
 import html
@@ -331,11 +330,8 @@ def main(argv=None):
                     help="read the release with gh: put each file's size on its button and "
                          "fail when the release lacks a file the page links")
     ap.add_argument("--web", help="the web app's build, copied to OUT/web/ (task-175)")
-    ap.add_argument("--live-pa",
-                    help="the Live PA web app's build, copied to OUT/live-pa/ "
-                         "(scripts/build-live-pa-web.sh)")
     ap.add_argument("--live",
-                    help="the new Live PA web app's build, copied to OUT/live/ "
+                    help="the Live PA web app's build, copied to OUT/live/ "
                          "(scripts/build-live-web.sh)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"v\d{4}\.\d{4}\.\d{4}|standalone-latest", a.tag):
@@ -386,10 +382,27 @@ def main(argv=None):
             os.makedirs(folder)
             with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
                 f.write(redirect)
-    if a.live_pa:
-        shutil.copytree(a.live_pa, os.path.join(a.out, "live-pa"))
     if a.live:
         shutil.copytree(a.live, os.path.join(a.out, "live"))
+        # the old DJ app's route (/live-pa/) is gone (D-LIVE-1): redirect
+        # it to the Live PA, so old bookmarks keep working
+        redirect = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reborn 338</title>
+<meta http-equiv="refresh" content="0; url=../live/">
+<link rel="canonical" href="../live/">
+</head>
+<body>
+<p>This page moved to <a href="../live/">the Live PA</a>.</p>
+</body>
+</html>
+"""
+        folder = os.path.join(a.out, "live-pa")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
+            f.write(redirect)
     print(f"built {a.out} for {a.tag}: {len(items)} release assets linked")
 
 

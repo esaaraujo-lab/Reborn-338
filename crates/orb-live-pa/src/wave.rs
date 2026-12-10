@@ -2,6 +2,11 @@
 //! `WavePrecompute`, ported here from the discarded DJ view — the approach
 //! is the same, the wiring is the app's own).
 //!
+//! The Live PA does not draw the wave yet (an open Decide: Elton has not
+//! answered whether he wants it), so `WavePrecompute` is not wired into
+//! the Live PA path and the decks' `Waveform`s stay empty — this module
+//! is kept for when he decides.
+//!
 //! The problem F7 solved: the wave opened as a thin bar because the peaks
 //! accumulated live and were empty at load. The fix: render the whole song
 //! offline at load (the export's drive: stop, locate to the content's
@@ -18,7 +23,7 @@
 //!   live peaks fill the wave.
 //!
 //! The app has no rack, so F7's open question (live rack edits not in the
-//! wave until the song reopens) does not apply: both decks load from file,
+//! wave until the song reopens) does not apply: both instances load from file,
 //! and the wave always matches the loaded song.
 //!
 //! The pre-compute also measures the loudness (Mixxx P1, ReplayGain) and
