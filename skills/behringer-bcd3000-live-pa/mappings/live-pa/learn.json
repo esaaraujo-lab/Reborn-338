@@ -1,0 +1,25 @@
+{
+  "anchors": [
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "cc": [
+    {
+      "cc": 1,
+      "ctrl": 0,
+      "device": 0,
+      "dj": "Master",
+      "kind": 2
+    },
+    {
+      "cc": 17,
+      "ctrl": 0,
+      "device": 0,
+      "dj": "PlaylistNext",
+      "kind": 2
+    }
+  ]
+}

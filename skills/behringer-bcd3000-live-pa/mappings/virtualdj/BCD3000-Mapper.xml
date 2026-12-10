@@ -1,0 +1,69 @@
+<?xml version="1.0" ?>
+<mapper device="BCD3000" author="Elton (Reborn-338)" version="800" date="10/12/2026">
+  <info>Behringer BCD3000 - https://github.com/esaaraujo-lab/Reborn-338 - skills/behringer-bcd3000-live-pa</info>
+  <map value="SEARCH_BACK_A" action="seek -4"/>
+  <map value="SEARCH_FWD_A" action="seek +4"/>
+  <map value="BEND_MINUS_A" action="pitch_bend -5%"/>
+  <map value="BEND_PLUS_A" action="pitch_bend +5%"/>
+  <map value="SET_CUE_A" action="set_cue"/>
+  <map value="RELOOP_A" action="reloop"/>
+  <map value="LOW_KILL_A" action="eq_low_kill"/>
+  <map value="MID_KILL_A" action="eq_mid_kill"/>
+  <map value="HIGH_KILL_A" action="eq_high_kill"/>
+  <map value="SET_LOOP_A" action="loop"/>
+  <map value="SYNC_A" action="sync"/>
+  <map value="SCRATCH_A" action="scratch"/>
+  <map value="PLAY_A" action="play_pause"/>
+  <map value="CUE_A" action="cue_stop"/>
+  <map value="SEARCH_BACK_B" action="seek -4"/>
+  <map value="SEARCH_FWD_B" action="seek +4"/>
+  <map value="BEND_MINUS_B" action="pitch_bend -5%"/>
+  <map value="BEND_PLUS_B" action="pitch_bend +5%"/>
+  <map value="SET_CUE_B" action="set_cue"/>
+  <map value="RELOOP_B" action="reloop"/>
+  <map value="LOW_KILL_B" action="eq_low_kill"/>
+  <map value="MID_KILL_B" action="eq_mid_kill"/>
+  <map value="HIGH_KILL_B" action="eq_high_kill"/>
+  <map value="SET_LOOP_B" action="loop"/>
+  <map value="SYNC_B" action="sync"/>
+  <map value="SCRATCH_B" action="scratch"/>
+  <map value="PLAY_B" action="play_pause"/>
+  <map value="CUE_B" action="cue_stop"/>
+  <map value="KEY" action="key_lock"/>
+  <map value="FX_ON" action="effect_active"/>
+  <map value="FX_DOWN" action="effect_select -1"/>
+  <map value="FX_UP" action="effect_select +1"/>
+  <map value="ACTION_TAP" action="tap"/>
+  <map value="CUE_SELECT_A" action="cue"/>
+  <map value="CUE_SELECT_B" action="cue"/>
+  <map value="VOLUME_A" action="volume"/>
+  <map value="CROSSFADER" action="crossfader"/>
+  <map value="VOLUME_B" action="volume"/>
+  <map value="EQ_LOW_A" action="eq_low"/>
+  <map value="EQ_MID_A" action="eq_mid"/>
+  <map value="EQ_HIGH_A" action="eq_high"/>
+  <map value="GAIN_A" action="gain"/>
+  <map value="EQ_LOW_B" action="eq_low"/>
+  <map value="EQ_MID_B" action="eq_mid"/>
+  <map value="EQ_HIGH_B" action="eq_high"/>
+  <map value="GAIN_B" action="gain"/>
+  <map value="PITCH_A" action="pitch_slider"/>
+  <map value="PITCH_B" action="pitch_slider"/>
+  <map value="FX_DATA_1" action="effect_slider 1"/>
+  <map value="FX_DATA_2" action="effect_slider 2"/>
+  <map value="FX_DATA_3" action="effect_slider 3"/>
+  <map value="FX_DATA_4" action="effect_slider 4"/>
+  <map value="PHONES_MIX" action="phones_mix"/>
+  <map value="JOG_B" action="jogwheel"/>
+  <map value="JOG_A" action="jogwheel"/>
+  <map value="LED_CUE_B" action="cue"/>
+  <map value="LED_PLAY_B" action="play_pause"/>
+  <map value="LED_SCRATCH_B" action="scratch"/>
+  <map value="LED_SYNC_B" action="sync"/>
+  <map value="LED_RELOOP_B" action="loop"/>
+  <map value="LED_CUE_A" action="cue"/>
+  <map value="LED_PLAY_A" action="play_pause"/>
+  <map value="LED_SCRATCH_A" action="scratch"/>
+  <map value="LED_SYNC_A" action="sync"/>
+  <map value="LED_RELOOP_A" action="loop"/>
+</mapper>

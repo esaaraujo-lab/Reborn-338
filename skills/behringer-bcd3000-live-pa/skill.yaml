@@ -1,0 +1,5 @@
+name: "behringer-bcd3000-live-pa"
+title: "Behringer BCD3000 no Live PA"
+description: "Mapear a Behringer BCD3000 (e a BCD2000) para o Live PA (orb-live), com o mapa embutido, os LEDs, o MIDI Learn e o mapa Traktor .tsi decodificado."
+category: "Work and knowledge"
+include_in_prompt: false

@@ -1,0 +1,85 @@
+<?xml version="1.0" ?>
+<device name="BCD3000" author="Elton (Reborn-338)" type="MIDI" decks="2">
+  <button note="0" name="SEARCH_BACK_A" deck="1"/>
+  <button note="1" name="SEARCH_FWD_A" deck="1"/>
+  <button note="2" name="BEND_MINUS_A" deck="1"/>
+  <button note="3" name="BEND_PLUS_A" deck="1"/>
+  <button note="4" name="SET_CUE_A" deck="1"/>
+  <button note="5" name="RELOOP_A" deck="1"/>
+  <button note="12" name="LOW_KILL_A" deck="1"/>
+  <button note="13" name="MID_KILL_A" deck="1"/>
+  <button note="14" name="HIGH_KILL_A" deck="1"/>
+  <button note="15" name="SET_LOOP_A" deck="1"/>
+  <button note="16" name="SYNC_A" deck="1"/>
+  <button note="17" name="SCRATCH_A" deck="1"/>
+  <button note="18" name="PLAY_A" deck="1"/>
+  <button note="19" name="CUE_A" deck="1"/>
+  <button note="6" name="SEARCH_BACK_B" deck="2"/>
+  <button note="7" name="SEARCH_FWD_B" deck="2"/>
+  <button note="8" name="BEND_MINUS_B" deck="2"/>
+  <button note="9" name="BEND_PLUS_B" deck="2"/>
+  <button note="10" name="SET_CUE_B" deck="2"/>
+  <button note="11" name="RELOOP_B" deck="2"/>
+  <button note="20" name="LOW_KILL_B" deck="2"/>
+  <button note="21" name="MID_KILL_B" deck="2"/>
+  <button note="22" name="HIGH_KILL_B" deck="2"/>
+  <button note="23" name="SET_LOOP_B" deck="2"/>
+  <button note="24" name="SYNC_B" deck="2"/>
+  <button note="25" name="SCRATCH_B" deck="2"/>
+  <button note="26" name="PLAY_B" deck="2"/>
+  <button note="27" name="CUE_B" deck="2"/>
+  <button note="28" name="KEY"/>
+  <button note="29" name="EXT_IN_A"/>
+  <button note="30" name="EXT_IN_B"/>
+  <button note="31" name="FX_ON"/>
+  <button note="32" name="FX_DOWN"/>
+  <button note="33" name="FX_UP"/>
+  <button note="34" name="ACTION_TAP"/>
+  <button note="35" name="CUE_SELECT_A"/>
+  <button note="36" name="CUE_SELECT_B"/>
+  <slider cc="0" name="VOLUME_A" deck="1"/>
+  <slider cc="1" name="CROSSFADER"/>
+  <slider cc="2" name="VOLUME_B" deck="2"/>
+  <slider cc="3" name="EQ_LOW_A" deck="1"/>
+  <slider cc="4" name="EQ_MID_A" deck="1"/>
+  <slider cc="5" name="EQ_HIGH_A" deck="1"/>
+  <slider cc="6" name="GAIN_A" deck="1"/>
+  <slider cc="7" name="EQ_LOW_B" deck="2"/>
+  <slider cc="8" name="EQ_MID_B" deck="2"/>
+  <slider cc="9" name="EQ_HIGH_B" deck="2"/>
+  <slider cc="10" name="GAIN_B" deck="2"/>
+  <slider cc="11" name="PITCH_A" deck="1"/>
+  <slider cc="12" name="PITCH_B" deck="2"/>
+  <slider cc="13" name="FX_DATA_1"/>
+  <slider cc="14" name="FX_DATA_2"/>
+  <slider cc="15" name="FX_DATA_3"/>
+  <slider cc="16" name="FX_DATA_4"/>
+  <slider cc="17" name="PHONES_MIX"/>
+  <encoder cc="18" name="JOG_B" deck="2" zero="0x40"/>
+  <encoder cc="19" name="JOG_A" deck="1" zero="0x40"/>
+  <led cc="0x01" name="LED_CUE_SELECT_B"/>
+  <led cc="0x02" name="LED_CUE_SELECT_A"/>
+  <led cc="0x03" name="LED_ACTION_TAP"/>
+  <led cc="0x04" name="LED_FX_UP"/>
+  <led cc="0x05" name="LED_FX_DOWN"/>
+  <led cc="0x06" name="LED_FX_ON"/>
+  <led cc="0x07" name="LED_EXT_IN_B"/>
+  <led cc="0x08" name="LED_EXT_IN_A"/>
+  <led cc="0x09" name="LED_CUE_B"/>
+  <led cc="0x0A" name="LED_PLAY_B"/>
+  <led cc="0x0B" name="LED_SCRATCH_B"/>
+  <led cc="0x0C" name="LED_SYNC_B"/>
+  <led cc="0x0D" name="LED_RELOOP_B"/>
+  <led cc="0x0E" name="LED_HIGH_KILL_B"/>
+  <led cc="0x0F" name="LED_MID_KILL_B"/>
+  <led cc="0x10" name="LED_LOW_KILL_B"/>
+  <led cc="0x11" name="LED_CUE_A"/>
+  <led cc="0x12" name="LED_PLAY_A"/>
+  <led cc="0x13" name="LED_SCRATCH_A"/>
+  <led cc="0x14" name="LED_SYNC_A"/>
+  <led cc="0x15" name="LED_RELOOP_A"/>
+  <led cc="0x16" name="LED_HIGH_KILL_A"/>
+  <led cc="0x17" name="LED_MID_KILL_A"/>
+  <led cc="0x18" name="LED_LOW_KILL_A"/>
+  <led cc="0x19" name="LED_KEY"/>
+</device>
