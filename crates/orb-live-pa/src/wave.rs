@@ -2,10 +2,10 @@
 //! `WavePrecompute`, ported here from the discarded DJ view — the approach
 //! is the same, the wiring is the app's own).
 //!
-//! The Live PA does not draw the wave yet (an open Decide: Elton has not
-//! answered whether he wants it), so `WavePrecompute` is not wired into
-//! the Live PA path and the decks' `Waveform`s stay empty — this module
-//! is kept for when he decides.
+//! The Live PA draws the wave as a thin strip per instance (Elton
+//! 10/12: a thin wave per instance): `WavePrecompute` is wired into
+//! the Live PA path — `load_instance` starts it, the frame steps it
+//! a slice per frame and folds the live peaks in.
 //!
 //! The problem F7 solved: the wave opened as a thin bar because the peaks
 //! accumulated live and were empty at load. The fix: render the whole song

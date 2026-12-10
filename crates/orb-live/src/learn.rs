@@ -167,11 +167,39 @@ impl LearnUi {
             ui.label(format!("Instance {}:", id.name()));
             for (label, control) in [
                 ("Play", DjControl::Play(dj_id)),
+                ("Cue", DjControl::Cue(dj_id)),
                 ("Re-sync", DjControl::Sync(dj_id)),
                 ("Tempo", DjControl::Pitch(dj_id)),
                 ("Volume", DjControl::Gain(dj_id)),
+                ("EQ low", DjControl::EqLow(dj_id)),
+                ("EQ mid", DjControl::EqMid(dj_id)),
+                ("EQ high", DjControl::EqHigh(dj_id)),
                 ("Prev song", DjControl::LoadPrev(dj_id)),
                 ("Next song", DjControl::LoadNext(dj_id)),
+            ] {
+                let target = LearnTarget::Param(LearnedTarget::Dj(control));
+                let arming = router.learn_armed() == Some(target);
+                let text = if arming {
+                    format!("{label}…")
+                } else {
+                    label.to_string()
+                };
+                if ui.button(text).clicked() {
+                    router.arm_learn(if arming { None } else { Some(target) });
+                }
+            }
+        });
+    }
+
+    /// The playlist quick-learn: one Learn button per playlist step
+    /// (Elton 10/12: MIDI Learn for the playlist — next/previous).
+    /// The steps have no deck: they act on the focused instance.
+    pub fn show_playlist_learn(&mut self, ui: &mut Ui, router: &mut MidiRouter) {
+        ui.horizontal(|ui| {
+            ui.label("Playlist:");
+            for (label, control) in [
+                ("Next", DjControl::PlaylistNext),
+                ("Prev", DjControl::PlaylistPrev),
             ] {
                 let target = LearnTarget::Param(LearnedTarget::Dj(control));
                 let arming = router.learn_armed() == Some(target);
@@ -432,7 +460,8 @@ fn device_from_u8(v: u8) -> Option<Device> {
     })
 }
 
-/// A transport control as a code (`Play:A`, `Pitch:B`, `LoadNext:A`).
+/// A transport control as a code (`Play:A`, `Pitch:B`, `LoadNext:A`,
+/// `PlaylistNext`, `EqLow:A`).
 fn dj_code(control: DjControl) -> String {
     let (name, id) = match control {
         DjControl::Play(id) => ("Play", id),
@@ -445,8 +474,13 @@ fn dj_code(control: DjControl) -> String {
         DjControl::NudgeFwd(id) => ("NudgeFwd", id),
         DjControl::LoadPrev(id) => ("LoadPrev", id),
         DjControl::LoadNext(id) => ("LoadNext", id),
+        DjControl::EqLow(id) => ("EqLow", id),
+        DjControl::EqMid(id) => ("EqMid", id),
+        DjControl::EqHigh(id) => ("EqHigh", id),
         DjControl::Xfade => return "Xfade".to_string(),
         DjControl::Master => return "Master".to_string(),
+        DjControl::PlaylistNext => return "PlaylistNext".to_string(),
+        DjControl::PlaylistPrev => return "PlaylistPrev".to_string(),
     };
     format!("{name}:{}", dj_id_name(id))
 }
@@ -474,6 +508,12 @@ fn dj_from_code(code: &str) -> Option<DjControl> {
     if code == "Master" {
         return Some(DjControl::Master);
     }
+    if code == "PlaylistNext" {
+        return Some(DjControl::PlaylistNext);
+    }
+    if code == "PlaylistPrev" {
+        return Some(DjControl::PlaylistPrev);
+    }
     let (name, id) = code.split_once(':')?;
     let id = match id {
         "A" => orb_player::dj::DeckId::A,
@@ -491,6 +531,9 @@ fn dj_from_code(code: &str) -> Option<DjControl> {
         "NudgeFwd" => DjControl::NudgeFwd(id),
         "LoadPrev" => DjControl::LoadPrev(id),
         "LoadNext" => DjControl::LoadNext(id),
+        "EqLow" => DjControl::EqLow(id),
+        "EqMid" => DjControl::EqMid(id),
+        "EqHigh" => DjControl::EqHigh(id),
         _ => return None,
     })
 }

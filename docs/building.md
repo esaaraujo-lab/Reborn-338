@@ -899,7 +899,7 @@ only sets the Dock icon at run time). The `.app` bundle fixes both.
 `x86_64-apple-darwin` for Intel) builds
 `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg`: one image per architecture, each about
 half the size of the universal image of task-110 (the user's decision, 2026-10-29, task-136). The
-script checks with `lipo -archs` that both binaries have exactly the target's architecture.
+script checks with `lipo -archs` that the four binaries have exactly the target's architecture.
 Sizes on this Mac (2026-10-29, `--profile dist`): aarch64 13,636,328 bytes, x86_64 14,610,880
 (the universal one was 26,980,214). An Intel Mac needs the x86_64 image; an Apple silicon
 Mac can run it under Rosetta but should take the aarch64 one.
@@ -920,9 +920,19 @@ Mac can run it under Rosetta but should take the aarch64 one.
   and nothing is left behind, the bundle's seal covers both, and an update replaces both.
   The cost is a longer path; `README.txt` in the image gives
   `sudo ln -s /Applications/OpenRB-338.app/Contents/MacOS/orb /usr/local/bin/orb`.
+- `Live PA.app`, made by `scripts/package-dmg.sh` itself (not `macos-app.sh`):
+  `Contents/MacOS/live` is the Live PA standalone app (two Reborn instances, MIDI Clock
+  Sync, MIDI Learn, the BCD3000/BCD2000 map), `Contents/Resources/OpenRB-338.icns` is the
+  same icon as the main app (a second icon would need new art, and the two apps are one
+  release), and `Contents/Info.plist` has `CFBundleName` and `CFBundleDisplayName` Live
+  PA, the identifier `net.emphased.openrb338.livepa`, the same build-time version keys and
+  `LSMinimumSystemVersion` read from the live binary the way `macos-app.sh` reads it from
+  the UI binary. Signed ad hoc the same way (the binary first, then the bundle, then
+  `codesign --verify --deep --strict`). Drag it onto Applications next to OpenRB-338.app;
+  its learned MIDI map lives in `~/.config/live/learn.json` (or `$LIVE_DIR`).
 - An `Applications` link, `LICENSE` and `README.txt` (install, Gatekeeper, the `orb` link),
   a `VST3/` folder with the five plugin bundles and their README, and the `Allow
-  OpenRB-338.command` helper (copies the app to Applications, removes the quarantine
+  OpenRB-338.command` helper (copies the apps to Applications, removes the quarantine
   attribute, opens Privacy & Security). The plugins are in the image (task-238). There is no
   background picture or icon layout (that needs Finder scripting, which is not reproducible
   on a runner).
@@ -976,7 +986,9 @@ per user (no UAC prompt, `%LOCALAPPDATA%\Programs\OpenRB-338`, HKCU).
 | PATH | the machine's: `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment\Path` |
 | VST3 | `$COMMONFILES64\VST3` (`C:\Program Files\Common Files\VST3`): the five bundles `OpenRB-338.vst3`, `Reborn 303.vst3`, `Reborn 808.vst3`, `Reborn 909.vst3`, `Reborn 3-M4T1C.vst3` |
 
-**What it installs.** `OpenRB-338.exe`, `orb.exe`, `LICENSE.txt` (the GPLv3, also the installer's
+**What it installs.** `OpenRB-338.exe`, `orb.exe`, `live.exe` (Live PA, the live performance
+app: two Reborn instances, MIDI Clock Sync, MIDI Learn, the BCD3000/BCD2000 map; its learned
+map lives in `%APPDATA%\live\learn.json`), `LICENSE.txt` (the GPLv3, also the installer's
 license page) and `README.txt`, `Uninstall.exe`, and what the components below add. The pages:
 welcome, license, components, folder, install, finish (start the app, show the readme). The
 record in `HKLM\Software\OpenRB-338`: `InstallDir`, `Version` and `Vst3Dir` (the last
@@ -985,8 +997,8 @@ installer deletes); the uninstaller removes what it names.
 
 | Component | Default | Does |
 |---|---|---|
-| OpenRB-338 and orb | required | the files above; deletes the `OpenRB-338.clap` of an earlier release (task-278, below); the uninstaller; the entry in Settings > Apps > Installed apps (Add or remove programs) under `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenRB-338`: `DisplayName`, `DisplayVersion` = `YYYY.MMDD.HHMM`, `Publisher`, `DisplayIcon`, `InstallLocation`, `UninstallString`, `QuietUninstallString`, `EstimatedSize`, no Modify or Repair |
-| Start menu shortcut | on | `OpenRB-338` in the common Start menu |
+| OpenRB-338, orb and Live PA | required | the files above; deletes the `OpenRB-338.clap` of an earlier release (task-278, below); the uninstaller; the entry in Settings > Apps > Installed apps (Add or remove programs) under `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenRB-338`: `DisplayName`, `DisplayVersion` = `YYYY.MMDD.HHMM`, `Publisher`, `DisplayIcon`, `InstallLocation`, `UninstallString`, `QuietUninstallString`, `EstimatedSize`, no Modify or Repair |
+| Start menu shortcut | on | `OpenRB-338` and `Live PA` in the common Start menu |
 | Desktop shortcut | off | `OpenRB-338` on the common desktop |
 | VST3 plugins | on | the five bundle folders into the VST3 folder above |
 | Add orb to the PATH | off | appends the folder to the machine's PATH (`path.ps1 ... machine`) |
@@ -1186,10 +1198,10 @@ toolchain. The AppDir:
 
 | Path | Contents |
 |---|---|
-| `AppRun` | runs `usr/bin/OpenRB-338`; runs the bundled CLI when the AppImage is started through a symlink named `orb` or with `--orb` as the first argument |
+| `AppRun` | runs `usr/bin/OpenRB-338`; runs the bundled CLI when the AppImage is started through a symlink named `orb` or with `--orb` as the first argument; runs Live PA when started through a symlink named `live` or with `--live` as the first argument |
 | `OpenRB-338.desktop` (and `usr/share/applications/`) | `Name=OpenRB-338`, `Exec=OpenRB-338 %f`, `Categories=AudioVideo;Audio;Music;`, `StartupWMClass=OpenRB-338` (the app id the window sets, so Wayland and X11 shells match the window to the entry) |
 | `OpenRB-338.png`, `.DirIcon`, `usr/share/icons/hicolor/{16,32,64,128,256,512}.../apps/OpenRB-338.png` | `assets/ui/app_icon.svg` rendered by `ui-art iconset` |
-| `usr/bin/OpenRB-338`, `usr/bin/orb`, `usr/bin/orb-play` | the three programs (RUNPATH `$ORIGIN/../lib`) |
+| `usr/bin/OpenRB-338`, `usr/bin/orb`, `usr/bin/orb-play`, `usr/bin/live` | the four programs (RUNPATH `$ORIGIN/../lib`) |
 | `usr/lib/libxkbcommon.so.0`, `libxkbcommon-x11.so.0`, `libxcb-xkb.so.1` | the bundled X11 keyboard libraries (RUNPATH `$ORIGIN`), added by `appimage-pack.sh` |
 | `LICENSE`, `usr/share/doc/OpenRB-338/LICENSE` | GPL-3.0-only |
 
@@ -1201,9 +1213,12 @@ same code (the engine and the embedded standard kit are in both). Use it as
 runtime sets `ARGV0` to the name it was called by, and `AppRun` tests it. Measured on the
 aarch64 AppImage in an `ubuntu:22.04` container, under `--appimage-extract-and-run` too: a
 symlink named `orb` printed the same help as `--orb --help`. The `.tar.gz` stays for anyone who
-wants a plain `orb` without the AppImage.
+wants a plain `orb` without the AppImage. Live PA is inside the same way: run the AppImage
+with `--live` (or a symlink named `live`); there is no menu entry of its own for it — a second
+desktop file's Exec would have to name the AppImage plus `--live`, and the menu integration of
+a second entry is unverified.
 
-**What is bundled and why (task-166).** `OpenRB-338`, `orb`, `orb-play` (task-296) and three libraries in `usr/lib`:
+**What is bundled and why (task-166).** `OpenRB-338`, `orb`, `orb-play` (task-296), `live` and three libraries in `usr/lib`:
 `libxkbcommon.so.0`, `libxkbcommon-x11.so.0` and `libxcb-xkb.so.1`. Both binaries are Rust with
 the C parts (the vendored libvorbis) linked in statically, and the rest of the system set below
 must come from the host (a bundled `libasound`, GL or X11 would have to match the host's sound

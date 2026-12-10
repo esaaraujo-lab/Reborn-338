@@ -1,7 +1,9 @@
 //! The Live PA instances: the model of two instances of the Reborn engine
 //! (`DeckId::A`/`DeckId::B`), the automatic sync and the master gain. The
 //! mix has no crossfader: it is the two instances' gains at a fixed
-//! center, so both instances are always audible.
+//! center, so both instances are always audible — each with its own
+//! volume and 3-band EQ, and one of them cueable (split cue) for the
+//! pre-listen.
 //!
 //! The sync understands double/half BPM (a 140 DnB track syncs to a 70
 //! dubstep one). The sync is a mechanism, never a button (Elton, 09/12
@@ -67,8 +69,16 @@ pub struct Deck {
     /// The output meter (0..=1) of the instance's own engine, from the last
     /// snapshot.
     pub meter: f32,
-    /// The overview waveform (kept empty in the Live PA: the wave is an
-    /// open Decide, see `memory/state.md`).
+    /// The instance's mix volume, 0..=1 (the UI slider, the Learn Gain
+    /// knob and the BCD VOLUME fader all drive this — the engine's own
+    /// master stays untouched).
+    pub gain: f32,
+    /// The instance's 3-band EQ, low/mid/high as linear gains (1.0 is
+    /// flat, 0.0 cuts the band, 2.0 is +6 dB).
+    pub eq: [f32; 3],
+    /// The overview waveform (Elton 10/12: a thin wave per instance):
+    /// the pre-compute fills it at load, the live peaks fill the column
+    /// the deck is playing in.
     pub wave: Waveform,
     /// The song's path in the catalog (for the song list).
     pub catalog_path: Option<String>,
@@ -87,6 +97,8 @@ impl Deck {
             synced: false,
             tick: 0,
             meter: 0.0,
+            gain: 1.0,
+            eq: [1.0; 3],
             wave: Waveform::new(0),
             catalog_path: None,
         }
@@ -106,6 +118,8 @@ impl Deck {
             synced: false,
             tick: 0,
             meter: 0.0,
+            gain: 1.0,
+            eq: [1.0; 3],
             wave: Waveform::new(total_bars),
             catalog_path: None,
         }
@@ -196,6 +210,9 @@ pub struct LivePa {
     pub deck_b: Deck,
     /// The master gain, 0..=1.
     pub master: f32,
+    /// The cued instance (split cue: the master mono on the left, the
+    /// cued instance mono on the right) — the pre-listen. `None`: no cue.
+    pub cue: Option<DeckId>,
 }
 
 impl Default for LivePa {
@@ -204,6 +221,7 @@ impl Default for LivePa {
             deck_a: Deck::empty(DeckId::A),
             deck_b: Deck::empty(DeckId::B),
             master: 1.0,
+            cue: None,
         }
     }
 }

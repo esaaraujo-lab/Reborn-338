@@ -20,6 +20,7 @@ use std::time::Instant;
 use crate::devices;
 pub use crate::devices::Request;
 use crate::dj::{DjMix, SharedDjMix};
+use crate::eq::Eq3;
 use crate::resample::Resample;
 use crate::{Audio, RATE};
 use cpal::traits::{DeviceTrait, StreamTrait};
@@ -392,6 +393,51 @@ impl Health {
     }
 }
 
+/// The recording tap (Live PA Rec): the callback's end of a lock-free
+/// ring buffer carrying the mixed stereo frames (44.1 kHz, interleaved)
+/// to a writer thread. The UI creates it with the ring's producer, hands
+/// it to the callback through the [`DjSlot`], and stops it with the shared
+/// flag — the callback reads the flag once per block and drops the tap,
+/// so the writer drains what is left and finishes the file. The push
+/// never blocks and never allocates: a full ring drops the rest of the
+/// block and counts it (`dropped`).
+pub struct RecordTap {
+    producer: rtrb::Producer<f32>,
+    stop: Arc<AtomicBool>,
+    dropped: Arc<AtomicU64>,
+}
+
+impl RecordTap {
+    pub fn new(
+        producer: rtrb::Producer<f32>,
+        stop: Arc<AtomicBool>,
+        dropped: Arc<AtomicU64>,
+    ) -> Self {
+        Self {
+            producer,
+            stop,
+            dropped,
+        }
+    }
+
+    /// Push the mixed frames; `false` when the UI asked to stop (the
+    /// callback drops the tap then). A full ring drops the rest of the
+    /// block and counts it.
+    pub fn push(&mut self, frames: &[f32]) -> bool {
+        if self.stop.load(Ordering::Acquire) {
+            return false;
+        }
+        for (i, &v) in frames.iter().enumerate() {
+            if self.producer.push(v).is_err() {
+                self.dropped
+                    .fetch_add((frames.len() - i) as u64, Ordering::Relaxed);
+                break;
+            }
+        }
+        true
+    }
+}
+
 /// `last_log` before the first line.
 /// The DJ handoff between the UI thread and the audio callback (P3): the
 /// second deck's engine and the live mix. The callback never blocks on it —
@@ -412,6 +458,9 @@ pub struct DjSlot {
     take_back: AtomicBool,
     /// The live mix, written by the UI, read by the callback.
     mix: SharedDjMix,
+    /// The recording tap, handed to the callback on Rec start (the
+    /// callback takes it on the next block).
+    record_tap: AtomicPtr<RecordTap>,
 }
 
 impl Default for DjSlot {
@@ -426,12 +475,38 @@ impl DjSlot {
             audio: AtomicPtr::new(std::ptr::null_mut()),
             take_back: AtomicBool::new(false),
             mix: SharedDjMix::new(),
+            record_tap: AtomicPtr::new(std::ptr::null_mut()),
         }
     }
 
     /// The UI's write: the mix the callback reads next.
     pub fn set_mix(&self, mix: &DjMix) {
         self.mix.store(mix);
+    }
+
+    /// Hand the recording tap to the callback (it takes it on the next
+    /// block). A tap already there comes back — the caller owns it then.
+    pub fn set_record_tap(&self, tap: Box<RecordTap>) -> Option<Box<RecordTap>> {
+        let ptr = Box::into_raw(tap);
+        let old = self.record_tap.swap(ptr, Ordering::AcqRel);
+        if old.is_null() {
+            None
+        } else {
+            // SAFETY: the slot only ever holds a pointer from
+            // `Box::into_raw`, and the swap took its ownership.
+            Some(unsafe { Box::from_raw(old) })
+        }
+    }
+
+    /// The callback's take: the recording tap the UI handed over, if any.
+    pub fn take_record_tap(&self) -> Option<Box<RecordTap>> {
+        let ptr = self.record_tap.swap(std::ptr::null_mut(), Ordering::AcqRel);
+        if ptr.is_null() {
+            None
+        } else {
+            // SAFETY: as in `give`.
+            Some(unsafe { Box::from_raw(ptr) })
+        }
     }
 
     /// Hand the deck B engine to the callback (it takes it on the next
@@ -488,6 +563,11 @@ impl Drop for DjSlot {
             // nothing else can hold the pointer.
             drop(unsafe { Box::from_raw(ptr) });
         }
+        let tap = *self.record_tap.get_mut();
+        if !tap.is_null() {
+            // SAFETY: as in `give`; a tap the callback never took.
+            drop(unsafe { Box::from_raw(tap) });
+        }
     }
 }
 
@@ -508,6 +588,13 @@ pub struct Output {
     dj: Arc<DjSlot>,
     /// The mix generation the callback last applied from the slot.
     dj_mix_generation: u64,
+    /// The recording tap (Live PA Rec), taken from the slot once per
+    /// block; `None` while nothing records.
+    record_tap: Option<Box<RecordTap>>,
+    /// The decks' 3-band EQs (Live PA, per-instance EQ): applied to the
+    /// renders before the mix, so the tap hears them too.
+    eq_a: Eq3,
+    eq_b: Eq3,
     channels: usize,
     /// The device's rate in Hz (44.1 kHz when there is no resampler): the
     /// second deck's resampler is built from it.
@@ -516,6 +603,9 @@ pub struct Output {
     resampler_b: Option<Resample>,
     scratch: Box<[f32; 2 * SCRATCH_FRAMES]>,
     scratch_b: Box<[f32; 2 * SCRATCH_FRAMES]>,
+    /// The Rec tap's scratch: the cue-less mix lands here, never in the
+    /// device buffer (a cue must never leak into the recording).
+    scratch_tap: Box<[f32; 2 * SCRATCH_FRAMES]>,
 }
 
 impl Output {
@@ -548,12 +638,16 @@ impl Output {
             dj_mix: DjMix::default(),
             dj: Arc::new(DjSlot::new()),
             dj_mix_generation: 0,
+            record_tap: None,
+            eq_a: Eq3::default(),
+            eq_b: Eq3::default(),
             channels,
             rate,
             resampler,
             resampler_b: None,
             scratch: Box::new([0.0; 2 * SCRATCH_FRAMES]),
             scratch_b: Box::new([0.0; 2 * SCRATCH_FRAMES]),
+            scratch_tap: Box::new([0.0; 2 * SCRATCH_FRAMES]),
         }
     }
 
@@ -571,6 +665,9 @@ impl Output {
         if let Some((mix, generation)) = self.dj.mix.read_if_new(self.dj_mix_generation) {
             self.dj_mix = mix;
             self.dj_mix_generation = generation;
+        }
+        if let Some(tap) = self.dj.take_record_tap() {
+            self.record_tap = Some(tap);
         }
         if self.deck_b.is_none()
             && let Some(audio) = self.dj.take()
@@ -633,6 +730,13 @@ impl Output {
                     }
                 }
             }
+            // the per-instance EQ (Live PA): deck A's render, before
+            // the mix — the gains ride in the mix, applied here so the
+            // tap hears them too (`set_gains` is a no-op when flat or
+            // unchanged, so this costs nothing on the flat path)
+            self.eq_a.set_gains(self.dj_mix.eq_a);
+            self.eq_a.process(s);
+            let mut has_b = false;
             if let Some(deck_b) = self.deck_b.as_mut() {
                 let sb = &mut self.scratch_b[..2 * frames];
                 match &mut self.resampler_b {
@@ -646,9 +750,38 @@ impl Output {
                         }
                     }
                 }
+                self.eq_b.set_gains(self.dj_mix.eq_b);
+                self.eq_b.process(sb);
+                has_b = true;
+                // the Rec tap hears the master mix, never the cue: a
+                // cue-less mix into the tap's scratch, before the
+                // device mix (which may split the cue to the right)
+                if self.record_tap.is_some() {
+                    let tap_mix = DjMix {
+                        split_cue: false,
+                        ..self.dj_mix
+                    };
+                    let tap_buf = &mut self.scratch_tap[..2 * frames];
+                    tap_mix.mix_stereo(s, sb, tap_buf);
+                }
                 // Mix in place: each output sample reads only its own index of both decks.
                 let mix = self.dj_mix;
                 mix.mix_in_place(s, sb);
+            }
+            // Live PA Rec: the mixed stereo frames go to the tap (44.1
+            // kHz, interleaved); with two decks the cue-less mix in
+            // `scratch_tap`, with one deck the deck itself — the same
+            // frames the device gets. A stop drops the tap and ends
+            // the take.
+            if let Some(tap) = self.record_tap.as_mut() {
+                let tap_frames = if has_b {
+                    &self.scratch_tap[..2 * frames]
+                } else {
+                    &s[..2 * frames]
+                };
+                if !tap.push(tap_frames) {
+                    self.record_tap = None;
+                }
             }
             for (f, lr) in chunk.chunks_exact_mut(ch).zip(s.as_chunks::<2>().0) {
                 if ch == 1 {
@@ -1214,6 +1347,43 @@ mod tests {
             h.data(101);
             assert!(h.failure_at(102).is_some());
         }
+    }
+
+    #[test]
+    fn record_tap_carries_frames_counts_drops_and_stops() {
+        let (p, mut c) = rtrb::RingBuffer::new(4);
+        let stop = Arc::new(AtomicBool::new(false));
+        let dropped = Arc::new(AtomicU64::new(0));
+        let mut tap = RecordTap::new(p, stop.clone(), dropped.clone());
+        assert!(tap.push(&[0.5, -0.5, 0.25, -0.25]));
+        assert_eq!(c.pop(), Ok(0.5));
+        assert_eq!(c.pop(), Ok(-0.5));
+        // two slots free, three frames in — the third drops
+        assert!(tap.push(&[1.0, 2.0, 3.0]));
+        assert_eq!(dropped.load(Ordering::Relaxed), 1);
+        assert_eq!(c.pop(), Ok(0.25));
+        assert_eq!(c.pop(), Ok(-0.25));
+        assert_eq!(c.pop(), Ok(1.0));
+        assert_eq!(c.pop(), Ok(2.0));
+        assert_eq!(c.pop(), Err(rtrb::PopError::Empty));
+        // the stop flag ends the take
+        stop.store(true, Ordering::Release);
+        assert!(!tap.push(&[9.0]));
+    }
+
+    #[test]
+    fn record_tap_travels_through_the_slot() {
+        let slot = DjSlot::new();
+        assert!(slot.take_record_tap().is_none());
+        let (p, _c) = rtrb::RingBuffer::new(8);
+        let tap = Box::new(RecordTap::new(
+            p,
+            Arc::new(AtomicBool::new(false)),
+            Arc::new(AtomicU64::new(0)),
+        ));
+        assert!(slot.set_record_tap(tap).is_none());
+        assert!(slot.take_record_tap().is_some());
+        assert!(slot.take_record_tap().is_none());
     }
 
     #[test]

@@ -2,7 +2,8 @@
 # Builds one target (scripts/build.sh) and packs dist/<target>/bin/ into
 # dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.tar.gz (Linux, macOS) or .zip (Windows;
 # the version is the UTC build time, scripts/version.sh), with
-# the license and a short readme (task-108).
+# the license and a short readme (task-108). bin/ holds the four standalone binaries (orb,
+# orb-play, OpenRB-338 and live, the Live PA standalone app) plus the plugin suite below.
 #
 #   scripts/package.sh TARGET
 #
@@ -69,8 +70,8 @@ case $target in
 esac
 
 case $target in
-    *-windows-*) run="OpenRB-338.exe (the app), orb.exe (the command line) and orb-play.exe (its player)" ;;
-    *) run="OpenRB-338 (the app), orb (the command line) and orb-play (its player)" ;;
+    *-windows-*) run="OpenRB-338.exe (the app), orb.exe (the command line), orb-play.exe (its player) and live.exe (Live PA, the live performance app)" ;;
+    *) run="OpenRB-338 (the app), orb (the command line), orb-play (its player) and live (Live PA, the live performance app)" ;;
 esac
 cat > "$stage/README.txt" <<EOF
 OpenRB-338 $version ($target)
@@ -85,6 +86,9 @@ Keep orb-play in the folder of orb: 'orb play' runs it from there.
   orb --help                          all commands
   orb-play SONG.rbs                   play a song (also: orb play SONG.rbs)
   OpenRB-338                          the desktop UI
+  live                                Live PA: two Reborn instances to play live, with MIDI
+                                      Clock Sync, MIDI Learn and the BCD3000/BCD2000 map
+                                      (the learned map lives in ~/.config/live/learn.json)
 
 The binaries are not signed (docs/building.md says what the system shows for that).
 Licensed under the GNU General Public License, version 3 only (GPL-3.0-only; see LICENSE).

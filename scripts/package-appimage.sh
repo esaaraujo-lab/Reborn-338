@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x86_64|aarch64>.AppImage, the Linux package of
-# OpenRB-338 and orb (task-112; the version is the UTC build time, scripts/version.sh).
+# OpenRB-338, orb and live (the Live PA standalone app) (task-112; the version is the UTC build time, scripts/version.sh).
 #
 #   scripts/package-appimage.sh x86_64-unknown-linux-gnu|aarch64-unknown-linux-gnu
 #
@@ -39,7 +39,7 @@ version=$("$root/scripts/version.sh")
 
 [ -n "${SKIP_BUILD:-}" ] || "$root/scripts/build.sh" "$target"
 bin=$dist/$target/bin
-for f in OpenRB-338 orb orb-play; do
+for f in OpenRB-338 orb orb-play live; do
     [ -f "$bin/$f" ] || { echo "missing $bin/$f (run scripts/build.sh $target)" >&2; exit 1; }
 done
 
@@ -61,19 +61,20 @@ if [ -z "${APPIMAGETOOL:-}" ]; then
     chmod +x "$tool"
 fi
 
-# The AppDir. The three programs and their metadata go in; appimage-pack.sh adds the three X11
+# The AppDir. The four programs and their metadata go in; appimage-pack.sh adds the three X11
 # keyboard libraries on the Linux side (task-166). Nothing else is bundled (the host provides
 # glibc, libasound, X11 or Wayland and the GL or Vulkan driver; docs/building.md).
 appdir=$dist/$target/OpenRB-338.AppDir
 rm -rf "$appdir"
 mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" "$appdir/usr/share/doc/OpenRB-338"
-cp "$bin/OpenRB-338" "$bin/orb" "$bin/orb-play" "$appdir/usr/bin/"
-chmod 755 "$appdir/usr/bin/OpenRB-338" "$appdir/usr/bin/orb" "$appdir/usr/bin/orb-play"
+cp "$bin/OpenRB-338" "$bin/orb" "$bin/orb-play" "$bin/live" "$appdir/usr/bin/"
+chmod 755 "$appdir/usr/bin/OpenRB-338" "$appdir/usr/bin/orb" "$appdir/usr/bin/orb-play" "$appdir/usr/bin/live"
 cp "$root/LICENSE" "$appdir/LICENSE"
 cp "$root/LICENSE" "$appdir/usr/share/doc/OpenRB-338/LICENSE"
 
 # AppRun: OpenRB-338 by default; the bundled CLI as `orb`, when the AppImage is run through a
-# symlink named orb (the runtime puts the name in ARGV0) or with --orb as the first argument.
+# symlink named orb (the runtime puts the name in ARGV0) or with --orb as the first argument;
+# Live PA as `live`, with --live as the first argument (or a symlink named live).
 cat > "$appdir/AppRun" <<'EOF'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
@@ -81,9 +82,16 @@ self=${ARGV0:-$0}
 if [ "${self##*/}" = orb ]; then
     exec "$here/usr/bin/orb" "$@"
 fi
+if [ "${self##*/}" = live ]; then
+    exec "$here/usr/bin/live" "$@"
+fi
 if [ "${1:-}" = --orb ]; then
     shift
     exec "$here/usr/bin/orb" "$@"
+fi
+if [ "${1:-}" = --live ]; then
+    shift
+    exec "$here/usr/bin/live" "$@"
 fi
 exec "$here/usr/bin/OpenRB-338" "$@"
 EOF
@@ -96,6 +104,11 @@ chmod 755 "$appdir/AppRun"
     echo "X-AppImage-Version=$version"
 } > "$appdir/usr/share/applications/OpenRB-338.desktop"
 cp "$appdir/usr/share/applications/OpenRB-338.desktop" "$appdir/OpenRB-338.desktop"
+
+# No menu entry of its own for Live PA: a second desktop file's Exec would have to name
+# the AppImage plus `--live`, and the menu integration of a second entry is unverified
+# (no desktop environment here to check it against). Live PA runs from the AppImage as
+# `OpenRB-338-<version>-<arch>.AppImage --live`, or through a symlink named `live`.
 
 # The icon: the committed app_icon part (assets/ui/app_icon.svg) rendered with resvg by ui-art,
 # at 16 to 512 px (the 64 px one is the 32 px size at 2x).

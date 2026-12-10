@@ -17,7 +17,7 @@
 # Xvfb has no libxkbcommon-x11-0). They come from this Linux system (the Ubuntu 22.04 build
 # image, or the 22.04 runner, where release.yml installs them), so each has the glibc 2.35
 # floor of the programs. patchelf sets the search path (no LD_LIBRARY_PATH, which would leak
-# into children such as zenity): RUNPATH $ORIGIN/../lib on the two programs of the AppDir,
+# into children such as zenity): RUNPATH $ORIGIN/../lib on the programs of the AppDir,
 # $ORIGIN on the libraries (a RUNPATH is not inherited). No other library is bundled. Needs
 # patchelf.
 set -euo pipefail
@@ -44,7 +44,7 @@ for soname in $bundled_libs; do
     chmod 644 "$appdir/usr/lib/$soname"
     patchelf --set-rpath "\$ORIGIN" "$appdir/usr/lib/$soname"
 done
-for prog in OpenRB-338 orb orb-play; do
+for prog in OpenRB-338 orb orb-play live; do
     patchelf --set-rpath "\$ORIGIN/../lib" "$appdir/usr/bin/$prog"
 done
 # the squashfs stores the file times (package-appimage.sh stamped the rest of the AppDir)

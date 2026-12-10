@@ -59,6 +59,16 @@ pub enum DjControl {
     Xfade,
     /// The master volume (a knob: 0..127).
     Master,
+    /// The playlist's next track into the focused instance (a button).
+    PlaylistNext,
+    /// The playlist's previous track into the focused instance (a button).
+    PlaylistPrev,
+    /// The deck's EQ low band (a knob: 0..127, 64 is flat).
+    EqLow(DeckId),
+    /// The deck's EQ mid band (a knob: 0..127, 64 is flat).
+    EqMid(DeckId),
+    /// The deck's EQ high band (a knob: 0..127, 64 is flat).
+    EqHigh(DeckId),
 }
 
 impl DjControl {
@@ -88,6 +98,14 @@ impl DjControl {
             Self::LoadNext(DeckId::B) => "load_next_b",
             Self::Xfade => "xfade",
             Self::Master => "master",
+            Self::PlaylistNext => "playlist_next",
+            Self::PlaylistPrev => "playlist_prev",
+            Self::EqLow(DeckId::A) => "eq_low_a",
+            Self::EqLow(DeckId::B) => "eq_low_b",
+            Self::EqMid(DeckId::A) => "eq_mid_a",
+            Self::EqMid(DeckId::B) => "eq_mid_b",
+            Self::EqHigh(DeckId::A) => "eq_high_a",
+            Self::EqHigh(DeckId::B) => "eq_high_b",
         }
     }
 
@@ -116,6 +134,14 @@ impl DjControl {
             "load_next_b" => Self::LoadNext(DeckId::B),
             "xfade" => Self::Xfade,
             "master" => Self::Master,
+            "playlist_next" => Self::PlaylistNext,
+            "playlist_prev" => Self::PlaylistPrev,
+            "eq_low_a" => Self::EqLow(DeckId::A),
+            "eq_low_b" => Self::EqLow(DeckId::B),
+            "eq_mid_a" => Self::EqMid(DeckId::A),
+            "eq_mid_b" => Self::EqMid(DeckId::B),
+            "eq_high_a" => Self::EqHigh(DeckId::A),
+            "eq_high_b" => Self::EqHigh(DeckId::B),
             _ => return None,
         })
     }
@@ -149,6 +175,11 @@ pub struct DjMix {
     pub split_cue: bool,
     /// The deck the cue listens to, when split cue is on.
     pub cue_deck: Option<DeckId>,
+    /// Deck A's 3-band EQ, low/mid/high as linear gains (1.0 is flat).
+    /// Applied by the native callback only; the web graph ignores it.
+    pub eq_a: [f32; 3],
+    /// Deck B's 3-band EQ, low/mid/high as linear gains (1.0 is flat).
+    pub eq_b: [f32; 3],
 }
 
 impl Default for DjMix {
@@ -160,6 +191,8 @@ impl Default for DjMix {
             master: 1.0,
             split_cue: false,
             cue_deck: None,
+            eq_a: [1.0; 3],
+            eq_b: [1.0; 3],
         }
     }
 }
@@ -263,6 +296,8 @@ pub struct SharedDjMix {
     master: std::sync::atomic::AtomicU32,
     split_cue: std::sync::atomic::AtomicBool,
     cue_deck: std::sync::atomic::AtomicU8,
+    eq_a: [std::sync::atomic::AtomicU32; 3],
+    eq_b: [std::sync::atomic::AtomicU32; 3],
     generation: std::sync::atomic::AtomicU64,
 }
 
@@ -286,6 +321,12 @@ impl SharedDjMix {
                 Some(DeckId::A) => 1,
                 Some(DeckId::B) => 2,
             }),
+            eq_a: mix
+                .eq_a
+                .map(|g| std::sync::atomic::AtomicU32::new(g.to_bits())),
+            eq_b: mix
+                .eq_b
+                .map(|g| std::sync::atomic::AtomicU32::new(g.to_bits())),
             generation: std::sync::atomic::AtomicU64::new(0),
         }
     }
@@ -306,6 +347,12 @@ impl SharedDjMix {
             },
             Release,
         );
+        for (slot, g) in self.eq_a.iter().zip(mix.eq_a) {
+            slot.store(g.to_bits(), Release);
+        }
+        for (slot, g) in self.eq_b.iter().zip(mix.eq_b) {
+            slot.store(g.to_bits(), Release);
+        }
         self.generation
             .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
     }
@@ -318,6 +365,14 @@ impl SharedDjMix {
         if generation == seen {
             return None;
         }
+        let mut eq_a = [1.0; 3];
+        let mut eq_b = [1.0; 3];
+        for (i, s) in self.eq_a.iter().enumerate() {
+            eq_a[i] = f32::from_bits(s.load(Acquire));
+        }
+        for (i, s) in self.eq_b.iter().enumerate() {
+            eq_b[i] = f32::from_bits(s.load(Acquire));
+        }
         let mix = DjMix {
             xfade: f32::from_bits(self.xfade.load(Acquire)),
             gain_a: f32::from_bits(self.gain_a.load(Acquire)),
@@ -329,6 +384,8 @@ impl SharedDjMix {
                 2 => Some(DeckId::B),
                 _ => None,
             },
+            eq_a,
+            eq_b,
         };
         Some((mix, generation))
     }

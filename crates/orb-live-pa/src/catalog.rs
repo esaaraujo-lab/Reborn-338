@@ -24,7 +24,7 @@ use serde_json::Value;
 pub const INDEX_URL: &str = "https://esaaraujo-lab.github.io/Reborn-338/web/index.json";
 
 /// One song of the catalog.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct CatalogSong {
     /// The index path (`songs/...`), the library's key.
     pub path: String,

@@ -24,7 +24,10 @@ orb-cli = { path = "../orb-cli", default-features = false }
 rbs = { path = "../rbs" }
 rbm = { path = "../rbm" }
 egui = { version = "0.37.0", features = ["default_fonts"] }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# The Rec ring buffer (the lock-free tap the callback pushes into).
+rtrb = "0.4.1"
 # Wall time that works on native and web (the wave slice budget, the
 # MIDI clock's timestamps).
 web-time = "=1.1.0"

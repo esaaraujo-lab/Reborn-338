@@ -2,6 +2,11 @@
 //! full rack, its own song/mod), MIDI Sync (a real external MIDI Clock),
 //! MIDI Learn and a controller map. Not DJ mode: no decks, no crossfader
 //! (the mix is fixed at center — both instances audible), no radio.
+//! Each instance has its own song list (one click, with scroll), the
+//! operator's playlist (saved as JSON), a thin wave strip per instance,
+//! per-instance volume and EQ, pre-listen (split cue), Auto Mix, a Rec
+//! engine with markers per track, keyboard shortcuts and a fullscreen
+//! performance mode.
 //!
 //! The two instances, their audio and the tempo/sync model are
 //! `orb-live-pa` as a library (`PerfMode`, `LivePa`); this file is the
@@ -17,22 +22,35 @@ use orb_live_pa::catalog::{Catalog, CatalogSong, LoadedSong, load_catalog_song};
 use orb_live_pa::deck::quantize;
 use orb_live_pa::deck::{DeckId, LivePa};
 use orb_live_pa::performance::PerfMode;
+use orb_live_pa::playlist::Playlist;
+#[cfg(not(target_arch = "wasm32"))]
+use orb_live_pa::rec::Recorder;
+use orb_live_pa::wave::WAVE_COLS;
 use orb_player::Command;
 use rbm::standard::builtin_samples;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::learn::{LearnUi, load_learn, save_learn};
 
-/// The app's data folder: `$LIVE_DIR`, else `$HOME/.config/live`, else
-/// the current folder's `live`. (On web nothing persists — the file
-/// system is the page's memory.)
+/// The app's data folder: `$LIVE_DIR`, else `$HOME/.config/live` (else `%APPDATA%\live` on
+/// Windows, where there is no HOME), else the current folder's `live`. (On web nothing
+/// persists — the file system is the page's memory.)
 fn data_dir() -> PathBuf {
     #[cfg(not(target_arch = "wasm32"))]
     {
         std::env::var_os("LIVE_DIR")
             .map(PathBuf::from)
             .or_else(|| {
-                std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("live"))
+                // Windows has no HOME: the per-user folder is %APPDATA% (the main app's
+                // settings live there too). Without this the map would land in a relative
+                // `live/` folder next to the working directory — not writable from
+                // Program Files, where the installer puts the app, so the learned map
+                // and the catalog cache would fail to save there.
+                if cfg!(windows) {
+                    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("live"))
+                } else {
+                    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("live"))
+                }
             })
             .unwrap_or_else(|| PathBuf::from("live"))
     }
@@ -71,10 +89,28 @@ pub struct LiveApp {
     catalog: Option<Catalog>,
     catalog_error: Option<String>,
     catalog_rx: Option<Receiver<Result<Catalog, String>>>,
-    loading: Option<DeckId>,
+    /// One load in flight per instance (the two lists load
+    /// independently — one loading never blocks the other).
+    loading: [bool; 2],
     load_tx: Sender<LoadDone>,
     load_rx: Receiver<LoadDone>,
     cache_dir: PathBuf,
+    /// The operator's playlist (Elton 10/12), saved as JSON.
+    playlist: Playlist,
+    playlist_path: PathBuf,
+    show_playlist: bool,
+    /// The running take (native only — Rec is the native mix tap).
+    #[cfg(not(target_arch = "wasm32"))]
+    rec: Option<Recorder>,
+    #[cfg(not(target_arch = "wasm32"))]
+    recordings_dir: PathBuf,
+    /// The fullscreen performance mode (Elton 10/12): big BPM and time,
+    /// readable from afar; the racks hide in it.
+    show_performance: bool,
+    /// The fullscreen state last sent to the viewport (the command goes
+    /// out only when it changes — sending Fullscreen(false) every frame
+    /// would fight the user's own fullscreen).
+    fullscreen_sent: bool,
     #[cfg(not(target_arch = "wasm32"))]
     learn: LearnUi,
     #[cfg(not(target_arch = "wasm32"))]
@@ -105,6 +141,10 @@ impl LiveApp {
         let (load_tx, load_rx) = channel();
         let base = data_dir();
         let cache_dir = base.join("cache");
+        // the operator's playlist: saved as JSON, loaded back (native
+        // only — on the web it starts empty, see `Playlist::load`)
+        let playlist_path = base.join("playlist.json");
+        let playlist = Playlist::load(&playlist_path);
         // the catalog fetches in the background — the song list shows
         // once it lands (`drain_catalog`)
         let (catalog_tx, catalog_rx) = channel::<Result<Catalog, String>>();
@@ -150,10 +190,19 @@ impl LiveApp {
             catalog: None,
             catalog_error: None,
             catalog_rx: Some(catalog_rx),
-            loading: None,
+            loading: [false; 2],
             load_tx,
             load_rx,
             cache_dir,
+            playlist,
+            playlist_path,
+            show_playlist: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            rec: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            recordings_dir: base.join("recordings"),
+            show_performance: false,
+            fullscreen_sent: false,
             #[cfg(not(target_arch = "wasm32"))]
             learn,
             #[cfg(not(target_arch = "wasm32"))]
@@ -208,12 +257,13 @@ impl LiveApp {
 
     /// LOAD a catalog song into an instance: the download runs on a
     /// worker (native) or a local task (web); `drain_loads` hands it to
-    /// the instance when it lands.
+    /// the instance when it lands. One load per instance — the other
+    /// instance keeps playing while one loads.
     fn load_song(&mut self, deck: DeckId, song: &CatalogSong) {
-        if self.loading.is_some() || !self.audio_up() {
+        if self.loading[deck.index()] || !self.audio_up() {
             return;
         }
-        self.loading = Some(deck);
+        self.loading[deck.index()] = true;
         self.status = Some(format!("Loading {} ...", song.path));
         let tx = self.load_tx.clone();
         let song = song.clone();
@@ -235,7 +285,7 @@ impl LiveApp {
     /// The finished loads: hand the song to the instance.
     fn drain_loads(&mut self) {
         while let Ok(done) = self.load_rx.try_recv() {
-            self.loading = None;
+            self.loading[done.deck.index()] = false;
             match done.loaded {
                 Ok(loaded) => {
                     let title = done
@@ -270,7 +320,9 @@ impl LiveApp {
         }
     }
 
-    /// Play or pause an instance.
+    /// Play or pause an instance. A play-start marks the running take
+    /// (Elton 10/12: Rec with markers per track — the marker lands at
+    /// the take's current frame, and a repeat title adds nothing).
     fn set_perf_playing(&mut self, id: DeckId, playing: bool) {
         self.state.deck_mut(id).playing = playing;
         self.perf.instance(id).send(if playing {
@@ -278,6 +330,97 @@ impl LiveApp {
         } else {
             Command::Stop
         });
+        #[cfg(not(target_arch = "wasm32"))]
+        if playing
+            && let Some(title) = self.state.deck(id).title.clone()
+            && let Some(rec) = self.rec.as_ref()
+        {
+            rec.mark(&title);
+        }
+    }
+
+    /// Save the playlist (native only — a no-op on the web).
+    fn save_playlist(&mut self) {
+        if let Err(e) = self.playlist.save(&self.playlist_path) {
+            self.status = Some(e);
+        }
+    }
+
+    /// The playlist's next/previous entry into the focused instance
+    /// (Elton 10/12: the "next" of the playlist loads on the focused
+    /// instance — by click, by key, or by MIDI Learn). The entries
+    /// carry the full song, so they load even when the live index
+    /// changed.
+    fn step_playlist(&mut self, dir: i32) {
+        let song = if dir > 0 {
+            self.playlist.next_song()
+        } else {
+            self.playlist.prev_song()
+        };
+        let Some(song) = song else {
+            self.status = Some("The playlist is empty".into());
+            return;
+        };
+        let focus = self.perf.focus_instance;
+        self.load_song(focus, &song);
+        self.save_playlist();
+    }
+
+    /// Load one playlist entry into the focused instance (the panel's
+    /// ▶ button): the entry becomes the current one.
+    fn load_playlist_entry(&mut self, i: usize) {
+        let Some(entry) = self.playlist.entries.get(i).cloned() else {
+            return;
+        };
+        self.playlist.current = Some(i);
+        let focus = self.perf.focus_instance;
+        self.load_song(focus, &entry.to_song());
+        self.save_playlist();
+    }
+
+    /// Start a take (native only): the mixed output of both instances
+    /// to `recordings/live-pa-rec-NNN.wav`. The playing tracks mark
+    /// the take's start.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn start_rec(&mut self) {
+        let slot = self.perf.audio.as_ref().and_then(|a| a.slot());
+        let Some(slot) = slot else {
+            self.status = Some("Rec needs the audio up".into());
+            return;
+        };
+        match Recorder::start(&self.recordings_dir, &slot) {
+            Ok(rec) => {
+                for id in [DeckId::A, DeckId::B] {
+                    if self.state.deck(id).playing
+                        && let Some(title) = self.state.deck(id).title.clone()
+                    {
+                        rec.mark(&title);
+                    }
+                }
+                self.rec = Some(rec);
+                self.status = Some("Recording…".into());
+            }
+            Err(e) => self.status = Some(e),
+        }
+    }
+
+    /// Stop the take (native only): the stats land on the status line.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn stop_rec(&mut self) {
+        if let Some(rec) = self.rec.take() {
+            let stats = rec.stop();
+            self.status = Some(match stats.error {
+                Some(e) => format!("Rec stopped with an error: {e}"),
+                None => format!(
+                    "Recorded {} — {} frames, {} clipped, {} dropped, {} tracks",
+                    stats.path.display(),
+                    stats.frames,
+                    stats.clipped,
+                    stats.dropped,
+                    stats.marks
+                ),
+            });
+        }
     }
 
     /// The collection step: the previous/next song into an instance.
@@ -322,9 +465,19 @@ impl LiveApp {
                 let playing = !self.state.deck(id).playing;
                 self.set_perf_playing(id, playing);
             }
-            // the VOLUME fader: the instance's master volume
+            // the VOLUME fader: the instance's mix volume (the deck
+            // gain — the engine's own master stays untouched)
             MidiAction::Gain(id, v) => {
-                self.perf.instance(id).send(Command::Master(v));
+                self.state.deck_mut(id).gain = v as f32 / 127.0;
+            }
+            // the CUE button: pre-listen the instance (split cue); a
+            // second press un-cues, cueing one un-cues the other
+            MidiAction::Cue(id) => {
+                self.state.cue = if self.state.cue == Some(id) {
+                    None
+                } else {
+                    Some(id)
+                };
             }
             MidiAction::Nudge(id, step) => {
                 self.nudge(id, step);
@@ -380,7 +533,43 @@ impl LiveApp {
             }
             DjControl::Gain(id) => {
                 let id = pa_id(id);
-                self.perf.instance(id).send(Command::Master(value));
+                self.state.deck_mut(id).gain = value as f32 / 127.0;
+            }
+            DjControl::Cue(id) => {
+                let id = pa_id(id);
+                if press {
+                    self.state.cue = if self.state.cue == Some(id) {
+                        None
+                    } else {
+                        Some(id)
+                    };
+                }
+            }
+            // the playlist steps (Elton 10/12: MIDI Learn for the
+            // playlist): no deck — they act on the focused instance
+            DjControl::PlaylistNext => {
+                if press {
+                    self.step_playlist(1);
+                }
+            }
+            DjControl::PlaylistPrev => {
+                if press {
+                    self.step_playlist(-1);
+                }
+            }
+            // the per-instance EQ (Elton 10/12): the knob 0..127 maps
+            // to 0..2, so 64 is about flat
+            DjControl::EqLow(id) => {
+                let id = pa_id(id);
+                self.state.deck_mut(id).eq[0] = value as f32 / 127.0 * 2.0;
+            }
+            DjControl::EqMid(id) => {
+                let id = pa_id(id);
+                self.state.deck_mut(id).eq[1] = value as f32 / 127.0 * 2.0;
+            }
+            DjControl::EqHigh(id) => {
+                let id = pa_id(id);
+                self.state.deck_mut(id).eq[2] = value as f32 / 127.0 * 2.0;
             }
             DjControl::LoadPrev(id) => {
                 let id = pa_id(id);
@@ -417,9 +606,9 @@ impl LiveApp {
                     self.nudge(id, 1);
                 }
             }
-            // no cue, no crossfader in Live PA; Master is the
-            // header's master gain
-            DjControl::Cue(_) | DjControl::Xfade => {}
+            // no crossfader in Live PA; Master is the header's
+            // master gain
+            DjControl::Xfade => {}
             DjControl::Master => {
                 self.state.master = value as f32 / 127.0;
             }
@@ -430,7 +619,9 @@ impl LiveApp {
     /// the BPM, the bar/time, and a "synced" mark when the instance
     /// follows the master tempo. No SYNC button (the sync is a
     /// mechanism, never a button — the header has the one Re-sync);
-    /// the prev/next song buttons live in the song list.
+    /// the prev/next song buttons live in the song list. Below the row:
+    /// the volume slider, the EQ sliders (native only — the web graph
+    /// has no filter stage), the CUE button and the thin wave strip.
     fn ui_transport(&mut self, ui: &mut Ui, id: DeckId) {
         let deck = self.state.deck(id);
         let title = deck.title.clone().unwrap_or_else(|| "— empty —".into());
@@ -470,6 +661,84 @@ impl LiveApp {
                 ui.label("synced");
             }
         });
+        ui.horizontal(|ui| {
+            ui.label("Vol");
+            let mut gain = self.state.deck(id).gain;
+            if ui
+                .add(egui::Slider::new(&mut gain, 0.0..=1.0).show_value(false))
+                .on_hover_text("The instance's mix volume")
+                .changed()
+            {
+                self.state.deck_mut(id).gain = gain;
+            }
+            // the 3-band EQ (native only — the web graph ignores the EQ)
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                for (label, band) in [("Low", 0), ("Mid", 1), ("High", 2)] {
+                    ui.label(label);
+                    let mut eq = self.state.deck(id).eq[band];
+                    if ui
+                        .add(egui::Slider::new(&mut eq, 0.0..=2.0).show_value(false))
+                        .on_hover_text(format!("{label} EQ: 0 cuts, 1 flat, 2 is +6 dB"))
+                        .changed()
+                    {
+                        self.state.deck_mut(id).eq[band] = eq;
+                    }
+                }
+            }
+            // CUE: pre-listen the instance (split cue)
+            let cued = self.state.cue == Some(id);
+            if ui
+                .selectable_label(cued, "CUE")
+                .on_hover_text("Pre-listen this instance (split cue)")
+                .clicked()
+            {
+                self.state.cue = if cued { None } else { Some(id) };
+            }
+            if self.loading[id.index()] {
+                ui.label("Loading…");
+            }
+        });
+        self.ui_wave(ui, id);
+    }
+
+    /// The thin wave strip (Elton 10/12): 96 columns, the played
+    /// portion brighter, a white playhead line at the deck's tick.
+    fn ui_wave(&self, ui: &mut Ui, id: DeckId) {
+        let deck = self.state.deck(id);
+        let wave = &deck.wave;
+        let (rect, _) =
+            ui.allocate_exact_size(egui::vec2(ui.available_width(), 28.0), egui::Sense::hover());
+        let painter = ui.painter_at(rect);
+        painter.rect_filled(rect, 0.0, egui::Color32::from_rgb(0x1a, 0x1a, 0x1a));
+        let played = wave.col_of(deck.tick);
+        for c in 0..WAVE_COLS {
+            let peak = wave.peak(c);
+            if peak <= 0.0 {
+                continue;
+            }
+            let x0 = rect.min.x + rect.width() * c as f32 / WAVE_COLS as f32;
+            let x1 = rect.min.x + rect.width() * (c + 1) as f32 / WAVE_COLS as f32;
+            let color = if c <= played {
+                egui::Color32::from_rgb(0x4a, 0x9e, 0xff)
+            } else {
+                egui::Color32::from_rgb(0x55, 0x55, 0x55)
+            };
+            let h = peak.clamp(0.0, 1.0) * rect.height();
+            painter.rect_filled(
+                egui::Rect::from_min_max(
+                    egui::pos2(x0, rect.center().y - h / 2.0),
+                    egui::pos2(x1, rect.center().y + h / 2.0),
+                ),
+                0.0,
+                color,
+            );
+        }
+        let px = rect.min.x + rect.width() * played as f32 / WAVE_COLS as f32;
+        painter.line_segment(
+            [egui::pos2(px, rect.min.y), egui::pos2(px, rect.max.y)],
+            egui::Stroke::new(1.0, egui::Color32::WHITE),
+        );
     }
 
     /// The song list (LOAD from the online catalog): a search box, a
@@ -541,6 +810,25 @@ impl LiveApp {
             .collect();
         songs.sort_by_key(|s| s.title.clone().unwrap_or_else(|| s.path.clone()));
         songs.truncate(200);
+        // one list per instance, side by side (Elton 10/12): a click
+        // on the title loads into that instance, "+" adds to the
+        // playlist — the two lists load independently
+        ui.columns(2, |columns| {
+            self.ui_song_column(&mut columns[0], DeckId::A, &songs);
+            self.ui_song_column(&mut columns[1], DeckId::B, &songs);
+        });
+    }
+
+    /// One instance's song list: click the title to load into that
+    /// instance, "+" to add the song to the playlist.
+    fn ui_song_column(&mut self, ui: &mut Ui, id: DeckId, songs: &[&CatalogSong]) {
+        let now = self
+            .state
+            .deck(id)
+            .title
+            .clone()
+            .unwrap_or_else(|| "— empty —".into());
+        ui.label(format!("Instance {} — {now}", id.name()));
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
@@ -554,22 +842,117 @@ impl LiveApp {
                         s.title.clone().unwrap_or_else(|| s.path.clone())
                     );
                     ui.horizontal(|ui| {
-                        if ui.button("A").clicked() {
+                        if ui
+                            .button(label)
+                            .on_hover_text(format!("Load into instance {}", id.name()))
+                            .clicked()
+                        {
                             let song = (*s).clone();
-                            self.load_song(DeckId::A, &song);
+                            self.load_song(id, &song);
                         }
-                        if ui.button("B").clicked() {
+                        if ui
+                            .button("+")
+                            .on_hover_text("Add to the playlist")
+                            .clicked()
+                        {
                             let song = (*s).clone();
-                            self.load_song(DeckId::B, &song);
+                            self.playlist.add(&song);
+                            self.save_playlist();
                         }
-                        ui.label(label);
                     });
                 }
             });
     }
 
+    /// The operator's playlist (Elton 10/12): the rows, with ▶ to load
+    /// into the focused instance, ↑/↓ to reorder, ✕ to remove.
+    fn ui_playlist(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            ui.label("Playlist");
+            if ui
+                .button("＋ focused")
+                .on_hover_text("Add the focused instance's song to the playlist")
+                .clicked()
+            {
+                let focus = self.perf.focus_instance;
+                if let Some(path) = self.state.deck(focus).catalog_path.clone()
+                    && let Some(cat) = self.catalog.clone()
+                    && let Some(song) = cat.songs.iter().find(|s| s.path == path)
+                {
+                    self.playlist.add(song);
+                    self.save_playlist();
+                } else {
+                    self.status = Some("The focused instance has no song to add".into());
+                }
+            }
+            if ui
+                .button("Next ›")
+                .on_hover_text("Next in the playlist (N)")
+                .clicked()
+            {
+                self.step_playlist(1);
+            }
+            if ui
+                .button("‹ Prev")
+                .on_hover_text("Previous in the playlist (P)")
+                .clicked()
+            {
+                self.step_playlist(-1);
+            }
+            if ui
+                .button("Clear")
+                .on_hover_text("Empty the playlist")
+                .clicked()
+            {
+                self.playlist.clear();
+                self.save_playlist();
+            }
+            if ui.button("✕").clicked() {
+                self.show_playlist = false;
+            }
+        });
+        let n = self.playlist.entries.len();
+        for i in 0..n {
+            let Some(entry) = self.playlist.entries.get(i).cloned() else {
+                continue;
+            };
+            let current = self.playlist.current == Some(i);
+            let label = if current {
+                format!("▶ {}", entry.display())
+            } else {
+                entry.display()
+            };
+            ui.horizontal(|ui| {
+                if ui
+                    .button("▶")
+                    .on_hover_text("Load into the focused instance")
+                    .clicked()
+                {
+                    self.load_playlist_entry(i);
+                }
+                ui.label(label);
+                if ui.button("↑").on_hover_text("Move up").clicked() {
+                    self.playlist.move_up(i);
+                    self.save_playlist();
+                }
+                if ui.button("↓").on_hover_text("Move down").clicked() {
+                    self.playlist.move_down(i);
+                    self.save_playlist();
+                }
+                if ui.button("✕").on_hover_text("Remove").clicked() {
+                    self.playlist.remove(i);
+                    self.save_playlist();
+                }
+            });
+        }
+        if n == 0 {
+            ui.label("Empty — add songs with + from the song lists, or ＋ focused.");
+        }
+    }
+
     /// The BCD LED inputs for this frame (native, performance mode):
-    /// either instance playing, the focused instrument, the focus.
+    /// the two instances' play and sync states, the playlist's next
+    /// track, the focused instrument, the focus.
     #[cfg(not(target_arch = "wasm32"))]
     fn led_inputs(&self) -> orb_live_pa::bcd::LedInputs {
         use orb_live_pa::bcd::BcdFocus;
@@ -593,6 +976,11 @@ impl LiveApp {
             flash_reloop_b: BcdFocus::flashed(focus.last_retrigger_all, now),
             flash_sync_a: BcdFocus::flashed(focus.last_resync, now),
             playing: self.perf.snapshot(DeckId::A).playing || self.perf.snapshot(DeckId::B).playing,
+            playing_a: self.perf.snapshot(DeckId::A).playing,
+            playing_b: self.perf.snapshot(DeckId::B).playing,
+            synced_a: self.state.deck(DeckId::A).synced,
+            synced_b: self.state.deck(DeckId::B).synced,
+            playlist_next: self.playlist.has_next(),
             recording: snap.recording,
             song_mode: snap.song_mode,
             pcf_on: snap.mixer.pcf_id != 0,
@@ -600,10 +988,117 @@ impl LiveApp {
             ..Default::default()
         }
     }
+
+    /// The fullscreen performance view (Elton 10/12): big BPM and time,
+    /// readable from afar — the title, the BPM, the bar/time, the wave
+    /// strip per instance, and the master tempo, the playlist's
+    /// current/next, and the Rec state at the bottom. The racks hide.
+    fn ui_performance(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            for id in [DeckId::A, DeckId::B] {
+                let deck = self.state.deck(id);
+                let title = deck.title.clone().unwrap_or_else(|| "— empty —".into());
+                let (bar, total) = deck.bar();
+                let (elapsed, remaining) = deck.times();
+                ui.vertical(|ui| {
+                    ui.label(RichText::new(format!("Instance {}", id.name())).size(20.0));
+                    ui.label(RichText::new(title).size(28.0).strong());
+                    ui.label(
+                        RichText::new(format!("{:.1} BPM", deck.effective_bpm()))
+                            .size(64.0)
+                            .strong(),
+                    );
+                    ui.label(
+                        RichText::new(format!("bar {bar}/{total} · {elapsed} · -{remaining}"))
+                            .size(24.0),
+                    );
+                    ui.label(if deck.playing {
+                        "▶ playing"
+                    } else {
+                        "❚❚ stopped"
+                    });
+                });
+                self.ui_wave(ui, id);
+            }
+        });
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label(format!(
+                "Tempo {:.1} BPM",
+                self.master_tempo_milli as f32 / 1000.0
+            ));
+            let cur = self
+                .playlist
+                .current
+                .and_then(|i| self.playlist.entries.get(i))
+                .map(|e| e.display());
+            let next = self
+                .playlist
+                .entries
+                .get(self.playlist.current.map(|c| c + 1).unwrap_or(0))
+                .map(|e| e.display());
+            ui.label(format!(
+                "Playlist: {} → {}",
+                cur.unwrap_or_else(|| "—".into()),
+                next.unwrap_or_else(|| "—".into())
+            ));
+            #[cfg(not(target_arch = "wasm32"))]
+            if let Some(rec) = &self.rec {
+                let s = rec.elapsed().as_secs();
+                ui.label(format!("● REC {:02}:{:02}", s / 60, s % 60));
+            }
+            if ui.button("Exit (F / Esc)").clicked() {
+                self.show_performance = false;
+            }
+        });
+    }
 }
 
 impl eframe::App for LiveApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        // the fullscreen performance mode (Elton 10/12): the command
+        // goes out only when the mode changes
+        if self.fullscreen_sent != self.show_performance {
+            self.fullscreen_sent = self.show_performance;
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.show_performance));
+        }
+        // the keyboard shortcuts (Elton 10/12): N/P step the playlist,
+        // R toggles Rec, F toggles the performance mode — only when no
+        // widget has the focus, so typing in the search box does not
+        // trigger them
+        let no_focus = ui.memory(|m| m.focused().is_none());
+        let (key_next, key_prev, key_rec, key_perf, key_esc) = ui.input(|i| {
+            (
+                i.key_pressed(egui::Key::N),
+                i.key_pressed(egui::Key::P),
+                i.key_pressed(egui::Key::R),
+                i.key_pressed(egui::Key::F),
+                i.key_pressed(egui::Key::Escape),
+            )
+        });
+        if no_focus {
+            if key_next {
+                self.step_playlist(1);
+            }
+            if key_prev {
+                self.step_playlist(-1);
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            if key_rec {
+                if self.rec.is_some() {
+                    self.stop_rec();
+                } else {
+                    self.start_rec();
+                }
+            }
+            if key_perf {
+                self.show_performance = !self.show_performance;
+            }
+        }
+        if key_esc {
+            self.show_performance = false;
+        }
         // MIDI in (native only): drain the input into locals first (the
         // borrow ends), then apply — the actions need `&mut self`.
         #[cfg(not(target_arch = "wasm32"))]
@@ -727,6 +1222,63 @@ impl eframe::App for LiveApp {
             {
                 self.state.master = master;
             }
+            // Rec (native only — the mix tap is the native callback):
+            // ● Rec starts a take, ■ Stop ends it
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                if let Some(rec) = &self.rec {
+                    let s = rec.elapsed().as_secs();
+                    if ui
+                        .button(format!("■ Stop ({:02}:{:02})", s / 60, s % 60))
+                        .on_hover_text("Stop the take (R)")
+                        .clicked()
+                    {
+                        self.stop_rec();
+                    }
+                } else if ui
+                    .button("● Rec")
+                    .on_hover_text("Record the mix of both instances (R)")
+                    .clicked()
+                {
+                    self.start_rec();
+                }
+            }
+            // Auto Mix (Elton 10/12): a smooth 16-beat transition, the
+            // direction chosen, never guessed
+            if ui
+                .button("A→B")
+                .on_hover_text("Auto Mix from A to B (16 beats)")
+                .clicked()
+            {
+                match self.perf.start_auto_mix(&self.state, DeckId::A, DeckId::B) {
+                    Ok(()) => self.status = Some("Auto Mix A→B".into()),
+                    Err(e) => self.status = Some(e),
+                }
+            }
+            if ui
+                .button("B→A")
+                .on_hover_text("Auto Mix from B to A (16 beats)")
+                .clicked()
+            {
+                match self.perf.start_auto_mix(&self.state, DeckId::B, DeckId::A) {
+                    Ok(()) => self.status = Some("Auto Mix B→A".into()),
+                    Err(e) => self.status = Some(e),
+                }
+            }
+            if ui
+                .selectable_label(self.show_playlist, "Playlist")
+                .on_hover_text("The operator's playlist")
+                .clicked()
+            {
+                self.show_playlist = !self.show_playlist;
+            }
+            if ui
+                .selectable_label(self.show_performance, "Performance")
+                .on_hover_text("Fullscreen performance mode (F)")
+                .clicked()
+            {
+                self.show_performance = !self.show_performance;
+            }
             #[cfg(not(target_arch = "wasm32"))]
             {
                 let devices = self
@@ -746,10 +1298,17 @@ impl eframe::App for LiveApp {
         if let Some(s) = &self.status {
             ui.label(s);
         }
+        // the fullscreen performance view replaces the normal layout
+        // (the racks hide in it); Esc or F leaves it
+        if self.show_performance {
+            self.ui_performance(ui);
+            ui.ctx().request_repaint();
+            return;
+        }
         // the two transport rows
         self.ui_transport(ui, DeckId::A);
         self.ui_transport(ui, DeckId::B);
-        // the Learn panel (with the transport quick-learn)
+        // the Learn panel (with the transport and playlist quick-learn)
         if self.show_learn {
             ui.separator();
             #[cfg(not(target_arch = "wasm32"))]
@@ -760,6 +1319,7 @@ impl eframe::App for LiveApp {
                     self.learn.show(ui, r);
                     self.learn.show_transport_learn(ui, r, DeckId::A);
                     self.learn.show_transport_learn(ui, r, DeckId::B);
+                    self.learn.show_playlist_learn(ui, r);
                 } else {
                     ui.label("MIDI Learn needs a MIDI input (native only).");
                 }
@@ -768,6 +1328,11 @@ impl eframe::App for LiveApp {
             {
                 ui.label("MIDI Learn needs a MIDI input (native only).");
             }
+        }
+        // the operator's playlist
+        if self.show_playlist {
+            ui.separator();
+            self.ui_playlist(ui);
         }
         // the song list
         if self.show_songs {

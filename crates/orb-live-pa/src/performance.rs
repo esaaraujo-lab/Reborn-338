@@ -57,6 +57,7 @@ use orb_ui::skin::{Ctl, Frame, Layout, Skin};
 use crate::bcd::{BcdFocus, BcdInstrument, FxParam, fx_bank};
 use crate::deck::{DeckId, LivePa};
 use crate::midi::MidiAction;
+use crate::wave::WavePrecompute;
 
 /// The tempo bounds the drain sends (milli-BPM), as in `DjEngines`.
 const SEND_MIN_MILLI: u32 = 20_000;
@@ -339,7 +340,32 @@ pub struct PerfMode {
     pub enter_warning: Option<String>,
     /// The shared skin (the Modern skin).
     pub skin: Arc<dyn Skin>,
+    /// The waveform pre-compute per instance (Elton 10/12: a thin wave
+    /// per instance): stepped a slice per frame, `None` once done or
+    /// when the load had no audio to build it from.
+    wave_pre: [Option<WavePrecompute>; 2],
+    /// An Auto Mix in flight (`None`: none): `from` fades out while
+    /// `to` fades in over [`AUTO_MIX_BEATS`] beats at the master tempo.
+    auto_mix: Option<AutoMix>,
+    /// The Auto Mix's per-instance gain multipliers (1.0 outside a mix).
+    auto_gain: [f32; 2],
+    /// The last frame an Auto Mix advanced (the wall clock the beats
+    /// are counted from).
+    auto_mix_last: Option<web_time::Instant>,
 }
+
+/// An Auto Mix in flight: `from` fades out, `to` fades in, over
+/// [`AUTO_MIX_BEATS`] beats at the master tempo (16 beats is 8 s at
+/// 120 BPM — long enough to blend, short enough to stay deliberate).
+pub struct AutoMix {
+    from: DeckId,
+    to: DeckId,
+    /// Beats elapsed in the transition.
+    beats: f32,
+}
+
+/// The Auto Mix's length in beats.
+pub const AUTO_MIX_BEATS: f32 = 16.0;
 
 impl Default for PerfMode {
     fn default() -> Self {
@@ -361,6 +387,10 @@ impl PerfMode {
             key_synth: false,
             enter_warning: None,
             skin: orb_ui::skin::svg::modern(),
+            wave_pre: [None, None],
+            auto_mix: None,
+            auto_gain: [1.0, 1.0],
+            auto_mix_last: None,
         }
     }
 
@@ -502,6 +532,12 @@ impl PerfMode {
             self.instance(id).link = None;
         }
         self.last_tempo = [0, 0];
+        // the pre-computes die with the audio (their engines render
+        // offline from the same tables); an Auto Mix in flight ends
+        self.wave_pre = [None, None];
+        self.auto_mix = None;
+        self.auto_gain = [1.0, 1.0];
+        self.auto_mix_last = None;
     }
 
     /// Load a song into an instance (the song-list path): the engine
@@ -518,7 +554,17 @@ impl PerfMode {
         catalog_path: Option<String>,
     ) -> Result<(), String> {
         let deck = crate::deck::Deck::loaded(id, &song, title.clone());
+        // the wave pre-compute (Elton 10/12: a thin wave per instance):
+        // the song rendered offline into the deck's wave, a slice per
+        // frame — skipped when the audio is down (the tables live on
+        // it) or the song refuses; the live peaks still fill the wave
+        // as the deck plays
+        let wave_pre = self
+            .audio
+            .as_ref()
+            .and_then(|a| WavePrecompute::new(a.tables(), samples.clone(), &song, deck.total_bars));
         self.instance(id).load(song, samples, title, catalog_path)?;
+        self.wave_pre[id.index()] = wave_pre;
         *state.deck_mut(id) = deck;
         let other = id.other();
         if state.deck(other).is_loaded() && state.deck(other).effective_bpm() > 0.0 {
@@ -529,16 +575,69 @@ impl PerfMode {
     }
 
     /// The mix the audio callback applies: the two instances' gains at a
-    /// fixed center (no crossfader — `xfade: 0.5`, both gains 1.0), the
-    /// master. Both instances are always audible, at the same level.
-    pub fn fixed_mix(master: f32) -> DjMix {
+    /// fixed center (no crossfader — `xfade: 0.5`, both gains at their
+    /// deck gain), the master, the split cue and the per-instance EQs.
+    /// The Auto Mix's gains ride on top of the deck gains while a mix
+    /// is in flight.
+    pub fn live_mix(&self, state: &LivePa) -> DjMix {
         DjMix {
             xfade: 0.5,
-            gain_a: 1.0,
-            gain_b: 1.0,
-            master,
-            split_cue: false,
-            cue_deck: None,
+            gain_a: state.deck_a.gain * self.auto_gain[DeckId::A.index()],
+            gain_b: state.deck_b.gain * self.auto_gain[DeckId::B.index()],
+            master: state.master,
+            split_cue: state.cue.is_some(),
+            cue_deck: state.cue.map(|id| match id {
+                DeckId::A => orb_player::dj::DeckId::A,
+                DeckId::B => orb_player::dj::DeckId::B,
+            }),
+            eq_a: state.deck_a.eq,
+            eq_b: state.deck_b.eq,
+        }
+    }
+
+    /// Start an Auto Mix from `from` to `to` (Elton 10/12: a smooth
+    /// transition between the instances): `to` must have a song loaded,
+    /// and starts playing if it is not; the mix runs 16 beats at the
+    /// master tempo, then stops `from`. An error leaves no mix running.
+    pub fn start_auto_mix(
+        &mut self,
+        state: &LivePa,
+        from: DeckId,
+        to: DeckId,
+    ) -> Result<(), String> {
+        if !state.deck(to).is_loaded() {
+            return Err(format!("{} has no song to mix to", to.name()));
+        }
+        if !state.deck(to).playing {
+            self.instance(to).send(Command::Play);
+        }
+        self.auto_mix = Some(AutoMix {
+            from,
+            to,
+            beats: 0.0,
+        });
+        self.auto_gain = [1.0, 1.0];
+        self.auto_mix_last = None;
+        Ok(())
+    }
+
+    /// Advance the Auto Mix in flight by `beats` (the pure step: the
+    /// frame counts the beats from the wall clock and the master tempo).
+    /// At the end `from` stops and the gains reset — the mix is over.
+    fn step_auto_mix(&mut self, beats: f32) {
+        let Some(mix) = self.auto_mix.as_mut() else {
+            return;
+        };
+        mix.beats += beats;
+        let t = (mix.beats / AUTO_MIX_BEATS).clamp(0.0, 1.0);
+        self.auto_gain[mix.from.index()] = 1.0 - t;
+        self.auto_gain[mix.to.index()] = t;
+        if t >= 1.0 {
+            let from = mix.from;
+            self.instance(from).send(Command::Stop);
+            self.auto_mix = None;
+            self.auto_gain = [1.0, 1.0];
+            self.auto_mix_last = None;
         }
     }
 
@@ -561,11 +660,22 @@ impl PerfMode {
         state.deck_b.tick = snap_b.tick.max(0) as u32;
         state.deck_a.playing = snap_a.playing;
         state.deck_b.playing = snap_b.playing;
-        // the live peak into the meter (the wave is an open Decide, so
-        // the frame does not fill it — see `memory/state.md`)
-        for (deck, snap) in [(&mut state.deck_a, &snap_a), (&mut state.deck_b, &snap_b)] {
+        // the live peak into the meter and the wave: the pre-compute
+        // renders a slice per frame into the wave, and the live peak
+        // fills the column the deck is playing in (Elton 10/12: a thin
+        // wave per instance, to see where you are in the track)
+        for (id, snap) in [(DeckId::A, &snap_a), (DeckId::B, &snap_b)] {
+            let deck = state.deck_mut(id);
+            let done = self.wave_pre[id.index()]
+                .as_mut()
+                .map(|pre| pre.step(&mut deck.wave))
+                .unwrap_or(false);
+            if done {
+                self.wave_pre[id.index()] = None;
+            }
             let peak = snap.master_meters.iter().max().copied().unwrap_or(0) as f32 / 127.0;
             deck.meter = peak;
+            deck.wave.push_peak(peak, deck.tick);
         }
         // the master tempo: the clock owns it when one is following, else
         // the master instance's tempo knob (adopted from its snapshot)
@@ -596,9 +706,22 @@ impl PerfMode {
                 self.last_tempo[id.index()] = tempo;
             }
         }
-        // the mix: fixed at center — both instances at the same level —
-        // the master, the racks' own mixers already inside each engine
-        let mix = Self::fixed_mix(state.master);
+        // the Auto Mix in flight: the beats since the last frame at
+        // the master tempo (the pure step below does the fade)
+        if self.auto_mix.is_some() {
+            let now = web_time::Instant::now();
+            let dt = self
+                .auto_mix_last
+                .map(|t| now.duration_since(t).as_secs_f32())
+                .unwrap_or(0.0);
+            self.auto_mix_last = Some(now);
+            let beats = dt * (*master_tempo_milli as f32 / 1000.0) / 60.0;
+            self.step_auto_mix(beats);
+        }
+        // the mix: fixed at center — both instances at their deck gain —
+        // the master, the cue and the per-instance EQs; the racks' own
+        // mixers already inside each engine
+        let mix = self.live_mix(state);
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(a) = self.audio.as_ref()
             && let Some(slot) = a.slot()
@@ -1094,17 +1217,44 @@ mod tests {
     }
 
     #[test]
-    fn fixed_mix_is_centered() {
+    fn live_mix_is_centered() {
         // the mix has no crossfader: both instances at the same level,
         // 1/sqrt(2) of master (equal power at center)
         let half = std::f32::consts::FRAC_1_SQRT_2;
-        let (a, b) = PerfMode::fixed_mix(1.0).deck_gains();
+        let perf = PerfMode::new();
+        let state = LivePa::default();
+        let (a, b) = perf.live_mix(&state).deck_gains();
         assert!((a - half).abs() < 1e-6);
         assert!((b - half).abs() < 1e-6);
         // the master scales both together
-        let (a, b) = PerfMode::fixed_mix(0.5).deck_gains();
+        let state = LivePa {
+            master: 0.5,
+            ..LivePa::default()
+        };
+        let (a, b) = perf.live_mix(&state).deck_gains();
         assert!((a - half * 0.5).abs() < 1e-6);
         assert!((b - half * 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn auto_mix_fades_and_stops_the_source() {
+        let mut perf = PerfMode::new();
+        let state = LivePa::default();
+        // no song on B: the mix refuses, and nothing runs
+        assert!(perf.start_auto_mix(&state, DeckId::A, DeckId::B).is_err());
+        assert!(perf.auto_mix.is_none());
+        let mut state = LivePa::default();
+        state.deck_b.title = Some("B".into());
+        perf.start_auto_mix(&state, DeckId::A, DeckId::B)
+            .expect("B is loaded");
+        assert_eq!(perf.auto_gain, [1.0, 1.0]);
+        perf.step_auto_mix(AUTO_MIX_BEATS / 2.0);
+        assert!((perf.auto_gain[0] - 0.5).abs() < 1e-6);
+        assert!((perf.auto_gain[1] - 0.5).abs() < 1e-6);
+        assert!(perf.auto_mix.is_some());
+        perf.step_auto_mix(AUTO_MIX_BEATS / 2.0);
+        assert!(perf.auto_mix.is_none());
+        assert_eq!(perf.auto_gain, [1.0, 1.0]);
     }
 
     #[test]

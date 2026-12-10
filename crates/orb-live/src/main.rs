@@ -6,7 +6,7 @@
 //!
 //! The window opens on the two Reborn instances; the catalog fetches in
 //! the background, the learned map loads from `$LIVE_DIR` (else
-//! `$HOME/.config/live`).
+//! `$HOME/.config/live`, else `%APPDATA%\live` on Windows).
 
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 

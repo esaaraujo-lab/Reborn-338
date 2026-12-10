@@ -3744,6 +3744,8 @@ dependencies = [
  "orb-ui",
  "rbm",
  "rbs",
+ "rtrb 0.4.1",
+ "serde",
  "serde_json",
  "ureq",
  "wasm-bindgen",

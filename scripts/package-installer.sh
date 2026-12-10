@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x64|arm64>-setup.exe, the NSIS installer of
-# OpenRB-338 and orb for a Windows target (task-111; the version is the UTC build time,
+# OpenRB-338, orb and live (Live PA, the live performance app) for a Windows target (task-111; the version is the UTC build time,
 # scripts/version.sh).
 #
 #   scripts/package-installer.sh x86_64-pc-windows-msvc|aarch64-pc-windows-msvc
@@ -34,7 +34,7 @@ version=$("$root/scripts/version.sh")
 
 [ -n "${SKIP_BUILD:-}" ] || "$root/scripts/build.sh" "$target"
 bin=$dist/$target/bin
-for f in OpenRB-338.exe orb.exe orb-play.exe; do
+for f in OpenRB-338.exe orb.exe orb-play.exe live.exe; do
     [ -f "$bin/$f" ] || { echo "missing $bin/$f (run scripts/build.sh $target)" >&2; exit 1; }
 done
 plugins=$dist/$target/plugins
@@ -64,7 +64,9 @@ A reimplementation of the audio engine of Propellerhead ReBirth RB-338 2.01.
 It needs no file of the original program: the standard drum kit is built in.
 
 OpenRB-338.exe is the desktop app (Start menu: OpenRB-338). orb.exe is the command line tool, and orb-play.exe
-the player that "orb play" runs (keep it next to orb.exe):
+the player that "orb play" runs (keep it next to orb.exe). live.exe is Live PA, the live
+performance app: two Reborn instances to play live, with MIDI Clock Sync, MIDI Learn and the
+BCD3000/BCD2000 map (Start menu: Live PA; the learned map lives in %APPDATA%\\live\\learn.json):
 
   orb render SONG.rbs -o SONG.flac    render a song to FLAC, Ogg Vorbis or WAV
   orb --help                          all commands
@@ -101,7 +103,7 @@ crlf "$stage/readme.in" "$stage/README.txt"
 rm "$stage/readme.in"
 # NSIS stores the time of every file it packs: copy all of them here and give them the build
 # time, so two runs of one build make the same installer (BSD date -r, GNU date -d)
-cp "$bin/OpenRB-338.exe" "$bin/orb.exe" "$bin/orb-play.exe" "$root/scripts/installer/path.ps1" "$stage/"
+cp "$bin/OpenRB-338.exe" "$bin/orb.exe" "$bin/orb-play.exe" "$bin/live.exe" "$root/scripts/installer/path.ps1" "$stage/"
 # the plugin bundles (Fase 5): five .vst3 folders on Windows
 mkdir "$stage/plugins"
 for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do

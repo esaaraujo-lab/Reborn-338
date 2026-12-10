@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg for one macOS target (the
 # version is the UTC build time, scripts/version.sh; task-110, task-136): a single-architecture
-# OpenRB-338.app with the CLI inside, the five VST3 plugin bundles in a VST3 folder, an
+# OpenRB-338.app with the CLI inside, a Live PA.app (the Live PA standalone app, the `live`
+# binary as its executable), the five VST3 plugin bundles in a VST3 folder, an
 # /Applications link for drag-install, the license and a readme. One image per architecture,
 # Apple silicon and Intel; there is no universal binary. The .dmg is the macOS installer:
 # standalone and plugins in the same image (the plugin .pkg installer is gone, removed
@@ -34,7 +35,7 @@ if [ -z "${SKIP_BUILD:-}" ]; then
     "$root/scripts/build.sh" "$target"
 fi
 
-for b in orb orb-play OpenRB-338; do
+for b in orb orb-play OpenRB-338 live; do
     [ -f "$out/bin/$b" ] || { echo "missing $out/bin/$b" >&2; exit 1; }
     archs=$(lipo -archs "$out/bin/$b")
     [ "$archs" = "$arch" ] || { echo "$b is not $arch only: $archs" >&2; exit 1; }
@@ -55,6 +56,65 @@ stage=$out/stage
 rm -rf "$stage"
 mkdir -p "$stage"
 "$root/scripts/macos-app.sh" "$stage" "$out/bin/OpenRB-338" "$out/bin/orb" "$out/bin/orb-play"
+# Live PA.app: the Live PA standalone app as a second bundle in the same image (the `live`
+# binary is its executable; drag it onto Applications next to OpenRB-338.app). It reuses the
+# OpenRB-338 icon — a second icon would need new art, and the two apps are one release — and
+# the same ad-hoc signature (Apple silicon refuses an unsigned bundle). The bundle id is the
+# main app's with `.livepa`, the version the same build time; LSMinimumSystemVersion is read
+# from the live binary the same way macos-app.sh reads it from the UI binary.
+live_app="$stage/Live PA.app"
+mkdir -p "$live_app/Contents/MacOS" "$live_app/Contents/Resources"
+cp -p "$out/bin/live" "$live_app/Contents/MacOS/live"
+chmod 755 "$live_app/Contents/MacOS/live"
+cp "$stage/OpenRB-338.app/Contents/Resources/OpenRB-338.icns" \
+    "$live_app/Contents/Resources/OpenRB-338.icns"
+live_minos=$(otool -l "$live_app/Contents/MacOS/live" | awk '
+    $1 == "minos" { print $2 }
+    $1 == "cmd" && $2 == "LC_VERSION_MIN_MACOSX" { want = 1 }
+    want && $1 == "version" { print $2; want = 0 }' | sort -V | tail -1)
+[ -n "$live_minos" ] || { echo "no minos in the Mach-O headers of $out/bin/live" >&2; exit 1; }
+cat > "$live_app/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>live</string>
+    <key>CFBundleIconFile</key>
+    <string>OpenRB-338</string>
+    <key>CFBundleIdentifier</key>
+    <string>net.emphased.openrb338.livepa</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Live PA</string>
+    <key>CFBundleDisplayName</key>
+    <string>Live PA</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$version</string>
+    <key>CFBundleVersion</key>
+    <string>$version</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.music</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>$live_minos</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright (C) 2026 the OpenRB-338 authors. GPL-3.0-only.</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+</dict>
+</plist>
+EOF
+plutil -lint "$live_app/Contents/Info.plist" >/dev/null
+codesign --force --sign - "$live_app/Contents/MacOS/live"
+codesign --force --sign - "$live_app"
+codesign --verify --deep --strict "$live_app"
 ln -s /Applications "$stage/Applications"
 cp "$root/LICENSE" "$stage/LICENSE"
 # the VST3 plugins: the five bundles, with a readme on how to install and allow them
@@ -81,31 +141,35 @@ in Terminal, for each bundle you use:
 Allowing the app with "Allow OpenRB-338.command" does not cover the plugins: allow
 each plugin once, the same way.
 EOF
-# Gatekeeper helper: installs the app into /Applications (if not there yet), removes
+# Gatekeeper helper: installs the apps into /Applications (if not there yet), removes
 # the quarantine attribute, and opens Privacy & Security, so macOS stops refusing the
-# app. Double-click it in the image; it asks for the administrator password to copy.
+# apps. Double-click it in the image; it asks for the administrator password to copy.
+# It covers both apps of the image (OpenRB-338.app and Live PA.app). The VST3 plugins
+# in the VST3 folder need the same treatment once each (see VST3/README.txt).
 cat > "$stage/Allow OpenRB-338.command" <<'EOF'
 #!/bin/bash
-# Allow OpenRB-338: copies the app to /Applications (if not there yet), removes the
-# quarantine attribute, and opens Privacy & Security, so macOS stops refusing the app
-# ("cannot be opened because the developer cannot be verified"). Double-click this
-# file in the image. The VST3 plugins in the VST3 folder need the same treatment once
-# each (see VST3/README.txt).
+# Allow OpenRB-338 and Live PA: copies the apps to /Applications (if not there yet),
+# removes the quarantine attribute, and opens Privacy & Security, so macOS stops
+# refusing the apps ("cannot be opened because the developer cannot be verified").
+# Double-click this file in the image. The VST3 plugins in the VST3 folder need the
+# same treatment once each (see VST3/README.txt).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-app="/Applications/OpenRB-338.app"
-if [ ! -e "$app" ]; then
-    echo "copying OpenRB-338.app to /Applications (needs your administrator password)"
-    sudo cp -R "$here/OpenRB-338.app" "$app" || {
-        echo "could not copy: drag OpenRB-338.app onto Applications yourself, then run this again" >&2
-    }
-fi
-if [ -e "$app" ]; then
-    echo "removing quarantine from $app"
-    xattr -dr com.apple.quarantine "$app"
-fi
+for name in "OpenRB-338.app" "Live PA.app"; do
+    app="/Applications/$name"
+    if [ ! -e "$app" ]; then
+        echo "copying $name to /Applications (needs your administrator password)"
+        sudo cp -R "$here/$name" "$app" || {
+            echo "could not copy: drag $name onto Applications yourself, then run this again" >&2
+        }
+    fi
+    if [ -e "$app" ]; then
+        echo "removing quarantine from $app"
+        xattr -dr com.apple.quarantine "$app"
+    fi
+done
 open "x-apple.systempreferences:com.apple.preference.security"
-echo "Done. Open OpenRB-338 from /Applications."
+echo "Done. Open OpenRB-338 or Live PA from /Applications."
 EOF
 chmod +x "$stage/Allow OpenRB-338.command"
 cat > "$stage/README.txt" <<EOF
@@ -116,9 +180,14 @@ A reimplementation of the audio engine of Propellerhead ReBirth RB-338 2.01.
 Install: drag OpenRB-338.app onto Applications. It needs no file of the original program (the
 standard drum kit is built in). This image is for $desc.
 
+Live PA is in this image too, as Live PA.app: two Reborn instances to play live, with MIDI
+Clock Sync, MIDI Learn and the BCD3000/BCD2000 map. Drag it onto Applications next to
+OpenRB-338.app. It keeps its learned MIDI map in ~/.config/live/learn.json (or \$LIVE_DIR).
+"Allow OpenRB-338.command" in this image covers both apps.
+
 The app is not signed or notarized, so macOS blocks it the first time ("cannot be opened because
 the developer cannot be verified"). Pick one:
-  - Double-click "Allow OpenRB-338.command" in this image: it copies the app to
+  - Double-click "Allow OpenRB-338.command" in this image: it copies the apps to
     /Applications, removes the quarantine attribute, and opens Privacy & Security.
   - macOS 15 (Sequoia) and newer: open the app once (it is refused), then System Settings >
     Privacy & Security, scroll to Security, click "Open Anyway" for OpenRB-338 and confirm.
@@ -126,6 +195,7 @@ the developer cannot be verified"). Pick one:
   - macOS 14 and older: right-click the app, choose Open, then Open.
   - Any version, in Terminal:
         xattr -dr com.apple.quarantine /Applications/OpenRB-338.app
+        xattr -dr com.apple.quarantine "/Applications/Live PA.app"
 
 The VST3 plugins are in the VST3 folder of this image: the full rack and the four
 single-machine plugins. Copy the bundles to ~/Library/Audio/Plug-Ins/VST3 (just you) or

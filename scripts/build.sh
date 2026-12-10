@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the dist-profile binaries of orb (the CLI), orb-play (its player) and OpenRB-338 (orb-ui) for one target triple and
+# Builds the dist-profile binaries of orb (the CLI), orb-play (its player), OpenRB-338 (orb-ui)
+# and live (orb-live, the Live PA standalone app) for one target triple and
 # copies them to dist/<target>/bin/ (task-108). scripts/package.sh packs them.
 #
 #   scripts/build.sh TARGET
@@ -40,7 +41,11 @@ esac
 # The dist profile of Cargo.toml: fat LTO, one codegen unit, stripped (task-132). Its binaries
 # are in target/<target>/dist/.
 profile=dist
-cargo_args=(--profile "$profile" --locked --target "$target" -p orb-cli -p orb-play -p orb-ui -p orb-plugin)
+# live (orb-live) is the fourth binary: the Live PA standalone app (two Reborn instances,
+# MIDI Clock Sync, MIDI Learn, the BCD map). It links the same eframe/cpal/midir stack as
+# OpenRB-338, so no new system library: Linux needs libasound2-dev (midir's ALSA, already
+# installed by release.yml), Windows needs nothing extra (WinMM), macOS nothing extra.
+cargo_args=(--profile "$profile" --locked --target "$target" -p orb-cli -p orb-play -p orb-ui -p orb-live -p orb-plugin)
 target_dir=${CARGO_TARGET_DIR:-$root/target}
 
 build_docker() {
@@ -70,7 +75,7 @@ build_docker() {
         "$image" scripts/build.sh "$target"
     # the success line is only true when the files are on the host
     local b
-    for b in orb orb-play OpenRB-338; do
+    for b in orb orb-play OpenRB-338 live; do
         [ -f "$bin_dir/$b" ] || {
             echo "docker build finished but $bin_dir/$b is missing" >&2
             exit 1
@@ -166,7 +171,7 @@ case $os in
 esac
 
 mkdir -p "$bin_dir"
-for b in orb orb-play OpenRB-338; do
+for b in orb orb-play OpenRB-338 live; do
     cp "$target_dir/$target/$profile/$b$exe" "$bin_dir/$b$exe"
 done
 

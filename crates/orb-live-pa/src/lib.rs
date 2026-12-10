@@ -14,7 +14,9 @@
 //! `midi` (the MIDI Clock sync and the BCD map), `devices` (the
 //! plug-and-play device library), `bcd` (the BCD focus, FX bank and
 //! LEDs), `catalog` (the online song catalog), `wave` (the overview
-//! waveform — kept empty in the Live PA, an open Decide).
+//! waveform — a thin strip per instance, pre-computed at load), `playlist` (the
+//! operator's playlist, saved as JSON), `rec` (the Rec engine: the mixed
+//! output of both instances to a WAV file, native only).
 //!
 //! The old two-deck DJ app (`/live-pa/`) is gone (D-LIVE-1, Elton,
 //! 10/12/2026: "Substitui o antigo pelo Live PA novo") — its route
@@ -31,8 +33,8 @@
 //! - A failed mod download dropped the whole song. Here the song loads with the Standard kit and a
 //!   visible warning (Elton's order, 09/12 10:12).
 //! - The waveform was a thin bar at load. The whole Wave was pre-computed at load (F7's
-//!   `WavePrecompute`, ported to `wave.rs`) — but the Live PA does not draw it yet: the wave is an
-//!   open Decide (Elton has not answered whether he wants it), so the frame does not fill it.
+//!   `WavePrecompute`, ported to `wave.rs`) — the Live PA draws it as a thin strip per instance
+//!   (Elton 10/12: a thin wave per instance), stepped a slice per frame from `load_instance`.
 
 pub mod bcd;
 pub mod catalog;
@@ -40,4 +42,7 @@ pub mod deck;
 pub mod devices;
 pub mod midi;
 pub mod performance;
+pub mod playlist;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod rec;
 pub mod wave;

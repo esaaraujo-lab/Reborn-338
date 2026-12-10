@@ -88,6 +88,10 @@ pub enum MidiAction {
     /// SCRATCH held (NoteOn) or released (NoteOff): the jog rolls the
     /// position while held, the focus otherwise.
     Scratch(DeckId, bool),
+    /// CUE: pre-listen the instance (split cue — the master mono on the
+    /// left, the cued instance mono on the right). A second press
+    /// un-cues; cueing one instance un-cues the other.
+    Cue(DeckId),
     /// PITCH A: the master tempo, absolute, 0..127 →
     /// 60..200 BPM.
     MasterTempo(u8),
@@ -113,9 +117,9 @@ pub enum BcdModel {
 /// This is the live map: the hardware drives the racks — the PITCH
 /// faders are the master tempo and the shuffle, the rotaries and the FX
 /// Data bank act on the focused instrument, the buttons are focus/cue/
-/// loop/kill/scratch. The crossfader (CC 1) and the CUE buttons have no
-/// function in the Live PA (no crossfader, no cue), so they map to
-/// nothing.
+/// loop/kill/scratch, and the CUE buttons pre-listen their instance
+/// (split cue). The crossfader (CC 1) has no function in the Live PA
+/// (no crossfader), so it maps to nothing.
 pub fn bcd_action(model: BcdModel, m: &Message) -> Option<MidiAction> {
     match *m {
         Message::ControlChange {
@@ -144,15 +148,18 @@ pub fn bcd_action(model: BcdModel, m: &Message) -> Option<MidiAction> {
             _ => None,
         },
         Message::NoteOn { note, velocity, .. } if velocity > 0 => {
-            // PLAY/CUE are swapped between the models (the doc's table);
-            // the CUE buttons have no function in the Live PA
-            let (play_a, play_b) = match model {
-                BcdModel::Bcd3000 => (18, 26),
-                BcdModel::Bcd2000 => (19, 27),
+            // PLAY/CUE are swapped between the models (the doc's table):
+            // PLAY is 18/26 on the 3000 and 19/27 on the 2000, CUE the
+            // other two — the pre-listen (split cue)
+            let (play_a, play_b, cue_a, cue_b) = match model {
+                BcdModel::Bcd3000 => (18, 26, 19, 27),
+                BcdModel::Bcd2000 => (19, 27, 18, 26),
             };
             match note {
                 n if n == play_a => Some(MidiAction::Play(DeckId::A)),
                 n if n == play_b => Some(MidiAction::Play(DeckId::B)),
+                n if n == cue_a => Some(MidiAction::Cue(DeckId::A)),
+                n if n == cue_b => Some(MidiAction::Cue(DeckId::B)),
                 0 => Some(MidiAction::LoadPrev(DeckId::A)),
                 1 => Some(MidiAction::LoadNext(DeckId::A)),
                 6 => Some(MidiAction::LoadPrev(DeckId::B)),
@@ -497,9 +504,23 @@ mod tests {
             note(BcdModel::Bcd2000, 19),
             Some(MidiAction::Play(DeckId::A))
         );
-        // the CUE buttons (the swapped notes) have no function in Live PA
-        assert_eq!(note(BcdModel::Bcd3000, 19), None);
-        assert_eq!(note(BcdModel::Bcd2000, 18), None);
+        // the CUE buttons (the swapped notes) pre-listen their instance
+        assert_eq!(
+            note(BcdModel::Bcd3000, 19),
+            Some(MidiAction::Cue(DeckId::A))
+        );
+        assert_eq!(
+            note(BcdModel::Bcd2000, 18),
+            Some(MidiAction::Cue(DeckId::A))
+        );
+        assert_eq!(
+            note(BcdModel::Bcd3000, 27),
+            Some(MidiAction::Cue(DeckId::B))
+        );
+        assert_eq!(
+            note(BcdModel::Bcd2000, 26),
+            Some(MidiAction::Cue(DeckId::B))
+        );
     }
 
     #[test]

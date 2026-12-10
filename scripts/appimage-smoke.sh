@@ -8,8 +8,8 @@
 # It installs the runtime libraries the host must provide (docs/building.md; not the X11
 # keyboard libraries, which the AppImage bundles: the container must not have them), then checks:
 #   - the AppImage extracts, with the desktop entry, the icons and LICENSE, and bundles no
-#     glibc (no libc.so.6, ld-linux, libm, libpthread) and no ELF file but OpenRB-338, orb and
-#     libxkbcommon.so.0, libxkbcommon-x11.so.0, libxcb-xkb.so.1 (task-166);
+#     glibc (no libc.so.6, ld-linux, libm, libpthread) and no ELF file but OpenRB-338, orb,
+#     orb-play, live and libxkbcommon.so.0, libxkbcommon-x11.so.0, libxcb-xkb.so.1 (task-166);
 #   - the most recent GLIBC_ version the two programs need;
 #   - `--orb --help` and `--orb info` on a committed song (the CLI inside), also through a
 #     symlink named orb;
@@ -72,13 +72,14 @@ ls -A squashfs-root
 desktop-file-validate squashfs-root/OpenRB-338.desktop && echo "desktop entry valid"
 find squashfs-root/usr/share/icons -name "*.png" | sort
 test -s squashfs-root/LICENSE
-echo "== ELF files (OpenRB-338, orb, orb-play and the three keyboard libraries are expected)"
+echo "== ELF files (OpenRB-338, orb, orb-play, live and the three keyboard libraries are expected)"
 find squashfs-root -type f -exec sh -c "head -c4 \"\$1\" | grep -q ELF && echo \"\$1\"" _ {} \; \
     | sort | tee /tmp/elf.txt
 cat > /tmp/elf.want <<WANT
 squashfs-root/usr/bin/OpenRB-338
 squashfs-root/usr/bin/orb
 squashfs-root/usr/bin/orb-play
+squashfs-root/usr/bin/live
 squashfs-root/usr/lib/libxcb-xkb.so.1
 squashfs-root/usr/lib/libxkbcommon-x11.so.0
 squashfs-root/usr/lib/libxkbcommon.so.0
@@ -96,6 +97,7 @@ done
 readelf -d squashfs-root/usr/bin/OpenRB-338 | grep -q "RUNPATH.*\[\$ORIGIN/../lib\]"
 readelf -d squashfs-root/usr/bin/orb | grep -q "RUNPATH.*\[\$ORIGIN/../lib\]"
 readelf -d squashfs-root/usr/bin/orb-play | grep -q "RUNPATH.*\[\$ORIGIN/../lib\]"
+readelf -d squashfs-root/usr/bin/live | grep -q "RUNPATH.*\[\$ORIGIN/../lib\]"
 for f in squashfs-root/usr/lib/*.so.*; do
     readelf -d "$f" | grep -q "RUNPATH.*\[\$ORIGIN\]"
 done

@@ -318,6 +318,16 @@ pub fn fx_bank(instrument: BcdInstrument, voice: u8) -> [Option<FxParam>; 4] {
 pub struct LedInputs {
     /// The transport plays (either instance plays).
     pub playing: bool,
+    /// Instance A plays.
+    pub playing_a: bool,
+    /// Instance B plays.
+    pub playing_b: bool,
+    /// Instance A is synced to the master tempo.
+    pub synced_a: bool,
+    /// Instance B is synced to the master tempo.
+    pub synced_b: bool,
+    /// The playlist has a next track (the "next ready" light).
+    pub playlist_next: bool,
     /// The transport records.
     pub recording: bool,
     /// Song mode.
@@ -353,6 +363,11 @@ impl Default for LedInputs {
     fn default() -> Self {
         Self {
             playing: false,
+            playing_a: false,
+            playing_b: false,
+            synced_a: false,
+            synced_b: false,
+            playlist_next: false,
             recording: false,
             song_mode: false,
             channel_muted: [false; 4],
@@ -373,40 +388,49 @@ impl Default for LedInputs {
 
 /// The 25 LED states by CC (index 1..=25; index 0 unused): `true` is lit
 /// (send 127), `false` dark (send 0). A KILL LED lit means cut/muted.
+/// The Live PA remaps the transport LEDs to the two instances (Elton
+/// 10/12: the BCD3000 LEDs show the state — playing, sync, next track):
+/// PLAY A/B are the instances' play states, SYNC A/B their sync states,
+/// and the two CUE SELECT LEDs — which have no PFL role in the Live PA —
+/// carry the pattern recording (B) and the song mode (A). The label
+/// mismatch is deliberate and documented here, not hidden: the
+/// controller's print says CUE SELECT, the light means record/song.
 pub fn compute_leds(inp: &LedInputs) -> [bool; 26] {
     use BcdInstrument::*;
     let mut l = [false; 26];
     let f = inp.focus;
-    // CUE SELECT B/A: off — the Live PA has no PFL deck.
-    l[1] = false;
-    l[2] = false;
+    // CUE SELECT B: the pattern recording (no PFL deck in the Live PA).
+    l[1] = inp.recording;
+    // CUE SELECT A: song mode.
+    l[2] = inp.song_mode;
     // ACTION: the TAP blink.
     l[3] = inp.flash_action;
     // The focus strip: FX ▲ (4) = 808, FX ▼ (5) = 303-2, FX ON (6) = 303-1.
     l[4] = f == Tr808;
     l[5] = f == Tb303_2;
     l[6] = f == Tb303_1;
-    // EXT IN B/A: off — the app does not know the analog input.
-    l[7] = false;
+    // EXT IN B: the playlist has a next track (steady "next ready").
+    l[7] = inp.playlist_next;
+    // EXT IN A: off — the app does not know the analog input.
     l[8] = false;
     // CUE B: the focus solo.
     l[9] = inp.focus_solo;
-    // PLAY B: recording.
-    l[10] = inp.recording;
+    // PLAY B: instance B plays.
+    l[10] = inp.playing_b;
     l[11] = inp.scratch_b;
-    // SYNC B: song mode.
-    l[12] = inp.song_mode;
+    // SYNC B: instance B synced.
+    l[12] = inp.synced_b;
     l[13] = inp.flash_reloop_b;
     l[14] = !inp.pcf_on;
     l[15] = inp.sampler_muted;
     l[16] = inp.channel_muted[3];
-    // CUE A: the transport stopped.
+    // CUE A: the transport stopped (either instance).
     l[17] = !inp.playing;
-    // PLAY A: playing.
-    l[18] = inp.playing;
+    // PLAY A: instance A plays.
+    l[18] = inp.playing_a;
     l[19] = inp.scratch_a;
-    // SYNC A: the resync blink.
-    l[20] = inp.flash_sync_a;
+    // SYNC A: instance A synced, or the resync blink.
+    l[20] = inp.synced_a || inp.flash_sync_a;
     l[21] = inp.flash_reloop_a;
     l[22] = inp.channel_muted[2];
     l[23] = inp.channel_muted[1];
@@ -529,11 +553,18 @@ mod tests {
     fn leds_light_play_and_focus() {
         let inp = LedInputs {
             playing: true,
+            playing_a: true,
+            synced_a: true,
+            playlist_next: true,
             focus: BcdInstrument::Tr808,
             ..Default::default()
         };
         let l = compute_leds(&inp);
-        assert!(l[18]); // PLAY A: playing
+        assert!(l[18]); // PLAY A: instance A plays
+        assert!(!l[10]); // PLAY B: instance B stopped
+        assert!(l[20]); // SYNC A: instance A synced
+        assert!(!l[12]); // SYNC B: instance B not synced
+        assert!(l[7]); // EXT IN B: the playlist has a next track
         assert!(!l[17]); // CUE A: the transport stopped
         assert!(l[4]); // FX ▲: 808 focus
         assert!(!l[5]);
@@ -550,6 +581,7 @@ mod tests {
         let second = leds.flush(&compute_leds(&inp), now, false);
         assert!(second.is_empty());
         inp.playing = true;
+        inp.playing_a = true;
         let third = leds.flush(&compute_leds(&inp), now + Duration::from_millis(31), false);
         // PLAY A lights, CUE A goes dark
         assert_eq!(third, vec![(17, 0), (18, 127)]);
