@@ -1107,6 +1107,16 @@ does not have it.
   task-340 (folder, title words, tempo band) is gone: `Song::style()` was removed, and
   `tools/catalog_rbs_by_style.py` (which applied the same rules to the published index) is
   stale — it is not used by the app.
+- **Only styles with a playable song are offered (task-340, 2026-12-10).** Five radio
+  styles (Acid Techno, Detroit Techno, Melodic Techno, Dub Techno, Other) match no song
+  in the catalog, so offering them let the radio stall on a pick that returned nothing:
+  the Next button did nothing and the loop-end advance did nothing either. The menu now
+  lists only the styles with at least one radio-ok song (`Index::radio_styles`, `All`
+  always first, data-driven — a style appears when a song of it shows up). If the index
+  lands and the current style has no playable song, the style falls back to `All styles`
+  with a status naming the style ("No {style} song in the collection: Radio Style reset
+  to All styles"); a pick failure likewise names the style. The current song keeps
+  playing on a failed pick.
 - **Style counts** (index of 2026-12-07: 11488 songs, 8159 radio-ok, by catalog style): Sem
   Estilo 5671, Trance 708, Acid 456, Techno 349, House 222, Minimal Techno 174, Drum & Bass
   158, Electro 139, Goa/Psytrance 115, Hardcore 86, Ambient 50, Hard Techno 17, Hip-Hop 14

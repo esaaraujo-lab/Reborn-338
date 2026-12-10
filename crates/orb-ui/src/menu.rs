@@ -3044,10 +3044,12 @@ impl App {
                     ui.close();
                 }
                 // the style filter (task-340): what the picks are, starting with techno
-                // and its variants; session-only, like radio mode itself
+                // and its variants; session-only, like radio mode itself. Only the
+                // styles with a playable song in the index are offered (task-340
+                // fix): the others left the radio with no song to open.
                 let b = egui::containers::menu::SubMenuButton::new("Radio Style");
                 b.ui(ui, |ui| {
-                    for style in crate::collection::Style::ALL {
+                    for &style in self.radio_styles() {
                         if ui
                             .radio(self.radio_style() == style, style.name())
                             .clicked()

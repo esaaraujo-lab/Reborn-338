@@ -162,6 +162,10 @@ pub struct Radio {
     loops: Option<u32>,
     /// The style the picks are filtered by (task-340): `All` takes every style.
     pub(crate) style: crate::collection::Style,
+    /// The styles the selector offers (task-340 fix): the index's
+    /// `radio_styles`, computed when the index lands; empty until then
+    /// (the selector offers every style while the collection is loading).
+    pub(crate) available_styles: Vec<crate::collection::Style>,
 }
 
 // ---- the address bar and the History API (task-326) ------------------------------------------
@@ -2226,6 +2230,27 @@ impl crate::app::App {
     /// The collection index was read (or not): the Mods menu lists the mod collection when it
     /// is the Mods folder.
     fn web_collection_read(&mut self, r: Result<(usize, usize), String>) {
+        if r.is_ok() {
+            // the selector offers only the styles with a playable song
+            // (task-340 fix); a style picked while the collection was loading
+            // that has none falls back to All, so the radio never sits on a
+            // style with no song to open
+            let available = INDEX.with_borrow(|i| i.as_ref().map(|index| index.radio_styles()));
+            if let Some(available) = available {
+                self.web_radio.available_styles = available;
+                if !self
+                    .web_radio
+                    .available_styles
+                    .contains(&self.web_radio.style)
+                {
+                    let name = self.web_radio.style.name();
+                    self.web_radio.style = crate::collection::Style::All;
+                    self.status = Some(format!(
+                        "No {name} song in the collection: Radio Style reset to All styles"
+                    ));
+                }
+            }
+        }
         if r.is_ok() && self.settings.mods_dir.as_deref() == Some(Path::new(COLLECTION_MODS)) {
             self.refresh_mods();
         }
@@ -2425,7 +2450,14 @@ impl crate::app::App {
                 .map(|s| s.file.mem_path())
         });
         if path.is_none() {
-            self.status = Some("No song of the collection can be opened".into());
+            // the style names the failure (task-340 fix): with the selector
+            // offering only playable styles, a pick fails only when no song of
+            // the style can open (its mod does not resolve)
+            let style = self.web_radio.style;
+            self.status = Some(match style {
+                crate::collection::Style::All => "No song of the collection can be opened".into(),
+                s => format!("No {} song of the collection can be opened", s.name()),
+            });
         }
         path
     }
@@ -2438,9 +2470,11 @@ impl crate::app::App {
         if r.on {
             // turning off keeps the style: the filter is the user's choice, not the mode's
             let style = r.style;
+            let available_styles = std::mem::take(&mut r.available_styles);
             *r = Radio {
                 seen: self.doc_serial,
                 style,
+                available_styles,
                 ..Radio::default()
             };
             return;
@@ -2477,9 +2511,11 @@ impl crate::app::App {
         if self.web_radio.arming.take().is_some() {
             // turning off keeps the style: the filter is the user's choice, not the mode's
             let style = self.web_radio.style;
+            let available_styles = std::mem::take(&mut self.web_radio.available_styles);
             self.web_radio = Radio {
                 seen: self.doc_serial,
                 style,
+                available_styles,
                 ..Radio::default()
             };
         } else {

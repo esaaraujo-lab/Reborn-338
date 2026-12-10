@@ -607,6 +607,28 @@ impl Index {
         let i = ((r * all.len() as f64) as usize).min(all.len().saturating_sub(1));
         all.get(i).copied()
     }
+
+    /// The radio styles the selector offers (task-340 fix): `All` first, then the
+    /// styles with at least one song that can start a radio pick (in song mode
+    /// with the loop on and a 1–16 minute loop). A style with no song in the
+    /// index — Acid Techno, Detroit Techno, Melodic Techno, Dub Techno and
+    /// Other in the current catalog, whose styles come only from USRI+name —
+    /// is not offered: picking it left `random_song` with nothing to open, so
+    /// the Next button did nothing and the radio looked locked up. Whether the
+    /// song's mod resolves is checked at pick time, not here.
+    pub fn radio_styles(&self) -> Vec<Style> {
+        Style::ALL
+            .iter()
+            .copied()
+            .filter(|s| {
+                *s == Style::All
+                    || self.songs.iter().any(|song| {
+                        song.play.is_some_and(|p| p.is_radio_ok())
+                            && s.matches(song.style.as_deref())
+                    })
+            })
+            .collect()
+    }
 }
 
 /// What the page's address names (`?song=` and `?mod=`, `docs/web.md` section 9.4), each by its
@@ -1201,6 +1223,43 @@ mod tests {
             ..Index::default()
         };
         assert!(none.random_song(None, None, Style::All, 0.3).is_none());
+    }
+
+    /// The radio selector offers only the styles with a playable song (task-340
+    /// fix): a style whose songs are all too short to play, and the styles with
+    /// no song at all in the index, are not offered.
+    #[test]
+    fn the_radio_selector_offers_only_styles_with_a_playable_song() {
+        // a radio-ok song of a style, and one whose loop is too short to play
+        let ok = |path: &str, style: &str| Song {
+            style: Some(style.into()),
+            ..song(path, Some("Standard ReBirth"), &[], false)
+        };
+        let short = |path: &str, style: &str| {
+            let mut s = ok(path, style);
+            s.play = Some(PlayFacts {
+                loop_bars: 1,
+                ..s.play.unwrap()
+            });
+            s
+        };
+        let mut index = Index::default();
+        index.songs.push(ok("songs/techno.rbs", "techno"));
+        index.songs.push(ok("songs/acid.rbs", "acid"));
+        index.songs.push(short("songs/hard.rbs", "hard techno"));
+        // Techno (the family) and Acid have a playable song; Hard Techno's only
+        // song is too short to play, and no song is Acid Techno, Detroit Techno,
+        // Melodic Techno, Dub Techno or Other
+        assert_eq!(
+            index.radio_styles(),
+            vec![Style::All, Style::Techno, Style::Acid]
+        );
+        // a song of the style makes it appear: the list is data-driven, not fixed
+        index.songs.push(ok("songs/acid-techno.rbs", "acid techno"));
+        assert_eq!(
+            index.radio_styles(),
+            vec![Style::All, Style::Techno, Style::AcidTechno, Style::Acid]
+        );
     }
 
     /// The choice of task-338: pattern mode, the loop off, and a loop under 1 or over 16 minutes
