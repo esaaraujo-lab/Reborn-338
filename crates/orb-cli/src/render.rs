@@ -127,26 +127,39 @@ pub fn read_mod(path: &Path) -> Result<rbm::Rbm, Fail> {
     rbm::Rbm::parse(bytes).map_err(|e| fail(1, format!("{}: {e}", path.display())))
 }
 
-/// The mod's samples on top of the built-in ones: a slot the mod lacks stays built in. Only a
-/// recrypted mod (`orb mod recrypt`) loads: with the key bytes orb embeds. Any other mod is an
-/// error that names the fix; orb render, compare and play never read RB20FUL.DAT (task-063).
-pub fn load_mod(path: &Path, builtin: &SampleSet) -> Result<SampleSet, Fail> {
-    let rbm = read_mod(path)?;
-    let Some(table) = rbm::KeyTable::embedded(&rbm).filter(|t| rbm.slots_covered(t)) else {
+/// The mod's samples on top of the built-in ones, from the parsed mod: a slot the mod lacks
+/// stays built in. Only a recrypted mod (`orb mod recrypt`) loads: with the key bytes orb
+/// embeds. Any other mod is an error that names the fix; orb render, compare and play never
+/// read RB20FUL.DAT (task-063).
+pub fn load_mod_rbm(rbm: &rbm::Rbm, builtin: &SampleSet, name: &str) -> Result<SampleSet, Fail> {
+    let Some(table) = rbm::KeyTable::embedded(rbm).filter(|t| rbm.slots_covered(t)) else {
         return Err(fail(
             1,
             format!(
-                "{}: the song plays a drum machine with this mod, which is not recrypted. \
-                 Run `orb mod recrypt --rb20ful RB20FUL.DAT {} -o OUT.rbm` once and use OUT.rbm",
-                path.display(),
-                path.display()
+                "{name}: the song plays a drum machine with this mod, which is not recrypted. \
+                 Run `orb mod recrypt --rb20ful RB20FUL.DAT {name} -o OUT.rbm` once and use OUT.rbm",
             ),
         ));
     };
     let loaded = rbm
         .load_samples(&table, builtin)
-        .map_err(|e| fail(1, format!("{}: {e}", path.display())))?;
+        .map_err(|e| fail(1, format!("{name}: {e}")))?;
     Ok(loaded.set)
+}
+
+/// Reads and parses an `.rbm` file, then [`load_mod_rbm`].
+pub fn load_mod(path: &Path, builtin: &SampleSet) -> Result<SampleSet, Fail> {
+    let rbm = read_mod(path)?;
+    load_mod_rbm(&rbm, builtin, &path.display().to_string())
+}
+
+/// [`load_mod`] from the mod's bytes, not a file: the web player has no filesystem, so a
+/// downloaded mod loads from memory instead of a cache file (the cache write failed on every
+/// web load — "cannot cache the mod (operation not supported on this platform)" — and the
+/// failure failed the whole song, so no song with a mod ever loaded on the web).
+pub fn load_mod_bytes(bytes: Vec<u8>, builtin: &SampleSet, name: &str) -> Result<SampleSet, Fail> {
+    let rbm = rbm::Rbm::parse(bytes).map_err(|e| fail(1, format!("{name}: {e}")))?;
+    load_mod_rbm(&rbm, builtin, name)
 }
 
 /// Renders songs, each in a new engine with every device, sharing the tables and the sample
@@ -228,5 +241,33 @@ impl Renderer {
             .map_err(|e| fail(1, format!("encoding failed: {e}")))?;
         crate::fs::write(output, &bytes)
             .map_err(|e| fail(1, format!("{}: cannot write: {e}", output.display())))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn load_mod_bytes_loads_the_embedded_standard_mod() {
+        // the web player loads a downloaded mod from its bytes, never
+        // from a cache file (no filesystem on wasm): the bytes path must
+        // load the same samples as the file path.
+        let builtin = rbm::standard::builtin_samples();
+        let from_bytes = load_mod_bytes(rbm::standard::EMBEDDED.to_vec(), &builtin, "Standard.rbm")
+            .expect("Standard.rbm loads from bytes");
+        for id in orb_engine::samples::FIRST_ID..=orb_engine::samples::LAST_ID {
+            assert_eq!(
+                from_bytes.get(id).frames(),
+                builtin.get(id).frames(),
+                "slot {id} differs between the bytes and file paths"
+            );
+        }
+    }
+
+    #[test]
+    fn load_mod_bytes_rejects_garbage() {
+        let builtin = rbm::standard::builtin_samples();
+        assert!(load_mod_bytes(vec![0u8; 64], &builtin, "garbage.rbm").is_err());
     }
 }

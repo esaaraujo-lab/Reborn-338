@@ -686,6 +686,14 @@ impl Link {
         self.recorded_at
     }
 
+    /// The first player generation that can be the open song: a load just queued raises the
+    /// player's generation to this, so a snapshot older than this predates the open song (the
+    /// worklet applies a load asynchronously — the snapshot read right after a load is still
+    /// the old song's).
+    pub fn open_generation(&self) -> u32 {
+        self.tracks_from
+    }
+
     /// The engine's values are taken only from a snapshot with more frames than this: the one
     /// after the first call that can have drained the commands sent last.
     pub fn adopts_after(&self) -> u64 {

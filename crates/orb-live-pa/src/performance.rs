@@ -76,6 +76,10 @@ pub struct Instance {
     /// leaves and re-enters.
     song: Option<Song>,
     samples: Option<Arc<SampleSet>>,
+    /// The player generation the open song will have (see
+    /// [`orb_ui::link::Link::open_generation`]): a snapshot older than
+    /// this predates the open song, so its tempo must not be adopted.
+    pub loaded_generation: u32,
     /// The BCD focus of this instance (the FX Data bank acts on it).
     pub focus: BcdFocus,
 }
@@ -90,6 +94,7 @@ impl Instance {
             catalog_path: None,
             song: None,
             samples: None,
+            loaded_generation: 0,
             focus: BcdFocus::default(),
         }
     }
@@ -137,6 +142,7 @@ impl Instance {
         };
         l.load(&song, samples.clone(), &mut self.panel)
             .map_err(|e| format!("{title}: the song was refused ({e:?})"))?;
+        self.loaded_generation = l.open_generation();
         self.title = Some(title);
         self.catalog_path = catalog_path;
         self.song = Some(song);
@@ -530,6 +536,8 @@ impl PerfMode {
         self.audio = None;
         for id in [DeckId::A, DeckId::B] {
             self.instance(id).link = None;
+            // the links are gone, so the generations restart with them
+            self.instance(id).loaded_generation = 0;
         }
         self.last_tempo = [0, 0];
         // the pre-computes die with the audio (their engines render
@@ -678,27 +686,54 @@ impl PerfMode {
             deck.wave.push_peak(peak, deck.tick);
         }
         // the master tempo: the clock owns it when one is following, else
-        // the master instance's tempo knob (adopted from its snapshot)
+        // the master instance's tempo knob (adopted from its snapshot) —
+        // but never from a snapshot older than the open song: the worklet
+        // applies a load asynchronously, so the snapshot read right after
+        // a load is still the old song's, and adopting it collapsed the
+        // master tempo to the floor (20 BPM) and locked it there — the
+        // next Tempo command then re-poisoned the new engine.
         if clock_syncing {
             let deck = state.deck_mut(self.master);
             deck.file_bpm = *master_tempo_milli as f32 / 1000.0;
             deck.pitch = 0.0;
         } else {
             let master_snap = self.snapshot(self.master);
-            if master_snap.tempo != 0 && master_snap.tempo as i32 != *master_tempo_milli {
+            let loaded = self.instance(self.master).loaded_generation;
+            // fresh: the snapshot is the open song's (or newer), so its
+            // tempo is the engine's — a stale one must not move the
+            // master tempo NOR the deck's file tempo, which the load just
+            // set from the song (overwriting it with the stale master
+            // tempo is the same collapse one step later).
+            let fresh = master_snap.tempo != 0 && master_snap.generation >= loaded;
+            if fresh && master_snap.tempo as i32 != *master_tempo_milli {
                 *master_tempo_milli = master_snap.tempo as i32;
             }
             let deck = state.deck_mut(self.master);
             if deck.is_loaded() && !deck.synced {
-                deck.file_bpm = *master_tempo_milli as f32 / 1000.0;
-                deck.pitch = 0.0;
+                if fresh {
+                    deck.file_bpm = *master_tempo_milli as f32 / 1000.0;
+                    deck.pitch = 0.0;
+                } else {
+                    // the snapshot predates the open song: the deck's own
+                    // tempo (from the song) is the best known master tempo
+                    // until the engine confirms it — the header must read
+                    // the song's tempo right after the load, not the old
+                    // engine's.
+                    *master_tempo_milli = (deck.effective_bpm() * 1000.0).round() as i32;
+                }
             }
         }
         // a synced instance follows the master tempo
         state.follow_master();
-        // the instances' tempos, when they changed
+        // the instances' tempos, when they changed — an unloaded instance
+        // has no tempo (0 BPM), and the floor clamp would send it 20 BPM
+        // to an engine with no song; that poisoned the snapshot a load
+        // then adopted (see above), so unloaded instances send nothing.
         for id in [DeckId::A, DeckId::B] {
             let deck = state.deck(id);
+            if !deck.is_loaded() {
+                continue;
+            }
             let tempo = ((deck.effective_bpm() * 1000.0).round() as u32)
                 .clamp(SEND_MIN_MILLI, SEND_MAX_MILLI);
             if tempo != self.last_tempo[id.index()] {
@@ -1320,5 +1355,79 @@ mod tests {
         assert!(buf_a.iter().any(|&s| s != 0), "instance A renders silence");
         assert!(buf_b.iter().any(|&s| s != 0), "instance B renders silence");
         assert_ne!(buf_a, buf_b, "the two instances render the same audio");
+    }
+
+    #[test]
+    fn loaded_song_keeps_its_tempo() {
+        // Live PA web, 10/12: loading a song collapsed the master tempo
+        // to 20 BPM (the floor) and locked it there, so the song played
+        // extremely slowly and sparsely — it sounded like no sound. The
+        // empty instances sent Tempo(20000) to engines with no song; the
+        // snapshot read right after the load was still the old engine's
+        // (20 BPM), the frame adopted it as the master tempo, and the
+        // next Tempo command re-poisoned the new engine. A load must keep
+        // its own tempo, even before the engine has applied it.
+        use orb_ui::link::Link;
+        use rbm::standard::builtin_samples;
+
+        let tables = Arc::new(Tables::new());
+        let samples = Some(builtin_samples());
+        let mut perf = PerfMode::new();
+        let mut state = LivePa::default();
+        let mut audios = Vec::new();
+        for id in [DeckId::A, DeckId::B] {
+            let (link, audio) = Link::new(tables.clone(), samples.clone());
+            perf.instance(id).link = Some(link);
+            audios.push(audio);
+        }
+        let song_a = orb_engine::load::convert(
+            &rbs::Song::parse(include_bytes!(
+                "../../../tests/songs/diag/songs/303_two_voices.rbs"
+            ))
+            .expect("diag song A parses"),
+        )
+        .expect("diag song A converts");
+        let want_milli = song_a.globals.tempo as i32;
+        let want = want_milli as f32 / 1000.0;
+        assert!(want > 20.0, "the diag song must not itself be 20 BPM");
+        let mut master = 140_000i32;
+        let mut buf = vec![0i16; 44100 * 2];
+        // a frame on the empty instances, then a render: an engine with
+        // no song takes no tempo from the drain.
+        perf.frame(&mut state, &mut master, false);
+        audios[0].render_i16(&mut buf);
+        let snap = perf
+            .instance(DeckId::A)
+            .snapshot()
+            .expect("A has a snapshot");
+        assert_ne!(snap.tempo, 20_000, "an empty engine took the floor tempo");
+        // poison the empty engine the way the old drain did, then load:
+        // the snapshot right after the load is still the old engine's.
+        perf.instance(DeckId::A).send(Command::Tempo(20_000));
+        audios[0].render_i16(&mut buf);
+        let snap = perf
+            .instance(DeckId::A)
+            .snapshot()
+            .expect("A has a snapshot");
+        assert_eq!(snap.tempo, 20_000, "the setup did not poison the snapshot");
+        assert_eq!(snap.generation, 0, "the setup advanced the generation");
+        perf.load_instance(
+            &mut state,
+            DeckId::A,
+            song_a,
+            samples.clone(),
+            "A".into(),
+            None,
+        )
+        .expect("instance A loads");
+        perf.frame(&mut state, &mut master, false);
+        assert_eq!(state.deck_a.file_bpm, want, "the load lost its tempo");
+        assert_eq!(master, want_milli, "the master tempo collapsed");
+        // the engine applies the load, then a frame adopts the fresh
+        // snapshot: the tempo stays the song's.
+        audios[0].render_i16(&mut buf);
+        perf.frame(&mut state, &mut master, false);
+        assert_eq!(state.deck_a.file_bpm, want, "the tempo drifted");
+        assert_eq!(master, want_milli, "the master tempo drifted");
     }
 }

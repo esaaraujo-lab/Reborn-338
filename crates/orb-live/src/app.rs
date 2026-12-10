@@ -126,7 +126,13 @@ impl LiveApp {
     /// Create the app: the audio starts (native), the catalog fetches in
     /// the background, the learned map loads. On web the audio is set
     /// later (`enter_web`).
-    pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        // the UI paints no background of its own (eframe's `App::ui` doc:
+        // the root Ui has none), and eframe follows the system theme — on
+        // a light-mode system the text is dark over the page's dark
+        // background, so the song names were invisible. Pin the dark
+        // theme: light text on a dark background, on every device.
+        cc.egui_ctx.set_theme(egui::Theme::Dark);
         // `mut` only on native (the audio entry mutates them there)
         #[allow(unused_mut)]
         let mut perf = PerfMode::new();
@@ -323,7 +329,12 @@ impl LiveApp {
     /// Play or pause an instance. A play-start marks the running take
     /// (Elton 10/12: Rec with markers per track — the marker lands at
     /// the take's current frame, and a repeat title adds nothing).
+    /// An instance with no song stays stopped: Play on it would only
+    /// render silence and look like no sound.
     fn set_perf_playing(&mut self, id: DeckId, playing: bool) {
+        if playing && !self.state.deck(id).is_loaded() {
+            return;
+        }
         self.state.deck_mut(id).playing = playing;
         self.perf.instance(id).send(if playing {
             Command::Play
@@ -626,6 +637,7 @@ impl LiveApp {
         let deck = self.state.deck(id);
         let title = deck.title.clone().unwrap_or_else(|| "— empty —".into());
         let playing = deck.playing;
+        let loaded = deck.is_loaded();
         let effective = deck.effective_bpm();
         let (bar, total) = deck.bar();
         let (elapsed, remaining) = deck.times();
@@ -634,7 +646,10 @@ impl LiveApp {
         ui.horizontal(|ui| {
             let play_label = if playing { "❚❚" } else { "▶" };
             if ui
-                .button(RichText::new(play_label).strong())
+                .add_enabled(
+                    loaded,
+                    egui::Button::new(RichText::new(play_label).strong()),
+                )
                 .on_hover_text("Play / pause")
                 .clicked()
             {
@@ -1056,6 +1071,11 @@ impl LiveApp {
 
 impl eframe::App for LiveApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        // the root Ui has no background: paint the dark window fill, so
+        // the text never sits on the page's bare background.
+        let rect = ui.max_rect();
+        ui.painter()
+            .rect_filled(rect, 0.0, ui.visuals().window_fill);
         // the fullscreen performance mode (Elton 10/12): the command
         // goes out only when the mode changes
         if self.fullscreen_sent != self.show_performance {

@@ -11,7 +11,10 @@
 //!
 //! The download is retried once before the fallback (the error is usually
 //! transient). The mod bytes land in a cache folder on disk, so a
-//! downloaded mod is reused and `orb_cli::render::load_mod` can read it.
+//! downloaded mod is reused and `orb_cli::render::load_mod` can read it —
+//! except on the web, which has no filesystem: there the mod loads from
+//! the downloaded bytes with `orb_cli::render::load_mod_bytes`, and the
+//! cache write is skipped (it failed on every web load).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -220,10 +223,25 @@ pub async fn load_catalog_song(
     let cache = cache_dir.join(m.path.replace('/', "_"));
     let samples = match download_bytes_retry(&m.url).await {
         Ok(bytes) => {
-            std::fs::create_dir_all(cache_dir)
-                .and_then(|()| std::fs::write(&cache, &bytes))
-                .map_err(|e| format!("{}: cannot cache the mod ({e})", m.path))?;
-            match orb_cli::render::load_mod(&cache, &builtin) {
+            // the web player has no filesystem: the mod loads from the
+            // downloaded bytes, never from a cache file. The cache
+            // write failed on every web load ("cannot cache the mod
+            // (operation not supported on this platform)") and the `?`
+            // failed the whole song — so no song with a mod ever
+            // loaded on the web, and the instance stayed empty.
+            #[cfg(target_arch = "wasm32")]
+            let loaded = {
+                let _ = cache;
+                orb_cli::render::load_mod_bytes(bytes, &builtin, &m.path)
+            };
+            #[cfg(not(target_arch = "wasm32"))]
+            let loaded = {
+                std::fs::create_dir_all(cache_dir)
+                    .and_then(|()| std::fs::write(&cache, &bytes))
+                    .map_err(|e| format!("{}: cannot cache the mod ({e})", m.path))?;
+                orb_cli::render::load_mod(&cache, &builtin)
+            };
+            match loaded {
                 Ok(s) => Some(Arc::new(s)),
                 Err(orb_cli::Fail(_, m)) => {
                     return Ok(LoadedSong {
