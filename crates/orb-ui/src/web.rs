@@ -67,6 +67,9 @@ pub fn storage_set(key: &str, value: &str) -> Result<(), String> {
 // ---- downloads -------------------------------------------------------------------------------
 
 /// Has the browser download `bytes` as the file `name` (a Blob URL on a link that is clicked).
+/// The link is off-screen, not `display: none`: Safari and some mobile browsers ignore a click
+/// on a hidden link, so the download never starts and nothing tells the user. The link stays in
+/// the page a moment so the browser has started the download before it goes.
 pub fn download(name: &str, bytes: &[u8]) -> Result<(), String> {
     let doc = document().ok_or("no document")?;
     let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes));
@@ -82,11 +85,20 @@ pub fn download(name: &str, bytes: &[u8]) -> Result<(), String> {
         .map_err(|_| "not an anchor")?;
     a.set_href(&url);
     a.set_download(name);
-    a.style().set_property("display", "none").map_err(js_text)?;
+    let style = a.style();
+    style.set_property("position", "fixed").map_err(js_text)?;
+    style.set_property("left", "-10000px").map_err(js_text)?;
+    style.set_property("top", "0").map_err(js_text)?;
     let body = doc.body().ok_or("no body")?;
     body.append_child(&a).map_err(js_text)?;
     a.click();
-    let _ = body.remove_child(&a);
+    let remove = Closure::once_into_js(move || {
+        let _ = body.remove_child(&a);
+    });
+    if let Some(w) = window() {
+        let _ =
+            w.set_timeout_with_callback_and_timeout_and_arguments_0(remove.unchecked_ref(), 1_000);
+    }
     // the download has started from the URL; it is freed a while later
     let revoke = Closure::once_into_js(move || {
         let _ = web_sys::Url::revoke_object_url(&url);
@@ -989,10 +1001,12 @@ pub fn write_target(what: SaveFor, target: &SaveTarget, bytes: Vec<u8>) {
     let name = target.name.clone();
     let Some(handle) = target.handle.clone() else {
         let r = download(&name, &bytes).map_err(|e| format!("the download failed: {e}"));
+        // a download, not a write to a file the picker chose: the status says so, and where
+        // to look for the file (`how` is empty for a write to a handle)
         let how = if target.picker_failed {
-            " (downloaded: the browser's save picker failed)"
+            " (the save picker failed; check Downloads)"
         } else {
-            " (downloaded)"
+            " (check Downloads)"
         };
         picked(Picked::Written(what, name, how, r));
         return;

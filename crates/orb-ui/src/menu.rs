@@ -1558,7 +1558,8 @@ impl App {
     }
 
     /// The browser has written (or failed to write) the file `name` of a save or an export;
-    /// `how` is what the status line adds (" (downloaded)").
+    /// `how` is what the status line adds: empty for a write to the file the picker chose,
+    /// else the download's note, and the status then names it a download, not a save.
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn web_written(
         &mut self,
@@ -1567,9 +1568,12 @@ impl App {
         how: &str,
         result: Result<(), String>,
     ) {
+        // a download has no file the picker chose: `how` is empty only for a write to one
+        let downloaded = !how.is_empty();
         match (what, result) {
             (crate::web::SaveFor::Song, Ok(())) => {
-                self.status = Some(format!("Saved {name}{how}"));
+                let verb = if downloaded { "Downloaded" } else { "Saved" };
+                self.status = Some(format!("{verb} {name}{how}"));
                 if let Some(t) = self.after_save.take() {
                     self.proceed(t);
                 }
@@ -1581,14 +1585,16 @@ impl App {
                 self.fail(format!("{name}: cannot save: {e}"));
             }
             (crate::web::SaveFor::Export, Ok(())) => {
-                self.status = Some(format!("Exported {name}{how}"));
+                let verb = if downloaded { "Downloaded" } else { "Exported" };
+                self.status = Some(format!("{verb} {name}{how}"));
             }
             (crate::web::SaveFor::Export, Err(e)) => {
                 self.status = None;
                 self.fail(format!("{name}: cannot export: {e}"));
             }
             (crate::web::SaveFor::StandardRbs, Ok(())) => {
-                self.status = Some(format!("Exported {name}{how}"));
+                let verb = if downloaded { "Downloaded" } else { "Exported" };
+                self.status = Some(format!("{verb} {name}{how}"));
             }
             (crate::web::SaveFor::StandardRbs, Err(e)) => {
                 self.status = None;
