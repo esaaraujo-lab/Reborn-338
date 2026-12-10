@@ -435,9 +435,6 @@ pub enum Picked {
     /// A song whose unsaved-changes question was answered, once it and its mod are read
     /// (`App::web_fetch_and_open`).
     OpenNow(PathBuf),
-    /// A song for deck B, once it and its mod are read
-    /// (`App::web_fetch_and_open_deck`, P3).
-    DeckLoad(PathBuf),
     /// The demo song of this collection mod, once the mod is read (a `?mod=` link).
     Demo(PathBuf),
     /// This collection mod is the mod of the song a link opened, once the mod is read.
@@ -1146,69 +1143,13 @@ impl crate::link::Port for WebPort {
     }
 }
 
-/// Runs `f` on the page's audio output, if it started (`OUTPUT`).
-#[cfg(feature = "app")]
-pub(crate) fn with_output<T>(f: impl FnOnce(&mut orb_player::web::WebOutput) -> T) -> Option<T> {
-    OUTPUT.with_borrow_mut(|o| o.as_mut().map(f))
-}
-
-/// A `Link` that plays through the page's second worklet node (deck B, P3):
-/// `transport` is the node `WebOutput::dj_transport` hands out.
-pub(crate) fn web_link(
-    transport: Box<dyn orb_player::remote::Transport>,
-    tables: std::sync::Arc<orb_engine::tables::Tables>,
-    samples: Option<std::sync::Arc<orb_engine::samples::SampleSet>>,
-) -> crate::link::Link {
-    let player = orb_player::remote::Player::new(tables.clone(), samples.clone(), transport);
-    crate::link::Link::with_port(Box::new(WebPort(player)), tables, samples)
-}
-
-/// The collection song one step after `current` (its index path, or
-/// nothing for the first song), wrapping around. `dir` is +1 (next) or
-/// −1 (previous). Returns the memory path and the index path.
-pub(crate) fn collection_step(current: Option<&str>, dir: i32) -> Option<(PathBuf, String)> {
-    INDEX.with_borrow(|i| {
-        let index = i.as_ref()?;
-        let songs = &index.songs;
-        if songs.is_empty() {
-            return None;
-        }
-        let at = current.and_then(|c| songs.iter().position(|s| s.file.path == c));
-        let next = match at {
-            Some(a) => {
-                let n = songs.len() as i32;
-                ((a as i32 + dir).rem_euclid(n)) as usize
-            }
-            None => {
-                if dir < 0 {
-                    songs.len() - 1
-                } else {
-                    0
-                }
-            }
-        };
-        let song = &songs[next];
-        Some((song.file.mem_path(), song.file.path.clone()))
-    })
-}
-
-/// The collection song's index path for a memory path, if the file is a
-/// collection song (LoadPrev/Next steps from it).
-pub(crate) fn collection_path_of(path: &Path) -> Option<String> {
-    INDEX.with_borrow(|i| {
-        i.as_ref().and_then(|idx| {
-            idx.songs
-                .iter()
-                .find(|s| s.file.mem_path() == path)
-                .map(|s| s.file.path.clone())
-        })
-    })
+thread_local! {
+    /// The audio output, open for the page's life.
+    static OUTPUT: RefCell<Option<orb_player::web::WebOutput>> = const { RefCell::new(None) };
 }
 
 #[cfg(feature = "app")]
 thread_local! {
-    /// The audio output, open for the page's life.
-    static OUTPUT: RefCell<Option<orb_player::web::WebOutput>> = const { RefCell::new(None) };
     static RUNNER: RefCell<Option<eframe::WebRunner>> = const { RefCell::new(None) };
 }
 
@@ -1546,55 +1487,6 @@ impl crate::app::App {
         }
     }
 
-    /// Opens the song at `path` into deck B (P3): a song of the collection is downloaded
-    /// first, then its mod when it is not read yet, each a frame later
-    /// (`Picked::DeckLoad`). Deck A keeps playing: no unsaved-changes
-    /// prompt, the rack is untouched.
-    pub fn web_fetch_and_open_deck(&mut self, path: &Path) {
-        if orb_cli::fs::is_lazy(path) {
-            self.web_load_then(path.to_path_buf(), Picked::DeckLoad(path.to_path_buf()));
-            return;
-        }
-        let lazy = crate::session::open_song(path)
-            .ok()
-            .filter(|o| o.engine.mod_name != orb_cli::mods::STANDARD)
-            .and_then(|o| self.resolve_mod_file(&o.engine.mod_name).ok().flatten())
-            .filter(|m| orb_cli::fs::is_lazy(m));
-        match lazy {
-            Some(m) => self.web_load_then(m, Picked::DeckLoad(path.to_path_buf())),
-            None => self.open_deck_b_now(path),
-        }
-    }
-
-    /// Makes the song at `path` deck B (P3): it reads like `open_song`, takes its kit like
-    /// `adopt_as`, and hands the engine to `DjEngines`. A failure goes to the message box
-    /// and leaves deck B as it was.
-    pub fn open_deck_b_now(&mut self, path: &Path) {
-        match crate::session::open_song(path) {
-            Ok(opened) => {
-                let title = path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| "Deck B".into());
-                let kit = self.kit_for(&opened.engine.mod_name);
-                let (_, samples) = self.samples_for(&opened.source, kit);
-                // the collection path, when the file is a collection song
-                // (LoadPrev/Next steps from it)
-                let collection_path = collection_path_of(path);
-                if let Err(e) = self.dj_engines.load_deck_b(
-                    opened.engine,
-                    samples,
-                    title,
-                    collection_path,
-                    &mut self.dj,
-                ) {
-                    self.fail(e);
-                }
-            }
-            Err(e) => self.fail(e),
-        }
-    }
-
     /// Reads the lazy file `path` into the memory file system, then acts on `then` (a frame
     /// later: the browser reads files asynchronously): a mod of the picked mods folder from the
     /// computer, a file of a collection from its server ([`fetch_into`], with the download
@@ -1639,7 +1531,6 @@ impl crate::app::App {
         match p {
             Picked::Song(path) => self.web_open_song(&path),
             Picked::OpenNow(path) => self.web_fetch_and_open(&path),
-            Picked::DeckLoad(path) => self.web_fetch_and_open_deck(&path),
             Picked::Demo(path) => self.web_demo_of(&path),
             Picked::LinkMod(path) => self.web_link_mod(&path),
             Picked::Popstate(link, n) => self.web_popstate(link, n),

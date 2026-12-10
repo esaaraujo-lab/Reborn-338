@@ -1,0 +1,1089 @@
+//! The live performance mode: two Reborn instances side by side.
+//!
+//! The performance mode plays the instruments (not ready songs): each
+//! instance IS a full Reborn rack — its own [`Panel`] and [`Link`],
+//! drawn with [`deck_panel_input`] + the skin (the shared rack input
+//! in `orb-ui::panel_input`) — over two engines (one `Player` per
+//! instance, one cpal stream, the second instance handed over through
+//! the `DjSlot`, mixed by `DjMix`).
+//!
+//! The tempo/sync model is the [`LivePa`] one: the instances hold the
+//! file BPM, the pitch and the synced flag; the frame drains their
+//! effective tempo into the racks' engines. The master is selectable (A by default): its
+//! tempo owns the clock, its panel tempo knob moves the master tempo, an
+//! external MIDI Clock owns it when one is following, and TAP sets it.
+//! The slave follows via [`LivePa::follow_master`]; a manual re-sync is
+//! `sync_deck` + a Locate to the aligned tick, as the DJ SYNC action.
+//!
+//! Entry builds the two racks' audio: on native `enter` starts a new
+//! stream; on the web the caller lends the two transports
+//! (`enter_web_transports`) and the mode adopts the page's output once
+//! the links are up (`adopt_output`), so a failed entry leaves the app
+//! intact. Leaving (`leave`) stops both instances and drops the audio;
+//! the racks keep their songs, so re-entering rebuilds them.
+//!
+//! What is NOT here (v1 limits, recorded in `memory/state.md`):
+//! - the 707 lane knobs have no Studio command path (D-PERF-2): the FX Data slots for the 707 are
+//!   inert, and the surface never draws them as working controls;
+//! - no Web MIDI on the web (native only), as in DJ mode;
+//! - the BCD KEY mode has no keyboard to play through in the Live PA (the keyboard stays with the
+//!   main rack): KEY only lights its LED;
+//! - FX ON and PHONES/PFL MIX have no function in v1;
+//! - no stream rebuild on a device switch mid-performance (as in DJ mode).
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use egui::{Rect, Ui};
+use orb_engine::samples::SampleSet;
+use orb_engine::song::{Device, Song};
+use orb_engine::tables::Tables;
+#[cfg(not(target_arch = "wasm32"))]
+use orb_player::Audio;
+use orb_player::dj::DjMix;
+#[cfg(not(target_arch = "wasm32"))]
+use orb_player::output::DjSlot;
+use orb_player::{Command, Snapshot};
+use orb_ui::app::{View, flush_part_textures};
+use orb_ui::embed::Lit;
+use orb_ui::link::Link;
+use orb_ui::model::Panel;
+use orb_ui::panel_input::deck_panel_input;
+use orb_ui::skin::{Ctl, Frame, Layout, Skin};
+
+use crate::bcd::{BcdFocus, BcdInstrument, FxParam, fx_bank};
+use crate::deck::{DeckId, LivePa};
+use crate::midi::MidiAction;
+
+/// The tempo bounds the drain sends (milli-BPM), as in `DjEngines`.
+const SEND_MIN_MILLI: u32 = 20_000;
+const SEND_MAX_MILLI: u32 = 1_000_000;
+
+/// One performance instance: a live Reborn rack.
+pub struct Instance {
+    pub id: DeckId,
+    pub panel: Panel,
+    /// The link (`None` until the mode enters and builds it; the audio
+    /// backend owns the other end, so leaving the mode drops it).
+    pub link: Option<Link>,
+    pub title: Option<String>,
+    pub catalog_path: Option<String>,
+    /// The song + kit, kept to rebuild the instance after the mode
+    /// leaves and re-enters.
+    song: Option<Song>,
+    samples: Option<Arc<SampleSet>>,
+    /// The BCD focus of this instance (the FX Data bank acts on it).
+    pub focus: BcdFocus,
+}
+
+impl Instance {
+    pub fn new(id: DeckId) -> Self {
+        Self {
+            id,
+            panel: Panel::new(),
+            link: None,
+            title: None,
+            catalog_path: None,
+            song: None,
+            samples: None,
+            focus: BcdFocus::default(),
+        }
+    }
+
+    pub fn is_loaded(&self) -> bool {
+        self.song.is_some()
+    }
+
+    /// The engine's snapshot, cloned (`None` while the link is down).
+    pub fn snapshot(&mut self) -> Option<Snapshot> {
+        self.link.as_mut().map(|l| *l.player().snapshot())
+    }
+
+    /// A live parameter byte 0..=127 of the snapshot (`None` while the
+    /// link is down or the device has no such byte) — the soft takeover
+    /// reads the software value here.
+    pub fn live_value(&mut self, device: Device, ctrl: u8) -> Option<u8> {
+        let snap = *self.link.as_mut()?.player().snapshot();
+        snap.live[device as usize]
+            .as_slice()
+            .get(ctrl as usize)
+            .copied()
+    }
+
+    /// Send one command to the instance's engine (ignored while the
+    /// link is down).
+    pub fn send(&mut self, cmd: Command) {
+        if let Some(l) = self.link.as_mut() {
+            l.send([cmd]);
+        }
+    }
+
+    /// Load a song into the instance: the engine takes it (with its
+    /// kit) and the panel rebuilds from it. A refused song leaves the
+    /// instance as it was.
+    pub fn load(
+        &mut self,
+        song: Song,
+        samples: Option<Arc<SampleSet>>,
+        title: String,
+        catalog_path: Option<String>,
+    ) -> Result<(), String> {
+        let Some(l) = self.link.as_mut() else {
+            return Err("the performance audio is not up".into());
+        };
+        l.load(&song, samples.clone(), &mut self.panel)
+            .map_err(|e| format!("{title}: the song was refused ({e:?})"))?;
+        self.title = Some(title);
+        self.catalog_path = catalog_path;
+        self.song = Some(song);
+        self.samples = samples;
+        Ok(())
+    }
+
+    /// Draw the rack into `rect`: the panel at its fitted size, with the
+    /// deck-salted input ids (`deck_panel_input`).
+    pub fn draw(
+        &mut self,
+        ui: &mut Ui,
+        rect: Rect,
+        ppp: f32,
+        skin: &Arc<dyn Skin>,
+        layout: &Layout,
+        now: f64,
+    ) {
+        let view = View::fit_size(rect, ppp, layout.size);
+        let deck_id = match self.id {
+            DeckId::A => orb_player::dj::DeckId::A,
+            DeckId::B => orb_player::dj::DeckId::B,
+        };
+        let pressed = deck_panel_input(
+            ui,
+            &view,
+            layout,
+            &mut self.panel,
+            self.link.as_mut(),
+            deck_id,
+        );
+        let hidden = |c: &Ctl| self.panel.hidden(c);
+        let lit = Lit::default();
+        let frame = Frame {
+            panel: &self.panel,
+            pressed: &pressed,
+            now,
+            lit: &lit,
+            plugin: false,
+            hidden: &hidden,
+            logo_t: None,
+            mod_name: self.title.as_deref().unwrap_or(""),
+            splash: None,
+        };
+        skin.paint(ui, &view, &frame);
+    }
+}
+
+/// The performance audio: the stream (native) or the page's output
+/// (web), holding the second instance's audio in the slot. The Links
+/// stay with the instances on the UI thread; only their Audios live
+/// here, handed over at entry.
+pub struct PerfAudio {
+    tables: Arc<Tables>,
+    #[cfg(not(target_arch = "wasm32"))]
+    stream: Option<orb_player::output::Stream>,
+    #[cfg(target_arch = "wasm32")]
+    output: Option<orb_player::web::WebOutput>,
+}
+
+impl PerfAudio {
+    /// Build the audio from the two instances' Audios (native): deck A
+    /// starts the stream, deck B goes through the slot.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn new(tables: Arc<Tables>, audio_a: Audio, audio_b: Audio) -> Result<Self, String> {
+        let stream =
+            orb_player::output::start(audio_a).map_err(|e| format!("audio output: {e}"))?;
+        stream.dj_slot().give(audio_b);
+        Ok(Self {
+            tables,
+            stream: Some(stream),
+        })
+    }
+
+    /// Take over the page's output (web): the output was already entered
+    /// (`dj_enter`), so the two transports are there for the two
+    /// instances' remote players.
+    #[cfg(target_arch = "wasm32")]
+    pub fn from_output(output: orb_player::web::WebOutput) -> Self {
+        Self {
+            tables: Arc::new(Tables::new()),
+            output: Some(output),
+        }
+    }
+
+    pub fn tables(&self) -> Arc<Tables> {
+        self.tables.clone()
+    }
+
+    /// The slot (native), for the mix.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn slot(&self) -> Option<Arc<DjSlot>> {
+        self.stream.as_ref().map(|s| s.dj_slot())
+    }
+
+    /// Push the mix (web).
+    #[cfg(target_arch = "wasm32")]
+    pub fn set_gains(&mut self, mix: &DjMix) {
+        if let Some(o) = self.output.as_mut() {
+            o.dj_set_gains(mix);
+        }
+    }
+
+    /// Hand the page's output back (web, on leaving the mode).
+    #[cfg(target_arch = "wasm32")]
+    pub fn take_output(&mut self) -> Option<orb_player::web::WebOutput> {
+        self.output.take()
+    }
+}
+
+/// The soft takeover (Mixxx): a physical knob only takes over its
+/// parameter when it passes the software value, so switching focus or
+/// instance never jumps a parameter. Per (instance, parameter): the last
+/// software value, the last physical value, and whether the knob caught
+/// up.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct TakeKey {
+    instance: DeckId,
+    param: FxParam,
+}
+
+#[derive(Clone, Copy)]
+struct TakeState {
+    software: f64,
+    physical: Option<f64>,
+    caught: bool,
+}
+
+#[derive(Default)]
+pub struct SoftTakeover {
+    state: HashMap<TakeKey, TakeState>,
+}
+
+impl SoftTakeover {
+    /// The value to send for a physical move (`None`: not caught up yet
+    /// — remember the move, send nothing). `software` is the parameter's
+    /// current value 0..1, `physical` the knob's 0..1.
+    pub fn apply(&mut self, key: TakeKey, software: f64, physical: f64) -> Option<f64> {
+        let entry = self.state.entry(key).or_insert(TakeState {
+            software,
+            physical: None,
+            caught: false,
+        });
+        if entry.caught {
+            entry.software = physical;
+            entry.physical = Some(physical);
+            return Some(physical);
+        }
+        // caught up: close enough, or crossed the software value since
+        // the last physical move.
+        let close = (physical - entry.software).abs() < 0.04;
+        let crossed = match entry.physical {
+            Some(prev) => (prev - entry.software) * (physical - entry.software) <= 0.0,
+            None => false,
+        };
+        entry.physical = Some(physical);
+        if close || crossed {
+            entry.caught = true;
+            entry.software = physical;
+            Some(physical)
+        } else {
+            None
+        }
+    }
+
+    /// The software moved (a panel edit, a song load): the knob has to
+    /// catch up again.
+    pub fn reset(&mut self, key: TakeKey, software: f64) {
+        self.state.insert(
+            key,
+            TakeState {
+                software,
+                physical: None,
+                caught: false,
+            },
+        );
+    }
+}
+
+/// The performance mode: the two instances, their audio, the master, the
+/// BCD focus and the takeover state.
+pub struct PerfMode {
+    pub instance_a: Instance,
+    pub instance_b: Instance,
+    pub audio: Option<PerfAudio>,
+    /// The master instance (A by default): its tempo owns the clock.
+    pub master: DeckId,
+    /// The instance the shared BCD controls act on (CUE SELECT switches
+    /// it, A by default).
+    pub focus_instance: DeckId,
+    /// The tempo last sent to each instance's engine (milli-BPM).
+    last_tempo: [u32; 2],
+    /// The last snapshots (playing, meters, tempo for the UI).
+    last_snap: [Snapshot; 2],
+    /// The soft takeover for the FX Data bank and the rotaries.
+    pub takeover: SoftTakeover,
+    /// KEY mode (the BCD KEY button): lights LED 25; the keyboard it
+    /// gates has no path in the Live PA (v1 limit).
+    pub key_synth: bool,
+    /// A kept song the entry could not reload (web), shown once.
+    pub enter_warning: Option<String>,
+    /// The shared skin (the Modern skin, as the DJ mode's racks).
+    pub skin: Arc<dyn Skin>,
+}
+
+impl Default for PerfMode {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl PerfMode {
+    pub fn new() -> Self {
+        Self {
+            instance_a: Instance::new(DeckId::A),
+            instance_b: Instance::new(DeckId::B),
+            audio: None,
+            master: DeckId::A,
+            focus_instance: DeckId::A,
+            last_tempo: [0, 0],
+            last_snap: [Snapshot::default(), Snapshot::default()],
+            takeover: SoftTakeover::default(),
+            key_synth: false,
+            enter_warning: None,
+            skin: orb_ui::skin::svg::modern(),
+        }
+    }
+
+    pub fn instance(&mut self, id: DeckId) -> &mut Instance {
+        match id {
+            DeckId::A => &mut self.instance_a,
+            DeckId::B => &mut self.instance_b,
+        }
+    }
+
+    /// The focused instance (the shared BCD controls' target).
+    pub fn focused(&mut self) -> &mut Instance {
+        let id = self.focus_instance;
+        self.instance(id)
+    }
+
+    /// The last snapshot of an instance (playing, meters, tempo).
+    pub fn snapshot(&self, id: DeckId) -> Snapshot {
+        self.last_snap[id.index()]
+    }
+
+    /// Enter the mode (native): build the two links on the shared kit,
+    /// reload the kept songs, and start the stream.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn enter(&mut self, samples: Option<Arc<SampleSet>>) -> Result<(), String> {
+        let tables = Arc::new(Tables::new());
+        let mut audios = Vec::new();
+        for id in [DeckId::A, DeckId::B] {
+            let inst = self.instance(id);
+            if inst.link.is_none() {
+                let (link, audio) = Link::new(tables.clone(), samples.clone());
+                inst.link = Some(link);
+                if let (Some(song), Some(samples)) = (inst.song.clone(), inst.samples.clone()) {
+                    let title = inst.title.clone().unwrap_or_default();
+                    let path = inst.catalog_path.clone();
+                    if let Err(e) = inst.load(song, Some(samples), title, path) {
+                        // the entry failed: clear the links, or the
+                        // Audios dropped with the error would orphan them
+                        for id in [DeckId::A, DeckId::B] {
+                            self.instance(id).link = None;
+                        }
+                        return Err(e);
+                    }
+                }
+                audios.push(audio);
+            }
+        }
+        let [audio_a, audio_b] = audios.try_into().map_err(|_| "the links came back short")?;
+        match PerfAudio::new(tables, audio_a, audio_b) {
+            Ok(audio) => {
+                self.audio = Some(audio);
+            }
+            Err(e) => {
+                // the stream failed: the Audios died with it, so the
+                // links are orphaned — clear them for the next entry
+                for id in [DeckId::A, DeckId::B] {
+                    self.instance(id).link = None;
+                }
+                return Err(e);
+            }
+        }
+        self.last_tempo = [0, 0];
+        Ok(())
+    }
+
+    /// Enter the mode on the web, first phase: build the two links on
+    /// the transports lent by the caller — the main transport for A,
+    /// the second node for B — and reload the kept songs. The output
+    /// itself stays with the caller until the links are up (so a
+    /// failure here leaves the app intact); the app then adopts it with
+    /// [`PerfMode::adopt_output`]. A kept song the link refuses stays
+    /// unloaded and its error lands in [`PerfMode::enter_warning`].
+    #[cfg(target_arch = "wasm32")]
+    pub fn enter_web_transports(
+        &mut self,
+        transport_a: Box<dyn orb_player::remote::Transport>,
+        transport_b: Box<dyn orb_player::remote::Transport>,
+        samples: Option<Arc<SampleSet>>,
+    ) -> Result<(), String> {
+        let tables = Arc::new(Tables::new());
+        for (id, transport) in [(DeckId::A, transport_a), (DeckId::B, transport_b)] {
+            let player =
+                orb_player::remote::Player::new(tables.clone(), samples.clone(), transport);
+            let link = Link::with_port(Box::new(WebPort(player)), tables.clone(), samples.clone());
+            // the kept song, if the link refuses it (the borrow ends
+            // before the warning is set, so the error can land)
+            let load_err = {
+                let inst = self.instance(id);
+                inst.link = Some(link);
+                let kept = match (&inst.song, &inst.samples) {
+                    (Some(song), Some(samples)) => Some((
+                        song.clone(),
+                        samples.clone(),
+                        inst.title.clone().unwrap_or_default(),
+                        inst.catalog_path.clone(),
+                    )),
+                    _ => None,
+                };
+                match kept {
+                    Some((song, samples, title, path)) => {
+                        inst.load(song, Some(samples), title, path).err()
+                    }
+                    None => None,
+                }
+            };
+            if let Some(e) = load_err {
+                self.enter_warning = Some(e);
+                let inst = self.instance(id);
+                inst.song = None;
+                inst.title = None;
+            }
+        }
+        self.last_tempo = [0, 0];
+        Ok(())
+    }
+
+    /// Enter the mode on the web, second phase: adopt the page's output
+    /// (already entered by the caller) as this mode's audio.
+    #[cfg(target_arch = "wasm32")]
+    pub fn adopt_output(&mut self, output: orb_player::web::WebOutput) {
+        self.audio = Some(PerfAudio::from_output(output));
+    }
+
+    /// Hand the page's output back (web, on leaving the mode).
+    #[cfg(target_arch = "wasm32")]
+    pub fn take_output(&mut self) -> Option<orb_player::web::WebOutput> {
+        self.audio.as_mut().and_then(|a| a.take_output())
+    }
+
+    /// Leave the mode: stop both instances, drop the audio (the stream
+    /// stops, the Audios die with it) and the links (their Players are
+    /// orphaned without an Audio). The songs stay for the next entry.
+    pub fn leave(&mut self) {
+        for id in [DeckId::A, DeckId::B] {
+            self.instance(id).send(Command::Stop);
+        }
+        self.audio = None;
+        for id in [DeckId::A, DeckId::B] {
+            self.instance(id).link = None;
+        }
+        self.last_tempo = [0, 0];
+    }
+
+    /// Load a song into an instance (the library/radio path): the engine
+    /// takes it, the deck model takes the song's tempo and bars, and the
+    /// instance auto-syncs to the other one when it has a tempo to
+    /// follow — as `LivePaAudio::load_deck`.
+    pub fn load_instance(
+        &mut self,
+        state: &mut LivePa,
+        id: DeckId,
+        song: Song,
+        samples: Option<Arc<SampleSet>>,
+        title: String,
+        catalog_path: Option<String>,
+    ) -> Result<(), String> {
+        let deck = crate::deck::Deck::loaded(id, &song, title.clone());
+        self.instance(id).load(song, samples, title, catalog_path)?;
+        *state.deck_mut(id) = deck;
+        let other = id.other();
+        if state.deck(other).is_loaded() && state.deck(other).effective_bpm() > 0.0 {
+            state.sync_deck(id);
+        }
+        self.last_tempo[id.index()] = 0;
+        Ok(())
+    }
+
+    /// The per-frame work: the panels' events into the engines, the
+    /// snapshots back, the master tempo (the clock owns it when one is
+    /// following, else the master instance's tempo knob), the slave
+    /// following the master, the tempos into the engines, and the mix.
+    pub fn frame(&mut self, state: &mut LivePa, master_tempo_milli: &mut i32, clock_syncing: bool) {
+        // the panels' events into the engines, the snapshots back
+        for id in [DeckId::A, DeckId::B] {
+            let inst = self.instance(id);
+            if let Some(l) = inst.link.as_mut() {
+                l.sync(&mut inst.panel);
+            }
+        }
+        let snap_a = self.instance_a.snapshot().unwrap_or_default();
+        let snap_b = self.instance_b.snapshot().unwrap_or_default();
+        self.last_snap = [snap_a, snap_b];
+        state.deck_a.tick = snap_a.tick.max(0) as u32;
+        state.deck_b.tick = snap_b.tick.max(0) as u32;
+        state.deck_a.playing = snap_a.playing;
+        state.deck_b.playing = snap_b.playing;
+        // the live peak into the waveform's played column, as the DJ
+        // frame's `apply_snapshot` (the racks' waves are the decks' waves)
+        for (deck, snap) in [(&mut state.deck_a, &snap_a), (&mut state.deck_b, &snap_b)] {
+            let peak = snap.master_meters.iter().max().copied().unwrap_or(0) as f32 / 127.0;
+            deck.meter = peak;
+            if snap.playing {
+                deck.wave.push_peak(peak, deck.tick);
+            }
+        }
+        // the master tempo: the clock owns it when one is following, else
+        // the master instance's tempo knob (adopted from its snapshot)
+        if clock_syncing {
+            let deck = state.deck_mut(self.master);
+            deck.file_bpm = *master_tempo_milli as f32 / 1000.0;
+            deck.pitch = 0.0;
+        } else {
+            let master_snap = self.snapshot(self.master);
+            if master_snap.tempo != 0 && master_snap.tempo as i32 != *master_tempo_milli {
+                *master_tempo_milli = master_snap.tempo as i32;
+            }
+            let deck = state.deck_mut(self.master);
+            if deck.is_loaded() && !deck.synced {
+                deck.file_bpm = *master_tempo_milli as f32 / 1000.0;
+                deck.pitch = 0.0;
+            }
+        }
+        // a synced instance follows the master tempo
+        state.follow_master();
+        // the instances' tempos, when they changed
+        for id in [DeckId::A, DeckId::B] {
+            let deck = state.deck(id);
+            let tempo = ((deck.effective_bpm() * 1000.0).round() as u32)
+                .clamp(SEND_MIN_MILLI, SEND_MAX_MILLI);
+            if tempo != self.last_tempo[id.index()] {
+                self.instance(id).send(Command::Tempo(tempo));
+                self.last_tempo[id.index()] = tempo;
+            }
+        }
+        // the mix: the crossfader through its curve, the master, the
+        // racks' own mixers already inside each engine
+        let mix = DjMix {
+            xfade: state.xfade_curve.map(state.xfade),
+            gain_a: 1.0,
+            gain_b: 1.0,
+            master: state.master,
+            split_cue: false,
+            cue_deck: None,
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(a) = self.audio.as_ref()
+            && let Some(slot) = a.slot()
+        {
+            slot.set_mix(&mix);
+        }
+        #[cfg(target_arch = "wasm32")]
+        if let Some(a) = self.audio.as_mut() {
+            a.set_gains(&mix);
+        }
+        for id in [DeckId::A, DeckId::B] {
+            if let Some(l) = self.instance(id).link.as_mut() {
+                l.player().collect_garbage();
+            }
+        }
+    }
+
+    /// Draw the two racks side by side (stacked when `rect` is narrow),
+    /// then rasterize the parts both drew.
+    pub fn draw(&mut self, ui: &mut Ui, rect: Rect, now: f64) {
+        let layout = self.skin.layout();
+        let ppp = ui.ctx().pixels_per_point();
+        let narrow = rect.width() < 700.0;
+        if narrow {
+            let half = Rect::from_min_max(rect.min, egui::pos2(rect.max.x, rect.center().y));
+            let half_b = Rect::from_min_max(egui::pos2(rect.min.x, rect.center().y), rect.max);
+            self.instance_a.draw(ui, half, ppp, &self.skin, layout, now);
+            self.instance_b
+                .draw(ui, half_b, ppp, &self.skin, layout, now);
+        } else {
+            let half = Rect::from_min_max(rect.min, egui::pos2(rect.center().x, rect.max.y));
+            let half_b = Rect::from_min_max(egui::pos2(rect.center().x, rect.min.y), rect.max);
+            self.instance_a.draw(ui, half, ppp, &self.skin, layout, now);
+            self.instance_b
+                .draw(ui, half_b, ppp, &self.skin, layout, now);
+        }
+        flush_part_textures(ui.ctx());
+    }
+
+    /// A manual re-sync of `slave` to the master: the tempo locks and
+    /// the slave jumps to the master's next bar — as the DJ SYNC action.
+    pub fn resync(&mut self, state: &mut LivePa, slave: DeckId) {
+        state.sync_deck(slave);
+        let tick = state.deck(slave).tick;
+        self.instance(slave).send(Command::Locate(tick));
+        self.last_tempo[slave.index()] = 0;
+        self.instance(slave).focus.last_resync = Some(web_time::Instant::now());
+    }
+
+    /// Apply one live MIDI action (the performance mode's dispatch).
+    /// Returns a status line for the actions the user should see
+    /// (a TAP tempo, an inert slot), `None` otherwise.
+    pub fn apply_live(
+        &mut self,
+        state: &mut LivePa,
+        master_tempo_milli: &mut i32,
+        action: MidiAction,
+    ) -> Option<String> {
+        match action {
+            MidiAction::FxData(slot, value) => self.apply_fx_data(slot, value),
+            MidiAction::RotLow(id, v) => self.apply_rotary(id, Rot::Low, v),
+            MidiAction::RotMid(id, v) => self.apply_rotary(id, Rot::Mid, v),
+            MidiAction::RotHigh(id, v) => self.apply_rotary(id, Rot::High, v),
+            MidiAction::RotGain(id, v) => self.apply_rotary(id, Rot::Gain, v),
+            MidiAction::FocusPrev => {
+                self.focused().focus.prev();
+                None
+            }
+            MidiAction::FocusNext => {
+                self.focused().focus.next();
+                None
+            }
+            MidiAction::FocusHome => {
+                let now = web_time::Instant::now();
+                self.focused().focus.home();
+                let bpm = self.focused().focus.tap(now);
+                if let Some(bpm) = bpm {
+                    *master_tempo_milli = (bpm * 1000) as i32;
+                    Some(format!("TAP {bpm} BPM"))
+                } else {
+                    None
+                }
+            }
+            MidiAction::FocusDeck(id) => {
+                self.focus_instance = id;
+                None
+            }
+            MidiAction::Key => {
+                self.key_synth = !self.key_synth;
+                Some(if self.key_synth {
+                    "KEY: program synth (no keyboard path in the Live PA)".into()
+                } else {
+                    "KEY: off".into()
+                })
+            }
+            MidiAction::SetCue(id) => {
+                self.toggle_pattern(id);
+                None
+            }
+            MidiAction::Reloop(id) => {
+                self.retrigger(id);
+                None
+            }
+            MidiAction::SetLoop(id) => {
+                let on = !self.snapshot(id).loop_on;
+                self.instance(id).send(Command::LoopOn(on));
+                None
+            }
+            MidiAction::KillLow(id) => self.toggle_mix_mute(id, Kill::Low),
+            MidiAction::KillMid(id) => self.toggle_mix_mute(id, Kill::Mid),
+            MidiAction::KillHigh(id) => self.toggle_mix_mute(id, Kill::High),
+            MidiAction::Scratch(id, held) => {
+                let focus = &mut self.instance(id).focus;
+                match id {
+                    DeckId::A => focus.scratch_a = held,
+                    DeckId::B => focus.scratch_b = held,
+                }
+                None
+            }
+            MidiAction::Sync(id) => {
+                self.resync(state, id);
+                None
+            }
+            MidiAction::MasterTempo(value) => {
+                // the PITCH A fader, absolute: 0..127 -> 60..200 BPM
+                let bpm = 60.0 + value as f32 / 127.0 * 140.0;
+                *master_tempo_milli = (bpm * 1000.0).round() as i32;
+                Some(format!(
+                    "Tempo {:.1} BPM",
+                    *master_tempo_milli as f32 / 1000.0
+                ))
+            }
+            MidiAction::Shuffle(value) => {
+                // the PITCH B fader: 0..127 straight into the shuffle
+                for id in [DeckId::A, DeckId::B] {
+                    self.instance(id).send(Command::Shuffle(value));
+                }
+                None
+            }
+            MidiAction::FxOn => Some("FX ON: no function in v1 (no PCF toggle path)".into()),
+            MidiAction::PhonesMix(_) => None,
+            MidiAction::Jog(id, step) => self.apply_jog(id, step),
+            _ => None,
+        }
+    }
+
+    /// An FX Data slot (CC 13–16) on the focused instance's focus: the
+    /// bank's target, through the soft takeover. A 707 slot is inert in
+    /// v1 (D-PERF-2) — the status says so instead of moving nothing.
+    fn apply_fx_data(&mut self, slot: u8, value: u8) -> Option<String> {
+        let (id, focus) = {
+            let inst = self.focused();
+            (inst.id, inst.focus.clone())
+        };
+        let param = fx_bank(focus.instrument, focus.voice())[slot as usize]?;
+        match param {
+            FxParam::Param(device, ctrl) => {
+                let software = self
+                    .instance(id)
+                    .live_value(device, ctrl)
+                    .map(|b| b as f64 / 127.0)
+                    .unwrap_or(0.0);
+                let key = TakeKey {
+                    instance: id,
+                    param,
+                };
+                let physical = value as f64 / 127.0;
+                let send = self
+                    .takeover
+                    .apply(key, software, physical)
+                    .map(|v| (v * 127.0).round() as u8);
+                if let Some(byte) = send {
+                    self.instance(id).send(Command::DeviceParam {
+                        device,
+                        ctrl,
+                        value: byte,
+                    });
+                }
+                None
+            }
+            FxParam::Knob(id) => Some(format!(
+                "{id}: the 707 lane knobs have no live path in v1 (D-PERF-2)"
+            )),
+        }
+    }
+
+    /// A BCD rotary (LOW/MID/HIGH/GAIN) on one instance: LOW/MID/HIGH
+    /// are the focused 303's tune/accent/waveform (ctrls 0/1/2), GAIN is
+    /// the focused channel's MIX level. All through the soft takeover.
+    fn apply_rotary(&mut self, id: DeckId, rot: Rot, value: u8) -> Option<String> {
+        let focus = self.instance(id).focus.clone();
+        if matches!(rot, Rot::Gain) {
+            // the focused MIX channel's level (field 1); the 707 has no
+            // mixer channel (only 0..3 exist), so its GAIN is inert
+            let channel = focus.instrument.mix_channel();
+            if channel > 3 {
+                return Some("the 707 has no mixer channel in v1 (D-PERF-2)".into());
+            }
+            let software = self
+                .instance(id)
+                .snapshot()
+                .map(|s| s.mixer.channels[channel].level as f64 / 127.0)
+                .unwrap_or(0.0);
+            let key = TakeKey {
+                instance: id,
+                // the key only: Mixer is not a device param
+                param: FxParam::Param(Device::Mixer, 0),
+            };
+            let physical = value as f64 / 127.0;
+            if let Some(v) = self.takeover.apply(key, software, physical) {
+                let byte = (v * 127.0).round() as u8;
+                self.instance(id).send(Command::MixerChannel {
+                    channel: channel as u8,
+                    field: 1,
+                    value: byte,
+                });
+            }
+            return None;
+        }
+        // LOW/MID/HIGH: the 303s' tune/accent/waveform; a drum focus
+        // keeps the rotary on its voice's level instead
+        let (device, ctrl) = match focus.instrument {
+            BcdInstrument::Tb303_1 | BcdInstrument::Tb303_2 => {
+                let device = focus.instrument.device().unwrap_or(Device::Tb303_1);
+                let ctrl = match rot {
+                    Rot::Low => 0,
+                    Rot::Mid => 1,
+                    _ => 2,
+                };
+                (device, ctrl)
+            }
+            BcdInstrument::Tr707 => {
+                return Some("the 707 focus has no rotary path in v1 (D-PERF-2)".into());
+            }
+            _ => match fx_bank(focus.instrument, focus.voice())[0] {
+                Some(FxParam::Param(d, c)) => (d, c),
+                _ => return None,
+            },
+        };
+        let param = FxParam::Param(device, ctrl);
+        let software = self
+            .instance(id)
+            .live_value(device, ctrl)
+            .map(|b| b as f64 / 127.0)
+            .unwrap_or(0.0);
+        let key = TakeKey {
+            instance: id,
+            param,
+        };
+        let physical = value as f64 / 127.0;
+        if let Some(v) = self.takeover.apply(key, software, physical) {
+            let byte = (v * 127.0).round() as u8;
+            self.instance(id).send(Command::DeviceParam {
+                device,
+                ctrl,
+                value: byte,
+            });
+        }
+        None
+    }
+
+    /// SET CUE: the focused pattern on/off (ctrl 0, latched at the next
+    /// bar), as the main app's live dispatch.
+    fn toggle_pattern(&mut self, id: DeckId) {
+        let focus = self.instance(id).focus.clone();
+        let Some(device) = focus.instrument.device() else {
+            return;
+        };
+        let Some(row) = focus.instrument.row() else {
+            return;
+        };
+        let inst = self.instance(id);
+        let on = inst.snapshot().and_then(|s| s.patterns[row]).is_some();
+        inst.send(Command::Param {
+            device,
+            ctrl: 0,
+            value: if on { 0 } else { 1 },
+        });
+    }
+
+    /// RELOOP: retrigger — back to the start of the current bar.
+    fn retrigger(&mut self, id: DeckId) {
+        let tick = self.snapshot(id).tick.max(0) as u32;
+        let bar = tick / orb_engine::song::TICKS_PER_BAR * orb_engine::song::TICKS_PER_BAR;
+        self.instance(id).send(Command::Locate(bar));
+        let now = web_time::Instant::now();
+        let focus = &mut self.instance(id).focus;
+        match id {
+            DeckId::A => focus.last_retrigger = Some(now),
+            DeckId::B => focus.last_retrigger_all = Some(now),
+        }
+    }
+
+    /// A KILL: the focused instrument's MIX channel mute, toggled.
+    /// LOW/MID/HIGH all mute the focused channel in v1 (the
+    /// per-instrument three-band mute has no DSP path here); the 707 has
+    /// no mixer channel, so its KILLs are inert.
+    fn toggle_mix_mute(&mut self, id: DeckId, _kill: Kill) -> Option<String> {
+        let channel = self.instance(id).focus.instrument.mix_channel();
+        if channel > 3 {
+            return Some("the 707 has no mixer channel in v1 (D-PERF-2)".into());
+        }
+        let inst = self.instance(id);
+        let on = inst
+            .snapshot()
+            .map(|s| s.mixer.channels[channel].enabled != 0)
+            .unwrap_or(true);
+        inst.send(Command::MixerChannel {
+            channel: channel as u8,
+            field: 0,
+            value: if on { 0 } else { 1 },
+        });
+        None
+    }
+
+    /// The jog wheel: the position when SCRATCH is held, else the focus
+    /// (the pattern for a 303, the voice for the drums).
+    fn apply_jog(&mut self, id: DeckId, step: i8) -> Option<String> {
+        let focus = self.instance(id).focus.clone();
+        let scratch = match id {
+            DeckId::A => focus.scratch_a,
+            DeckId::B => focus.scratch_b,
+        };
+        if scratch {
+            let tick = self.snapshot(id).tick.max(0);
+            let tick = (tick + crate::midi::MidiIn::nudge_ticks(step)).max(0) as u32;
+            self.instance(id).send(Command::Locate(tick));
+            return None;
+        }
+        match focus.instrument {
+            BcdInstrument::Tb303_1 | BcdInstrument::Tb303_2 => {
+                let row = focus.instrument.row().unwrap_or(0);
+                let current = self.snapshot(id).patterns[row].unwrap_or(0);
+                let next = BcdFocus::jog_pattern(current, step as i32);
+                let device = focus.instrument.device().unwrap_or(Device::Tb303_1);
+                self.instance(id).send(Command::Param {
+                    device,
+                    ctrl: 1,
+                    value: next,
+                });
+            }
+            _ => {
+                self.instance(id).focus.jog_voice(step as i32);
+            }
+        }
+        None
+    }
+}
+
+/// A BCD rotary.
+enum Rot {
+    Low,
+    Mid,
+    High,
+    Gain,
+}
+
+/// A KILL button.
+enum Kill {
+    Low,
+    Mid,
+    High,
+}
+
+/// A `Link`'s port over the worklet (web): the remote player behind the
+/// transport, as the main app's `WebPort` (`orb-ui::web`). The panel
+/// drives the engine in the worklet through it; the audio never comes
+/// back to this module.
+#[cfg(target_arch = "wasm32")]
+struct WebPort(orb_player::remote::Player);
+
+#[cfg(target_arch = "wasm32")]
+impl orb_ui::link::Port for WebPort {
+    fn send(&mut self, c: Command) -> Result<(), Command> {
+        self.0.send(c)
+    }
+
+    fn snapshot(&mut self) -> &Snapshot {
+        self.0.snapshot()
+    }
+
+    fn tracks(&mut self) -> &orb_player::Tracks {
+        self.0.tracks()
+    }
+
+    fn collect_garbage(&mut self) {
+        self.0.collect_garbage();
+    }
+
+    fn build(
+        &self,
+        song: &Song,
+        samples: Option<Arc<SampleSet>>,
+    ) -> Result<Box<orb_engine::frame::Engine>, orb_engine::frame::LoadRefused> {
+        self.0.build(song, samples)
+    }
+
+    fn build_new(&self, samples: Option<Arc<SampleSet>>) -> Box<orb_engine::frame::Engine> {
+        self.0.build_new(samples)
+    }
+
+    fn set_mod(&mut self, samples: Arc<SampleSet>) -> Result<(), Command> {
+        self.0.set_mod(samples)
+    }
+
+    /// The snapshot that shows the commands is told by
+    /// [`WebPort::unapplied`], not by frames.
+    fn follow_frames(&self) -> u64 {
+        0
+    }
+
+    fn unapplied(&self) -> u64 {
+        self.0.unapplied()
+    }
+
+    fn take_errors(&mut self) -> Vec<String> {
+        self.0.take_errors()
+    }
+
+    fn stop_offline(&mut self) {
+        self.0.stop_offline();
+    }
+
+    fn reconnect(
+        &mut self,
+        transport: Box<dyn orb_player::remote::Transport>,
+        samples: Option<Arc<SampleSet>>,
+    ) -> Option<Vec<Command>> {
+        Some(self.0.reconnect(transport, samples))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn takeover_waits_for_catch_up_then_follows() {
+        let mut t = SoftTakeover::default();
+        let key = TakeKey {
+            instance: DeckId::A,
+            param: FxParam::Param(Device::Tb303_1, 3),
+        };
+        // the software is at 0.8; the knob at 0.0 moves but applies nothing
+        assert_eq!(t.apply(key, 0.8, 0.0), None);
+        assert_eq!(t.apply(key, 0.8, 0.5), None);
+        // crossing 0.8 catches up
+        assert_eq!(t.apply(key, 0.8, 0.8), Some(0.8));
+        // caught: every move applies
+        assert_eq!(t.apply(key, 0.8, 0.3), Some(0.3));
+        assert_eq!(t.apply(key, 0.3, 0.9), Some(0.9));
+    }
+
+    #[test]
+    fn takeover_close_enough_catches_up() {
+        let mut t = SoftTakeover::default();
+        let key = TakeKey {
+            instance: DeckId::B,
+            param: FxParam::Param(Device::Tr808, 3),
+        };
+        assert_eq!(t.apply(key, 0.5, 0.52), Some(0.52));
+    }
+
+    #[test]
+    fn takeover_reset_forces_catch_up_again() {
+        let mut t = SoftTakeover::default();
+        let key = TakeKey {
+            instance: DeckId::A,
+            param: FxParam::Param(Device::Tb303_1, 3),
+        };
+        assert_eq!(t.apply(key, 0.5, 0.5), Some(0.5));
+        t.reset(key, 0.9);
+        assert_eq!(t.apply(key, 0.9, 0.5), None);
+        assert_eq!(t.apply(key, 0.9, 0.9), Some(0.9));
+    }
+
+    #[test]
+    fn master_tempo_maps_the_pitch_fader() {
+        // CC 0 -> 60 BPM, CC 127 -> 200 BPM, CC 64 -> ~130 BPM
+        let bpm = |v: u8| 60.0 + v as f32 / 127.0 * 140.0;
+        assert!((bpm(0) - 60.0).abs() < 0.01);
+        assert!((bpm(127) - 200.0).abs() < 0.01);
+        assert!((bpm(64) - 130.5).abs() < 1.0);
+    }
+
+    #[test]
+    fn perf_mode_starts_on_a_with_empty_instances() {
+        let perf = PerfMode::new();
+        assert_eq!(perf.master, DeckId::A);
+        assert_eq!(perf.focus_instance, DeckId::A);
+        assert!(!perf.instance_a.is_loaded());
+        assert!(!perf.instance_b.is_loaded());
+        assert!(perf.audio.is_none());
+    }
+}

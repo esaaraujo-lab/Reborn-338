@@ -316,6 +316,10 @@ impl LivePaApp {
                     a.locate(id, tick);
                 }
             }
+            // the live actions never arrive here: this app's `MidiIn`
+            // has `live: false`, so the map only produces the deck
+            // actions above (the live ones are the `orb-live` app's)
+            _ => {}
         }
     }
 
