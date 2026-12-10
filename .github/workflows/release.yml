@@ -181,9 +181,15 @@ jobs:
         with:
           name: bin-${{ matrix.target }}
           path: dist/${{ matrix.target }}/bin
-      - name: Make the binaries executable
+      # the five VST3 bundles: package-dmg.sh copies them into the .dmg's VST3 folder
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: plugins-${{ matrix.target }}
+          path: dist/${{ matrix.target }}/plugins
+      - name: Make the binaries and the plugin libraries executable
         run: |
           chmod +x "dist/${{ matrix.target }}/bin/"*
+          chmod +x dist/${{ matrix.target }}/plugins/*/Contents/MacOS/*
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: dmg-${{ matrix.target }}

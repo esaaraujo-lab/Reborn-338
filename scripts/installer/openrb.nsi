@@ -266,18 +266,18 @@ Section "VST3 plugins" SecVst3
   ReadRegStr $2 HKLM "${APP_KEY}" "Vst3Dir"
   ${If} $2 != ""
   ${AndIf} $2 != $Vst3Dir
-    !insertmacro RemoveVst3Bundle $2 ${VST3_NAME}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_303}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_808}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_909}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_SMPL}
+    !insertmacro RemoveVst3Bundle $2 "${VST3_NAME}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_303}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_808}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_909}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_SMPL}"
   ${EndIf}
   CreateDirectory "$Vst3Dir"
-  !insertmacro InstallVst3Bundle ${VST3_NAME}
-  !insertmacro InstallVst3Bundle ${VST3_303}
-  !insertmacro InstallVst3Bundle ${VST3_808}
-  !insertmacro InstallVst3Bundle ${VST3_909}
-  !insertmacro InstallVst3Bundle ${VST3_SMPL}
+  !insertmacro InstallVst3Bundle "${VST3_NAME}"
+  !insertmacro InstallVst3Bundle "${VST3_303}"
+  !insertmacro InstallVst3Bundle "${VST3_808}"
+  !insertmacro InstallVst3Bundle "${VST3_909}"
+  !insertmacro InstallVst3Bundle "${VST3_SMPL}"
   WriteRegStr HKLM "${APP_KEY}" "Vst3Dir" "$Vst3Dir"
 SectionEnd
 
@@ -357,11 +357,11 @@ Section "Uninstall"
   ; folder stays)
   ReadRegStr $2 HKLM "${APP_KEY}" "Vst3Dir"
   ${If} $2 != ""
-    !insertmacro RemoveVst3Bundle $2 ${VST3_NAME}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_303}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_808}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_909}
-    !insertmacro RemoveVst3Bundle $2 ${VST3_SMPL}
+    !insertmacro RemoveVst3Bundle $2 "${VST3_NAME}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_303}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_808}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_909}"
+    !insertmacro RemoveVst3Bundle $2 "${VST3_SMPL}"
   ${EndIf}
   ; an old CLAP plugin of an earlier release, if one is still there
   Call un.RemoveOldClap
