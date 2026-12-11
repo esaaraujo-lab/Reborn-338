@@ -105,6 +105,7 @@ pub mod control;
 pub mod devices;
 pub mod dj;
 pub mod eq;
+pub mod live_out;
 pub mod midi;
 /// Native MIDI input/output (midir), the standalone app's MIDI source and the master clock output
 /// (task-188, task-184). Behind the `midi` feature, native only.
@@ -363,6 +364,12 @@ pub enum Command {
     /// Top-level msg 57's clear of the preview player (`sub_1001DB60`, 0x1001DBA4: whatever
     /// mod it frees).
     PreviewStop,
+    /// The live MIDI output's tracks (not a message of the original's): the plugin's main
+    /// thread built them from the song as edited, and the process side's scheduler sends
+    /// their notes to the DAW while the song plays. The box it replaces goes back through
+    /// the garbage queue. The web player never sends it ([`wire::write_command`] writes
+    /// nothing for it, as for [`Command::Preview`]).
+    LiveTracks(Box<live_out::LiveTracks>),
 }
 
 /// A sample for the preview player ([`Command::Preview`]).
@@ -430,6 +437,8 @@ pub enum Garbage {
     Bytes(Box<[u8]>),
     Mod(Box<ModSwap>),
     Preview(Box<Preview>),
+    /// The live MIDI output's tracks a [`Command::LiveTracks`] replaced.
+    LiveTracks(Box<live_out::LiveTracks>),
     /// A song's track lists: an Undo snapshot replaced, or the lists an Undo let go of.
     Pool(Box<Pool>),
     /// The 3-M4T1C sampler's settings box a swap replaced.
@@ -607,6 +616,9 @@ pub struct Audio {
     /// The preview player's sample (engine `+0x428`), kept after it ends or is stopped until a
     /// new one replaces it (the callback frees nothing).
     preview: Option<Box<Preview>>,
+    /// The live MIDI output's tracks ([`Command::LiveTracks`]), kept until a new one
+    /// replaces them.
+    live_tracks: Option<Box<live_out::LiveTracks>>,
     /// Its position (engine `+0x42C`), frames.
     preview_pos: usize,
     /// It plays (engine `+0x428` not null).
@@ -663,6 +675,7 @@ impl Player {
             generation: 0,
             output_errors: 0,
             preview: None,
+            live_tracks: None,
             preview_pos: 0,
             preview_on: false,
             loads: 0,
@@ -876,6 +889,7 @@ impl Audio {
             | Command::Pattern { .. }
             | Command::Mod(_)
             | Command::Preview(_)
+            | Command::LiveTracks(_)
             | Command::InitSong(_)
             | Command::InitLoop(_)
             | Command::UndoInit
@@ -1224,6 +1238,11 @@ impl Audio {
                 self.preview_on = true;
             }
             Command::PreviewStop => self.preview_on = false,
+            Command::LiveTracks(t) => {
+                if let Some(old) = self.live_tracks.replace(t) {
+                    self.throw(Garbage::LiveTracks(old));
+                }
+            }
         }
     }
 
@@ -1345,6 +1364,11 @@ impl Audio {
     /// The current song (for tests and diagnostics; the UI reads the [`Snapshot`]).
     pub fn current(&self) -> &Engine {
         &self.current
+    }
+
+    /// The live MIDI output's tracks ([`Command::LiveTracks`]), if the plugin sent any.
+    pub fn live_tracks(&self) -> Option<&live_out::LiveTracks> {
+        self.live_tracks.as_deref()
     }
 
     /// The song the commands address: the pending one, else the current one.

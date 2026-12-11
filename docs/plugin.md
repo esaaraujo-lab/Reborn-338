@@ -38,6 +38,7 @@ repository's GPL-3.0-only.
 | `src/lib.rs` | both | the nice-plug `Plugin` and `Vst3Plugin`, the export |
 | `src/instance.rs` | main | the parameters, the document the state saves, the editor's calls, the engine build |
 | `src/core.rs` | audio | the 64-frame block scheduler, the parameter changes, the mode and the preview |
+| `src/live_out.rs` | audio | the live MIDI output's scheduler: the song's notes as host-frame events (section 14) |
 | `src/resample.rs` | audio | the resampler for host rates other than 44.1 kHz |
 | `src/params.rs` | both | the parameter table (a constant) |
 | `src/editor.rs` | main | the editor: orb-ui's panel in the host's window (section 10) |
@@ -87,7 +88,7 @@ Permanent after the first release (task-185):
 | Name, vendor | `OpenRB-338`, `OpenRB-338` |
 | VST3 class id | `EFAB08AF-B39D-4399-8A80-3DC1F84ED3D6` (made once with `uuidgen`, 2026-11-16; `VST3_CLASS_ID` in `src/lib.rs`); category Instrument\|Synth |
 | URL | https://pingw33n.github.io/OpenRB-338/ |
-| Ports | stereo out, no audio in, one MIDI input (`MidiConfig::MidiCCs`: notes and control changes, section 8) |
+| Ports | stereo out, no audio in, one MIDI input (`MidiConfig::MidiCCs`: notes and control changes, section 8), one MIDI output ("Note Output": the live MIDI output, section 14) |
 
 `tests/exports.rs` loads the built library and checks them through the VST3 C API.
 
@@ -399,6 +400,10 @@ For the editor (task-201), on `OrbParams` (`OrbPlugin::orb_params`):
   the process side sees. Otherwise the editor sets the parameter.
 - `mode()`, `set_mode(m)` (task-217): pattern or note mode, kept in the state (`mode`); the
   process side reads it before each block (and at each note).
+- `midi_out()`, `set_midi_out(on)` (File > Enviar notas p/ faixa): the live MIDI output on
+  or off (section 14); on, the tracks are sent at once (`send_live_tracks()`), and the editor
+  rebuilds them when the song, the patterns, the mode or the single's row changes. The flag is
+  runtime-only, never saved.
 - `previewing()`, `set_preview(on)`: the panel's Play and Stop (section 4.2); not saved.
 - `set_preview_value(i, v)`: a control the panel changed during the preview, into the preview
   set (refused outside the preview); `preview_values()` the set's values (`None` before the
@@ -2085,6 +2090,30 @@ toggle notes on the remote channel (section 11); the 909 flam is a grace note af
 hit. What does not travel: the kits and mods, the dedicated racks' other knobs and enabled
 flags, the vintage. What D9 still covers is only the live performance *new, inside Reborn*:
 an automation recorder for that does not exist yet (Fase 4b).
+
+**Enviar notas p/ faixa (the live MIDI output).** File > Enviar notas p/ faixa (a checkable
+item, right after Converter para MIDI...) sends the song's notes to the DAW live, while the
+song plays, instead of writing a file: the same notes, channels and timing as the Converter
+(`crates/orb-plugin/src/live_out.rs`, `crates/orb-player/src/live_out.rs`; the tracks are
+built from the song and its patterns as edited, `OrbParams::build_live_tracks`, and sent as
+`Command::LiveTracks`). The channels are the machines': 303-1 channel 1, 303-2 channel 2,
+808 channel 3, 909 channel 4 (a single-machine plugin sends only its own machine on its
+channel). The output is one MIDI event bus, "Note Output" — the single bus nice-plug 0.4.2
+exposes, so one bus per machine (one output per machine in Ableton's MIDI From) needs a
+framework change (a fork or patch of nice-plug, or a newer version that supports it). Until
+then, in Ableton, one single-machine plugin per track gives one output per machine; the rack
+sends all machines on the one bus, on their channels, and Ableton records them into one clip
+(it maps every channel to channel 1) — Reaper can split them by channel. Routing: Ableton —
+the receiving track's MIDI From is the rack's track and the second menu is the plugin's MIDI
+output (the bus is named "Note Output"; the exact label Ableton shows in that menu needs a
+real-Ableton check), not Post FX, then Arm and Record; Reaper — the receiving track's MIDI
+input is the rack's track (and, for one machine, the channel filter). The 707 and the sampler
+send nothing in this version (their notes are not in the `.rbs`-based export); a new, unsaved
+song sends nothing (it has no `.rbs` to build the tracks from); pattern switches by MIDI
+notes or panel buttons (Latch/Gate) are not followed — the tracks are the song as edited, as
+the export; across a song load while playing, the notes may briefly mismatch (the output is
+silenced while the new song is pending). The Converter stays as the fallback: it writes the
+file.
 
 **Tests.** `crates/orb-plugin/tests/single_channel.rs`: channel 1 plays the single 808's
 bass drum, channel 2 is silent. `crates/orb-plugin-single/tests/exports.rs`: the factory

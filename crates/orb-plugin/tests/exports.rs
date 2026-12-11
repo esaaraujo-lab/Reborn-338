@@ -472,6 +472,17 @@ unsafe fn vst3_first_note(
             want.extend(drums.split(' ').map(|d| &*format!("{m} {d}").leak()));
         }
         assert_eq!(names, want);
+        // the live MIDI output: one event input bus and one event output bus ("Note
+        // Output", the single bus nice-plug 0.4.2 exposes — one bus per machine needs a
+        // framework change)
+        let event: vst3::Steinberg::Vst::MediaType = MediaTypes_::kEvent as _;
+        let input: vst3::Steinberg::Vst::BusDirection = BusDirections_::kInput as _;
+        assert_eq!(component.getBusCount(event, input), 1);
+        assert_eq!(component.getBusCount(event, output), 1);
+        let mut info: BusInfo = std::mem::zeroed();
+        assert_eq!(component.getBusInfo(event, output, 0, &mut info), kResultOk);
+        let n = info.name.iter().position(|&c| c == 0).unwrap();
+        assert_eq!(String::from_utf16(&info.name[..n]).unwrap(), "Note Output");
         let processor = component.cast::<IAudioProcessor>().unwrap();
         let mut setup = ProcessSetup {
             processMode: mode,

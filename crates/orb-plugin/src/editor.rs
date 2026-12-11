@@ -1308,6 +1308,8 @@ pub struct EditorEmbed {
     route: Option<HostRoute>,
     /// Where a pattern drag-out leaves its clip for the native drag (`None`: no drag-out).
     drag: Option<Pending>,
+    /// The live MIDI output's fingerprint the process side has (`None`: never sent).
+    midi_out_fingerprint: Option<u64>,
 }
 
 impl EditorEmbed {
@@ -1320,7 +1322,25 @@ impl EditorEmbed {
             hint: None,
             route: None,
             drag: None,
+            midi_out_fingerprint: None,
         }
+    }
+
+    /// Rebuilds and sends the live MIDI output's tracks when what they are built from
+    /// changed (the song's bytes, the patterns as edited, the mode, the single's row):
+    /// the revision only changes on a load, a New or a restore, not on a pattern edit,
+    /// so the fingerprint is the song's hash with the patterns, the mode and the row.
+    /// Runs every editor frame; a rebuild hashes the song's bytes and the patterns.
+    fn rebuild_live_tracks(&mut self) {
+        if !self.params.midi_out() {
+            return;
+        }
+        let fp = live_fingerprint(&self.params);
+        if self.midi_out_fingerprint == Some(fp) {
+            return;
+        }
+        self.midi_out_fingerprint = Some(fp);
+        self.params.send_live_tracks();
     }
 
     /// The clip of pattern `pattern` of section `row` as the plugin plays it (its pattern
@@ -1457,6 +1477,31 @@ impl EditorEmbed {
     }
 }
 
+/// The live MIDI output's fingerprint: what the tracks are built from — the song's
+/// bytes, the four pattern arrays, the mode and the single's row. Two fingerprints
+/// differ when the tracks differ.
+fn live_fingerprint(p: &OrbParams) -> u64 {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+    let mut h = DefaultHasher::new();
+    p.song().hash(&mut h);
+    p.patterns().hash(&mut h);
+    let mode = match p.mode() {
+        Mode::Song => 0u8,
+        Mode::Latch => 1u8,
+        Mode::Gate => 2u8,
+        Mode::Note => 3u8,
+    };
+    mode.hash(&mut h);
+    let instance = match p.instance() {
+        None => (0u8, 0u64),
+        Some(crate::single::Single::Fixed(i)) => (1u8, i as u64),
+        Some(crate::single::Single::Module(id)) => (2u8, id as u64),
+    };
+    instance.hash(&mut h);
+    h.finish()
+}
+
 impl Embed for EditorEmbed {
     fn revision(&self) -> u64 {
         self.params.revision()
@@ -1538,6 +1583,20 @@ impl Embed for EditorEmbed {
         Ok(crate::clip::full_song(&f))
     }
 
+    /// Whether the live MIDI output ("Enviar notas p/ faixa") is on.
+    fn midi_out(&self) -> bool {
+        self.params.midi_out()
+    }
+
+    /// Turns the live MIDI output on or off; on, the tracks are sent at once, and the
+    /// fingerprint rebuild keeps them current while the editor is open.
+    fn set_midi_out(&mut self, on: bool) {
+        self.params.set_midi_out(on);
+        // the tracks were just sent (on) or need not be (off): the fingerprint is the
+        // current one, so the rebuild does not resend until something changes
+        self.midi_out_fingerprint = on.then(|| live_fingerprint(&self.params));
+    }
+
     fn set_mod(&mut self, file: Option<&Path>) -> Result<(), String> {
         let Some(path) = file else {
             return self.params.set_mod(None);
@@ -1558,6 +1617,7 @@ impl Embed for EditorEmbed {
     /// load from the song that waits. The first is pre-selected; Carregar loads it, Cancelar
     /// keeps the song that plays.
     fn show_windows(&mut self, ui: &mut egui::Ui) {
+        self.rebuild_live_tracks();
         self.show_hint(ui);
         let Some((_bytes, instances, selected)) = &mut self.pending_single else {
             return;

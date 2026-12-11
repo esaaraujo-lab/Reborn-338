@@ -124,6 +124,15 @@ pub trait Embed: Send {
     fn convert_full_song(&mut self) -> Result<Vec<u8>, String> {
         Err("this plugin has no MIDI converter".into())
     }
+    /// Whether the live MIDI output ("Enviar notas p/ faixa") is on. The default has
+    /// none, and then the File menu has no such item.
+    fn midi_out(&self) -> bool {
+        false
+    }
+    /// Turns the live MIDI output on or off.
+    fn set_midi_out(&mut self, on: bool) {
+        let _ = on;
+    }
     /// The plugin's output routing (task-300), which Options > Output Routing... shows and
     /// sets; `None` (the default) when the plugin has none, and then the menu has no such item.
     fn routing(&self) -> Option<orb_engine::frame::OutputRouting> {

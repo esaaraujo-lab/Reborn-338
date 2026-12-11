@@ -426,7 +426,8 @@ fn read_wave(r: &mut Rd) -> R<Wave> {
 }
 
 /// Writes a command that carries everything it needs; `false` (nothing written) for
-/// [`Command::Preview`], which the caller sends as the sample's audio. [`Command::Load`] and
+/// [`Command::Preview`], which the caller sends as the sample's audio, and for
+/// [`Command::LiveTracks`], which the web player never sends. [`Command::Load`] and
 /// [`Command::Mod`] panic: the caller sends them as their own messages, so one reaching here
 /// is a bug (the panic names it).
 fn write_command(w: &mut W, cmd: &Command) -> bool {
@@ -698,6 +699,7 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
         }
         Command::Load(_) => panic!("a raw Load reached the wire as a command"),
         Command::Mod(_) => panic!("a raw Mod reached the wire as a command"),
+        Command::LiveTracks(_) => return false,
         Command::Preview(_) => return false,
     }
     true
