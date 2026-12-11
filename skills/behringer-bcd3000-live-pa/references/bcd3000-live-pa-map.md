@@ -243,3 +243,16 @@ no aparelho.
 Ainda sem verificar no hardware: os jogs (CC 18/19 não foram girados
 nesta rodada — rodar a sonda de novo girando os dois jogs e conferir
 os valores 63/65) e os LEDs (o `--led-test` não foi rodado).
+
+### Jogs — 10 dez 2026 (segunda rodada)
+
+Log em `references/bcd3000-probe-jogs-2026-12-10.log` (561 linhas).
+Os dois jogs funcionam, com e sem o Scratch segurado (notas 17/25):
+CC 19 (Jog A) e CC 18 (Jog B) mandam valores relativos em torno de
+64 — 63 = −1, 65 = +1, e a aceleração manda passos maiores conforme
+a velocidade do giro: 62/66 (±2), 61/67 (±3), 60/68 (±4), 59/69
+(±5). O Traktor (Jog Turn 120) e o Live PA leem esse relativo; o
+valor 64 em si nunca aparece, porque o jog não tem posição absoluta.
+O Data Request (CC 100) não devolve os jogs; o CC 19 = 63 que aparece
+aos 0,02 s é o Elton já girando o jog quando a sonda abriu. Falta só
+o `--led-test`.
