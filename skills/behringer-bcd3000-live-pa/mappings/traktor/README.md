@@ -2,21 +2,26 @@
 
 - `Behringer_-_BCD3000.tsi` — o arquivo original (Generic MIDI 1.2.0,
   C7414, era Traktor 3 LE, vinha no CD do aparelho). Nao mexer.
-- `BCD3000-Traktor-v2.tsi` — a versao atualizada, gerada por
-  `scripts/build_tsi_v2.py` a partir do original. Importar esta.
+- `BCD3000-Traktor-v2.tsi` — a primeira versão atualizada, gerada por
+  `scripts/build_tsi_v2.py` a partir do original. Superada pela v3.
+- `BCD3000-Traktor-v3.tsi` — a versão atual, gerada por
+  `scripts/build_tsi_v3.py`: a v2 com os LEDs corrigidos (ver abaixo).
+  Importar esta.
 - `bcd3000-traktor-tsi-decodificado.csv` / `.json` — as 131 entradas do
   original decodificadas (95 IN + 36 OUT), pareadas corretamente por
   `midi_idx` (ver `scripts/parse_tsi.py`). A primeira decodificacao,
   por posicao na lista, estava errada.
 - `bcd3000-traktor-tsi-v2-decodificado.csv` / `.json` — as 141 entradas
   da v2 decodificadas do mesmo jeito, para conferir o que mudou.
+- `bcd3000-traktor-tsi-v3-decodificado.csv` / `.json` — as 139 entradas
+  da v3 (105 IN + 34 OUT).
 
 ## Como importar
 
 Traktor → Preferences → Controller Manager → Add → Import → escolher o
-`BCD3000-Traktor-v2.tsi`. Audio: BCD3000 (4 In, 4 Out), Master 1–2,
+`BCD3000-Traktor-v3.tsi`. Audio: BCD3000 (4 In, 4 Out), Master 1–2,
 Monitor 3–4, 44,1 kHz. Manter o original guardado: se alguma coisa da
-v2 se comportar estranho, voltar para ele e avisar qual linha.
+v3 se comportar estranho, voltar para ele e avisar qual linha.
 
 ## O que a v2 muda
 
@@ -41,6 +46,31 @@ nao diz o nome do comando, so o numero). Se um knob fizer a coisa
 errada no Traktor, o numero certo esta no CSV da v2: e a linha que tem
 aquele CC e aquele Modifier.
 
+## O que a v3 muda (LEDs)
+
+A v3 não muda nenhum IN: são os mesmos 105 da v2. Só os OUTs (LEDs):
+
+- Os LEDs do FX ▲/▼ (CC 4/5) eram comandados por Effect Selector
+  (362) e Beatjump (2380). O OUT de um comando seletor no Traktor
+  devolve a posição da seleção (índice do efeito / tamanho do salto),
+  não o estado do botão: o LED ficava aceso ou apagado conforme o
+  efeito selecionado, sem relação com o botão. Na v3 os 4 OUTs de
+  cada um desses LEDs viraram 2 OUTs com FX Unit On (369), iguais
+  aos do LED do FX On (CC 6): o trio FX ▲/▼/On acende junto quando
+  a unidade de FX está ligada e apaga quando está desligada. O botão
+  continua trocando o efeito mesmo com a unidade desligada, só sem
+  acender o LED.
+- O Flux On (2350), que é toggle, ganhou LED: o LED do Sync
+  (CC 20/12) agora segue também o Flux — acende com Sync ou com Flux.
+- Load Prev/Next e Loop In/Out não ganharam LED porque os botões
+  Search, Set Cue e Reloop não têm LED físico na BCD3000. O LED do
+  Loop (CC 21/13) continua seguindo o Loop Active.
+- Os outros 21 LEDs não mudaram: Play/Cue/Sync/Kill/Loop/Key/
+  Jog Touch/Cue Select seguem o estado liga/desliga da função, como
+  no original. Os LEDs do Ext In (CC 7/8) seguem o Deck Flavor:
+  apagados em Track, acesos em Live Input; em Stem acendem também,
+  porque o Traktor devolve o índice da seleção (0–3) escalado.
+
 ## Funcoes novas (segurar FX On = shift)
 
 Segurar o botao FX On e apertar outro botao, sem soltar o FX On:
@@ -55,7 +85,7 @@ as funcoes novas nao ganharam LED porque nao sobrou nenhum livre.
 
 ## Conferir depois de importar
 
-No Controller Manager, abrir o device BCD3000 v2 e olhar as colunas
+No Controller Manager, abrir o device BCD3000 v3 e olhar as colunas
 Assignment e Modifier de algumas linhas:
 
 - Jog A/B tem que mostrar Jog Turn (120), nao um numero sem nome.
@@ -65,6 +95,11 @@ Assignment e Modifier de algumas linhas:
   funcao normal do botao. Se alguma disparar junto, apagar so ela
   no Controller Manager e avisar.
 - Ext In A/B tem que mostrar Deck Flavor (2302).
+- LEDs: apertar FX On tem que acender juntos os LEDs do FX ▲, FX ▼
+  e FX On; apertar de novo apaga os tres. Segurar FX On e apertar
+  Sync tem que acender o LED do Sync (Flux ligado); apertar de novo
+  apaga. Se um LED ficar aceso parado ou nao acompanhar o botao,
+  anotar qual CC (o numero do LED) e o que ele faz de errado.
 
 ## Firmware e sonda
 
