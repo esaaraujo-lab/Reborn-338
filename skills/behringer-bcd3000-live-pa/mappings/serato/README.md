@@ -15,17 +15,34 @@ desfaz o código de jog/modifier (dica do DJ TechTools).
 ## O que está mapeado
 
 - Transporte: Play (`<play>`), Cue (`<cue>`), Sync (`<sync>`), Bend
-  (`<pitch_bend>`), Tempo (`<pitch>`), Set Cue como hotcue 1
-  (`<cue_point slot_id="0">` com LED por `<cue_point_set>`), Set Loop
-  (`<auto_loop_enable>`), Scratch (`<platter_touch>`), jogs
-  (`<platter_move>` com `Relative Binary Offset`, range 1536).
+  (`<pitch_bend>` momentâneo — só dobra enquanto segura, não trava),
+  Tempo (`<pitch>`), Set Cue como hotcue 1 (`<cue_point slot_id="0">`
+  com LED por `<cue_point_set>`), Set Loop (`<auto_loop_enable>`),
+  Scratch (`<platter_touch>`), jogs (`<platter_move>` com
+  `Relative Binary Offset`, range −5..+5: o jog da BCD manda 59–69,
+  ou seja offset −5..+5 em torno de 64, verificado no hardware em
+  10 dez 2026; o range 1536/1546 do DJ TechTools é para jog de 14
+  bits e deixava o jog da BCD quase sem resposta).
 - Mixer: volume, crossfader, gain, EQ low/mid/high, Phones Mix.
 - FX: FX On (`<djfx_enable>`). Key (`<key_lock>`), Tap (`<tap>`),
-  Cue Select A/B como cue do deck.
-- LEDs: Play/Cue/Sync/Scratch/Loop/FX com saída em CC (alias on 127 /
-  off 0), no padrão do DJ TechTools.
+  Cue Select A como cue do deck A e Cue Select B como cue do deck B.
+- LEDs: Play/Cue/Sync/Scratch/Loop/FX/Key/Action com saída em CC
+  (alias on 127 / off 0), no padrão do DJ TechTools. Os LEDs do
+  FX ▲/▼ (CC 4/5) seguem o FX On, igual à v3 do Traktor (o trio
+  acende com a unidade ligada); o LED do Action (CC 3) segue o Tap
+  e o do Key (CC 25) segue o Key Lock.
 
 ## Validação — ler antes de usar em show
+
+Revisado em 10 dez 2026: Bend passou de toggle para momentâneo
+(antes travava o bend ligado a cada aperto); Cue Select B era cue
+do deck A por engano e passou para o deck B; o range do jog passou
+de 1536/1546 para −5..+5, conforme os valores 59–69 medidos no
+hardware; LEDs do Action (CC 3), FX ▲/▼ (CC 4/5) e Key (CC 25)
+adicionados. Testar no Serato antes de usar em show, principalmente
+os jogs: se o jog não mover ou mover demais, ajustar o `range` do
+`<platter_move>` no painel MIDI (aumentar o in_max deixa mais lento,
+diminuir deixa mais rápido).
 
 Tags verificadas nas fontes (DJ TechTools + fórum Serato): `play`,
 `reverse`, `cue_point`, `cue_point_delete`, `cue_point_set`, `modifier_1`,

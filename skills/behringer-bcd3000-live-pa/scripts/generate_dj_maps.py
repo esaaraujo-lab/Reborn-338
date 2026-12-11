@@ -193,11 +193,12 @@ def serato_control(channel, event_type, control, fn, deck_id, behaviour,
 
 def serato(outdir):
     root = ET.Element("midi", {"app": "Serato DJ Pro"})
-    # botoes: deck 0 = A, 1 = B
+    # botoes: deck 0 = A, 1 = B. Nos botoes compartilhados (deck 0 na
+    # tabela) o campo slot diz o deck: Cue Select B tem slot 1 (deck B).
     for note, deck, _name, _v, fn, _sl, _r, _rt, _led in NOTES:
         if not fn:
             continue
-        did = (deck - 1) if deck else 0
+        did = (deck - 1) if deck else _sl
         if fn == "platter_touch":
             root.append(serato_control(1, "Note On", note, fn, did,
                                        "explicit", action_on="any",
@@ -222,6 +223,11 @@ def serato(outdir):
             root.append(serato_control(1, "Note On", note, fn, did, "toggle"))
         elif fn == "djfx_enable":
             root.append(serato_control(1, "Note On", note, fn, did, "toggle"))
+        elif fn == "pitch_bend":
+            # Bend e momentaneo (enquanto segura), nao toggle; sem LED
+            root.append(serato_control(1, "Note On", note, fn, did,
+                                       "explicit", action_on="any",
+                                       output=False))
         else:
             root.append(serato_control(1, "Note On", note, fn, did, "toggle"))
     # CCs continuos (a confirmar: nomes de mixer do Serato)
@@ -237,7 +243,11 @@ def serato(outdir):
             click = ET.SubElement(el, "userio", {"event": "click"})
             tag = ET.SubElement(click, fn, {"deck_id": str(did)})
             tr = ET.SubElement(tag, "translation")
-            ET.SubElement(tr, "range", {"in_min": "-1546", "in_max": "1546",
+            # O jog da BCD3000 manda CC 18/19 relativo 59-69, ou seja
+            # offset -5..+5 em torno de 64 (verificado no hardware em
+            # 10 dez 2026); o range do DJ TechTools (1536/1546) e para
+            # jog de 14 bits e deixava o jog da BCD quase sem resposta.
+            ET.SubElement(tr, "range", {"in_min": "-5", "in_max": "5",
                                         "out_min": "-1", "out_max": "1"})
             root.append(el)
         else:
@@ -256,8 +266,13 @@ def serato(outdir):
     led_fn = {}
     for note, deck, _n, _v, fn, _sl, _r, _rt, led in NOTES:
         if led and fn in ("play", "cue", "sync", "platter_touch",
-                          "auto_loop_enable", "djfx_enable"):
-            led_fn[led] = (fn, (deck - 1) if deck else 0)
+                          "auto_loop_enable", "djfx_enable", "key_lock",
+                          "tap"):
+            led_fn[led] = (fn, (deck - 1) if deck else _sl)
+    # LEDs do FX ▲/▼ (CC 4/5) nao tem comando proprio: seguem o FX On,
+    # igual a v3 do Traktor (o trio acende com a unidade ligada)
+    led_fn[4] = ("djfx_enable", 0)
+    led_fn[5] = ("djfx_enable", 0)
     for cc, (fn, did) in sorted(led_fn.items()):
         el = ET.Element("control", {"channel": "1",
                                     "event_type": "Control Change",
