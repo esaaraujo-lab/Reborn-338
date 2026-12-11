@@ -215,3 +215,31 @@ Principais atribuições (canal 1, deck A = target 0, deck B = target 1):
 - LEDs com significado estranho: no Live PA vários LEDs são remapeados (§4); conferir a tabela, não o rótulo impresso.
 - Jog pula ou anda para trás: conferir a aceleração (CC 99) e o modo relativo do software (63/65).
 - Som congela ou trava no Windows: relatos de fórum atribuem ao chipset da placa de som embutida; usar o BCD só como controlador MIDI, com outra interface de áudio, costuma resolver.
+
+## 12. Verificação em hardware — 10 dez 2026
+
+Rodada com `scripts/bcd3000_probe.py` no Hackintosh (~60 s, porta
+`BCD3000`). Log bruto em `references/bcd3000-probe-2026-12-10.log`
+(1.874 linhas). Resultado: o mapa das seções 2 e 3 está confirmado
+no aparelho.
+
+- CC 100 (Data Request) funcionou: em 0,02 s o aparelho devolveu a
+  posição atual de todos os CCs 0–17. Jogs e botões não respondem ao
+  Data Request, como esperado.
+- As 37 notas (0–36) foram apertadas e soltadas: Note On vel 127 +
+  Note Off em todas. Notas 6/7 duas vezes, 29 duas, 30 três.
+- Todos os CCs contínuos 0–17 mandaram. Varredura completa 0–127:
+  FX Data 13–16, Phones Mix 17 e EQ High B 9. Varredura parcial:
+  EQ A 3/4/5 e Gain 6/10 só foram mexidos para baixo a partir do
+  centro; Pitch A 11 só entre 62–70, Pitch B 12 entre 40–66.
+- O crossfader (CC 1) é liso nas varreduras lentas. Aos 34,59–34,64 s
+  os valores pulam rápido entre 109 e 77–94: movimento manual rápido,
+  não defeito — pote sujo daria picos aleatórios também nas
+  varreduras lentas, e elas são monotônicas.
+- Os knobs mandam 64 repetido ao passar pelo detente central: normal.
+- Nenhuma mensagem fora do esperado (sem Program Change, sem CC fora
+  de 0–17, sem nota fora de 0–36).
+
+Ainda sem verificar no hardware: os jogs (CC 18/19 não foram girados
+nesta rodada — rodar a sonda de novo girando os dois jogs e conferir
+os valores 63/65) e os LEDs (o `--led-test` não foi rodado).
