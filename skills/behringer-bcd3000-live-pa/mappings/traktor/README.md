@@ -4,9 +4,11 @@
   C7414, era Traktor 3 LE, vinha no CD do aparelho). Nao mexer.
 - `BCD3000-Traktor-v2.tsi` — a primeira versão atualizada, gerada por
   `scripts/build_tsi_v2.py` a partir do original. Superada pela v3.
-- `BCD3000-Traktor-v3.tsi` — a versão atual, gerada por
-  `scripts/build_tsi_v3.py`: a v2 com os LEDs corrigidos (ver abaixo).
-  Importar esta.
+- `BCD3000-Traktor-v3.tsi` — a v2 com os LEDs corrigidos, gerada por
+  `scripts/build_tsi_v3.py`. Superada pela v4.
+- `BCD3000-Traktor-v4.tsi` — a versão atual, gerada por
+  `scripts/build_tsi_v4.py`: a v3 com navegação no browser (ver
+  abaixo). Importar esta.
 - `bcd3000-traktor-tsi-decodificado.csv` / `.json` — as 131 entradas do
   original decodificadas (95 IN + 36 OUT), pareadas corretamente por
   `midi_idx` (ver `scripts/parse_tsi.py`). A primeira decodificacao,
@@ -15,13 +17,15 @@
   da v2 decodificadas do mesmo jeito, para conferir o que mudou.
 - `bcd3000-traktor-tsi-v3-decodificado.csv` / `.json` — as 139 entradas
   da v3 (105 IN + 34 OUT).
+- `bcd3000-traktor-tsi-v4-decodificado.csv` / `.json` — as 141 entradas
+  da v4 (107 IN + 34 OUT).
 
 ## Como importar
 
 Traktor → Preferences → Controller Manager → Add → Import → escolher o
-`BCD3000-Traktor-v3.tsi`. Audio: BCD3000 (4 In, 4 Out), Master 1–2,
+`BCD3000-Traktor-v4.tsi`. Audio: BCD3000 (4 In, 4 Out), Master 1–2,
 Monitor 3–4, 44,1 kHz. Manter o original guardado: se alguma coisa da
-v3 se comportar estranho, voltar para ele e avisar qual linha.
+v4 se comportar estranho, voltar para ele e avisar qual linha.
 
 ## O que a v2 muda
 
@@ -71,21 +75,44 @@ A v3 não muda nenhum IN: são os mesmos 105 da v2. Só os OUTs (LEDs):
   apagados em Track, acesos em Live Input; em Stem acendem também,
   porque o Traktor devolve o índice da seleção (0–3) escalado.
 
+## O que a v4 muda (browser)
+
+Segurar o FX On e girar um jog, sem soltar o FX On:
+
+- **Jog A → rola a lista de músicas** (Browser List Select, 3200).
+  Devagar anda uma por uma; girando rápido anda mais, porque o jog
+  manda passos maiores com a aceleração.
+- **Jog B → navega nas pastas** (Browser Tree Select, 3328). Muda a
+  pasta/playlist selecionada na árvore da esquerda e a lista mostra
+  as músicas dela.
+- **Search << / >> → carrega a música selecionada** (Load Selected,
+  3076): Search do lado A carrega no deck A, do lado B no deck B.
+
+O Load Prev/Next da v2 virou Load Selected: com o Browse, o certo é
+rolar até a música e carregar a selecionada, em vez de carregar a
+próxima da lista sem ver. Sem segurar o FX On, os jogs fazem o que
+sempre fizeram (Jog Turn / scratch) e o Search faz Seek. Para o jog
+não fazer as duas coisas ao mesmo tempo, o Jog Turn só dispara com
+o Modifier 2 em 0.
+
 ## Funcoes novas (segurar FX On = shift)
 
 Segurar o botao FX On e apertar outro botao, sem soltar o FX On:
 
-- Search << / >> → Load Previous / Next (2177/2176), por deck.
+- Jog A → Browser List Select (rola a lista); Jog B → Browser Tree
+  Select (navega nas pastas).
+- Search << / >> → Load Selected (3076), por deck.
 - Set Cue → Loop In (2392), Reloop → Loop Out (2393), por deck.
 - Sync → Flux On (2350), por deck.
 
-Sem segurar o FX On, esses botoes fazem o que sempre fizeram (Seek,
-Monitor Cue, Loop Size, Sync). Os LEDs sao os mesmos 25 do original;
-as funcoes novas nao ganharam LED porque nao sobrou nenhum livre.
+Sem segurar o FX On, esses botoes fazem o que sempre fizeram (Jog
+Turn, Seek, Monitor Cue, Loop Size, Sync). Os LEDs sao os mesmos 25
+do original; as funcoes novas nao ganharam LED porque nao sobrou
+nenhum livre.
 
 ## Conferir depois de importar
 
-No Controller Manager, abrir o device BCD3000 v3 e olhar as colunas
+No Controller Manager, abrir o device BCD3000 v4 e olhar as colunas
 Assignment e Modifier de algumas linhas:
 
 - Jog A/B tem que mostrar Jog Turn (120), nao um numero sem nome.
@@ -95,6 +122,14 @@ Assignment e Modifier de algumas linhas:
   funcao normal do botao. Se alguma disparar junto, apagar so ela
   no Controller Manager e avisar.
 - Ext In A/B tem que mostrar Deck Flavor (2302).
+- Browser: segurar FX On e girar o jog A tem que rolar a lista de
+  músicas; girar o jog B tem que mudar a pasta na árvore. Se girar o
+  jog com o FX On segurado e a música buscar junto (o Jog Turn
+  disparando junto), a trava Modifier 2 = 0 não foi respeitada —
+  avisar. Se a lista não rolar, olhar a coluna Assignment das linhas
+  Browser List/Tree Select: tem que ser Global. Se rolar rápido
+  demais, baixar a sensibilidade dessas duas linhas no Controller
+  Manager.
 - LEDs: apertar FX On tem que acender juntos os LEDs do FX ▲, FX ▼
   e FX On; apertar de novo apaga os tres. Segurar FX On e apertar
   Sync tem que acender o LED do Sync (Flux ligado); apertar de novo
