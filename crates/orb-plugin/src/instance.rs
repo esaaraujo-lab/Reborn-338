@@ -28,6 +28,7 @@ use orb_engine::frame::{Engine, OutputRouting};
 use orb_engine::samples::SampleSet;
 use orb_engine::song::{Device, Song};
 use orb_engine::tables::Tables;
+use orb_player::live_out::{LiveNote, LiveTrack, LiveTracks};
 use orb_player::{Audio, Command, Player};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -238,6 +239,9 @@ pub struct Shared {
     /// (`u32::MAX`: not a module single). Read live by the process side, like
     /// `single_channel`: a module single has no section channel.
     single_module: AtomicU32,
+    /// The live MIDI output ("Enviar notas p/ faixa") is on. Read live by the process
+    /// side, so the button takes effect at once.
+    midi_out: AtomicBool,
 }
 
 impl Default for Shared {
@@ -251,6 +255,7 @@ impl Default for Shared {
             routing: AtomicU32::new(OutputRouting::default().to_bits()),
             single_channel: AtomicU8::new(u8::MAX),
             single_module: AtomicU32::new(u32::MAX),
+            midi_out: AtomicBool::new(false),
         }
     }
 }
@@ -326,6 +331,15 @@ impl Shared {
     /// Whether the Standard Mapping is on.
     pub fn remote_enabled(&self) -> bool {
         self.remote_enabled.load(Ordering::Relaxed)
+    }
+
+    /// Whether the live MIDI output is on (default off).
+    pub fn midi_out(&self) -> bool {
+        self.midi_out.load(Ordering::Relaxed)
+    }
+
+    fn set_midi_out(&self, on: bool) {
+        self.midi_out.store(on, Ordering::Relaxed);
     }
 
     fn set_remote_enabled(&self, on: bool) {
@@ -1339,6 +1353,110 @@ impl OrbParams {
         self.main().doc.patterns.clone()
     }
 
+    /// Whether the live MIDI output ("Enviar notas p/ faixa") is on (default off).
+    pub fn midi_out(&self) -> bool {
+        self.shared.midi_out()
+    }
+
+    /// Turns the live MIDI output on or off; on, the process side sends the song's notes
+    /// to the DAW while it plays. The flag is runtime only, never saved: a restore
+    /// starts with the output off.
+    pub fn set_midi_out(&self, on: bool) {
+        self.shared.set_midi_out(on);
+        if on {
+            self.send_live_tracks();
+        }
+    }
+
+    /// The live MIDI output's tracks, from the file export's tracks
+    /// (`clip::full_tracks`): the same notes, channels and timing as the "Converter
+    /// para MIDI" file, only the instrument tracks (no conductor, no Master, no
+    /// sampler track). The song mode is the plugin's current mode (Song or not), so the
+    /// tracks match what the engine plays. A new song with no .rbs, or a song that does
+    /// not parse, is an error — the same limitation as the Converter.
+    pub fn build_live_tracks(&self) -> Result<LiveTracks, String> {
+        let Some(bytes) = self.song() else {
+            return Err("no song loaded".into());
+        };
+        // as the Converter: a ReBirth 1.x song has no .rbs to walk, so the engine song
+        // it loads as stands in (`clip::song_of_1x`)
+        let mut song = match rbs::Song::parse(&bytes) {
+            Ok(s) => s,
+            Err(e) => {
+                if rbs::rb1x::is_1x(&bytes) {
+                    let s1x = rbs::rb1x::Song1x::parse(&bytes)
+                        .map_err(|e| format!("not a valid ReBirth 1.x song: {e}"))?;
+                    let engine = orb_engine::load::convert_1x(&s1x)
+                        .map_err(|e| format!("cannot load the song: {e}"))?;
+                    crate::clip::song_of_1x(&engine, &s1x)
+                } else {
+                    return Err(format!("not a valid .rbs song: {e}"));
+                }
+            }
+        };
+        let song_mode = self.mode() == Mode::Song;
+        song.glob.song_mode = u8::from(song_mode);
+        let patterns = self.patterns();
+        // the single-machine plugin sends its own machine's track; the rack sends the
+        // whole song's four instrument tracks
+        let only = self
+            .kind()
+            .and_then(|k| crate::single::focus_row_or_default(k, self.instance()));
+        let f = crate::clip::FullSong {
+            song: &song,
+            patterns: &patterns,
+            remote_channel: self.remote_channel(),
+            only,
+        };
+        let (tracks, length) = crate::clip::full_tracks(&f);
+        let mut live = Vec::new();
+        // the instrument tracks and the Master (the conductor is index 0, the sampler
+        // 5 has no notes): the live output sends the export's notes, including the
+        // Master's toggle notes on the remote channel, so it is the export live. A
+        // single sends its own machine's track and the Master, as the export does
+        // (`clip::full_song` keeps the conductor, the machine and the Master).
+        for (i, t) in tracks.iter().enumerate().skip(1) {
+            if i == 5 {
+                continue;
+            }
+            if only.is_some_and(|row| i != row + 1 && i != tracks.len() - 1) {
+                continue;
+            }
+            live.push(LiveTrack {
+                channel: t.channel,
+                notes: t
+                    .notes
+                    .iter()
+                    .map(|n| LiveNote {
+                        start: n.start,
+                        end: n.end,
+                        key: n.key,
+                        velocity: n.velocity,
+                    })
+                    .collect(),
+            });
+        }
+        Ok(LiveTracks {
+            tracks: live,
+            length,
+            song_mode,
+        })
+    }
+
+    /// Sends the live MIDI output's tracks to the process side; on a build error it
+    /// sends empty tracks, so the process side sends nothing. A full queue drops the
+    /// send; the next rebuild retries (the editor rebuilds every frame while it is
+    /// open).
+    pub fn send_live_tracks(&self) {
+        let song_mode = self.mode() == Mode::Song;
+        let tracks = self.build_live_tracks().unwrap_or_else(|_| LiveTracks {
+            tracks: Vec::new(),
+            length: 0,
+            song_mode,
+        });
+        let _ = self.main().send(Command::LiveTracks(Box::new(tracks)));
+    }
+
     /// Drops what the process side let go of (the editor calls it every frame).
     pub fn collect_garbage(&self) {
         if let Some(p) = &mut self.main().player {
@@ -1524,7 +1642,14 @@ impl OrbParams {
     /// The process side's player half for a new activation (see [`Main::activate`]).
     pub fn activate(&self) -> Audio {
         let values = self.values();
-        self.main().activate(&values)
+        let audio = self.main().activate(&values);
+        // the live MIDI output, when it is on: the process side needs the tracks from
+        // the first block (the editor's fingerprint rebuild only runs while the editor
+        // is open)
+        if self.midi_out() {
+            self.send_live_tracks();
+        }
+        audio
     }
 
     /// File > Open: makes `data` (an `.rbs` or a ReBirth 1.x song) the instance's song, with its
@@ -1731,6 +1856,11 @@ unsafe impl Params for OrbParams {
         m.reload(&values);
         drop(m);
         self.bump();
+        // a restore rebuilds the live MIDI output's tracks when it is on (the editor
+        // may be closed, so its fingerprint rebuild does not run)
+        if self.midi_out() {
+            self.send_live_tracks();
+        }
     }
 }
 

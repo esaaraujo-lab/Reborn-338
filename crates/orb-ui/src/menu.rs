@@ -98,6 +98,9 @@ pub enum Cmd {
     /// File > Converter para MIDI... (a plugin's editor only, suite plan §6.1): the whole
     /// song as a type-1 MIDI file, through the plugin's converter and the native save dialog.
     ConvertFullMidi,
+    /// File > Enviar notas p/ faixa (a plugin's editor only): the live MIDI output on
+    /// or off.
+    ToggleMidiOut,
     /// File > Info: the current song's information window.
     Info,
     /// Help > Keyboard Shortcuts.
@@ -1767,6 +1770,12 @@ impl App {
                 self.web_export_standard_rbs();
             }
             Cmd::ConvertFullMidi => self.convert_full_midi(),
+            Cmd::ToggleMidiOut => {
+                if let Some(e) = self.embed() {
+                    let on = !e.midi_out();
+                    e.set_midi_out(on);
+                }
+            }
             Cmd::Info => self.show_info(),
             Cmd::KeyHelp => self.show_key_help(),
             Cmd::Master => self.show_master(),
@@ -2774,6 +2783,15 @@ impl App {
             if plugin && item(ui, "Converter para MIDI...", None) {
                 *cmd = Some(Cmd::ConvertFullMidi);
                 ui.close();
+            }
+            // the live MIDI output (a plugin's editor only), right after the Converter:
+            // a checkable item, on while the plugin sends the song's notes to the DAW
+            if plugin {
+                let on = self.embed().is_some_and(|e| e.midi_out());
+                if ui.selectable_label(on, "Enviar notas p/ faixa").clicked() {
+                    *cmd = Some(Cmd::ToggleMidiOut);
+                    ui.close();
+                }
             }
             if plugin {
                 return;

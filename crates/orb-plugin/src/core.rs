@@ -102,6 +102,7 @@ use orb_player::midi::{Action, Message, StandardMapping, Timed};
 use orb_player::{Audio, Command, TimedMidi};
 
 use crate::instance::{Mode, ROWS, Shared};
+use crate::live_out::{EnginePos, LiveOut, OutEvent};
 use crate::params::{self, COUNT, SPECS};
 use crate::resample::{Blocks, ENGINE_RATE, Resampler};
 
@@ -266,6 +267,8 @@ struct Engine {
     mapping: StandardMapping,
     actions: Vec<Timed<Action>>,
     shared: Arc<Shared>,
+    /// The live MIDI output's scheduler.
+    live_out: LiveOut,
 }
 
 impl Engine {
@@ -843,10 +846,46 @@ impl Blocks for Engine {
         self.audio.drain();
         self.modes();
         self.sync();
+        // the live MIDI output's block: the engine's position before the block, and
+        // the block's host frames (its start, as `sync` computes it, and its length)
+        let seq = &self.audio.current().frame.seq;
+        let pos_before = seq.pos;
+        let loops_before = seq.loops;
+        let tempo = seq.globals.tempo;
+        let song_mode = seq.globals.song_mode != 0;
+        let loop_on = seq.globals.loop_on != 0;
+        let loop_start = seq.globals.loop_start;
+        let loop_end = seq.globals.loop_end;
+        // a song waiting to switch silences the output: the tracks in hand belong to
+        // the song being loaded, not the one playing
+        let playing = self.audio.current().playing() && !self.audio.has_pending();
+        let preview = self.previewing();
+        let block_start =
+            (self.blocks * BLOCK as u64) as f64 * self.rate as f64 / ENGINE_RATE as f64;
+        let block_len = BLOCK as f64 * self.rate as f64 / ENGINE_RATE as f64;
         // task-300: Options > Output Routing, read before each block as the mode is
         self.audio
             .set_routing(OutputRouting::from_bits(self.shared.routing_bits()));
         self.audio.render_call();
+        // the live MIDI output: the notes whose tick the block covered
+        let seq = &self.audio.current().frame.seq;
+        let pos = EnginePos {
+            playing,
+            preview,
+            song_mode,
+            loop_on,
+            loop_start,
+            loop_end,
+            pos_before,
+            pos_after: seq.pos,
+            would_be_after: pos_before + tempo as f64 * TEMPO_STEP,
+            loops_before,
+            loops_after: seq.loops,
+        };
+        let tracks = self.audio.live_tracks();
+        let enabled = self.shared.midi_out();
+        self.live_out
+            .advance(tracks, enabled, &pos, block_start, block_len);
         self.blocks += 1;
         self.mapping.follow(self.audio.last_snapshot());
         BlockOut {
@@ -964,6 +1003,7 @@ impl Core {
                 mapping,
                 actions: Vec::with_capacity(ACTIONS),
                 shared,
+                live_out: LiveOut::new(),
             },
             out,
             rate,
@@ -1010,6 +1050,17 @@ impl Core {
     /// frame `64m * rate / 44100`.
     pub fn blocks(&self) -> u64 {
         self.engine.blocks
+    }
+
+    /// The host frames produced since the activation.
+    pub fn frames(&self) -> u64 {
+        self.frames
+    }
+
+    /// The live MIDI output's events due at or before `up_to` (absolute host frames),
+    /// in order. The rest stay for the next call.
+    pub fn take_midi_out(&mut self, up_to: u64) -> Vec<OutEvent> {
+        self.engine.live_out.take(up_to)
     }
 
     /// [`Core::process_with`] for a host that reports no transport and sends no MIDI.

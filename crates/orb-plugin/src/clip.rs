@@ -1295,18 +1295,17 @@ pub fn song_of_1x(engine: &orb_engine::song::Song, song1x: &rbs::rb1x::Song1x) -
     s
 }
 
-/// The whole song as a type-1 file (the "Converter para MIDI" button): in song mode the
-/// arrangement walked bar by bar, in pattern mode the selected patterns once; the conductor
-/// track first (the tempo, the loop markers), then one track per instrument (303-1, 303-2, 808,
-/// 909, the 3-M4T1C empty — the .rbs has no 5th device) plus the Master track with the mixer
-/// and Master FX CC lanes and the routing toggle notes. The recorded performance travels: the
-/// TRAK events become CC lanes (the tick-0 events are the initial state, not the DEVL), the
-/// `enabled` events gate the notes bar by bar, short patterns repeat inside the bar, and the
-/// 909's flam is a grace note after the main hit. What does NOT travel: the kits/mods, the
-/// dedicated racks (only in .rbse), the sampler (no 5th device in .rbs). The live performance
-/// inside Reborn still needs the automation recorder (Decide D9) — the .rbs's own recorded
-/// performance is already in the file.
-pub fn full_song(f: &FullSong) -> Vec<u8> {
+/// The full song's tracks (the "Converter para MIDI" button's content, and the live MIDI
+/// output's source): in song mode the arrangement walked bar by bar, in pattern mode the
+/// selected patterns once; the conductor track first (the tempo, the loop markers), then one
+/// track per instrument (303-1, 303-2, 808, 909, the 3-M4T1C empty — the .rbs has no 5th
+/// device) plus the Master track with the mixer and Master FX CC lanes and the routing toggle
+/// notes. Returns the tracks and the length in ticks (bars * 768). The recorded performance
+/// travels: the TRAK events become CC lanes (the tick-0 events are the initial state, not the
+/// DEVL), the `enabled` events gate the notes bar by bar, short patterns repeat inside the
+/// bar, and the 909's flam is a grace note after the main hit. What does NOT travel: the
+/// kits/mods, the dedicated racks (only in .rbse), the sampler (no 5th device in .rbs).
+pub fn full_tracks(f: &FullSong) -> (Vec<FullTrack>, u32) {
     use orb_engine::song::TICKS_PER_BAR;
     let song = f.song;
     let old808 = version_key(song) < 0x04_02_00;
@@ -1420,6 +1419,14 @@ pub fn full_song(f: &FullSong) -> Vec<u8> {
         tempo_us: None,
         markers: Vec::new(),
     });
+    (tracks, bars * TICKS_PER_BAR)
+}
+
+/// The whole song as a type-1 file (the "Converter para MIDI" button): [`full_tracks`]
+/// as a file. The live performance inside Reborn still needs the automation recorder
+/// (Decide D9) — the .rbs's own recorded performance is already in the file.
+pub fn full_song(f: &FullSong) -> Vec<u8> {
+    let (mut tracks, _) = full_tracks(f);
     // the single-machine export keeps the conductor, its machine's track and the Master (the
     // machine's own master FX): one DAW track, one instrument
     if let Some(row) = f.only {
