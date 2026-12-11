@@ -1,5 +1,7 @@
 //! The single-machine plugin hears channel 1 as its instance's section channel (suite plan
 //! §2): a note on channel 1 plays the machine, a note on another section channel is dropped.
+//! A fresh single has the omni keyboard on (any channel plays it); this test turns it off to
+//! check the channel discipline underneath.
 
 mod common;
 
@@ -33,6 +35,9 @@ fn channel_1_plays_the_single_808_and_the_other_section_channels_are_dropped() {
     p.load_song_single(song_bytes("full_mix"), Single::Fixed(0))
         .unwrap();
     p.set_mode(Mode::Note);
+    let mut live = p.live_settings();
+    live.omni_focus = false;
+    p.set_live_settings(live);
     let mut core = activate(&p, 44_100);
     let t = HostTransport::default();
     assert_eq!(peak(&call(&p, &mut core, 8192, &t, &[])), 0.0);

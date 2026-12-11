@@ -692,19 +692,35 @@ fn the_standard_mapping_works_on_its_channel() {
         tempo: Some(120.0),
         beats: 0.0,
     }]);
-    // off by default, on channel 16 (0-based 15) when turned on
-    assert!(!p.remote_enabled());
+    // on in a fresh instance, on channel 16 (0-based 15), so a
+    // controller's knobs work without hunting for a switch
+    assert!(p.remote_enabled());
     assert_eq!(p.remote_channel(), 15);
     let mut core = activate(&p, 44_100);
     let before = master(&core);
     assert_ne!(before, 33);
+    // CC 7 on the remote channel is the master level; on a section
+    // channel it is that section's mixer level, never the master's
     run(
         &p,
         &mut core,
         &tl,
         512,
         512,
-        &[cc(100, 15, 7, 33), cc(101, 0, 7, 34)],
+        &[cc(100, 0, 7, 34)],
+        &[],
+        |_, _| {},
+    );
+    assert_eq!(master(&core), before, "a section CC is not the master");
+    // turned off, nothing is mapped
+    p.set_remote_enabled(false);
+    run(
+        &p,
+        &mut core,
+        &tl,
+        512,
+        512,
+        &[cc(100, 15, 7, 33)],
         &[],
         |_, _| {},
     );
@@ -727,7 +743,7 @@ fn the_standard_mapping_works_on_its_channel() {
         &tl,
         512,
         512,
-        &[cc(100, 6, 7, 44), cc(101, 0, 7, 45)],
+        &[cc(100, 6, 7, 44)],
         &[],
         |_, _| {},
     );
@@ -796,7 +812,7 @@ fn the_standard_mapping_works_on_its_channel() {
     q.deserialize_fields(&saved);
     assert_eq!(q.remote_channel(), 6);
     assert!(q.remote_enabled());
-    assert!(!OrbParams::new().remote_enabled());
+    assert!(OrbParams::new().remote_enabled(), "a fresh instance: on");
     // a state without the two keys: off, channel 16
     let bare: BTreeMap<String, String> = saved
         .iter()

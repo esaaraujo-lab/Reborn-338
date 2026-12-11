@@ -149,6 +149,73 @@ pub trait Embed: Send {
     fn set_routing(&mut self, r: orb_engine::frame::OutputRouting) {
         let _ = r;
     }
+    /// The plugin's live-playing settings (Options > MIDI ao vivo);
+    /// `None` (the default) when the plugin has none, and then the menu
+    /// has no such submenu.
+    fn live_midi(&self) -> Option<LiveMidiSettings> {
+        None
+    }
+    /// The MIDI ao vivo submenu changed a setting.
+    fn set_live_midi(&mut self, settings: LiveMidiSettings) {
+        let _ = settings;
+    }
+    /// The section row with the panel's focus (0..=4; 4 is the sampler),
+    /// told to the plugin every frame for its omni keyboard.
+    fn set_focused_section(&mut self, row: usize) {
+        let _ = row;
+    }
+    /// A transient hint for the status line (a note that landed where it
+    /// does not play the instrument); shown over the live output's line
+    /// while it lasts.
+    fn live_hint(&self) -> Option<String> {
+        None
+    }
+}
+
+/// What the mod wheel or aftertouch offsets on a 303.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LiveModTarget {
+    #[default]
+    Cutoff,
+    Resonance,
+    EnvMod,
+    Decay,
+    Accent,
+}
+
+impl LiveModTarget {
+    /// The targets in menu order, with their Portuguese labels.
+    pub const ALL: [(LiveModTarget, &'static str); 5] = [
+        (LiveModTarget::Cutoff, "Cutoff"),
+        (LiveModTarget::Resonance, "Ressonância"),
+        (LiveModTarget::EnvMod, "Env Mod"),
+        (LiveModTarget::Decay, "Decay"),
+        (LiveModTarget::Accent, "Accent"),
+    ];
+}
+
+/// The plugin's live-playing settings (Options > MIDI ao vivo): the
+/// remote control switch and channel, and how the keyboard plays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LiveMidiSettings {
+    /// Remote MIDI Control: the Standard Mapping on the remote channel,
+    /// and the section channels' CCs (the General MIDI aliases).
+    pub remote_enabled: bool,
+    /// The remote channel, 0-based (15 is MIDI channel 16; never 0..=3,
+    /// the sections' channels).
+    pub remote_channel: u8,
+    /// Velocity is continuous instead of the binary accent threshold.
+    pub continuous_velocity: bool,
+    /// The keyboard on any channel reaches the focused section.
+    pub omni_focus: bool,
+    /// A transpose note latches instead of needing to be held.
+    pub transpose_latch: bool,
+    /// The pitch bend range in semitones (2 or 12).
+    pub bend_range: u8,
+    /// What the mod wheel (CC 1) offsets.
+    pub mod_target: LiveModTarget,
+    /// What aftertouch offsets.
+    pub aftertouch_target: LiveModTarget,
 }
 
 /// How far (points) a press on a pattern button must move to drag the pattern out
@@ -496,7 +563,11 @@ impl App {
     /// newer message of the panel's own shows over it and, once dismissed, the
     /// output's line returns; turning the output off takes its line with it.
     pub(crate) fn midi_out_status_refresh(&mut self) {
-        let live = self.plugin.as_ref().and_then(|p| p.embed.midi_out_status());
+        if let Some(p) = &mut self.plugin {
+            p.embed.set_focused_section(self.panel.focus);
+        }
+        let hint = self.plugin.as_ref().and_then(|p| p.embed.live_hint());
+        let live = hint.or_else(|| self.plugin.as_ref().and_then(|p| p.embed.midi_out_status()));
         if self.status.is_none() || self.status == self.midi_out_status {
             self.status = live.clone();
         }

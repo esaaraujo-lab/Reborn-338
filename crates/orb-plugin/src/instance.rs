@@ -24,7 +24,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use nice_plug::plugin::ParamValue;
 use nice_plug::prelude::*;
 use orb_engine::frame::edit::{PATTERNS, PatternShape};
-use orb_engine::frame::{Engine, OutputRouting};
+use orb_engine::frame::{Engine, LiveModTarget, OutputRouting};
 use orb_engine::samples::SampleSet;
 use orb_engine::song::{Device, Song};
 use orb_engine::tables::Tables;
@@ -119,6 +119,94 @@ impl Mode {
     }
 }
 
+/// What the mod wheel or aftertouch offsets on a 303 (a state setting).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LiveTarget {
+    #[default]
+    Cutoff,
+    Resonance,
+    EnvMod,
+    Decay,
+    Accent,
+}
+
+impl LiveTarget {
+    /// The engine's target.
+    pub fn engine(self) -> LiveModTarget {
+        match self {
+            Self::Cutoff => LiveModTarget::Cutoff,
+            Self::Resonance => LiveModTarget::Resonance,
+            Self::EnvMod => LiveModTarget::EnvMod,
+            Self::Decay => LiveModTarget::Decay,
+            Self::Accent => LiveModTarget::Accent,
+        }
+    }
+
+    fn to_u8(self) -> u8 {
+        self.engine().to_u8()
+    }
+
+    fn from_u8(v: u8) -> Self {
+        match LiveModTarget::from_u8(v) {
+            Some(LiveModTarget::Resonance) => Self::Resonance,
+            Some(LiveModTarget::EnvMod) => Self::EnvMod,
+            Some(LiveModTarget::Decay) => Self::Decay,
+            Some(LiveModTarget::Accent) => Self::Accent,
+            _ => Self::Cutoff,
+        }
+    }
+}
+
+fn default_bend_range() -> u8 {
+    2
+}
+
+/// The live-playing settings (Options > MIDI ao vivo), kept in the state.
+/// Every default is the behavior a session saved before they existed had,
+/// except where a fresh instance chooses otherwise in its document (a
+/// single's omni): continuous velocity off (the binary accent), omni off
+/// in the rack, transpose held not latched, bend ±2 (the General MIDI
+/// default; ±12 is one menu click), mod wheel and aftertouch on cutoff.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LiveSettings {
+    #[serde(default)]
+    pub continuous_velocity: bool,
+    #[serde(default)]
+    pub omni_focus: bool,
+    #[serde(default)]
+    pub transpose_latch: bool,
+    #[serde(default = "default_bend_range")]
+    pub bend_range: u8,
+    #[serde(default)]
+    pub mod_target: LiveTarget,
+    #[serde(default)]
+    pub aftertouch_target: LiveTarget,
+}
+
+impl Default for LiveSettings {
+    fn default() -> Self {
+        LiveSettings {
+            continuous_velocity: false,
+            omni_focus: false,
+            transpose_latch: false,
+            bend_range: default_bend_range(),
+            mod_target: LiveTarget::Cutoff,
+            aftertouch_target: LiveTarget::Cutoff,
+        }
+    }
+}
+
+impl LiveSettings {
+    /// The bend range is ±2 or ±12; anything else a state held is ±2.
+    pub fn sanitized(mut self) -> Self {
+        if self.bend_range != 12 {
+            self.bend_range = 2;
+        }
+        self
+    }
+}
+
 /// What the state saves besides the parameters.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Doc {
@@ -132,7 +220,10 @@ pub struct Doc {
     pub kit: Kit,
     /// The editor's size, kept for the editor (task-201).
     pub editor_size: Option<(u32, u32)>,
-    /// Whether the Standard Mapping (Remote MIDI) is on; off by default, as the original's.
+    /// Whether the Standard Mapping (Remote MIDI) is on. A fresh instance
+    /// has it on, so a controller's knobs work without hunting for a
+    /// switch; a state saved with it off (or before the editor could turn
+    /// it on) loads exactly as saved.
     pub remote_enabled: bool,
     /// The Standard Mapping's channel, 0..=15 (MIDI channel 1..16; never 0..=3, the sections'
     /// channels 1..4: [`check_remote_channel`]); [`DEFAULT_REMOTE_CHANNEL`].
@@ -151,6 +242,8 @@ pub struct Doc {
     /// Options > Output Routing (task-300): what goes to Mix-L/R and to the drum machines'
     /// buses; everything by default.
     pub routing: OutputRouting,
+    /// Options > MIDI ao vivo: the live-playing settings.
+    pub live: LiveSettings,
 }
 
 impl Default for Doc {
@@ -161,12 +254,13 @@ impl Default for Doc {
             vintage: None,
             kit: Kit::default(),
             editor_size: None,
-            remote_enabled: false,
+            remote_enabled: true,
             remote_channel: DEFAULT_REMOTE_CHANNEL,
             mode: Mode::default(),
             preview: None,
             samples: Default::default(),
             routing: OutputRouting::default(),
+            live: LiveSettings::default(),
         }
     }
 }
@@ -248,12 +342,28 @@ pub struct Shared {
     /// The live MIDI output's sends the host refused since it was last turned on:
     /// the editor shows the count instead of dropping them in silence.
     midi_out_dropped: AtomicU64,
+    /// The live-playing switches, packed: bit 0 continuous velocity, bit 1
+    /// omni/focus, bit 2 transpose latch ([`LiveSettings`]).
+    live_bits: AtomicU32,
+    /// The pitch bend range in semitones (2 or 12).
+    bend_range: AtomicU8,
+    /// The mod wheel's and aftertouch's targets ([`LiveTarget::to_u8`]).
+    mod_target: AtomicU8,
+    aftertouch_target: AtomicU8,
+    /// The section row with the panel's focus (0..=4; 4 is the sampler),
+    /// for the omni keyboard. The editor writes it every frame; it keeps
+    /// its last value while the editor is closed.
+    focus_section: AtomicU8,
+    /// The keyboard hint for the status line, packed `sequence << 8 | code`
+    /// (0: none; the process side sets it when a note lands where it does
+    /// not play the instrument, the editor shows it for a few seconds).
+    keyboard_hint: AtomicU64,
 }
 
 impl Default for Shared {
     fn default() -> Shared {
         Shared {
-            remote_enabled: AtomicBool::new(false),
+            remote_enabled: AtomicBool::new(true),
             remote_channel: AtomicU8::new(DEFAULT_REMOTE_CHANNEL),
             mode: AtomicU8::new(Mode::default().to_u8()),
             preview: AtomicBool::new(false),
@@ -264,6 +374,12 @@ impl Default for Shared {
             midi_out: AtomicBool::new(false),
             host_playing: AtomicBool::new(false),
             midi_out_dropped: AtomicU64::new(0),
+            live_bits: AtomicU32::new(0),
+            bend_range: AtomicU8::new(2),
+            mod_target: AtomicU8::new(0),
+            aftertouch_target: AtomicU8::new(0),
+            focus_section: AtomicU8::new(0),
+            keyboard_hint: AtomicU64::new(0),
         }
     }
 }
@@ -385,6 +501,86 @@ impl Shared {
     fn set_remote_channel(&self, c: u8) {
         self.remote_channel.store(c, Ordering::Relaxed);
     }
+
+    fn set_live(&self, live: &LiveSettings) {
+        let live = live.sanitized();
+        let bits = u32::from(live.continuous_velocity)
+            | u32::from(live.omni_focus) << 1
+            | u32::from(live.transpose_latch) << 2;
+        self.live_bits.store(bits, Ordering::Relaxed);
+        self.bend_range.store(live.bend_range, Ordering::Relaxed);
+        self.mod_target
+            .store(live.mod_target.to_u8(), Ordering::Relaxed);
+        self.aftertouch_target
+            .store(live.aftertouch_target.to_u8(), Ordering::Relaxed);
+    }
+
+    /// Whether velocity is continuous instead of the binary accent.
+    pub fn continuous_velocity(&self) -> bool {
+        self.live_bits.load(Ordering::Relaxed) & 1 != 0
+    }
+
+    /// Whether the keyboard on any channel reaches the focused section.
+    pub fn omni_focus(&self) -> bool {
+        self.live_bits.load(Ordering::Relaxed) & 2 != 0
+    }
+
+    /// Whether a transpose note latches instead of needing to be held.
+    pub fn transpose_latch(&self) -> bool {
+        self.live_bits.load(Ordering::Relaxed) & 4 != 0
+    }
+
+    /// The pitch bend range in semitones (2 or 12).
+    pub fn bend_range(&self) -> u8 {
+        self.bend_range.load(Ordering::Relaxed)
+    }
+
+    /// The mod wheel's target.
+    pub fn mod_target(&self) -> LiveModTarget {
+        LiveTarget::from_u8(self.mod_target.load(Ordering::Relaxed)).engine()
+    }
+
+    /// Aftertouch's target.
+    pub fn aftertouch_target(&self) -> LiveModTarget {
+        LiveTarget::from_u8(self.aftertouch_target.load(Ordering::Relaxed)).engine()
+    }
+
+    /// The focused section row (0..=4; 4 is the sampler).
+    pub fn focus_section(&self) -> u8 {
+        self.focus_section.load(Ordering::Relaxed).min(4)
+    }
+
+    /// Records the focused section row (the editor, every frame).
+    pub fn set_focus_section(&self, row: u8) {
+        self.focus_section.store(row.min(4), Ordering::Relaxed);
+    }
+
+    /// A note landed where it does not play the instrument (the process
+    /// side): hint `code` for the status line. The same code again does
+    /// not restart the editor's few seconds.
+    pub fn note_keyboard_hint(&self, code: u8) {
+        let cur = self.keyboard_hint.load(Ordering::Relaxed);
+        if cur as u8 != code {
+            let seq = (cur >> 8).wrapping_add(1);
+            self.keyboard_hint
+                .store(seq << 8 | u64::from(code), Ordering::Relaxed);
+        }
+    }
+
+    /// The keyboard hint as (sequence, code); code 0 is none.
+    pub fn keyboard_hint(&self) -> (u64, u8) {
+        let v = self.keyboard_hint.load(Ordering::Relaxed);
+        (v >> 8, v as u8)
+    }
+
+    /// Clears the keyboard hint (a mode change answers it).
+    pub fn clear_keyboard_hint(&self) {
+        let cur = self.keyboard_hint.load(Ordering::Relaxed);
+        if cur as u8 != 0 {
+            let seq = (cur >> 8).wrapping_add(1);
+            self.keyboard_hint.store(seq << 8, Ordering::Relaxed);
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -429,6 +625,10 @@ struct Saved {
     /// absent: checked.
     #[serde(default)]
     routing: BTreeMap<String, bool>,
+    /// Options > MIDI ao vivo; absent in a state of the released build,
+    /// which loads with the defaults (and its remote switch as saved).
+    #[serde(default)]
+    live: LiveSettings,
 }
 
 impl Doc {
@@ -478,6 +678,7 @@ impl Doc {
                 })
                 .collect(),
             routing: routing::to_saved(&self.routing),
+            live: self.live.sanitized(),
         };
         serde_json::to_string(&s).expect("the document serializes")
     }
@@ -545,6 +746,7 @@ impl Doc {
             preview: s.preview,
             samples,
             routing: routing::from_saved(&s.routing),
+            live: s.live.sanitized(),
         })
     }
 }
@@ -1110,6 +1312,7 @@ impl Main {
             mode: self.doc.mode,
             preview: None,
             routing: self.doc.routing,
+            live: self.doc.live,
             samples: Default::default(),
         };
         let samples = self.samples();
@@ -1254,6 +1457,13 @@ impl OrbParams {
             restored: AtomicBool::new(false),
             intro_played: AtomicBool::new(false),
         };
+        {
+            let m = p.main();
+            p.shared.set_remote_enabled(m.doc.remote_enabled);
+            p.shared.set_remote_channel(m.doc.remote_channel);
+            p.shared.set_mode(m.doc.mode);
+            p.shared.set_live(&m.doc.live);
+        }
         p.load_env_song();
         p
     }
@@ -1285,7 +1495,17 @@ impl OrbParams {
     /// channels muted; the file bytes are preserved).
     pub fn new_single(kind: crate::single::Kind) -> Self {
         let params = Self::new();
-        params.main().kind = Some(kind);
+        {
+            let mut m = params.main();
+            m.kind = Some(kind);
+            // a fresh single is an instrument: notes play it at once, on
+            // whatever channel the track sends (omni). A restored state
+            // replaces both choices exactly as saved.
+            m.doc.mode = Mode::Note;
+            m.doc.live.omni_focus = true;
+            params.shared.set_mode(m.doc.mode);
+            params.shared.set_live(&m.doc.live);
+        }
         params
     }
 
@@ -1562,7 +1782,8 @@ impl OrbParams {
         &self.shared
     }
 
-    /// Whether the Standard Mapping (Remote MIDI) is on (default off).
+    /// Whether the Standard Mapping (Remote MIDI) is on (a fresh
+    /// instance: on; a restored state: as saved).
     pub fn remote_enabled(&self) -> bool {
         self.main().doc.remote_enabled
     }
@@ -1590,6 +1811,30 @@ impl OrbParams {
         Ok(())
     }
 
+    /// Options > MIDI ao vivo, kept in the state.
+    pub fn live_settings(&self) -> LiveSettings {
+        self.main().doc.live
+    }
+
+    /// Sets the live-playing settings; the process side takes them at once.
+    pub fn set_live_settings(&self, live: LiveSettings) {
+        let live = live.sanitized();
+        let mut m = self.main();
+        m.doc.live = live;
+        self.shared.set_live(&live);
+    }
+
+    /// The focused section row (the editor, every frame), for the omni
+    /// keyboard. Not saved: it is the panel's focus, not a setting.
+    pub fn set_focused_section(&self, row: usize) {
+        self.shared.set_focus_section(row.min(4) as u8);
+    }
+
+    /// The keyboard hint as (sequence, code); code 0 is none.
+    pub fn keyboard_hint(&self) -> (u64, u8) {
+        self.shared.keyboard_hint()
+    }
+
     /// The mode (default Song Mode), kept in the state.
     pub fn mode(&self) -> Mode {
         self.main().doc.mode
@@ -1614,6 +1859,7 @@ impl OrbParams {
         let mut m = self.main();
         m.doc.mode = mode;
         self.shared.set_mode(mode);
+        self.shared.clear_keyboard_hint();
     }
 
     /// Whether the preview runs (the panel's Play, task-217). Not saved: a restore ends it.
@@ -1929,13 +2175,25 @@ unsafe impl Params for OrbParams {
             Some(Err(e)) => {
                 m.last_error = Some(format!("the saved state: {e}"));
                 m.doc = Doc::default();
+                if m.kind.is_some() {
+                    m.doc.mode = Mode::Note;
+                    m.doc.live.omni_focus = true;
+                }
             }
-            None => m.doc = Doc::new_song(),
+            None => {
+                m.doc = Doc::new_song();
+                if m.kind.is_some() {
+                    m.doc.mode = Mode::Note;
+                    m.doc.live.omni_focus = true;
+                }
+            }
         }
         self.shared.set_remote_enabled(m.doc.remote_enabled);
         self.shared.set_remote_channel(m.doc.remote_channel);
         self.shared.set_mode(m.doc.mode);
         self.shared.set_routing(&m.doc.routing);
+        self.shared.set_live(&m.doc.live);
+        self.shared.clear_keyboard_hint();
         // the preview is not saved: a restore ends it, the restored state plays as saved
         self.shared.set_previewing(false);
         if let Some(set) = &m.doc.preview {
@@ -1995,7 +2253,7 @@ pub fn migrate_state(state: &mut PluginState) {
 
 #[cfg(test)]
 mod tests {
-    use super::Mode;
+    use super::{Doc, LiveSettings, LiveTarget, Mode, OrbParams};
 
     #[test]
     fn the_default_mode_is_song() {
@@ -2058,5 +2316,46 @@ mod tests {
             e.frame.seq.globals.song_mode, 0,
             "Latch builds pattern mode"
         );
+    }
+    #[test]
+    fn a_fresh_instance_has_remote_on_and_a_single_plays_notes_omni() {
+        let rack = OrbParams::new();
+        assert!(rack.remote_enabled());
+        assert_eq!(rack.mode(), Mode::Song);
+        assert!(!rack.live_settings().omni_focus);
+        let single = OrbParams::new_single(crate::single::Kind::Tb303);
+        assert!(single.remote_enabled());
+        assert_eq!(single.mode(), Mode::Note);
+        assert!(single.live_settings().omni_focus);
+        assert!(single.shared().omni_focus());
+    }
+
+    #[test]
+    fn an_old_state_loads_exactly_as_saved() {
+        // a state of the released build: no live settings, remote off as
+        // saved (absent meant off), Song mode
+        let mut doc = Doc {
+            remote_enabled: false,
+            ..Doc::default()
+        };
+        let mut v: serde_json::Value = serde_json::from_str(&doc.to_json()).unwrap();
+        let o = v.as_object_mut().unwrap();
+        o.remove("live");
+        o.remove("remote_enabled");
+        let back = Doc::from_json(&v.to_string()).unwrap();
+        assert!(!back.remote_enabled, "absent remote stays off");
+        assert_eq!(back.mode, Mode::Song);
+        assert_eq!(back.live, LiveSettings::default());
+        // and the new settings round-trip
+        doc.live = LiveSettings {
+            continuous_velocity: true,
+            omni_focus: true,
+            transpose_latch: true,
+            bend_range: 12,
+            mod_target: LiveTarget::Resonance,
+            aftertouch_target: LiveTarget::Accent,
+        };
+        let back = Doc::from_json(&doc.to_json()).unwrap();
+        assert_eq!(back.live, doc.live);
     }
 }

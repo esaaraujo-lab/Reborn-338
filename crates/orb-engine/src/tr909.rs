@@ -25,7 +25,8 @@ use std::sync::Arc;
 
 use crate::drums::{DrumOutput, Dual, Filter, Pitched, Simple, VoiceMut, render_split};
 use crate::frame::{
-    Block, BlockContext, ChannelDevice, Gate, GateClock, SongDevice, Sounding, Split, gate_arm,
+    Block, BlockContext, ChannelDevice, Gate, GateClock, LiveControl, SongDevice, Sounding, Split,
+    gate_arm,
 };
 use crate::process::ProcessState;
 use crate::samples::{Retired, Sample, SampleSet};
@@ -293,6 +294,8 @@ pub struct Tr909 {
     hits: [u32; 16],
     /// Not in the original (task-245): the flams note-mode notes armed, by instrument column.
     pub note_flam: [Option<NoteFlam>; 12],
+    /// Not in the original: velocity is continuous on top of the bands.
+    pub live_continuous_velocity: bool,
 }
 
 /// The 909's own outputs, one per instrument (task-300, the user's decision of 2026-11-25; the
@@ -427,6 +430,7 @@ impl Tr909 {
             pattern_gate: Gate::default(),
             hits: [0; 16],
             note_flam: [None; 12],
+            live_continuous_velocity: false,
         }
     }
 
@@ -456,6 +460,12 @@ impl Tr909 {
             GAIN_ACCENT
         };
         self.gain = st(self.accent as f64 * k);
+        if self.live_continuous_velocity {
+            // continuous velocity (not in the original): the band's gain
+            // scaled by the velocity, 100 unchanged
+            let scale = (0.25 + 0.75 * velocity as f64 / 127.0) / (0.25 + 0.75 * 100.0 / 127.0);
+            self.gain = st(self.gain as f64 * scale);
+        }
         self.trigger(i);
         self.note_flam[i] = (value > 2).then_some(NoteFlam { ac, tick: None });
     }
@@ -932,6 +942,12 @@ impl ChannelDevice for Tr909 {
 
     fn live_note_on(&mut self, note: u8, velocity: u8) {
         self.key_on(note, velocity);
+    }
+
+    fn live_control(&mut self, control: LiveControl) {
+        if let LiveControl::ContinuousVelocity(on) = control {
+            self.live_continuous_velocity = on;
+        }
     }
 
     /// Not in the original (MIDI standalone R1): a module slot's note (the

@@ -72,14 +72,27 @@
 //! notes 0..31 held on a channel open that section's pattern gate (`Command::Gate`) on the last
 //! one's pattern, and the section is silent while none is held; with the host stopped the first
 //! open gate plays the song from step 1, free-running. In note mode (task-200) a note-on or
-//! note-off on those channels
-//! plays the device (`Command::Note`, `docs/plugin.md` section 9), whatever the host's
-//! transport does; there an all-notes-off or all-sound-off (CC 123, CC 120) on one of those
-//! channels, and the host's stop, let go of the notes held (`Command::NotesOff`, task-258).
-//! Every other message goes, when the Standard Mapping is on (off by default),
-//! to it on the remote channel (default 16, [`crate::instance::Shared`]); of its actions the
-//! controls are applied, the transport ones (Play, Stop, Record, Locate) are not: the
-//! transport is the host's. The preview ignores every message.
+//! note-off on those channels plays the device (`Command::Note`, `docs/plugin.md` section 9),
+//! whatever the host's transport does; there an all-notes-off or all-sound-off (CC 123, CC 120)
+//! on one of those channels, and the host's stop, let go of the notes held (task-258). A fresh
+//! single-machine plugin starts in note mode with the omni keyboard on, so its track's notes
+//! play it at once; the rack starts in Song Mode.
+//!
+//! Playing live (Options > MIDI ao vivo): in Song Mode a held note on a 303's channel transposes
+//! that 303's pattern (note 36 is the written pitch, ±24 semitones, releasing returns; the
+//! latch setting keeps it until the next note), and in Latch/Gate the notes past the pattern
+//! keys do the same. Pitch bend, the mod wheel (CC 1, an offset on its target knob, cutoff by
+//! default), aftertouch and the sustain pedal (CC 64) act on the section's 303 from its channel,
+//! from any channel with the omni keyboard on (the focused section), and from the remote
+//! channel (the focused 303). While Remote MIDI Control is on — a fresh instance's default —
+//! a section channel also takes its CCs: the General MIDI aliases (74 cutoff, 71 resonance,
+//! 75 decay on a 303; 7 volume and 10 pan on the section's mixer channel) and the Standard
+//! Mapping's knobs read as that section's ([`section_control_change`]). Every other message
+//! goes, when Remote MIDI Control is on, to the Standard Mapping on the remote channel (default
+//! 16, [`crate::instance::Shared`]), whose meanings the aliases never touch; of its actions the
+//! controls are applied, the transport ones (Play, Stop, Record, Locate) are not: the transport
+//! is the host's. The preview ignores every message and suspends the live offsets, so it
+//! auditions the song as written.
 //!
 //! # A full garbage queue (task-225)
 //!
@@ -95,10 +108,9 @@
 
 use std::sync::Arc;
 
-use orb_engine::frame::{Gate, NoteClock, OutputRouting, TAP_WIDTH};
+use orb_engine::frame::{Gate, LiveControl, NoteClock, OutputRouting, TAP_WIDTH};
 use orb_engine::seq::TEMPO_STEP;
-use orb_engine::song::Device;
-use orb_player::midi::{Action, Message, StandardMapping, Timed};
+use orb_player::midi::{Action, Message, StandardMapping, Timed, section_control_change};
 use orb_player::{Audio, Command, TimedMidi};
 
 use crate::instance::{Mode, ROWS, Shared};
@@ -212,6 +224,18 @@ impl Held {
         self.notes[self.len] = note;
         self.len += 1;
     }
+
+    /// Any note is pressed (a transpose key): it becomes the last one,
+    /// forgetting the oldest when the stack is full.
+    fn press_any(&mut self, note: u8) {
+        self.remove(note);
+        if self.len == self.notes.len() {
+            self.notes.copy_within(1.., 0);
+            self.len -= 1;
+        }
+        self.notes[self.len] = note;
+        self.len += 1;
+    }
 }
 
 /// The engine and its block source.
@@ -266,6 +290,21 @@ struct Engine {
     song_tempo: u32,
     mapping: StandardMapping,
     actions: Vec<Timed<Action>>,
+    /// The transpose keys held on each 303's channel, oldest first.
+    transpose_held: [Held; 2],
+    /// The live controls as last sent, so a song load or a settings change
+    /// can send them again to the new engine: each 303's transpose, bend
+    /// (raw 14-bit, centre 8192), mod wheel and aftertouch amounts, and
+    /// each section's sustain pedal.
+    transpose: [i8; 2],
+    bend_raw: [u16; 2],
+    mod_wheel: [u8; 2],
+    aftertouch: [u8; 2],
+    sustain: [bool; 4],
+    /// What [`Engine::sync_live_controls`] last sent, as (song loads,
+    /// continuous velocity, mod target, aftertouch target, bend range,
+    /// transpose latch, preview suspends); `None` before the first send.
+    live_sent: Option<(u64, bool, u8, u8, u8, bool, bool)>,
     shared: Arc<Shared>,
     /// The live MIDI output's scheduler.
     live_out: LiveOut,
@@ -416,6 +455,14 @@ impl Engine {
             // arrangement and automations; otherwise the current pattern)
             if (mode == Mode::Song) != (self.mode == Mode::Song) {
                 self.send(Command::SongMode(mode == Mode::Song));
+            }
+            // a mode change lets go of the transpose: the pattern plays at
+            // its written pitch until a note asks again
+            self.transpose_held = Default::default();
+            for section in 0..2usize {
+                if self.transpose[section] != 0 {
+                    self.live(section, LiveControl::Transpose(0));
+                }
             }
             self.mode = mode;
         }
@@ -649,87 +696,386 @@ impl Engine {
         }
     }
 
-    /// The message as a single-machine plugin hears it: channel 1 (index 0) as the instance's
-    /// section channel; the other section channels (another machine's) dropped; every other
-    /// channel untouched. `None` for the rack, and when the message is dropped.
+    /// The channel of a channel message; `None` for a system message.
+    fn channel_of(m: &Message) -> Option<u8> {
+        Some(match *m {
+            Message::NoteOff { channel, .. }
+            | Message::NoteOn { channel, .. }
+            | Message::PolyPressure { channel, .. }
+            | Message::ControlChange { channel, .. }
+            | Message::ProgramChange { channel, .. }
+            | Message::ChannelPressure { channel, .. }
+            | Message::PitchBend { channel, .. } => channel,
+            Message::System { .. } | Message::RealTime(_) => return None,
+        })
+    }
+
+    /// The message on another channel (a single's, the omni focus's).
+    fn with_channel(m: Message, channel: u8) -> Message {
+        match m {
+            Message::NoteOff { note, velocity, .. } => Message::NoteOff {
+                channel,
+                note,
+                velocity,
+            },
+            Message::NoteOn { note, velocity, .. } => Message::NoteOn {
+                channel,
+                note,
+                velocity,
+            },
+            Message::PolyPressure { note, pressure, .. } => Message::PolyPressure {
+                channel,
+                note,
+                pressure,
+            },
+            Message::ControlChange {
+                controller, value, ..
+            } => Message::ControlChange {
+                channel,
+                controller,
+                value,
+            },
+            Message::ProgramChange { program, .. } => Message::ProgramChange { channel, program },
+            Message::ChannelPressure { pressure, .. } => {
+                Message::ChannelPressure { channel, pressure }
+            }
+            Message::PitchBend { value, .. } => Message::PitchBend { channel, value },
+            m => m,
+        }
+    }
+
+    /// The message as a single-machine plugin hears it: channel 1 (index 0)
+    /// as the instance's section channel — or every channel, with the omni
+    /// keyboard on (a fresh single's default) — the other section channels
+    /// (another machine's) dropped, every other channel untouched for the
+    /// remote mapping. `None` when the message is dropped.
     fn single_message(&self, m: Message) -> Option<Message> {
         let Some(target) = self.shared.single_channel() else {
             return Some(m);
         };
-        Some(match m {
-            Message::NoteOn {
-                channel: 0,
-                note,
-                velocity,
-            } => Message::NoteOn {
-                channel: target,
-                note,
-                velocity,
-            },
-            Message::NoteOn { channel: 1..=3, .. } => return None,
-            Message::NoteOn { channel: 4, .. } if target != 4 => return None,
-            Message::NoteOff {
-                channel: 0,
-                note,
-                velocity,
-            } => Message::NoteOff {
-                channel: target,
-                note,
-                velocity,
-            },
-            Message::NoteOff { channel: 1..=3, .. } => return None,
-            Message::NoteOff { channel: 4, .. } if target != 4 => return None,
-            Message::PolyPressure {
-                channel: 0,
-                note,
-                pressure,
-            } => Message::PolyPressure {
-                channel: target,
-                note,
-                pressure,
-            },
-            Message::PolyPressure { channel: 1..=3, .. } => return None,
-            Message::PolyPressure { channel: 4, .. } if target != 4 => return None,
+        let channel = Self::channel_of(&m)?;
+        if self.shared.omni_focus() || channel == 0 {
+            return Some(Self::with_channel(m, target));
+        }
+        if (1..=4).contains(&channel) && channel != target {
+            return None;
+        }
+        Some(m)
+    }
+
+    /// One live control to a section, tracked so a song load or a settings
+    /// change can send it again ([`Engine::sync_live_controls`]).
+    fn live(&mut self, section: usize, control: LiveControl) {
+        match control {
+            LiveControl::Transpose(v) if section < 2 => self.transpose[section] = v,
+            LiveControl::ModWheel { value, .. } if section < 2 => self.mod_wheel[section] = value,
+            LiveControl::Aftertouch { value, .. } if section < 2 => {
+                self.aftertouch[section] = value
+            }
+            LiveControl::Sustain(on) if section < 4 => self.sustain[section] = on,
+            _ => {}
+        }
+        self.send(Command::LiveControl {
+            device: ROWS[section],
+            control,
+        });
+    }
+
+    /// The bend of 303 `section` in semitones, at the settings' range.
+    fn bend_semitones(&self, section: usize) -> f32 {
+        (self.bend_raw[section] as f32 - 8192.0) / 8192.0 * self.shared.bend_range() as f32
+    }
+
+    /// Every live control as tracked (or zeroed, while the preview
+    /// suspends them: the preview auditions the song as written).
+    fn send_live_state(&mut self, suspended: bool) {
+        let continuous = self.shared.continuous_velocity();
+        for (section, &device) in ROWS.iter().enumerate() {
+            self.send(Command::LiveControl {
+                device,
+                control: LiveControl::ContinuousVelocity(continuous),
+            });
+            self.send(Command::LiveControl {
+                device,
+                control: LiveControl::Sustain(!suspended && self.sustain[section]),
+            });
+        }
+        for (section, &device) in ROWS[..2].iter().enumerate() {
+            let (transpose, bend, wheel, touch) = if suspended {
+                (0, 0.0, 0, 0)
+            } else {
+                (
+                    self.transpose[section],
+                    self.bend_semitones(section),
+                    self.mod_wheel[section],
+                    self.aftertouch[section],
+                )
+            };
+            for control in [
+                LiveControl::Transpose(transpose),
+                LiveControl::PitchBend(bend),
+                LiveControl::ModWheel {
+                    target: self.shared.mod_target(),
+                    value: wheel,
+                },
+                LiveControl::Aftertouch {
+                    target: self.shared.aftertouch_target(),
+                    value: touch,
+                },
+            ] {
+                self.send(Command::LiveControl { device, control });
+            }
+        }
+    }
+
+    /// Sends the live controls again when what they depend on changed: a
+    /// song load (the new engine starts inert), a settings change (the
+    /// targets, the bend range, continuous velocity), the transpose latch
+    /// turning off (the latched transpose lets go), or the preview
+    /// starting or ending.
+    fn sync_live_controls(&mut self) {
+        let key = (
+            self.audio.loads(),
+            self.shared.continuous_velocity(),
+            self.shared.mod_target().to_u8(),
+            self.shared.aftertouch_target().to_u8(),
+            self.shared.bend_range(),
+            self.shared.transpose_latch(),
+            self.previewing(),
+        );
+        if self.live_sent == Some(key) {
+            return;
+        }
+        if let Some((.., was_latch, _)) = self.live_sent
+            && was_latch
+            && !key.5
+        {
+            self.transpose_held = Default::default();
+            self.transpose = [0; 2];
+        }
+        self.live_sent = Some(key);
+        self.send_live_state(key.6);
+    }
+
+    /// A transpose key on 303 `section`'s channel: note 36 is no
+    /// transposition, ±24 semitones at the extremes, the newest held key
+    /// wins and releasing it falls back to the one before (or to the
+    /// original pitch). With the latch on, a note-on sets the transpose
+    /// until the next one.
+    fn transpose_note(&mut self, section: usize, note: u8, on: bool) {
+        if self.shared.transpose_latch() {
+            if !on {
+                return;
+            }
+            self.transpose_held[section] = Held::default();
+            self.transpose_held[section].press_any(note);
+        } else if on {
+            self.transpose_held[section].press_any(note);
+        } else if !self.transpose_held[section].remove(note) {
+            return;
+        }
+        let semis = self.transpose_held[section]
+            .top()
+            .map_or(0, |n| (n as i32 - 36).clamp(-24, 24) as i8);
+        if semis != self.transpose[section] {
+            self.live(section, LiveControl::Transpose(semis));
+        }
+    }
+
+    /// A section's panic (CC 120/123): its held notes, transpose, wheels
+    /// and pedal all let go.
+    fn panic_section(&mut self, section: usize) {
+        self.send(Command::NotesOff(ROWS[section]));
+        if section < 2 {
+            self.transpose_held[section] = Held::default();
+            self.bend_raw[section] = 8192;
+            self.live(section, LiveControl::Transpose(0));
+            self.live(section, LiveControl::PitchBend(0.0));
+            self.live(
+                section,
+                LiveControl::ModWheel {
+                    target: self.shared.mod_target(),
+                    value: 0,
+                },
+            );
+            self.live(
+                section,
+                LiveControl::Aftertouch {
+                    target: self.shared.aftertouch_target(),
+                    value: 0,
+                },
+            );
+        }
+        self.live(section, LiveControl::Sustain(false));
+    }
+
+    /// One message for section `c` (0..=3): notes by the mode, the wheels
+    /// and the pedal as live controls, and — while Remote MIDI Control is
+    /// on — the section's CCs (the General MIDI aliases and the Standard
+    /// Mapping's knobs read as this section's,
+    /// [`section_control_change`]).
+    fn section_message(&mut self, c: u8, m: &Message) {
+        let section = c as usize;
+        match *m {
+            Message::NoteOn { .. } | Message::NoteOff { .. } => {
+                let (note, velocity) = match *m {
+                    Message::NoteOn { note, velocity, .. } => (note, velocity),
+                    Message::NoteOff { note, .. } => (note, 0),
+                    _ => unreachable!(),
+                };
+                // the mode as the main thread has it now, not as of the last block
+                self.mode = self.shared.mode();
+                self.gates();
+                match self.mode {
+                    Mode::Note => {
+                        // note mode (task-200), whatever the host's transport does: a Stop
+                        // the mode still owes the engine comes first, so that it does not
+                        // silence the note
+                        self.ensure_stopped();
+                        self.send(Command::Note {
+                            device: ROWS[section],
+                            note,
+                            velocity,
+                        });
+                    }
+                    Mode::Latch if velocity > 0 && note < 32 => {
+                        // the note selects a pattern, at once while the song plays; with
+                        // the song stopped (the host stopped) only the selection changes,
+                        // and the next start takes it (its locate relocates every device)
+                        self.send(Command::DeviceParam {
+                            device: ROWS[section],
+                            ctrl: 1,
+                            value: note,
+                        });
+                        if self.audio.current().playing() {
+                            self.send(Command::Relocate(ROWS[section]));
+                        }
+                    }
+                    Mode::Gate if note < 32 => {
+                        self.gate_note(section, note, velocity > 0);
+                    }
+                    _ if section < 2 => {
+                        // Song Mode (and the notes past the pattern keys in
+                        // Latch/Gate): a held note transposes the 303's pattern
+                        if self.mode == Mode::Song && velocity > 0 {
+                            self.shared.note_keyboard_hint(1);
+                        }
+                        self.transpose_note(section, note, velocity > 0);
+                    }
+                    _ => {
+                        if velocity > 0 {
+                            self.shared.note_keyboard_hint(2);
+                        }
+                    }
+                }
+            }
             Message::ControlChange {
-                channel: 0,
-                controller,
-                value,
-            } => Message::ControlChange {
-                channel: target,
-                controller,
-                value,
+                controller, value, ..
+            } => match controller {
+                ALL_SOUND_OFF | ALL_NOTES_OFF => self.panic_section(section),
+                1 if section < 2 => self.live(
+                    section,
+                    LiveControl::ModWheel {
+                        target: self.shared.mod_target(),
+                        value,
+                    },
+                ),
+                64 => self.live(section, LiveControl::Sustain(value >= 64)),
+                _ => {
+                    if self.shared.remote_enabled()
+                        && let Some(a) = section_control_change(c, controller, value)
+                        && let Some(cmd) = a.command()
+                    {
+                        self.send(cmd);
+                    }
+                }
             },
-            Message::ControlChange { channel: 1..=3, .. } => return None,
-            Message::ControlChange { channel: 4, .. } if target != 4 => return None,
-            m => m,
-        })
+            Message::PitchBend { value, .. } if section < 2 => {
+                self.bend_raw[section] = value;
+                let semis = self.bend_semitones(section);
+                self.live(section, LiveControl::PitchBend(semis));
+            }
+            Message::ChannelPressure { pressure, .. } if section < 2 => self.live(
+                section,
+                LiveControl::Aftertouch {
+                    target: self.shared.aftertouch_target(),
+                    value: pressure,
+                },
+            ),
+            Message::PolyPressure { pressure, .. } if section < 2 => self.live(
+                section,
+                LiveControl::Aftertouch {
+                    target: self.shared.aftertouch_target(),
+                    value: pressure,
+                },
+            ),
+            _ => {}
+        }
+    }
+
+    /// Where a message goes: a section (0..=3), the sampler (4), or the
+    /// remote mapping (255). With the omni keyboard on, notes, wheels,
+    /// pedal and the section CCs reach the focused section from any
+    /// channel; the rest still goes to the remote mapping.
+    fn route(&self, m: &Message) -> u8 {
+        let Some(channel) = Self::channel_of(m) else {
+            return 255;
+        };
+        if let Some(target) = self.shared.single_channel() {
+            return if channel == target { target } else { 255 };
+        }
+        if self.shared.omni_focus() {
+            let focus = self.shared.focus_section();
+            let live = match *m {
+                Message::NoteOn { .. }
+                | Message::NoteOff { .. }
+                | Message::PolyPressure { .. }
+                | Message::ChannelPressure { .. }
+                | Message::PitchBend { .. } => true,
+                Message::ControlChange {
+                    controller, value, ..
+                } => {
+                    matches!(controller, 1 | 7 | 10 | 64 | 71 | 74 | 75 | 120 | 123)
+                        || (focus < 4 && section_control_change(focus, controller, value).is_some())
+                }
+                _ => false,
+            };
+            if live {
+                return focus;
+            }
+            return 255;
+        }
+        match channel {
+            0..=3 => channel,
+            4 if matches!(m, Message::NoteOn { .. }) => 4,
+            _ => 255,
+        }
     }
 
     /// One host MIDI message.
     fn message(&mut self, m: &Message) {
         // the MIDI LED counts it even in the preview, which ignores it
         self.audio.midi_received(1);
-        // a single-machine plugin hears channel 1 as its instance's section channel; the
-        // other section channels are another machine's and are dropped
-        let Some(m) = self.single_message(*m) else {
-            return;
-        };
-        let m = &m;
+        self.sync_live_controls();
         if self.previewing() {
             return;
         }
-        // a module single (an extra RACK module, e.g. a second 303): channel 1's notes
-        // go to the module, not to the fixed machine on a section channel; the other
-        // section channels are another machine's and are dropped, as a fixed single
-        // drops them
+        // a module single (an extra RACK module, e.g. a second 303): its
+        // notes go to the module, not to the fixed machine on a section
+        // channel; the other section channels are another machine's and
+        // are dropped, as a fixed single drops them. With the omni
+        // keyboard on, notes from any channel reach the module.
         if let Some(module) = self.shared.single_module() {
             match *m {
-                Message::NoteOn { channel: 0, .. } | Message::NoteOff { channel: 0, .. } => {
+                Message::NoteOn { channel, .. } | Message::NoteOff { channel, .. }
+                    if self.shared.omni_focus() || channel == 0 =>
+                {
+                    let m = Self::with_channel(*m, 0);
                     self.send(Command::ModuleMidi {
                         module,
                         events: vec![TimedMidi {
                             frame: 0,
-                            message: *m,
+                            message: m,
                         }],
                     });
                     return;
@@ -739,84 +1085,66 @@ impl Engine {
                 _ => {}
             }
         }
-        // channel 5 (the sampler's section channel): in Note mode a note-on plays the
-        // General MIDI lane (`tr909::gm_note` — the sampler shares the 909's lanes);
-        // a note-off is a one-shot's release, and any other mode falls through to the
-        // remote mapping, as before
-        if let Message::NoteOn {
-            channel: 4,
-            note,
-            velocity,
-        } = *m
-            && self.shared.mode() == Mode::Note
-            && velocity > 0
-            && let Some(lane) = orb_engine::tr909::gm_note(note)
-        {
-            self.send(Command::StudioAudition {
-                lane: lane as u8,
-                step: 0,
-            });
+        // a single-machine plugin hears its channel as its section channel
+        let Some(m) = self.single_message(*m) else {
             return;
-        }
-        if let Message::ControlChange {
-            channel: c @ 0..=3,
-            controller: ALL_SOUND_OFF | ALL_NOTES_OFF,
-            ..
-        } = *m
-        {
-            // note mode: the section's held notes are let go (task-258); the message then goes
-            // on to the Standard Mapping as any other, which maps neither
-            if self.shared.mode() == Mode::Note {
-                self.send(Command::NotesOff(ROWS[c as usize]));
-            }
-        }
-        let (c, note, velocity) = match *m {
-            Message::NoteOn {
-                channel: c @ 0..=3,
-                note,
-                velocity,
-            } => (c, note, velocity),
-            Message::NoteOff {
-                channel: c @ 0..=3,
-                note,
-                ..
-            } => (c, note, 0),
-            _ => (u8::MAX, 0, 0),
         };
-        if c != u8::MAX {
-            // a section's channel
-            let device: Device = ROWS[c as usize];
-            // the mode as the main thread has it now, not as of the last block
-            self.mode = self.shared.mode();
-            self.gates();
-            match self.mode {
-                Mode::Note => {
-                    // note mode (task-200), whatever the host's transport does: a Stop the mode
-                    // still owes the engine comes first, so that it does not silence the note
-                    self.ensure_stopped();
-                    self.send(Command::Note {
-                        device,
-                        note,
-                        velocity,
-                    });
-                }
-                Mode::Latch if velocity > 0 && note < 32 => {
-                    // the note selects a pattern, at once while the song plays; with the song
-                    // stopped (the host stopped) only the selection changes, and the next
-                    // start takes it (its locate relocates every device)
-                    self.send(Command::DeviceParam {
-                        device,
-                        ctrl: 1,
-                        value: note,
-                    });
-                    if self.audio.current().playing() {
-                        self.send(Command::Relocate(device));
+        let m = &m;
+        match self.route(m) {
+            c @ 0..=3 => {
+                self.section_message(c, m);
+                return;
+            }
+            4 => {
+                // the sampler: in Note mode a note-on plays the General
+                // MIDI lane (`tr909::gm_note` — the sampler shares the
+                // 909's lanes); a note-off is a one-shot's release, and
+                // in the pattern modes the note only earns the hint
+                if let Message::NoteOn { note, velocity, .. } = *m
+                    && velocity > 0
+                {
+                    if self.shared.mode() == Mode::Note {
+                        if let Some(lane) = orb_engine::tr909::gm_note(note) {
+                            self.send(Command::StudioAudition {
+                                lane: lane as u8,
+                                step: 0,
+                            });
+                        }
+                    } else {
+                        self.shared.note_keyboard_hint(2);
                     }
                 }
-                Mode::Gate if note < 32 => self.gate_note(c as usize, note, velocity > 0),
-                _ => {}
+                return;
             }
-            return;
+            _ => {}
+        }
+        // the wheels and the pedal on the remote channel play the focused
+        // 303 (303-1 when a drum row has the focus): a controller on that
+        // channel bends and swells without the omni keyboard. In a drum
+        // or sampler single they fall through to the mapping.
+        if Self::channel_of(m) == Some(self.shared.remote_channel()) {
+            let section = match self.shared.single_channel() {
+                Some(t) if t < 2 => Some(t as usize),
+                Some(_) => None,
+                None => {
+                    let focus = self.shared.focus_section();
+                    Some(if focus < 2 { focus as usize } else { 0 })
+                }
+            };
+            let wheel = matches!(
+                m,
+                Message::PitchBend { .. }
+                    | Message::ChannelPressure { .. }
+                    | Message::PolyPressure { .. }
+                    | Message::ControlChange {
+                        controller: 1 | 64,
+                        ..
+                    }
+            );
+            if wheel && let Some(section) = section {
+                self.section_message(section as u8, m);
+                return;
+            }
         }
         if !self.shared.remote_enabled() {
             return;
@@ -845,6 +1173,7 @@ impl Blocks for Engine {
     fn next_block(&mut self) -> BlockOut<'_> {
         self.audio.drain();
         self.modes();
+        self.sync_live_controls();
         self.sync();
         // the live MIDI output's block: the engine's position before the block, and
         // the block's host frames (its start, as `sync` computes it, and its length)
@@ -1002,6 +1331,13 @@ impl Core {
                 song_tempo: 0,
                 mapping,
                 actions: Vec::with_capacity(ACTIONS),
+                transpose_held: Default::default(),
+                transpose: [0; 2],
+                bend_raw: [8192; 2],
+                mod_wheel: [0; 2],
+                aftertouch: [0; 2],
+                sustain: [false; 4],
+                live_sent: None,
                 shared,
                 live_out: LiveOut::new(),
             },

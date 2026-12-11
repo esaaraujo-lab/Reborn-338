@@ -264,6 +264,63 @@ pub trait SongDevice: Send {
     }
 }
 
+/// A live-playing modulation target (not in the original): what the mod wheel
+/// or aftertouch offsets on a 303 without rewriting its saved parameter.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LiveModTarget {
+    #[default]
+    Cutoff,
+    Resonance,
+    EnvMod,
+    Decay,
+    Accent,
+}
+
+impl LiveModTarget {
+    /// The target of its wire byte; `None` for a byte no target has.
+    pub fn from_u8(v: u8) -> Option<Self> {
+        Some(match v {
+            0 => Self::Cutoff,
+            1 => Self::Resonance,
+            2 => Self::EnvMod,
+            3 => Self::Decay,
+            4 => Self::Accent,
+            _ => return None,
+        })
+    }
+
+    /// Its wire byte.
+    pub fn to_u8(self) -> u8 {
+        match self {
+            Self::Cutoff => 0,
+            Self::Resonance => 1,
+            Self::EnvMod => 2,
+            Self::Decay => 3,
+            Self::Accent => 4,
+        }
+    }
+}
+
+/// One live-playing control for a channel device (not in the original): the
+/// plugin's keyboard wheels, pedal and pattern transpose. Every value is
+/// inert at its default (transpose 0, bend 0, amounts 0, switches off), so a
+/// song that never receives one renders exactly as before.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum LiveControl {
+    /// Transpose a 303's pattern by this many semitones (-24..=24).
+    Transpose(i8),
+    /// Pitch bend, in semitones (the caller applies its bend range).
+    PitchBend(f32),
+    /// The mod wheel (CC 1): an offset of `value` (0..127) on `target`.
+    ModWheel { target: LiveModTarget, value: u8 },
+    /// Channel or poly aftertouch: an offset of `value` (0..127) on `target`.
+    Aftertouch { target: LiveModTarget, value: u8 },
+    /// The sustain pedal (CC 64): a 303's gate is held while it is down.
+    Sustain(bool),
+    /// Continuous velocity instead of the binary accent threshold.
+    ContinuousVelocity(bool),
+}
+
 /// A mixer channel's sound source: TB-303 #1, #2, TR-808 or TR-909.
 pub trait ChannelDevice: SongDevice {
     /// Optional Studio bookkeeping (the sampler's gater and sidechain): the number of kick
@@ -331,6 +388,9 @@ pub trait ChannelDevice: SongDevice {
     /// Not in the original (task-258): every note [`ChannelDevice::live_note_on`] holds is let
     /// go (the plugin's all-notes-off and all-sound-off, the host's stop).
     fn live_notes_off(&mut self) {}
+    /// Not in the original: one live-playing control ([`LiveControl`]) — the
+    /// wheels, the pedal, the pattern transpose. The default ignores it.
+    fn live_control(&mut self, _control: LiveControl) {}
     /// Not in the original: one MIDI note for a rack module, from its slot's
     /// queue ([`crate::rack::MidiEvent`]). The default ignores it — only the
     /// VSTi and the native kinds ([`Tb303`](crate::tb303::Tb303),
@@ -2254,6 +2314,23 @@ impl Engine {
             _ => return,
         };
         self.frame.devices.channels[c].live_notes_off();
+    }
+
+    /// Not in the original: one live-playing control for channel device `d`
+    /// ([`LiveControl`]: transpose, bend, mod wheel, aftertouch, sustain,
+    /// continuous velocity). Unlike [`Engine::live_note`] it acts while the
+    /// song plays too — transposing the pattern and bending its notes is
+    /// the point — and every control is inert at its default value.
+    pub fn live_control(&mut self, d: song::Device, control: LiveControl) {
+        use song::Device as D;
+        let c = match d {
+            D::Tb303_1 => 0,
+            D::Tb303_2 => 1,
+            D::Tr808 => 2,
+            D::Tr909 => 3,
+            _ => return,
+        };
+        self.frame.devices.channels[c].live_control(control);
     }
 
     /// Not in the original: one MIDI note for a rack module by id (the

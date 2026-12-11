@@ -13,7 +13,7 @@
 //! - [`EditorEmbed`] is the plugin's side of the panel ([`orb_ui::embed::Embed`]): the song, File >
 //!   Open and New, the mod.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::panic::AssertUnwindSafe;
@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use nice_plug::context::gui::GuiContext;
 use nice_plug::editor::dpi::{LogicalSize, NativeSize, Size};
@@ -36,14 +37,17 @@ use orb_engine::samples::SampleSet;
 use orb_engine::song::Song;
 use orb_player::{Command, Snapshot, Tracks};
 use orb_ui::app::{App, FOCUS_MARGIN};
-use orb_ui::embed::{Embed, MARGIN_X, MARGIN_Y, MENU_H, PluginMode, SongView};
+use orb_ui::embed::{
+    Embed, LiveMidiSettings, LiveModTarget as UiLiveTarget, MARGIN_X, MARGIN_Y, MENU_H, PluginMode,
+    SongView,
+};
 use orb_ui::layout::{MIN_WINDOW_H, MIN_WINDOW_W, PANEL_H, PANEL_W};
 use orb_ui::link::{Link, Port};
 use orb_ui::settings::Settings;
 
 use crate::clip;
 use crate::drag::{self, Pending};
-use crate::instance::{self, HostParam, Kit, Mode, OrbParams, ROWS};
+use crate::instance::{self, HostParam, Kit, LiveSettings, LiveTarget, Mode, OrbParams, ROWS};
 use crate::params::{self, SPECS, Target};
 use crate::plugin_log;
 
@@ -1310,6 +1314,8 @@ pub struct EditorEmbed {
     drag: Option<Pending>,
     /// The live MIDI output's fingerprint the process side has (`None`: never sent).
     midi_out_fingerprint: Option<u64>,
+    /// The keyboard hint last shown, as (sequence, until when).
+    hint_until: Cell<(u64, Option<Instant>)>,
 }
 
 impl EditorEmbed {
@@ -1323,6 +1329,7 @@ impl EditorEmbed {
             route: None,
             drag: None,
             midi_out_fingerprint: None,
+            hint_until: Cell::new((0, None)),
         }
     }
 
@@ -1708,6 +1715,67 @@ impl Embed for EditorEmbed {
         self.params.set_routing(r);
     }
 
+    /// Options > MIDI ao vivo, kept in the state.
+    fn live_midi(&self) -> Option<LiveMidiSettings> {
+        let live = self.params.live_settings();
+        Some(LiveMidiSettings {
+            remote_enabled: self.params.remote_enabled(),
+            remote_channel: self.params.remote_channel(),
+            continuous_velocity: live.continuous_velocity,
+            omni_focus: live.omni_focus,
+            transpose_latch: live.transpose_latch,
+            bend_range: live.bend_range,
+            mod_target: ui_target(live.mod_target),
+            aftertouch_target: ui_target(live.aftertouch_target),
+        })
+    }
+
+    fn set_live_midi(&mut self, settings: LiveMidiSettings) {
+        self.params.set_remote_enabled(settings.remote_enabled);
+        // the menu only offers channels 5..16; a refused one keeps the old
+        let _ = self.params.set_remote_channel(settings.remote_channel);
+        self.params.set_live_settings(LiveSettings {
+            continuous_velocity: settings.continuous_velocity,
+            omni_focus: settings.omni_focus,
+            transpose_latch: settings.transpose_latch,
+            bend_range: settings.bend_range,
+            mod_target: instance_target(settings.mod_target),
+            aftertouch_target: instance_target(settings.aftertouch_target),
+        });
+    }
+
+    fn set_focused_section(&mut self, row: usize) {
+        self.params.set_focused_section(row);
+    }
+
+    /// The keyboard hint, for a few seconds after the note that earned it:
+    /// in Song Mode a 303 note transposes instead of playing, and a drum
+    /// note does not play at all — say so instead of staying silent.
+    fn live_hint(&self) -> Option<String> {
+        let (seq, code) = self.params.keyboard_hint();
+        if code == 0 {
+            return None;
+        }
+        let (seen, until) = self.hint_until.get();
+        let until = if seen != seq {
+            let until = Instant::now() + Duration::from_secs(8);
+            self.hint_until.set((seq, Some(until)));
+            until
+        } else {
+            until?
+        };
+        if Instant::now() > until {
+            return None;
+        }
+        Some(
+            match code {
+                1 => "Nota recebida em Song Mode: ela transpõe o pattern do 303 enquanto                       estiver segurada (nota 36 é o tom escrito). Para tocar o instrumento,                       mude para Note Mode.",
+                _ => "Nota recebida, mas em Song Mode o teclado não dispara a bateria. Para                       tocar, mude para Note Mode.",
+            }
+            .into(),
+        )
+    }
+
     fn set_mode(&mut self, mode: PluginMode) {
         self.params.set_mode(match mode {
             PluginMode::Song => Mode::Song,
@@ -1750,6 +1818,26 @@ impl Embed for EditorEmbed {
                 false
             }
         }
+    }
+}
+
+fn ui_target(t: LiveTarget) -> UiLiveTarget {
+    match t {
+        LiveTarget::Cutoff => UiLiveTarget::Cutoff,
+        LiveTarget::Resonance => UiLiveTarget::Resonance,
+        LiveTarget::EnvMod => UiLiveTarget::EnvMod,
+        LiveTarget::Decay => UiLiveTarget::Decay,
+        LiveTarget::Accent => UiLiveTarget::Accent,
+    }
+}
+
+fn instance_target(t: UiLiveTarget) -> LiveTarget {
+    match t {
+        UiLiveTarget::Cutoff => LiveTarget::Cutoff,
+        UiLiveTarget::Resonance => LiveTarget::Resonance,
+        UiLiveTarget::EnvMod => LiveTarget::EnvMod,
+        UiLiveTarget::Decay => LiveTarget::Decay,
+        UiLiveTarget::Accent => LiveTarget::Accent,
     }
 }
 

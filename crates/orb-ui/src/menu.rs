@@ -49,6 +49,7 @@ use orb_engine::samples::SampleSet;
 use crate::app::App;
 use crate::browser::{ExportFormat, Mode};
 use crate::document::{self, Document};
+use crate::embed::{LiveMidiSettings, LiveModTarget};
 use crate::keys::KeyMode;
 use crate::link::{emptied_pattern, next_empty_pattern};
 use crate::palette::{INK, INK_DIM, SLATE_DARK, SLATE_LINE};
@@ -125,6 +126,9 @@ pub enum Cmd {
     PluginUsage,
     /// Options > Output Routing... (a plugin's editor only, task-300).
     OutputRouting,
+    /// Options > MIDI ao vivo (a plugin's editor only): the live-playing
+    /// settings as the submenu left them.
+    LiveMidi(LiveMidiSettings),
     /// Help > About.
     About,
     /// "Choose File..." of the Mods menu: the browser for a mod.
@@ -1819,6 +1823,11 @@ impl App {
                 }
             }
             Cmd::OutputRouting => self.show_routing(),
+            Cmd::LiveMidi(settings) => {
+                if let Some(e) = self.embed() {
+                    e.set_live_midi(settings);
+                }
+            }
             Cmd::About => self.show_about(),
             #[cfg(not(target_arch = "wasm32"))]
             Cmd::ChooseModFile => self.open_browser(Mode::ChooseMod),
@@ -3035,6 +3044,13 @@ impl App {
                 if item(ui, "Master...", None) {
                     *cmd = Some(Cmd::Master);
                 }
+                if let Some(settings) = self.embed().and_then(|e| e.live_midi()) {
+                    ui.separator();
+                    let b = egui::containers::menu::SubMenuButton::new("MIDI ao vivo");
+                    b.ui(ui, |ui| {
+                        live_midi_menu(ui, settings, cmd);
+                    });
+                }
                 if has_routing {
                     ui.separator();
                     let text = format!("{}...", crate::routing_window::TITLE);
@@ -3116,6 +3132,108 @@ impl App {
                 }
             }
         });
+    }
+}
+
+/// Options > MIDI ao vivo: the remote control switch and channel, and how
+/// the keyboard plays (transpose, wheels, pedal, velocity, omni). Every
+/// choice is one [`Cmd::LiveMidi`] with the settings as left.
+fn live_midi_menu(ui: &mut Ui, settings: LiveMidiSettings, cmd: &mut Option<Cmd>) {
+    let mut s = settings;
+    let mut changed = false;
+    if ui
+        .checkbox(&mut s.remote_enabled, "Remote MIDI Control")
+        .on_hover_text(
+            "Knobs pelo canal remoto e pelos canais das seções (CC 74 cutoff, 71 \
+             ressonância, 75 decay, 7 volume, 10 pan).",
+        )
+        .clicked()
+    {
+        changed = true;
+    }
+    let b = egui::containers::menu::SubMenuButton::new(format!(
+        "Canal remoto: {}",
+        s.remote_channel + 1
+    ));
+    b.ui(ui, |ui| {
+        for channel in 4..=15u8 {
+            if ui
+                .radio(s.remote_channel == channel, format!("{}", channel + 1))
+                .clicked()
+            {
+                s.remote_channel = channel;
+                changed = true;
+                ui.close();
+            }
+        }
+    });
+    ui.separator();
+    if ui
+        .checkbox(&mut s.omni_focus, "Teclado omni na seção focada")
+        .on_hover_text("Notas, rodas e pedal de qualquer canal tocam a seção com o foco do painel.")
+        .clicked()
+    {
+        changed = true;
+    }
+    if ui
+        .checkbox(&mut s.continuous_velocity, "Velocity contínua")
+        .on_hover_text(
+            "A força da nota vira accent e volume contínuos; desligado, accent só de \
+             velocity 100 para cima.",
+        )
+        .clicked()
+    {
+        changed = true;
+    }
+    if ui
+        .checkbox(&mut s.transpose_latch, "Transpor pattern com trava (latch)")
+        .on_hover_text(
+            "Em Song Mode, uma nota no canal do 303 transpõe o pattern (nota 36 é o tom \
+             escrito). Com trava, fica até a próxima nota; sem trava, só enquanto a nota \
+             estiver segurada.",
+        )
+        .clicked()
+    {
+        changed = true;
+    }
+    let b = egui::containers::menu::SubMenuButton::new(format!(
+        "Pitch bend: ±{} semitons",
+        s.bend_range
+    ));
+    b.ui(ui, |ui| {
+        for range in [2u8, 12] {
+            if ui
+                .radio(s.bend_range == range, format!("±{range} semitons"))
+                .clicked()
+            {
+                s.bend_range = range;
+                changed = true;
+                ui.close();
+            }
+        }
+    });
+    for (label, target) in [
+        ("Mod wheel (CC 1)", &mut s.mod_target),
+        ("Aftertouch", &mut s.aftertouch_target),
+    ] {
+        let name = LiveModTarget::ALL
+            .iter()
+            .find(|(t, _)| t == target)
+            .map_or("Cutoff", |(_, n)| *n);
+        let b = egui::containers::menu::SubMenuButton::new(format!("{label}: {name}"));
+        b.ui(ui, |ui| {
+            for (t, n) in LiveModTarget::ALL {
+                if ui.radio(*target == t, n).clicked() {
+                    *target = t;
+                    changed = true;
+                    ui.close();
+                }
+            }
+        });
+    }
+    if changed {
+        *cmd = Some(Cmd::LiveMidi(s));
+        ui.close();
     }
 }
 

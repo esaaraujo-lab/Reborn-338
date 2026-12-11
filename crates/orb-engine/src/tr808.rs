@@ -20,7 +20,8 @@ use std::sync::Arc;
 
 use crate::drums::{DrumOutput, Dual, Filter, Pitched, Simple, VoiceMut, render_split};
 use crate::frame::{
-    Block, BlockContext, ChannelDevice, Gate, GateClock, SongDevice, Sounding, Split, gate_arm,
+    Block, BlockContext, ChannelDevice, Gate, GateClock, LiveControl, SongDevice, Sounding, Split,
+    gate_arm,
 };
 use crate::process::ProcessState;
 use crate::samples::{Retired, Sample, SampleSet};
@@ -293,6 +294,8 @@ pub struct Tr808 {
     pub pattern_gate: Gate,
     /// The hits per sound ([`Sounding::hits`]).
     hits: [u32; 16],
+    /// Not in the original: velocity is continuous instead of the binary accent.
+    pub live_continuous_velocity: bool,
 }
 
 const SIMPLE_RS: usize = 0;
@@ -359,6 +362,7 @@ impl Tr808 {
             ac_bits: 0,
             pattern_gate: Gate::default(),
             hits: [0; 16],
+            live_continuous_velocity: false,
         }
     }
 
@@ -376,7 +380,15 @@ impl Tr808 {
         let Some((i, select)) = gm_note(note) else {
             return;
         };
-        self.set_accent((velocity >= ACCENT_VELOCITY) as u8);
+        if self.live_continuous_velocity {
+            // continuous velocity (not in the original): the accent amount
+            // follows the velocity, 100 the binary accent's amount
+            let amount = velocity as f64 / ACCENT_VELOCITY as f64;
+            self.accent = st((amount * self.live[ACCENT] as f64) * ACC_STEP as f64 + ACC_BASE);
+            self.hit_ac = velocity >= ACCENT_VELOCITY;
+        } else {
+            self.set_accent((velocity >= ACCENT_VELOCITY) as u8);
+        }
         self.trigger_as(i, select);
     }
 
@@ -812,6 +824,12 @@ impl ChannelDevice for Tr808 {
 
     fn live_note_on(&mut self, note: u8, velocity: u8) {
         self.key_on(note, velocity);
+    }
+
+    fn live_control(&mut self, control: LiveControl) {
+        if let LiveControl::ContinuousVelocity(on) = control {
+            self.live_continuous_velocity = on;
+        }
     }
 
     /// Not in the original (MIDI standalone R1): a module slot's note (the

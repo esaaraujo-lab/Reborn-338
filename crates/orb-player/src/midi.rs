@@ -1073,6 +1073,101 @@ pub fn control_change(cc: u8, v: u8) -> Option<Action> {
     }
 }
 
+/// What a control change on a section channel (0..=3: 303-1, 303-2, 808,
+/// 909) does (not in the original): the General MIDI aliases a keyboard or
+/// controller sends without any learn, plus the Standard Mapping's own
+/// knobs read as that section's. The remote channel keeps the Standard
+/// Mapping exactly as it is — the aliases live on the section channels,
+/// where the colliding numbers meant something else or nothing:
+///
+/// | CC | section channel | remote channel (unchanged) |
+/// |----|-----------------|----------------------------|
+/// | 1 mod wheel | live offset (the caller's) | unmapped |
+/// | 7 volume | the section's mixer level | master level |
+/// | 10 pan | the section's mixer pan | packed reverb sends |
+/// | 64 sustain | the pedal (the caller's) | 808 instrument select |
+/// | 71 resonance | a 303's resonance | a 909 controller |
+/// | 74 cutoff | a 303's cutoff | a 909 controller |
+/// | 75 decay | a 303's decay | a 909 controller |
+///
+/// CC 1 and CC 64 are the caller's live controls, not actions, so they
+/// give `None` here. On a drum channel CC 71/74/75 keep their Standard
+/// meaning on the 909's channel and do nothing on the 808's (it has no
+/// filter knobs to alias). A Standard knob of the other 303, a mixer
+/// group of another channel and a dedicated-FX knob of another instrument
+/// are read as this section's, so one controller template serves every
+/// section; a drum machine's knobs on the other drum channel, and the
+/// packed reverb CCs 8/9, do nothing here.
+pub fn section_control_change(channel: u8, cc: u8, v: u8) -> Option<Action> {
+    let device = *ROWS.get(channel as usize)?;
+    let param = |ctrl: u8| {
+        Some(Action::DeviceParam {
+            device,
+            ctrl,
+            value: v,
+        })
+    };
+    match cc {
+        // the live controls are the caller's, not actions
+        1 | 64 => None,
+        // General MIDI volume and pan: the section's own mixer channel
+        7 => Some(Action::MixerChannel {
+            channel,
+            field: 1,
+            value: v,
+        }),
+        10 => Some(Action::MixerChannel {
+            channel,
+            field: 2,
+            value: v,
+        }),
+        // General MIDI filter knobs on a 303 (controllers 3, 4 and 6)
+        74 if channel < 2 => param(3),
+        71 if channel < 2 => param(4),
+        75 if channel < 2 => param(6),
+        // the packed reverb sends stay on the remote channel
+        8 | 9 => None,
+        _ => match control_change(cc, v)? {
+            // this section's own knobs, and the shared effects and shuffle
+            Action::DeviceParam { device: d, .. }
+                if d == device
+                    || matches!(
+                        d,
+                        Device::Pcf | Device::Delay | Device::Distortion | Device::Compressor
+                    ) =>
+            {
+                control_change(cc, v)
+            }
+            // the other 303's knobs, read as this 303's
+            Action::DeviceParam {
+                device: d,
+                ctrl,
+                value,
+            } if channel < 2 && matches!(d, Device::Tb303_1 | Device::Tb303_2) => {
+                Some(Action::DeviceParam {
+                    device,
+                    ctrl,
+                    value,
+                })
+            }
+            // a mixer group (level, pan, delay send), read as this section's
+            Action::MixerChannel { field, value, .. } => Some(Action::MixerChannel {
+                channel,
+                field,
+                value,
+            }),
+            // a dedicated-FX knob, read as this section's rack
+            Action::DedicatedFx { knob, value, .. } => Some(Action::DedicatedFx {
+                channel,
+                knob,
+                value,
+            }),
+            a @ Action::Shuffle(_) => Some(a),
+            _ => None,
+        },
+    }
+}
+
 /// The instrument 0..=11 of an instrument-selection value (`12 * v / 128`).
 fn instrument(v: u8) -> u8 {
     (12 * v as u32 / 128) as u8
@@ -2944,6 +3039,14 @@ mod learn_tests {
 mod master_tests {
     use super::*;
 
+    fn dp(device: Device, ctrl: u8, value: u8) -> Action {
+        Action::DeviceParam {
+            device,
+            ctrl,
+            value,
+        }
+    }
+
     #[test]
     fn start_then_pulses_at_120_bpm() {
         let mut m = ClockMaster::new();
@@ -2984,5 +3087,98 @@ mod master_tests {
         m.tick(1_000, TEMPO_120, false);
         let out = m.tick(1_000_000, TEMPO_120, false);
         assert!(out.iter().all(|&b| b != 0xF8));
+    }
+    #[test]
+    fn section_channels_take_the_gm_aliases_without_touching_the_remote_map() {
+        // CC 74/71/75: cutoff, resonance and decay of the 303 on the channel
+        assert_eq!(
+            section_control_change(0, 74, 90),
+            Some(dp(Device::Tb303_1, 3, 90))
+        );
+        assert_eq!(
+            section_control_change(1, 71, 91),
+            Some(dp(Device::Tb303_2, 4, 91))
+        );
+        assert_eq!(
+            section_control_change(1, 75, 92),
+            Some(dp(Device::Tb303_2, 6, 92))
+        );
+        // CC 7/10: the section's mixer level and pan
+        assert_eq!(
+            section_control_change(2, 7, 100),
+            Some(Action::MixerChannel {
+                channel: 2,
+                field: 1,
+                value: 100
+            })
+        );
+        assert_eq!(
+            section_control_change(3, 10, 20),
+            Some(Action::MixerChannel {
+                channel: 3,
+                field: 2,
+                value: 20
+            })
+        );
+        // the remote channel's meanings are untouched
+        assert_eq!(
+            control_change(7, 100),
+            Some(Action::MixerGlobal { id: 0, value: 100 })
+        );
+        assert_eq!(control_change(74, 90), Some(dp(Device::Tr909, 11, 90)));
+        assert_eq!(control_change(71, 90), Some(dp(Device::Tr909, 8, 90)));
+        assert_eq!(control_change(75, 90), Some(dp(Device::Tr909, 12, 90)));
+        // on the 909's own channel those CCs keep the Standard meaning;
+        // on the 808's they do nothing
+        assert_eq!(
+            section_control_change(3, 74, 90),
+            Some(dp(Device::Tr909, 11, 90))
+        );
+        assert_eq!(section_control_change(2, 74, 90), None);
+        // CC 1 and CC 64 are live controls, not actions; CC 8/9 stay remote
+        assert_eq!(section_control_change(0, 1, 90), None);
+        assert_eq!(section_control_change(0, 64, 127), None);
+        assert_eq!(section_control_change(0, 8, 90), None);
+        assert_eq!(section_control_change(0, 9, 90), None);
+    }
+
+    #[test]
+    fn section_channels_take_the_standard_knobs_as_their_own() {
+        // a 303's own Standard knobs (CC 25 is 303-1's cutoff)
+        assert_eq!(
+            section_control_change(0, 25, 80),
+            Some(dp(Device::Tb303_1, 3, 80))
+        );
+        // the other 303's template read as this 303 (CC 32 is 303-2's cutoff)
+        assert_eq!(
+            section_control_change(0, 32, 80),
+            Some(dp(Device::Tb303_1, 3, 80))
+        );
+        assert_eq!(
+            section_control_change(1, 25, 80),
+            Some(dp(Device::Tb303_2, 3, 80))
+        );
+        // the drum machines' own knobs; the other drum machine's do nothing
+        assert_eq!(section_control_change(2, 37, 80), control_change(37, 80));
+        assert_eq!(section_control_change(3, 65, 80), control_change(65, 80));
+        assert_eq!(section_control_change(2, 65, 80), None);
+        assert_eq!(section_control_change(3, 37, 80), None);
+        // a mixer group read as this section's (CC 14 is channel 1's level)
+        assert_eq!(
+            section_control_change(2, 14, 70),
+            Some(Action::MixerChannel {
+                channel: 2,
+                field: 1,
+                value: 70
+            })
+        );
+        // the shared effects and the shuffle act from any section
+        assert_eq!(
+            section_control_change(0, 108, 40),
+            Some(Action::Shuffle(40))
+        );
+        assert_eq!(section_control_change(1, 103, 40), control_change(103, 40));
+        // no section, no action
+        assert_eq!(section_control_change(4, 74, 90), None);
     }
 }

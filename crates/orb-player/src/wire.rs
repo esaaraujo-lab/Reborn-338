@@ -21,7 +21,9 @@
 use std::sync::Arc;
 
 use orb_engine::frame::edit::PATTERNS;
-use orb_engine::frame::{ChannelParams, Gate, MixerParams, NoteClock, Sounding};
+use orb_engine::frame::{
+    ChannelParams, Gate, LiveControl, LiveModTarget, MixerParams, NoteClock, Sounding,
+};
 use orb_engine::samples::{COUNT, FIRST_ID, Sample, SampleSet};
 use orb_engine::seq::{Event, Pool};
 use orb_engine::song::{Batch, Device, Globals, LoadForm, LoadSource, Song, TrackEvent};
@@ -371,6 +373,7 @@ mod c {
     pub const MODULE_MIDI: u8 = 37;
     pub const DEDICATED_FX: u8 = 38;
     pub const SAMPLER_REVERB: u8 = 39;
+    pub const LIVE_CONTROL: u8 = 40;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -463,6 +466,38 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
         Command::NotesOff(d) => {
             w.u8(c::NOTES_OFF);
             w.device(*d);
+        }
+        Command::LiveControl { device, control } => {
+            w.u8(c::LIVE_CONTROL);
+            w.device(*device);
+            match *control {
+                LiveControl::Transpose(v) => {
+                    w.u8(0);
+                    w.u8(v as u8);
+                }
+                LiveControl::PitchBend(v) => {
+                    w.u8(1);
+                    w.f32(v);
+                }
+                LiveControl::ModWheel { target, value } => {
+                    w.u8(2);
+                    w.u8(target.to_u8());
+                    w.u8(value);
+                }
+                LiveControl::Aftertouch { target, value } => {
+                    w.u8(3);
+                    w.u8(target.to_u8());
+                    w.u8(value);
+                }
+                LiveControl::Sustain(on) => {
+                    w.u8(4);
+                    w.bool(on);
+                }
+                LiveControl::ContinuousVelocity(on) => {
+                    w.u8(5);
+                    w.bool(on);
+                }
+            }
         }
         Command::Gate { device, gate } => {
             w.u8(c::GATE);
@@ -719,6 +754,24 @@ fn read_command(r: &mut Rd) -> R<Command> {
             velocity: r.u8()?,
         },
         c::NOTES_OFF => Command::NotesOff(r.device()?),
+        c::LIVE_CONTROL => Command::LiveControl {
+            device: r.device()?,
+            control: match r.u8()? {
+                0 => LiveControl::Transpose(r.u8()? as i8),
+                1 => LiveControl::PitchBend(r.f32()?),
+                2 => LiveControl::ModWheel {
+                    target: LiveModTarget::from_u8(r.u8()?).ok_or(Malformed)?,
+                    value: r.u8()?,
+                },
+                3 => LiveControl::Aftertouch {
+                    target: LiveModTarget::from_u8(r.u8()?).ok_or(Malformed)?,
+                    value: r.u8()?,
+                },
+                4 => LiveControl::Sustain(r.bool()?),
+                5 => LiveControl::ContinuousVelocity(r.bool()?),
+                _ => return Err(Malformed),
+            },
+        },
         c::GATE => Command::Gate {
             device: r.device()?,
             gate: read_gate(r)?,
@@ -1345,6 +1398,36 @@ mod tests {
                 velocity: 99,
             },
             Command::NotesOff(Device::Tr808),
+            Command::LiveControl {
+                device: Device::Tb303_1,
+                control: LiveControl::Transpose(-12),
+            },
+            Command::LiveControl {
+                device: Device::Tb303_2,
+                control: LiveControl::PitchBend(1.5),
+            },
+            Command::LiveControl {
+                device: Device::Tb303_1,
+                control: LiveControl::ModWheel {
+                    target: LiveModTarget::Resonance,
+                    value: 90,
+                },
+            },
+            Command::LiveControl {
+                device: Device::Tb303_1,
+                control: LiveControl::Aftertouch {
+                    target: LiveModTarget::Accent,
+                    value: 64,
+                },
+            },
+            Command::LiveControl {
+                device: Device::Tb303_1,
+                control: LiveControl::Sustain(true),
+            },
+            Command::LiveControl {
+                device: Device::Tr909,
+                control: LiveControl::ContinuousVelocity(true),
+            },
             Command::Gate {
                 device: Device::Tr808,
                 gate: Gate {

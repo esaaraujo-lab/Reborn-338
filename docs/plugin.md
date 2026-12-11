@@ -314,9 +314,10 @@ field, `orb`, a JSON object (version 1):
 | `vintage` | the Vintage sound model |
 | `mod` | null for the built-in kit (never embedded); else `{name, sha256, data}`: the mod's INFO name, the SHA-256 of its bytes and the recrypted `.rbm`, base64 (the mods are 2.6 to 9.4 MB, so about 3.5 to 12.5 MB of text) |
 | `editor_size` | the editor window's size in logical points (section 10); absent: 656 x 532 (624 x 532 before task-234's side margins) |
-| `remote_enabled` | whether the Standard Mapping (Remote MIDI) is on; false by default and when absent (section 8) |
+| `remote_enabled` | whether the Standard Mapping (Remote MIDI) is on; true in a fresh instance, false when absent in a restored state (section 8) |
 | `remote_channel` | the Standard Mapping's MIDI channel, 0-based (15: channel 16, the default and when absent); a section's channel (0..3, MIDI 1..4) restores as 15 with `last_error` set, the rest of the state kept (section 8) |
-| `mode` | `"latch"`, `"gate"` or `"note"` (section 4; a new instance: note; task-217's `"pattern"` is no longer read) |
+| `mode` | `"song"`, `"latch"`, `"gate"` or `"note"` (section 4; a new rack: song, a new single: note) |
+| `live` | Options > MIDI ao vivo (section 8.1): continuous velocity, the omni keyboard, transpose latch, the pitch bend range (2 or 12) and the mod wheel / aftertouch targets; absent in an older state: the defaults (all off, bend 2, cutoff) |
 | `preview` | the preview set (section 4.2): an object of parameter id to value, or null before the first preview; an id it lacks takes the parameter's value |
 | `routing` | Options > Output Routing (section 13.1, task-300): an object of a box's stable key ("mix.303-1" .. "mix.909", "808.bd" .. "909.rc") to whether it is checked; absent (a state of the released build) or a key absent: checked |
 
@@ -784,13 +785,16 @@ parameters: the parameter keeps the panel's pattern, which a state and every act
 bounce) start from.
 
 **The Standard Mapping** (`docs/standard_midi_mapping.md`, orb-player's `midi::StandardMapping`)
-is **off by default** (the original's Remote MIDI Control defaults to off too [G], 0x41C293,
-`docs/midi.md`; `remote_enabled` in the state, no host parameter). When on, it listens on the remote channel,
+is **on in a fresh instance** (the original's Remote MIDI Control defaults to off [G], 0x41C293,
+`docs/midi.md`; a controller's knobs should work without hunting for a switch, and a restored
+state loads exactly as it was saved — absent `remote_enabled` reads as off; no host parameter).
+Options > MIDI ao vivo in the editor turns it on and off and picks the channel. When on, it listens on the remote channel,
 MIDI channel 16 by default (`remote_channel`); any channel but 1..4 is allowed. A section's
 channel (1..4) is refused by `set_remote_channel`; in a restored state it becomes channel 16
 with `last_error` set, and the rest of the state (song, patterns, controls) is kept. Channels
-5..16 never select patterns. While it is off, every message but the section notes is ignored
-(it still counts for the MIDI LED).
+5..16 never select patterns. While it is off, knob CCs are ignored, but the keyboard still
+plays: notes, the pitch bend, the mod wheel, aftertouch and the sustain pedal act in every
+mode (section 8.1; everything still counts for the MIDI LED).
 
 **The main way to map a controller** is the host's MIDI learn of the plugin's parameters, not
 the Standard Mapping: in Reaper the FX window's Param button > Learn (move the control, then
@@ -808,6 +812,42 @@ snapshot after every block.
 **LEDs.** `Snapshot::host_sync` is set while a block followed the host's position (pattern mode,
 no preview, the host playing): the Sync LED. `Snapshot::midi_in` counts every MIDI message the
 host sent (also those nothing maps, and in the preview, which ignores them): the MIDI LED.
+
+### 8.1 Playing live: the keyboard, the wheels and the pedal
+
+Options > MIDI ao vivo (the plugin editor only) holds the live-playing settings, kept in the
+state's `live` key. A fresh **single** is an instrument: Note Mode with the omni keyboard on,
+so notes on any channel of its track play it. A fresh **rack** stays in Song Mode. A note that
+arrives in Song Mode says so on the status line instead of staying silent.
+
+- **Section-channel CCs.** With Remote MIDI Control on, a control change on a section's own
+  channel (1..4) acts on that section: the General MIDI aliases CC 74 (cutoff), 71
+  (resonance), 75 (decay) on a 303, CC 7 (the section's mixer level) and CC 10 (its pan) on
+  any section, and the section's own Standard Mapping knobs (the other 303's template read as
+  this 303; a mixer group read as this section). The remote channel keeps the Standard
+  Mapping exactly as documented, collisions included: CC 71/74/75 there are the 909's, CC 7
+  is the master, CC 10 the packed reverb sends, CC 64 the 808's instrument. On the 909's own
+  channel CC 71/74/75 keep their Standard meaning (its knobs); on the 808's they do nothing.
+  CC 8/9 (the packed reverb sends) stay remote-only.
+- **Transposing a pattern.** In Song Mode, a held note on a 303's channel transposes that
+  303's pattern by the note's distance from note 36 (the written pitch), clamped to ±24
+  semitones; the drums and the other 303 are untouched, releasing the note returns to the
+  written pitch, and the last note held wins. In Latch/Gate Pattern Mode notes above 31
+  transpose (0..31 keep selecting/gating patterns). Options > MIDI ao vivo can latch the
+  transposition until the next note instead. With no transposition active the render is
+  byte-identical (the corpus golden is unchanged).
+- **The wheels and the pedal** act on the 303 of the channel (on the remote channel, on the
+  focused 303, or 303-1 when a drum section has the focus), whether Remote MIDI Control is
+  on or off: pitch bend bends by ±2 semitones (±12 in the menu), the mod wheel (CC 1) and
+  aftertouch (channel or poly) offset a knob — cutoff by default, or resonance, env mod,
+  decay or accent in the menu — by up to half its travel, and CC 64 holds the gate like a
+  piano pedal. The offsets never rewrite the saved knob values. CC 120/123 on a section
+  clears its notes, transposition, wheels and pedal.
+- **Velocity and range.** The accent threshold stays velocity 100 by default; the menu's
+  continuous velocity makes the note's strength scale the accent and the volume (velocity
+  100 is the binary accent). A 303 note above 83 folds down by octaves instead of staying
+  mute. The omni keyboard (the menu, on in a fresh single) routes notes, wheels, pedal and
+  section CCs from any channel to the focused section of the rack.
 
 ## 9. Note mode (task-200)
 

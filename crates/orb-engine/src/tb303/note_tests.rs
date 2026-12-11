@@ -237,8 +237,9 @@ fn the_pitch_of_a_midi_note() {
 #[test]
 fn notes_outside_the_pitch_table_are_ignored() {
     let mut d = Tb303::new();
-    // Tune center: MIDI 0..83
-    for (note, plays) in [(0, true), (83, true), (84, false), (127, false)] {
+    // Tune center: MIDI 0..83 play as written; above 83 a note folds down
+    // by octaves instead of staying mute (84 sounds as 72, 127 as 79)
+    for (note, plays) in [(0, true), (83, true), (84, true), (127, true)] {
         d.key_on(note, 64);
         assert_eq!(d.held_len == 1, plays, "note {note}");
         assert_eq!(d.gate, plays as u8 as f32, "note {note}");
@@ -250,8 +251,10 @@ fn notes_outside_the_pitch_table_are_ignored() {
     d.key_on(95, 64);
     assert_eq!(d.pitch_target, ((64 * 47 + 3072) * 16) as u32);
     d.key_off(95);
+    // 96 is outside even at Tune -12: it folds to 84 and plays
     d.key_on(96, 64);
-    assert_eq!(d.held_len, 0);
+    assert_eq!(d.held_len, 1);
+    d.key_off(96);
     d.live[TUNE] = 127;
     d.key_on(72, 64);
     assert_eq!(d.held_len, 0);
@@ -349,7 +352,7 @@ fn midi_event_presses_and_releases_a_key() {
     };
     d.midi_event(&off);
     assert_eq!(d.held_len, 0);
-    // a note outside the pitch table does nothing
+    // a note above the pitch table folds down by octaves and plays
     let high = crate::rack::MidiEvent {
         frame: 0,
         channel: 0,
@@ -358,5 +361,120 @@ fn midi_event_presses_and_releases_a_key() {
         on: true,
     };
     d.midi_event(&high);
-    assert_eq!(d.held_len, 0);
+    assert_eq!(d.held_len, 1);
+}
+
+#[test]
+fn a_high_note_folds_down_by_octaves() {
+    let mut d = Tb303::new();
+    let target = |m: i32| ((64 * (m - 36) + 3072) * 16) as u32;
+    d.key_on(84, 64);
+    assert_eq!(d.pitch_target, target(72));
+    d.key_off(84);
+    d.key_on(127, 64);
+    assert_eq!(d.pitch_target, target(79));
+    d.key_off(127);
+    assert_eq!((d.held_len, d.gate), (0, 0.0));
+    // a note that already plays is not folded: at Tune -12, 95 stays 95
+    d.live[TUNE] = 0;
+    d.key_on(95, 64);
+    assert_eq!(d.pitch_target, ((64 * 47 + 3072) * 16) as u32);
+}
+
+#[test]
+fn the_sustain_pedal_holds_the_gate() {
+    let mut d = Tb303::new();
+    d.live_control(LiveControl::Sustain(true));
+    d.key_on(36, 64);
+    d.key_on(43, 64);
+    d.key_off(43);
+    // the pedal holds both keys; the sounding note stays
+    assert_eq!((d.held_len, d.gate), (2, 1.0));
+    d.key_off(36);
+    assert_eq!((d.held_len, d.gate), (2, 1.0));
+    // lifting the pedal lets go of everything it held
+    d.live_control(LiveControl::Sustain(false));
+    assert_eq!((d.held_len, d.gate), (0, 0.0));
+    // a key still physically down survives the pedal lifting
+    d.live_control(LiveControl::Sustain(true));
+    d.key_on(36, 64);
+    d.key_on(43, 64);
+    d.key_off(43);
+    d.live_control(LiveControl::Sustain(false));
+    assert_eq!((d.held_len, d.gate), (1, 1.0));
+    d.key_off(36);
+    assert_eq!((d.held_len, d.gate), (0, 0.0));
+    // all-notes-off releases even with the pedal down
+    d.live_control(LiveControl::Sustain(true));
+    d.key_on(36, 64);
+    d.key_off(36);
+    d.key_all_off();
+    assert_eq!((d.held_len, d.gate, d.live_sustain), (0, 0.0, false));
+}
+
+#[test]
+fn continuous_velocity_scales_the_accent_and_the_amp() {
+    let mut d = Tb303::new();
+    // binary by default: 99 no accent, 100 the full accent
+    d.key_on(36, 99);
+    assert_eq!(d.acc_amount, 0.0);
+    d.key_off(36);
+    d.live_control(LiveControl::ContinuousVelocity(true));
+    d.key_on(36, 50);
+    let half = st(64.0 * ACC_AMOUNT_SCALE * 0.5);
+    assert_eq!(d.acc_amount, half);
+    let soft_amp = d.amp_in;
+    d.key_off(36);
+    d.key_on(36, 127);
+    assert!(d.acc_amount > st(64.0 * ACC_AMOUNT_SCALE));
+    assert!(d.amp_in > soft_amp);
+}
+
+#[test]
+fn the_live_transpose_moves_pattern_notes_and_the_sounding_one() {
+    let mut d = Tb303::new();
+    let target = |semis: i32| ((64 * semis + 3072) * 16) as u32;
+    d.note_on(step(0, false, false, false, false));
+    assert_eq!(d.pitch_target, target(0));
+    // transposing while a note sounds glides its target by the delta
+    d.live_control(LiveControl::Transpose(12));
+    assert_eq!(d.pitch_target, target(12));
+    // the next pattern step is transposed; a key note is not
+    d.note_on(step(2, false, false, false, false));
+    assert_eq!(d.pitch_target, target(14));
+    d.live_control(LiveControl::Transpose(0));
+    d.key_on(36, 64);
+    assert_eq!(d.pitch_target, target(0));
+    // clamped to two octaves either way
+    d.live_control(LiveControl::Transpose(40));
+    assert_eq!(d.live_transpose, 24);
+    d.live_control(LiveControl::Transpose(-40));
+    assert_eq!(d.live_transpose, -24);
+}
+
+#[test]
+fn bend_and_wheel_offsets_are_inert_at_zero() {
+    let t = Tables::new();
+    let mut d = Tb303::new();
+    d.key_on(36, 64);
+    let plain = d.glide(&t);
+    d.live_control(LiveControl::PitchBend(12.0));
+    let bent = d.glide(&t);
+    assert!((bent / plain - 2.0).abs() < 1e-9, "{plain} {bent}");
+    d.live_control(LiveControl::PitchBend(0.0));
+    assert_eq!(d.glide(&t), plain);
+    // the mod wheel offsets the cutoff without touching the saved byte
+    let byte = d.live[CUTOFF];
+    assert_eq!(d.live_value(CUTOFF), byte as f64);
+    d.live_control(LiveControl::ModWheel {
+        target: LiveModTarget::Cutoff,
+        value: 127,
+    });
+    assert_eq!(d.live[CUTOFF], byte);
+    assert_eq!(d.live_value(CUTOFF), (byte as f64 + 63.5).min(127.0));
+    d.live_control(LiveControl::Aftertouch {
+        target: LiveModTarget::Accent,
+        value: 64,
+    });
+    assert_eq!(d.live_value(ACCENT), d.live[ACCENT] as f64 + 32.0);
 }

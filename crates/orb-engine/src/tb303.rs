@@ -21,7 +21,10 @@ mod note_tests;
 #[cfg(test)]
 mod tests;
 
-use crate::frame::{Block, BlockContext, ChannelDevice, Gate, GateClock, SongDevice, gate_arm};
+use crate::frame::{
+    Block, BlockContext, ChannelDevice, Gate, GateClock, LiveControl, LiveModTarget, SongDevice,
+    gate_arm,
+};
 use crate::seq::TrackMut;
 use crate::tables::Tables;
 
@@ -278,10 +281,24 @@ pub struct Tb303 {
     /// The song's byte `+0x16D` (`sub_10013DA0()+0x15`), followed through msg 36.
     pub vintage: bool,
     /// Not in the original (task-200): note mode's held keys, oldest first, as (MIDI note,
-    /// accent), one entry a key (task-258); the first `held_len` are valid. Cleared by slots 3
-    /// and 6 and [`Tb303::key_all_off`].
-    pub held: [(u8, bool); HELD],
+    /// accent, velocity, still physically down), one entry a key (task-258); the first
+    /// `held_len` are valid. A key the sustain pedal holds after its release stays with
+    /// the last field false until the pedal lifts. Cleared by slots 3 and 6 and
+    /// [`Tb303::key_all_off`].
+    pub held: [(u8, bool, u8, bool); HELD],
     pub held_len: u8,
+    /// Not in the original: the live pattern transpose in semitones (-24..=24, 0 inert).
+    pub live_transpose: i8,
+    /// Not in the original: the pitch bend in semitones (0 inert).
+    pub live_bend: f64,
+    /// Not in the original: the mod wheel's target and amount (0..127, 0 inert).
+    pub live_mod: (LiveModTarget, u8),
+    /// Not in the original: aftertouch's target and amount (0..127, 0 inert).
+    pub live_aftertouch: (LiveModTarget, u8),
+    /// Not in the original: the sustain pedal is down (CC 64).
+    pub live_sustain: bool,
+    /// Not in the original: velocity is continuous instead of the binary accent.
+    pub live_continuous_velocity: bool,
     /// Not in the original (task-218): the plugin's pattern gate ([`ChannelDevice::set_gate`]).
     pub pattern_gate: Gate,
 }
@@ -337,8 +354,14 @@ impl Tb303 {
             coefs: [0.0; 4],
             song_mode: false,
             vintage: false,
-            held: [(0, false); HELD],
+            held: [(0, false, 0, false); HELD],
             held_len: 0,
+            live_transpose: 0,
+            live_bend: 0.0,
+            live_mod: (LiveModTarget::Cutoff, 0),
+            live_aftertouch: (LiveModTarget::Cutoff, 0),
+            live_sustain: false,
+            live_continuous_velocity: false,
             pattern_gate: Gate::default(),
         }
     }
@@ -353,6 +376,44 @@ impl Tb303 {
             .then_some(semis)
     }
 
+    /// [`Tb303::key_semis`], folding a note above 83 down by octaves until it
+    /// is in the pitch table instead of leaving it mute (not in the original).
+    /// A note that already plays is never folded, so a low Tune keeps its
+    /// high notes exactly as they were.
+    fn key_semis_folded(&self, note: u8) -> Option<i32> {
+        let mut n = note;
+        loop {
+            if let Some(semis) = self.key_semis(n) {
+                return Some(semis);
+            }
+            if n <= 83 {
+                return None;
+            }
+            n -= 12;
+        }
+    }
+
+    /// A live parameter byte with the mod wheel's and aftertouch's offsets
+    /// (not in the original): each amount adds up to half the knob's travel,
+    /// clamped to the byte's range. Both amounts 0 give the byte itself, so
+    /// an untouched song computes exactly as before.
+    fn live_value(&self, idx: usize) -> f64 {
+        let mut v = self.live[idx] as f64;
+        for (target, amount) in [self.live_mod, self.live_aftertouch] {
+            let t = match target {
+                LiveModTarget::Cutoff => CUTOFF,
+                LiveModTarget::Resonance => RESONANCE,
+                LiveModTarget::EnvMod => ENVMOD,
+                LiveModTarget::Decay => DECAY,
+                LiveModTarget::Accent => ACCENT,
+            };
+            if t == idx {
+                v += amount as f64 * 0.5;
+            }
+        }
+        v.clamp(0.0, 127.0)
+    }
+
     /// Note mode's note-on (task-200, `docs/midi.md` section 5.3): the step note-on with the
     /// note's semitones, accent at velocity [`ACCENT_VELOCITY`] and up, no rest. With another
     /// note held, the slide flag is set first, as a sliding step before it would have it: no
@@ -361,7 +422,7 @@ impl Tb303 {
     /// again (its old entry goes, the new one is the newest), so one note-off releases it, and
     /// a key whose note-off was lost is let go at its next note-off.
     pub fn key_on(&mut self, note: u8, velocity: u8) {
-        let Some(semis) = self.key_semis(note) else {
+        let Some(semis) = self.key_semis_folded(note) else {
             return;
         };
         let accent = velocity >= ACCENT_VELOCITY;
@@ -375,14 +436,23 @@ impl Tb303 {
             self.held.copy_within(1.., 0);
             self.held_len -= 1;
         }
-        self.held[self.held_len as usize] = (note, accent);
+        self.held[self.held_len as usize] = (note, accent, velocity, true);
         self.held_len += 1;
-        self.key_play(semis, accent, legato);
+        self.key_play(semis, accent, velocity, legato);
     }
 
-    fn key_play(&mut self, semis: i32, accent: bool, legato: bool) {
+    fn key_play(&mut self, semis: i32, accent: bool, velocity: u8, legato: bool) {
         self.slide = legato;
         self.note_on_semis(semis, 0, accent as u8, 0);
+        if self.live_continuous_velocity {
+            // continuous velocity (not in the original): the accent amount
+            // follows the velocity (100 is the binary accent's amount) and
+            // the amp opens with it, instead of the threshold alone
+            self.acc_amount =
+                st(self.live_value(ACCENT) * ACC_AMOUNT_SCALE * velocity as f64 / 100.0);
+            let amp = 0.35 + 0.65 * velocity as f64 / 127.0;
+            self.amp_in = st(self.amp_in as f64 * amp);
+        }
     }
 
     /// Note mode's note-off: the held key `note` is let go (a key not held: nothing). The last
@@ -394,21 +464,55 @@ impl Tb303 {
         let Some(i) = self.held[..n].iter().position(|h| h.0 == note) else {
             return;
         };
+        if self.live_sustain {
+            // the pedal holds the gate: the key is up, the note stays
+            self.held[i].3 = false;
+            return;
+        }
         self.held.copy_within(i + 1..n, i);
         self.held_len -= 1;
         if i + 1 < n {
             return;
         }
+        self.key_fallback();
+    }
+
+    /// The sounding note was let go: slide back to the newest key still held
+    /// (skipping one the Tune has since put outside the table), or close
+    /// the gate when none is.
+    fn key_fallback(&mut self) {
         while self.held_len > 0 {
-            let (m, accent) = self.held[self.held_len as usize - 1];
-            if let Some(semis) = self.key_semis(m) {
-                self.key_play(semis, accent, true);
+            let (m, accent, velocity, _) = self.held[self.held_len as usize - 1];
+            if let Some(semis) = self.key_semis_folded(m) {
+                self.key_play(semis, accent, velocity, true);
                 return;
             }
             self.held_len -= 1;
         }
         // the slide flag is clear: every note-on here is a step without slide
         self.note_off();
+    }
+
+    /// The sustain pedal lifted: every key it held after its release is let
+    /// go; if the sounding note was one of them, fall back as at its
+    /// note-off.
+    fn sustain_release(&mut self) {
+        let n = self.held_len as usize;
+        if n == 0 || self.held[..n].iter().all(|h| h.3) {
+            return;
+        }
+        let sounding_held = self.held[n - 1].3;
+        let mut w = 0;
+        for r in 0..n {
+            if self.held[r].3 {
+                self.held[w] = self.held[r];
+                w += 1;
+            }
+        }
+        self.held_len = w as u8;
+        if !sounding_held {
+            self.key_fallback();
+        }
     }
 
     /// Not in the original (task-258): every held key is let go at once, the gate closing as
@@ -419,6 +523,7 @@ impl Tb303 {
             return;
         }
         self.held_len = 0;
+        self.live_sustain = false;
         self.slide = false;
         self.note_off();
     }
@@ -448,7 +553,8 @@ impl Tb303 {
         let [note, slide, accent, up, down, rest] = step;
         // 0x10023E61: (int16)(note + 12*up - 12*down)
         let semis = (note as i32 + 12 * up as i32 - 12 * down as i32) as i16 as i32;
-        self.note_on_semis(semis, slide, accent, rest);
+        // the live transpose (0 unless a held note asks for it)
+        self.note_on_semis(semis + self.live_transpose as i32, slide, accent, rest);
     }
 
     /// The body of [`Tb303::note_on`] with the step's semitones (`note + 12*up - 12*down`,
@@ -456,16 +562,16 @@ impl Tb303 {
     fn note_on_semis(&mut self, semis: i32, slide: u8, accent: u8, rest: u8) {
         let n = if self.vintage { 2 } else { 6 };
         // 0x10023CF2: fild reso; fmul 1/12700; fadd 0.99; fmul 0.999; fstp
-        let c = st((self.live[RESONANCE] as f64 * ACC_RESO_SCALE + ACC_RESO_BASE) * ACC_RESO_MUL);
+        let c = st((self.live_value(RESONANCE) * ACC_RESO_SCALE + ACC_RESO_BASE) * ACC_RESO_MUL);
         self.acc_coef = square_n(c, n);
         if accent == 0 {
             self.acc_amount = 0.0;
             // 0x10023D72: 0.99999 - (1 - decay*f32(1/127))^2 * 0.0003
-            let d = DECAY_ONE - self.live[DECAY] as f64 * DECAY_SCALE as f64;
+            let d = DECAY_ONE - self.live_value(DECAY) * DECAY_SCALE as f64;
             self.env_decay = st(DECAY_BASE - d * d * DECAY_SPAN);
         } else {
             self.env_decay = ACC_DECAY;
-            self.acc_amount = st(self.live[ACCENT] as f64 * ACC_AMOUNT_SCALE);
+            self.acc_amount = st(self.live_value(ACCENT) * ACC_AMOUNT_SCALE);
         }
         self.env_decay = square_n(self.env_decay, n);
         if rest == 0 {
@@ -501,14 +607,21 @@ impl Tb303 {
     /// table as the original reads it ([`Tables::tb303_inc`]).
     fn glide(&mut self, t: &Tables) -> f64 {
         self.pitch = self.pitch.wrapping_mul(11).wrapping_add(self.pitch_target) / 12;
-        t.tb303_inc(self.pitch >> 4) as f64
+        let inc = t.tb303_inc(self.pitch >> 4) as f64;
+        if self.live_bend == 0.0 {
+            inc
+        } else {
+            // the pitch bend (not in the original): a live offset on the
+            // increment alone; the stored pitch and the corpus never see it
+            inc * (self.live_bend / 12.0).exp2()
+        }
     }
 
     /// The cutoff smoother (0x10023F73..0x10023FEC; 0x100248E7..0x1002495F):
     /// `cs = (A*cs1 + cut*g) - b2*cs2`, `cs1` stored as f32 and the old `cs1` moved to `cs2`.
     fn smooth_cutoff(&mut self, t: &Tables) -> f64 {
         let k = &t.tb303_smoother;
-        let cut = self.live[CUTOFF] as f64 * CUT_SCALE + CUT_BASE;
+        let cut = self.live_value(CUTOFF) * CUT_SCALE + CUT_BASE;
         let cs = (k.a as f64 * self.cs1 as f64 + cut * k.g as f64) - k.b2 as f64 * self.cs2 as f64;
         self.cs2 = self.cs1;
         self.cs1 = st(cs);
@@ -563,11 +676,11 @@ impl Tb303 {
         let acc = acc_coef * self.acc_env as f64 + e0 * ((ONE - acc_coef) * self.acc_amount as f64);
         self.acc_env = st(acc);
         let g = amp * (acc + ONE);
-        let em = self.live[ENVMOD] as f64 * EM_SCALE + EM_BASE;
-        let r = self.live[RESONANCE] as f64 * RESO_20;
+        let em = self.live_value(ENVMOD) * EM_SCALE + EM_BASE;
+        let r = self.live_value(RESONANCE) * RESO_20;
         let ka = KA_BASE - r * KA_SLOPE;
         let acc32 = self.acc_env as f64;
-        let rf = self.live[RESONANCE] as f64 * RESO_ROW as f64;
+        let rf = self.live_value(RESONANCE) * RESO_ROW as f64;
         if self.retrig {
             // 0x10024ABC: the coefficients at the unchanged envelope, c2*G starting at 0
             let c = clamp_c(ka * acc32 + ((e0 - ENV_BIAS) * em + cs));
@@ -609,7 +722,7 @@ impl Tb303 {
 
     /// The Vintage sound, inline in 0x10023F10 (0x10023F38..0x10024897).
     fn process_vintage(&mut self, bus: &mut Block, t: &Tables) {
-        let r = self.live[RESONANCE] as f64 * RESO_VINTAGE as f64;
+        let r = self.live_value(RESONANCE) * RESO_VINTAGE as f64;
         let cs = self.smooth_cutoff(t);
         let inc = self.glide(t);
         // 0x10023FDA, 0x10024002: the amp and the envelope get the offset, are stored, and the
@@ -619,11 +732,11 @@ impl Tb303 {
         let mut e = OFFSET as f64 + self.env as f64;
         self.env = st(e);
         let ka = KA_BASE - r * KA_SLOPE;
-        let em = self.live[ENVMOD] as f64 * EM_SCALE + EM_BASE;
+        let em = self.live_value(ENVMOD) * EM_SCALE + EM_BASE;
         let acc_in = (ONE - self.acc_coef as f64) * self.acc_amount as f64;
         let acc_coef = self.acc_coef as f64;
         let decay = self.env_decay as f64;
-        let row = &t.tb303_filter[(self.live[RESONANCE] >> 4) as usize];
+        let row = &t.tb303_filter[((self.live_value(RESONANCE) as u8) >> 4) as usize];
         let square = self.live[WAVEFORM] != 0;
         let mut v = self.voice();
         for quad in bus.as_chunks_mut::<4>().0 {
@@ -785,6 +898,11 @@ impl SongDevice for Tb303 {
         self.cs2 = 0.5;
         self.cs1 = 0.5;
         self.gate_off = -1;
+        self.live_transpose = 0;
+        self.live_bend = 0.0;
+        self.live_mod.1 = 0;
+        self.live_aftertouch.1 = 0;
+        self.live_sustain = false;
         self.silence();
     }
 
@@ -883,6 +1001,37 @@ impl ChannelDevice for Tb303 {
 
     fn live_notes_off(&mut self) {
         self.key_all_off();
+    }
+
+    fn live_control(&mut self, control: LiveControl) {
+        match control {
+            LiveControl::Transpose(semis) => {
+                let semis = semis.clamp(-24, 24);
+                let delta = semis as i32 - self.live_transpose as i32;
+                self.live_transpose = semis;
+                if delta != 0 && self.gate != 0.0 {
+                    // the sounding note glides to the transposed pitch; the
+                    // steps that follow are transposed in `note_on`
+                    self.pitch_target = self.pitch_target.wrapping_add((delta * 1024) as u32);
+                }
+            }
+            LiveControl::PitchBend(semis) => {
+                self.live_bend = if semis.is_finite() {
+                    (semis as f64).clamp(-24.0, 24.0)
+                } else {
+                    0.0
+                };
+            }
+            LiveControl::ModWheel { target, value } => self.live_mod = (target, value),
+            LiveControl::Aftertouch { target, value } => self.live_aftertouch = (target, value),
+            LiveControl::Sustain(on) => {
+                self.live_sustain = on;
+                if !on {
+                    self.sustain_release();
+                }
+            }
+            LiveControl::ContinuousVelocity(on) => self.live_continuous_velocity = on,
+        }
     }
 
     /// Not in the original (MIDI standalone R1): a module slot's note (the
