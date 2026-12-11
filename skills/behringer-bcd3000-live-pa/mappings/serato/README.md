@@ -12,6 +12,17 @@ carregar o mapa. **Deixar o arquivo como somente leitura** depois de
 carregar: se clicar em Save no painel MIDI, o Serato reescreve o XML e
 desfaz o código de jog/modifier (dica do DJ TechTools).
 
+> **Limitação do Serato (importante):** o Serato trata um controlador
+> MIDI genérico como a BCD3000 como dispositivo **secundário**. A aba
+> MIDI só aparece quando o Serato DJ Pro está desbloqueado — por um
+> hardware Serato primário conectado (controlador, interface ou
+> mixer) ou por uma assinatura paga do Pro. Só a BCD3000 plugada não
+> desbloqueia a aba MIDI e o mapa não pode ser carregado. É
+> comportamento do Serato, não defeito da BCD nem do Mac: no Traktor
+> qualquer MIDI funciona como primário. Fontes: Serato Support,
+> "MIDI Overview" e "MIDI mapping with Serato DJ Pro" — "connected
+> along-side your primary hardware".
+
 ## O que está mapeado
 
 - Transporte: Play (`<play>`), Cue (`<cue>`), Sync (`<sync>`), Bend
