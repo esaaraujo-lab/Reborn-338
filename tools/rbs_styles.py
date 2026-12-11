@@ -2,10 +2,11 @@
 """Generate `assets/rbs-styles.json` from the RBS style catalog.
 
 The catalog (`research_notes/rbs-catalogo-estilos/catalogo.json`) classifies every
-`.rbs` of esaaraujo-lab/rb-songs by style (keyword first, BPM range after; see
-`catalogo.md` for the taxonomy). This script reduces it to what `orb web-index`
-needs: one style per path in the repository, so the deploy's `index.json` can
-carry the style of each song without reclassifying.
+`.rbs` of esaaraujo-lab/rb-songs by style (rule v2, 2026-12-06: style only from
+the song's USRI title/text plus its file name; BPM assigns no style; no keyword
+means `sem estilo` — see `catalogo.md` for the taxonomy). This script reduces
+it to what `orb web-index` needs: one style per path in the repository, so the
+deploy's `index.json` can carry the style of each song without reclassifying.
 
 - Records moved to the Drive (`movido_para_drive`, the `uncat.com/` ones) are
   skipped: they are no longer in the repository.
@@ -19,7 +20,11 @@ carry the style of each song without reclassifying.
   extra file: path to style, derived by matching the copy's bytes (SHA-256)
   against the catalogued files (the Hard Techno Schranz folder, 581 copies,
   was the first such batch; catalog v2 added the style folders, 6.346 copies,
-  rebuilt from the same matching).
+  rebuilt from the same matching). The extra file also carries songs added to
+  the repository after the catalog, classified by the same rule v2 (the 20
+  Black Tie demos and 3 Elton Matic originals, 2026-12-11, were the first such
+  batch): without an entry here their style is null in the index and the radio
+  only reaches them under `All styles`.
 - Files the catalog found to be MIDI with an `.rbs` extension keep their style
   string (`midi (não é .rbs)`): `orb web-index` reads that value and leaves them
   out of the index, so they never reach the browser's song list.
