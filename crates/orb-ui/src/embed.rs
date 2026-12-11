@@ -133,6 +133,13 @@ pub trait Embed: Send {
     fn set_midi_out(&mut self, on: bool) {
         let _ = on;
     }
+    /// The live MIDI output's status line while it is on (the prepared notes, or
+    /// why nothing is sent: no song, the panel preview, the host stopped, events
+    /// the host refused); `None` while it is off. The panel keeps it on the
+    /// status line, under any newer message of its own.
+    fn midi_out_status(&self) -> Option<String> {
+        None
+    }
     /// The plugin's output routing (task-300), which Options > Output Routing... shows and
     /// sets; `None` (the default) when the plugin has none, and then the menu has no such item.
     fn routing(&self) -> Option<orb_engine::frame::OutputRouting> {
@@ -483,6 +490,17 @@ impl App {
         if let Some(link) = &mut self.link {
             link.reset_view(v.patterns, &v.snapshot, samples, &mut self.panel);
         }
+    }
+
+    /// Keeps the live MIDI output's status on the status line while it is on: a
+    /// newer message of the panel's own shows over it and, once dismissed, the
+    /// output's line returns; turning the output off takes its line with it.
+    pub(crate) fn midi_out_status_refresh(&mut self) {
+        let live = self.plugin.as_ref().and_then(|p| p.embed.midi_out_status());
+        if self.status.is_none() || self.status == self.midi_out_status {
+            self.status = live.clone();
+        }
+        self.midi_out_status = live;
     }
 
     /// The plugin takes `kit` (nothing in the standalone app).

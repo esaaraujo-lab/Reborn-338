@@ -1597,6 +1597,12 @@ impl Embed for EditorEmbed {
         self.midi_out_fingerprint = on.then(|| live_fingerprint(&self.params));
     }
 
+    fn midi_out_status(&self) -> Option<String> {
+        self.params
+            .midi_out_status()
+            .map(|s| midi_out_status_text(&s))
+    }
+
     fn set_mod(&mut self, file: Option<&Path>) -> Result<(), String> {
         let Some(path) = file else {
             return self.params.set_mod(None);
@@ -1747,6 +1753,42 @@ impl Embed for EditorEmbed {
     }
 }
 
+/// The live MIDI output's status line: the prepared notes and, when nothing is
+/// sent, the reason (no song, the panel preview, the host stopped) instead of the
+/// old silence; events the host refused are counted on the same line.
+fn midi_out_status_text(s: &instance::MidiOutStatus) -> String {
+    let notes = if s.notes == 1 {
+        "1 nota".to_string()
+    } else {
+        format!("{} notas", s.notes)
+    };
+    let prepared = if s.notes == 1 {
+        "1 nota preparada".to_string()
+    } else {
+        format!("{} notas preparadas", s.notes)
+    };
+    let mut text = match &s.error {
+        Some(e) if e == "no song loaded" => {
+            "Enviar notas ligado, mas sem música .rbs carregada — abra uma música".into()
+        }
+        Some(e) => format!("Enviar notas ligado, mas não deu para preparar as notas: {e}"),
+        None if s.notes == 0 => "Enviar notas ligado, mas nenhuma nota preparada".into(),
+        None if s.previewing => format!(
+            "Enviar notas ligado ({notes}), mas o Play do painel não envia — dê Play \
+             no Ableton"
+        ),
+        None if !s.host_playing => {
+            format!("Enviar notas ligado ({prepared}) — dê Play no Ableton")
+        }
+        None => format!("Enviando notas p/ faixa ({prepared})"),
+    };
+    if s.dropped > 0 {
+        let events = if s.dropped == 1 { "evento" } else { "eventos" };
+        text += &format!("; o host descartou {} {events}", s.dropped);
+    }
+    text
+}
+
 /// The suite's modular suggestion after a single load (the user's ask): the song's other
 /// instances of this kind each play in their own DAW track. `None` when this was the only
 /// one.
@@ -1800,6 +1842,49 @@ mod tests {
                 0
             ),
             None
+        );
+    }
+
+    /// The live output's status line names each silent reason instead of saying
+    /// nothing: no song, the panel preview, the host stopped, and the sends the
+    /// host refused; playing, it says it is sending and how many notes are ready.
+    #[test]
+    fn the_midi_out_status_names_why_nothing_is_sent() {
+        let base = instance::MidiOutStatus {
+            notes: 242,
+            error: None,
+            dropped: 0,
+            host_playing: false,
+            previewing: false,
+        };
+        assert_eq!(
+            midi_out_status_text(&base),
+            "Enviar notas ligado (242 notas preparadas) — dê Play no Ableton"
+        );
+        assert_eq!(
+            midi_out_status_text(&instance::MidiOutStatus {
+                previewing: true,
+                host_playing: true,
+                ..base.clone()
+            }),
+            "Enviar notas ligado (242 notas), mas o Play do painel não envia — dê Play \
+             no Ableton"
+        );
+        assert_eq!(
+            midi_out_status_text(&instance::MidiOutStatus {
+                notes: 0,
+                error: Some("no song loaded".into()),
+                ..base.clone()
+            }),
+            "Enviar notas ligado, mas sem música .rbs carregada — abra uma música"
+        );
+        assert_eq!(
+            midi_out_status_text(&instance::MidiOutStatus {
+                host_playing: true,
+                dropped: 3,
+                ..base
+            }),
+            "Enviando notas p/ faixa (242 notas preparadas); o host descartou 3 eventos"
         );
     }
 

@@ -242,6 +242,12 @@ pub struct Shared {
     /// The live MIDI output ("Enviar notas p/ faixa") is on. Read live by the process
     /// side, so the button takes effect at once.
     midi_out: AtomicBool,
+    /// The host transport played in the last process call: the editor's live-output
+    /// status tells "waiting for the host Play" from "sending" with it.
+    host_playing: AtomicBool,
+    /// The live MIDI output's sends the host refused since it was last turned on:
+    /// the editor shows the count instead of dropping them in silence.
+    midi_out_dropped: AtomicU64,
 }
 
 impl Default for Shared {
@@ -256,6 +262,8 @@ impl Default for Shared {
             single_channel: AtomicU8::new(u8::MAX),
             single_module: AtomicU32::new(u32::MAX),
             midi_out: AtomicBool::new(false),
+            host_playing: AtomicBool::new(false),
+            midi_out_dropped: AtomicU64::new(0),
         }
     }
 }
@@ -339,7 +347,30 @@ impl Shared {
     }
 
     fn set_midi_out(&self, on: bool) {
+        if on {
+            self.midi_out_dropped.store(0, Ordering::Relaxed);
+        }
         self.midi_out.store(on, Ordering::Relaxed);
+    }
+
+    /// Whether the host transport played in the last process call.
+    pub fn host_playing(&self) -> bool {
+        self.host_playing.load(Ordering::Relaxed)
+    }
+
+    /// Records the host transport of a process call (the process side, every call).
+    pub fn set_host_playing(&self, playing: bool) {
+        self.host_playing.store(playing, Ordering::Relaxed);
+    }
+
+    /// The live MIDI output's sends the host refused since it was last turned on.
+    pub fn midi_out_dropped(&self) -> u64 {
+        self.midi_out_dropped.load(Ordering::Relaxed)
+    }
+
+    /// Counts one live MIDI output send the host refused (the process side).
+    pub fn note_midi_out_dropped(&self) {
+        self.midi_out_dropped.fetch_add(1, Ordering::Relaxed);
     }
 
     fn set_remote_enabled(&self, on: bool) {
@@ -851,6 +882,23 @@ fn set_value(e: &mut Engine, s: &Spec, v: i32) {
     }
 }
 
+/// What the editor shows of the live MIDI output ("Enviar notas p/ faixa"): enough to
+/// tell sending from each silent reason it sends nothing (no song, the panel preview,
+/// the host stopped, the host refusing the events).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MidiOutStatus {
+    /// The notes the last built tracks hold (the Master toggle notes included).
+    pub notes: usize,
+    /// Why the tracks could not be built (`None`: they were).
+    pub error: Option<String>,
+    /// The sends the host refused since the output was last turned on.
+    pub dropped: u64,
+    /// The host transport played in the last process call.
+    pub host_playing: bool,
+    /// The panel preview runs (it suppresses the output by design).
+    pub previewing: bool,
+}
+
 /// The main-thread state of an instance.
 pub struct Main {
     pub doc: Doc,
@@ -860,6 +908,10 @@ pub struct Main {
     samples: Option<Arc<SampleSet>>,
     /// The last error of a build from the state (the song or the mod could not be loaded).
     pub last_error: Option<String>,
+    /// The live MIDI output's prepared note count and build error, as the last
+    /// `send_live_tracks` left them (the editor's status line reads them).
+    midi_out_notes: usize,
+    midi_out_error: Option<String>,
     /// The machine this plugin is, when it is a single-machine plugin (`None`: the full
     /// rack). The engine loads only this machine; the document keeps the whole song.
     kind: Option<crate::single::Kind>,
@@ -1192,6 +1244,8 @@ impl OrbParams {
                 player: None,
                 samples: None,
                 last_error: None,
+                midi_out_notes: 0,
+                midi_out_error: None,
                 kind: None,
                 instance: None,
             }),
@@ -1444,17 +1498,52 @@ impl OrbParams {
     }
 
     /// Sends the live MIDI output's tracks to the process side; on a build error it
-    /// sends empty tracks, so the process side sends nothing. A full queue drops the
-    /// send; the next rebuild retries (the editor rebuilds every frame while it is
-    /// open).
+    /// sends empty tracks, so the process side sends nothing, and keeps the error
+    /// (and the prepared note count) for the editor's status line, so the silence
+    /// has a visible reason. A full queue drops the send; the next rebuild retries
+    /// (the editor rebuilds every frame while it is open).
     pub fn send_live_tracks(&self) {
         let song_mode = self.mode() == Mode::Song;
-        let tracks = self.build_live_tracks().unwrap_or_else(|_| LiveTracks {
-            tracks: Vec::new(),
-            length: 0,
-            song_mode,
-        });
+        let (tracks, notes, error) = match self.build_live_tracks() {
+            Ok(tracks) => {
+                let notes = tracks.tracks.iter().map(|t| t.notes.len()).sum();
+                (tracks, notes, None)
+            }
+            Err(e) => (
+                LiveTracks {
+                    tracks: Vec::new(),
+                    length: 0,
+                    song_mode,
+                },
+                0,
+                Some(e),
+            ),
+        };
+        {
+            let mut m = self.main();
+            m.midi_out_notes = notes;
+            m.midi_out_error = error;
+        }
         let _ = self.main().send(Command::LiveTracks(Box::new(tracks)));
+    }
+
+    /// The live MIDI output's status for the editor, when it is on (`None`: off, so
+    /// the status line shows nothing of it).
+    pub fn midi_out_status(&self) -> Option<MidiOutStatus> {
+        if !self.midi_out() {
+            return None;
+        }
+        let (notes, error) = {
+            let m = self.main();
+            (m.midi_out_notes, m.midi_out_error.clone())
+        };
+        Some(MidiOutStatus {
+            notes,
+            error,
+            dropped: self.shared.midi_out_dropped(),
+            host_playing: self.shared.host_playing(),
+            previewing: self.previewing(),
+        })
     }
 
     /// Drops what the process side let go of (the editor calls it every frame).

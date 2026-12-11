@@ -382,3 +382,33 @@ fn off_sends_nothing() {
         got.len()
     );
 }
+
+/// The editor's status data: no song is an error with no notes (not silent empty
+/// tracks), a loaded song counts its prepared notes, and the host-playing and
+/// refused-send counts ride along; turning the output off hides it and turning it
+/// back on starts the refused count again.
+#[test]
+fn status_reports_no_song_notes_and_refused_sends() {
+    let p = OrbParams::new();
+    assert_eq!(p.midi_out_status(), None, "off shows no status");
+    p.set_midi_out(true);
+    let s = p.midi_out_status().expect("on shows a status");
+    assert_eq!(s.notes, 0);
+    assert_eq!(s.error.as_deref(), Some("no song loaded"));
+
+    let p = with_song("full_mix");
+    p.set_midi_out(true);
+    let s = p.midi_out_status().expect("on shows a status");
+    assert!(s.notes > 0, "the song's notes are prepared");
+    assert_eq!(s.error, None);
+    assert!(!s.host_playing);
+    p.shared().set_host_playing(true);
+    p.shared().note_midi_out_dropped();
+    let s = p.midi_out_status().expect("still on");
+    assert!(s.host_playing);
+    assert_eq!(s.dropped, 1);
+    p.set_midi_out(false);
+    assert_eq!(p.midi_out_status(), None);
+    p.set_midi_out(true);
+    assert_eq!(p.midi_out_status().expect("on again").dropped, 0);
+}

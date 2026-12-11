@@ -119,6 +119,9 @@ impl Plugin for SinglePlugin {
     // notes select patterns (channel 1: this machine); the Standard Mapping also takes control
     // changes
     const MIDI_INPUT: MidiConfig = MidiConfig::MidiCCs;
+    /// The live MIDI output ("Enviar notas p/ faixa"): this machine's notes (and the
+    /// Master toggles) on the one "Note Output" bus, as the rack's.
+    const MIDI_OUTPUT: MidiConfig = MidiConfig::Basic;
     const SAMPLE_ACCURATE_AUTOMATION: bool = true;
 
     type Editor = orb_plugin::editor::OrbEditor;
@@ -166,8 +169,12 @@ impl Plugin for SinglePlugin {
         // so `process_events` can borrow the inner plugin while it reads the events.
         let transport = collect_events(&mut self.events, context);
         let events = std::mem::take(&mut self.events);
+        // the call's host frames, for the live MIDI output's offsets
+        let call_start = self.inner.core_frames();
+        let call_len = buffer.as_slice().first().map_or(0, |b| b.len()) as u64;
         let status = self.inner.process_events(buffer, aux, &transport, &events);
         self.events = events;
+        self.inner.send_midi_out(context, call_start, call_len);
         status
     }
 }
@@ -176,6 +183,21 @@ impl Vst3Plugin for SinglePlugin {
     const VST3_CLASS_ID: [u8; 16] = VST3_CLASS_ID;
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] =
         &[Vst3SubCategory::Instrument, Vst3SubCategory::Synth];
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The single declares the live output's bus, as the rack does: without it the
+    /// host gives no "Note Output" and "Enviar notas p/ faixa" sends nowhere.
+    #[test]
+    fn the_single_declares_the_midi_output() {
+        assert!(matches!(
+            <SinglePlugin as Plugin>::MIDI_OUTPUT,
+            MidiConfig::Basic
+        ));
+    }
 }
 
 nice_export_vst3!(SinglePlugin);

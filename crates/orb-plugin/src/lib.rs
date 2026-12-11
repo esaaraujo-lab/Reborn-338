@@ -75,9 +75,6 @@ pub struct OrbPlugin {
     core: Option<Core>,
     /// The host's MIDI messages of one call ([`MAX_EVENTS`] reserved).
     events: Vec<HostEvent>,
-    /// The live MIDI output's sends the host refused (it gave no output event list):
-    /// a diagnostic, never a panic.
-    midi_out_dropped: u64,
 }
 
 impl Default for OrbPlugin {
@@ -88,7 +85,6 @@ impl Default for OrbPlugin {
             params: Arc::new(OrbParams::new()),
             core: None,
             events: Vec::with_capacity(MAX_EVENTS),
-            midi_out_dropped: 0,
         }
     }
 }
@@ -166,7 +162,6 @@ impl OrbPlugin {
             params: Arc::new(OrbParams::new_single(kind)),
             core: None,
             events: Vec::with_capacity(MAX_EVENTS),
-            midi_out_dropped: 0,
         }
     }
 
@@ -177,7 +172,13 @@ impl OrbPlugin {
 
     /// The live MIDI output's sends the host refused (it gave no output event list).
     pub fn midi_out_dropped(&self) -> u64 {
-        self.midi_out_dropped
+        self.params.shared().midi_out_dropped()
+    }
+
+    /// The process side's host frames so far (0 before the first activation): a
+    /// process call reads it before the audio half for the live output's offsets.
+    pub fn core_frames(&self) -> u64 {
+        self.core.as_ref().map_or(0, |c| c.frames())
     }
 
     /// Activates the process side for the host's rate: the core, and the latency to report.
@@ -203,6 +204,7 @@ impl OrbPlugin {
         transport: &HostTransport,
         events: &[HostEvent],
     ) -> ProcessStatus {
+        self.params.shared().set_host_playing(transport.playing);
         let values = self.params.values();
         // the aux outputs the host gave buffers for: nice-plug gives an empty slice for a bus
         // without one (`wrapper/util/buffer_management.rs`), which is skipped
@@ -231,6 +233,49 @@ impl OrbPlugin {
             }
         }
         ProcessStatus::KeepAlive
+    }
+    /// Sends the live MIDI output's notes due in the call that started at host
+    /// frame `call_start` and ran `call_len` frames, on the plugin's one MIDI
+    /// output bus. Shared by the rack plugin and the single-machine plugins (each
+    /// wrapper declares the bus and calls this after the audio half). A send the
+    /// host refuses (it gave no output event list) is dropped and counted in the
+    /// shared state for the editor's status line, never a panic.
+    pub fn send_midi_out<P: Plugin<SysExMessage = ()>>(
+        &mut self,
+        context: &mut impl ProcessContext<P>,
+        call_start: u64,
+        call_len: u64,
+    ) {
+        if call_len == 0 {
+            return;
+        }
+        let Some(core) = &mut self.core else {
+            return;
+        };
+        let up_to = core.frames();
+        for e in core.take_midi_out(up_to) {
+            let offset = e.frame.saturating_sub(call_start).min(call_len - 1) as u32;
+            let event = if e.on {
+                NoteEvent::NoteOn {
+                    timing: offset,
+                    voice_id: VoiceID::Wildcard,
+                    channel: Channel::Number(e.channel),
+                    key: Key::Number(e.key),
+                    velocity: e.velocity as f32 / 127.0,
+                }
+            } else {
+                NoteEvent::NoteOff {
+                    timing: offset,
+                    voice_id: VoiceID::Wildcard,
+                    channel: Channel::Number(e.channel),
+                    key: Key::Number(e.key),
+                    velocity: 0.0,
+                }
+            };
+            if context.try_send_event(event).is_err() {
+                self.params.shared().note_midi_out_dropped();
+            }
+        }
     }
 }
 
@@ -343,41 +388,11 @@ impl Plugin for OrbPlugin {
         let transport = collect_events(&mut self.events, context);
         let events = std::mem::take(&mut self.events);
         // the call's host frames, for the live MIDI output's offsets
-        let call_start = self.core.as_ref().map_or(0, |c| c.frames());
+        let call_start = self.core_frames();
         let call_len = buffer.as_slice().first().map_or(0, |b| b.len()) as u64;
         let status = self.process_events(buffer, aux, &transport, &events);
         self.events = events;
-        // the live MIDI output: the notes due in this call, on the plugin's one MIDI
-        // output bus. A send the host refuses (it gave no output event list) is
-        // dropped and counted, never a panic.
-        if call_len > 0
-            && let Some(core) = &mut self.core
-        {
-            let up_to = core.frames();
-            for e in core.take_midi_out(up_to) {
-                let offset = e.frame.saturating_sub(call_start).min(call_len - 1) as u32;
-                let event = if e.on {
-                    NoteEvent::NoteOn {
-                        timing: offset,
-                        voice_id: VoiceID::Wildcard,
-                        channel: Channel::Number(e.channel),
-                        key: Key::Number(e.key),
-                        velocity: e.velocity as f32 / 127.0,
-                    }
-                } else {
-                    NoteEvent::NoteOff {
-                        timing: offset,
-                        voice_id: VoiceID::Wildcard,
-                        channel: Channel::Number(e.channel),
-                        key: Key::Number(e.key),
-                        velocity: 0.0,
-                    }
-                };
-                if context.try_send_event(event).is_err() {
-                    self.midi_out_dropped += 1;
-                }
-            }
-        }
+        self.send_midi_out(context, call_start, call_len);
         status
     }
 }

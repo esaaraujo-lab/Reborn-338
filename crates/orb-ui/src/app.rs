@@ -231,6 +231,10 @@ pub struct App {
     pub(crate) error_text: Option<Rect>,
     /// What was done, shown at the bottom of the window ("Saved ...").
     pub status: Option<String>,
+    /// The live MIDI output's status line as last put on `status` (a plugin's
+    /// editor): it returns under the panel's own messages while the output is on,
+    /// and leaves with it when it turns off.
+    pub(crate) midi_out_status: Option<String>,
     /// Where a direct paste reads the clipboard text from (task-287): a memory clipboard until
     /// the standalone binary and the plugin's editor switch it to the system's.
     pub clipboard: crate::clipboard::Clipboard,
@@ -495,6 +499,7 @@ impl App {
             error_copy: None,
             error_text: None,
             status: None,
+            midi_out_status: None,
             clipboard: crate::clipboard::Clipboard::memory(),
             clip_text: None,
             undo: None,
@@ -2444,6 +2449,7 @@ impl App {
             ui.ctx()
                 .request_repaint_after(Duration::from_secs_f64(t - now));
         }
+        self.midi_out_status_refresh();
         self.status_bar(ui);
         let ctx = ui.ctx().clone();
         // before everything that takes keys, which it takes away (the box is drawn above all)

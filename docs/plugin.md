@@ -403,7 +403,8 @@ For the editor (task-201), on `OrbParams` (`OrbPlugin::orb_params`):
 - `midi_out()`, `set_midi_out(on)` (File > Enviar notas p/ faixa): the live MIDI output on
   or off (section 14); on, the tracks are sent at once (`send_live_tracks()`), and the editor
   rebuilds them when the song, the patterns, the mode or the single's row changes. The flag is
-  runtime-only, never saved.
+  runtime-only, never saved. `midi_out_status()` is the editor status line's data while
+  it is on (prepared notes, build error, host playing, preview, refused sends).
 - `previewing()`, `set_preview(on)`: the panel's Play and Stop (section 4.2); not saved.
 - `set_preview_value(i, v)`: a control the panel changed during the preview, into the preview
   set (refused outside the preview); `preview_values()` the set's values (`None` before the
@@ -2112,8 +2113,14 @@ send nothing in this version (their notes are not in the `.rbs`-based export); a
 song sends nothing (it has no `.rbs` to build the tracks from); pattern switches by MIDI
 notes or panel buttons (Latch/Gate) are not followed — the tracks are the song as edited, as
 the export; across a song load while playing, the notes may briefly mismatch (the output is
-silenced while the new song is pending). The Converter stays as the fallback: it writes the
-file.
+silenced while the new song is pending). While it is on, the editor's status line says
+what it is doing instead of staying silent: the prepared note count and "dê Play no
+Ableton" while the host transport is stopped, a warning that the panel's own Play
+(preview) does not send, "sem música .rbs carregada" when there is no song to build
+from, "Enviando notas p/ faixa" while the host plays, and the count of sends the host
+refused. Every wrapper declares the bus and sends through the shared
+`OrbPlugin::send_midi_out` — the singles included, so one single per track really has
+its own "Note Output". The Converter stays as the fallback: it writes the file.
 
 **Tests.** `crates/orb-plugin/tests/single_channel.rs`: channel 1 plays the single 808's
 bass drum, channel 2 is silent. `crates/orb-plugin-single/tests/exports.rs`: the factory
