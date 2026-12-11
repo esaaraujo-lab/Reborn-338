@@ -1102,18 +1102,34 @@ does not have it.
   Techno"). Session-only, like radio mode itself; turning radio mode off and on keeps the
   choice.
 - **The style is the catalog's** (the decision of 2026-12-07): the filter reads the song's
-  style in the catalog (`Song.style`, the `assets/rbs-styles.json` string, from USRI+name by
-  the rule v2 — BPM assigns no style), so the radio and the Open song filter agree. A song
-  with no catalog style (none, or the catalog's "Sem Estilo") plays only under `All styles`.
-  A catalog style with no radio counterpart (goa/psytrance, hip-hop, downtempo) likewise
-  plays only under `All styles`; a radio style with no catalog counterpart (Acid Techno,
-  Detroit Techno, Melodic Techno, Dub Techno, Other) matches no song. The inference of
-  task-340 (folder, title words, tempo band) is gone: `Song::style()` was removed, and
+  style in the catalog (`Song.style`, the `assets/rbs-styles.json` string), so the radio and
+  the Open song filter agree. The catalog rule is v3 since 2026-12-11 (Elton: the approved
+  radio proposal, then "buscar mais por estilo e catalogar completamente"): USRI+name
+  keywords (the v2 vocabulary plus schranz, progressive/uplifting, disco/funk/euro, chill,
+  dub, detroit, melodic, tribal, psy, breaks), the `Hard Techno Schranz` folder and the
+  named style packs as folder signal, SHA-256 copies inheriting the styled copy's style,
+  and the style-specific mod — every signal only ever fills "Sem Estilo", an explicit
+  USRI+name style always wins, and BPM assigns no style. The overrides are versioned in
+  `assets/rbs-styles-overrides.json` and applied by `tools/rbs_styles.py`, which refuses
+  an override of anything but "Sem Estilo". A song with no catalog style (none, or the
+  catalog's "Sem Estilo") plays only under `All styles`. Goa/Psytrance and Hip-Hop have
+  their own selector options since 2026-12-11; a catalog style with no radio counterpart
+  (downtempo) plays only under `All styles`, and a radio style with no catalog counterpart
+  (Acid Techno, Other) matches no song and is not offered. The inference of task-340
+  (folder, title words, tempo band) is gone: `Song::style()` was removed, and
   `tools/catalog_rbs_by_style.py` (which applied the same rules to the published index) is
   stale — it is not used by the app.
-- **Only styles with a playable song are offered (task-340, 2026-12-10).** Five radio
-  styles (Acid Techno, Detroit Techno, Melodic Techno, Dub Techno, Other) match no song
-  in the catalog, so offering them let the radio stall on a pick that returned nothing:
+- **The draw is by unique song, and Elton's own collection is out** (2026-12-11): the pick
+  dedupes by SHA-256, so the original and its copy in a style folder are one candidate
+  (a copied song no longer weighs double, and the open song's copies stay out with it).
+  The `Elton Matic` folder never plays in the radio, not even under `All styles` — nor a
+  byte-identical copy of one of its songs filed elsewhere (three sit in the Hard Techno
+  Schranz folder) — and does not count for the selector; the songs stay in the catalog and
+  in Open song, and the Black Tie demos stay in the radio.
+- **Only styles with a playable song are offered (task-340, 2026-12-10).** A radio style
+  that matches no song in the catalog (Acid Techno and Other after the v3 cataloging;
+  Detroit, Melodic and Dub Techno gained songs from the new keywords) would let the radio
+  stall on a pick that returned nothing:
   the Next button did nothing and the loop-end advance did nothing either. The menu now
   lists only the styles with at least one radio-ok song (`Index::radio_styles`, `All`
   always first, data-driven — a style appears when a song of it shows up). If the index
@@ -1121,12 +1137,12 @@ does not have it.
   with a status naming the style ("No {style} song in the collection: Radio Style reset
   to All styles"); a pick failure likewise names the style. The current song keeps
   playing on a failed pick.
-- **Style counts** (index of 2026-12-07: 11488 songs, 8159 radio-ok, by catalog style): Sem
-  Estilo 5671, Trance 708, Acid 456, Techno 349, House 222, Minimal Techno 174, Drum & Bass
-  158, Electro 139, Goa/Psytrance 115, Hardcore 86, Ambient 50, Hard Techno 17, Hip-Hop 14
-  (the techno family is 540 in all; Acid Techno, Detroit Techno, Melodic Techno and Dub
-  Techno have no song in the catalog). Most radio-ok songs have no catalog style, so they
-  play only under `All styles`.
+- **Style counts** (index of 2026-12-11: 11508 songs, playable in the radio after the v3
+  cataloging, unique songs by SHA-256, Elton Matic out): All styles 3786, Techno family
+  691 (Hard Techno 395, Minimal 86, Dub 12, Detroit 3, Melodic 1), Trance 386, Acid 235,
+  House 158, Drum & Bass 114, Electro 72, Goa/Psytrance 59, Ambient 33, Hardcore 30,
+  Hip-Hop 7; Acid Techno and Other have no song and are not offered. The "Sem Estilo"
+  residue is 6043 index rows (4032 playable rows) with no defensible signal left.
 - **A song edited while radio mode is on** is not replaced unasked: at its loop end the status
   line says "Radio Mode keeps this song: it is modified. Save it, or turn Radio Mode off and on,
   for the next one", and the song loops on. Once it is saved (not modified), the next loop end

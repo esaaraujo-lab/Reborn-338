@@ -1077,7 +1077,8 @@ mod tests {
                     repo: "rb-songs".into(),
                     path: format!("songs/{name}.rbs"),
                     size: Some(1),
-                    sha256: Some([0; 32]),
+                    // distinct hashes: the draw dedupes by SHA-256
+                    sha256: Some([i as u8 + 1; 32]),
                     raw_base: None,
                 },
                 error: None,
@@ -1092,7 +1093,6 @@ mod tests {
                     tempo_bpm: 120.0,
                 }),
             });
-            let _ = i;
         }
         let mut rng = Rng::from_seed(1);
         let mut last: Option<String> = None;

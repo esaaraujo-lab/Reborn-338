@@ -10,7 +10,7 @@
 //! when it is used, and kept only if their SHA-256 is the index's ([`File::check`]). The module
 //! builds on every target (its tests run natively); only the web page uses it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -404,7 +404,8 @@ impl Song {
 /// A style of music for the radio filter (task-340): `All` is no filter, `Techno` is
 /// the whole techno family (every `*Techno` variant), the rest are single styles.
 /// The filter matches the song's style in the catalog (`Song.style`, the
-/// `assets/rbs-styles.json` string, lowercase; the rule v2: style only from USRI+name,
+/// `assets/rbs-styles.json` string, lowercase; the rule v3 of 2026-12-11: USRI+name
+/// keywords, the Hard Techno Schranz folder, SHA copies and the style-specific mod;
 /// BPM assigns no style), so the radio and the Open song filter agree.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Style {
@@ -420,11 +421,13 @@ pub enum Style {
     DubTechno,
     Acid,
     Trance,
+    GoaPsytrance,
     House,
     DrumBass,
     Electro,
     Hardcore,
     Ambient,
+    HipHop,
     /// Inferred electronic, unclassified.
     Other,
 }
@@ -437,9 +440,8 @@ impl Style {
     /// (case-insensitive — the catalog stores it lowercase, as the Open song
     /// filter does). A song with no catalog style (`None`, or the catalog's
     /// "Sem Estilo") plays only under `All`. A catalog style with no radio
-    /// counterpart (goa/psytrance, hip-hop, downtempo) likewise plays only
-    /// under `All`; a radio style with no catalog counterpart (Acid Techno,
-    /// Detroit Techno, Melodic Techno, Dub Techno, Other) matches no song.
+    /// counterpart (downtempo) likewise plays only under `All`; a radio style
+    /// with no catalog counterpart (Acid Techno, Other) matches no song.
     pub fn matches(self, style: Option<&str>) -> bool {
         match self {
             Style::All => true,
@@ -473,17 +475,19 @@ impl Style {
             Style::DubTechno => "Dub Techno",
             Style::Acid => "Acid",
             Style::Trance => "Trance",
+            Style::GoaPsytrance => "Goa/Psytrance",
             Style::House => "House",
             Style::DrumBass => "Drum & Bass",
             Style::Electro => "Electro",
             Style::Hardcore => "Hardcore",
             Style::Ambient => "Ambient",
+            Style::HipHop => "Hip-Hop",
             Style::Other => "Other",
         }
     }
 
     /// Every style the selector offers, in menu order.
-    pub const ALL: [Style; 16] = [
+    pub const ALL: [Style; 18] = [
         Style::All,
         Style::Techno,
         Style::AcidTechno,
@@ -494,11 +498,13 @@ impl Style {
         Style::DubTechno,
         Style::Acid,
         Style::Trance,
+        Style::GoaPsytrance,
         Style::House,
         Style::DrumBass,
         Style::Electro,
         Style::Hardcore,
         Style::Ambient,
+        Style::HipHop,
         Style::Other,
     ];
 }
@@ -579,12 +585,38 @@ impl Index {
             .collect()
     }
 
+    /// Whether the radio must not reach `song`: Elton's own collection (his order of
+    /// 2026-12-11, "Remove as minhas músicas Elton Matic da rádio"). The collection is
+    /// the `Elton Matic` folder of the song collection; a byte-identical copy of one of
+    /// its songs filed elsewhere (three sit in the Hard Techno Schranz folder) is the
+    /// same song and is out too. The songs stay in the catalog and in Open song; only
+    /// the radio pick and its selector counts skip them. The Black Tie demos are a
+    /// different folder and stay in the radio.
+    fn radio_excluded_shas(&self) -> HashSet<[u8; 32]> {
+        let folder = format!("{}/Elton Matic/", self.songs_dir);
+        self.songs
+            .iter()
+            .filter(|s| s.file.path.starts_with(&folder))
+            .filter_map(|s| s.file.sha256)
+            .collect()
+    }
+
+    fn radio_excluded(&self, song: &Song, excluded: &HashSet<[u8; 32]>) -> bool {
+        let folder = format!("{}/Elton Matic/", self.songs_dir);
+        song.file.path.starts_with(&folder)
+            || song.file.sha256.is_some_and(|sha| excluded.contains(&sha))
+    }
+
     /// File > Open Random from Collection and Options > Radio Mode: one song chosen uniformly
     /// among those that [`Song::can_open`] and the index says are in song mode with the loop on
     /// and a loop of 1 to 16 minutes ([`PlayFacts::is_radio_ok`], task-338), of the `style`
     /// the filter asks for (task-340; `All` takes every style), not `current` (a song's path
-    /// in the repository, the one open) unless it is the only one. `r` is a random number in
-    /// `[0, 1)`; none when no song can open.
+    /// in the repository, the one open) unless it is the only one. The draw is by unique
+    /// song (SHA-256), not by index row: the original and its copy in a style folder are
+    /// one candidate, so a copied song does not weigh double (Elton, 2026-12-11), and the
+    /// open song's copies are out with it. Elton's own collection never plays
+    /// ([`Index::radio_excluded`]). `r` is a random number in `[0, 1)`; none when no song
+    /// can open.
     pub fn random_song(
         &self,
         mut local: Option<&mut dyn FnMut(&str) -> bool>,
@@ -592,17 +624,31 @@ impl Index {
         style: Style,
         r: f64,
     ) -> Option<&Song> {
-        let mut all: Vec<&Song> = self
-            .songs
-            .iter()
-            .filter(|s| {
-                s.play.is_some_and(|p| p.is_radio_ok())
-                    && style.matches(s.style.as_deref())
-                    && s.can_open(&mut local)
-            })
-            .collect();
+        let excluded = self.radio_excluded_shas();
+        let mut seen: HashSet<[u8; 32]> = HashSet::new();
+        let mut all: Vec<&Song> = Vec::new();
+        for s in self.songs.iter().filter(|s| {
+            s.play.is_some_and(|p| p.is_radio_ok())
+                && style.matches(s.style.as_deref())
+                && !self.radio_excluded(s, &excluded)
+                && s.can_open(&mut local)
+        }) {
+            // one candidate per song: a copy already in the draw adds nothing
+            if s.file.sha256.is_none_or(|sha| seen.insert(sha)) {
+                all.push(s);
+            }
+        }
         if all.len() > 1 {
-            all.retain(|s| Some(s.file.path.as_str()) != current);
+            let current_sha = current.and_then(|path| {
+                self.songs
+                    .iter()
+                    .find(|s| s.file.path == path)
+                    .and_then(|s| s.file.sha256)
+            });
+            all.retain(|s| {
+                Some(s.file.path.as_str()) != current
+                    && (current_sha.is_none() || s.file.sha256 != current_sha)
+            });
         }
         let i = ((r * all.len() as f64) as usize).min(all.len().saturating_sub(1));
         all.get(i).copied()
@@ -610,13 +656,14 @@ impl Index {
 
     /// The radio styles the selector offers (task-340 fix): `All` first, then the
     /// styles with at least one song that can start a radio pick (in song mode
-    /// with the loop on and a 1–16 minute loop). A style with no song in the
-    /// index — Acid Techno, Detroit Techno, Melodic Techno, Dub Techno and
-    /// Other in the current catalog, whose styles come only from USRI+name —
-    /// is not offered: picking it left `random_song` with nothing to open, so
-    /// the Next button did nothing and the radio looked locked up. Whether the
-    /// song's mod resolves is checked at pick time, not here.
+    /// with the loop on and a 1–16 minute loop, and not Elton's own collection,
+    /// which the radio never reaches). A style with no song in the index — Acid
+    /// Techno and Other in the current catalog — is not offered: picking it left
+    /// `random_song` with nothing to open, so the Next button did nothing and the
+    /// radio looked locked up. Whether the song's mod resolves is checked at pick
+    /// time, not here.
     pub fn radio_styles(&self) -> Vec<Style> {
+        let excluded = self.radio_excluded_shas();
         Style::ALL
             .iter()
             .copied()
@@ -624,6 +671,7 @@ impl Index {
                 *s == Style::All
                     || self.songs.iter().any(|song| {
                         song.play.is_some_and(|p| p.is_radio_ok())
+                            && !self.radio_excluded(song, &excluded)
                             && s.matches(song.style.as_deref())
                     })
             })
@@ -1143,12 +1191,17 @@ mod tests {
     }
 
     fn song(path: &str, mod_name: Option<&str>, variants: &[usize], error: bool) -> Song {
+        // a distinct hash per path: the radio draw dedupes by SHA-256
+        let mut sha = [0u8; 32];
+        for (i, b) in path.bytes().enumerate() {
+            sha[i % 32] = sha[i % 32].wrapping_add(b).wrapping_add(i as u8);
+        }
         Song {
             file: File {
                 repo: "rb-songs".into(),
                 path: path.into(),
                 size: (!error).then_some(1),
-                sha256: (!error).then_some([0; 32]),
+                sha256: (!error).then_some(sha),
                 raw_base: None,
             },
             error: error.then(|| "cannot read".to_string()),
@@ -1259,6 +1312,76 @@ mod tests {
         assert_eq!(
             index.radio_styles(),
             vec![Style::All, Style::Techno, Style::AcidTechno, Style::Acid]
+        );
+    }
+
+    /// The draw is by unique song, not by index row (Elton, 2026-12-11): the
+    /// original and its copy in a style folder are one candidate, the open
+    /// song's copy does not come back, and Elton's own collection — the folder
+    /// and a byte-identical copy filed elsewhere — never plays, not even under
+    /// `All styles`, nor counts for the selector.
+    #[test]
+    fn the_draw_dedupes_by_sha_and_skips_elton_matic() {
+        let styled = |path: &str, style: &str| Song {
+            style: Some(style.into()),
+            ..song(path, Some("Standard ReBirth"), &[], false)
+        };
+        let mut copy = styled("songs/Trance/a.rbs", "trance");
+        let original = styled("songs/a.rbs", "trance");
+        copy.file.sha256 = original.file.sha256;
+        let mut elton_copy = styled("songs/Hard Techno Schranz/mine.rbs", "hard techno");
+        let mine = styled("songs/Elton Matic/mine.rbs", "hard techno");
+        elton_copy.file.sha256 = mine.file.sha256;
+        let index = Index {
+            songs: vec![
+                original,
+                copy,
+                styled("songs/b.rbs", "trance"),
+                mine,
+                elton_copy,
+                styled("songs/Black Tie Demos/demo.rbs", "hard techno"),
+                styled("songs/goa.rbs", "goa/psytrance"),
+                styled("songs/hip.rbs", "hip-hop"),
+            ],
+            songs_dir: "songs".into(),
+            ..Index::default()
+        };
+        // uniform over the unique songs that may play: a, b, the demo, goa, hip
+        let mut n = std::collections::HashMap::new();
+        for k in 0..500 {
+            let s = index
+                .random_song(None, None, Style::All, k as f64 / 500.0)
+                .unwrap();
+            *n.entry(s.file.path.clone()).or_insert(0) += 1;
+        }
+        assert_eq!(n.len(), 5, "{n:?}");
+        assert!(n.values().all(|&c| c == 100), "{n:?}");
+        // the open song's copy is out with it
+        for k in 0..50 {
+            let s = index
+                .random_song(None, Some("songs/a.rbs"), Style::Trance, k as f64 / 50.0)
+                .unwrap();
+            assert_eq!(s.file.path, "songs/b.rbs");
+        }
+        // Hard Techno reaches the demo, never Elton's song or its copy
+        for k in 0..50 {
+            let s = index
+                .random_song(None, None, Style::HardTechno, k as f64 / 50.0)
+                .unwrap();
+            assert_eq!(s.file.path, "songs/Black Tie Demos/demo.rbs");
+        }
+        // the selector offers Goa/Psytrance and Hip-Hop, and Hard Techno only
+        // because the demo plays
+        assert_eq!(
+            index.radio_styles(),
+            vec![
+                Style::All,
+                Style::Techno,
+                Style::HardTechno,
+                Style::Trance,
+                Style::GoaPsytrance,
+                Style::HipHop,
+            ]
         );
     }
 
@@ -1374,10 +1497,14 @@ mod tests {
         // the catalog stores it lowercase; the match does not care about case
         assert!(Style::HardTechno.matches(Some("Hard Techno")));
         assert!(Style::Techno.matches(Some("HARD TECHNO")));
-        // a catalog style with no radio counterpart plays only under `All`
+        // goa/psytrance and hip-hop have their own radio styles (2026-12-11)
+        assert!(Style::GoaPsytrance.matches(Some("goa/psytrance")));
         assert!(!Style::Trance.matches(Some("goa/psytrance")));
+        assert!(Style::HipHop.matches(Some("hip-hop")));
         assert!(!Style::House.matches(Some("hip-hop")));
-        assert!(Style::All.matches(Some("goa/psytrance")));
+        // a catalog style with no radio counterpart plays only under `All`
+        assert!(Style::All.matches(Some("downtempo")));
+        assert!(!Style::Ambient.matches(Some("downtempo")));
         // a radio style with no catalog counterpart matches no song
         assert!(!Style::AcidTechno.matches(Some("acid")));
         assert!(!Style::AcidTechno.matches(Some("techno")));

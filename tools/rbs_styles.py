@@ -30,16 +30,40 @@ deploy's `index.json` can carry the style of each song without reclassifying.
   out of the index, so they never reach the browser's song list.
 - A file the catalog does not list (added to the repository after the catalog)
   is not in this file: `orb web-index` writes its style as null.
+- Rule v3 overrides (Elton, 2026-12-11: the approved radio proposal, then
+  "buscar mais por estilo e catalogar completamente") live in the overrides
+  file: path to style, applied after the extra file and only ever over
+  `sem estilo` — an explicit style from USRI+name always wins, and this
+  script refuses an override of anything else. The 2,196 entries, in
+  precedence order: the `songs/Hard Techno Schranz/` folder signal (535
+  songs the catalog left `sem estilo` become `hard techno`; the folder is
+  declared curation), the keyword `schranz` in USRI+name (3 more, also
+  `hard techno`, ordered by Elton the same day; in the v2 keyword order it
+  sits with `hard techno`, after `acid`), the wider keyword vocabulary
+  (progressive/uplifting -> trance, disco/funk/funky/euro -> house, chill
+  -> ambient, dub -> dub techno, detroit -> detroit techno, melodic ->
+  melodic techno, tribal/tekno -> techno, psy -> goa/psytrance, breaks ->
+  drum & bass; whole words, camelCase split, so `euro` does not fire on
+  Europe and `funk` not on Telefunken), the named style packs of
+  `Battle of the Best` (AcidPack/TrancePack/dnbPack/EuroPack and
+  `acid_trax`, 46), SHA-256 propagation (1,057 copies whose bytes are a
+  song already styled elsewhere — the same matching the extra file was
+  built with), and the mod signal (341 songs whose mod is style-specific
+  in the mod catalog: Trancer, Red Stripe - Drum & Bass, TechnoBox,
+  HouseMOD, Electrolyte and kin). BPM still assigns no style. What stays
+  `sem estilo` after all of that is the residue with no defensible signal
+  (generic USRI text, a Standard or unstyled mod, no style folder).
 
 Usage (from the repository root):
 
     python3 tools/rbs_styles.py [--catalog PATH] [--out PATH] [--renames PATH]
-        [--extra PATH]
+        [--extra PATH] [--overrides PATH]
 
 Defaults: `--catalog ../../research_notes/rbs-catalogo-estilos/catalogo.json`
 `--out assets/rbs-styles.json` `--renames assets/rbs-styles-renames.json` (applied
 when the file exists) `--extra assets/rbs-styles-extra.json` (merged when the file
-exists). The output is deterministic (sorted keys,
+exists) `--overrides assets/rbs-styles-overrides.json` (applied when the file
+exists, only over `sem estilo`). The output is deterministic (sorted keys,
 compact JSON, one trailing newline).
 """
 
@@ -72,6 +96,11 @@ def main() -> int:
         default="assets/rbs-styles-extra.json",
         help="extra paths to styles, merged when the file exists "
         "(default: %(default)s)",
+    )
+    ap.add_argument(
+        "--overrides",
+        default="assets/rbs-styles-overrides.json",
+        help="rule v3 overrides, applied when the file exists (default: %(default)s)",
     )
     args = ap.parse_args()
 
@@ -110,6 +139,16 @@ def main() -> int:
                 return 1
             styles[path] = style
         print(f"{len(extra)} extra paths merged")
+    overrides_path = Path(args.overrides)
+    if overrides_path.exists():
+        overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
+        for path, style in sorted(overrides.items()):
+            if styles.get(path) != "sem estilo":
+                print(f"override of a song that is not sem estilo: {path}",
+                      file=sys.stderr)
+                return 1
+            styles[path] = style
+        print(f"{len(overrides)} overrides applied")
     out = Path(args.out)
     out.write_text(
         json.dumps(styles, ensure_ascii=False, sort_keys=True,
