@@ -1,3 +1,12 @@
+## 2026-12-11 (Skin nova no site — branch `imagem-skin-pages`, base `a6cb4bf`, NÃO mergeado)
+
+- Ordens do Elton: (19:06 -03) "Pega também a skin nova e troca pela que tá no site. A do site tá antiga"; (19:28 -03) "Autorizo: hero com screenshot do app ao vivo" — Decide render-vs-screenshot resolvido pelo screenshot, para a hero mostrar a skin Modern exatamente como ela é, com as faixas FX creme do remap `swap_fx` em runtime.
+- Captura: standalone Linux da release v2026.1211.1344 (main `4b13584`) sob Xvfb, `--demo --size 1872x2220 --ppp 1 --screenshot`, config isolada com `theme = "modern"` e marcador de mods padrão para não sair o aviso de download; crop só da barra de menu (22 px) → painel 1872×2220. A skin não mudou entre a release e o main `a6cb4bf`: o diff `4b13584..a6cb4bf` não toca `assets/ui` nem `site` (só `embed.rs`/`menu.rs` do P0+P1 e os dados do rádio), então não foi preciso compilar — sem Cargo nesta frente, sem paralelizar com o P2.
+- Arquivos (Pillow, WebP q=75, LANCZOS no menor): `site/img/rack-reborn-338-atual-full.webp` 1872×2220, 833.786 bytes; `site/img/rack-reborn-338-atual.webp` 1200×1423, 368.480 bytes. `site/index.html`: alt e figcaption "3-M4T1C sampler" → "RBR 707"; Features e `site/img/og.jpg` intocados.
+- Pixel-verificação: faixas FX creme presentes (amostras CH1 `[205 206 200]`, PCF `[166 167 162]`, DELAY `[197 198 192]`, DIST `[202 202 197]`, COMP `[218 219 214]`); fileira RBR 707 visível; retângulo preto da 909 ausente (crop CC/RC: knobs TUNE/DECAY visíveis sobre a face creme; fundo ao redor em `[209 207 198]`/`[221 219 213]`; near-black na face da 909 = 0,97%, só knobs/rótulos). Evidência fora do repo: `~/workspace/scratch-imagem-skin-pages-live/` (PNG da janela, painel 1872×2220, preview e crop da 909).
+- Gates: `python3 -m unittest tools/build_site_test.py` 6/6 OK; `tools/build_site.py --tag v2026.1211.1344` constrói a landing com os dois WebP novos (SHA-256 idênticos aos do repo) e alt/figcaption RBR 707; `og.jpg` byte-idêntico ao main. Sem código tocado, `qc.sh`/Cargo não se aplicam.
+- Falta: revisor → QC → integração → deploy → verificação ao vivo no site.
+
 ## 2026-12-11 (Rádio: todos os RBS por estilo — branch `radio-estilos-2026-12-11`, base `bd32a8a`, NÃO mergeado)
 
 - Ordem do Elton (11/12 18:57 -03): "lança novamente o agente que vai buscar os RBS por estilo para popular o modo rádio. Analizar todos os RBS."
