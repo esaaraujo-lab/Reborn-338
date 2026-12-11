@@ -61,8 +61,10 @@
     <img class="b-logo" src="img/logo-reborn-338-plate.webp" width="2422" height="688"
          alt="Reborn 338, bass line and drum machine">
   </h1>
-  <p class="tag">A reimplementation of ReBirth RB-338, the 1997 software synth of two 303 bass
-    lines, an 808 and a 909, for today's macOS, Windows and Linux.</p>
+  <p class="tag">The open continuation of OpenRB-338: a reimplementation of ReBirth RB-338,
+    the 1997 software synth of two 303 bass lines, an 808 and a 909 — now with the RBR 707
+    drum machine beside them — for today's macOS, Windows and Linux, in the browser, and as
+    VST3 plugins in your DAW.</p>
 </header>
 
 <main>
@@ -81,30 +83,55 @@
     <li><b>Sounds exactly like the original.</b> The audio engine was rebuilt from ReBirth 2.01
       to the bit: a song's exported loop equals the original's "Export Loop as Audio File"
       byte for byte, tested on over 5,000 songs.</li>
-    <li><b>The whole machine on screen:</b> the two 303 bass lines, the 808 and the 909, the
-      mixer, and the delay, distortion, PCF and compressor, with pattern and song mode, loop,
-      shuffle and recording, on a scalable vector panel in the original's layout. Each row
-      runs to its own MIX column, the 303s have a dark industrial panel, and the 808's MIX
-      keeps PAN, level, EQ, solo and the meter — its effects live in the rack on top.</li>
-    <li><b>The 3-M4T1C sampler:</b> a fifth machine with the 909's layout and eleven lanes.
-      A new song opens with a hard-techno kit already loaded — kick, snare, toms, rimshot,
-      clap, hats, crash and ride — and every lane takes its own sample with LOAD.</li>
+    <li><b>The whole machine on screen:</b> in the Modern and Classic Modern layouts, the
+      two 303 bass lines, the 808, the 909 and the RBR 707, the mixer, and the delay,
+      distortion, PCF and compressor, with pattern and song mode, loop, shuffle and
+      recording, on a scalable vector panel. Each row runs to its own MIX column, and each
+      machine has its own dedicated effects.</li>
+    <li><b>The RBR 707:</b> a fifth machine, a standard drum machine with its own patterns
+      and mixer column in the Modern and Classic Modern layouts — below the 909 in Modern,
+      between the second 303 and the 808 in Classic Modern. Its sampler lanes take your own
+      samples with LOAD, so a kit can be rebuilt lane by lane.</li>
+    <li><b>Three skins:</b> Classic (the upstream panel, without a 707 row or a horizontal
+      effects strip), Classic Modern (303-1, 303-2, 707, 808, 909) and Modern (the 707
+      below the 909), switchable in View and in the web app.</li>
     <li><b>MIDI, standalone:</b> play the machines from a MIDI keyboard or pads, with MIDI
-      Learn, and follow an external clock as a slave.</li>
+      Learn, follow an external clock as a slave or send one as master, and drive the whole
+      panel with ReBirth's Standard MIDI Mapping.</li>
+    <li><b>A VST3 suite, rack and singles:</b> five plugins with the same engine — the full
+      rack, plus Reborn 303, 808, 909 and 3-M4T1C singles with a focused one-machine panel,
+      one machine per DAW track. Song, Latch Pattern, Gate Pattern and Note modes;
+      per-device outputs (303-1, 303-2, 808, 909) and 22 drum outputs — 26 aux outputs
+      besides the Mix — with Options &gt; Output Routing choosing what stays in the Mix.</li>
+    <li><b>Play it live, like an instrument:</b> a new single opens ready for the keyboard.
+      Controller knobs move the panel (the usual CCs work out of the box), a held note
+      transposes a 303 pattern while the drums keep playing, and pitch bend, mod wheel,
+      aftertouch and the sustain pedal all act on the sound.</li>
+    <li><b>Send the notes to the track:</b> File &gt; Enviar notas p/ faixa streams the
+      303-1, 303-2, 808 and 909 notes out of the plugin's Note Output while the DAW plays,
+      so they can be recorded and drive other instruments; the 707 and the sampler do not
+      send notes. For a separate track per machine in Ableton, use the singles one per
+      track — the rack's notes land in one clip there, while Reaper can separate them by
+      channel. The 303, 808 and 909 parts also export to a MIDI file, automation included;
+      the sampler track in that export is empty and the 707 is not included.</li>
+    <li><b>Live PA:</b> a separate performance app with two Reborn instances side by side,
+      a playlist and per-instance mods, in the installers and in the browser. The native
+      app adds MIDI Clock Sync, MIDI Learn and recording; the browser version has no MIDI
+      or recording.</li>
+    <li><b>A catalog and a radio:</b> the web app opens on a library of 11,508 songs and
+      845 mods, Elton Matic's Black Tie hard-techno and drum &amp; bass mods among them, and
+      the radio plays songs by style — acid, trance, techno, hard techno, drum &amp; bass
+      and more.</li>
     <li><b>Fullscreen without deforming:</b> the panel scales uniformly on any screen, in
       the web app and in the Android app — the instruments never stretch.</li>
     <li><b>Mod skins, fully functional:</b> View > Classic puts the loaded mod's original panel
       art on the machine.</li>
     <li><b>Pattern editors:</b> floating editors for the 303, 808 and 909 patterns, with a step
       grid and a piano roll for the 303s, in the app and in the plugin.</li>
-    <li><b>Songs and mods:</b> opens ReBirth 2.x songs (<code>.rbs</code>) and ReBirth 1.x
-      songs, saves RBS 4.2, and plays the drum samples of ReBirth mods (<code>.rbm</code>). The
-      standard kit is built in.</li>
+    <li><b>Songs and mods, compatible:</b> opens ReBirth 2.x songs (<code>.rbs</code>) and
+      ReBirth 1.x songs, saves RBS 4.2 files the original ReBirth opens, and plays the drum
+      samples of ReBirth mods (<code>.rbm</code>). The standard kit is built in.</li>
     <li><b>Audio export</b> of the loop to WAV, FLAC or Ogg Vorbis.</li>
-    <li><b>A VST 3 instrument plugin</b> with the same engine and panel, with three
-      modes (Note, Latch Pattern, Gate Pattern) and MIDI mappings for the pattern selection.
-      Per-device outputs (303-1, 303-2, 808, 909) and one output for each drum instrument, 22
-      in all. Options > Output Routing chooses what stays in the Mix.</li>
     <li><b>The <code>orb</code> command-line tool:</b> renders a song to WAV, FLAC or Ogg far
       faster than real time, plays it, prints its facts, and works with mods.</li>
     <li><b>macOS, Windows and Linux,</b> on Intel/x64 and ARM.</li>
@@ -113,7 +140,7 @@
 
 <section id="skins" class="plate">
   <h2 class="hdr pat">Skins</h2>
-  <p>Three looks for the same rack. Pick one in View, or open it straight in the web app.</p>
+  <p>Three panel layouts. Pick one in View, or open it straight in the web app.</p>
   <div class="skins">
     <div class="skin">
       <h3>Classic</h3>
@@ -139,10 +166,13 @@
 
 <section id="web" class="plate">
   <h2 class="hdr pat">Web app</h2>
-  <p>Play, edit and export songs in the browser. No install.</p>
+  <p>Play, edit and export songs in the browser, browse the catalog of 11,508 songs and
+    845 mods, or let the radio play by style. No install.</p>
   <p><a class="button" id="web-link" href="web/" target="_blank" rel="noopener"><img class="bi" src="img/icon-fenix.png" width="26" height="26" alt=""><span class="bl">
     <span class="bt">Open</span></span></a></p>
-  <p>The Live PA — live performance with two Reborn instances, MIDI Sync and MIDI Learn — runs in the browser too.</p>
+  <p>The Live PA also runs in the browser, with two Reborn instances side by side; MIDI
+    Sync, MIDI Learn and recording are in the native app — the browser version has no MIDI
+    or recording.</p>
   <p><a class="button" id="live-link" href="live/" target="_blank" rel="noopener"><img class="bi" src="img/icon-fenix.png" width="26" height="26" alt=""><span class="bl">
     <span class="bt">Open Live PA</span></span></a></p>
 </section>
@@ -150,6 +180,8 @@
 <section id="download" class="plate">
   <h2 class="hdr fx">Download</h2>
   <p class="release">Release <a class="lcd" href="{{RELEASE_URL}}">{{VERSION}}</a></p>
+  <p>The macOS and Windows installers bundle the standalone app, the Live PA and the five
+    VST3 plugins (the rack and the four singles) in one package.</p>
   <div class="warn" id="clap-notice"><b>The CLAP plugin is no longer supported.</b> The Windows
     installer deletes the old <code>OpenRB-338.clap</code> when you
     upgrade. Otherwise, delete it by hand: <code>/Library/Audio/Plug-Ins/CLAP</code>
@@ -177,21 +209,34 @@
 
 <section id="collections" class="plate">
   <h2 class="hdr mix">Songs and mods</h2>
-  <p>Ready-made songs and ReBirth mods (extra drum kits) to open in the app.</p>
+  <p>The catalog the web app and the radio play from: 11,508 songs and 845 ReBirth mods
+    (extra drum kits), including Elton Matic's Black Tie hard-techno and drum &amp; bass
+    mods. Open them in the app, or download the collections whole.</p>
   <p>
 {{SONGS_BUTTON}}
 {{MODS_BUTTON}}
   </p>
   <p class="small">Their repositories on GitHub:
-    <a href="https://github.com/pingw33n/rb-songs">rb-songs</a>,
-    <a href="https://github.com/pingw33n/rb-mods">rb-mods</a>.</p>
+    <a href="https://github.com/esaaraujo-lab/rb-songs">rb-songs</a>,
+    <a href="https://github.com/esaaraujo-lab/rb-mods">rb-mods</a> — forks of the original
+    collections by pingw33n:
+    <a href="https://github.com/pingw33n/rb-songs">pingw33n/rb-songs</a>,
+    <a href="https://github.com/pingw33n/rb-mods">pingw33n/rb-mods</a>.</p>
+  <p class="small"><a href="https://esaaraujo-lab.github.io/Reborn-338/web/">Elton Matic -
+    Black Tie</a> in the web app.</p>
 </section>
 </main>
 
 <footer class="plate">
-  <a class="gh" href="{{REPO}}" aria-label="OpenRB-338 on GitHub" title="OpenRB-338 on GitHub">
+  <a class="gh" href="{{REPO}}" aria-label="Reborn 338 on GitHub" title="Reborn 338 on GitHub">
     <svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>
   </a>
+  <p><b>Credits.</b> Reborn 338 is based on
+    <a href="https://github.com/pingw33n/OpenRB-338">OpenRB-338</a> by pingw33n — the
+    original project, to which it owes its audio engine, UI and file formats; see also the
+    <a href="https://pingw33n.github.io/OpenRB-338/">original site</a>. Reborn 338 is its
+    open continuation, developed by Black Tie (Elton Matic); the direct fork of the original
+    is <a href="https://github.com/esaaraujo-lab/OpenRB-339">OpenRB-339</a>.</p>
   <p>Reborn 338 is free software (GPL-3.0). It is not affiliated with Reason Studios (formerly
     Propellerhead). ReBirth is a trademark of its owner, and “Reason” is a trademark of Reason
     Studios.</p>

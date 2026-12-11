@@ -30,15 +30,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "https://github.com/esaaraujo-lab/Reborn-338"
 # where the site is served: the canonical address, the link preview's and the sitemap's
 SITE_URL = "https://esaaraujo-lab.github.io/Reborn-338/"
-DESCRIPTION = ("A free, open-source reimplementation of ReBirth RB-338 (two 303s, an 808 "
-               "and a 909): standalone app and VST 3 plugin for macOS, Windows and "
-               "Linux.")
-SONGS_ZIP = "https://github.com/pingw33n/rb-songs/archive/refs/heads/main.zip"
-MODS_ZIP = "https://github.com/pingw33n/rb-mods/archive/refs/heads/main.zip"
-# GitHub makes these two zips on request and sends no length, so the sizes are written here:
-# rb-songs measured 8,275,852 bytes on 2026-11-18, rb-mods is the task's figure.
-SONGS_DETAIL = ".zip, about 35 MB"
-MODS_DETAIL = ".zip, about 1 GB"
+DESCRIPTION = ("Free, open-source ReBirth RB-338: two 303s, 808, 909 and RBR 707. "
+               "Standalone, Live PA, web app and VST3 plugins for macOS, Windows, Linux.")
+# the collections the catalog and radio play from: our forks of pingw33n's originals
+SONGS_ZIP = "https://github.com/esaaraujo-lab/rb-songs/archive/refs/heads/main.zip"
+MODS_ZIP = "https://github.com/esaaraujo-lab/rb-mods/archive/refs/heads/main.zip"
+# GitHub makes these two zips on request and sends no length, so no size is claimed
+SONGS_DETAIL = ".zip"
+MODS_DETAIL = ".zip"
 
 MAC = {"arm64": "aarch64-apple-darwin", "x64": "x86_64-apple-darwin"}
 WIN = {"x64": "x86_64-pc-windows-msvc", "arm64": "aarch64-pc-windows-msvc"}
@@ -254,7 +253,7 @@ def json_ld(tag, version):
     data = {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "OpenRB-338",
+        "name": "Reborn 338",
         "description": DESCRIPTION,
         "url": SITE_URL,
         "image": SITE_URL + "img/og.jpg",
