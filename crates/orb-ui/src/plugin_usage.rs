@@ -55,7 +55,7 @@ fn cells(line: &str) -> Vec<String> {
 }
 
 /// A numbered item's text after its `N. ` prefix, if the line has one.
-fn numbered(line: &str) -> Option<&str> {
+pub(crate) fn numbered(line: &str) -> Option<&str> {
     let (n, rest) = line.split_once(". ")?;
     (!n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).then_some(rest)
 }
@@ -202,7 +202,7 @@ fn text(ui: &mut egui::Ui, t: &str) {
     ui.add(egui::Label::new(j).wrap());
 }
 
-fn draw(ui: &mut egui::Ui, blocks: &[Block]) {
+pub(crate) fn draw(ui: &mut egui::Ui, blocks: &[Block]) {
     for (n, b) in blocks.iter().enumerate() {
         match b {
             // the window's title says it

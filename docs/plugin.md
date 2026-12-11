@@ -1446,6 +1446,16 @@ are pixel-identical):
   first release has no Standard Mapping on the page (the user, 2026-11-16: task-208/209
   deferred): it says only that the sections listen on channels 1..4. The standalone's Help menu
   is unchanged.
+- **Help > Tutorial Ableton (Enviar notas)** (Elton, 2026-12-11): the plugin's Help menu has
+  Tutorial Ableton (Enviar notas)... after Plugin Usage, and the File menu has Tutorial: enviar
+  notas no Ableton... right under Enviar notas p/ faixa. Both open the same scrollable window
+  (`orb-ui/src/ableton_tutorial.rs`, the Plugin Usage window's shape and Markdown subset) with
+  the click-by-click guide in Portuguese to recording the notes in Ableton: VST3 not AU, a song
+  loaded, the status line and what each of its messages means, MIDI From with Note Output (not
+  Post FX), one single per track, the channels (Master 16; 707 and sampler silent), notes only
+  live and CC automation in the exported `.mid`. The text is `docs/tutorial_ableton.md`, embedded
+  with `include_str!`, so the page and the file are one (the README links the file); it works
+  offline, with no external file or network. The standalone has no such item.
 - **The mode selector** (task-231; the user's design of 2026-11-17): in the transport, after the
   Bar display. A gray knob (Shuffle's design at 1.6 times its size, no ticks) at transport
   (250, 26) with an engraved line per position running to a yellow LED (the mixer routing keys'

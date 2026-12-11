@@ -355,6 +355,9 @@ pub struct App {
     /// The same for the plugin's Help > Plugin Usage window (`App::plugin_usage_ui`, task-221).
     pub(crate) plugin_usage_open: bool,
     pub(crate) plugin_usage_serial: u32,
+    /// The same for the plugin's Ableton tutorial window (`App::ableton_tutorial_ui`).
+    pub(crate) ableton_tutorial_open: bool,
+    pub(crate) ableton_tutorial_serial: u32,
     /// The same for the plugin's Options > Output Routing window (`App::routing_ui`, task-300).
     pub(crate) routing_open: bool,
     pub(crate) routing_serial: u32,
@@ -567,6 +570,8 @@ impl App {
             master_serial: 0,
             plugin_usage_open: false,
             plugin_usage_serial: 0,
+            ableton_tutorial_open: false,
+            ableton_tutorial_serial: 0,
             routing_open: false,
             routing_serial: 0,
             to_front: Vec::new(),
@@ -2473,6 +2478,7 @@ impl App {
         self.midi_ui(&ctx);
         self.master_ui(&ctx);
         self.plugin_usage_ui(&ctx);
+        self.ableton_tutorial_ui(&ctx);
         self.routing_ui(&ctx);
         self.mod_info_ui(&ctx);
         #[cfg(target_arch = "wasm32")]

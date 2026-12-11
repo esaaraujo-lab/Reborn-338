@@ -7,6 +7,7 @@
 //! (its layout and renderer, `skin::svg::modern`); `controller` runs all the
 //! panel's input on the current skin's layout; `app` is the window.
 
+pub mod ableton_tutorial;
 pub mod about;
 pub mod app;
 pub mod art;

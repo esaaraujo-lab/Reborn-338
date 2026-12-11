@@ -3074,6 +3074,21 @@ fn the_standalone_has_no_plugin_usage() {
     assert!(!shapes.contains("Plugin Usage"), "{shapes}");
 }
 
+/// The Ableton tutorial is the plugin's item only (Elton, 2026-12-11); the standalone's
+/// Help menu does not show it and the command does nothing there.
+#[test]
+fn the_standalone_has_no_ableton_tutorial() {
+    let mut h = Harness::with_menu();
+    h.app.command(Cmd::AbletonTutorial);
+    assert!(!h.app.ableton_tutorial_is_open());
+    open_menu_with(&mut h, "Keyboard Shortcuts...");
+    let mut shapes = String::new();
+    for _ in 0..3 {
+        shapes = h.frame_shapes(vec![]);
+    }
+    assert!(!shapes.contains("Tutorial Ableton"), "{shapes}");
+}
+
 /// task-099: the startup sound plays only when the kit that plays after the change differs
 /// from the one before: a song open on the same mod, Demo Song of the current mod and File >
 /// New on the standard kit play nothing; a mod change and File > New from a mod song do.

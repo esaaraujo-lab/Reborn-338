@@ -123,6 +123,10 @@ pub enum Cmd {
     MidiSettings,
     /// Help > Plugin Usage (a plugin's editor only, task-221).
     PluginUsage,
+    /// Help > Tutorial Ableton (Enviar notas), and File > Tutorial: enviar notas no
+    /// Ableton (a plugin's editor only): the click-by-click guide to "Enviar notas
+    /// p/ faixa" in Ableton.
+    AbletonTutorial,
     /// Options > Output Routing... (a plugin's editor only, task-300).
     OutputRouting,
     /// Help > About.
@@ -1818,6 +1822,11 @@ impl App {
                     self.show_plugin_usage();
                 }
             }
+            Cmd::AbletonTutorial => {
+                if self.is_plugin() {
+                    self.show_ableton_tutorial();
+                }
+            }
             Cmd::OutputRouting => self.show_routing(),
             Cmd::About => self.show_about(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -2798,6 +2807,10 @@ impl App {
                     *cmd = Some(Cmd::ToggleMidiOut);
                     ui.close();
                 }
+                // the guide to the item above, right under it (and in Help)
+                if item(ui, "Tutorial: enviar notas no Ableton...", None) {
+                    *cmd = Some(Cmd::AbletonTutorial);
+                }
             }
             if plugin {
                 return;
@@ -3105,6 +3118,9 @@ impl App {
             // the plugin's guide (task-221); the standalone's menu is unchanged
             if plugin && item(ui, "Plugin Usage...", None) {
                 *cmd = Some(Cmd::PluginUsage);
+            }
+            if plugin && item(ui, "Tutorial Ableton (Enviar notas)...", None) {
+                *cmd = Some(Cmd::AbletonTutorial);
             }
             for (text, c) in HELP_ITEMS {
                 // no Keyboard Shortcuts in a plugin's editor (task-201)

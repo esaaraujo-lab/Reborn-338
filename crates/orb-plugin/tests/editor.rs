@@ -694,6 +694,46 @@ fn the_plugin_usage_page_fits_the_smallest_window() {
     assert!(rect.width() >= 200.0 && rect.height() >= 150.0, "{rect:?}");
 }
 
+/// The plugin's Help menu has Tutorial Ableton (Enviar notas)... (Elton, 2026-12-11);
+/// the command opens the guide, a scrollable window with the tutorial's text, and its
+/// close button closes it. The standalone has no such item (orb-ui's tests).
+#[test]
+fn the_help_menu_opens_the_ableton_tutorial() {
+    let mut h = Harness::new(with("303_accent0"));
+    h.open_menu_with("About Reborn 338...");
+    let texts = h.texts.join("|");
+    assert!(
+        texts.contains("Tutorial Ableton (Enviar notas)..."),
+        "{texts}"
+    );
+    assert!(!h.app.ableton_tutorial_is_open());
+
+    h.app.command(orb_ui::menu::Cmd::AbletonTutorial);
+    for _ in 0..30 {
+        h.frame(vec![]);
+    }
+    assert!(h.app.ableton_tutorial_is_open(), "the tutorial opened");
+    let texts = h.texts.join("|");
+    assert!(
+        texts.contains("Tutorial Ableton — Enviar notas p/ faixa"),
+        "{texts}"
+    );
+    assert!(texts.contains("Note Output"), "{texts}");
+    let rect = h
+        .ctx
+        .memory(|m| m.area_rect(h.app.ableton_tutorial_id()))
+        .unwrap();
+    let screen = Rect::from_min_size(Pos2::ZERO, h.size);
+    assert!(screen.contains_rect(rect), "{rect:?} in {screen:?}");
+
+    h.click(Pos2::new(rect.right() - 12.0, rect.top() + 12.0));
+    h.frame(vec![]);
+    assert!(
+        !h.app.ableton_tutorial_is_open(),
+        "the close button closes it"
+    );
+}
+
 /// task-300: the plugin's Options menu has Output Routing...; its window shows the 26 boxes,
 /// labeled with the outputs' names, in three columns inside the smallest window the host may
 /// give (536 x 485); a box's tooltip is its output's VST3 bus index ("#7"), and a click on a box
