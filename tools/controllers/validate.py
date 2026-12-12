@@ -25,7 +25,8 @@ FUNCTIONS = {
     "instrument.param", "pattern.bank", "pattern.select",
     "voice.select", "mixer.master", "mixer.channel",
     "mixer.mute_focused", "fx.data", "fx.toggle", "loop.toggle",
-    "live_notes", "live_bend", "live_mod", "live_sustain", "jog",
+    "live_notes", "live_transpose_latch", "macro",
+    "live_bend", "live_mod", "live_sustain", "jog",
 }
 CONFIDENCE = {"verified", "community", "unverified"}
 
@@ -71,7 +72,27 @@ def validate(m):
     if src.get("confidence") not in CONFIDENCE:
         problems.append(f"{m['id']}: bad source.confidence")
     ids, bound = set(), {}
+    setters = {c["sets_modifier"] for c in m["controls"]
+               if c.get("sets_modifier")}
     for c in m["controls"]:
+        where = f"{m['id']}/{c['id']}"
+        for name in (c.get("modifier"), c.get("sets_modifier")):
+            if name is not None and not name.strip():
+                problems.append(f"{where}: empty modifier name")
+        if c.get("modifier") and c["modifier"] not in setters:
+            problems.append(
+                f"{where}: modifier layer {c['modifier']!r} "
+                f"has no setter control")
+        if c.get("sets_modifier"):
+            if c.get("target") or c.get("modifier"):
+                problems.append(
+                    f"{where}: a modifier setter has no target "
+                    f"and no layer")
+            if c.get("behavior", "absolute") not in ("momentary",
+                                                     "toggle"):
+                problems.append(
+                    f"{where}: a modifier setter is momentary "
+                    f"or toggle")
         where = f"{m['id']}/{c['id']}"
         if c["id"] in ids:
             problems.append(f"{where}: duplicate control id")
@@ -86,7 +107,10 @@ def validate(m):
             if target["function"] not in FUNCTIONS:
                 problems.append(f"{where}: unknown function {target['function']}")
             if c["midi"]["type"] != "note_range":
-                key = json.dumps(c["midi"], sort_keys=True)
+                # Same message, different layer: the second
+                # page. Same message, same layer: a fight.
+                key = json.dumps([c["midi"], c.get("modifier")],
+                                 sort_keys=True)
                 if key in bound:
                     problems.append(
                         f"{where}: shares one MIDI message with {bound[key]}")

@@ -58,6 +58,8 @@ fn recognition_picks_the_plugged_device() {
             "Behringer BCD3000 Traktor v3",
             "behringer-bcd3000-traktor-v3",
         ),
+        // The ideal Reborn layout variant keeps its own name too.
+        ("Behringer BCD3000 Reborn", "behringer-bcd3000-reborn"),
         // Former exact-pattern ties resolve to the base device;
         // the variant keeps its own name.
         ("Vestax Typhoon", "vestax-typhoon"),
@@ -140,4 +142,74 @@ fn the_bcd3000_map_drives_the_right_targets() {
     );
     // LED feedback for PLAY A.
     assert_eq!(rt.led_message("play_a", true), Some(vec![0xB0, 18, 127]));
+}
+
+#[test]
+fn the_bcd3000_reborn_map_is_the_ideal_layout() {
+    // Elton 11/12 22:59: side = instance, EQ row = focused
+    // instrument, SYNC/CUE cycle the instrument, hotcues select
+    // patterns, KEY holds page 2, crossfader free for Learn.
+    let text =
+        std::fs::read_to_string(controllers_dir().join("maps/behringer-bcd3000-reborn.json"))
+            .unwrap();
+    let mut rt = MapRuntime::new(ControllerMap::from_json(&text).unwrap());
+    let note = |number| MidiMessage::NoteOn {
+        channel: 1,
+        number,
+        velocity: 127,
+    };
+    let cc = |number, value| MidiMessage::ControlChange {
+        channel: 1,
+        number,
+        value,
+    };
+    // SYNC A / CUE B cycle each side's focused instrument, with
+    // their LEDs declared for the app to light.
+    let a = rt.feed(note(16));
+    assert_eq!(a[0].target.function, "instrument.focus_next");
+    assert_eq!(format!("{:?}", a[0].target.instance), "A");
+    let a = rt.feed(note(27));
+    assert_eq!(a[0].target.function, "instrument.focus_prev");
+    assert_eq!(format!("{:?}", a[0].target.instance), "B");
+    assert_eq!(rt.led_message("sync_a", true), Some(vec![0xB0, 20, 127]));
+    assert_eq!(rt.led_message("cue_b", true), Some(vec![0xB0, 9, 127]));
+    // EQ row A: HIGH cutoff, MID resonance, LOW decay of the
+    // focused instrument; GAIN is the instance volume.
+    for (number, param) in [(5, "cutoff"), (4, "resonance"), (3, "decay")] {
+        let a = rt.feed(cc(number, 64));
+        assert_eq!(a.len(), 1, "cc {number}");
+        assert_eq!(a[0].target.function, "instrument.param");
+        assert_eq!(a[0].target.param.as_deref(), Some(param));
+    }
+    assert_eq!(rt.feed(cc(6, 64))[0].target.function, "instance.volume");
+    // Play, tempo and nudge per instance; hotcue selects pattern.
+    assert_eq!(
+        rt.feed(note(26))[0].target.function,
+        "transport.play_toggle"
+    );
+    assert_eq!(rt.feed(cc(12, 64))[0].target.function, "tempo.master");
+    assert_eq!(rt.feed(note(3))[0].target.function, "tempo.nudge");
+    let a = rt.feed(note(13));
+    assert_eq!(a[0].target.function, "pattern.select");
+    assert_eq!(a[0].target.index, Some(1));
+    // Crossfader unbound: free for Learn, no DJ mode.
+    assert!(rt.feed(cc(1, 64)).is_empty());
+    // KEY holds page 2: the EQ row becomes the 707 row, pitch
+    // becomes shuffle, hotcues select patterns 4-6, FX knobs are
+    // macros — and the primary page stays silent meanwhile.
+    assert!(rt.feed(note(28)).is_empty(), "page key consumed");
+    assert!(rt.modifier_active("page2"));
+    let a = rt.feed(cc(5, 65));
+    assert_eq!(a.len(), 1, "no double binding across pages");
+    assert_eq!(format!("{:?}", a[0].target.instrument), "Some(Tr707)");
+    assert_eq!(rt.feed(cc(11, 65))[0].target.function, "shuffle");
+    assert_eq!(rt.feed(note(12))[0].target.index, Some(3));
+    assert_eq!(rt.feed(cc(13, 65))[0].target.function, "macro");
+    assert_eq!(rt.feed(note(17))[0].target.function, "live_transpose_latch");
+    rt.feed(MidiMessage::NoteOff {
+        channel: 1,
+        number: 28,
+    });
+    assert!(!rt.modifier_active("page2"));
+    assert_eq!(rt.feed(note(12))[0].target.index, Some(0));
 }

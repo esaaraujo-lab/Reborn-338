@@ -271,6 +271,8 @@ pub const FUNCTIONS: &[&str] = &[
     "fx.toggle",
     "loop.toggle",
     "live_notes",
+    "live_transpose_latch",
+    "macro",
     "live_bend",
     "live_mod",
     "live_sustain",
@@ -309,6 +311,18 @@ pub struct Control {
     pub target: Option<Target>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub led: Option<Led>,
+    /// The modifier layer this control lives on: it only acts while
+    /// a control with `sets_modifier` of the same name is held (or
+    /// toggled on). `None` is the primary layer. Additive in format
+    /// v1: old maps have no layers and read exactly as before; an
+    /// old app reading a layered map refuses it (the layers share
+    /// MIDI messages) and falls back to the generic path.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modifier: Option<String>,
+    /// This button holds/toggles the named modifier layer (the
+    /// second page). A setter has no target of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sets_modifier: Option<String>,
 }
 
 /// One device's map file (`controllers/maps/<id>.json`).
@@ -465,6 +479,43 @@ impl ControllerMap {
         check_patterns(&self.id, &self.manufacturer, &self.match_.port_patterns)?;
         let mut ids = std::collections::HashSet::new();
         let mut bound: HashMap<String, &str> = HashMap::new();
+        // Modifier layers: every referenced layer needs a setter,
+        // a setter is a plain button with no target and no layer of
+        // its own (no chained pages).
+        let setters: std::collections::HashSet<&str> = self
+            .controls
+            .iter()
+            .filter_map(|c| c.sets_modifier.as_deref())
+            .collect();
+        for c in &self.controls {
+            for name in [&c.modifier, &c.sets_modifier].into_iter().flatten() {
+                if name.trim().is_empty() {
+                    return err(format!("{}/{}: empty modifier name", self.id, c.id));
+                }
+            }
+            if let Some(layer) = &c.modifier
+                && !setters.contains(layer.as_str())
+            {
+                return err(format!(
+                    "{}/{}: modifier layer {layer:?} has no setter control",
+                    self.id, c.id
+                ));
+            }
+            if c.sets_modifier.is_some() {
+                if c.target.is_some() || c.modifier.is_some() {
+                    return err(format!(
+                        "{}/{}: a modifier setter has no target and no layer",
+                        self.id, c.id
+                    ));
+                }
+                if !matches!(c.behavior, Behavior::Momentary | Behavior::Toggle) {
+                    return err(format!(
+                        "{}/{}: a modifier setter is momentary or toggle",
+                        self.id, c.id
+                    ));
+                }
+            }
+        }
         for c in &self.controls {
             if !ids.insert(c.id.as_str()) {
                 return err(format!("{}: duplicate control id {}", self.id, c.id));
@@ -499,7 +550,10 @@ impl ControllerMap {
                 // a note range overlapping pads is the hardware's own
                 // business and stays allowed.
                 if !matches!(c.midi, MidiBinding::NoteRange { .. }) {
-                    let key = format!("{:?}", c.midi);
+                    // The same message on different layers is the
+                    // second page working as designed; the same
+                    // message twice on one layer still fights.
+                    let key = format!("{:?}|{:?}", c.midi, c.modifier);
                     if let Some(other) = bound.insert(key, &c.id) {
                         return err(format!(
                             "{}: controls {other} and {} share one MIDI message",
@@ -633,6 +687,8 @@ pub struct MapRuntime {
     /// (or the value the control last drove), and whether the
     /// physical control has crossed it since.
     takeover: HashMap<String, (u8, bool)>,
+    /// Modifier layers currently held/toggled on (the second page).
+    modifiers: std::collections::HashSet<String>,
 }
 
 impl MapRuntime {
@@ -640,11 +696,17 @@ impl MapRuntime {
         Self {
             map,
             takeover: HashMap::new(),
+            modifiers: std::collections::HashSet::new(),
         }
     }
 
     pub fn map(&self) -> &ControllerMap {
         &self.map
+    }
+
+    /// Whether a modifier layer is currently held/toggled on.
+    pub fn modifier_active(&self, name: &str) -> bool {
+        self.modifiers.contains(name)
     }
 
     /// Tell the runtime the software's current value for a control
@@ -710,9 +772,74 @@ impl MapRuntime {
         } else {
             msg
         };
-        let mut out = Vec::new();
+        // Modifier setters first: holding (momentary) or flipping
+        // (toggle) the second page. The setter's own message is
+        // consumed — it is a page key, not a performance control.
+        let press = match msg {
+            MidiMessage::NoteOn { velocity, .. } => Some(velocity > 0),
+            MidiMessage::NoteOff { .. } => Some(false),
+            MidiMessage::ControlChange { value, .. } => Some(value >= 64),
+            MidiMessage::PitchBend { .. } => None,
+        };
+        if let Some(press) = press {
+            let mut consumed = false;
+            for c in &self.map.controls {
+                let Some(layer) = &c.sets_modifier else {
+                    continue;
+                };
+                let hit = match (c.midi, msg) {
+                    (
+                        MidiBinding::Note { channel, number },
+                        MidiMessage::NoteOn {
+                            channel: ch,
+                            number: n,
+                            ..
+                        }
+                        | MidiMessage::NoteOff {
+                            channel: ch,
+                            number: n,
+                        },
+                    ) => ch == channel && n == number,
+                    (
+                        MidiBinding::Cc { channel, number },
+                        MidiMessage::ControlChange {
+                            channel: ch,
+                            number: n,
+                            ..
+                        },
+                    ) => ch == channel && n == number,
+                    _ => false,
+                };
+                if hit {
+                    consumed = true;
+                    match c.behavior {
+                        Behavior::Toggle => {
+                            if press && !self.modifiers.remove(layer) {
+                                self.modifiers.insert(layer.clone());
+                            }
+                        }
+                        _ => {
+                            if press {
+                                self.modifiers.insert(layer.clone());
+                            } else {
+                                self.modifiers.remove(layer);
+                            }
+                        }
+                    }
+                }
+            }
+            if consumed {
+                return Vec::new();
+            }
+        }
+        let mut out: Vec<(bool, String, ControllerAction)> = Vec::new();
         for i in 0..self.map.controls.len() {
             let control = self.map.controls[i].clone();
+            if let Some(layer) = &control.modifier
+                && !self.modifiers.contains(layer)
+            {
+                continue;
+            }
             let Some(target) = &control.target else {
                 continue;
             };
@@ -793,13 +920,28 @@ impl MapRuntime {
             {
                 continue;
             }
-            out.push(ControllerAction {
-                control: control.id.clone(),
-                target: target.clone(),
-                kind,
-            });
+            out.push((
+                control.modifier.is_some(),
+                format!("{:?}", control.midi),
+                ControllerAction {
+                    control: control.id.clone(),
+                    target: target.clone(),
+                    kind,
+                },
+            ));
         }
-        out
+        // The second page replaces the primary one on a shared
+        // message: while a layer control answers, the base control
+        // on the same message stays silent (no double binding).
+        let layered: std::collections::HashSet<String> = out
+            .iter()
+            .filter(|(layer, _, _)| *layer)
+            .map(|(_, key, _)| key.clone())
+            .collect();
+        out.into_iter()
+            .filter(|(layer, key, _)| *layer || !layered.contains(key.as_str()))
+            .map(|(_, _, action)| action)
+            .collect()
     }
 
     /// The LED message that lights/unlights a control, as raw MIDI
@@ -1029,5 +1171,60 @@ mod tests {
         assert!(ControllerMap::from_json(&bad).is_err(), "brand-only");
         let bad = MAP.replace("\"test pad\", \"pad\"", "\"dj\"");
         assert!(ControllerMap::from_json(&bad).is_err(), "family-only");
+    }
+    #[test]
+    fn modifier_layer_replaces_the_primary_page() {
+        // KEY (note 28) holds the "page2" layer: the same knob is
+        // cutoff on the primary page and shuffle on page 2, never
+        // both at once; releasing KEY returns to the primary page.
+        let layered = MAP.replace(
+            r#"{"id": "mystery", "label": "?", "type": "knob",
+             "midi": {"type": "cc", "channel": 1, "number": 99}}"#,
+            r#"{"id": "page2_key", "label": "KEY", "type": "button",
+             "midi": {"type": "note", "channel": 1, "number": 28},
+             "behavior": "momentary", "sets_modifier": "page2"},
+            {"id": "cutoff_page2", "label": "CUTOFF P2", "type": "knob",
+             "midi": {"type": "cc", "channel": 1, "number": 74},
+             "modifier": "page2",
+             "target": {"function": "shuffle", "instance": "a"}}"#,
+        );
+        let mut rt = MapRuntime::new(ControllerMap::from_json(&layered).unwrap());
+        let cc = |value| MidiMessage::ControlChange {
+            channel: 1,
+            number: 74,
+            value,
+        };
+        assert_eq!(rt.feed(cc(64))[0].target.function, "instrument.param");
+        assert!(
+            rt.feed(MidiMessage::NoteOn {
+                channel: 1,
+                number: 28,
+                velocity: 127
+            })
+            .is_empty(),
+            "the page key itself is consumed"
+        );
+        assert!(rt.modifier_active("page2"));
+        let a = rt.feed(cc(65));
+        assert_eq!(a.len(), 1, "no double binding across pages");
+        assert_eq!(a[0].target.function, "shuffle");
+        rt.feed(MidiMessage::NoteOff {
+            channel: 1,
+            number: 28,
+        });
+        assert!(!rt.modifier_active("page2"));
+        assert_eq!(rt.feed(cc(66))[0].target.function, "instrument.param");
+        // A layer with no setter, and a setter with a target, refuse.
+        let bad = layered.replace(r#""sets_modifier": "page2""#, r#""sets_modifier": "other""#);
+        assert!(ControllerMap::from_json(&bad).is_err(), "orphan layer");
+        let bad = layered.replace(
+            r#""behavior": "momentary", "sets_modifier": "page2"}"#,
+            r#""behavior": "momentary", "sets_modifier": "page2",
+             "target": {"function": "shuffle"}}"#,
+        );
+        assert!(
+            ControllerMap::from_json(&bad).is_err(),
+            "setter with target"
+        );
     }
 }

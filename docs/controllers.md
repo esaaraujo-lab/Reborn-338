@@ -75,15 +75,31 @@ One JSON file per device. Required shape (see any file in
   number), `behavior` (`absolute`/`relative`/`momentary`/`toggle`),
   `relative` encoding (`offset64`/`twos_complement`/`sign_magnitude`),
   `takeover: true` for soft takeover on absolute controls, optional
-  `target`, optional `led` (message + on/off values)
+  `target`, optional `led` (message + on/off values), optional
+  modifier layer (below)
 
 A control with no `target` is known hardware with no Reborn function
 yet: it stays available for MIDI Learn. DJ-only hardware (cue/
 pre-listen, crossfader, sync button) is listed unbound — there is
-no DJ mode. Two bound controls may not share one MIDI message;
-validation (`ControllerMap::validate`, mirrored by
+no DJ mode. Two bound controls may not share one MIDI message on
+the same layer; validation (`ControllerMap::validate`, mirrored by
 `tools/controllers/validate.py`) refuses inconsistent maps instead
 of half-applying them.
+
+### Modifier layers (the second page)
+
+A control may carry `"modifier": "<name>"`: it only acts while a
+button with `"sets_modifier": "<name>"` is held (`momentary`) or
+toggled on (`toggle`). While a layer control answers a message,
+the primary-layer control on the same message stays silent — the
+second page replaces the first, never double-binds. The setter
+itself is consumed (it is a page key, not a performance control)
+and has no target and no layer of its own. Validation refuses a
+layer with no setter, an empty name, and a setter with a target.
+This is additive in format v1: maps without layers read exactly as
+before, and an old app reading a layered map refuses it (the
+layers share MIDI messages) and falls back to the generic path —
+safe, never half-applied.
 
 ### Target functions
 
@@ -93,7 +109,8 @@ The stable vocabulary is `FUNCTIONS` in `orb-controllers`:
 load_next`, `instrument.focus_next/focus_prev/focus_home/
 pattern_on_off/param`, `pattern.bank/select`, `voice.select`,
 `mixer.master/channel/mute_focused`, `fx.data/toggle`,
-`loop.toggle`, `live_notes/live_bend/live_mod/live_sustain`, `jog`.
+`loop.toggle`, `live_notes/live_transpose_latch/macro`,
+`live_bend/live_mod/live_sustain`, `jog`.
 `tempo.nudge` is a performance function (a momentary tempo push
 while playing live over the patterns), kept by Elton's decision
 (11/12 22:22 -03: "Mantém o nudge como função de performance") —
@@ -157,8 +174,10 @@ confidence. It is generated, never hand-edited:
   `verified`.
 - Forums/communities: credit + `unverified`/`community` as above.
 - Traktor .tsi community maps: mapping data converted by
-  `convert_traktor_tsi.py` (primary layer only — format v1 has no
-  modifier layers; DJ-only functions stay unbound). The BCD3000
+  `convert_traktor_tsi.py` (primary layer only for now — the
+  modifier-layer entries are counted and declared, not merged;
+  including them through the new layer support is a named
+  follow-up, since the .tsi source is not vendored). The BCD3000
   Traktor v3 variant ("Custom BCD3000 by srDomoKun 1.0", hosted at
   github.com/heritagelive/BCD3000TRAKTOR, tested on Traktor Pro 3
   and 4, no license stated) is `community` and keeps its own
@@ -168,6 +187,29 @@ confidence. It is generated, never hand-edited:
   (manufacturer manual table) are authored in
   `tools/controllers/make_bcd_maps.py`. The BCDs are ordinary market
   controllers in the library; no personal configuration is stored.
+- The ideal BCD3000 layout for the Reborn
+  (`behringer-bcd3000-reborn`, Elton 11/12 22:59 -03, same
+  generator): left side = instance A, right side = instance B, as
+  on the Live PA screen. PLAY per side, PITCH = the instance's
+  tempo, BEND = `tempo.nudge`; the EQ row is the side's focused
+  instrument (HIGH `cutoff`, MID `resonance`, LOW `decay` — the
+  drum/707 equivalents under the same param names), GAIN = the
+  instance volume, the volume fader = the focused channel level;
+  hotcues select patterns 1–3, SET LOOP loops, RELOOP retriggers,
+  SEARCH loads prev/next song; SYNC/CUE — DJ print with no DJ job —
+  cycle the side's focused instrument
+  (303-1 → 303-2 → 808 → 909 → 707) with their LEDs declared for
+  the app to light; the center FX knobs/buttons drive the focused
+  instrument's FX, ACTION taps tempo, CUE SELECT focuses the
+  instance; the crossfader and phones stay unbound, free for
+  Learn. KEY holds the `page2` layer: the EQ row becomes the
+  707/sampler row, PITCH becomes shuffle, hotcues select patterns
+  4–6, RELOOP/SET LOOP step the pattern bank, SCRATCH toggles the
+  transpose latch, PLAY stops, the jog selects voice/lane, and
+  the FX section becomes macros. Messages are the manual table
+  (`verified`); the layout is the project's own (GPL-3.0-only).
+  It keeps its own recognition name ("bcd3000 reborn"); the
+  default port name stays with the manual map.
 
 ## Integration point
 

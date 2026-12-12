@@ -451,6 +451,20 @@
    "confidence": "community"
   },
   {
+   "id": "behringer-bcd3000-reborn",
+   "name": "Behringer BCD3000 Reborn",
+   "manufacturer": "Behringer",
+   "model": "BCD3000 Reborn",
+   "kind": "controller",
+   "port_patterns": [
+    "bcd3000 reborn"
+   ],
+   "file": "maps/behringer-bcd3000-reborn.json",
+   "sha256": "e267a729e74c9a7fc30af1a66abf80b8d37e80673b359f658092e7f207966f55",
+   "controls": 92,
+   "confidence": "verified"
+  },
+  {
    "id": "behringer-bcd3000-traktor-v3",
    "name": "Behringer BCD3000 Traktor v3 (srDomoKun)",
    "manufacturer": "Behringer",

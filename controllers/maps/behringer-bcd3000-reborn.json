@@ -1,0 +1,1728 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "behringer-bcd3000-reborn",
+ "name": "Behringer BCD3000 Reborn",
+ "manufacturer": "Behringer",
+ "model": "BCD3000 Reborn",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "bcd3000 reborn"
+  ],
+  "usb": [
+   {
+    "vid": "0x1397",
+    "pid": "0x00bf"
+   }
+  ],
+  "any_channel": true
+ },
+ "source": {
+  "name": "Reborn 338 ideal BCD3000 layout (Elton, 11/12 22:59) on the Behringer manual MIDI table",
+  "url": "https://github.com/esaaraujo-lab/Reborn-338/tree/main/controllers",
+  "license": "GPL-3.0-only (layout); manufacturer documentation (mapping data)",
+  "credit": "Layout by the Reborn 338 project; messages from the Behringer BCD3000 manual table",
+  "confidence": "verified"
+ },
+ "controls": [
+  {
+   "id": "volume_a",
+   "label": "VOLUME A (focused level)",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instance": "a",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "volume_a_page2",
+   "label": "VOLUME A (focused filter)",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "filter",
+    "instance": "a",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "gain_a",
+   "label": "GAIN A (instance volume)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "gain_a_page2",
+   "label": "GAIN A (focused pan)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "param": "pan",
+    "instance": "a",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_low_a",
+   "label": "LOW A (focused decay)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "decay",
+    "instance": "a",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_mid_a",
+   "label": "MID A (focused resonance)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "resonance",
+    "instance": "a",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_high_a",
+   "label": "HIGH A (focused cutoff)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "cutoff",
+    "instance": "a",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_low_a_page2",
+   "label": "LOW A (707 decay)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "707",
+    "param": "decay"
+   }
+  },
+  {
+   "id": "eq_mid_a_page2",
+   "label": "MID A (707 resonance)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "707",
+    "param": "resonance"
+   }
+  },
+  {
+   "id": "eq_high_a_page2",
+   "label": "HIGH A (707 cutoff)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "707",
+    "param": "cutoff"
+   }
+  },
+  {
+   "id": "pitch_a",
+   "label": "PITCH A (instance tempo)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "pitch_a_page2",
+   "label": "PITCH A (shuffle)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "shuffle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "jog_a",
+   "label": "JOG A",
+   "type": "jog",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "relative",
+   "relative": "offset64",
+   "target": {
+    "function": "jog",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "jog_a_page2",
+   "label": "JOG A (voice/lane select)",
+   "type": "jog",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "relative",
+   "relative": "offset64",
+   "modifier": "page2",
+   "target": {
+    "function": "voice.select",
+    "instance": "a",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "play_a",
+   "label": "PLAY A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 18
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "play_a_page2",
+   "label": "PLAY A (stop)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "transport.stop",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "sync_a",
+   "label": "SYNC A (next instrument)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 20
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "cue_a",
+   "label": "CUE A (previous instrument)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 17
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "scratch_a",
+   "label": "SCRATCH A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "jog",
+    "instance": "a",
+    "param": "scratch"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 19
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "scratch_a_page2",
+   "label": "SCRATCH A (transpose latch)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "live_transpose_latch",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "nudge_down_a",
+   "label": "BEND - A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "down"
+   }
+  },
+  {
+   "id": "nudge_up_a",
+   "label": "BEND + A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "up"
+   }
+  },
+  {
+   "id": "load_prev_a",
+   "label": "SEARCH - A (load prev)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "load_next_a",
+   "label": "SEARCH + A (load next)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "pattern_on_off_a",
+   "label": "SET CUE A (pattern on/off)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "focus_home_a_page2",
+   "label": "SET CUE A (focus 303-1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "instrument.focus_home",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "retrigger_a",
+   "label": "RELOOP A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "bank_down_a_page2",
+   "label": "RELOOP A (pattern bank down)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.bank",
+    "instance": "a",
+    "param": "down"
+   }
+  },
+  {
+   "id": "loop_a",
+   "label": "SET LOOP A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 21
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "bank_up_a_page2",
+   "label": "SET LOOP A (pattern bank up)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.bank",
+    "instance": "a",
+    "param": "up"
+   }
+  },
+  {
+   "id": "hotcue_1_a",
+   "label": "HOTCUE 1 A (pattern 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 24
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "hotcue_4_a_page2",
+   "label": "HOTCUE 1 A (pattern 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 3
+   }
+  },
+  {
+   "id": "hotcue_2_a",
+   "label": "HOTCUE 2 A (pattern 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 24
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "hotcue_5_a_page2",
+   "label": "HOTCUE 2 A (pattern 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 4
+   }
+  },
+  {
+   "id": "hotcue_3_a",
+   "label": "HOTCUE 3 A (pattern 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 24
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "hotcue_6_a_page2",
+   "label": "HOTCUE 3 A (pattern 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 5
+   }
+  },
+  {
+   "id": "volume_b",
+   "label": "VOLUME B (focused level)",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instance": "b",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "volume_b_page2",
+   "label": "VOLUME B (focused filter)",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "filter",
+    "instance": "b",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "gain_b",
+   "label": "GAIN B (instance volume)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "gain_b_page2",
+   "label": "GAIN B (focused pan)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "param": "pan",
+    "instance": "b",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_low_b",
+   "label": "LOW B (focused decay)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "decay",
+    "instance": "b",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_mid_b",
+   "label": "MID B (focused resonance)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "resonance",
+    "instance": "b",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_high_b",
+   "label": "HIGH B (focused cutoff)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "param": "cutoff",
+    "instance": "b",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "eq_low_b_page2",
+   "label": "LOW B (707 decay)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "707",
+    "param": "decay"
+   }
+  },
+  {
+   "id": "eq_mid_b_page2",
+   "label": "MID B (707 resonance)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "707",
+    "param": "resonance"
+   }
+  },
+  {
+   "id": "eq_high_b_page2",
+   "label": "HIGH B (707 cutoff)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "707",
+    "param": "cutoff"
+   }
+  },
+  {
+   "id": "pitch_b",
+   "label": "PITCH B (instance tempo)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "pitch_b_page2",
+   "label": "PITCH B (shuffle)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "shuffle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "jog_b",
+   "label": "JOG B",
+   "type": "jog",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "relative",
+   "relative": "offset64",
+   "target": {
+    "function": "jog",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "jog_b_page2",
+   "label": "JOG B (voice/lane select)",
+   "type": "jog",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "relative",
+   "relative": "offset64",
+   "modifier": "page2",
+   "target": {
+    "function": "voice.select",
+    "instance": "b",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "play_b",
+   "label": "PLAY B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 10
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "play_b_page2",
+   "label": "PLAY B (stop)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "transport.stop",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "sync_b",
+   "label": "SYNC B (next instrument)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 12
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "cue_b",
+   "label": "CUE B (previous instrument)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 9
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "scratch_b",
+   "label": "SCRATCH B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "jog",
+    "instance": "b",
+    "param": "scratch"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 11
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "scratch_b_page2",
+   "label": "SCRATCH B (transpose latch)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "live_transpose_latch",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "nudge_down_b",
+   "label": "BEND - B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "down"
+   }
+  },
+  {
+   "id": "nudge_up_b",
+   "label": "BEND + B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "up"
+   }
+  },
+  {
+   "id": "load_prev_b",
+   "label": "SEARCH - B (load prev)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "load_next_b",
+   "label": "SEARCH + B (load next)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "pattern_on_off_b",
+   "label": "SET CUE B (pattern on/off)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "focus_home_b_page2",
+   "label": "SET CUE B (focus 303-1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "instrument.focus_home",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "retrigger_b",
+   "label": "RELOOP B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "bank_down_b_page2",
+   "label": "RELOOP B (pattern bank down)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.bank",
+    "instance": "b",
+    "param": "down"
+   }
+  },
+  {
+   "id": "loop_b",
+   "label": "SET LOOP B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 13
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "bank_up_b_page2",
+   "label": "SET LOOP B (pattern bank up)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.bank",
+    "instance": "b",
+    "param": "up"
+   }
+  },
+  {
+   "id": "hotcue_1_b",
+   "label": "HOTCUE 1 B (pattern 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 16
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "hotcue_4_b_page2",
+   "label": "HOTCUE 1 B (pattern 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 3
+   }
+  },
+  {
+   "id": "hotcue_2_b",
+   "label": "HOTCUE 2 B (pattern 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 16
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "hotcue_5_b_page2",
+   "label": "HOTCUE 2 B (pattern 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 4
+   }
+  },
+  {
+   "id": "hotcue_3_b",
+   "label": "HOTCUE 3 B (pattern 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 16
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "hotcue_6_b_page2",
+   "label": "HOTCUE 3 B (pattern 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 5
+   }
+  },
+  {
+   "id": "fx_data_1",
+   "label": "FX DATA 1 (focused FX)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "instance": "focused",
+    "instrument": "focused",
+    "index": 0
+   }
+  },
+  {
+   "id": "macro_1_page2",
+   "label": "FX DATA 1 (macro 1)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "macro",
+    "instance": "focused",
+    "index": 0
+   }
+  },
+  {
+   "id": "fx_data_2",
+   "label": "FX DATA 2 (focused FX)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "instance": "focused",
+    "instrument": "focused",
+    "index": 1
+   }
+  },
+  {
+   "id": "macro_2_page2",
+   "label": "FX DATA 2 (macro 2)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "macro",
+    "instance": "focused",
+    "index": 1
+   }
+  },
+  {
+   "id": "fx_data_3",
+   "label": "FX DATA 3 (focused FX)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "instance": "focused",
+    "instrument": "focused",
+    "index": 2
+   }
+  },
+  {
+   "id": "macro_3_page2",
+   "label": "FX DATA 3 (macro 3)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "macro",
+    "instance": "focused",
+    "index": 2
+   }
+  },
+  {
+   "id": "fx_data_4",
+   "label": "FX DATA 4 (focused FX)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "instance": "focused",
+    "instrument": "focused",
+    "index": 3
+   }
+  },
+  {
+   "id": "macro_4_page2",
+   "label": "FX DATA 4 (macro 4)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "macro",
+    "instance": "focused",
+    "index": 3
+   }
+  },
+  {
+   "id": "fx_toggle_1",
+   "label": "FX BUTTON 1 (focused FX)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instance": "focused",
+    "instrument": "focused",
+    "index": 0
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 6
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "macro_toggle_1_page2",
+   "label": "FX BUTTON 1 (macro 1 toggle)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "macro",
+    "instance": "focused",
+    "index": 0,
+    "param": "toggle"
+   }
+  },
+  {
+   "id": "fx_toggle_2",
+   "label": "FX BUTTON 2 (focused FX)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instance": "focused",
+    "instrument": "focused",
+    "index": 1
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 5
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "macro_toggle_2_page2",
+   "label": "FX BUTTON 2 (macro 2 toggle)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "macro",
+    "instance": "focused",
+    "index": 1,
+    "param": "toggle"
+   }
+  },
+  {
+   "id": "fx_toggle_3",
+   "label": "FX BUTTON 3 (focused FX)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instance": "focused",
+    "instrument": "focused",
+    "index": 2
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 4
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "macro_toggle_3_page2",
+   "label": "FX BUTTON 3 (macro 3 toggle)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary",
+   "modifier": "page2",
+   "target": {
+    "function": "macro",
+    "instance": "focused",
+    "index": 2,
+    "param": "toggle"
+   }
+  },
+  {
+   "id": "crossfader",
+   "label": "CROSSFADER (unbound: free for Learn)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "phones_mix",
+   "label": "PHONES MIX (unbound)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "key_page2",
+   "label": "KEY (hold: page 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary",
+   "sets_modifier": "page2",
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 25
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "action_tap",
+   "label": "ACTION (tap tempo)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 3
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "focus_a",
+   "label": "CUE SELECT A (focus instance A)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.focus",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 2
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "focus_b",
+   "label": "CUE SELECT B (focus instance B)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.focus",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 1
+    },
+    "on": 127,
+    "off": 0
+   }
+  }
+ ]
+}
