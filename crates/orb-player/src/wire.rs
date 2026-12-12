@@ -375,6 +375,7 @@ mod c {
     pub const SAMPLER_REVERB: u8 = 39;
     pub const LIVE_CONTROL: u8 = 40;
     pub const STUDIO_PARAM: u8 = 41;
+    pub const LIVE_HIT: u8 = 42;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -499,6 +500,16 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
                     w.bool(on);
                 }
             }
+        }
+        Command::LiveHit {
+            device,
+            note,
+            velocity,
+        } => {
+            w.u8(c::LIVE_HIT);
+            w.device(*device);
+            w.u8(*note);
+            w.u8(*velocity);
         }
         Command::Gate { device, gate } => {
             w.u8(c::GATE);
@@ -808,6 +819,11 @@ fn read_command(r: &mut Rd) -> R<Command> {
                 5 => LiveControl::ContinuousVelocity(r.bool()?),
                 _ => return Err(Malformed),
             },
+        },
+        c::LIVE_HIT => Command::LiveHit {
+            device: r.device()?,
+            note: r.u8()?,
+            velocity: r.u8()?,
         },
         c::GATE => Command::Gate {
             device: r.device()?,
@@ -1480,6 +1496,11 @@ mod tests {
             Command::LiveControl {
                 device: Device::Tr909,
                 control: LiveControl::ContinuousVelocity(true),
+            },
+            Command::LiveHit {
+                device: Device::Tr909,
+                note: 36,
+                velocity: 112,
             },
             Command::Gate {
                 device: Device::Tr808,

@@ -1,48 +1,21 @@
-//! Live PA — the live performance library (Elton, 10/12/2026): two
-//! Reborn instances side by side, each a full rack, synced by MIDI
-//! Clock and driven by MIDI controllers and MIDI Learn.
+//! Live PA — performance ao vivo com duas instâncias completas do
+//! Reborn, uma de cada lado, em skin Clássica (Elton, 11/12/2026).
+//! Sem interface de DJ: nada de Auto Mix, cue, EQ de deck, playlist ou
+//! waveform. As duas instâncias tocam sincronizadas (mestre/escrava,
+//! razão 0.5/1/2, entrada quantizada ao compasso), controladoras e
+//! teclados MIDI atuam por instrumento pelo núcleo compartilhado
+//! `orb_player::live` — o mesmo do standalone, pela regra de paridade —
+//! e o MIDI Learn é funcional e persistente.
 //!
-//! It reuses the engine, it does not rewrite it: `orb-engine` renders the
-//! songs, `orb-player` plays them live (one `Player` per instance, one cpal
-//! stream, the second instance handed over through the `DjSlot`, mixed at
-//! a fixed center — both instances always audible, no crossfader),
-//! `orb-cli` loads songs and mods, `rbs` parses the songs.
-//!
-//! The app itself is the separate `orb-live` crate (the `/live/` route).
-//! This crate is its library: `performance` (the two instances, their
-//! audio and the tempo/sync model), `deck` (the instance model),
-//! `midi` (the MIDI Clock sync and the BCD map), `devices` (the
-//! plug-and-play device library), `bcd` (the BCD focus, FX bank and
-//! LEDs), `catalog` (the online song catalog), `wave` (the overview
-//! waveform — a thin strip per instance, pre-computed at load), `playlist` (the
-//! operator's playlist, saved as JSON), `rec` (the Rec engine: the mixed
-//! output of both instances to a WAV file, native only).
-//!
-//! The old two-deck DJ app (`/live-pa/`) is gone (D-LIVE-1, Elton,
-//! 10/12/2026: "Substitui o antigo pelo Live PA novo") — its route
-//! redirects to `/live/`.
-//!
-//! What the old DJ app taught this library (kept here as design):
-//! - Deck B's commands went into a `Link` backlog nobody ever flushed, so deck B loaded but never
-//!   played and its pitch and SYNC did nothing. This library sends every command straight to the
-//!   instance's `Player` — there is no intermediate backlog to forget. The
-//!   `both_instances_render_sound` test proves both instances render sound.
-//! - SYNC was a dead button twice over: the commands never arrived, and the drain re-sent the
-//!   song's own tempo in the same frame. Here sync is a mechanism, never a button: an instance
-//!   locks to the master tempo on load and follows it (MIDI clock on native), with double/half BPM.
-//! - A failed mod download dropped the whole song. Here the song loads with the Standard kit and a
-//!   visible warning (Elton's order, 09/12 10:12).
-//! - The waveform was a thin bar at load. The whole Wave was pre-computed at load (F7's
-//!   `WavePrecompute`, ported to `wave.rs`) — the Live PA draws it as a thin strip per instance
-//!   (Elton 10/12: a thin wave per instance), stepped a slice per frame from `load_instance`.
+//! Módulos: `performance` (as duas instâncias, áudio, sync, rig),
+//! `instance` (modelo de instância e matemática do sync), `midi` (portas
+//! com identidade + persistência versionada), `catalog` (catálogo
+//! online com fallback Standard), `rec` (gravação neutra do mix,
+//! nativa).
 
-pub mod bcd;
 pub mod catalog;
-pub mod deck;
-pub mod devices;
+pub mod instance;
 pub mod midi;
 pub mod performance;
-pub mod playlist;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rec;
-pub mod wave;

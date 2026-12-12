@@ -1967,6 +1967,11 @@ impl Panel {
 
     // ---- toggles and presses ------------------------------------------------------------
 
+    /// Set a toggle-like control's stored state (the live MIDI path).
+    pub fn set_toggle(&mut self, id: &str, on: bool) {
+        self.toggles.insert(id.to_string(), on);
+    }
+
     /// The on/off state of a toggle-like control.
     pub fn toggle_on(&self, id: &str) -> bool {
         let (sec, name) = id.split_once('.').unwrap_or((id, ""));

@@ -6,38 +6,38 @@
      worklet_url): the worklet starts the audio, the app runs in the canvas.
      The loading screen is removed by this page once the app has started —
      unlike the main app, Live PA does not hide it itself. -->
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Live PA — Reborn 338</title>
 <!-- the landing page's icons and the logo plate (site/index.html), copied by scripts/build-live-web.sh -->
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #141518; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #7a7060; }
   #live-canvas { display: block; width: 100%; height: 100%; }
   /* The loading screen: opaque, above the canvas, takes every click until
      this page removes it once the app has started. */
   #live-loading {
-    position: absolute; inset: 0; z-index: 10; background: #141518;
+    position: absolute; inset: 0; z-index: 10; background: #e8e2d4;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; color: #b8d8c0; font: 14px system-ui, sans-serif; cursor: progress;
+    gap: 14px; color: #3a352c; font: 14px system-ui, sans-serif; cursor: progress;
   }
   /* The loading screen's logo: the approved Reborn 338 plate (site/img/
      logo-reborn-338-phoenix.webp, copied by scripts/build-live-web.sh).
      Capped so it fits a phone held upright. */
   #live-loading-logo { width: min(420px, 86vw); height: auto; display: block; }
-  #live-loading-track { width: 260px; height: 6px; background: #333; border-radius: 3px; }
+  #live-loading-track { width: 260px; height: 6px; background: #c9c0aa; border-radius: 3px; }
   #live-loading-bar { width: 0%; height: 100%; background: #f0a030; border-radius: 3px; }
   #live-error {
-    display: none; position: absolute; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.6);
+    display: none; position: absolute; inset: 0; z-index: 20; background: rgba(60, 54, 44, 0.55);
     align-items: center; justify-content: center;
   }
   #live-error.shown { display: flex; }
   #live-error > div {
-    max-width: 36em; background: #2b2b2b; color: #e6e6e6; border: 1px solid #555;
+    max-width: 36em; background: #f2eee2; color: #2e2a22; border: 1px solid #a99e86;
     border-radius: 6px; padding: 1.2em 1.4em; font: 14px system-ui, sans-serif;
   }
   #live-error h1 { font-size: 15px; margin: 0 0 0.8em; }
@@ -51,13 +51,13 @@
   <img id="live-loading-logo" src="img/logo-reborn-338-phoenix.webp" width="2736" height="912"
        alt="Live PA, the live performance app of Reborn 338">
   <div id="live-loading-track"><div id="live-loading-bar"></div></div>
-  <div id="live-loading-text">Loading...</div>
+  <div id="live-loading-text">Carregando…</div>
 </div>
 <div id="live-error" role="alertdialog" aria-labelledby="live-error-title">
   <div>
     <h1 id="live-error-title">Live PA</h1>
     <p id="live-error-text"></p>
-    <button id="live-error-reload">Reload</button>
+    <button id="live-error-reload">Recarregar</button>
   </div>
 </div>
 <script type="module">
@@ -81,7 +81,7 @@ async function fetchModule(url) {
   if (!r.ok) throw new Error(`${url}: ${r.status} ${r.statusText}`);
   const total = Number(r.headers.get("content-length")) || 0;
   if (!r.body || !total) {
-    progress("Downloading");
+    progress("Baixando");
     return await r.arrayBuffer();
   }
   // (a compressed response's content-length is the compressed size: the share is a guess then)
@@ -93,7 +93,7 @@ async function fetchModule(url) {
     if (done) break;
     chunks.push(value);
     got += value.length;
-    progress("Downloading", Math.min(1, got / total));
+    progress("Baixando", Math.min(1, got / total));
   }
   const bytes = new Uint8Array(got);
   let at = 0;
@@ -103,7 +103,7 @@ async function fetchModule(url) {
 
 try {
   const wasm = await fetchModule(new URL("pkg/orb_live_bg.wasm", import.meta.url));
-  progress("Starting");
+  progress("Iniciando");
   await init({ module_or_path: wasm });
   // the app shows its own steps from here; this page removes the loading
   // screen once the app has started (Live PA does not hide it itself)
@@ -112,7 +112,7 @@ try {
 } catch (e) {
   console.error(e);
   $("live-loading")?.remove();
-  showError("Live PA could not start: " + e);
+  showError("O Live PA não conseguiu iniciar: " + e);
 }
 </script>
 </body>

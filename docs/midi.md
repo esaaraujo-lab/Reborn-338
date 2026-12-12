@@ -106,6 +106,61 @@ the defaults of the three shifted fields are [G]. On the test machine the MIDI s
   `docs/standard_midi_mapping.md` section 7): task-189.
 - **Differences from the original**: `docs/standard_midi_mapping.md` section 10.
 
+## 3.1 The shared live core: standalone, Live PA and the P0+P1 behaviour
+
+Elton's parity rules (11/12/2026): every Live PA function that fits one
+instance also exists in the standalone, a fix on one side reflects on
+the other, and the P0+P1+P2 live improvements exist in every app where
+they fit. The mechanism is one shared core,
+`crates/orb-player/src/live.rs` (`LiveRig`): the standalone runs it
+with one instance, the Live PA with two, so routing, Learn and
+playing-over-the-patterns cannot diverge.
+
+- **Sources.** Input is source-aware: each port keeps its name, its own
+  parser and a persisted role (BCD3000/BCD2000/keyboard/controller/
+  clock) and destination (Focus, A, B, channels 1-10; standalone 1-5).
+  The BCD map only fires from a BCD-role port on channel 1; a generic
+  keyboard's note 18 is a note, never Play. Channels 1-5 address
+  instance A (303-1, 303-2, 808, 909, 707), 6-10 instance B. Program
+  Change 0-9 switches the focused instrument, 32-63 selects a pattern.
+  Held notes are tracked by port/channel/note, so a note-off returns to
+  its origin instance/instrument even after the focus moves, and an
+  unplugged source releases what it held.
+- **Playing together (P0+P1 per instance).** Modes Song/Latch/Gate/Note.
+  In Song, a held 303 note transposes the playing pattern (root 36,
+  ±24, last note wins, optional latch), 808/909 notes hit over the
+  pattern (`Command::LiveHit`, inert until sent) and 707 notes audition
+  their lane over the pattern. Section CCs act on the routed
+  instrument (CC74/71/75 cutoff/resonance/decay on a 303, CC7/CC10
+  section level/pan, the section's Standard knobs); pitch bend (±2 or
+  ±12), mod wheel, aftertouch and CC64 sustain act even with Remote
+  off. Continuous velocity is optional; the binary accent threshold
+  (100) stays the default.
+- **Learn (P2 design).** A binding saves source, channel, trigger
+  (CC or note/pad), kind (knob with soft takeover that re-arms when the
+  panel moves the value, or button acting on the press) and target
+  naming instance + instrument/control. A learned message is consumed
+  (it does not also trigger the BCD map or a note). Removal/clear
+  persist immediately; files load entry by entry, so one invalid
+  binding never drops the map, and pre-correction files migrate.
+- **Live PA sync.** One master (selectable), one slave: only the slave
+  is ever synced. The slave follows at a preserved ratio (0.5/1/2) with
+  its deliberate pitch offset; phase is modulo one bar (768 ticks),
+  entry/exit are quantized to the other instance's next bar, both
+  stopped start together, the master stopping stops both, and a rare
+  phase correction (>8 ticks, at most once per bar) is the safety net.
+  There is no Re-sync button; the synced LED means phase locked. An
+  external MIDI Clock drives the master (tempo/Play/Stop/Locate/
+  Position, 500 ms timeout) and the slave follows the internal lock.
+  Clock out is not implemented (Decide).
+- **707/Studio completeness.** Loading a song in either app applies
+  SMPL/RACK/RFXD/BCSH through `orb_ui::studio::StudioState` and sends
+  lane samples (empty lanes cleared) plus the settings box, so the 707
+  is never silently empty. The Live PA draws the literal Classic skin
+  per instance plus a compact 707 strip (Classic has no 707 row).
+- **Web.** `/live/` has no Web MIDI and no recording; the two instances
+  still sync to each other. The page and the app say so.
+
 ## 4. Live play: notes that sound a device (task-183)
 
 **The original plays no device from MIDI notes**: not the two 303s, not the 808, not the 909.
@@ -478,3 +533,17 @@ shuffle 0..127, the panel's Shuffle knob when the clip is made), and every 303 g
 ticks late. Note mode plays notes when they come and has no shuffle of its own, so a straight
 clip would lose the groove. A host's own swing can still be applied to a pattern saved without
 Shuffle.
+
+
+### Scanner de dispositivos e gerador automático de mapa
+
+O Live PA e o standalone escaneiam os dispositivos MIDI conectados e
+mostram o estado do mapa de cada um: mapa conhecido (embutido, e os do
+repositório de controladoras quando a biblioteca ligar), mapa salvo na
+instância, ou sem mapa. **Testar mapa** escuta o dispositivo e mostra o
+que chega. Com problema no mapa, ou dispositivo desconhecido, o
+**gerador automático** guia o usuário controle a controle (Play/Stop,
+foco de cada instrumento, volume, BPM master, cutoff da 303-1): mover
+o controle captura o CC/nota. O mapa gerado é salvo na instância (o
+mesmo mapa do MIDI Learn) e pode ser exportado como arquivo
+`.rebornmap` (texto, um binding por linha) e importado em outro Reborn.

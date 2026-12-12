@@ -182,6 +182,9 @@ impl Catalog {
 /// back to Standard (shown on the status line, never a modal that blocks
 /// the song).
 pub struct LoadedSong {
+    /// The parsed document, kept whole: SMPL/RACK/RFXD/BCSH ride in it,
+    /// and dropping it was what left the 707/Studio empty in Live PA.
+    pub source: rbs::Song,
     pub song: Song,
     pub samples: Option<Arc<SampleSet>>,
     pub warning: Option<String>,
@@ -206,6 +209,7 @@ pub async fn load_catalog_song(
     let mod_name = engine_song.mod_name.clone();
     if mod_name == orb_cli::mods::STANDARD {
         return Ok(LoadedSong {
+            source: rbs.clone(),
             song: engine_song,
             samples: Some(builtin),
             warning: None,
@@ -213,10 +217,11 @@ pub async fn load_catalog_song(
     }
     let Some(m) = catalog.mod_for(&mod_name) else {
         return Ok(LoadedSong {
+            source: rbs.clone(),
             song: engine_song,
             samples: Some(builtin),
             warning: Some(format!(
-                "The mod \"{mod_name}\" is not in the catalog; the built-in kit plays."
+                "O mod \"{mod_name}\" não está no catálogo; toca o kit Standard."
             )),
         });
     };
@@ -245,10 +250,11 @@ pub async fn load_catalog_song(
                 Ok(s) => Some(Arc::new(s)),
                 Err(orb_cli::Fail(_, m)) => {
                     return Ok(LoadedSong {
+                        source: rbs.clone(),
                         song: engine_song,
                         samples: Some(builtin),
                         warning: Some(format!(
-                            "The mod \"{mod_name}\" failed to load ({m}); the built-in kit plays."
+                            "O mod \"{mod_name}\" falhou ao carregar ({m}); toca o kit Standard."
                         )),
                     });
                 }
@@ -256,15 +262,17 @@ pub async fn load_catalog_song(
         }
         Err(e) => {
             return Ok(LoadedSong {
+                source: rbs.clone(),
                 song: engine_song,
                 samples: Some(builtin),
                 warning: Some(format!(
-                    "The mod \"{mod_name}\" failed to download ({e}); the built-in kit plays."
+                    "O mod \"{mod_name}\" falhou ao baixar ({e}); toca o kit Standard."
                 )),
             });
         }
     };
     Ok(LoadedSong {
+        source: rbs.clone(),
         song: engine_song,
         samples,
         warning: None,

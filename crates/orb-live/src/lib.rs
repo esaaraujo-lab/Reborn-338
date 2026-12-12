@@ -1,16 +1,12 @@
-//! Live PA — the live performance app: two Reborn instances (each a
-//! full rack, its own song/mod), MIDI Sync (MIDI clock), MIDI Learn and
-//! a controller map. Not DJ mode: no decks, no crossfader, no radio.
-//!
-//! The two instances, their audio and the tempo/sync model live in
-//! `orb-live-pa` as a library (`performance`, `deck`, `midi`, `bcd`,
-//! `catalog`, `library`, `wave`); this crate is the app around them:
-//! the window, the header, the transport, the Learn UI and the map.
-//!
-//! The web route (`/live/`) is Pages integration work, not this
-//! crate's: `web::start_live` is the entry the page calls.
+//! Live PA — performance ao vivo com duas instâncias completas do
+//! Reborn em skin Clássica, uma de cada lado, sincronizadas, com MIDI
+//! por instrumento, MIDI Learn e tocar junto com os patterns. Sem
+//! interface de DJ. A biblioteca é `orb-live-pa`; aqui fica a janela.
+//! A rota web (`/live/`) entra por `web::start_live` e não promete
+//! Web MIDI nem Rec.
 
 pub mod app;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod learn;
 
 #[cfg(target_arch = "wasm32")]

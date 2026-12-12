@@ -1,9 +1,11 @@
-//! Options > MIDI... (task-195): the standalone app's MIDI settings window — ports, sync,
-//! the mapping channel, Learn and the adaptive anchors (D2, D5–D8).
+//! Options > MIDI: portas e fontes (papel/destino por porta), tocar ao
+//! vivo (foco, modo Song/Latch/Gate/Note, rodas/pedal), sync/remote e
+//! MIDI Learn — o mesmo desenho do Live PA, numa instância só.
 
 use egui::{ComboBox, Context, DragValue, Id, Key, Modifiers};
+use orb_engine::frame::LiveModTarget;
 use orb_engine::song::Device;
-use orb_player::midi::{LearnTarget, LearnedBinding, LearnedTarget, LiveDevice};
+use orb_player::live::{Destination, LearnKind, LearnTarget, LiveInstrument, LiveMode, SourceRole};
 
 use crate::app::App;
 use crate::layout::DIALOG_MARGIN;
@@ -11,51 +13,40 @@ use crate::link::controls;
 use crate::midi::MidiRuntime;
 use crate::settings::{MidiSettings, device_name};
 
-/// The id of the window of an open (`App::midi_serial`).
 pub fn midi_window_id(serial: u32) -> Id {
     Id::unique(("orb_midi_window", serial))
 }
 
-/// The five devices a note can anchor to, in channel order (D2).
-const LIVE_DEVICES: [LiveDevice; 5] = [
-    LiveDevice::Tb303_1,
-    LiveDevice::Tb303_2,
-    LiveDevice::Tr808,
-    LiveDevice::Tr909,
-    LiveDevice::Sampler,
-];
-
-/// A live device's name for the window.
-fn live_device_name(device: LiveDevice) -> &'static str {
-    match device {
-        LiveDevice::Tb303_1 => "303-1",
-        LiveDevice::Tb303_2 => "303-2",
-        LiveDevice::Tr808 => "808",
-        LiveDevice::Tr909 => "909",
-        LiveDevice::Sampler => "Sampler",
-    }
-}
-
-/// Whether Learn binds a knob, a button or a note anchor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum LearnKind {
+enum LearnPick {
     Knob,
     Button,
     Anchor,
 }
 
-/// What the window remembers between frames: the Learn target the user picked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TargetPick {
+    Panel,
+    Studio707,
+    Play,
+    Stop,
+    Focus,
+    Mode,
+    MasterGain,
+    MasterTempo,
+    Shuffle,
+}
+
 #[derive(Clone, Debug)]
 pub struct MidiUi {
-    /// Whether Learn binds a knob, a button or a note anchor.
-    learn_kind: LearnKind,
-    /// The device the Param target binds to.
+    learn_pick: LearnPick,
+    target_pick: TargetPick,
     param_device: Device,
-    /// The control the Param target binds to (a name of [`controls`]).
     param_control: String,
-    /// The device the Anchor target binds to.
-    anchor_device: LiveDevice,
-    /// The learnable controls, by device: (device, [(name, ctrl)]), names sorted.
+    studio_byte: usize,
+    anchor_instrument: LiveInstrument,
+    focus_instrument: LiveInstrument,
+    mode_pick: LiveMode,
     controls: Vec<(Device, Vec<(String, u8)>)>,
 }
 
@@ -67,17 +58,19 @@ impl Default for MidiUi {
             .and_then(|(d, cs)| cs.first().map(|(n, _)| (*d, n.clone())))
             .unwrap_or((Device::Tb303_1, String::new()));
         Self {
-            learn_kind: LearnKind::Knob,
+            learn_pick: LearnPick::Knob,
+            target_pick: TargetPick::Panel,
             param_device,
             param_control,
-            anchor_device: LiveDevice::Tb303_1,
+            studio_byte: 3,
+            anchor_instrument: LiveInstrument::Tb303_1,
+            focus_instrument: LiveInstrument::Tb303_1,
+            mode_pick: LiveMode::Song,
             controls,
         }
     }
 }
 
-/// The learnable controls, by device: the panel's controls ([`controls`]) inverted, devices
-/// sorted by name and each device's controls sorted by name.
 fn learnable_controls() -> Vec<(Device, Vec<(String, u8)>)> {
     let mut by_device: Vec<(Device, Vec<(String, u8)>)> = Vec::new();
     for (name, (device, ctrl)) in controls() {
@@ -93,39 +86,7 @@ fn learnable_controls() -> Vec<(Device, Vec<(String, u8)>)> {
     by_device
 }
 
-/// A learned target's text for the window: the control's name and its kind.
-fn target_text(target: LearnedTarget, controls: &[(Device, Vec<(String, u8)>)]) -> String {
-    if let LearnedTarget::Dj(control) = target {
-        return format!("DJ {} (knob)", control.name());
-    }
-    let (device, ctrl, kind) = match target {
-        LearnedTarget::Knob { device, ctrl } => (device, ctrl, "knob"),
-        LearnedTarget::Button { device, ctrl } => (device, ctrl, "button"),
-        LearnedTarget::Dj(_) => unreachable!(),
-    };
-    let name = controls
-        .iter()
-        .find(|(d, _)| *d == device)
-        .and_then(|(_, cs)| cs.iter().find(|(_, c)| *c == ctrl))
-        .map(|(n, _)| n.as_str());
-    match name {
-        Some(n) => format!("{n} ({kind})"),
-        None => format!("{}:{ctrl} ({kind})", device_name(device)),
-    }
-}
-
-/// A binding Learn just made, for the window's "last learned" field.
-fn binding_text(b: LearnedBinding, controls: &[(Device, Vec<(String, u8)>)]) -> String {
-    match b {
-        LearnedBinding::Cc { cc, target } => format!("CC {cc} → {}", target_text(target, controls)),
-        LearnedBinding::Anchor { device, note } => {
-            format!("{} anchor = note {note}", live_device_name(device))
-        }
-    }
-}
-
 impl App {
-    /// Options > MIDI...
     pub fn show_midi(&mut self) {
         if !self.midi_open {
             self.midi_serial += 1;
@@ -135,19 +96,14 @@ impl App {
         self.midi_open = true;
     }
 
-    /// The id of the window now (for tests).
     pub fn midi_id(&self) -> Id {
         midi_window_id(self.midi_serial)
     }
 
-    /// Whether the window is open.
     pub fn midi_is_open(&self) -> bool {
         self.midi_open
     }
 
-    /// Draws the window when it is open. Escape and the close button close it. Settings
-    /// changes apply at once (through [`App::set_midi_settings`]); Learn binds go through the
-    /// runtime and are persisted by the App after the next tick.
     pub fn midi_ui(&mut self, ctx: &Context) {
         if !self.midi_open {
             return;
@@ -159,8 +115,6 @@ impl App {
         let mut open = true;
         let id = self.midi_id();
         let screen = ctx.content_rect();
-        // take the pieces the window needs, so the borrow checker sees them apart; they go
-        // back before any settings apply (which reconfigures the runtime)
         let mut ui_state = std::mem::take(&mut self.midi_ui);
         let mut settings = self.settings.midi.clone();
         let mut midi = std::mem::take(&mut self.midi);
@@ -178,13 +132,13 @@ impl App {
                     .auto_shrink([true, true])
                     .max_height((screen.height() - 2.0 * DIALOG_MARGIN - 50.0).max(60.0))
                     .show(ui, |ui| {
-                        ports_ui(ui, &mut settings, midi.as_ref(), &mut changed);
+                        ports_ui(ui, &mut settings, midi.as_mut(), &mut changed);
                         ui.separator();
-                        sync_ui(ui, &mut settings, &mut changed);
+                        live_ui(ui, &mut settings, midi.as_mut(), &mut changed);
                         ui.separator();
-                        remote_ui(ui, &mut settings, &mut changed);
+                        sync_remote_ui(ui, &mut settings, &mut changed);
                         ui.separator();
-                        learn_ui(ui, &mut ui_state, midi.as_mut());
+                        learn_ui(ui, &mut ui_state, midi.as_mut(), &mut changed);
                     });
             });
         self.midi_ui = ui_state;
@@ -198,38 +152,154 @@ impl App {
     }
 }
 
-/// The window's Ports section: the input port (Auto, else a chosen real port; the active one
-/// is shown) and the output port (Virtual Out, else a chosen real port).
 fn ports_ui(
     ui: &mut egui::Ui,
     settings: &mut MidiSettings,
-    midi: Option<&MidiRuntime>,
+    mut midi: Option<&mut MidiRuntime>,
     changed: &mut bool,
 ) {
-    ui.heading("Ports");
-    let active = match midi {
-        Some(m) if m.input_open() => match m.active_input_port() {
-            Some(name) => name.to_string(),
-            None => "Virtual In".to_string(),
-        },
-        Some(_) => "(closed)".to_string(),
-        None => "(no MIDI)".to_string(),
-    };
-    ui.label(format!("Input (active: {active})"));
-    if ui.radio(settings.input_port.is_none(), "Auto").clicked() {
+    ui.heading("Scanner de dispositivos");
+    ui.label("Todas as portas de entrada abrem; cada fonte tem papel, destino e o estado do mapa. Problema no mapa ou dispositivo desconhecido: gere o mapa automático, salve na instância e exporte o arquivo.");
+    if ui
+        .radio(settings.input_port.is_none(), "Todas as portas")
+        .clicked()
+    {
         settings.input_port = None;
         *changed = true;
     }
     for port in MidiRuntime::input_ports() {
         if ui
-            .radio(settings.input_port.as_deref() == Some(port.as_str()), &port)
+            .radio(
+                settings.input_port.as_deref() == Some(port.as_str()),
+                format!("Só: {port}"),
+            )
             .clicked()
         {
             settings.input_port = Some(port);
             *changed = true;
         }
     }
-    ui.label("Output");
+    if let Some(midi) = &mut midi {
+        for name in midi.active_inputs() {
+            let mut config = midi.source_config(&name);
+            ui.horizontal(|ui| {
+                ui.label(&name);
+                let mut role = config.role;
+                ComboBox::from_id_salt(("role", &name))
+                    .selected_text(role.name())
+                    .show_ui(ui, |ui| {
+                        for r in SourceRole::ALL {
+                            ui.selectable_value(&mut role, r, r.name());
+                        }
+                    });
+                let mut destination = config.destination;
+                ComboBox::from_id_salt(("dest", &name))
+                    .selected_text(destination.name(1))
+                    .show_ui(ui, |ui| {
+                        for d in MidiRuntime::destination_options() {
+                            ui.selectable_value(&mut destination, d, d.name(1));
+                        }
+                    });
+                if role != config.role || destination != config.destination {
+                    config.role = role;
+                    config.destination = destination;
+                    settings.sources.insert(name.clone(), config.code());
+                    midi.set_source(config);
+                    *changed = true;
+                }
+            });
+        }
+    }
+    if let Some(midi) = &mut midi {
+        for name in midi.active_inputs() {
+            let config = midi.source_config(&name);
+            let learned = midi
+                .rig
+                .learn
+                .bindings
+                .iter()
+                .filter(|b| b.source == name)
+                .count();
+            let status = orb_player::live::map_status(config.role, learned);
+            ui.group(|ui| {
+                ui.label(format!("{name} · {}", status.label()));
+                ui.horizontal_wrapped(|ui| {
+                    let testing = midi.test_source.as_deref() == Some(name.as_str());
+                    if ui.selectable_label(testing, "Testar mapa").clicked() {
+                        midi.test_source = if testing { None } else { Some(name.clone()) };
+                    }
+                    if ui.button("Gerar mapa automático").clicked() {
+                        midi.generator =
+                            Some(orb_player::live::MapGenerator::new(name.clone(), 0, 1));
+                    }
+                    if learned > 0 && ui.button("Exportar mapa…").clicked() {
+                        let bindings: Vec<_> = midi
+                            .rig
+                            .learn
+                            .bindings
+                            .iter()
+                            .filter(|b| b.source == name)
+                            .cloned()
+                            .collect();
+                        if let Some(path) = rfd::FileDialog::new()
+                            .add_filter("Mapa MIDI do Reborn", &["rebornmap"])
+                            .set_file_name(format!("{name}.rebornmap"))
+                            .save_file()
+                        {
+                            let _ = std::fs::write(
+                                path,
+                                orb_player::live::export_map(&name, &bindings),
+                            );
+                        }
+                    }
+                });
+            });
+        }
+        if ui.button("Importar mapa…").clicked()
+            && let Some(path) = rfd::FileDialog::new()
+                .add_filter("Mapa MIDI do Reborn", &["rebornmap"])
+                .pick_file()
+            && let Ok(text) = std::fs::read_to_string(path)
+        {
+            for binding in orb_player::live::import_map(&text) {
+                midi.rig.learn.bind(binding);
+            }
+            *changed = true;
+        }
+        if let Some(generator) = &midi.generator {
+            ui.group(|ui| {
+                ui.label(format!(
+                    "Gerar mapa automático — {} · passo {} de {} · {} capturados",
+                    generator.source,
+                    (generator.step + 1).min(generator.steps.len()),
+                    generator.steps.len(),
+                    generator.captured.len()
+                ));
+                if let Some(step) = generator.current() {
+                    ui.heading(&step.label);
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                if midi.generator.as_ref().is_some_and(|g| !g.done())
+                    && ui.button("Pular").clicked()
+                    && let Some(generator) = &mut midi.generator
+                {
+                    generator.skip();
+                }
+                if midi.generator.as_ref().is_some_and(|g| g.done())
+                    && ui.button("Salvar mapa na instância").clicked()
+                    && let Some(generator) = midi.generator.take()
+                {
+                    generator.apply(&mut midi.rig.learn);
+                    *changed = true;
+                }
+                if ui.button("Cancelar gerador").clicked() {
+                    midi.generator = None;
+                }
+            });
+        }
+    }
+    ui.label("Saída (clock master)");
     if ui
         .radio(settings.output_port.is_none(), "Virtual Out")
         .clicked()
@@ -251,19 +321,144 @@ fn ports_ui(
     }
 }
 
-/// The window's Sync section: the slave and master toggles and the clock offset/delay (D8).
-fn sync_ui(ui: &mut egui::Ui, settings: &mut MidiSettings, changed: &mut bool) {
-    ui.heading("Sync");
+fn live_ui(
+    ui: &mut egui::Ui,
+    settings: &mut MidiSettings,
+    midi: Option<&mut MidiRuntime>,
+    changed: &mut bool,
+) {
+    ui.heading("Tocar ao vivo");
+    let mut live = settings.live_settings();
+    ui.horizontal(|ui| {
+        ui.label("Foco:");
+        if let Some(midi) = midi {
+            for instrument in LiveInstrument::ALL {
+                if ui
+                    .selectable_label(midi.focus() == instrument, instrument.name())
+                    .clicked()
+                {
+                    midi.set_focus(instrument);
+                }
+            }
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Modo:");
+        for mode in LiveMode::ALL {
+            if ui
+                .selectable_label(live.mode == mode, mode.name())
+                .clicked()
+            {
+                live.mode = mode;
+                settings.set_live_settings(live);
+                *changed = true;
+            }
+        }
+    });
+    ui.label("Song: nota segurada transpoe a 303; bateria/707 disparam sobre o pattern.");
+    let mut flags_changed = false;
+    flags_changed |= ui
+        .checkbox(&mut live.omni_focus, "Teclado segue o foco (omni)")
+        .changed();
+    flags_changed |= ui
+        .checkbox(
+            &mut live.transpose_latch,
+            "Transpose fica ao soltar (latch)",
+        )
+        .changed();
+    flags_changed |= ui
+        .checkbox(
+            &mut live.continuous_velocity,
+            "Velocidade contínua da bateria",
+        )
+        .changed();
+    if flags_changed {
+        settings.set_live_settings(live);
+        *changed = true;
+    }
+    ui.horizontal(|ui| {
+        ui.label("Pitch bend:");
+        for range in [2u8, 12] {
+            if ui
+                .selectable_label(live.bend_range == range, format!("±{range}"))
+                .clicked()
+            {
+                live.bend_range = range;
+                settings.set_live_settings(live);
+                *changed = true;
+            }
+        }
+    });
+    let targets = [
+        (LiveModTarget::Cutoff, "Cutoff"),
+        (LiveModTarget::Resonance, "Resonance"),
+        (LiveModTarget::EnvMod, "Env Mod"),
+        (LiveModTarget::Decay, "Decay"),
+        (LiveModTarget::Accent, "Accent"),
+    ];
+    ui.horizontal(|ui| {
+        ui.label("Mod wheel:");
+        for (target, name) in targets {
+            if ui
+                .selectable_label(live.mod_target == target, name)
+                .clicked()
+            {
+                live.mod_target = target;
+                settings.set_live_settings(live);
+                *changed = true;
+            }
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Aftertouch:");
+        for (target, name) in targets {
+            if ui
+                .selectable_label(live.aftertouch_target == target, name)
+                .clicked()
+            {
+                live.aftertouch_target = target;
+                settings.set_live_settings(live);
+                *changed = true;
+            }
+        }
+    });
+    ui.label("Program Change 0–4 troca o instrumento; 32–63 escolhe o pattern.");
+}
+
+fn sync_remote_ui(ui: &mut egui::Ui, settings: &mut MidiSettings, changed: &mut bool) {
+    ui.heading("Sync e Remote");
     if ui
-        .checkbox(&mut settings.sync_to_clock, "Sync to MIDI Clock")
+        .checkbox(&mut settings.sync_to_clock, "Seguir MIDI Clock externo")
         .changed()
     {
         *changed = true;
     }
     if ui
-        .checkbox(&mut settings.send_clock, "Send MIDI Clock")
+        .checkbox(&mut settings.send_clock, "Enviar MIDI Clock")
         .changed()
     {
+        *changed = true;
+    }
+    if ui
+        .checkbox(
+            &mut settings.remote_control,
+            "Remote MIDI Control (CCs de seção + Standard Mapping)",
+        )
+        .changed()
+    {
+        *changed = true;
+    }
+    ui.label("Canais 1–5 são os instrumentos; o mapping ouve em 6–16.");
+    let mut channel = settings.channel;
+    ComboBox::from_label("Canal do mapping")
+        .selected_text(format!("{channel}"))
+        .show_ui(ui, |ui| {
+            for ch in 6..=16 {
+                ui.selectable_value(&mut channel, ch, format!("{ch}"));
+            }
+        });
+    if channel != settings.channel {
+        settings.channel = channel;
         *changed = true;
     }
     ui.horizontal(|ui| {
@@ -294,137 +489,199 @@ fn sync_ui(ui: &mut egui::Ui, settings: &mut MidiSettings, changed: &mut bool) {
     });
 }
 
-/// The window's Remote section: the Standard Mapping toggle and its channel (D2: channels
-/// 1–5 play the devices live, so the mapping listens on 6–16).
-fn remote_ui(ui: &mut egui::Ui, settings: &mut MidiSettings, changed: &mut bool) {
-    ui.heading("Remote");
-    if ui
-        .checkbox(&mut settings.remote_control, "Remote MIDI Control")
-        .changed()
-    {
-        *changed = true;
-    }
-    ui.label("Channels 1–5 play the devices live; the mapping listens on 6–16.");
-    let mut channel = settings.channel;
-    ComboBox::from_label("Mapping channel")
-        .selected_text(format!("{channel}"))
-        .show_ui(ui, |ui| {
-            for ch in 6..=16 {
-                ui.selectable_value(&mut channel, ch, format!("{ch}"));
-            }
-        });
-    if channel != settings.channel {
-        settings.channel = channel;
-        *changed = true;
-    }
-}
-
-/// The window's Learn section: arm Learn for the picked target, the last binding, the
-/// bindings so far and Clear. Without a runtime (no MIDI) the section says so.
-fn learn_ui(ui: &mut egui::Ui, ui_state: &mut MidiUi, midi: Option<&mut MidiRuntime>) {
-    ui.heading("Learn");
+fn learn_ui(
+    ui: &mut egui::Ui,
+    ui_state: &mut MidiUi,
+    midi: Option<&mut MidiRuntime>,
+    changed: &mut bool,
+) {
+    ui.heading("MIDI Learn");
     let Some(midi) = midi else {
-        ui.label("MIDI is not running.");
+        ui.label("MIDI não está rodando.");
         return;
     };
     ui.horizontal(|ui| {
-        ui.radio_value(&mut ui_state.learn_kind, LearnKind::Knob, "Knob");
-        ui.radio_value(&mut ui_state.learn_kind, LearnKind::Button, "Button");
-        ui.radio_value(&mut ui_state.learn_kind, LearnKind::Anchor, "Note anchor");
+        ui.radio_value(&mut ui_state.learn_pick, LearnPick::Knob, "Knob");
+        ui.radio_value(&mut ui_state.learn_pick, LearnPick::Button, "Botão/pad");
+        ui.radio_value(
+            &mut ui_state.learn_pick,
+            LearnPick::Anchor,
+            "Âncora de nota",
+        );
     });
-    match ui_state.learn_kind {
-        LearnKind::Knob | LearnKind::Button => {
-            let devices: Vec<Device> = ui_state.controls.iter().map(|(d, _)| *d).collect();
-            let mut device = ui_state.param_device;
-            ComboBox::from_id_salt("learn_device")
-                .selected_text(device_name(device))
-                .show_ui(ui, |ui| {
-                    for d in &devices {
-                        ui.selectable_value(&mut device, *d, device_name(*d));
-                    }
-                });
-            if device != ui_state.param_device {
-                ui_state.param_device = device;
-                // the old control belongs to the old device: take the new one's first
-                ui_state.param_control = ui_state
+    if ui_state.learn_pick == LearnPick::Anchor {
+        let mut instrument = ui_state.anchor_instrument;
+        ComboBox::from_id_salt("learn_anchor")
+            .selected_text(instrument.name())
+            .show_ui(ui, |ui| {
+                for i in LiveInstrument::ALL {
+                    ui.selectable_value(&mut instrument, i, i.name());
+                }
+            });
+        ui_state.anchor_instrument = instrument;
+    } else {
+        let mut pick = ui_state.target_pick;
+        ComboBox::from_id_salt("learn_target_pick")
+            .selected_text(match pick {
+                TargetPick::Panel => "Controle do painel",
+                TargetPick::Studio707 => "Knob da 707",
+                TargetPick::Play => "Play/Pause",
+                TargetPick::Stop => "Stop",
+                TargetPick::Focus => "Foco de instrumento",
+                TargetPick::Mode => "Modo ao vivo",
+                TargetPick::MasterGain => "Volume master",
+                TargetPick::MasterTempo => "Tempo master",
+                TargetPick::Shuffle => "Shuffle",
+            })
+            .show_ui(ui, |ui| {
+                for (value, name) in [
+                    (TargetPick::Panel, "Controle do painel"),
+                    (TargetPick::Studio707, "Knob da 707"),
+                    (TargetPick::Play, "Play/Pause"),
+                    (TargetPick::Stop, "Stop"),
+                    (TargetPick::Focus, "Foco de instrumento"),
+                    (TargetPick::Mode, "Modo ao vivo"),
+                    (TargetPick::MasterGain, "Volume master"),
+                    (TargetPick::MasterTempo, "Tempo master"),
+                    (TargetPick::Shuffle, "Shuffle"),
+                ] {
+                    ui.selectable_value(&mut pick, value, name);
+                }
+            });
+        ui_state.target_pick = pick;
+        match pick {
+            TargetPick::Panel => {
+                let devices: Vec<Device> = ui_state.controls.iter().map(|(d, _)| *d).collect();
+                let mut device = ui_state.param_device;
+                ComboBox::from_id_salt("learn_device")
+                    .selected_text(device_name(device))
+                    .show_ui(ui, |ui| {
+                        for d in &devices {
+                            ui.selectable_value(&mut device, *d, device_name(*d));
+                        }
+                    });
+                if device != ui_state.param_device {
+                    ui_state.param_device = device;
+                    ui_state.param_control = ui_state
+                        .controls
+                        .iter()
+                        .find(|(d, _)| *d == device)
+                        .and_then(|(_, cs)| cs.first())
+                        .map(|(n, _)| n.clone())
+                        .unwrap_or_default();
+                }
+                let names: Vec<String> = ui_state
                     .controls
                     .iter()
-                    .find(|(d, _)| *d == device)
-                    .and_then(|(_, cs)| cs.first())
-                    .map(|(n, _)| n.clone())
+                    .find(|(d, _)| *d == ui_state.param_device)
+                    .map(|(_, cs)| cs.iter().map(|(n, _)| n.clone()).collect())
                     .unwrap_or_default();
+                let mut control = ui_state.param_control.clone();
+                ComboBox::from_id_salt("learn_control")
+                    .selected_text(control.clone())
+                    .show_ui(ui, |ui| {
+                        for n in &names {
+                            ui.selectable_value(&mut control, n.clone(), n);
+                        }
+                    });
+                ui_state.param_control = control;
             }
-            let names: Vec<String> = ui_state
-                .controls
-                .iter()
-                .find(|(d, _)| *d == ui_state.param_device)
-                .map(|(_, cs)| cs.iter().map(|(n, _)| n.clone()).collect())
-                .unwrap_or_default();
-            let mut control = ui_state.param_control.clone();
-            ComboBox::from_id_salt("learn_control")
-                .selected_text(control.clone())
-                .show_ui(ui, |ui| {
-                    for n in &names {
-                        ui.selectable_value(&mut control, n.clone(), n);
+            TargetPick::Studio707 => {
+                let mut byte = ui_state.studio_byte;
+                ComboBox::from_id_salt("learn_studio")
+                    .selected_text(
+                        crate::model::SAMPLER_KNOB_BYTES
+                            .iter()
+                            .find(|(_, b)| *b == byte)
+                            .map(|(n, _)| *n)
+                            .unwrap_or("707"),
+                    )
+                    .show_ui(ui, |ui| {
+                        for (name, b) in crate::model::SAMPLER_KNOB_BYTES {
+                            ui.selectable_value(&mut byte, b, name);
+                        }
+                    });
+                ui_state.studio_byte = byte;
+            }
+            TargetPick::Focus => {
+                ui.horizontal(|ui| {
+                    for instrument in LiveInstrument::ALL {
+                        ui.selectable_value(
+                            &mut ui_state.focus_instrument,
+                            instrument,
+                            instrument.name(),
+                        );
                     }
                 });
-            ui_state.param_control = control;
-        }
-        LearnKind::Anchor => {
-            let mut device = ui_state.anchor_device;
-            ComboBox::from_id_salt("learn_anchor_device")
-                .selected_text(live_device_name(device))
-                .show_ui(ui, |ui| {
-                    for d in LIVE_DEVICES {
-                        ui.selectable_value(&mut device, d, live_device_name(d));
+            }
+            TargetPick::Mode => {
+                ui.horizontal(|ui| {
+                    for mode in LiveMode::ALL {
+                        ui.selectable_value(&mut ui_state.mode_pick, mode, mode.name());
                     }
                 });
-            ui_state.anchor_device = device;
+            }
+            _ => {}
         }
     }
-    let armed = midi.learn_armed().is_some();
+    let armed = midi.rig.armed().is_some() || midi.rig.armed_anchor.is_some();
     if ui
         .button(if armed {
-            "Learning… (click to cancel)"
+            "Aprendendo… (clique para cancelar)"
         } else {
             "Learn"
         })
         .clicked()
     {
         if armed {
-            midi.arm_learn(None);
+            midi.rig.cancel_learn();
+            midi.rig.armed_anchor = None;
+        } else if ui_state.learn_pick == LearnPick::Anchor {
+            midi.rig.armed_anchor = Some(ui_state.anchor_instrument);
         } else {
-            midi.arm_learn(Some(learn_target(ui_state)));
+            let kind = match ui_state.learn_pick {
+                LearnPick::Knob => LearnKind::Knob,
+                _ => LearnKind::Button,
+            };
+            midi.rig.arm_learn(learn_target(ui_state), kind);
         }
     }
-    if let Some(last) = midi.last_learned() {
+    ui.label("Knob aprende com soft takeover; botão/pad age ao pressionar.");
+    let mut remove: Option<usize> = None;
+    for (i, binding) in midi.rig.learn.bindings.iter().enumerate() {
+        ui.horizontal(|ui| {
+            ui.label(format!(
+                "{} · {} → {}",
+                binding.source,
+                binding.trigger.label(),
+                binding.target.label(1)
+            ));
+            if ui.small_button("Remover").clicked() {
+                remove = Some(i);
+            }
+        });
+    }
+    for anchor in &midi.rig.learn.anchors {
         ui.label(format!(
-            "Last learned: {}",
-            binding_text(last, &ui_state.controls)
+            "Âncora {}: nota {}",
+            anchor.instrument.name(),
+            anchor.base_note
         ));
     }
-    let map = midi.learned_map();
-    for device in LIVE_DEVICES {
-        if let Some(note) = map.anchor(device) {
-            ui.label(format!("{} anchor: note {note}", live_device_name(device)));
-        }
+    if let Some(i) = remove {
+        midi.rig.learn.remove(i);
+        *changed = true;
     }
-    for (cc, target) in &map.cc {
-        ui.label(format!(
-            "CC {cc} → {}",
-            target_text(*target, &ui_state.controls)
-        ));
+    if ui.button("Limpar Learn").clicked() {
+        midi.rig.learn.clear();
+        *changed = true;
     }
-    if ui.button("Clear").clicked() {
-        midi.clear_learned();
-    }
+    let _ = Destination::Focus;
 }
 
-/// The Learn target the window's selectors pick.
 fn learn_target(ui_state: &MidiUi) -> LearnTarget {
-    match ui_state.learn_kind {
-        LearnKind::Anchor => LearnTarget::Anchor(ui_state.anchor_device),
-        LearnKind::Knob | LearnKind::Button => {
+    match ui_state.target_pick {
+        TargetPick::Panel => {
             let ctrl = ui_state
                 .controls
                 .iter()
@@ -432,16 +689,28 @@ fn learn_target(ui_state: &MidiUi) -> LearnTarget {
                 .and_then(|(_, cs)| cs.iter().find(|(n, _)| n == &ui_state.param_control))
                 .map(|(_, c)| *c)
                 .unwrap_or(0);
-            match ui_state.learn_kind {
-                LearnKind::Knob => LearnTarget::Param(LearnedTarget::Knob {
-                    device: ui_state.param_device,
-                    ctrl,
-                }),
-                _ => LearnTarget::Param(LearnedTarget::Button {
-                    device: ui_state.param_device,
-                    ctrl,
-                }),
+            LearnTarget::DeviceParam {
+                instance: 0,
+                device: ui_state.param_device,
+                ctrl,
             }
         }
+        TargetPick::Studio707 => LearnTarget::StudioKnob {
+            instance: 0,
+            byte: ui_state.studio_byte as u8,
+        },
+        TargetPick::Play => LearnTarget::PlayToggle { instance: 0 },
+        TargetPick::Stop => LearnTarget::Stop { instance: 0 },
+        TargetPick::Focus => LearnTarget::FocusInstrument {
+            instance: 0,
+            instrument: ui_state.focus_instrument,
+        },
+        TargetPick::Mode => LearnTarget::Mode {
+            instance: 0,
+            mode: ui_state.mode_pick,
+        },
+        TargetPick::MasterGain => LearnTarget::MasterGain,
+        TargetPick::MasterTempo => LearnTarget::MasterTempo,
+        TargetPick::Shuffle => LearnTarget::Shuffle { instance: 0 },
     }
 }

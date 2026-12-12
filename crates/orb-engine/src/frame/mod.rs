@@ -2316,6 +2316,22 @@ impl Engine {
         self.frame.devices.channels[c].live_notes_off();
     }
 
+    /// Not in the original: one live drum hit over the playing pattern (the
+    /// Live PA / standalone performance input). Only the 808 and the 909 take
+    /// it; a 303 transposes through [`Engine::live_control`] instead. Inert
+    /// until sent, so a song that never receives one renders byte-identically.
+    pub fn live_hit(&mut self, d: song::Device, note: u8, velocity: u8) {
+        use song::Device as D;
+        let c = match d {
+            D::Tr808 => 2,
+            D::Tr909 => 3,
+            _ => return,
+        };
+        if velocity > 0 {
+            self.frame.devices.channels[c].live_note_on(note, velocity);
+        }
+    }
+
     /// Not in the original: one live-playing control for channel device `d`
     /// ([`LiveControl`]: transpose, bend, mod wheel, aftertouch, sustain,
     /// continuous velocity). Unlike [`Engine::live_note`] it acts while the

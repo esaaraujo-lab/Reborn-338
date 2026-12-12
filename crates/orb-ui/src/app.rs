@@ -855,42 +855,6 @@ impl App {
         })
     }
 
-    /// The engine's dedicated racks of the session (Module 5, Passo 5): one spec
-    /// per owner in `dedicated_fx`, read from the panel (the panel is the single
-    /// source of truth for the settings, like the sampler's own plates). The
-    /// sampler's dedicated rack is not here: its `own_dist`/`own_comp` ride in
-    /// `sampler_settings` with its `own_pcf`/`own_delay`. Fixed owners first,
-    /// then modules by id, so the settings box is stable across frames.
-    #[cfg(feature = "rack-modular")]
-    pub(crate) fn dedicated_specs(&self) -> Vec<orb_engine::studio::DedicatedFxSpec> {
-        use crate::rack_layout::Owner;
-        use orb_engine::studio::{DedicatedFxSpec, DedicatedOwner};
-        let mut specs: Vec<DedicatedFxSpec> = Vec::new();
-        for owner in &self.dedicated_fx {
-            if *owner == Owner::Fixed(4) {
-                continue; // the sampler's own_dist/own_comp
-            }
-            let Some(prefix) = self.dedicated_prefix(*owner) else {
-                continue; // the module is gone; its rack goes with it
-            };
-            let ded_owner = match owner {
-                Owner::Fixed(row) => DedicatedOwner::Fixed(*row as u8),
-                Owner::Module(id) => DedicatedOwner::Module(*id),
-            };
-            specs.push(DedicatedFxSpec {
-                owner: ded_owner,
-                settings: orb_engine::studio::DedicatedFxSettings::from(
-                    &self.panel.dedicated_fx(&prefix),
-                ),
-            });
-        }
-        specs.sort_by_key(|s| match s.owner {
-            DedicatedOwner::Fixed(row) => u32::from(row),
-            DedicatedOwner::Module(id) => 1000 + id,
-        });
-        specs
-    }
-
     /// The dedicated racks of the session as chunk blocks, for the save (Module 5,
     /// Passo 5): one pair per owner in `dedicated_fx`, read from the panel. Fixed
     /// owners first, then modules by id, so the save is stable across frames.
@@ -1251,30 +1215,7 @@ impl App {
         // and knob values take over (the panel's Edit re-sends the settings
         // box below). A bar applies once; the user's edits at a fixed bar are
         // not overridden until the bar changes.
-        if self.panel.transport.song_mode {
-            let bar = self.panel.song_bar();
-            if bar != self.panel.sampler_song_bar {
-                self.panel.apply_sampler_song_bar(bar);
-            }
-        }
-        let mut edits = false;
-        let mut loads: Vec<usize> = Vec::new();
-        let mut auditions: Vec<(usize, usize)> = Vec::new();
-        let mut rest = Vec::new();
-        for e in self.panel.events.drain(..) {
-            match e {
-                crate::model::Event::Studio(crate::model::StudioUiEvent::Edit) => edits = true,
-                crate::model::Event::Studio(crate::model::StudioUiEvent::Load { lane }) => {
-                    loads.push(lane)
-                }
-                crate::model::Event::Studio(crate::model::StudioUiEvent::Audition {
-                    lane,
-                    step,
-                }) => auditions.push((lane, step)),
-                e => rest.push(e),
-            }
-        }
-        self.panel.events = rest;
+        let (edits, loads, auditions) = crate::studio::studio_frame_events(&mut self.panel);
         let settings = edits.then(|| self.sampler_settings());
         if let Some(link) = &mut self.link {
             for (lane, step) in auditions {
@@ -1433,47 +1374,19 @@ impl App {
     /// parameters and the selected pattern come from the panel (the document's source of
     /// truth); the bus and the rack come from the panel as before.
     pub fn sampler_settings(&self) -> orb_engine::studio::Settings {
-        use orb_engine::studio::sampler::Lane;
-        let p = &self.panel;
-        orb_engine::studio::Settings {
-            sampler_patterns: p.sampler_patterns.clone(),
-            sampler_params: p.sampler_params(),
-            sampler_pattern: p.sampler_pattern,
-            sampler_ext: p.sampler_ext,
-            sampler_bus: orb_engine::studio::SamplerBusSettings {
-                // the pattern column's on switch and the MIX column's activity LED
-                // both silence the sampler's bus
-                enabled: p.sampler_enabled && !p.toggle_on("mixer5.mute"),
-                // unset fader and pan keep the bus's unity defaults (800: 1.0, 500: center)
-                gain: p.stored_fader("mixer5.level", 800) as f64 / 1000.0 * 1.25,
-                pan: p.stored_knob("mixer5.pan", 500) as f64 / 500.0 - 1.0,
-                dist: p.toggle_on("mixer5.dist"),
-                pcf: p.toggle_on("mixer5.pcf"),
-                comp: p.toggle_on("mixer5.comp"),
-                delay: p.knob("mixer5.delay") as f64 / 1000.0,
-                // the row's own DIST/COMP (its dedicated rack, Module 5, Passo 5):
-                // the sampler has no own PCF or delay (Elton 05/12 13:39), so its
-                // own inserts are DIST then COMP, before the shared routing. Always
-                // in the path, gated by `enabled`; without a dedicated rack the
-                // plates do not exist and the knobs read 0
-                own_dist: orb_engine::studio::OwnDistSettings {
-                    enabled: p.toggle_on("s3m_dist.on"),
-                    amount: p.knob("s3m_dist.amount") as f64 / 1000.0,
-                    shape: p.knob("s3m_dist.shape") as f64 / 1000.0,
-                },
-                own_comp: orb_engine::studio::OwnCompSettings {
-                    enabled: p.toggle_on("s3m_comp.on"),
-                    ratio: p.knob("s3m_comp.ratio") as f64 / 1000.0,
-                    threshold: p.knob("s3m_comp.threshold") as f64 / 1000.0,
-                },
-                ..orb_engine::studio::SamplerBusSettings::default()
-            },
-            lanes: std::array::from_fn(|_| Lane::default()),
+        self.studio_state().settings(&self.panel)
+    }
+
+    /// This instance's Studio state (modules/bitcrush/dedicated), the
+    /// shared form the Live PA instances carry too.
+    pub fn studio_state(&self) -> crate::studio::StudioState {
+        crate::studio::StudioState {
             modules: self.modules.clone(),
             bitcrush: self.bitcrush,
             #[cfg(feature = "rack-modular")]
-            dedicated: self.dedicated_specs(),
-            ..orb_engine::studio::Settings::default()
+            dedicated_fx: self.dedicated_fx.clone(),
+            #[cfg(not(feature = "rack-modular"))]
+            dedicated_fx: Default::default(),
         }
     }
 
@@ -2353,6 +2266,8 @@ impl App {
         self.note_edits();
         #[cfg(not(target_arch = "wasm32"))]
         let mut midi_err: Option<String> = None;
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut midi_persist = false;
         if let Some(link) = &mut self.link {
             let before = link.recorded_revision();
             // MIDI input (task-188, task-184): drain the port, run the router (Standard Mapping
@@ -2361,58 +2276,19 @@ impl App {
             // inside `tick`. Applied before `sync` so the panel follows this frame's moves.
             #[cfg(not(target_arch = "wasm32"))]
             if let Some(midi) = self.midi.as_mut() {
+                // The shared live rig (standalone = one instance): every
+                // port, source-aware, playing over the patterns.
                 let snap = *link.player().snapshot();
-                let cmds = midi.tick(&snap);
-                if !cmds.is_empty() {
-                    link.send(cmds);
+                let tick = midi.tick(&mut self.panel, &snap);
+                if !tick.commands.is_empty() {
+                    link.send(tick.commands);
                 }
+                if let Some(status) = tick.status {
+                    self.status = Some(status);
+                }
+                midi_persist = tick.persist;
                 if let Some(e) = midi.error.take() {
                     midi_err = Some(e);
-                }
-                // the sampler's live notes go to its module, once the sampler-909 front
-                // gives it one (D3): route by the rack's sampler module id, if any
-                let sampler = self
-                    .modules
-                    .iter()
-                    .find(|m| m.kind == orb_engine::rack::ModuleKind::Sampler)
-                    .map(|m| m.id);
-                midi.set_sampler_module(sampler);
-                // Learn changed the map (a bind or a Clear): persist it
-                if midi.take_learned_changed() {
-                    let mut s = self.settings.midi.clone();
-                    s.learn = crate::settings::LearnedSettings::from_map(midi.learned_map());
-                    self.settings.set_midi(s);
-                    let _ = self.settings.save();
-                }
-                // Live mode (D-BCD-2, D-BCD-3, decided 06/12/2026): the
-                // DJ controls keep their live meanings — the crossfader
-                // balances 303-1 ↔ 303-2, jog B moves the song by bars.
-                // The rest is dropped: it belongs to the decks.
-                for a in midi.take_dj_actions() {
-                    let orb_player::midi::Action::Dj { control, value } = a.event else {
-                        continue;
-                    };
-                    match control {
-                        orb_player::dj::DjControl::Xfade => {
-                            let (l1, l2) = crate::behavior::live_balance(value);
-                            self.panel.set_fader("mixer1.level", l1);
-                            self.panel.set_fader("mixer2.level", l2);
-                        }
-                        orb_player::dj::DjControl::Jog(orb_player::dj::DeckId::B) => {
-                            let steps = match value {
-                                65..=127 => 1,
-                                1..=63 => -1,
-                                _ => 0,
-                            };
-                            if steps != 0 {
-                                let tick = link.player().snapshot().tick;
-                                let bar = orb_engine::song::TICKS_PER_BAR as i32;
-                                let to = (tick + steps * bar).max(0) as u32;
-                                link.send([orb_player::Command::Locate(to)]);
-                            }
-                        }
-                        _ => {}
-                    }
                 }
             }
             link.sync(&mut self.panel);
@@ -2437,6 +2313,10 @@ impl App {
             if sound && link.moving(&self.panel) {
                 ui.ctx().request_repaint_after(METER_FRAME);
             }
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if midi_persist {
+            self.persist_midi_runtime();
         }
         // a MIDI port error from this frame's tick, shown once (deferred so it does not borrow
         // self while the link is held above)

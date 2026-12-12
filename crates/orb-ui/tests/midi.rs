@@ -91,25 +91,60 @@ fn midi_pattern_selection_shows_on_the_panel() {
     assert_eq!(h.panel.rows[3].enabled, !on);
 }
 
-/// MIDI standalone R1, step 2: the runtime turns device-channel notes into the player's
-/// live-note commands — `Command::Note` for the fixed devices, `Command::ModuleMidi` for
-/// the sampler when its module id is known — and drops the sampler's notes without one.
+/// Paridade standalone/Live PA (Elton 11/12): o runtime compartilhado
+/// traduz notas por canal em comandos ao vivo — transpose/disparo no
+/// modo Song, nota do instrumento no modo Note, 707 pelo Studio.
 #[test]
 fn midi_runtime_translates_live_notes_to_commands() {
     use orb_engine::song::Device;
     use orb_player::Command;
+    use orb_player::live::{Destination, LiveMode, SourceConfig, SourceRole};
     use orb_ui::midi::MidiRuntime;
     use orb_ui::settings::MidiSettings;
 
     let mut h = Harness::new();
+    let snap = *h.link.player().snapshot();
+    // Song (padrão): nota segurada no canal 1 transpõe a 303-1; canal 5
+    // dispara a lane BD da 707 sobre o pattern.
     let mut runtime = MidiRuntime::new();
     runtime.configure(&MidiSettings::default());
-    runtime.set_sampler_module(Some(7));
-    runtime.feed(0, &[0x90, 60, 100, 0x94, 36, 90, 0x80, 60, 0]);
-    let snap = *h.link.player().snapshot();
-    let cmds = runtime.tick(&snap);
+    runtime.set_source(SourceConfig {
+        id: "Teclado".into(),
+        role: SourceRole::Keyboard,
+        destination: Destination::Channels,
+    });
+    let tick = runtime.feed("Teclado", 0, &[0x90, 48, 100], &mut h.panel, &snap);
     assert!(
-        cmds.iter().any(|c| matches!(
+        tick.commands
+            .iter()
+            .any(|c| matches!(c, Command::LiveControl { .. })),
+        "canal 1 transpõe: {:?}",
+        tick.commands
+    );
+    let tick = runtime.feed("Teclado", 0, &[0x94, 36, 90], &mut h.panel, &snap);
+    assert!(
+        tick.commands
+            .iter()
+            .any(|c| matches!(c, Command::StudioAudition { lane: 0, .. })),
+        "canal 5 dispara a 707: {:?}",
+        tick.commands
+    );
+    // Note: o instrumento toca a nota (e o note-off solta).
+    let mut settings = MidiSettings::default();
+    let mut live = settings.live_settings();
+    live.mode = LiveMode::Note;
+    settings.set_live_settings(live);
+    let mut runtime = MidiRuntime::new();
+    runtime.configure(&settings);
+    let tick = runtime.feed(
+        "Teclado",
+        0,
+        &[0x90, 60, 100, 0x80, 60, 0],
+        &mut h.panel,
+        &snap,
+    );
+    assert!(
+        tick.commands.iter().any(|c| matches!(
             c,
             Command::Note {
                 device: Device::Tb303_1,
@@ -117,10 +152,11 @@ fn midi_runtime_translates_live_notes_to_commands() {
                 velocity: 100,
             }
         )),
-        "channel 1 note-on plays 303-1"
+        "modo Note toca a 303-1: {:?}",
+        tick.commands
     );
     assert!(
-        cmds.iter().any(|c| matches!(
+        tick.commands.iter().any(|c| matches!(
             c,
             Command::Note {
                 device: Device::Tb303_1,
@@ -128,34 +164,8 @@ fn midi_runtime_translates_live_notes_to_commands() {
                 velocity: 0,
             }
         )),
-        "the note-off is a velocity-0 note"
-    );
-    assert!(
-        cmds.iter()
-            .any(|c| matches!(c, Command::ModuleMidi { module: 7, .. })),
-        "channel 5 goes to the sampler module"
-    );
-
-    // without a sampler module the sampler's notes are dropped, the fixed ones still play
-    let mut runtime = MidiRuntime::new();
-    runtime.configure(&MidiSettings::default());
-    runtime.feed(0, &[0x94, 36, 90, 0x90, 60, 100]);
-    let snap = *h.link.player().snapshot();
-    let cmds = runtime.tick(&snap);
-    assert!(
-        cmds.iter()
-            .all(|c| !matches!(c, Command::ModuleMidi { .. })),
-        "no sampler module, no ModuleMidi"
-    );
-    assert!(
-        cmds.iter().any(|c| matches!(
-            c,
-            Command::Note {
-                device: Device::Tb303_1,
-                ..
-            }
-        )),
-        "303-1 still plays"
+        "o note-off solta: {:?}",
+        tick.commands
     );
 }
 
@@ -197,7 +207,7 @@ fn midi_window_opens_from_the_menu_command() {
             })
             .collect();
     }
-    for needle in ["MIDI", "Ports", "Sync", "Remote", "Learn"] {
+    for needle in ["MIDI", "Scanner de dispositivos", "Tocar ao vivo"] {
         assert!(
             shown.iter().any(|t| t.contains(needle)),
             "the window shows {needle}: {shown:?}"

@@ -105,6 +105,7 @@ pub mod control;
 pub mod devices;
 pub mod dj;
 pub mod eq;
+pub mod live;
 pub mod live_out;
 pub mod midi;
 /// Native MIDI input/output (midir), the standalone app's MIDI source and the master clock output
@@ -229,6 +230,14 @@ pub enum Command {
     LiveControl {
         device: Device,
         control: LiveControl,
+    },
+    /// One live drum hit over the playing pattern ([`Engine::live_hit`]): the
+    /// 808/909 performance input of the standalone and the Live PA. Not a
+    /// message of the original's; inert until sent.
+    LiveHit {
+        device: Device,
+        note: u8,
+        velocity: u8,
     },
     /// The pattern gate of a 303, the 808 or the 909 at the current tick: the plugin's Gate
     /// Pattern Mode (task-218; [`Engine::set_gate`]). Not a message of the original's.
@@ -393,6 +402,76 @@ pub enum Command {
     /// the garbage queue. The web player never sends it ([`wire::write_command`] writes
     /// nothing for it, as for [`Command::Preview`]).
     LiveTracks(Box<live_out::LiveTracks>),
+}
+
+/// Debug by hand: the live rig's tests and status lines name commands,
+/// and several variants carry boxes that must never be printed whole.
+impl std::fmt::Debug for Command {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Command::Play => write!(f, "Play"),
+            Command::Stop => write!(f, "Stop"),
+            Command::Locate(tick) => write!(f, "Locate({tick})"),
+            Command::Position(ticks) => write!(f, "Position({ticks})"),
+            Command::Note {
+                device,
+                note,
+                velocity,
+            } => write!(
+                f,
+                "Note {{ device: {device:?}, note: {note}, velocity: {velocity} }}"
+            ),
+            Command::NotesOff(device) => write!(f, "NotesOff({device:?})"),
+            Command::LiveControl { device, control } => {
+                write!(
+                    f,
+                    "LiveControl {{ device: {device:?}, control: {control:?} }}"
+                )
+            }
+            Command::LiveHit {
+                device,
+                note,
+                velocity,
+            } => write!(
+                f,
+                "LiveHit {{ device: {device:?}, note: {note}, velocity: {velocity} }}"
+            ),
+            Command::Gate { device, gate } => {
+                write!(f, "Gate {{ device: {device:?}, gate: {gate:?} }}")
+            }
+            Command::Tempo(milli) => write!(f, "Tempo({milli})"),
+            Command::Shuffle(v) => write!(f, "Shuffle({v})"),
+            Command::Param {
+                device,
+                ctrl,
+                value,
+            } => write!(
+                f,
+                "Param {{ device: {device:?}, ctrl: {ctrl}, value: {value} }}"
+            ),
+            Command::DeviceParam {
+                device,
+                ctrl,
+                value,
+            } => write!(
+                f,
+                "DeviceParam {{ device: {device:?}, ctrl: {ctrl}, value: {value} }}"
+            ),
+            Command::MixerChannel {
+                channel,
+                field,
+                value,
+            } => write!(
+                f,
+                "MixerChannel {{ channel: {channel}, field: {field}, value: {value} }}"
+            ),
+            Command::StudioAudition { lane, step } => {
+                write!(f, "StudioAudition {{ lane: {lane}, step: {step} }}")
+            }
+            Command::Record(on) => write!(f, "Record({on})"),
+            _ => write!(f, "Command"),
+        }
+    }
 }
 
 /// A sample for the preview player ([`Command::Preview`]).
@@ -1010,6 +1089,11 @@ impl Audio {
             } => self.target().live_note(device, note, velocity),
             Command::NotesOff(device) => self.target().live_notes_off(device),
             Command::LiveControl { device, control } => self.target().live_control(device, control),
+            Command::LiveHit {
+                device,
+                note,
+                velocity,
+            } => self.target().live_hit(device, note, velocity),
             Command::Gate { device, gate } => self.target().set_gate(device, gate),
             Command::SongMode(on) => self.target().set_song_mode(on as u8),
             Command::Record(on) => self.target().set_record(on as u8),

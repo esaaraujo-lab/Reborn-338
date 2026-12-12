@@ -13,16 +13,13 @@
 //! the plain RIFF one, so a take past ~6.7 h (4 GiB) would wrap its sizes
 //! — a full night outgrows one file; stop and start a new take instead.
 //!
-//! Markers (Elton 10/12: Rec with markers per track): the app marks the
-//! take whenever a track starts playing, and the stop writes a
-//! `live-pa-rec-NNN.cue` next to the WAV (one track per marker, at 75
-//! fps) — the set's tracks stay separated in the recording.
+//! Neutral performance recording: just the mixed WAV. The DJ-era
+//! per-track markers and `.cue` sheet are gone (Elton, 11/12/2026).
 
 use std::fs::File;
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::thread::JoinHandle;
 
@@ -48,33 +45,8 @@ pub struct RecStats {
     pub clipped: u64,
     /// The samples the full ring dropped.
     pub dropped: u64,
-    /// The markers in the take (the `.cue` file's tracks).
-    pub marks: usize,
     /// The writer's error, if the file could not be written.
     pub error: Option<String>,
-}
-
-/// One marker: the frame the track starts at, and its title.
-type Mark = (u64, String);
-
-/// A `.cue` sheet for a take: one track per marker, at 75 fps
-/// (`INDEX 01 MM:SS:FF`). Titles lose their `"` (the format has no
-/// escaping for them).
-fn cue_sheet(wav_name: &str, marks: &[Mark]) -> String {
-    let mut out = format!("FILE \"{wav_name}\" WAVE\n");
-    for (i, (frames, title)) in marks.iter().enumerate() {
-        let secs = frames / RATE as u64;
-        let ff = (frames % RATE as u64) * 75 / RATE as u64;
-        let title = title.replace('"', "");
-        out.push_str(&format!(
-            "  TRACK {} AUDIO\n    TITLE \"{title}\"\n    INDEX 01 {:02}:{:02}:{:02}\n",
-            i + 1,
-            secs / 60,
-            secs % 60,
-            ff
-        ));
-    }
-    out
 }
 
 /// A streaming WAV writer: the 44-byte header goes out with placeholder
@@ -164,15 +136,12 @@ fn next_number(dir: &Path) -> u32 {
 
 /// The writer thread: drains the ring into the file until the stop flag
 /// is set and the ring is empty, then patches the header. The frames
-/// written land in `frames_written` as they land, so the app's markers
-/// read the take's current position.
 fn writer_main(
     mut consumer: rtrb::Consumer<f32>,
     wav: WavWriter,
     path: PathBuf,
     stop: Arc<AtomicBool>,
     dropped: Arc<AtomicU64>,
-    frames_written: Arc<AtomicU64>,
 ) -> RecStats {
     let mut stats = RecStats {
         path: path.clone(),
@@ -210,9 +179,7 @@ fn writer_main(
     }
     loop {
         match drain(&mut consumer, &mut wav, &mut buf) {
-            Ok(true) => {
-                frames_written.store(wav.frames, Ordering::Relaxed);
-            }
+            Ok(true) => {}
             Ok(false) => {
                 if stop.load(Ordering::Acquire) {
                     // the callback reads the flag on its next block and
@@ -237,7 +204,6 @@ fn writer_main(
             stats.frames = frames;
             stats.clipped = clipped;
             stats.dropped = dropped.load(Ordering::Relaxed);
-            frames_written.store(frames, Ordering::Relaxed);
         }
         Err(e) => stats.error = Some(format!("finish: {e}")),
     }
@@ -250,10 +216,6 @@ pub struct Recorder {
     stop: Arc<AtomicBool>,
     started: web_time::Instant,
     handle: Option<JoinHandle<RecStats>>,
-    /// The frames the writer has written (the markers read this).
-    frames_written: Arc<AtomicU64>,
-    /// The markers: (frame, title), in the order they were marked.
-    marks: Arc<Mutex<Vec<Mark>>>,
 }
 
 impl Recorder {
@@ -268,7 +230,6 @@ impl Recorder {
         let (producer, consumer) = rtrb::RingBuffer::new(RING_SAMPLES);
         let stop = Arc::new(AtomicBool::new(false));
         let dropped = Arc::new(AtomicU64::new(0));
-        let frames_written = Arc::new(AtomicU64::new(0));
         let tap = Box::new(RecordTap::new(producer, stop.clone(), dropped.clone()));
         if let Some(old) = slot.set_record_tap(tap) {
             // a take is already on the slot: hand its tap back and refuse
@@ -280,7 +241,6 @@ impl Recorder {
         let path_for_thread = path.clone();
         let stop_for_thread = stop.clone();
         let dropped_for_thread = dropped.clone();
-        let frames_for_thread = frames_written.clone();
         let handle = std::thread::spawn(move || {
             writer_main(
                 consumer,
@@ -288,7 +248,6 @@ impl Recorder {
                 path_for_thread,
                 stop_for_thread,
                 dropped_for_thread,
-                frames_for_thread,
             )
         });
         Ok(Self {
@@ -296,8 +255,6 @@ impl Recorder {
             stop,
             started: web_time::Instant::now(),
             handle: Some(handle),
-            frames_written,
-            marks: Arc::new(Mutex::new(Vec::new())),
         })
     }
 
@@ -311,26 +268,11 @@ impl Recorder {
         self.started.elapsed()
     }
 
-    /// Mark the take with the track playing now (Elton 10/12: Rec with
-    /// markers per track): the marker lands at the frames written so
-    /// far. A repeat of the last marker's title adds nothing — a
-    /// pause/resume of the same track is one track, not two.
-    pub fn mark(&self, title: &str) {
-        let frames = self.frames_written.load(Ordering::Relaxed);
-        if let Ok(mut marks) = self.marks.lock() {
-            if marks.last().is_some_and(|(_, t)| t == title) {
-                return;
-            }
-            marks.push((frames, title.to_string()));
-        }
-    }
-
     /// Stop the take: the flag ends it, the writer drains and finishes
-    /// the file, the `.cue` sheet lands next to the WAV (one track per
-    /// marker), and the stats come back.
+    /// the file, and the stats come back.
     pub fn stop(mut self) -> RecStats {
         self.stop.store(true, Ordering::Release);
-        let mut stats = match self.handle.take() {
+        match self.handle.take() {
             Some(h) => h.join().unwrap_or_else(|_| RecStats {
                 path: self.path.clone(),
                 error: Some("the writer thread died".into()),
@@ -341,25 +283,7 @@ impl Recorder {
                 error: Some("the take never started".into()),
                 ..Default::default()
             },
-        };
-        if let Ok(marks) = self.marks.lock() {
-            stats.marks = marks.len();
-            if !marks.is_empty() {
-                let cue_path = self.path.with_extension("cue");
-                let wav_name = self
-                    .path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_default();
-                let sheet = cue_sheet(&wav_name, &marks);
-                if let Err(e) = std::fs::write(&cue_path, sheet)
-                    && stats.error.is_none()
-                {
-                    stats.error = Some(format!("cue: {e}"));
-                }
-            }
         }
-        stats
     }
 }
 
@@ -412,36 +336,16 @@ mod tests {
     }
 
     #[test]
-    fn recorder_marks_land_in_a_cue_file() {
-        let dir = test_dir("marks");
+    fn recorder_writes_no_cue_file() {
+        let dir = test_dir("nocue");
         let slot = DjSlot::new();
         let rec = Recorder::start(&dir, &slot).expect("start");
-        // the callback's side, by hand: one second of frames, then a
-        // mark — the writer drains every 5 ms, so 50 ms is plenty for
-        // the frames counter to catch up
         let mut tap = slot.take_record_tap().expect("the tap");
-        let frames: Vec<f32> = vec![0.0; RATE as usize * 2];
-        assert!(tap.push(&frames));
-        std::thread::sleep(std::time::Duration::from_millis(50));
-        rec.mark("First track");
-        assert!(tap.push(&frames));
-        std::thread::sleep(std::time::Duration::from_millis(50));
-        // the same title twice is one marker, not two
-        rec.mark("Second track");
-        rec.mark("Second track");
+        assert!(tap.push(&[0.0; 200]));
         drop(tap);
         let stats = rec.stop();
         assert_eq!(stats.error, None);
-        assert_eq!(stats.marks, 2);
-        assert_eq!(stats.frames, (RATE * 2) as u64);
-        let cue = std::fs::read_to_string(stats.path.with_extension("cue")).expect("cue");
-        assert!(cue.contains("FILE \"live-pa-rec-001.wav\" WAVE"), "{cue}");
-        assert!(cue.contains("TRACK 1 AUDIO"), "{cue}");
-        assert!(cue.contains("TITLE \"First track\""), "{cue}");
-        assert!(cue.contains("INDEX 01 00:01:00"), "{cue}");
-        assert!(cue.contains("TRACK 2 AUDIO"), "{cue}");
-        assert!(cue.contains("TITLE \"Second track\""), "{cue}");
-        assert!(cue.contains("INDEX 01 00:02:00"), "{cue}");
+        assert!(!stats.path.with_extension("cue").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

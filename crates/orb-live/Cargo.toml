@@ -23,7 +23,7 @@ orb-player = { path = "../orb-player", default-features = false }
 # The two performance racks (native + web): the panel, the link, the
 # deck input and the skin — without the standalone window (the "app"
 # feature, eframe), as the plugin's editor takes it (orb-plugin).
-orb-ui = { path = "../orb-ui", default-features = false }
+orb-ui = { path = "../orb-ui", default-features = false, features = ["rack-modular"] }
 # The two instances, their audio and the tempo/sync model, as a library.
 orb-live-pa = { path = "../orb-live-pa" }
 rbs = { path = "../rbs" }
@@ -42,6 +42,8 @@ eframe = { version = "0.37.0", features = ["glow"] }
 orb-player = { path = "../orb-player", features = ["midi"] }
 # MIDI input ports (native only): the clock source and the BCD controller.
 midir = "0.11"
+# 707 lane sample LOAD dialog (native only).
+rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
 
 # The web entry (wasm32 only): the browser glue, as orb-player's `web`.
 [target.'cfg(target_arch = "wasm32")'.dependencies]

@@ -438,6 +438,21 @@ pub struct MidiSettings {
     /// Delay OUT (D8), in microseconds: the master clock is sent that much later. 0 by
     /// default.
     pub output_delay_us: u64,
+    /// The live-performance settings code (`orb_player::live::LiveSettings`:
+    /// mode, omni/focus, transpose latch, bend, mod/aftertouch targets,
+    /// continuous velocity). Remote on/off and channel stay in the legacy
+    /// fields above and win over the code's copies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub live: Option<String>,
+    /// Per-port role/destination codes (`orb_player::live::SourceConfig`),
+    /// keyed by port name: the `[midi.sources]` table.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sources: BTreeMap<String, String>,
+    /// Learn v2 bindings, one `source\ntrigger\nkind\ntarget` string each
+    /// (the shared Live PA/standalone design). The old `[midi.learn]` CC
+    /// bindings migrate into these on first use.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub learn2: Vec<String>,
 }
 
 impl Default for MidiSettings {
@@ -452,6 +467,9 @@ impl Default for MidiSettings {
             learn: LearnedSettings::default(),
             input_offset_us: 0,
             output_delay_us: 0,
+            live: None,
+            sources: BTreeMap::new(),
+            learn2: Vec::new(),
         }
     }
 }
@@ -460,6 +478,145 @@ impl MidiSettings {
     /// The channel as 0..=15 (what `orb_player::midi::StandardMapping` takes).
     pub fn channel0(&self) -> u8 {
         self.channel.saturating_sub(1).min(15)
+    }
+
+    /// The live settings: the stored code (or the defaults), with Remote
+    /// and its channel from the legacy fields.
+    pub fn live_settings(&self) -> orb_player::live::LiveSettings {
+        let mut live = self
+            .live
+            .as_deref()
+            .and_then(orb_player::live::LiveSettings::from_code)
+            .unwrap_or_default();
+        live.remote_enabled = self.remote_control;
+        live.remote_channel = self.channel0();
+        live.sanitized()
+    }
+
+    pub fn set_live_settings(&mut self, live: orb_player::live::LiveSettings) {
+        self.remote_control = live.remote_enabled;
+        self.channel = live.remote_channel + 1;
+        self.live = Some(live.code());
+    }
+
+    /// The shared Learn map: learn2 bindings plus the migrated old
+    /// anchors/CC bindings (wildcard source, the mapping channel).
+    pub fn live_map(&self) -> orb_player::live::LearnMap {
+        use orb_player::live::{
+            LearnAnchor, LearnBinding, LearnKind, LearnMap, LearnTarget, LearnTrigger,
+            LiveInstrument,
+        };
+        let mut map = LearnMap::default();
+        for (i, anchor) in [
+            self.learn.anchor_303_1,
+            self.learn.anchor_303_2,
+            self.learn.anchor_808,
+            self.learn.anchor_909,
+            self.learn.anchor_sampler,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            if let (Some(base_note), Some(instrument)) = (anchor, LiveInstrument::from_index(i)) {
+                map.anchors.push(LearnAnchor {
+                    instance: 0,
+                    instrument,
+                    base_note,
+                });
+            }
+        }
+        // Old CC bindings migrate (DJ deck targets that still mean
+        // something become performance targets; the rest are dropped).
+        let old = self.learn.to_map();
+        for (cc, target) in &old.cc {
+            let (target, kind) = match *target {
+                LearnedTarget::Knob { device, ctrl } => (
+                    LearnTarget::DeviceParam {
+                        instance: 0,
+                        device,
+                        ctrl,
+                    },
+                    LearnKind::Knob,
+                ),
+                LearnedTarget::Button { device, ctrl } => (
+                    LearnTarget::DeviceParam {
+                        instance: 0,
+                        device,
+                        ctrl,
+                    },
+                    LearnKind::Button,
+                ),
+                LearnedTarget::Dj(control) => {
+                    use orb_player::dj::{DeckId, DjControl};
+                    match control {
+                        DjControl::Play(_) => {
+                            (LearnTarget::PlayToggle { instance: 0 }, LearnKind::Button)
+                        }
+                        DjControl::Gain(_) => {
+                            (LearnTarget::InstanceGain { instance: 0 }, LearnKind::Knob)
+                        }
+                        DjControl::Master | DjControl::Xfade => {
+                            (LearnTarget::MasterGain, LearnKind::Knob)
+                        }
+                        DjControl::Pitch(DeckId::A) => (LearnTarget::MasterTempo, LearnKind::Knob),
+                        _ => continue,
+                    }
+                }
+            };
+            map.bind(LearnBinding {
+                source: "*".to_string(),
+                trigger: LearnTrigger::Cc {
+                    channel: self.channel0(),
+                    cc: *cc,
+                },
+                kind,
+                target,
+            });
+        }
+        for entry in &self.learn2 {
+            let mut parts = entry.split('\n');
+            let (Some(source), Some(trigger), Some(kind), Some(target)) = (
+                parts.next(),
+                parts.next().and_then(LearnTrigger::from_code),
+                parts.next().and_then(LearnKind::from_code),
+                parts.next().and_then(LearnTarget::from_code),
+            ) else {
+                continue;
+            };
+            map.bind(LearnBinding {
+                source: source.to_string(),
+                trigger,
+                kind,
+                target,
+            });
+        }
+        map
+    }
+
+    /// Store the shared Learn map (anchors keep their old fields; the old
+    /// CC list is cleared so migrated bindings do not duplicate).
+    pub fn set_live_map(&mut self, map: &orb_player::live::LearnMap) {
+        self.learn = LearnedSettings {
+            anchor_303_1: map.anchor(0, orb_player::live::LiveInstrument::Tb303_1),
+            anchor_303_2: map.anchor(0, orb_player::live::LiveInstrument::Tb303_2),
+            anchor_808: map.anchor(0, orb_player::live::LiveInstrument::Tr808),
+            anchor_909: map.anchor(0, orb_player::live::LiveInstrument::Tr909),
+            anchor_sampler: map.anchor(0, orb_player::live::LiveInstrument::Tr707),
+            cc: Vec::new(),
+        };
+        self.learn2 = map
+            .bindings
+            .iter()
+            .map(|b| {
+                format!(
+                    "{}\n{}\n{}\n{}",
+                    b.source,
+                    b.trigger.code(),
+                    b.kind.code(),
+                    b.target.code()
+                )
+            })
+            .collect();
     }
 }
 
@@ -915,6 +1072,21 @@ impl Settings {
                 .filter(|n| (0..=1_000_000).contains(n))
                 .map(|n| n as u64)
                 .unwrap_or(0);
+            s.midi.live = text("live");
+            if let Some(src) = t.get("sources").and_then(|v| v.as_table()) {
+                for (name, code) in src {
+                    if let Some(code) = code.as_str() {
+                        s.midi.sources.insert(name.clone(), code.to_string());
+                    }
+                }
+            }
+            if let Some(l2) = t.get("learn2").and_then(|v| v.as_array()) {
+                s.midi.learn2 = l2
+                    .iter()
+                    .filter_map(|v| v.as_str())
+                    .map(str::to_string)
+                    .collect();
+            }
             if let Some(l) = t.get("learn").and_then(|v| v.as_table()) {
                 let anchor = |k: &str| {
                     l.get(k)
