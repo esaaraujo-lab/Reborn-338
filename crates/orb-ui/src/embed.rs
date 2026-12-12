@@ -698,7 +698,10 @@ impl App {
         if self.plugin.is_none() {
             return;
         }
-        self.mode_selector(ui, view);
+        // on a single's transport strip the plate starts at x 0, not the
+        // rack transport's x 16: the mode selector, Bar and LEDs follow it
+        let dx = if self.single_transport() { -16.0 } else { 0.0 };
+        self.mode_selector(ui, view, dx);
         let snap = self.link.as_mut().map(|l| *l.player().snapshot());
         let Some(p) = &mut self.plugin else {
             return;
@@ -708,6 +711,7 @@ impl App {
         {
             // 3 cells of 9 x 16, centered in the display, as the panel's displays
             let ((x, y, w, h), n) = (PLUGIN_BAR, 3);
+            let x = x + dx;
             let x0 = x + (w - 9.0 * n as f32) / 2.0;
             for (i, d) in crate::behavior::digit_frames(p.position, n)
                 .into_iter()
@@ -727,10 +731,12 @@ impl App {
         let midi_lit = now < p.midi_until;
         p.leds = (sync, midi_lit);
         let (x, y, w, h) = SYNC_LED;
+        let x = x + dx;
         if sync {
             crate::app::paint_part(ui, "led_transport_on", view.rect(x, y, w, h));
         }
         let (x, y, w, h) = MIDI_LED;
+        let x = x + dx;
         if midi_lit {
             crate::app::paint_part(ui, "led_transport_on", view.rect(x, y, w, h));
         }
@@ -750,7 +756,7 @@ impl App {
     /// - no keys (the plugin takes none).
     ///
     /// Nothing is hit while the file browser, a prompt or the error box is open.
-    fn mode_selector(&mut self, ui: &mut Ui, view: &View) {
+    fn mode_selector(&mut self, ui: &mut Ui, view: &View, dx: f32) {
         let Some(p) = &self.plugin else {
             return;
         };
@@ -758,6 +764,7 @@ impl App {
         let current = MODE_ITEMS.iter().position(|(m, _)| *m == mode).unwrap_or(3);
         let k = crate::art::knob_design("knob_gray");
         let (cx, cy) = PLUGIN_MODE_KNOB;
+        let cx = cx + dx;
         let s = PLUGIN_MODE_SCALE;
         let knob = view.rect(cx - k.cx * s, cy - k.cy * s, k.w * s, k.h * s);
         // the drag area is the collar's square; the rows start at its right edge
@@ -766,7 +773,7 @@ impl App {
         let pivot = Vec2::new(k.cx / k.w, k.cy / k.h);
         let angle = PLUGIN_MODE_ANGLES[current].to_radians();
         crate::app::paint_part_rotated(ui, "knob_gray_pointer", knob, Some((angle, pivot)));
-        let (lx, ly) = (PLUGIN_MODE_LED_X, PLUGIN_MODE_ROWS[current]);
+        let (lx, ly) = (PLUGIN_MODE_LED_X + dx, PLUGIN_MODE_ROWS[current]);
         crate::app::paint_part(ui, "led_mode_on", view.rect(lx - 5.5, ly - 5.5, 11.0, 11.0));
         for (i, y) in PLUGIN_MODE_ROWS.into_iter().enumerate() {
             let state = if i == current { "on" } else { "off" };

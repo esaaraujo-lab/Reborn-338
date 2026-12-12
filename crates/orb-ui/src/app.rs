@@ -116,7 +116,8 @@ impl Shot {
 }
 
 /// The focused skin's cache: its base skin, the row, the focused skin.
-type FocusCached = (Arc<dyn Skin>, usize, Arc<dyn Skin>);
+/// The last key element: whether the skin is the single's (with transport) or the focus mode's.
+type FocusCached = (Arc<dyn Skin>, usize, bool, Arc<dyn Skin>);
 
 pub struct App {
     pub panel: Panel,
@@ -948,15 +949,31 @@ impl App {
     /// The skin of only the row `row`, from the cache when the skin and the row are the
     /// last ones asked for (None: the skin does not focus).
     fn focus_skin(&mut self, skin: &Arc<dyn Skin>, row: usize) -> Option<Arc<dyn Skin>> {
-        if let Some((base, r, s)) = &self.focus_cached
+        // a single-machine plugin (pinned focus in a plugin editor) gets its
+        // compact transport strip back; the standalone focus mode does not
+        let single = self.focus_pinned && self.is_plugin();
+        if let Some((base, r, sg, s)) = &self.focus_cached
             && Arc::ptr_eq(base, skin)
             && *r == row
+            && *sg == single
         {
             return Some(s.clone());
         }
-        let s = skin.focused(row);
-        self.focus_cached = s.clone().map(|s| (skin.clone(), row, s));
+        let s = if single {
+            skin.single(row)
+        } else {
+            skin.focused(row)
+        };
+        self.focus_cached = s.clone().map(|s| (skin.clone(), row, single, s));
         s
+    }
+
+    /// Whether the panel now shows a single-machine plugin's row with its
+    /// transport strip (pinned focus in a plugin editor): the plugin's mode
+    /// selector, Bar display and LEDs then sit on the strip's plate, 16 points
+    /// left of their rack places (`embed::plugin_ui`).
+    pub(crate) fn single_transport(&self) -> bool {
+        self.focus_pinned && self.focus.is_some() && self.is_plugin()
     }
 
     /// The focus mode's double-click: in the rack, a double-click on a row's plate opens

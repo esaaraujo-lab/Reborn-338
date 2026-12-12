@@ -6,9 +6,10 @@
 mod common;
 
 use common::{activate, peak, song_bytes};
+use nice_plug::prelude::Params;
 use orb_player::midi::Message;
 use orb_plugin::core::{Core, HostEvent, HostTransport};
-use orb_plugin::instance::{Mode, OrbParams};
+use orb_plugin::instance::{Doc, Mode, OrbParams};
 use orb_plugin::single::{Kind, Single, focus_row_or_default};
 
 fn on(frame: u32, channel: u8, note: u8, velocity: u8) -> HostEvent {
@@ -59,8 +60,8 @@ fn channel_1_plays_the_single_808_and_the_other_section_channels_are_dropped() {
     assert_eq!(peak(&out), 0.0, "channel 2 is dropped");
 }
 
-/// File > New clears the picked instance: the single must stay on its own row
-/// (the kind's first fixed instance), not fall back to the full rack.
+/// File > New keeps the picked instance: the single stays on its own row,
+/// not the full rack, and its template is filtered to that machine.
 #[test]
 fn new_song_keeps_the_single_focused_on_its_own_row() {
     let p = OrbParams::new_single(Kind::Tb303);
@@ -69,6 +70,62 @@ fn new_song_keeps_the_single_focused_on_its_own_row() {
     assert_eq!(p.instance(), Some(Single::Fixed(0)));
     assert_eq!(focus_row_or_default(Kind::Tb303, p.instance()), Some(0));
     p.new_song().unwrap();
-    assert_eq!(p.instance(), None);
+    assert_eq!(p.instance(), Some(Single::Fixed(0)));
     assert_eq!(focus_row_or_default(Kind::Tb303, p.instance()), Some(0));
+}
+
+/// The picked 303-2 is saved in the state and restored as 303-2 (not the
+/// first row); File > New keeps it and filters the template to row 1; an old
+/// state without the key loads with no pick, exactly as before.
+#[test]
+fn the_picked_303_2_survives_the_state_and_new_song() {
+    let p = OrbParams::new_single(Kind::Tb303);
+    p.load_song_single(song_bytes("full_mix"), Single::Fixed(1))
+        .unwrap();
+    let saved = p.serialize_fields();
+    let q = OrbParams::new_single(Kind::Tb303);
+    q.deserialize_fields(&saved);
+    assert_eq!(q.instance(), Some(Single::Fixed(1)), "303-2 restored");
+    assert_eq!(focus_row_or_default(Kind::Tb303, q.instance()), Some(1));
+    // File > New: still 303-2, template only on row 1
+    q.new_song().unwrap();
+    assert_eq!(q.instance(), Some(Single::Fixed(1)));
+    let patterns = q.patterns();
+    assert!(patterns[1].iter().any(|b| *b != 0), "303-2 template kept");
+    for r in [0, 2, 3] {
+        assert!(
+            patterns[r].iter().all(|b| *b == 0),
+            "row {r} template emptied"
+        );
+    }
+    // an old state (no single_instance key) loads with no pick
+    let doc = Doc::default();
+    let json = doc.to_json().replace(",\"single_instance\":null", "");
+    assert!(!json.contains("single_instance"));
+    assert_eq!(Doc::from_json(&json).unwrap().single_instance, None);
+    // and the new key round-trips
+    let doc = Doc {
+        single_instance: Some(Single::Fixed(1)),
+        ..Default::default()
+    };
+    assert_eq!(
+        Doc::from_json(&doc.to_json()).unwrap().single_instance,
+        Some(Single::Fixed(1))
+    );
+}
+
+/// A new song in the 808 single: the template sounds only the 808 row.
+#[test]
+fn new_song_template_is_filtered_to_the_808() {
+    let p = OrbParams::new_single(Kind::Tr808);
+    p.new_song().unwrap();
+    assert_eq!(p.instance(), Some(Single::Fixed(0)));
+    let patterns = p.patterns();
+    assert!(patterns[2].iter().any(|b| *b != 0), "808 template kept");
+    for r in [0, 1, 3] {
+        assert!(
+            patterns[r].iter().all(|b| *b == 0),
+            "row {r} template emptied"
+        );
+    }
 }

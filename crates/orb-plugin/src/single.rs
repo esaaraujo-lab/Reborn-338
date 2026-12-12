@@ -48,6 +48,27 @@ pub enum Single {
 }
 
 impl Single {
+    /// The instance as the state saves it (`fixed:1`, `module:7`): the picked
+    /// 303-1/303-2 (or module) survives a state save and restore.
+    pub fn to_state(self) -> String {
+        match self {
+            Single::Fixed(i) => format!("fixed:{i}"),
+            Single::Module(id) => format!("module:{id}"),
+        }
+    }
+
+    /// The instance a state saved ([`Single::to_state`]); `None` for anything
+    /// else (an old state has no such key at all).
+    pub fn from_state(s: &str) -> Option<Single> {
+        if let Some(i) = s.strip_prefix("fixed:") {
+            i.parse().ok().map(Single::Fixed)
+        } else if let Some(id) = s.strip_prefix("module:") {
+            id.parse().ok().map(Single::Module)
+        } else {
+            None
+        }
+    }
+
     /// The instance's name in the picker: `303-1`, `303-2`, or the module's id.
     pub fn name(self, kind: Kind) -> String {
         match self {
@@ -136,6 +157,32 @@ pub fn focus_row_or_default(kind: Kind, instance: Option<Single>) -> Option<usiz
         Some(i) => focus_row(kind, i),
         None => focus_row(kind, Single::Fixed(0)),
     }
+}
+
+/// The new song's template patterns filtered to the single: only the picked
+/// instance's row keeps its template, the other rows' arrays are emptied
+/// (zeroed, length 0 = silence), so File > New in a single never sounds the
+/// other machines. The rack (`kind` None) and a module single (no fixed row)
+/// keep the template whole; the sampler single keeps no template row (the
+/// template has no sampler patterns) and silences the four fixed rows.
+pub fn filter_template(
+    mut patterns: [Vec<u8>; 4],
+    kind: Option<Kind>,
+    instance: Option<Single>,
+) -> [Vec<u8>; 4] {
+    let Some(kind) = kind else {
+        return patterns;
+    };
+    if matches!(instance, Some(Single::Module(_))) {
+        return patterns;
+    }
+    let keep = focus_row_or_default(kind, instance);
+    for (r, p) in patterns.iter_mut().enumerate() {
+        if Some(r) != keep {
+            p.iter_mut().for_each(|b| *b = 0);
+        }
+    }
+    patterns
 }
 
 /// A pattern with no length: the frame plays it as silence (frame/mod.rs: the step
@@ -282,6 +329,38 @@ mod tests {
             focus_row_or_default(Kind::Tb303, Some(Single::Module(7))),
             None
         );
+    }
+
+    #[test]
+    fn the_picked_instance_survives_its_state_string() {
+        for s in [Single::Fixed(0), Single::Fixed(1), Single::Module(7)] {
+            assert_eq!(Single::from_state(&s.to_state()), Some(s));
+        }
+        assert_eq!(Single::from_state("303-2"), None);
+        assert_eq!(Single::from_state(""), None);
+    }
+
+    #[test]
+    fn the_template_is_filtered_to_the_single() {
+        let template = [vec![1; 4], vec![2; 4], vec![3; 4], vec![4; 4]];
+        // the 303-2 single keeps only row 1
+        let f = filter_template(template.clone(), Some(Kind::Tb303), Some(Single::Fixed(1)));
+        assert_eq!(f[0], [0; 4]);
+        assert_eq!(f[1], [2; 4]);
+        assert_eq!(f[2], [0; 4]);
+        assert_eq!(f[3], [0; 4]);
+        // no pick yet: the kind's first row
+        let f = filter_template(template.clone(), Some(Kind::Tr808), None);
+        assert_eq!(f[2], [3; 4]);
+        assert_eq!(f[0], [0; 4]);
+        // the sampler silences the fixed rows; the rack keeps everything
+        let f = filter_template(
+            template.clone(),
+            Some(Kind::Sampler),
+            Some(Single::Fixed(0)),
+        );
+        assert!(f.iter().all(|p| p.iter().all(|b| *b == 0)));
+        assert_eq!(filter_template(template.clone(), None, None), template);
     }
 
     #[test]

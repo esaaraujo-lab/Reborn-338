@@ -86,7 +86,7 @@ fn the_0_127_values_are_continuous_and_the_rest_stepped() {
         assert!(!stepped.contains(&t), "{t:?} is continuous");
     }
     // the counts docs/plugin.md section 3 gives
-    assert_eq!((continuous, COUNT - continuous), (86, 33));
+    assert_eq!((continuous, COUNT - continuous), (177, 73));
 }
 
 /// The normalized value of every integer is the released build's, bit for bit, and any host

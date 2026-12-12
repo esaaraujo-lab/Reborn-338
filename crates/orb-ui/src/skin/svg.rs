@@ -138,6 +138,81 @@ impl SvgSkin {
             marks: rebase(&self.marks),
         }))
     }
+    /// The single-machine plugin's skin of row `row`: the focused row with the
+    /// compact transport strip above it. The strip is the plugin transport's
+    /// plate (`bg_transport_plugin`, 592 x 50: Shuffle, Tempo, Play/Stop well,
+    /// Bar, the mode selector and the Sync/MIDI LEDs engraved on it) and only
+    /// its live controls (`transport.shuffle`, `transport.tempo`,
+    /// `transport.play`, `transport.stop`) — no rack leftovers (mode switch,
+    /// rewind/ff/record, loop and the arrows stay out, as in the rack plugin).
+    /// The row shifts down by the plate plus a 2-point gap: 592 x 167.
+    pub fn single_skin(&self, row: usize) -> Option<Arc<SvgSkin>> {
+        let focused = self.focused_skin(row)?;
+        const STRIP_H: f32 = 52.0;
+        // the transport plate and its live controls, rebased from the rack's
+        // transport x (16) to the strip's own origin
+        let live = [
+            "transport.shuffle",
+            "transport.tempo",
+            "transport.play",
+            "transport.stop",
+        ];
+        let mut controls: Vec<Ctl> = self
+            .layout
+            .controls
+            .iter()
+            .filter(|c| live.contains(&c.id.as_str()))
+            .map(|c| {
+                let mut c = c.clone();
+                c.x -= 16.0;
+                c
+            })
+            .collect();
+        if controls.len() != live.len() {
+            return None;
+        }
+        let mut under: Vec<Ctl> = self
+            .under
+            .iter()
+            .filter(|c| c.id == "transport.bg")
+            .map(|c| {
+                let mut c = c.clone();
+                c.x = 0.0;
+                c.y = 0.0;
+                c
+            })
+            .collect();
+        if under.len() != 1 {
+            return None;
+        }
+        let shift = |rows: &[Ctl]| -> Vec<Ctl> {
+            rows.iter()
+                .map(|c| {
+                    let mut c = c.clone();
+                    c.y += STRIP_H;
+                    c
+                })
+                .collect()
+        };
+        controls.extend(shift(&focused.layout.controls));
+        under.extend(shift(&focused.under));
+        Some(Arc::new(Self {
+            layout: Layout {
+                size: Vec2::new(focused.layout.size.x, focused.layout.size.y + STRIP_H),
+                controls,
+                strips: shift(&focused.layout.strips),
+                selects: shift(&focused.layout.selects),
+                rows: shift(&focused.layout.rows),
+                logo: None,
+            },
+            parts: self.parts.clone(),
+            under,
+            focus: shift(&focused.focus),
+            over: shift(&focused.over),
+            marks: shift(&focused.marks),
+        }))
+    }
+
     /// The part this skin draws for a control in its current state (`pressed`: the mouse or a
     /// computer key holds it; `now` the time in seconds). Not for knobs, faders and displays,
     /// which are composed (their row's part is returned).
@@ -341,6 +416,13 @@ impl Skin for SvgSkin {
 
     fn focused(&self, row: usize) -> Option<Arc<dyn Skin>> {
         self.focused_skin(row).map(|s| {
+            let s: Arc<dyn Skin> = s;
+            s
+        })
+    }
+
+    fn single(&self, row: usize) -> Option<Arc<dyn Skin>> {
+        self.single_skin(row).map(|s| {
             let s: Arc<dyn Skin> = s;
             s
         })
@@ -649,5 +731,48 @@ mod tests {
         // the trait path focuses the same skin
         assert!(skin.focused(2).is_some());
         assert!(skin.focused(5).is_none());
+    }
+
+    /// The single-machine plugin's skin: the compact transport strip (the
+    /// plugin plate and only Shuffle/Tempo/Play/Stop) over the one row, no
+    /// rack leftovers; the standalone focused skin keeps no transport.
+    #[test]
+    fn the_single_skin_holds_the_transport_and_one_row() {
+        let skin = modern();
+        assert!(skin.single_skin(5).is_none());
+        for row in 0..=4 {
+            let s = skin.single_skin(row).expect("the row singles");
+            assert_eq!(s.layout().size, egui::vec2(592.0, 167.0), "row {row}");
+            let at = |id: &str| s.layout().control(id).map(|c| (c.x, c.y));
+            // the strip's live controls, on the plate (x rebased from 16)
+            assert!(at("transport.play").is_some(), "row {row}");
+            assert!(at("transport.stop").is_some(), "row {row}");
+            assert!(at("transport.tempo").is_some(), "row {row}");
+            assert!(at("transport.shuffle").is_some(), "row {row}");
+            assert_eq!(at("transport.play").unwrap().1, 21.0, "row {row}");
+            // no rack leftovers on the strip
+            for id in [
+                "transport.mode",
+                "transport.rewind",
+                "transport.ff",
+                "transport.record",
+                "transport.loop",
+                "transport.bar",
+                "transport.tempo_up",
+            ] {
+                assert_eq!(at(id), None, "row {row} {id}");
+            }
+            // the plate is the strip's background, at its origin
+            let bg = s.under.iter().find(|r| r.id == "transport.bg").unwrap();
+            assert_eq!((bg.x, bg.y, bg.w, bg.h), (0.0, 0.0, 592.0, 50.0));
+            // the row sits below the strip and still names itself
+            assert_eq!(s.layout().row_at(egui::pos2(100.0, 100.0)), Some(row));
+        }
+        let s808 = skin.single_skin(2).unwrap();
+        let bd = s808.layout().control("tr808.bd_level").unwrap();
+        assert_eq!((bd.x, bd.y), (143.2 - 16.0, 404.0 - 395.0 + 52.0));
+        assert!(s808.layout().control("tb303_1.tune").is_none());
+        // the trait path singles the same skin
+        assert!(skin.single(2).is_some());
     }
 }

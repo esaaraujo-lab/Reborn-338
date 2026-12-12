@@ -165,6 +165,16 @@ pub trait Skin: Send + Sync {
         None
     }
 
+    /// The skin of a single-machine plugin's row `row`: the focused row with the
+    /// compact transport strip above it (Preview Play/Stop, tempo, Shuffle, the
+    /// mode selector's plate, Bar and the Sync/MIDI LEDs), so the single keeps
+    /// its transport instead of losing it with the rack. The standalone focus
+    /// mode never uses it ([`Skin::focused`] stays transport-less). The default
+    /// is the focused row alone.
+    fn single(&self, row: usize) -> Option<Arc<dyn Skin>> {
+        self.focused(row)
+    }
+
     /// Draws the panel's state at `view` (the skin's rectangle on screen).
     fn paint(&self, ui: &mut Ui, view: &View, frame: &Frame);
 

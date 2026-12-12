@@ -4,7 +4,7 @@
 //! ```text
 //! cargo run --release -p orb-plugin --example editor_preview -- [SONG.rbs] [--size WxH]
 //!     [--ppp S] [--host-playing] [--midi] [--note CH,NOTE,VEL]... [--mode latch|gate|note]
-//!     [--preview] [--idle] [--click X,Y]... [--scroll Y]
+//!     [--preview] [--idle] [--single 303|808|909|sampler] [--click X,Y]... [--scroll Y]
 //!     [--screenshot OUT.png]
 //! ```
 //!
@@ -32,6 +32,7 @@ use orb_player::midi::Message;
 use orb_plugin::core::{Core, HostEvent, HostTransport};
 use orb_plugin::editor::editor_app;
 use orb_plugin::instance::{self, Mode, OrbParams};
+use orb_plugin::single::Kind;
 use orb_ui::app::App;
 use orb_ui::settings::Settings;
 
@@ -70,6 +71,7 @@ struct Args {
     notes: Vec<(u8, u8, u8)>,
     mode: Option<Mode>,
     preview: bool,
+    single: Option<Kind>,
     /// `--idle`: the harness asks for no frames itself (for measuring the panel's own repaints).
     idle: bool,
     clicks: Vec<egui::Pos2>,
@@ -91,6 +93,7 @@ fn args() -> Args {
         notes: Vec::new(),
         mode: None,
         preview: false,
+        single: None,
         idle: false,
         clicks: Vec::new(),
         scroll: 0.0,
@@ -124,6 +127,20 @@ fn args() -> Args {
                 })
             }
             "--preview" => a.preview = true,
+            "--single" => {
+                a.single = Some(match it.next().as_deref() {
+                    Some("303") => Kind::Tb303,
+                    Some("808") => Kind::Tr808,
+                    Some("909") => Kind::Tr909,
+                    Some("sampler") => Kind::Sampler,
+                    _ => panic!("--single 303|808|909|sampler"),
+                });
+                // the single's own window, unless --size said otherwise
+                if a.size[1] == orb_plugin::editor::DEFAULT_SIZE.1 as f32 {
+                    let (w, h) = orb_plugin::editor::single_size();
+                    a.size = [w as f32, h as f32];
+                }
+            }
             "--idle" => a.idle = true,
             "--click" => {
                 let v = it.next().expect("--click X,Y");
@@ -246,6 +263,13 @@ impl eframe::App for Preview {
         egui_extras::install_image_loaders(ui.ctx());
         let now = ui.input(|i| i.time);
         self.host(now);
+        // a single shows only its row, pinned, as the editor does each frame
+        let row = self
+            .params
+            .kind()
+            .and_then(|k| orb_plugin::single::focus_row_or_default(k, self.params.instance()));
+        self.app.focus_pinned = row.is_some();
+        self.app.focus = row;
         self.app.show(ui);
         if !self.idle {
             ui.ctx().request_repaint();
@@ -277,7 +301,10 @@ impl eframe::App for Preview {
 
 fn main() -> eframe::Result {
     let a = args();
-    let params = Arc::new(OrbParams::new());
+    let params = Arc::new(match a.single {
+        Some(kind) => OrbParams::new_single(kind),
+        None => OrbParams::new(),
+    });
     let host = GuiContext::new(Arc::new(Host(PluginApi::Vst3)));
     let core = instance::core(&params, 44100);
     let mut app = editor_app(params.clone(), host, Settings::load());

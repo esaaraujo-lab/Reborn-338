@@ -59,13 +59,15 @@ pub const DEFAULT_SIZE: (u32, u32) = (
     PANEL_H as u32 + MENU_H as u32 + 2 * MARGIN_Y as u32,
 );
 
-/// The focused row's layout size (logical points): every row's focused skin is 592 x 115
-/// (`SvgSkin::focused_skin`, orb-ui `the_focused_skin_holds_one_row`).
-const FOCUSED_ROW_SIZE: (f32, f32) = (592.0, 115.0);
+/// The single row's layout size (logical points): the compact transport strip
+/// (592 x 50 plus a 2-point gap) over every row's focused skin (592 x 115,
+/// `SvgSkin::single_skin`, orb-ui `the_single_skin_holds_the_transport_and_one_row`).
+const FOCUSED_ROW_SIZE: (f32, f32) = (592.0, 167.0);
 
-/// The single-machine editor's window (logical points): the focused row fitted in the panel
-/// area with the menu bar and the focus margin around it, so a single opens as its own
-/// window, only its instrument, without the rack's dark empty area: 656 x 169.
+/// The single-machine editor's window (logical points): its transport strip and
+/// focused row fitted in the panel area with the menu bar and the focus margin
+/// around it, so a single opens as its own window, only its instrument and its
+/// transport, without the rack's dark empty area: 656 x 221.
 pub fn single_size() -> (u32, u32) {
     (
         (FOCUSED_ROW_SIZE.0 + 2.0 * MARGIN_X + 2.0 * FOCUS_MARGIN) as u32,
@@ -323,12 +325,14 @@ impl OrbEditor {
 
     /// The size the state keeps, or [`DEFAULT_SIZE`] (logical points). A single opens at
     /// its instrument's size ([`single_size`]): a saved size from when the single showed
-    /// the full rack (at least the rack's minimum height) is discarded, a saved single size
-    /// kept, so the single never reopens as the tall rack window.
+    /// the full rack (at least the rack's minimum height) is discarded, and so is a saved
+    /// size shorter than the single with its transport strip (the old 656 x 169 window
+    /// would crop it); a saved single size in between is kept, so the single never
+    /// reopens as the tall rack window nor too short for its transport.
     pub fn logical_size(&self) -> (u32, u32) {
         if self.is_single() {
             if let Some((w, h)) = self.params.editor_size()
-                && h < MIN_WINDOW_H as u32
+                && (single_size().1..MIN_WINDOW_H as u32).contains(&h)
             {
                 return (w, h);
             }
@@ -2284,11 +2288,12 @@ mod tests {
         assert!(e.to_string().contains("set_parent panicked: boom"), "{e}");
     }
 
-    /// The single's window is its focused row (592 x 115) fitted in the panel area with
-    /// the menu bar and the focus margin around it: 656 x 169, not the rack's 656 x 762.
+    /// The single's window is its transport strip and focused row (592 x 167) fitted in
+    /// the panel area with the menu bar and the focus margin around it: 656 x 221, not
+    /// the rack's 656 x 762.
     #[test]
     fn single_size_is_the_focused_row_fitted() {
-        assert_eq!(single_size(), (656, 169));
+        assert_eq!(single_size(), (656, 221));
         assert_ne!(single_size(), DEFAULT_SIZE);
     }
 
@@ -2310,8 +2315,11 @@ mod tests {
         // a saved single size is kept, as is a resized single window
         p.set_editor_size(single_size());
         assert_eq!(e.logical_size(), single_size());
-        p.set_editor_size((700, 200));
-        assert_eq!(e.logical_size(), (700, 200));
+        p.set_editor_size((700, 260));
+        assert_eq!(e.logical_size(), (700, 260));
+        // the old transport-less single size (656 x 169) is too short now
+        p.set_editor_size((656, 169));
+        assert_eq!(e.logical_size(), single_size());
         // the rack keeps its size
         let r = OrbEditor::new(Arc::new(OrbParams::new()));
         assert_eq!(r.logical_size(), DEFAULT_SIZE);
@@ -2338,7 +2346,7 @@ mod tests {
         }
 
         let s = OrbEditor::new(Arc::new(OrbParams::new_single(Kind::Tr808)));
-        assert_eq!(min_h(s.hint()), 169.0);
+        assert_eq!(min_h(s.hint()), 221.0);
         let r = OrbEditor::new(Arc::new(OrbParams::new()));
         assert_eq!(min_h(r.hint()), 485.0);
     }
@@ -2347,8 +2355,8 @@ mod tests {
     /// would clamp it back to the rack's height.
     #[test]
     fn adjust_logical_min_lets_a_single_window_through() {
-        assert_eq!(adjust_logical_min((656.0, 169.0), 169.0), (656.0, 169.0));
-        assert_eq!(adjust_logical_min((656.0, 100.0), 169.0), (656.0, 169.0));
-        assert_eq!(adjust_logical((656.0, 169.0)), (656.0, 485.0));
+        assert_eq!(adjust_logical_min((656.0, 221.0), 221.0), (656.0, 221.0));
+        assert_eq!(adjust_logical_min((656.0, 100.0), 221.0), (656.0, 221.0));
+        assert_eq!(adjust_logical((656.0, 221.0)), (656.0, 485.0));
     }
 }

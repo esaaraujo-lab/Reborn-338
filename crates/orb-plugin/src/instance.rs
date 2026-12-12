@@ -277,6 +277,11 @@ pub struct Doc {
     /// embedded, so the project reopens offline and on another
     /// machine exactly as saved.
     pub controller: Option<ControllerChoice>,
+    /// The single-machine plugin's picked instance (303-1/303-2, or a module):
+    /// saved so a restore re-filters the song to the same machine instead of
+    /// falling back to the first. `None`: the rack, or no pick yet (an old
+    /// state has no such key and loads exactly as before).
+    pub single_instance: Option<crate::single::Single>,
 }
 
 /// A chosen controller map, kept in the state (id + hash + the
@@ -306,6 +311,7 @@ impl Default for Doc {
             live: LiveSettings::default(),
             learn: Vec::new(),
             controller: None,
+            single_instance: None,
         }
     }
 }
@@ -743,6 +749,10 @@ struct Saved {
     /// released build loads exactly as saved).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     controller: Option<ControllerChoice>,
+    /// The single's picked instance (`fixed:1` is 303-2); absent in an old
+    /// state, which loads with no pick, exactly as before.
+    #[serde(default)]
+    single_instance: Option<String>,
 }
 
 impl Doc {
@@ -795,6 +805,7 @@ impl Doc {
             live: self.live.sanitized(),
             learn: self.learn.clone(),
             controller: self.controller.clone(),
+            single_instance: self.single_instance.map(|i| i.to_state()),
         };
         serde_json::to_string(&s).expect("the document serializes")
     }
@@ -865,6 +876,10 @@ impl Doc {
             live: s.live.sanitized(),
             learn: s.learn,
             controller: s.controller,
+            single_instance: s
+                .single_instance
+                .as_deref()
+                .and_then(crate::single::Single::from_state),
         })
     }
 }
@@ -1040,6 +1055,7 @@ fn dedicated_specs(song: &rbs::Song) -> Vec<orb_engine::studio::DedicatedFxSpec>
 /// song file does not parse.
 fn studio_of_doc(
     doc: &Doc,
+    kind: Option<crate::single::Kind>,
 ) -> (
     Option<Box<orb_engine::studio::Settings>>,
     Vec<(u8, orb_engine::studio::audio_file::Wave)>,
@@ -1052,7 +1068,15 @@ fn studio_of_doc(
             let Ok(song) = rbs::Song::parse(bytes) else {
                 return (None, waves);
             };
-            if let Some(smpl) = &song.smpl {
+            // a single that is not the sampler never sounds it: its patterns
+            // and waves stay out (the file's bytes are untouched, as in
+            // `single::filter`); the sampler single and the rack keep them
+            let sampler = kind.is_none() || kind == Some(crate::single::Kind::Sampler);
+            if !sampler {
+                // the default settings carry the default kit's patterns
+                settings.sampler_patterns = Box::new([0; 32 * 194]);
+            }
+            if sampler && let Some(smpl) = &song.smpl {
                 settings.sampler_patterns = Box::new(smpl.patterns);
                 settings.sampler_params = smpl.params;
                 settings.sampler_ext = smpl.ext;
@@ -1069,6 +1093,9 @@ fn studio_of_doc(
             // lane): they ride after the file's waves, so the lane's wave is the loaded
             // one, and a state restore sends them without the editor open
             for (lane, sample) in doc.samples.iter().enumerate() {
+                if !sampler {
+                    break;
+                }
                 let Some(sample) = sample else {
                     continue;
                 };
@@ -1085,7 +1112,16 @@ fn studio_of_doc(
             (Some(settings), waves)
         }
         None => {
+            // a new song's default kit is the sampler's: only the sampler
+            // single (and the rack) loads it
+            let sampler = kind.is_none() || kind == Some(crate::single::Kind::Sampler);
+            if !sampler {
+                settings.sampler_patterns = Box::new([0; 32 * 194]);
+            }
             for (lane, _name, bytes) in orb_ui::default_kit::KIT {
+                if !sampler {
+                    break;
+                }
                 if let Ok(wave) = Wave::decode(bytes) {
                     waves.push((lane as u8, wave));
                 }
@@ -1424,7 +1460,7 @@ impl Main {
     /// has no player yet — activation sends them. A full queue drops the rest: the engine
     /// keeps its old Studio.
     fn send_studio(&mut self, values: Option<&[i32; COUNT]>) {
-        let (settings, waves) = studio_of_doc(&self.doc);
+        let (settings, waves) = studio_of_doc(&self.doc, self.kind);
         if let Some(mut settings) = settings {
             if let Some(values) = values {
                 overlay_studio(&mut settings, values);
@@ -1464,7 +1500,7 @@ impl Main {
     fn build_song(&mut self, song: Option<Vec<u8>>) -> Result<(Box<Engine>, Doc), String> {
         let mut doc = Doc {
             patterns: if song.is_none() {
-                template_patterns()
+                crate::single::filter_template(template_patterns(), self.kind, self.instance)
             } else {
                 Default::default()
             },
@@ -1481,6 +1517,7 @@ impl Main {
             controller: self.doc.controller.clone(),
             samples: Default::default(),
             learn: self.doc.learn.clone(),
+            single_instance: self.instance,
         };
         let samples = self.samples();
         let e = match &self.player {
@@ -2256,17 +2293,22 @@ impl OrbParams {
 
     fn load(&self, song: Option<Vec<u8>>) -> Result<Vec<(String, i32)>, String> {
         let mut m = self.main();
-        if song.is_none() {
-            m.instance = None;
-            self.shared.set_single_channel(None);
-            self.shared.set_single_module(None);
+        if song.is_none() && m.kind.is_some() {
+            // File > New keeps the picked instance (303-2 stays 303-2), or
+            // defaults to the kind's first: the template is filtered to it
+            // and channel 1 keeps playing it
+            m.instance = m.instance.or(Some(crate::single::Single::Fixed(0)));
+            self.shared
+                .set_single_channel(single_channel_of(m.kind, m.instance));
+            self.shared
+                .set_single_module(single_module_of(m.kind, m.instance));
         }
         let (e, doc) = m.build_song(song)?;
         let mut values = values_of(&e);
         // the song's own Studio values (its sampler, dedicated racks
         // and bitcrusher) and its mode: the engine of a load holds no
         // Studio yet, so values_of read the defaults for them
-        if let (Some(settings), _) = studio_of_doc(&doc) {
+        if let (Some(settings), _) = studio_of_doc(&doc, m.kind) {
             studio_values(&settings, &mut values);
         }
         for (s, x) in SPECS.iter().zip(values.iter_mut()) {
@@ -2419,6 +2461,7 @@ unsafe impl Params for OrbParams {
         // automation last set and the learn map as captured, so a
         // restore brings back what was playing
         let mut doc = self.main().doc.clone();
+        doc.single_instance = self.main().instance;
         doc.mode = self.shared.mode();
         doc.learn = self.shared.learn.bindings();
         let mut m = BTreeMap::new();
@@ -2458,6 +2501,18 @@ unsafe impl Params for OrbParams {
                 }
             }
         }
+        // the single's picked instance comes back with the state, so the
+        // restore re-filters to the same machine (303-2 stays 303-2); an old
+        // state has no pick and loads as before
+        m.instance = if m.kind.is_some() {
+            m.doc.single_instance
+        } else {
+            None
+        };
+        self.shared
+            .set_single_channel(single_channel_of(m.kind, m.instance));
+        self.shared
+            .set_single_module(single_module_of(m.kind, m.instance));
         self.shared.set_remote_enabled(m.doc.remote_enabled);
         self.shared.set_remote_channel(m.doc.remote_channel);
         self.shared.set_mode(m.doc.mode);
@@ -2536,6 +2591,46 @@ pub fn migrate_state(state: &mut PluginState) {
 #[cfg(test)]
 mod tests {
     use super::{Doc, LiveSettings, LiveTarget, Mode, OrbParams};
+
+    /// The sampler does not leak into a single that is not the sampler: its
+    /// patterns and waves stay out of the Studio settings; the sampler
+    /// single and the rack keep them, and a new song's default kit likewise.
+    #[test]
+    fn the_sampler_does_not_leak_into_other_singles() {
+        use super::studio_of_doc;
+        use crate::single::Kind;
+
+        let mut song = rbs::Song::empty();
+        song.smpl = Some(rbs::Smpl {
+            patterns: [7; 32 * 194],
+            params: [0; 33],
+            lanes: [const { None }; 11],
+            ext: std::array::from_fn(|_| rbs::SmplPatternExt::default()),
+            song: Vec::new(),
+        });
+        let doc = Doc {
+            song: Some(song.write().expect("the song writes")),
+            ..Default::default()
+        };
+        for kind in [Some(Kind::Tb303), Some(Kind::Tr808), Some(Kind::Tr909)] {
+            let (settings, waves) = studio_of_doc(&doc, kind);
+            let settings = settings.expect("settings");
+            assert!(
+                settings.sampler_patterns.iter().all(|b| *b == 0),
+                "{kind:?} sampler patterns emptied"
+            );
+            assert!(waves.is_empty(), "{kind:?} no sampler waves");
+        }
+        for kind in [Some(Kind::Sampler), None] {
+            let (settings, _) = studio_of_doc(&doc, kind);
+            assert_eq!(settings.expect("settings").sampler_patterns[0], 7);
+        }
+        // a new song: the default kit only for the sampler single and the rack
+        let new = Doc::default();
+        assert!(studio_of_doc(&new, Some(Kind::Tr808)).1.is_empty());
+        assert!(!studio_of_doc(&new, Some(Kind::Sampler)).1.is_empty());
+        assert!(!studio_of_doc(&new, None).1.is_empty());
+    }
 
     #[test]
     fn the_default_mode_is_song() {

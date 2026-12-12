@@ -340,13 +340,14 @@ field, `orb`, a JSON object (version 1):
 | `patterns` | the four pattern arrays as edited (303-1 and #2: 32 x 98 bytes; 808 and 909: 32 x 194), base64 |
 | `vintage` | the Vintage sound model |
 | `mod` | null for the built-in kit (never embedded); else `{name, sha256, data}`: the mod's INFO name, the SHA-256 of its bytes and the recrypted `.rbm`, base64 (the mods are 2.6 to 9.4 MB, so about 3.5 to 12.5 MB of text) |
-| `editor_size` | the editor window's size in logical points (section 10); absent: 656 x 532 (624 x 532 before task-234's side margins) |
+| `editor_size` | the editor window's size in logical points (section 10); absent: 656 x 532 (624 x 532 before task-234's side margins). A single discards a saved height at or past the rack minimum and one shorter than its transport window (656 x 221, section 14), so an old 656 x 169 single size reopens at 656 x 221 |
 | `remote_enabled` | whether the Standard Mapping (Remote MIDI) is on; true in a fresh instance, false when absent in a restored state (section 8) |
 | `remote_channel` | the Standard Mapping's MIDI channel, 0-based (15: channel 16, the default and when absent); a section's channel (0..3, MIDI 1..4) restores as 15 with `last_error` set, the rest of the state kept (section 8) |
 | `mode` | `"song"`, `"latch"`, `"gate"` or `"note"` (section 4; a new rack: song, a new single: note) |
 | `live` | Options > MIDI ao vivo (section 8.1): continuous velocity, the omni keyboard, transpose latch, the pitch bend range (2 or 12) and the mod wheel / aftertouch targets; absent in an older state: the defaults (all off, bend 2, cutoff) |
 | `learn` | the MIDI Learn map (section 8.1): a list of `{channel, cc, param}` (channel 0-based, the parameter's stable id); absent in an older state: no bindings. The saved `mode` follows the process side (automation included), as the map follows the captures |
 | `preview` | the preview set (section 4.2): an object of parameter id to value, or null before the first preview; an id it lacks takes the parameter's value |
+| `single_instance` | a single-machine plugin's picked instance (`"fixed:1"` is 303-2, `"module:7"` a rack module; section 14); absent in an older state: no pick, exactly as before |
 | `routing` | Options > Output Routing (section 13.1, task-300): an object of a box's stable key ("mix.303-1" .. "mix.909", "808.bd" .. "909.rc") to whether it is checked; absent (a state of the released build) or a key absent: checked |
 
 Until the first release (v2026.1118.0919) no state of an earlier build was migrated,
@@ -2152,8 +2153,14 @@ to the song the engine loads, never to the file (`Song::parse` followed by `Song
 reproduces the input exactly), and the document keeps the file's bytes for the round-trip.
 Opening a song in a 303 plugin asks which 303 to load when the song has two (always ask
 with two or more instances of the kind, the first pre-selected; one instance loads
-straight in). The picker is an editor window ("Qual 303 carregar?"); the choice is kept
-for the restores, which re-filter the same way. Channel 1 plays as the picked instance's
+straight in). The picker is an editor window ("Qual 303 carregar?"); the choice is saved
+in the state (`single_instance`), so a restore re-filters to the same machine (303-2
+stays 303-2). File > New keeps the picked instance (or defaults to the kind's first)
+and its template is filtered to that machine: the other rows' template patterns are
+emptied, so a new song in a single never sounds the other machines. A single that is
+not the sampler also keeps the sampler out of its Studio settings and waves (no sampler
+leak from the song file, the editor's loaded samples or a new song's default kit); the
+sampler single and the rack keep them. Channel 1 plays as the picked instance's
 section channel (`docs/midi.md` section 5.1); the other section channels are dropped.
 
 **The song's Studio in the plugin (D5).** A song's sampler and dedicated racks reach the
