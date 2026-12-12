@@ -14,8 +14,8 @@
 use std::time::Instant;
 
 use orb_player::live::{
-    BcdLeds, Destination, LedInputs, LiveContext, LiveEffect, LiveInstrument, LiveRig,
-    SourceConfig, SourceRole, compute_leds,
+    BcdLeds, Destination, LearnTrigger, LedInputs, LiveContext, LiveEffect, LiveInstrument,
+    LiveRig, SourceConfig, SourceRole, compute_leds,
 };
 use orb_player::midi::ClockMaster;
 use orb_player::midi_io::{MidiInputPort, MidiOutputPort};
@@ -34,6 +34,9 @@ pub struct MidiTick {
     pub status: Option<String>,
     /// Learn or live settings changed: persist the settings file.
     pub persist: bool,
+    /// A controller map asked to load the previous/next song
+    /// (-1/+1): the App owns the collection.
+    pub load: Option<i32>,
 }
 
 pub struct MidiRuntime {
@@ -58,6 +61,19 @@ pub struct MidiRuntime {
     generator_parser: orb_player::midi::Parser,
     pub test_source: Option<String>,
     test_parser: orb_player::midi::Parser,
+    /// Recognized controllers and their library maps, per source
+    /// port (controllers.rs). A source with no device is generic.
+    devices: Vec<crate::controllers::ActiveDevice>,
+    recognizing: Vec<crate::controllers::Recognizing>,
+    /// The profile's generated/imported map, overriding the
+    /// library's on the port it matches.
+    profile_map: Option<orb_controllers::ControllerMap>,
+    /// Raw capture for the controller window's guided
+    /// test/generator.
+    capture: bool,
+    captured: Vec<[u8; 3]>,
+    last_tick: Instant,
+    pending_load: Option<i32>,
 }
 
 impl Default for MidiRuntime {
@@ -82,6 +98,13 @@ impl Default for MidiRuntime {
             generator_parser: orb_player::midi::Parser::default(),
             test_source: None,
             test_parser: orb_player::midi::Parser::default(),
+            devices: Vec::new(),
+            recognizing: Vec::new(),
+            profile_map: None,
+            capture: false,
+            captured: Vec::new(),
+            last_tick: Instant::now(),
+            pending_load: None,
         }
     }
 }
@@ -216,6 +239,164 @@ impl MidiRuntime {
         }
         self.input_offset_us = s.input_offset_us;
         self.output_delay_us = s.output_delay_us;
+        self.profile_map = s
+            .controller_json
+            .as_deref()
+            .and_then(|j| orb_controllers::ControllerMap::from_json(j).ok());
+        // A changed profile map re-recognizes its port.
+        self.devices.clear();
+        self.recognizing.clear();
+    }
+
+    /// Capture raw messages for the controller window's guided
+    /// test/generator (the window drains them).
+    pub fn set_capture(&mut self, on: bool) {
+        self.capture = on;
+        if !on {
+            self.captured.clear();
+        }
+    }
+
+    pub fn take_captured(&mut self) -> Vec<[u8; 3]> {
+        std::mem::take(&mut self.captured)
+    }
+
+    /// Apply a generated/imported map now (saved in the profile
+    /// by the App), or clear it back to the library's.
+    pub fn set_profile_map(&mut self, map: Option<orb_controllers::ControllerMap>) {
+        self.profile_map = map;
+        self.devices.clear();
+        self.recognizing.clear();
+    }
+
+    /// The controller status line for the MIDI window.
+    pub fn controller_status(&self) -> String {
+        let ports: Vec<String> = self
+            .active_inputs()
+            .into_iter()
+            .filter(|n| n != VIRTUAL_IN)
+            .collect();
+        crate::controllers::status_line(&self.devices, &self.recognizing, &ports)
+    }
+
+    /// Whether the rig's Learn owns this message on this source
+    /// (an armed learn captures it; a bound channel+CC/note
+    /// overrides the library map: Learn > map > Standard).
+    fn learned(&self, source: &str, msg: orb_controllers::MidiMessage) -> bool {
+        if self.rig.armed().is_some() || self.rig.armed_anchor.is_some() {
+            return true;
+        }
+        let trigger = match msg {
+            orb_controllers::MidiMessage::ControlChange {
+                channel, number, ..
+            } => LearnTrigger::Cc {
+                channel: channel.saturating_sub(1),
+                cc: number,
+            },
+            orb_controllers::MidiMessage::NoteOn {
+                channel, number, ..
+            }
+            | orb_controllers::MidiMessage::NoteOff { channel, number } => LearnTrigger::Note {
+                channel: channel.saturating_sub(1),
+                note: number,
+            },
+            orb_controllers::MidiMessage::PitchBend { .. } => return false,
+        };
+        self.rig.learn.find(source, trigger).is_some()
+    }
+
+    /// One message through the source's library map, if it has
+    /// one and claims it: the routed outputs as live effects.
+    /// `None`: falls through to the rig.
+    fn controller_feed(&mut self, source: &str, bytes: &[u8]) -> Option<Vec<LiveEffect>> {
+        let at = self.devices.iter().position(|d| d.port == source)?;
+        if let Some(msg) = orb_controllers::MidiMessage::parse(bytes)
+            && self.learned(source, msg)
+        {
+            return None;
+        }
+        let outputs = self.devices[at].feed(bytes, |_| false)?;
+        Some(self.routed_effects(outputs))
+    }
+
+    /// Routed outputs (per instance) as live effects; the
+    /// standalone applies instance A's and declares the rest.
+    fn routed_effects(
+        &mut self,
+        outputs: [Vec<orb_player::controllers::Routed>; 2],
+    ) -> Vec<LiveEffect> {
+        use orb_player::controllers::Routed;
+        let mut effects = Vec::new();
+        for routed in outputs.into_iter().next().unwrap_or_default() {
+            match routed {
+                Routed::Load(d) => self.pending_load = Some(d),
+                Routed::Macro { index, .. } => effects.push(LiveEffect::Status(format!(
+                    "Macro {} sem função (ainda não há macros)",
+                    index + 1
+                ))),
+                Routed::TransposeLatch(on) => {
+                    self.rig.instances[0].settings.transpose_latch = on;
+                    effects.push(LiveEffect::SettingsChanged { instance: 0 });
+                    effects.push(LiveEffect::Status(format!(
+                        "Transpose latch {}",
+                        if on { "ligado" } else { "desligado" }
+                    )));
+                }
+                Routed::InstanceFocus(_) => {}
+                other => {
+                    if let Some(effect) = orb_player::controllers::to_live_effect(other, 0) {
+                        effects.push(effect);
+                    }
+                }
+            }
+        }
+        effects
+    }
+
+    /// Keep the recognized devices in step with the open real
+    /// ports: a new port is looked up in the library (worker
+    /// thread; the map downloads once and is cached), a removed
+    /// port's device goes, the profile map wins on its port.
+    fn sync_devices(&mut self) {
+        let ports: Vec<String> = self
+            .active_inputs()
+            .into_iter()
+            .filter(|n| n != VIRTUAL_IN)
+            .collect();
+        self.devices.retain(|d| ports.contains(&d.port));
+        self.recognizing.retain(|r| ports.contains(&r.port));
+        for port in &ports {
+            if self.devices.iter().any(|d| &d.port == port)
+                || self.recognizing.iter().any(|r| &r.port == port)
+            {
+                continue;
+            }
+            match &self.profile_map {
+                Some(map) if crate::controllers::map_matches_port(map, port) => {
+                    self.devices
+                        .push(crate::controllers::ActiveDevice::from_map(
+                            port.clone(),
+                            map,
+                        ));
+                }
+                _ => self
+                    .recognizing
+                    .push(crate::controllers::Recognizing::spawn(port.clone())),
+            }
+        }
+        let mut i = 0;
+        while i < self.recognizing.len() {
+            match self.recognizing[i].poll() {
+                Some(answer) => {
+                    let rec = self.recognizing.remove(i);
+                    if let Some(map) = answer {
+                        self.devices
+                            .push(crate::controllers::ActiveDevice::from_map(rec.port, &map));
+                    }
+                }
+                None => i += 1,
+            }
+        }
     }
 
     /// Feed synthetic bytes from a named source (tests).
@@ -229,8 +410,12 @@ impl MidiRuntime {
     ) -> MidiTick {
         let ctx = self.context(panel, snap);
         let mut effects = Vec::new();
+        self.capture_bytes(bytes);
         if !self.scanner_capture(source, time_us, bytes, &mut effects) {
-            effects.extend(self.rig.feed(source, time_us, bytes, &ctx));
+            match self.controller_feed(source, bytes) {
+                Some(routed) => effects.extend(routed),
+                None => effects.extend(self.rig.feed(source, time_us, bytes, &ctx)),
+            }
         }
         self.apply(effects, panel, snap)
     }
@@ -274,6 +459,14 @@ impl MidiRuntime {
         false
     }
 
+    fn capture_bytes(&mut self, bytes: &[u8]) {
+        if self.capture && bytes.len() >= 2 {
+            let mut b = [0u8; 3];
+            b[..bytes.len().min(3)].copy_from_slice(&bytes[..bytes.len().min(3)]);
+            self.captured.push(b);
+        }
+    }
+
     fn context(&self, panel: &Panel, snap: &Snapshot) -> LiveContext {
         LiveContext {
             instances: vec![crate::studio::live_context(panel, *snap, 1.0)],
@@ -283,7 +476,10 @@ impl MidiRuntime {
     }
 
     fn apply(&mut self, effects: Vec<LiveEffect>, panel: &mut Panel, snap: &Snapshot) -> MidiTick {
-        let mut tick = MidiTick::default();
+        let mut tick = MidiTick {
+            load: self.pending_load.take(),
+            ..Default::default()
+        };
         for effect in effects {
             match effect {
                 LiveEffect::Gain { value, .. } | LiveEffect::MasterGain(value) => {
@@ -332,14 +528,42 @@ impl MidiRuntime {
             }
         }
         self.led = self.led.wrapping_add(packets.len() as u64);
+        self.sync_devices();
+        {
+            let state = crate::controllers::SoftwareState {
+                snap,
+                studio_params: panel.sampler_params(),
+                studio_level: (panel.stored_fader("mixer5.level", 800) * 127 / 1000).clamp(0, 127)
+                    as u8,
+                studio_pan: (panel.stored_knob("mixer5.pan", 500) * 127 / 1000).clamp(0, 127) as u8,
+                gain: 1.0,
+                focus: self.rig.instances[0].focus,
+            };
+            for device in &mut self.devices {
+                device.sync_software([Some(crate::controllers::SoftwareState { ..state }), None]);
+            }
+        }
         for (name, time, bytes) in packets {
             let time = time.saturating_add_signed(self.input_offset_us);
+            self.capture_bytes(&bytes);
             if self.scanner_capture(&name, time, &bytes, &mut effects) {
                 continue;
             }
-            effects.extend(self.rig.feed(&name, time, &bytes, &ctx));
+            match self.controller_feed(&name, &bytes) {
+                Some(routed) => effects.extend(routed),
+                None => effects.extend(self.rig.feed(&name, time, &bytes, &ctx)),
+            }
         }
         effects.extend(self.rig.tick(now, &ctx));
+        let dt_ms = self.last_tick.elapsed().as_secs_f32() * 1000.0;
+        self.last_tick = Instant::now();
+        let mut smoothed = Vec::new();
+        for device in &mut self.devices {
+            smoothed.push(device.tick(dt_ms));
+        }
+        for outputs in smoothed {
+            effects.extend(self.routed_effects(outputs));
+        }
         let tick = self.apply(effects, panel, snap);
         if self.send_clock
             && let Some(out) = &mut self.output
@@ -507,5 +731,98 @@ mod tests {
                 .iter()
                 .any(|c| matches!(c, Command::StudioAudition { lane: 0, .. })),
         );
+    }
+
+    #[test]
+    fn library_map_claims_and_learn_overrides_by_channel_cc_and_note() {
+        use orb_player::live::{LearnBinding, LearnKind, LearnTarget};
+        let map = orb_controllers::ControllerMap::from_json(
+            r#"{
+            "format": "reborn-controller-map", "version": 1,
+            "id": "test-pad", "name": "Test Pad", "manufacturer": "Test",
+            "model": "Pad", "kind": "controller",
+            "match": {"port_patterns": ["test pad"]},
+            "source": {"name": "test", "url": "https://example.invalid",
+                       "license": "GPL-3.0-only", "credit": "test",
+                       "confidence": "unverified"},
+            "controls": [
+                {"id": "cutoff", "label": "CUTOFF", "type": "knob",
+                 "midi": {"type": "cc", "channel": 1, "number": 74},
+                 "takeover": true,
+                 "target": {"function": "instrument.param", "instance": "a",
+                            "instrument": "303-1", "param": "cutoff"}},
+                {"id": "pattern2", "label": "PATTERN 2", "type": "button",
+                 "midi": {"type": "note", "channel": 1, "number": 36},
+                 "behavior": "momentary",
+                 "target": {"function": "pattern.select", "instance": "a",
+                            "instrument": "303-1", "index": 1}}
+            ]
+        }"#,
+        )
+        .unwrap();
+        let mut rt = MidiRuntime::new();
+        rt.devices.push(crate::controllers::ActiveDevice::from_map(
+            "Test Pad".into(),
+            &map,
+        ));
+        let mut panel = Panel::new();
+        let snap = Snapshot::default();
+        // The map claims the pattern pad.
+        let tick = rt.feed("Test Pad", 0, &[0x90, 36, 127], &mut panel, &snap);
+        assert!(
+            tick.commands.iter().any(|c| matches!(
+                c,
+                Command::DeviceParam {
+                    ctrl: 1,
+                    value: 1,
+                    ..
+                }
+            )),
+            "pattern select through the map: {:?}",
+            tick.commands
+        );
+        // A Learn binding on that channel+note overrides the map:
+        // the pad no longer selects the pattern.
+        rt.rig.learn.bind(LearnBinding {
+            source: "Test Pad".into(),
+            trigger: LearnTrigger::Note {
+                channel: 0,
+                note: 36,
+            },
+            kind: LearnKind::Button,
+            target: LearnTarget::PlayToggle { instance: 0 },
+        });
+        let tick = rt.feed("Test Pad", 0, &[0x90, 36, 127], &mut panel, &snap);
+        assert!(
+            !tick
+                .commands
+                .iter()
+                .any(|c| matches!(c, Command::DeviceParam { ctrl: 1, .. })),
+            "Learn note override beats the map"
+        );
+        // Same for channel+CC: learned cutoff CC falls through
+        // to the rig instead of the map's smoother.
+        rt.rig.learn.bind(LearnBinding {
+            source: "Test Pad".into(),
+            trigger: LearnTrigger::Cc { channel: 0, cc: 74 },
+            kind: LearnKind::Knob,
+            target: LearnTarget::MasterGain,
+        });
+        assert!(rt.learned(
+            "Test Pad",
+            orb_controllers::MidiMessage::ControlChange {
+                channel: 1,
+                number: 74,
+                value: 10
+            }
+        ));
+        assert!(!rt.learned(
+            "Test Pad",
+            orb_controllers::MidiMessage::ControlChange {
+                channel: 2,
+                number: 74,
+                value: 10
+            }
+        ));
     }
 }

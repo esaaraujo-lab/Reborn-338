@@ -325,6 +325,12 @@ struct Engine {
     learn_pickup: [Pickup; MAX_BINDINGS],
     learn_value: [i32; MAX_BINDINGS],
     shared: Arc<Shared>,
+    /// The controller map's routing state (focused instrument,
+    /// bank, smoothing): one instance in the plugin.
+    controller_routing: orb_player::controllers::ControllerRouting,
+    /// The controller map id the pickup was seeded for (`None`:
+    /// no map / not seeded yet).
+    controller_seeded: Option<String>,
     /// The live MIDI output's scheduler.
     live_out: LiveOut,
 }
@@ -1032,6 +1038,173 @@ impl Engine {
         }
     }
 
+    /// Apply routed controller outputs: engine commands (host
+    /// transport excluded), studio knobs as studio commands,
+    /// focus to the shared focused section, instance volume to
+    /// the master. Load/macro/transpose-latch have no plugin
+    /// equivalent and are listed in the editor, never guessed.
+    fn apply_routed(&mut self, routed: &mut orb_player::controllers::RoutedBuf) {
+        use orb_player::controllers::Routed;
+        for r in routed.drain() {
+            match r {
+                Routed::Command(c) => {
+                    if matches!(
+                        c,
+                        Command::Play | Command::Stop | Command::Record(_) | Command::Locate(_)
+                    ) {
+                        continue;
+                    }
+                    self.send(c);
+                }
+                Routed::Studio { param, value } => {
+                    if let Some(c) = orb_player::controllers::studio_command(param, value) {
+                        self.send(c);
+                    }
+                }
+                Routed::StudioParam { ctrl, value } => {
+                    self.send(Command::StudioParam {
+                        param: orb_engine::studio::StudioParam::SamplerKnob(ctrl),
+                        value: i32::from(value),
+                    });
+                }
+                Routed::StudioPattern(pattern) => {
+                    self.send(Command::StudioParam {
+                        param: orb_engine::studio::StudioParam::SamplerPattern,
+                        value: i32::from(pattern),
+                    });
+                }
+                Routed::Focus(inst) => {
+                    self.controller_routing.set_focused(inst);
+                    let row = match inst {
+                        orb_controllers::Instrument::Tb303_1 => 0,
+                        orb_controllers::Instrument::Tb303_2 => 1,
+                        orb_controllers::Instrument::Tr808 => 2,
+                        orb_controllers::Instrument::Tr909 => 3,
+                        _ => 4,
+                    };
+                    self.shared.set_focus_section(row);
+                }
+                Routed::InstanceVolume(v) => self.send(Command::Master(v)),
+                Routed::Load(_)
+                | Routed::InstanceFocus(_)
+                | Routed::Macro { .. }
+                | Routed::TapTempo
+                | Routed::TransposeLatch(_) => {}
+            }
+        }
+    }
+
+    /// One block of the controller map: seed the pickup when the
+    /// chosen map changes, refresh it from the snapshot (panel
+    /// edit / automation re-arms it), and emit the smoothed
+    /// parameter commands for the block's real duration.
+    fn controller_block(&mut self) {
+        let snap = *self.audio.last_snapshot();
+        let focused = match self.shared.focus_section() {
+            1 => orb_controllers::Instrument::Tb303_2,
+            2 => orb_controllers::Instrument::Tr808,
+            3 => orb_controllers::Instrument::Tr909,
+            4 => orb_controllers::Instrument::Tr707,
+            _ => orb_controllers::Instrument::Tb303_1,
+        };
+        self.controller_routing.set_focused(focused);
+        self.controller_routing
+            .set_context(snap.tempo, snap.playing, snap.tick);
+        self.controller_routing.set_loop_on(snap.loop_on);
+        if let Ok(mut slot) = self.shared.controller.try_lock() {
+            match slot.as_mut() {
+                Some(compiled) => {
+                    let value_of = |target: &orb_controllers::Target| {
+                        let resolved = orb_controllers::targets::resolve(target, focused)?;
+                        orb_player::controllers::software_value(
+                            resolved, &snap, &[0; 33], 100, 64, 1.0,
+                        )
+                    };
+                    if self.controller_seeded.as_deref() != Some(compiled.id()) {
+                        compiled.seed_software(value_of);
+                        self.controller_seeded = Some(compiled.id().to_string());
+                    } else {
+                        compiled.refresh_software(value_of);
+                    }
+                }
+                None => self.controller_seeded = None,
+            }
+        }
+        let dt_ms = BLOCK as f32 / ENGINE_RATE as f32 * 1000.0;
+        let mut routed = orb_player::controllers::RoutedBuf::new();
+        self.controller_routing.tick(dt_ms, &mut routed);
+        self.apply_routed(&mut routed);
+    }
+
+    /// One message through the chosen controller map. `true` when
+    /// the map claimed it. Transport/load/macro/studio outputs
+    /// have no plugin equivalent (the host owns transport): the
+    /// editor lists them as "sem função no plugin" instead of the
+    /// map guessing. The B side of a two-instance map likewise.
+    fn controller_message(&mut self, m: &Message) -> bool {
+        use orb_controllers::compiled::{MAX_ACTIONS, RtAction};
+        use orb_controllers::{Instance, MidiMessage};
+        let msg = match *m {
+            Message::NoteOn {
+                channel,
+                note,
+                velocity,
+            } => MidiMessage::NoteOn {
+                channel: channel + 1,
+                number: note,
+                velocity,
+            },
+            Message::NoteOff { channel, note, .. } => MidiMessage::NoteOff {
+                channel: channel + 1,
+                number: note,
+            },
+            Message::ControlChange {
+                channel,
+                controller,
+                value,
+            } => MidiMessage::ControlChange {
+                channel: channel + 1,
+                number: controller,
+                value,
+            },
+            Message::PitchBend { channel, value } => MidiMessage::PitchBend {
+                channel: channel + 1,
+                value,
+            },
+            _ => return false,
+        };
+        let Ok(mut slot) = self.shared.controller.try_lock() else {
+            return false;
+        };
+        let Some(compiled) = slot.as_mut() else {
+            return false;
+        };
+        let mut actions = [RtAction::default(); MAX_ACTIONS];
+        let n = compiled.feed(msg, &mut actions);
+        if !compiled.last_consumed() {
+            return false;
+        }
+        let mut routed = orb_player::controllers::RoutedBuf::new();
+        for action in &actions[..n] {
+            let Some(target) = compiled.target(action.entry) else {
+                continue;
+            };
+            if target.instance == Instance::B {
+                continue;
+            }
+            let Some(resolved) =
+                orb_controllers::targets::resolve(target, self.controller_routing.focused())
+            else {
+                continue;
+            };
+            self.controller_routing
+                .apply(resolved, action.kind, &mut routed);
+        }
+        drop(slot);
+        self.apply_routed(&mut routed);
+        true
+    }
+
     /// Where a message goes: a section (0..=3), the sampler (4), or the
     /// remote mapping (255). With the omni keyboard on, notes, wheels,
     /// pedal and the section CCs reach the focused section from any
@@ -1237,6 +1410,41 @@ impl Engine {
                 _ => {}
             }
         }
+        // Options > Controladora: the manually chosen map claims
+        // its controls before section routing and the Standard
+        // Mapping. Precedence Learn > map > Standard/aliases:
+        // the P2 Learn already checked its (channel, CC) bindings
+        // at the top of this function, before the map sees the
+        // message. No allocation: the compiled table writes into
+        // a stack buffer, and the swap lock is only try-locked.
+        if self
+            .shared
+            .capture_armed
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            let bytes = match *m {
+                Message::NoteOn {
+                    channel,
+                    note,
+                    velocity,
+                } => [0x90 | channel, note, velocity],
+                Message::NoteOff { channel, note, .. } => [0x80 | channel, note, 0],
+                Message::ControlChange {
+                    channel,
+                    controller,
+                    value,
+                } => [0xb0 | channel, controller, value],
+                _ => [0, 0, 0],
+            };
+            if bytes[0] != 0
+                && let Ok(mut q) = self.shared.captured.try_lock()
+            {
+                q.push(bytes);
+            }
+        }
+        if self.controller_message(m) {
+            return;
+        }
         match self.route(m) {
             c @ 0..=3 => {
                 self.section_message(c, m);
@@ -1321,6 +1529,7 @@ impl Blocks for Engine {
         self.audio.drain();
         self.modes();
         self.learn_block();
+        self.controller_block();
         self.sync_live_controls();
         self.sync();
         // the live MIDI output's block: the engine's position before the block, and
@@ -1490,6 +1699,8 @@ impl Core {
                 learn_pickup: [Pickup::default(); MAX_BINDINGS],
                 learn_value: [-1; MAX_BINDINGS],
                 shared,
+                controller_routing: orb_player::controllers::ControllerRouting::new(),
+                controller_seeded: None,
                 live_out: LiveOut::new(),
             },
             out,

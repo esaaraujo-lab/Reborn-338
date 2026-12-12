@@ -358,6 +358,13 @@ pub struct App {
     /// The same for the plugin's Options > Output Routing window (`App::routing_ui`, task-300).
     pub(crate) routing_open: bool,
     pub(crate) routing_serial: u32,
+    /// Options > Controladora: scanner/test/generator window.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) controller_open: bool,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) controller_serial: u32,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) controller_ui: crate::controller_window::ControllerUi,
     /// The ids of the open windows whose command was chosen again: they come to the front at the
     /// end of the frame (`App::raise_window`, task-283).
     pub(crate) to_front: Vec<egui::Id>,
@@ -569,6 +576,12 @@ impl App {
             plugin_usage_serial: 0,
             routing_open: false,
             routing_serial: 0,
+            #[cfg(not(target_arch = "wasm32"))]
+            controller_open: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            controller_serial: 0,
+            #[cfg(not(target_arch = "wasm32"))]
+            controller_ui: Default::default(),
             to_front: Vec::new(),
             classic: None,
             info_shown: None,
@@ -2286,6 +2299,14 @@ impl App {
                 if let Some(status) = tick.status {
                     self.status = Some(status);
                 }
+                if tick.load.is_some() {
+                    // Declared, not silent: the standalone has no
+                    // prev/next collection navigation (the Live
+                    // PA loads per instance from its catalog).
+                    self.status = Some(
+                        "Load anterior/próxima: sem navegação de coleção no standalone".into(),
+                    );
+                }
                 midi_persist = tick.persist;
                 if let Some(e) = midi.error.take() {
                     midi_err = Some(e);
@@ -2354,6 +2375,8 @@ impl App {
         self.master_ui(&ctx);
         self.plugin_usage_ui(&ctx);
         self.routing_ui(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.controller_ui(&ctx);
         self.mod_info_ui(&ctx);
         #[cfg(target_arch = "wasm32")]
         self.web_download_ui(&ctx);

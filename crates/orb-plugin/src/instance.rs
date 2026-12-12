@@ -271,6 +271,22 @@ pub struct Doc {
     /// The MIDI Learn map (`crate::learn`): exact (channel, CC) to a
     /// parameter id; empty until the first learn.
     pub learn: Vec<crate::learn::Binding>,
+    /// Options > Controladora: the manually chosen controller map
+    /// (the VST3 host gives no device identity, so there is no
+    /// automatic recognition in the plugin). The map JSON is
+    /// embedded, so the project reopens offline and on another
+    /// machine exactly as saved.
+    pub controller: Option<ControllerChoice>,
+}
+
+/// A chosen controller map, kept in the state (id + hash + the
+/// embedded JSON).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ControllerChoice {
+    pub id: String,
+    pub name: String,
+    pub sha256: String,
+    pub json: String,
 }
 
 impl Default for Doc {
@@ -289,6 +305,7 @@ impl Default for Doc {
             routing: OutputRouting::default(),
             live: LiveSettings::default(),
             learn: Vec::new(),
+            controller: None,
         }
     }
 }
@@ -340,8 +357,8 @@ pub fn check_remote_channel(c: u8) -> Result<(), String> {
     Ok(())
 }
 
-/// The settings the main thread shares with the process side (atomics only).
-#[derive(Debug)]
+/// The settings the main thread shares with the process side (atomics, plus the
+/// compiled controller map behind a try-lock).
 pub struct Shared {
     remote_enabled: AtomicBool,
     remote_channel: AtomicU8,
@@ -388,6 +405,58 @@ pub struct Shared {
     keyboard_hint: AtomicU64,
     /// The MIDI Learn map and arming (`crate::learn`).
     pub learn: crate::learn::Learn,
+    /// The compiled controller map (Options > Controladora). The
+    /// editor compiles and swaps it; the process side only
+    /// `try_lock`s, so it never blocks the audio thread, and the
+    /// table itself allocates nothing per message.
+    pub controller: Mutex<Option<orb_controllers::compiled::CompiledMap>>,
+    /// Raw host MIDI capture for the editor's guided
+    /// test/generator (armed only while that window asks): a
+    /// fixed ring the process side writes without allocating.
+    pub capture_armed: AtomicBool,
+    pub captured: Mutex<CaptureRing>,
+}
+
+/// The fixed capture ring: 256 messages, oldest overwritten.
+pub struct CaptureRing {
+    buf: [[u8; 3]; 256],
+    head: usize,
+    len: usize,
+}
+
+impl Default for CaptureRing {
+    fn default() -> Self {
+        Self {
+            buf: [[0; 3]; 256],
+            head: 0,
+            len: 0,
+        }
+    }
+}
+
+impl CaptureRing {
+    pub fn push(&mut self, bytes: [u8; 3]) {
+        let at = (self.head + self.len) % self.buf.len();
+        self.buf[at] = bytes;
+        if self.len == self.buf.len() {
+            self.head = (self.head + 1) % self.buf.len();
+        } else {
+            self.len += 1;
+        }
+    }
+
+    pub fn clear(&mut self) {
+        self.head = 0;
+        self.len = 0;
+    }
+
+    pub fn drain(&mut self) -> Vec<[u8; 3]> {
+        let out = (0..self.len)
+            .map(|i| self.buf[(self.head + i) % self.buf.len()])
+            .collect();
+        self.clear();
+        out
+    }
 }
 
 impl Default for Shared {
@@ -411,6 +480,9 @@ impl Default for Shared {
             focus_section: AtomicU8::new(0),
             keyboard_hint: AtomicU64::new(0),
             learn: crate::learn::Learn::default(),
+            controller: Mutex::new(None),
+            capture_armed: AtomicBool::new(false),
+            captured: Mutex::new(CaptureRing::default()),
         }
     }
 }
@@ -667,6 +739,10 @@ struct Saved {
     /// which loads with no bindings.
     #[serde(default)]
     learn: Vec<crate::learn::Binding>,
+    /// Options > Controladora; absent: no map (a state of the
+    /// released build loads exactly as saved).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    controller: Option<ControllerChoice>,
 }
 
 impl Doc {
@@ -718,6 +794,7 @@ impl Doc {
             routing: routing::to_saved(&self.routing),
             live: self.live.sanitized(),
             learn: self.learn.clone(),
+            controller: self.controller.clone(),
         };
         serde_json::to_string(&s).expect("the document serializes")
     }
@@ -787,6 +864,7 @@ impl Doc {
             routing: routing::from_saved(&s.routing),
             live: s.live.sanitized(),
             learn: s.learn,
+            controller: s.controller,
         })
     }
 }
@@ -1400,6 +1478,7 @@ impl Main {
             preview: None,
             routing: self.doc.routing,
             live: self.doc.live,
+            controller: self.doc.controller.clone(),
             samples: Default::default(),
             learn: self.doc.learn.clone(),
         };
@@ -1904,6 +1983,41 @@ impl OrbParams {
         self.main().doc.live
     }
 
+    /// Options > Controladora: the chosen map, kept in the state.
+    pub fn controller(&self) -> Option<ControllerChoice> {
+        self.main().doc.controller.clone()
+    }
+
+    /// Choose (or clear) the controller map: compiled here, on the
+    /// editor/main thread, never on the audio thread.
+    pub fn set_controller(&self, choice: Option<ControllerChoice>) {
+        let compiled = choice.as_ref().and_then(|c| {
+            orb_controllers::ControllerMap::from_json(&c.json)
+                .ok()
+                .map(|m| orb_controllers::compiled::CompiledMap::compile(&m))
+        });
+        let mut m = self.main();
+        m.doc.controller = choice;
+        if let Ok(mut slot) = self.shared.controller.lock() {
+            *slot = compiled;
+        }
+    }
+
+    pub fn set_controller_capture(&self, on: bool) {
+        self.shared.capture_armed.store(on, Ordering::Relaxed);
+        if !on && let Ok(mut q) = self.shared.captured.lock() {
+            q.clear();
+        }
+    }
+
+    pub fn take_controller_captured(&self) -> Vec<[u8; 3]> {
+        self.shared
+            .captured
+            .lock()
+            .map(|mut q| q.drain())
+            .unwrap_or_default()
+    }
+
     /// Sets the live-playing settings; the process side takes them at once.
     pub fn set_live_settings(&self, live: LiveSettings) {
         let live = live.sanitized();
@@ -2351,6 +2465,16 @@ unsafe impl Params for OrbParams {
         self.shared.set_live(&m.doc.live);
         self.shared.learn.load(&m.doc.learn);
         self.shared.learn.disarm();
+        {
+            let compiled = m.doc.controller.as_ref().and_then(|c| {
+                orb_controllers::ControllerMap::from_json(&c.json)
+                    .ok()
+                    .map(|map| orb_controllers::compiled::CompiledMap::compile(&map))
+            });
+            if let Ok(mut slot) = self.shared.controller.lock() {
+                *slot = compiled;
+            }
+        }
         self.shared.clear_keyboard_hint();
         // the preview is not saved: a restore ends it, the restored state plays as saved
         self.shared.set_previewing(false);

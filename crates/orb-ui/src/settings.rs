@@ -453,6 +453,12 @@ pub struct MidiSettings {
     /// bindings migrate into these on first use.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub learn2: Vec<String>,
+    /// The generated/imported controller map saved in this
+    /// profile (the scanner/generator, Elton 11/12 23:37): the
+    /// map JSON, applied to the recognized port instead of the
+    /// library's. Absent: the library map.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub controller_json: Option<String>,
 }
 
 impl Default for MidiSettings {
@@ -470,6 +476,7 @@ impl Default for MidiSettings {
             live: None,
             sources: BTreeMap::new(),
             learn2: Vec::new(),
+            controller_json: None,
         }
     }
 }

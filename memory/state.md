@@ -5409,3 +5409,37 @@ Trabalho concluído 09/12 ~22:00 -03 (branch `live-performance`, commit único `
 **Não feito nesta frente (follow-up, nada ignorado):** entrada de menu Live PA no AppImage (não verificável sem desktop); `package-standalone.sh`/`standalone.yml` (rolling release); RIFF `cue ` chunk como alternativa ao `.cue`; o primeiro build Windows/macOS real (o `live` no dmg/exe só é provado no CI); o teste do instalador no Mac/Windows do Elton. **Pendente do Elton:** testar o instalador com o Live PA standalone (só vai ao ar numa nova release — sem tag, sem dispatch — depois do merge, por ordem dele); testar no aparelho: layout, LOAD nas duas instâncias, MIDI Sync/Learn, as duas tocando juntas, BCD3000 no header.
 
 **Próximo passo desta frente:** commit único na branch `live-pa-standalone` (assunto ≤72 cols, sem `#N`, corpo Change / Result / Testing / `Task: task-NNN`); relatório ao supervisor. Depois: revisor → QC → merge → deploy → verificação ao vivo.
+
+## Biblioteca de controladoras ligada nos apps + scanner/gerador (11/12 23:20–23:43, branch `controllers-apps`; correção 12/12 sobre `27abba1`)
+
+Registro canônico `orb-controllers::targets` (cobertura: todo
+target vinculado dos 205 mapas resolve), tabela compilada RT
+sem alocação (página 2, pickup do Learn), roteamento
+compartilhado `orb-player::controllers`. Standalone e Live PA
+reconhecem por porta/fonte + download hash/cache; plugin
+seleção manual em Options > Controladora com id+sha+JSON
+embutido no estado; scanner identifica/testa guiado e gerador
+guiado produz mapa v1 salvo na instância/perfil,
+exportável/importável. Detalhes em `docs/controllers.md`.
+Revisor DEVOLVER (12/12 02:28) corrigido com rebase sobre
+`27abba1` (P2 + Live PA novo): smoothing ~5 ms real (`apply`
+enfileira, tick com dt real nos três apps), pickup semeado do
+snapshot na carga/troca e atualizado por frame/bloco (edição
+de painel/automação re-arma; pickup esperando reivindica a
+mensagem), lista "sem função no plugin" exibida na janela,
+teste guiado tolerante a sweep (repetições ignoradas),
+precedência Learn > mapa completa (standalone/Live por
+fonte+canal+CC/nota incl. Learn armado; plugin Learn do P2
+antes do mapa), Load/Studio ligados ou declarados na UI,
+captura do gerador no plugin em anel fixo sem alocação RT,
+`loop.toggle` alternando do estado real.
+Re-revisão DEVOLVER (12/12 03:42) corrigida: o refresh do
+pickup re-armava no meio do glide do smoothing (bloco do
+plugin ~1,45 ms × smoothing ~5 ms: varredura rápida parava no
+meio). Agora o refresh só re-arma fora do casco dos valores
+enviados desde o engajamento ou com o software se afastando
+do knob parado; glide próprio aproximando nunca re-arma
+(plugin e standalone/Live, mesmo `compiled.rs`). Testes de
+sweep com CCs intermediários + refresh por bloco/frame
+assentando no valor final nos dois caminhos, edição de painel
+afastando durante o glide e overshoot de automação re-armando.

@@ -1898,6 +1898,38 @@ impl Embed for EditorEmbed {
         self.params.set_focused_section(row);
     }
 
+    fn has_controller(&self) -> bool {
+        true
+    }
+
+    fn controller_name(&self) -> Option<String> {
+        self.params.controller().map(|c| c.name)
+    }
+
+    fn controller_json(&self) -> Option<String> {
+        self.params.controller().map(|c| c.json)
+    }
+
+    fn set_controller(&mut self, choice: Option<(String, String, String, String)>) {
+        self.params
+            .set_controller(choice.map(|(id, name, sha256, json)| {
+                crate::instance::ControllerChoice {
+                    id,
+                    name,
+                    sha256,
+                    json,
+                }
+            }));
+    }
+
+    fn set_controller_capture(&mut self, on: bool) {
+        self.params.set_controller_capture(on);
+    }
+
+    fn take_controller_captured(&mut self) -> Vec<[u8; 3]> {
+        self.params.take_controller_captured()
+    }
+
     /// The keyboard hint, for a few seconds after the note that earned it:
     /// in Song Mode a 303 note transposes instead of playing, and a drum
     /// note does not play at all — say so instead of staying silent.

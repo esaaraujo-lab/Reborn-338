@@ -6,6 +6,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+orb-controllers = { path = "../orb-controllers" }
 orb-engine = { path = "../orb-engine" }
 # The lock-free single-producer single-consumer queues between the UI thread and the callback.
 rtrb = "0.4.1"

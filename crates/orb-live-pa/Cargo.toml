@@ -13,6 +13,7 @@ path = "src/lib.rs"
 [dependencies]
 orb-engine = { path = "../orb-engine" }
 orb-player = { path = "../orb-player" }
+orb-controllers = { path = "../orb-controllers" }
 # The two performance racks (native + web): the panel, the link, the
 # deck input and the skin — without the standalone window (the "app"
 # feature, eframe), as the plugin's editor takes it (orb-plugin).

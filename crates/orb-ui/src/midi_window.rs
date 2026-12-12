@@ -133,6 +133,9 @@ impl App {
                     .max_height((screen.height() - 2.0 * DIALOG_MARGIN - 50.0).max(60.0))
                     .show(ui, |ui| {
                         ports_ui(ui, &mut settings, midi.as_mut(), &mut changed);
+                        if let Some(m) = midi.as_ref() {
+                            ui.label(m.controller_status());
+                        }
                         ui.separator();
                         live_ui(ui, &mut settings, midi.as_mut(), &mut changed);
                         ui.separator();

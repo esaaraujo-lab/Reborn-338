@@ -27,6 +27,17 @@ use serde::{Deserialize, Serialize};
 #[cfg(feature = "fetch")]
 pub mod fetch;
 
+/// The canonical target registry: what a map target means in every
+/// app, resolved the same way (standalone, Live PA, plugin).
+pub mod targets;
+
+/// The compiled map: a fixed table the real-time thread applies
+/// without allocating (the plugin's process side).
+pub mod compiled;
+
+/// Scanner, guided map test and the automatic map generator.
+pub mod generate;
+
 /// The map format identifier every map file carries.
 pub const MAP_FORMAT: &str = "reborn-controller-map";
 /// The index format identifier the master file carries.
@@ -650,6 +661,42 @@ pub enum MidiMessage {
         channel: u8,
         value: u16,
     },
+}
+
+impl MidiMessage {
+    /// Parse one channel-voice message from raw bytes (channel
+    /// 1..=16). `None` for clock/SysEx/truncated: never a map
+    /// control.
+    pub fn parse(bytes: &[u8]) -> Option<MidiMessage> {
+        let status = *bytes.first()?;
+        let channel = (status & 0x0f) + 1;
+        let number = *bytes.get(1)? & 0x7f;
+        match status & 0xf0 {
+            0x80 => Some(MidiMessage::NoteOff { channel, number }),
+            0x90 => {
+                let velocity = *bytes.get(2)? & 0x7f;
+                if velocity == 0 {
+                    Some(MidiMessage::NoteOff { channel, number })
+                } else {
+                    Some(MidiMessage::NoteOn {
+                        channel,
+                        number,
+                        velocity,
+                    })
+                }
+            }
+            0xb0 => Some(MidiMessage::ControlChange {
+                channel,
+                number,
+                value: *bytes.get(2)? & 0x7f,
+            }),
+            0xe0 => Some(MidiMessage::PitchBend {
+                channel,
+                value: (number as u16) | ((*bytes.get(2)? as u16 & 0x7f) << 7),
+            }),
+            _ => None,
+        }
+    }
 }
 
 /// What a mapped control did: the target, plus the value in the

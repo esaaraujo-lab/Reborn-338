@@ -197,6 +197,32 @@ pub trait Embed: Send {
     fn learn_clear_all(&mut self) {}
     /// The submenu chose to cancel an armed learn.
     fn learn_disarm(&mut self) {}
+    /// Options > Controladora (the plugin's editor only): the
+    /// chosen map's name, or `None` for no map. The window exists
+    /// only when [`Embed::has_controller`] is true.
+    fn has_controller(&self) -> bool {
+        false
+    }
+    fn controller_name(&self) -> Option<String> {
+        None
+    }
+    /// The chosen map's embedded JSON (for the no-function list).
+    fn controller_json(&self) -> Option<String> {
+        None
+    }
+    /// Apply a chosen/generated/imported map (id, name, sha256,
+    /// embedded JSON), or clear it with `None`. Saved in the
+    /// plugin state.
+    fn set_controller(&mut self, choice: Option<(String, String, String, String)>) {
+        let _ = choice;
+    }
+    /// Capture raw host MIDI for the guided test/generator.
+    fn set_controller_capture(&mut self, on: bool) {
+        let _ = on;
+    }
+    fn take_controller_captured(&mut self) -> Vec<[u8; 3]> {
+        Vec::new()
+    }
 }
 
 /// One control's MIDI Learn state, for its right-click menu.

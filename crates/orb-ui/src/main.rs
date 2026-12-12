@@ -67,6 +67,8 @@ struct Args {
     demo: bool,
     about: bool,
     info: bool,
+    /// `--controller`: start with Options > Controladora open (screenshots).
+    controller_window: bool,
     /// `--audio`: start with the Audio Output window open (task-191).
     audio: bool,
     /// `--play`: press Play once the song is open (CPU measurements, task-153).
@@ -106,6 +108,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
         demo: false,
         about: false,
         info: false,
+        controller_window: false,
         audio: false,
         play: false,
         size: [PANEL_W, PANEL_H],
@@ -122,6 +125,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
             "--help" | "-h" => return Err(Exit::Help),
             "--demo" => r.demo = true,
             "--about" => r.about = true,
+            "--controller" => r.controller_window = true,
             "--info" => r.info = true,
             "--audio" => r.audio = true,
             "--play" => r.play = true,
@@ -220,6 +224,7 @@ fn main() -> eframe::Result {
         demo,
         about,
         info,
+        controller_window,
         audio,
         play,
         size,
@@ -359,6 +364,9 @@ fn main() -> eframe::Result {
             }
             if about {
                 app.show_about();
+            }
+            if controller_window {
+                app.show_controller();
             }
             if info {
                 app.show_info();

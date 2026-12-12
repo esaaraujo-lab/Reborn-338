@@ -134,6 +134,8 @@ pub enum Cmd {
     LearnClearAll,
     /// Options > MIDI ao vivo > Cancelar MIDI Learn: disarm the capture.
     LearnDisarm,
+    /// Options > Controladora: scanner, guided test, map generator.
+    Controller,
     /// Help > About.
     About,
     /// "Choose File..." of the Mods menu: the browser for a mod.
@@ -1799,6 +1801,10 @@ impl App {
                 }
             }
             Cmd::OutputRouting => self.show_routing(),
+            #[cfg(not(target_arch = "wasm32"))]
+            Cmd::Controller => self.show_controller(),
+            #[cfg(target_arch = "wasm32")]
+            Cmd::Controller => {}
             Cmd::LiveMidi(settings) => {
                 if let Some(e) = self.embed() {
                     e.set_live_midi(settings);
@@ -3045,6 +3051,10 @@ impl App {
                         *cmd = Some(Cmd::OutputRouting);
                     }
                 }
+                ui.separator();
+                if item(ui, "Controladora...", None) {
+                    *cmd = Some(Cmd::Controller);
+                }
                 return;
             }
             // the web page plays through the browser's default output: nothing to choose
@@ -3078,6 +3088,10 @@ impl App {
                 }
                 if item(ui, "MIDI...", None) {
                     *cmd = Some(Cmd::MidiSettings);
+                    ui.close();
+                }
+                if item(ui, "Controladora...", None) {
+                    *cmd = Some(Cmd::Controller);
                     ui.close();
                 }
             }

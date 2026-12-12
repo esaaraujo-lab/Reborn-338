@@ -19,6 +19,7 @@ default = ["export"]
 export = []
 
 [dependencies]
+orb-controllers = { path = "../orb-controllers", features = ["fetch"] }
 orb-engine = { path = "../orb-engine" }
 # The lock-free Player/Audio split, run in 64-frame calls (task-197).
 orb-player = { path = "../orb-player" }

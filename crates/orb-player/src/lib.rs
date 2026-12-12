@@ -101,6 +101,7 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod control;
+pub mod controllers;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod devices;
 pub mod dj;
@@ -580,6 +581,13 @@ impl LiveBlock {
 
     pub fn as_slice(&self) -> &[u8] {
         &self.bytes[..self.len as usize]
+    }
+
+    /// A block from raw bytes (tests, synthetic snapshots).
+    pub fn from_bytes(b: &[u8]) -> Self {
+        let mut block = Self::default();
+        block.set(b);
+        block
     }
 }
 

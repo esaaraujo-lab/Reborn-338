@@ -18,6 +18,11 @@ pub mod browser;
 pub mod clipboard;
 pub mod collection;
 pub mod controller;
+/// The standalone app's MIDI runtime (input/output ports + router), native only (task-188/184).
+#[cfg(not(target_arch = "wasm32"))]
+pub mod controller_window;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod controllers;
 pub mod crash;
 pub mod default_kit;
 pub mod document;
@@ -34,7 +39,6 @@ pub mod link;
 pub mod logo_anim;
 pub mod master_window;
 pub mod menu;
-/// The standalone app's MIDI runtime (input/output ports + router), native only (task-188/184).
 #[cfg(not(target_arch = "wasm32"))]
 pub mod midi;
 #[cfg(not(target_arch = "wasm32"))]

@@ -247,6 +247,14 @@ pub struct PerfMode {
     pending: Option<Pending>,
     last_correction_bar: Option<u32>,
     shuffle: [u8; 2],
+    /// Recognized controllers and their library maps, per source
+    /// port (native only; the web has no MIDI ports).
+    #[cfg(not(target_arch = "wasm32"))]
+    devices: Vec<orb_ui::controllers::ActiveDevice>,
+    #[cfg(not(target_arch = "wasm32"))]
+    recognizing: Vec<orb_ui::controllers::Recognizing>,
+    #[cfg(not(target_arch = "wasm32"))]
+    last_tick_us: u64,
 }
 
 impl Default for PerfMode {
@@ -270,6 +278,12 @@ impl PerfMode {
             pending: None,
             last_correction_bar: None,
             shuffle: [0, 0],
+            #[cfg(not(target_arch = "wasm32"))]
+            devices: Vec::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            recognizing: Vec::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            last_tick_us: 0,
         }
     }
 
@@ -563,23 +577,178 @@ impl PerfMode {
     }
 
     /// Feed raw bytes from one named source. Returns (statuses, persist).
+    /// A recognized controller's library map claims its controls
+    /// first (Learn > map > Standard, checked against the rig's
+    /// Learn map by source+channel+CC/note); anything else goes
+    /// through the rig.
     pub fn feed(&mut self, source: &str, time_us: u64, bytes: &[u8]) -> (Vec<String>, bool) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(effects) = self.controller_feed(source, bytes) {
+            return self.apply_effects(effects);
+        }
         let ctx = self.context();
         let effects = self.rig.feed(source, time_us, bytes, &ctx);
         self.apply_effects(effects)
     }
 
     /// Every frame: the external clock (tempo/transport/position to the
-    /// master; the slave follows the internal lock).
+    /// master; the slave follows the internal lock), plus the
+    /// controller maps' pickup refresh and smoothing tick with
+    /// the real frame dt.
     pub fn tick_clock(&mut self, time_us: u64) -> (Vec<String>, bool) {
         let ctx = self.context();
         let effects = self.rig.tick(time_us, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut effects = effects;
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let dt_ms = if self.last_tick_us == 0 {
+                16.0
+            } else {
+                (time_us.saturating_sub(self.last_tick_us)) as f32 / 1000.0
+            };
+            self.last_tick_us = time_us;
+            self.sync_controller_software();
+            let mut smoothed = Vec::new();
+            for device in &mut self.devices {
+                smoothed.push(device.tick(dt_ms));
+            }
+            for outputs in smoothed {
+                effects.extend(self.routed_effects(outputs));
+            }
+        }
         self.apply_effects(effects)
     }
 
     pub fn source_removed(&mut self, source: &str) -> (Vec<String>, bool) {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.devices.retain(|d| d.port != source);
+            self.recognizing.retain(|r| r.port != source);
+        }
         let effects = self.rig.source_removed(source);
         self.apply_effects(effects)
+    }
+
+    /// One message through the source's library map (native):
+    /// recognition starts on first sight of a source, the map
+    /// downloads/caches on a worker thread, and until it arrives
+    /// the source stays generic through the rig.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn controller_feed(&mut self, source: &str, bytes: &[u8]) -> Option<Vec<LiveEffect>> {
+        use orb_player::live::LearnTrigger;
+        if !self.devices.iter().any(|d| d.port == source)
+            && !self.recognizing.iter().any(|r| r.port == source)
+        {
+            self.recognizing
+                .push(orb_ui::controllers::Recognizing::spawn(source.to_string()));
+        }
+        let mut i = 0;
+        while i < self.recognizing.len() {
+            match self.recognizing[i].poll() {
+                Some(answer) => {
+                    let rec = self.recognizing.remove(i);
+                    if let Some(map) = answer {
+                        self.devices
+                            .push(orb_ui::controllers::ActiveDevice::from_map(rec.port, &map));
+                    }
+                }
+                None => i += 1,
+            }
+        }
+        let at = self.devices.iter().position(|d| d.port == source)?;
+        let armed = self.rig.armed().is_some() || self.rig.armed_anchor.is_some();
+        let outputs = {
+            let learn = &self.rig.learn;
+            self.devices[at].feed(bytes, |msg| {
+                if armed {
+                    return true;
+                }
+                let trigger = match msg {
+                    orb_controllers::MidiMessage::ControlChange {
+                        channel, number, ..
+                    } => LearnTrigger::Cc {
+                        channel: channel.saturating_sub(1),
+                        cc: number,
+                    },
+                    orb_controllers::MidiMessage::NoteOn {
+                        channel, number, ..
+                    }
+                    | orb_controllers::MidiMessage::NoteOff { channel, number } => {
+                        LearnTrigger::Note {
+                            channel: channel.saturating_sub(1),
+                            note: number,
+                        }
+                    }
+                    orb_controllers::MidiMessage::PitchBend { .. } => return false,
+                };
+                learn.find(source, trigger).is_some()
+            })?
+        };
+        Some(self.routed_effects(outputs))
+    }
+
+    /// Seed/refresh every device's pickup from both instances'
+    /// snapshots (panel edits re-arm it).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn sync_controller_software(&mut self) {
+        let states: [orb_ui::controllers::SoftwareState<'_>; 2] = [InstanceId::A, InstanceId::B]
+            .map(|id| {
+                let inst = &self.instances[id.index()];
+                orb_ui::controllers::SoftwareState {
+                    snap: &self.last_snap[id.index()],
+                    studio_params: inst.panel.sampler_params(),
+                    studio_level: (inst.panel.stored_fader("mixer5.level", 800) * 127 / 1000)
+                        .clamp(0, 127) as u8,
+                    studio_pan: (inst.panel.stored_knob("mixer5.pan", 500) * 127 / 1000)
+                        .clamp(0, 127) as u8,
+                    gain: self.state.instance(id).gain,
+                    focus: self.rig.instances[id.index()].focus,
+                }
+            });
+        for device in &mut self.devices {
+            device.sync_software([Some(states[0]), Some(states[1])]);
+        }
+    }
+
+    /// Routed outputs per instance as live effects.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn routed_effects(
+        &mut self,
+        outputs: [Vec<orb_player::controllers::Routed>; 2],
+    ) -> Vec<LiveEffect> {
+        use orb_player::controllers::Routed;
+        let mut effects = Vec::new();
+        for (i, routed) in outputs.into_iter().enumerate() {
+            for routed in routed {
+                match routed {
+                    Routed::Load(_) => effects.push(LiveEffect::Status(
+                        "Load: carregue pelo catálogo da instância".into(),
+                    )),
+                    Routed::Macro { index, .. } => effects.push(LiveEffect::Status(format!(
+                        "Macro {} sem função (ainda não há macros)",
+                        index + 1
+                    ))),
+                    Routed::TransposeLatch(on) => {
+                        self.rig.instances[i].settings.transpose_latch = on;
+                        effects.push(LiveEffect::SettingsChanged { instance: i });
+                    }
+                    Routed::InstanceFocus(inst) => {
+                        self.rig.focus_instance = match inst {
+                            orb_controllers::Instance::B => 1,
+                            _ => 0,
+                        };
+                        effects.push(LiveEffect::FocusInstance(self.rig.focus_instance));
+                    }
+                    other => {
+                        if let Some(effect) = orb_player::controllers::to_live_effect(other, i) {
+                            effects.push(effect);
+                        }
+                    }
+                }
+            }
+        }
+        effects
     }
 
     /// Apply rig effects. Returns (statuses, persist-needed).

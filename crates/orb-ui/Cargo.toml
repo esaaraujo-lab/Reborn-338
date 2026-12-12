@@ -38,6 +38,7 @@ vst-host = ["dep:orb-vst3-host", "orb-engine/vst-host"]
 orb-engine = { path = "../orb-engine" }
 # The player the panel drives (task-045) and its audio output.
 orb-player = { path = "../orb-player" }
+orb-controllers = { path = "../orb-controllers" }
 # Song files and the standard mod (the built-in drum samples).
 rbs = { path = "../rbs" }
 rbm = { path = "../rbm" }
@@ -65,6 +66,9 @@ serde_json = "1"
 sha2 = "0.10"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Controller library download/cache: native only (the web has no
+# MIDI ports to recognize).
+orb-controllers = { path = "../orb-controllers", features = ["fetch"] }
 # The standalone window's second renderer: OpenGL through glutin, tried when wgpu cannot start
 # (task-328: macOS 11 on an old Mac, "Parent device is lost"). Not on wasm32: the web page
 # keeps wgpu alone; the plugin takes this crate without `app` and links no eframe.

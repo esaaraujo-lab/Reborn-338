@@ -213,3 +213,31 @@ fn the_bcd3000_reborn_map_is_the_ideal_layout() {
     assert!(!rt.modifier_active("page2"));
     assert_eq!(rt.feed(note(12))[0].target.index, Some(0));
 }
+
+#[test]
+fn every_bound_target_resolves_in_the_registry() {
+    // The canonical registry covers the shipped library: a bound
+    // control that does not resolve would be dead in every app.
+    let index = load_index();
+    let mut unresolved = Vec::new();
+    let mut bound = 0usize;
+    for entry in &index.maps {
+        let text = std::fs::read_to_string(controllers_dir().join(&entry.file)).unwrap();
+        let map = ControllerMap::from_json(&text).unwrap();
+        for c in &map.controls {
+            if let Some(t) = &c.target {
+                bound += 1;
+                if !orb_controllers::targets::resolves(t) {
+                    unresolved.push(format!("{}/{}: {t:?}", map.id, c.id));
+                }
+            }
+        }
+    }
+    assert!(bound >= 1000, "bound controls: {bound}");
+    assert!(
+        unresolved.is_empty(),
+        "{} bound targets do not resolve:\n{}",
+        unresolved.len(),
+        unresolved[..unresolved.len().min(20)].join("\n")
+    );
+}

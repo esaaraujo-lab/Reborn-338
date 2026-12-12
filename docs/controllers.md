@@ -211,13 +211,86 @@ confidence. It is generated, never hand-edited:
   It keeps its own recognition name ("bcd3000 reborn"); the
   default port name stays with the manual map.
 
-## Integration point
+## In the apps (Elton, 11/12 23:20 + 23:37)
 
-`orb-controllers` is deliberately free of engine dependencies: it
-recognizes, downloads, validates and applies maps into
-`ControllerAction`s. The translation into engine commands belongs
-to the app routing — standalone and Live PA share it — alongside
-the source-aware MIDI input (per-port identity), MIDI Learn and
-soft takeover. Until that routing lands, the library is tested
-standalone (synthetic MIDI) and the built-in BCD map keeps working
-as before.
+The library is linked into standalone, Live PA and the plugin
+with one vocabulary:
+
+- **Canonical target registry** (`orb-controllers::targets`): a
+  map target resolves the same way everywhere — named knobs
+  (cutoff, resonance, decay, env_mod, accent, drum voices, FX
+  units, dedicated racks, 707/sampler, bitcrusher, reverb) are
+  reachable, not only the DJ EQ aliases. A shipped-map coverage
+  test holds every bound target to resolving. The 707 has no
+  filter or dedicated rack: its EQ-page cutoff/resonance sweep
+  the master PCF. `fx.data` slots: 0 PCF frequency, 1 delay
+  feedback, 2 distortion amount, 3 compressor ratio, 4–7 the
+  focused instrument's dedicated knobs, 8 bitcrusher mix, 9
+  reverb return.
+- **Compiled table** (`orb-controllers::compiled`): the map
+  compiles once (editor/UI thread) into a fixed table the
+  MIDI/audio thread applies without allocating — modifier layers
+  (page 2), soft takeover with crossing/jump-over pickup (the
+  same mechanism as the plugin Learn), unbound controls reported
+  for Learn. The pickup is seeded from the app snapshot when a
+  map loads/switches and refreshed per frame/block, so a knob
+  parked elsewhere never jumps a parameter and a panel edit or
+  automation move re-arms it — but the software gliding toward
+  the knob under the smoothing never does, however far behind a
+  fast sweep it still is at a ~1.45 ms plugin block (the glide
+  stays inside the hull of the values sent since engagement and
+  approaches the knob; only a value outside that hull, or
+  moving away with the knob still, re-arms). A pickup still
+  waiting claims its
+  message (no Standard fall-through jump). Absolute values are
+  smoothed ~5 ms in the shared routing
+  (`orb-player::controllers`): `apply` queues, each app ticks
+  with its real dt (standalone/Live PA frame, plugin block).
+- **Standalone**: every open real port is recognized by name,
+  the index/map download from GitHub (SHA-256 checked) on a
+  worker thread and cache for offline use; unknown = generic +
+  Learn. Precedence: Learn (source+channel+CC/note, armed learn
+  included) > map > Standard Mapping/aliases. The MIDI window
+  shows device + active map. One instance: a map's B side has
+  no second rack there. Load prev/next is declared in the
+  status line (no prev/next collection navigation standalone);
+  studio outputs (707 knobs/bus/pattern, bitcrusher, reverb)
+  apply as studio commands/effects.
+- **Live PA**: recognition per source port, one compiled map
+  with a routing per instance
+  (`orb-player::controllers::InstanceMaps`); a two-instance
+  map's A/B sides land on their instance, Learn precedence and
+  pickup/smoothing as in the standalone. Load prev/next is
+  declared (load from the instance catalog); macros declared.
+- **Plugin (rack + singles)**: VST3 host MIDI carries no device
+  identity, so recognition is manual — Options > Controladora
+  lists the library, downloads/caches on the editor thread, and
+  the choice (id + sha256 + embedded JSON) persists in the
+  plugin state, reopening offline/on another machine.
+  Precedence: the P2 Learn (channel+CC) checks before the map.
+  Actions with no plugin equivalent (transport, load, macros,
+  transpose latch, instance focus, B side, unbound hardware)
+  are listed in the window as "sem função no plugin", never
+  guessed. Studio outputs apply as studio commands. LED
+  feedback is not sent (it would fight "Enviar notas"). The
+  guided test/generator capture is a fixed ring: no allocation
+  on the process side.
+- **Scanner + generator** (Options > Controladora): scans the
+  connected devices, identifies each against the index, tests a
+  found map control by control (guided, tolerant of an absolute
+  knob's sweep stream — repeats of an answered control are
+  ignored), and — unknown device or a problem — opens the
+  guided generator: move each control when asked, get a
+  validated `reborn-controller-map` v1 file, saved in the
+  profile/instance and exported to the cache folder for
+  keeping/sharing (nothing is sent anywhere; offering it to the
+  public library is the user's move). Import of an existing map
+  file is in the same window.
+
+Declared divergences/follow-ups: Program Change still differs
+(plugin 0–31 on device channels; standalone/Live PA 32–63
+pattern, 0–9 focus) — unifying changes saved behavior, so it
+waits for Elton's decision. Macros have no system in any app
+yet and are declared where they would act. Dedicated-FX and
+studio-knob pickup cannot seed from the snapshot (the settings
+are not in it), so those entries engage on first move.
