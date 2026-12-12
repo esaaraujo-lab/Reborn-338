@@ -156,6 +156,14 @@ confidence. It is generated, never hand-edited:
 - Manufacturer manuals/MIDI charts: mapping data with credit,
   `verified`.
 - Forums/communities: credit + `unverified`/`community` as above.
+- Traktor .tsi community maps: mapping data converted by
+  `convert_traktor_tsi.py` (primary layer only — format v1 has no
+  modifier layers; DJ-only functions stay unbound). The BCD3000
+  Traktor v3 variant ("Custom BCD3000 by srDomoKun 1.0", hosted at
+  github.com/heritagelive/BCD3000TRAKTOR, tested on Traktor Pro 3
+  and 4, no license stated) is `community` and keeps its own
+  recognition name; the default BCD3000 port name stays with the
+  manual-verified map.
 - Generic templates (keyboard/pads) and the BCD3000/BCD2000 maps
   (manufacturer manual table) are authored in
   `tools/controllers/make_bcd_maps.py`. The BCDs are ordinary market

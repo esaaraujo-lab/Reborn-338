@@ -451,6 +451,20 @@
    "confidence": "community"
   },
   {
+   "id": "behringer-bcd3000-traktor-v3",
+   "name": "Behringer BCD3000 Traktor v3 (srDomoKun)",
+   "manufacturer": "Behringer",
+   "model": "BCD3000 Traktor v3",
+   "kind": "controller",
+   "port_patterns": [
+    "bcd3000 traktor v3"
+   ],
+   "file": "maps/behringer-bcd3000-traktor-v3.json",
+   "sha256": "b892607d2eeb77c14546657191b3eb853f6e503d8e467b23e247cd91f0ea5d27",
+   "controls": 54,
+   "confidence": "community"
+  },
+  {
    "id": "behringer-bcf2000",
    "name": "Behringer BCF2000",
    "manufacturer": "Behringer",

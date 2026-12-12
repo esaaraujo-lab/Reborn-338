@@ -52,6 +52,12 @@ fn recognition_picks_the_plugged_device() {
         ("Behringer BCD3000 MIDI 1", "behringer-bcd3000"),
         ("BCD 3000", "behringer-bcd3000"),
         ("Behringer BCD3000 Advanced", "behringer-bcd3000-advanced"),
+        // The Traktor v3 variant keeps its own name; the default
+        // port name above still resolves to the manual map.
+        (
+            "Behringer BCD3000 Traktor v3",
+            "behringer-bcd3000-traktor-v3",
+        ),
         // Former exact-pattern ties resolve to the base device;
         // the variant keeps its own name.
         ("Vestax Typhoon", "vestax-typhoon"),
