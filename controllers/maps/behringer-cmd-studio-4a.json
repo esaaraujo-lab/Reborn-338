@@ -1,0 +1,2882 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "behringer-cmd-studio-4a",
+ "name": "Behringer CMD STUDIO 4a",
+ "manufacturer": "Behringer",
+ "model": "CMD STUDIO 4a",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "behringer cmd studio 4a"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Behringer CMDStudio4a.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Craig Easton; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "playlist-selecttrackknob",
+   "label": "Browse knob.",
+   "type": "jog",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "relative",
+   "relative": "offset64"
+  },
+  {
+   "id": "playlist-toggleselectedsidebaritem",
+   "label": "ENTER button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-behringercmdstudio4a-browselr",
+   "label": "Browse left button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-behringercmdstudio4a-browselr-2",
+   "label": "Browse right button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "Deck A Gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "Deck B Gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 48
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel3-pregain",
+   "label": "Deck C Gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 16
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel4-pregain",
+   "label": "Deck D Gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 48
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-slip-enabled",
+   "label": "Deck A FX 1 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-slip-enabled",
+   "label": "Deck B FX 1 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-slip-enabled",
+   "label": "Deck C FX 1 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-slip-enabled",
+   "label": "Deck D FX 1 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-repeat",
+   "label": "Deck A FX 2 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-repeat",
+   "label": "Deck B FX 2 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-repeat",
+   "label": "Deck C FX 2 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-repeat",
+   "label": "Deck D FX 2 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beats-translate-curpos",
+   "label": "Deck A FX 3 button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beats-translate-curpos-2",
+   "label": "Deck A FX 3 button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beats-translate-curpos",
+   "label": "Deck B FX 3 button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beats-translate-curpos-2",
+   "label": "Deck B FX 3 button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beats-translate-curpos",
+   "label": "Deck C FX 3 button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beats-translate-curpos-2",
+   "label": "Deck C FX 3 button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beats-translate-curpos",
+   "label": "Deck D FX 3 button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beats-translate-curpos-2",
+   "label": "Deck D FX 3 button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-quantize",
+   "label": "Deck A FX 4 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-quantize",
+   "label": "Deck B FX 4 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-quantize",
+   "label": "Deck C FX 4 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-quantize",
+   "label": "Deck D FX 4 button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-super1",
+   "label": "Deck A FX knob 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "takeover": true
+  },
+  {
+   "id": "effectrack1-effectunit2-super1",
+   "label": "Deck A FX knob 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "takeover": true
+  },
+  {
+   "id": "effectrack1-effectunit3-super1",
+   "label": "Deck B FX knob 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 49
+   },
+   "takeover": true
+  },
+  {
+   "id": "effectrack1-effectunit4-super1",
+   "label": "Deck B FX knob 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 50
+   },
+   "takeover": true
+  },
+  {
+   "id": "effectrack1-effectunit1-super1-2",
+   "label": "Deck C FX knob 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 17
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-super1-2",
+   "label": "Deck C FX knob 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 18
+   },
+   "takeover": true
+  },
+  {
+   "id": "effectrack1-effectunit3-super1-2",
+   "label": "Deck D FX knob 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 49
+   },
+   "takeover": true
+  },
+  {
+   "id": "effectrack1-effectunit4-super1-2",
+   "label": "Deck D FX knob 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 50
+   },
+   "takeover": true
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1",
+   "label": "Deck A FX knob 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1",
+   "label": "Deck B FX knob 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 51
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel3-super1",
+   "label": "Deck C FX knob 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 19
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel4-super1",
+   "label": "Deck D FX knob 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 51
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-scratch",
+   "label": "Deck A Scratch button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-scratch",
+   "label": "Deck B Scratch button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-scratch",
+   "label": "Deck C Scratch button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-scratch",
+   "label": "Deck D Scratch button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-in",
+   "label": "Deck A loop start push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-loop-in-2",
+   "label": "Deck A loop start release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-out",
+   "label": "Deck A loop end push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-loop-out-2",
+   "label": "Deck A loop end release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reloop-exit",
+   "label": "Deck A loop ON/OFF.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-loop-in",
+   "label": "Deck B loop start push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 56
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-loop-in-2",
+   "label": "Deck B loop start release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-out",
+   "label": "Deck B loop end push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 55
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-loop-out-2",
+   "label": "Deck B loop end release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reloop-exit",
+   "label": "Deck B loop ON/OFF.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 57
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-loop-in",
+   "label": "Deck C loop start push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel3-loop-in-2",
+   "label": "Deck C loop start release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-loop-out",
+   "label": "Deck C loop end push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel3-loop-out-2",
+   "label": "Deck C loop end release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-reloop-exit",
+   "label": "Deck C loop ON/OFF.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-loop-in",
+   "label": "Deck D loop start push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 56
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-loop-in-2",
+   "label": "Deck D loop start release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-loop-out",
+   "label": "Deck D loop end push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 55
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-loop-out-2",
+   "label": "Deck D loop end release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-reloop-exit",
+   "label": "Deck D loop ON/OFF.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 57
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-wheeltouch",
+   "label": "Deck A wheel toutch.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-wheeltouch-2",
+   "label": "Deck A wheel release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-wheelturn",
+   "label": "Deck A wheel turn.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-wheeltouch",
+   "label": "Deck B wheel toutch.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-wheeltouch-2",
+   "label": "Deck B wheel release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-wheelturn",
+   "label": "Deck B wheel turn.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-wheeltouch",
+   "label": "Deck C wheel toutch.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-wheeltouch-2",
+   "label": "Deck C wheel release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-wheelturn",
+   "label": "Deck C wheel turn.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-wheeltouch",
+   "label": "Deck D wheel toutch.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-wheeltouch-2",
+   "label": "Deck D wheel release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-wheelturn",
+   "label": "Deck D wheel turn.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel1-keylock",
+   "label": "Deck A LOCK button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-keylock",
+   "label": "Deck B LOCK button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-keylock",
+   "label": "Deck C LOCK button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-keylock",
+   "label": "Deck D LOCK button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-pitch",
+   "label": "Deck A pitch- push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-pitch-2",
+   "label": "Deck A pitch- release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-pitch-3",
+   "label": "Deck A pitch+ push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-pitch-4",
+   "label": "Deck A pitch+ release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-pitch",
+   "label": "Deck B pitch- push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-pitch-2",
+   "label": "Deck B pitch- release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-pitch-3",
+   "label": "Deck B pitch+ push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-pitch-4",
+   "label": "Deck B pitch+ release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-pitch",
+   "label": "Deck C pitch- push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-pitch-2",
+   "label": "Deck C pitch- release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-pitch-3",
+   "label": "Deck C pitch+ push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-pitch-4",
+   "label": "Deck C pitch+ release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-pitch",
+   "label": "Deck D pitch- push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-pitch-2",
+   "label": "Deck D pitch- release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-pitch-3",
+   "label": "Deck D pitch+ push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-pitch-4",
+   "label": "Deck D pitch+ release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue",
+   "label": "Deck A hotcue 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-2",
+   "label": "Deck A hotcue 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-3",
+   "label": "Deck A hotcue 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-4",
+   "label": "Deck A hotcue 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-5",
+   "label": "Deck A hotcue 3 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-6",
+   "label": "Deck A hotcue 3 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-7",
+   "label": "Deck A hotcue 4 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-8",
+   "label": "Deck A hotcue 4 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-9",
+   "label": "Deck A hotcue 5 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-10",
+   "label": "Deck A hotcue 5 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-11",
+   "label": "Deck A hotcue 6 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-12",
+   "label": "Deck A hotcue 6 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-13",
+   "label": "Deck A hotcue 7 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-14",
+   "label": "Deck A hotcue 7 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-15",
+   "label": "Deck A hotcue 8 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-hotcue-16",
+   "label": "Deck A hotcue 8 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue",
+   "label": "Deck B hotcue 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-2",
+   "label": "Deck B hotcue 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-3",
+   "label": "Deck B hotcue 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-4",
+   "label": "Deck B hotcue 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-5",
+   "label": "Deck B hotcue 3 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-6",
+   "label": "Deck B hotcue 3 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-7",
+   "label": "Deck B hotcue 4 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-8",
+   "label": "Deck B hotcue 4 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-9",
+   "label": "Deck B hotcue 5 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-10",
+   "label": "Deck B hotcue 5 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-11",
+   "label": "Deck B hotcue 6 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-12",
+   "label": "Deck B hotcue 6 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-13",
+   "label": "Deck B hotcue 7 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-14",
+   "label": "Deck B hotcue 7 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-15",
+   "label": "Deck B hotcue 8 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-hotcue-16",
+   "label": "Deck B hotcue 8 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue",
+   "label": "Deck C hotcue 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-2",
+   "label": "Deck C hotcue 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-3",
+   "label": "Deck C hotcue 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-4",
+   "label": "Deck C hotcue 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-5",
+   "label": "Deck C hotcue 3 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-6",
+   "label": "Deck C hotcue 3 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-7",
+   "label": "Deck C hotcue 4 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-8",
+   "label": "Deck C hotcue 4 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-9",
+   "label": "Deck C hotcue 5 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-10",
+   "label": "Deck C hotcue 5 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-11",
+   "label": "Deck C hotcue 6 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-12",
+   "label": "Deck C hotcue 6 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-13",
+   "label": "Deck C hotcue 7 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-14",
+   "label": "Deck C hotcue 7 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-15",
+   "label": "Deck C hotcue 8 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-hotcue-16",
+   "label": "Deck C hotcue 8 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue",
+   "label": "Deck D hotcue 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-2",
+   "label": "Deck D hotcue 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-3",
+   "label": "Deck D hotcue 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-4",
+   "label": "Deck D hotcue 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-5",
+   "label": "Deck D hotcue 3 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-6",
+   "label": "Deck D hotcue 3 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-7",
+   "label": "Deck D hotcue 4 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-8",
+   "label": "Deck D hotcue 4 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-9",
+   "label": "Deck D hotcue 5 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-10",
+   "label": "Deck D hotcue 5 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-11",
+   "label": "Deck D hotcue 6 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-12",
+   "label": "Deck D hotcue 6 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-13",
+   "label": "Deck D hotcue 7 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-14",
+   "label": "Deck D hotcue 7 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-15",
+   "label": "Deck D hotcue 8 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-hotcue-16",
+   "label": "Deck D hotcue 8 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-del",
+   "label": "Deck A DEL button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-del-2",
+   "label": "Deck A DEL button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-del",
+   "label": "Deck B DEL button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-del-2",
+   "label": "Deck B DEL button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-del",
+   "label": "Deck C DEL button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-del-2",
+   "label": "Deck C DEL button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-del",
+   "label": "Deck D DEL button push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-del-2",
+   "label": "Deck D DEL button release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-cue",
+   "label": "Deck A CUE push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-cue-2",
+   "label": "Deck A CUE release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-cue",
+   "label": "Deck B CUE push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-cue-2",
+   "label": "Deck B CUE release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-cue",
+   "label": "Deck C CUE push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-cue-2",
+   "label": "Deck C CUE release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-cue",
+   "label": "Deck D CUE push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-cue-2",
+   "label": "Deck D CUE release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-play",
+   "label": "Deck A PLAY push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-behringercmdstudio4a-play-2",
+   "label": "Deck A PLAY release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-play",
+   "label": "Deck B PLAY push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-behringercmdstudio4a-play-2",
+   "label": "Deck B PLAY release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-play",
+   "label": "Deck C PLAY push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-behringercmdstudio4a-play-2",
+   "label": "Deck C PLAY release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-play",
+   "label": "Deck D PLAY push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-behringercmdstudio4a-play-2",
+   "label": "Deck D PLAY release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-enabled",
+   "label": "Deck A Sync button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-enabled",
+   "label": "Deck B Sync button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-sync-enabled",
+   "label": "Deck C Sync button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-sync-enabled",
+   "label": "Deck D Sync button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loadselectedtrack",
+   "label": "Deck A LOAD button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loadselectedtrack",
+   "label": "Deck B LOAD button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-loadselectedtrack",
+   "label": "Deck C LOAD button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-loadselectedtrack",
+   "label": "Deck D LOAD button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-behringercmdstudio4a-fxassign",
+   "label": "Deck A FX Assign 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-behringercmdstudio4a-fxassign-2",
+   "label": "Deck A FX Assign 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-behringercmdstudio4a-fxassign",
+   "label": "Deck A FX Assign 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-behringercmdstudio4a-fxassign-2",
+   "label": "Deck A FX Assign 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit3-behringercmdstudio4a-fxassign",
+   "label": "Deck B FX Assign 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit3-behringercmdstudio4a-fxassign-2",
+   "label": "Deck B FX Assign 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit4-behringercmdstudio4a-fxassign",
+   "label": "Deck B FX Assign 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit4-behringercmdstudio4a-fxassign-2",
+   "label": "Deck B FX Assign 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-behringercmdstudio4a-fxassign-3",
+   "label": "Deck C FX Assign 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-behringercmdstudio4a-fxassign-4",
+   "label": "Deck C FX Assign 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-behringercmdstudio4a-fxassign-3",
+   "label": "Deck C FX Assign 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-behringercmdstudio4a-fxassign-4",
+   "label": "Deck C FX Assign 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit3-behringercmdstudio4a-fxassign-3",
+   "label": "Deck D FX Assign 1 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit3-behringercmdstudio4a-fxassign-4",
+   "label": "Deck D FX Assign 1 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit4-behringercmdstudio4a-fxassign-3",
+   "label": "Deck D FX Assign 2 push.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit4-behringercmdstudio4a-fxassign-4",
+   "label": "Deck D FX Assign 2 release.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "Deck A Hi knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 96
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "Deck A Mid knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 97
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "Deck A Low knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 98
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter3",
+   "label": "Deck A Hi KILL.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter2",
+   "label": "Deck A Mid KILL.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter1",
+   "label": "Deck A Low KILL.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "Deck B Hi knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 99
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "Deck B Mid knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 100
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "Deck B Low knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 101
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter3",
+   "label": "Deck B Hi KILL.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter2",
+   "label": "Deck B Mid KILL.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter1",
+   "label": "Deck B Low KILL.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-button-parameter3",
+   "label": "Deck C Hi knob.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-button-parameter2",
+   "label": "Deck C Mid knob.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-button-parameter1",
+   "label": "Deck C Low knob.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter3",
+   "label": "Deck C Hi KILL.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 96
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter2",
+   "label": "Deck C Mid KILL.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 97
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter1",
+   "label": "Deck C Low KILL.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 98
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-button-parameter3",
+   "label": "Deck D Hi knob.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-button-parameter2",
+   "label": "Deck D Mid knob.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-button-parameter1",
+   "label": "Deck D Low knob.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter3",
+   "label": "Deck D Hi KILL.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 99
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter2",
+   "label": "Deck D Mid KILL.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 100
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter1",
+   "label": "Deck D Low KILL.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 101
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "Deck A PHONES button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "Deck B PHONES button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pfl",
+   "label": "Deck C PHONES button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pfl",
+   "label": "Deck D PHONES button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "Deck A Fader.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 112
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "Deck B Fader.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 113
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-volume",
+   "label": "Deck C Fader.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 112
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-volume",
+   "label": "Deck D Fader.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 113
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "master-gain",
+   "label": "Main knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "Crossfader.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 114
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "PHONES MIX knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 122
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "PHONES VOLUME knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 123
+   }
+  }
+ ]
+}

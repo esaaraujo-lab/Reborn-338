@@ -1,0 +1,518 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "hercules-dj-console-mk2",
+ "name": "Hercules DJ Console Mk2",
+ "manufacturer": "Hercules",
+ "model": "DJ Console Mk2",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "hercules dj console mk2",
+   "hercules dj console mk2 midi"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Hercules DJ Console Mk2.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Garth Dahlstrom; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-play",
+   "label": "[Channel1] HerculesMk2.play",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-cue",
+   "label": "[Channel1] HerculesMk2.cue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-prevtrack",
+   "label": "[Channel1] PrevTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel1-nexttrack",
+   "label": "[Channel1] NextTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-pitch",
+   "label": "[Channel1] HerculesMk2.pitch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-jog-wheel",
+   "label": "[Channel1] HerculesMk2.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-pfl",
+   "label": "[Channel1] HerculesMk2.pfl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-filterlow",
+   "label": "[Channel1] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 46
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-filtermid",
+   "label": "[Channel1] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-filterhigh",
+   "label": "[Channel1] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-buttons123",
+   "label": "[Channel1] HerculesMk2.buttons123",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-buttons123-2",
+   "label": "[Channel1] HerculesMk2.buttons123",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-buttons123-3",
+   "label": "[Channel1] HerculesMk2.buttons123",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel1-rate-temp-up",
+   "label": "[Channel1] rate_temp_up",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel1-rate-temp-down",
+   "label": "[Channel1] rate_temp_down",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel1-beatsync",
+   "label": "[Channel1] beatsync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-play",
+   "label": "[Channel2] HerculesMk2.play",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-cue",
+   "label": "[Channel2] HerculesMk2.cue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel2-prevtrack",
+   "label": "[Channel2] PrevTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel2-nexttrack",
+   "label": "[Channel2] NextTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-buttons123mode",
+   "label": "[Channel2] HerculesMk2.buttons123mode",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-pitch",
+   "label": "[Channel2] HerculesMk2.pitch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-jog-wheel",
+   "label": "[Channel2] HerculesMk2.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-pfl",
+   "label": "[Channel2] HerculesMk2.pfl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-filterlow",
+   "label": "[Channel2] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-filtermid",
+   "label": "[Channel2] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel2-filterhigh",
+   "label": "[Channel2] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-buttons123",
+   "label": "[Channel2] HerculesMk2.buttons123",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-buttons123-2",
+   "label": "[Channel2] HerculesMk2.buttons123",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-buttons123-3",
+   "label": "[Channel2] HerculesMk2.buttons123",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel2-rate-temp-up",
+   "label": "[Channel2] rate_temp_up",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-down",
+   "label": "[Channel2] rate_temp_down",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   },
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel2-beatsync",
+   "label": "[Channel2] beatsync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-buttons123mode",
+   "label": "[Channel1] HerculesMk2.buttons123mode",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel1-keylock",
+   "label": "[Channel1] keylock",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-keylock",
+   "label": "[Channel2] keylock",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-herculesmk2-loadselectedtrack",
+   "label": "[Channel1] HerculesMk2.loadSelectedTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "channel2-herculesmk2-loadselectedtrack",
+   "label": "[Channel2] HerculesMk2.loadSelectedTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "master-herculesmk2-pfl",
+   "label": "[Master] HerculesMk2.pfl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "master-herculesmk2-pfl-2",
+   "label": "[Master] HerculesMk2.pfl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  }
+ ]
+}

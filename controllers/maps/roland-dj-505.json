@@ -1,0 +1,3863 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "roland-dj-505",
+ "name": "Roland DJ-505",
+ "manufacturer": "Roland",
+ "model": "DJ-505",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "dj-505",
+   "roland dj 505",
+   "roland dj-505"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Roland_DJ-505.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Jan Holthuis; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-dj505-deck-0-play-input",
+   "label": "DECK 1 PLAY/PAUSE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-cue-input",
+   "label": "DECK 1 CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-sync-input",
+   "label": "DECK 1 SYNC",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-sync-input-2",
+   "label": "DECK 1 SYNC OFF",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-play-input-2",
+   "label": "DECK 1 STUTTER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-cue-input-2",
+   "label": "DECK 1 CUE REWIND",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-tempofader-inputmsb",
+   "label": "DECK 1 TEMPO FADER (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-dj505-deck-0-tempofader-inputlsb",
+   "label": "DECK 1 TEMPO FADER (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel1-dj505-deck-0-keylock-input",
+   "label": "DECK 1 KEY LOCK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-keylock-input-2",
+   "label": "DECK 1 TEMPO RANGE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed",
+   "label": "DECK 1 PADS - HOT CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-2",
+   "label": "DECK 1 PADS - FLIP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-3",
+   "label": "DECK 1 PADS - CUE LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-4",
+   "label": "DECK 1 PADS - ROLL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-5",
+   "label": "DECK 1 PADS - LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-6",
+   "label": "DECK 1 PADS - SLICER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-7",
+   "label": "DECK 1 PADS - SLICER LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-8",
+   "label": "DECK 1 PADS - TR",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-9",
+   "label": "DECK 1 PADS - TR VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-10",
+   "label": "DECK 1 PADS - PATTERN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-11",
+   "label": "DECK 1 PADS - SAMPLER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-12",
+   "label": "DECK 1 PADS - PITCH PLAY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padmodebuttonpressed-13",
+   "label": "DECK 1 PADS - VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed",
+   "label": "DECK 1 PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-2",
+   "label": "DECK 1 PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-3",
+   "label": "DECK 1 PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-4",
+   "label": "DECK 1 PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-5",
+   "label": "DECK 1 PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-6",
+   "label": "DECK 1 PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-7",
+   "label": "DECK 1 PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-8",
+   "label": "DECK 1 PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-9",
+   "label": "DECK 1 PAD 1 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-10",
+   "label": "DECK 1 PAD 2 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-11",
+   "label": "DECK 1 PAD 3 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-12",
+   "label": "DECK 1 PAD 4 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-13",
+   "label": "DECK 1 PAD 5 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-14",
+   "label": "DECK 1 PAD 6 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-15",
+   "label": "DECK 1 PAD 7 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-padpressed-16",
+   "label": "DECK 1 PAD 8 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-loopactive-input",
+   "label": "DECK 1 LOOP ACTIVE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-reloopexit-input",
+   "label": "DECK 1 RELOOP/EXIT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-loophalve-input",
+   "label": "DECK 1 LOOP 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-loopdouble-input",
+   "label": "DECK 1 LOOP 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-loopshiftbackward-input",
+   "label": "DECK 1 LOOP SHIFT 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-loopshiftforward-input",
+   "label": "DECK 1 LOOP SHIFT 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-loopin-input",
+   "label": "DECK 1 LOOP IN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-loopout-input",
+   "label": "DECK 1 LOOP OUT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-slotselect-input",
+   "label": "DECK 1 SLOT SELECT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-autoloop-input",
+   "label": "DECK 1 AUTO LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-wheeltouch",
+   "label": "DECK 1 JOG WHEEL TOUCH",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-wheelturn",
+   "label": "DECK 1 JOG WHEEL TURN",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-dj505-deck-0-slipmodebutton-input",
+   "label": "DECK 1 VINYL MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-slipmodebutton-input-2",
+   "label": "DECK 1 SLIP MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-pregain-inputmsb",
+   "label": "DECK 1 TRIM (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel1-dj505-deck-0-pregain-inputlsb",
+   "label": "DECK 1 TRIM (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-dj505-deck-0-eqknob-3-inputmsb",
+   "label": "DECK 1 EQ HI (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-dj505-deck-0-eqknob-3-inputlsb",
+   "label": "DECK 1 EQ HI (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-dj505-deck-0-eqknob-2-inputmsb",
+   "label": "DECK 1 EQ MID (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-dj505-deck-0-eqknob-2-inputlsb",
+   "label": "DECK 1 EQ MID (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-dj505-deck-0-eqknob-1-inputmsb",
+   "label": "DECK 1 EQ LOW (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-dj505-deck-0-eqknob-1-inputlsb",
+   "label": "DECK 1 EQ LOW (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-dj505-deck-0-filter-input",
+   "label": "DECK 1 FILTER",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-dj505-deck-0-pfl-input",
+   "label": "DECK 1 CUE/PFL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-parambuttonpressed",
+   "label": "DECK 1 PARAMETER 1 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-parambuttonpressed-2",
+   "label": "DECK 1 PARAMETER 1 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-parambuttonpressed-3",
+   "label": "DECK 1 PARAMETER 2 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-padsection-parambuttonpressed-4",
+   "label": "DECK 1 PARAMETER 2 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-tapbpm-input",
+   "label": "DECK 1 TAP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-deck-0-volume-inputmsb",
+   "label": "DECK 1 VOLUME (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-dj505-deck-0-volume-inputlsb",
+   "label": "DECK 1 VOLUME (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel3-dj505-deck-2-play-input",
+   "label": "DECK 3 PLAY/PAUSE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-cue-input",
+   "label": "DECK 3 CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-sync-input",
+   "label": "DECK 3 SYNC",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-sync-input-2",
+   "label": "DECK 3 SYNC OFF",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-play-input-2",
+   "label": "DECK 3 STUTTER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-cue-input-2",
+   "label": "DECK 3 CUE REWIND",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-tempofader-inputmsb",
+   "label": "DECK 3 TEMPO FADER (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel3-dj505-deck-2-tempofader-inputlsb",
+   "label": "DECK 3 TEMPO FADER (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel3-dj505-deck-2-keylock-input",
+   "label": "DECK 3 KEY LOCK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-keylock-input-2",
+   "label": "DECK 3 TEMPO RANGE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed",
+   "label": "DECK 3 PADS - HOT CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-2",
+   "label": "DECK 3 PADS - FLIP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-3",
+   "label": "DECK 3 PADS - CUE LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-4",
+   "label": "DECK 3 PADS - ROLL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-5",
+   "label": "DECK 3 PADS - LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-6",
+   "label": "DECK 3 PADS - SLICER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-7",
+   "label": "DECK 3 PADS - SLICER LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-8",
+   "label": "DECK 3 PADS - TR",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-9",
+   "label": "DECK 3 PADS - TR VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-10",
+   "label": "DECK 3 PADS - PATTERN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-11",
+   "label": "DECK 3 PADS - SAMPLER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-12",
+   "label": "DECK 3 PADS - PITCH PLAY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padmodebuttonpressed-13",
+   "label": "DECK 3 PADS - VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed",
+   "label": "DECK 3 PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-2",
+   "label": "DECK 3 PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-3",
+   "label": "DECK 3 PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-4",
+   "label": "DECK 3 PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-5",
+   "label": "DECK 3 PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-6",
+   "label": "DECK 3 PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-7",
+   "label": "DECK 3 PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-8",
+   "label": "DECK 3 PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-9",
+   "label": "DECK 3 PAD 1 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-10",
+   "label": "DECK 3 PAD 2 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-11",
+   "label": "DECK 3 PAD 3 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-12",
+   "label": "DECK 3 PAD 4 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-13",
+   "label": "DECK 3 PAD 5 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-14",
+   "label": "DECK 3 PAD 6 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-15",
+   "label": "DECK 3 PAD 7 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-padpressed-16",
+   "label": "DECK 3 PAD 8 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-loopactive-input",
+   "label": "DECK 3 LOOP ACTIVE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-reloopexit-input",
+   "label": "DECK 3 RELOOP/EXIT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-loophalve-input",
+   "label": "DECK 3 LOOP 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-loopdouble-input",
+   "label": "DECK 3 LOOP 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-loopshiftbackward-input",
+   "label": "DECK 3 LOOP SHIFT 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-loopshiftforward-input",
+   "label": "DECK 3 LOOP SHIFT 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-loopin-input",
+   "label": "DECK 3 LOOP IN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-loopout-input",
+   "label": "DECK 3 LOOP OUT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-slotselect-input",
+   "label": "DECK 3 SLOT SELECT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-autoloop-input",
+   "label": "DECK 3 AUTO LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-wheeltouch",
+   "label": "DECK 3 JOG WHEEL TOUCH",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-wheelturn",
+   "label": "DECK 3 JOG WHEEL TURN",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel3-dj505-deck-2-slipmodebutton-input",
+   "label": "DECK 3 VINYL MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-slipmodebutton-input-2",
+   "label": "DECK 3 SLIP MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-pregain-inputmsb",
+   "label": "DECK 3 TRIM (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel3-dj505-deck-2-pregain-inputlsb",
+   "label": "DECK 3 TRIM (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 52
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-dj505-deck-2-eqknob-3-inputmsb",
+   "label": "DECK 3 EQ HI (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-dj505-deck-2-eqknob-3-inputlsb",
+   "label": "DECK 3 EQ HI (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 53
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-dj505-deck-2-eqknob-2-inputmsb",
+   "label": "DECK 3 EQ MID (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-dj505-deck-2-eqknob-2-inputlsb",
+   "label": "DECK 3 EQ MID (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 54
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-dj505-deck-2-eqknob-1-inputmsb",
+   "label": "DECK 3 EQ LOW (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-dj505-deck-2-eqknob-1-inputlsb",
+   "label": "DECK 3 EQ LOW (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 55
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel3-dj505-deck-2-filter-input",
+   "label": "DECK 3 FILTER",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel3-dj505-deck-2-pfl-input",
+   "label": "DECK 3 CUE/PFL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-parambuttonpressed",
+   "label": "DECK 3 PARAMETER 1 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-parambuttonpressed-2",
+   "label": "DECK 3 PARAMETER 1 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-parambuttonpressed-3",
+   "label": "DECK 3 PARAMETER 2 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-padsection-parambuttonpressed-4",
+   "label": "DECK 3 PARAMETER 2 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-tapbpm-input",
+   "label": "DECK 3 TAP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-deck-2-volume-inputmsb",
+   "label": "DECK 3 VOLUME (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel3-dj505-deck-2-volume-inputlsb",
+   "label": "DECK 3 VOLUME (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel2-dj505-deck-1-play-input",
+   "label": "DECK 2 PLAY/PAUSE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-cue-input",
+   "label": "DECK 2 CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-sync-input",
+   "label": "DECK 2 SYNC",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-sync-input-2",
+   "label": "DECK 2 SYNC OFF",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-play-input-2",
+   "label": "DECK 2 STUTTER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-cue-input-2",
+   "label": "DECK 2 CUE REWIND",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-tempofader-inputmsb",
+   "label": "DECK 2 TEMPO FADER (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-dj505-deck-1-tempofader-inputlsb",
+   "label": "DECK 2 TEMPO FADER (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel2-dj505-deck-1-keylock-input",
+   "label": "DECK 2 KEY LOCK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-keylock-input-2",
+   "label": "DECK 2 TEMPO RANGE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed",
+   "label": "DECK 2 PADS - HOT CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-2",
+   "label": "DECK 2 PADS - FLIP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-3",
+   "label": "DECK 2 PADS - CUE LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-4",
+   "label": "DECK 2 PADS - ROLL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-5",
+   "label": "DECK 2 PADS - LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-6",
+   "label": "DECK 2 PADS - SLICER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-7",
+   "label": "DECK 2 PADS - SLICER LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-8",
+   "label": "DECK 2 PADS - TR",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-9",
+   "label": "DECK 2 PADS - TR VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-10",
+   "label": "DECK 2 PADS - PATTERN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-11",
+   "label": "DECK 2 PADS - SAMPLER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-12",
+   "label": "DECK 2 PADS - PITCH PLAY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padmodebuttonpressed-13",
+   "label": "DECK 2 PADS - VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed",
+   "label": "DECK 2 PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-2",
+   "label": "DECK 2 PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-3",
+   "label": "DECK 2 PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-4",
+   "label": "DECK 2 PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-5",
+   "label": "DECK 2 PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-6",
+   "label": "DECK 2 PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-7",
+   "label": "DECK 2 PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-8",
+   "label": "DECK 2 PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-9",
+   "label": "DECK 2 PAD 1 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-10",
+   "label": "DECK 2 PAD 2 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-11",
+   "label": "DECK 2 PAD 3 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-12",
+   "label": "DECK 2 PAD 4 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-13",
+   "label": "DECK 2 PAD 5 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-14",
+   "label": "DECK 2 PAD 6 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-15",
+   "label": "DECK 2 PAD 7 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-padpressed-16",
+   "label": "DECK 2 PAD 8 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-loopactive-input",
+   "label": "DECK 2 LOOP ACTIVE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-reloopexit-input",
+   "label": "DECK 2 RELOOP/EXIT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-loophalve-input",
+   "label": "DECK 2 LOOP 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-loopdouble-input",
+   "label": "DECK 2 LOOP 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-loopshiftbackward-input",
+   "label": "DECK 2 LOOP SHIFT 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-loopshiftforward-input",
+   "label": "DECK 2 LOOP SHIFT 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-loopin-input",
+   "label": "DECK 2 LOOP IN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-loopout-input",
+   "label": "DECK 2 LOOP OUT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-slotselect-input",
+   "label": "DECK 2 SLOT SELECT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-autoloop-input",
+   "label": "DECK 2 AUTO LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-wheeltouch",
+   "label": "DECK 2 JOG WHEEL TOUCH",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-wheelturn",
+   "label": "DECK 2 JOG WHEEL TURN",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-dj505-deck-1-slipmodebutton-input",
+   "label": "DECK 2 VINYL MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-slipmodebutton-input-2",
+   "label": "DECK 2 SLIP MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-pregain-inputmsb",
+   "label": "DECK 2 TRIM (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-dj505-deck-1-pregain-inputlsb",
+   "label": "DECK 2 TRIM (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 52
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-dj505-deck-1-eqknob-3-inputmsb",
+   "label": "DECK 2 EQ HI (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-dj505-deck-1-eqknob-3-inputlsb",
+   "label": "DECK 2 EQ HI (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 53
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-dj505-deck-1-eqknob-2-inputmsb",
+   "label": "DECK 2 EQ MID (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-dj505-deck-1-eqknob-2-inputlsb",
+   "label": "DECK 2 EQ MID (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 54
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-dj505-deck-1-eqknob-1-inputmsb",
+   "label": "DECK 2 EQ LOW (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-dj505-deck-1-eqknob-1-inputlsb",
+   "label": "DECK 2 EQ LOW (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 55
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-dj505-deck-1-filter-input",
+   "label": "DECK 2 FILTER",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel2-dj505-deck-1-pfl-input",
+   "label": "DECK 2 CUE/PFL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-parambuttonpressed",
+   "label": "DECK 2 PARAMETER 1 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-parambuttonpressed-2",
+   "label": "DECK 2 PARAMETER 1 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-parambuttonpressed-3",
+   "label": "DECK 2 PARAMETER 2 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-padsection-parambuttonpressed-4",
+   "label": "DECK 2 PARAMETER 2 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-tapbpm-input",
+   "label": "DECK 2 TAP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-deck-1-volume-inputmsb",
+   "label": "DECK 2 VOLUME (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel2-dj505-deck-1-volume-inputlsb",
+   "label": "DECK 2 VOLUME (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel4-dj505-deck-3-play-input",
+   "label": "DECK 4 PLAY/PAUSE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-cue-input",
+   "label": "DECK 4 CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-sync-input",
+   "label": "DECK 4 SYNC",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-sync-input-2",
+   "label": "DECK 4 SYNC OFF",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-play-input-2",
+   "label": "DECK 4 STUTTER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-cue-input-2",
+   "label": "DECK 4 CUE REWIND",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-tempofader-inputmsb",
+   "label": "DECK 4 TEMPO FADER (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel4-dj505-deck-3-tempofader-inputlsb",
+   "label": "DECK 4 TEMPO FADER (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel4-dj505-deck-3-keylock-input",
+   "label": "DECK 4 KEY LOCK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-keylock-input-2",
+   "label": "DECK 4 TEMPO RANGE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed",
+   "label": "DECK 4 PADS - HOT CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-2",
+   "label": "DECK 4 PADS - FLIP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-3",
+   "label": "DECK 4 PADS - CUE LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-4",
+   "label": "DECK 4 PADS - ROLL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-5",
+   "label": "DECK 4 PADS - LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-6",
+   "label": "DECK 4 PADS - SLICER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-7",
+   "label": "DECK 4 PADS - SLICER LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-8",
+   "label": "DECK 4 PADS - TR",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-9",
+   "label": "DECK 4 PADS - TR VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-10",
+   "label": "DECK 4 PADS - PATTERN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-11",
+   "label": "DECK 4 PADS - SAMPLER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-12",
+   "label": "DECK 4 PADS - PITCH PLAY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padmodebuttonpressed-13",
+   "label": "DECK 4 PADS - VELOCITY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed",
+   "label": "DECK 4 PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-2",
+   "label": "DECK 4 PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-3",
+   "label": "DECK 4 PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-4",
+   "label": "DECK 4 PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-5",
+   "label": "DECK 4 PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-6",
+   "label": "DECK 4 PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-7",
+   "label": "DECK 4 PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-8",
+   "label": "DECK 4 PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-9",
+   "label": "DECK 4 PAD 1 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-10",
+   "label": "DECK 4 PAD 2 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-11",
+   "label": "DECK 4 PAD 3 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-12",
+   "label": "DECK 4 PAD 4 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-13",
+   "label": "DECK 4 PAD 5 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-14",
+   "label": "DECK 4 PAD 6 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-15",
+   "label": "DECK 4 PAD 7 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-padpressed-16",
+   "label": "DECK 4 PAD 8 (shifted)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-loopactive-input",
+   "label": "DECK 4 LOOP ACTIVE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-reloopexit-input",
+   "label": "DECK 4 RELOOP/EXIT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-loophalve-input",
+   "label": "DECK 4 LOOP 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-loopdouble-input",
+   "label": "DECK 4 LOOP 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-loopshiftbackward-input",
+   "label": "DECK 4 LOOP SHIFT 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-loopshiftforward-input",
+   "label": "DECK 4 LOOP SHIFT 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-loopin-input",
+   "label": "DECK 4 LOOP IN",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-loopout-input",
+   "label": "DECK 4 LOOP OUT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-slotselect-input",
+   "label": "DECK 4 SLOT SELECT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-autoloop-input",
+   "label": "DECK 4 AUTO LOOP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-wheeltouch",
+   "label": "DECK 4 JOG WHEEL TOUCH",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-wheelturn",
+   "label": "DECK 4 JOG WHEEL TURN",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel4-dj505-deck-3-slipmodebutton-input",
+   "label": "DECK 4 VINYL MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-slipmodebutton-input-2",
+   "label": "DECK 4 SLIP MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-pregain-inputmsb",
+   "label": "DECK 4 TRIM (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel4-dj505-deck-3-pregain-inputlsb",
+   "label": "DECK 4 TRIM (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 52
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-dj505-deck-3-eqknob-3-inputmsb",
+   "label": "DECK 4 EQ HI (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-dj505-deck-3-eqknob-3-inputlsb",
+   "label": "DECK 4 EQ HI (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 53
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-dj505-deck-3-eqknob-2-inputmsb",
+   "label": "DECK 4 EQ MID (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-dj505-deck-3-eqknob-2-inputlsb",
+   "label": "DECK 4 EQ MID (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 54
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-dj505-deck-3-eqknob-1-inputmsb",
+   "label": "DECK 4 EQ LOW (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-dj505-deck-3-eqknob-1-inputlsb",
+   "label": "DECK 4 EQ LOW (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 55
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel4-dj505-deck-3-filter-input",
+   "label": "DECK 4 FILTER",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel4-dj505-deck-3-pfl-input",
+   "label": "DECK 4 CUE/PFL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-parambuttonpressed",
+   "label": "DECK 4 PARAMETER 1 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-parambuttonpressed-2",
+   "label": "DECK 4 PARAMETER 1 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-parambuttonpressed-3",
+   "label": "DECK 4 PARAMETER 2 MINUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-padsection-parambuttonpressed-4",
+   "label": "DECK 4 PARAMETER 2 PLUS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-tapbpm-input",
+   "label": "DECK 4 TAP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck-3-volume-inputmsb",
+   "label": "DECK 4 VOLUME (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel4-dj505-deck-3-volume-inputlsb",
+   "label": "DECK 4 VOLUME (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel1-dj505-deck3button-input",
+   "label": "DECK 3 ENABLE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-deck4button-input",
+   "label": "DECK 4 ENABLE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enablebuttons-1-input",
+   "label": "FX 1 ON 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enablebuttons-2-input",
+   "label": "FX 1 ON 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enablebuttons-3-input",
+   "label": "FX 1 ON 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-effectfocusbutton-input",
+   "label": "FX 1 TAP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enablebuttons-1-input-2",
+   "label": "FX 1 FX SELECT 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enablebuttons-2-input-2",
+   "label": "FX 1 FX SELECT 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enablebuttons-3-input-2",
+   "label": "FX 1 FX SELECT 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-effectfocusbutton-input-2",
+   "label": "FX 1 FX MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-knobs-1-input",
+   "label": "FX 1 KNOB 1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 0
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-0-knobs-2-input",
+   "label": "FX 1 KNOB 2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 1
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-0-knobs-3-input",
+   "label": "FX 1 KNOB 3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 2
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-0-knobs-1-input-2",
+   "label": "FX 1 KNOB 1 (shifted)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 11
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-0-knobs-2-input-2",
+   "label": "FX 1 KNOB 2 (shifted)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-0-knobs-3-input-2",
+   "label": "FX 1 KNOB 3 (shifted)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 13
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-0-drywetknob-input",
+   "label": "FX 1 BEATS KNOB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 3
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-0-drywetknob-input-2",
+   "label": "FX 1 BEATS KNOB PRESS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enableonchannelbuttons-channel1-input",
+   "label": "FX 1 CH ASSIGN 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enableonchannelbuttons-channel2-input",
+   "label": "FX 1 CH ASSIGN 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enableonchannelbuttons-channel3-input",
+   "label": "FX 1 CH ASSIGN 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enableonchannelbuttons-channel4-input",
+   "label": "FX 1 CH ASSIGN 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-0-enableontrsbutton-input",
+   "label": "FX 2 CH ASSIGN TR/SAMPLER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enablebuttons-1-input",
+   "label": "FX 2 ON 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enablebuttons-2-input",
+   "label": "FX 2 ON 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enablebuttons-3-input",
+   "label": "FX 2 ON 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-effectfocusbutton-input",
+   "label": "FX 2 TAP",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enablebuttons-1-input-2",
+   "label": "FX 2 FX SELECT 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enablebuttons-2-input-2",
+   "label": "FX 2 FX SELECT 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enablebuttons-3-input-2",
+   "label": "FX 2 FX SELECT 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-effectfocusbutton-input-2",
+   "label": "FX 2 FX MODE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-knobs-1-input",
+   "label": "FX 2 KNOB 1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 0
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-1-knobs-2-input",
+   "label": "FX 2 KNOB 2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 1
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-1-knobs-3-input",
+   "label": "FX 2 KNOB 3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 2
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-1-knobs-1-input-2",
+   "label": "FX 2 KNOB 1 (shifted)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 11
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-1-knobs-2-input-2",
+   "label": "FX 2 KNOB 2 (shifted)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-1-knobs-3-input-2",
+   "label": "FX 2 KNOB 3 (shifted)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 13
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-1-drywetknob-input",
+   "label": "FX 2 BEATS KNOB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 3
+   }
+  },
+  {
+   "id": "master-dj505-effectunit-1-drywetknob-input-2",
+   "label": "FX 2 BEATS KNOB PRESS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enableonchannelbuttons-channel1-input",
+   "label": "FX 2 CH ASSIGN 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enableonchannelbuttons-channel2-input",
+   "label": "FX 2 CH ASSIGN 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enableonchannelbuttons-channel3-input",
+   "label": "FX 2 CH ASSIGN 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enableonchannelbuttons-channel4-input",
+   "label": "FX 2 CH ASSIGN 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-effectunit-1-enableontrsbutton-input",
+   "label": "FX 2 CH ASSIGN TR/SAMPLER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-shiftbutton",
+   "label": "SHIFT",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj505-leftloadtrackbutton-input",
+   "label": "DECK 1 LOAD",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-dj505-leftloadtrackbutton-input",
+   "label": "DECK 3 LOAD",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj505-rightloadtrackbutton-input",
+   "label": "DECK 2 LOAD",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-dj505-rightloadtrackbutton-input",
+   "label": "DECK 4 LOAD",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj505-sortlibrary",
+   "label": "BPM",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj505-sortlibrary-2",
+   "label": "KEY",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj505-browseencoder-input",
+   "label": "BROWSER KNOB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 0
+   }
+  },
+  {
+   "id": "library-dj505-browseencoder-input-2",
+   "label": "BROWSER KNOB (shifted)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 1
+   }
+  },
+  {
+   "id": "library-dj505-browseencoder-input-3",
+   "label": "BROWSER KNOB PRESS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj505-backbutton-input",
+   "label": "BACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj505-sortlibrary-3",
+   "label": "SONG",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj505-addpreparebutton-input",
+   "label": "ADD PREPARE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj505-sortlibrary-4",
+   "label": "ARTIST",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-crossfader-inputmsb",
+   "label": "CROSS FADER (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 8
+   }
+  },
+  {
+   "id": "master-dj505-crossfader-inputlsb",
+   "label": "CROSS FADER (LSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 88
+   }
+  },
+  {
+   "id": "master-dj505-sampler-levelknob-input",
+   "label": "TR/SAMPLER LEVEL",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 26
+   }
+  },
+  {
+   "id": "master-dj505-sampler-cuebutton-input",
+   "label": "TR/SAMPLER CUE/PFL",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixer-profile-dj505-crossfader-setcurve",
+   "label": "CROSS FADER CURVE",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 9
+   }
+  },
+  {
+   "id": "mixer-profile-dj505-crossfader-setreverse",
+   "label": "CROSS FADER REVERSE ON/OFF",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-setchannelinput",
+   "label": "CH 1 PC/LINE/PHONO",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "master-dj505-setchannelinput-2",
+   "label": "CH 2 PC/LINE/PHONO",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 34
+   }
+  },
+  {
+   "id": "master-dj505-sampler-syncbuttonpressed",
+   "label": "TR-S SYNC",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-dj505-sampler-syncbuttonpressed-2",
+   "label": "TR-S SYNC OFF",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S1 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S2 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S3 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S4 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S5 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S6 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S7 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-dj505-sampler-customsampleplayback",
+   "label": "SERATO SAMPLER S8 PLAYBACK",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 47
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

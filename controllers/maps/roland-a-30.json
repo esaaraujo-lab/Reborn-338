@@ -1,0 +1,81 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "roland-a-30",
+ "name": "Roland A-30",
+ "manufacturer": "Roland",
+ "model": "A-30",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "roland a-30",
+   "a-30"
+  ]
+ },
+ "source": {
+  "name": "Ardour MIDI binding map (Roland_A-30.map)",
+  "url": "https://github.com/Ardour/ardour/tree/master/share/midi_maps",
+  "license": "GPL-2.0-or-later",
+  "credit": "Ardour MIDI binding map; mapping data converted, no Ardour code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "keys",
+   "label": "KEYS",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 0,
+    "high": 127
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "pitch-bend",
+   "label": "PITCH BEND",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod-wheel",
+   "label": "MOD WHEEL (CC 1)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "SUSTAIN PEDAL (CC 64)",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

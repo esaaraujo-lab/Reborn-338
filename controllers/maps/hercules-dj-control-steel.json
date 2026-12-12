@@ -1,0 +1,760 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "hercules-dj-control-steel",
+ "name": "Hercules DJ Control Steel",
+ "manufacturer": "Hercules",
+ "model": "DJ Control Steel",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "hercules dj control steel",
+   "hercules dj control steel midi"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Hercules DJ Control Steel.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Stephane List, from the work of Anders Gunnarsson; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-herculessteel-headphonemix",
+   "label": "[Master] HerculesSteel.headPhoneMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel1-herculessteel-jog-wheel",
+   "label": "[Channel1] HerculesSteel.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   }
+  },
+  {
+   "id": "channel2-herculessteel-jog-wheel",
+   "label": "[Channel2] HerculesSteel.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   }
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "[Channel1] cue_default",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "[Channel2] cue_default",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-play",
+   "label": "[Channel1] play",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 11
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "channel2-play",
+   "label": "[Channel2] play",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   },
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 35
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "channel1-herculessteel-load",
+   "label": "[Channel1] HerculesSteel.load",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel2-herculessteel-load",
+   "label": "[Channel2] HerculesSteel.load",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel1-herculessteel-stop",
+   "label": "[Channel1] HerculesSteel.stop",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel2-herculessteel-stop",
+   "label": "[Channel2] HerculesSteel.stop",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad1",
+   "label": "[Channel1] HerculesSteel.keypad1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad2",
+   "label": "[Channel1] HerculesSteel.keypad2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad3",
+   "label": "[Channel1] HerculesSteel.keypad3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad4",
+   "label": "[Channel1] HerculesSteel.keypad4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad5",
+   "label": "[Channel1] HerculesSteel.keypad5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad6",
+   "label": "[Channel1] HerculesSteel.keypad6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad7",
+   "label": "[Channel1] HerculesSteel.keypad7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 100
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad8",
+   "label": "[Channel1] HerculesSteel.keypad8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 101
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad9",
+   "label": "[Channel1] HerculesSteel.keypad9",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 102
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad10",
+   "label": "[Channel1] HerculesSteel.keypad10",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 103
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad11",
+   "label": "[Channel1] HerculesSteel.keypad11",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 104
+   }
+  },
+  {
+   "id": "channel1-herculessteel-keypad12",
+   "label": "[Channel1] HerculesSteel.keypad12",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 105
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad1",
+   "label": "[Channel2] HerculesSteel.keypad1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad2",
+   "label": "[Channel2] HerculesSteel.keypad2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad3",
+   "label": "[Channel2] HerculesSteel.keypad3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad4",
+   "label": "[Channel2] HerculesSteel.keypad4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad5",
+   "label": "[Channel2] HerculesSteel.keypad5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad6",
+   "label": "[Channel2] HerculesSteel.keypad6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad7",
+   "label": "[Channel2] HerculesSteel.keypad7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 106
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad8",
+   "label": "[Channel2] HerculesSteel.keypad8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 107
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad9",
+   "label": "[Channel2] HerculesSteel.keypad9",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 108
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad10",
+   "label": "[Channel2] HerculesSteel.keypad10",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 109
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad11",
+   "label": "[Channel2] HerculesSteel.keypad11",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 110
+   }
+  },
+  {
+   "id": "channel2-herculessteel-keypad12",
+   "label": "[Channel2] HerculesSteel.keypad12",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 111
+   }
+  },
+  {
+   "id": "master-herculessteel-crossfader",
+   "label": "[Master] HerculesSteel.crossFader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 57
+   }
+  },
+  {
+   "id": "master-herculessteel-balance",
+   "label": "[Master] HerculesSteel.balance",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel1-herculessteel-previous",
+   "label": "[Channel1] HerculesSteel.previous",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-herculessteel-next",
+   "label": "[Channel1] HerculesSteel.next",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-herculessteel-deckvolume",
+   "label": "[Channel1] HerculesSteel.deckVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   }
+  },
+  {
+   "id": "channel1-herculessteel-rate",
+   "label": "[Channel1] HerculesSteel.rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "master-herculessteel-volume",
+   "label": "[Master] HerculesSteel.volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   }
+  },
+  {
+   "id": "channel1-herculessteel-cueselect",
+   "label": "[Channel1] HerculesSteel.cueSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel1-herculessteel-bass",
+   "label": "[Channel1] HerculesSteel.bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel1-herculessteel-medium",
+   "label": "[Channel1] HerculesSteel.medium",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel1-herculessteel-treble",
+   "label": "[Channel1] HerculesSteel.treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel1-herculessteel-killlow",
+   "label": "[Channel1] HerculesSteel.killLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-herculessteel-killmid",
+   "label": "[Channel1] HerculesSteel.killMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel1-herculessteel-killhigh",
+   "label": "[Channel1] HerculesSteel.killHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel2-herculessteel-previous",
+   "label": "[Channel2] HerculesSteel.previous",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-herculessteel-next",
+   "label": "[Channel2] HerculesSteel.next",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-herculessteel-deckvolume",
+   "label": "[Channel2] HerculesSteel.deckVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   }
+  },
+  {
+   "id": "channel2-herculessteel-rate",
+   "label": "[Channel2] HerculesSteel.rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel2-herculessteel-cueselect",
+   "label": "[Channel2] HerculesSteel.cueSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-herculessteel-bass",
+   "label": "[Channel2] HerculesSteel.bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   }
+  },
+  {
+   "id": "channel2-herculessteel-medium",
+   "label": "[Channel2] HerculesSteel.medium",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 63
+   }
+  },
+  {
+   "id": "channel2-herculessteel-treble",
+   "label": "[Channel2] HerculesSteel.treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 62
+   }
+  },
+  {
+   "id": "channel2-herculessteel-killlow",
+   "label": "[Channel2] HerculesSteel.killLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel2-herculessteel-killmid",
+   "label": "[Channel2] HerculesSteel.killMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel2-herculessteel-killhigh",
+   "label": "[Channel2] HerculesSteel.killHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel1-herculessteel-gain",
+   "label": "[Channel1] HerculesSteel.gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel2-herculessteel-gain",
+   "label": "[Channel2] HerculesSteel.gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 61
+   }
+  },
+  {
+   "id": "channel1-herculessteel-beatsync",
+   "label": "[Channel1] HerculesSteel.beatSync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel2-herculessteel-beatsync",
+   "label": "[Channel2] HerculesSteel.beatSync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel1-herculessteel-ratereset",
+   "label": "[Channel1] HerculesSteel.rateReset",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-herculessteel-ratereset",
+   "label": "[Channel2] HerculesSteel.rateReset",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "master-herculessteel-scratch",
+   "label": "[Master] HerculesSteel.scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "playlist-herculessteel-up",
+   "label": "[Playlist] HerculesSteel.up",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "playlist-herculessteel-down",
+   "label": "[Playlist] HerculesSteel.down",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "playlist-herculessteel-left",
+   "label": "[Playlist] HerculesSteel.left",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   }
+  },
+  {
+   "id": "playlist-herculessteel-right",
+   "label": "[Playlist] HerculesSteel.right",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   }
+  }
+ ]
+}

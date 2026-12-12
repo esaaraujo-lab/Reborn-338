@@ -1,0 +1,884 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "pioneer-cdj-2000",
+ "name": "Pioneer CDJ-2000",
+ "manufacturer": "Pioneer",
+ "model": "CDJ-2000",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "pioneer cdj 2000",
+   "pioneer cdj-2000"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Pioneer CDJ-2000.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Ilkka Tuohela <hile@iki.fi>; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-loadselectedtrack",
+   "label": "[Channel1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-back",
+   "label": "[Channel1] back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beats-translate-curpos",
+   "label": "[Channel1] beats_translate_curpos",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-bpm-tap",
+   "label": "[Channel1] bpm_tap",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "[Channel1] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-eject",
+   "label": "[Channel1] eject",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-fwd",
+   "label": "[Channel1] fwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-activate",
+   "label": "[Channel1] hotcue_1_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-activate-2",
+   "label": "[Channel1] hotcue_1_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-hotcue-2-activate",
+   "label": "[Channel1] hotcue_2_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel1-hotcue-2-activate-2",
+   "label": "[Channel1] hotcue_2_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-activate",
+   "label": "[Channel1] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-activate-2",
+   "label": "[Channel1] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-activate-3",
+   "label": "[Channel1] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-hotcue-4-activate",
+   "label": "[Channel1] hotcue_4_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel1-pioneercdj2000-jog-wheel",
+   "label": "[Channel1] PioneerCDJ2000.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   }
+  },
+  {
+   "id": "channel1-keylock",
+   "label": "[Channel1] keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-double",
+   "label": "[Channel1] loop_double",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-enabled",
+   "label": "[Channel1] loop_enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-loop-halve",
+   "label": "[Channel1] loop_halve",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-in",
+   "label": "[Channel1] loop_in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-loop-out",
+   "label": "[Channel1] loop_out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-loop-scale",
+   "label": "[Channel1] loop_scale",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-play",
+   "label": "[Channel1] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-rate",
+   "label": "[Channel1] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-reloop-exit",
+   "label": "[Channel1] reloop_exit",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-reverse",
+   "label": "[Channel1] reverse",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneercdj2000-jog-scratch",
+   "label": "[Channel1] PioneerCDJ2000.jog_scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-scratch2-enable",
+   "label": "[Channel1] scratch2_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectnexttrack",
+   "label": "[Playlist] SelectNextTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-selectprevtrack",
+   "label": "[Playlist] SelectPrevTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-pioneercdj2000-select-track-knob",
+   "label": "[Playlist] PioneerCDJ2000.select_track_knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 79
+   }
+  },
+  {
+   "id": "channel2-loadselectedtrack",
+   "label": "[Channel2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-back",
+   "label": "[Channel2] back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beats-translate-curpos",
+   "label": "[Channel2] beats_translate_curpos",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-bpm-tap",
+   "label": "[Channel2] bpm_tap",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "[Channel2] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-eject",
+   "label": "[Channel2] eject",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-fwd",
+   "label": "[Channel2] fwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-activate",
+   "label": "[Channel2] hotcue_1_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-activate-2",
+   "label": "[Channel2] hotcue_1_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel2-hotcue-2-activate",
+   "label": "[Channel2] hotcue_2_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 41
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel2-hotcue-2-activate-2",
+   "label": "[Channel2] hotcue_2_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-activate",
+   "label": "[Channel2] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 42
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-activate-2",
+   "label": "[Channel2] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-activate-3",
+   "label": "[Channel2] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 43
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-4-activate",
+   "label": "[Channel2] hotcue_4_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 28
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel2-pioneercdj2000-jog-wheel",
+   "label": "[Channel2] PioneerCDJ2000.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 48
+   }
+  },
+  {
+   "id": "channel2-keylock",
+   "label": "[Channel2] keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-double",
+   "label": "[Channel2] loop_double",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-enabled",
+   "label": "[Channel2] loop_enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 45
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-loop-halve",
+   "label": "[Channel2] loop_halve",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-in",
+   "label": "[Channel2] loop_in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-loop-out",
+   "label": "[Channel2] loop_out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-loop-scale",
+   "label": "[Channel2] loop_scale",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel2-play",
+   "label": "[Channel2] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-rate",
+   "label": "[Channel2] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 29
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-reloop-exit",
+   "label": "[Channel2] reloop_exit",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-reverse",
+   "label": "[Channel2] reverse",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneercdj2000-jog-scratch",
+   "label": "[Channel2] PioneerCDJ2000.jog_scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel2-scratch2-enable",
+   "label": "[Channel2] scratch2_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectnexttrack-2",
+   "label": "[Playlist] SelectNextTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-selectprevtrack-2",
+   "label": "[Playlist] SelectPrevTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-pioneercdj2000-select-track-knob-2",
+   "label": "[Playlist] PioneerCDJ2000.select_track_knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 79
+   }
+  }
+ ]
+}

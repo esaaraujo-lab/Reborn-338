@@ -1,0 +1,2431 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "vestax-vci-400",
+ "name": "Vestax VCI-400",
+ "manufacturer": "Vestax",
+ "model": "VCI-400",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "vestax vci 400",
+   "vestax vci-400"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Vestax VCI-400.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Owen Williams, Tobias Rafreider; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-vestaxvci400-shiftactivate",
+   "label": "[Master] VestaxVCI400.shiftActivate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-enabled",
+   "label": "MIDI Learned from 22 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-enabled",
+   "label": "MIDI Learned from 88 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-sync-enabled",
+   "label": "MIDI Learned from 24 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-sync-enabled",
+   "label": "MIDI Learned from 90 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx1togglebutton1",
+   "label": "[Master] VestaxVCI400.fx1ToggleButton1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx2togglebutton1",
+   "label": "[Master] VestaxVCI400.fx2ToggleButton1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatsync",
+   "label": "[Channel1] beatsync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-beatsync",
+   "label": "[Channel2] beatsync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 1
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-parameter1",
+   "label": "MIDI Learned from 54 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 1
+   },
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-parameter1",
+   "label": "MIDI Learned from 144 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 1
+   },
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-loadtrack",
+   "label": "MIDI Learned from 96 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-loadtrack",
+   "label": "MIDI Learned from 98 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-loadtrack",
+   "label": "MIDI Learned from 100 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-loadtrack",
+   "label": "MIDI Learned from 102 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx1togglebutton2",
+   "label": "[Master] VestaxVCI400.fx1ToggleButton2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx2togglebutton2",
+   "label": "[Master] VestaxVCI400.fx2ToggleButton2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-loadtrack-2",
+   "label": "[Channel1] VestaxVCI400.loadTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel2-vestaxvci400-loadtrack-2",
+   "label": "[Channel2] VestaxVCI400.loadTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 2
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-parameter2",
+   "label": "MIDI Learned from 120 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 2
+   },
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-parameter2",
+   "label": "MIDI Learned from 308 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 2
+   },
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-group-channel1-enable",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-group-channel2-enable",
+   "label": "MIDI Learned from 6 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-group-channel3-enable",
+   "label": "MIDI Learned from 10 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-group-channel4-enable",
+   "label": "MIDI Learned from 14 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx1togglebutton3",
+   "label": "[Master] VestaxVCI400.fx1ToggleButton3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx2togglebutton3",
+   "label": "[Master] VestaxVCI400.fx2ToggleButton3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-parameter3",
+   "label": "MIDI Learned from 116 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 3
+   },
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-parameter3",
+   "label": "MIDI Learned from 330 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 3
+   },
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-group-channel1-enable",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-group-channel2-enable",
+   "label": "MIDI Learned from 8 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-group-channel3-enable",
+   "label": "MIDI Learned from 12 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-group-channel4-enable",
+   "label": "MIDI Learned from 16 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx1togglebutton4",
+   "label": "[Master] VestaxVCI400.fx1ToggleButton4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci400-fx2togglebutton4",
+   "label": "[Master] VestaxVCI400.fx2ToggleButton4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-vestaxvci400-fx1knob",
+   "label": "MIDI Learned from 144 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 4
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-vestaxvci400-fx2knob",
+   "label": "MIDI Learned from 144 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "MIDI Learned from 46 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "MIDI Learned from 60 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pfl",
+   "label": "MIDI Learned from 17 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pfl",
+   "label": "MIDI Learned from 70 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-pitchknob",
+   "label": "MIDI Learned from 35 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel2-vestaxvci400-pitchknob",
+   "label": "[Channel2] VestaxVCI400.pitchKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel3-vestaxvci400-pitchknob",
+   "label": "[Channel3] VestaxVCI400.pitchKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel4-vestaxvci400-pitchknob",
+   "label": "[Channel4] VestaxVCI400.pitchKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-vinylbutton",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-vinylbutton",
+   "label": "MIDI Learned from 6 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-vinylbutton",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-vinylbutton",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-loopknob",
+   "label": "MIDI Learned from 3 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-vestaxvci400-loopknob",
+   "label": "[Channel2] VestaxVCI400.loopKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel3-vestaxvci400-loopknob",
+   "label": "[Channel3] VestaxVCI400.loopKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel4-vestaxvci400-loopknob",
+   "label": "[Channel4] VestaxVCI400.loopKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton1activate",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton1activate",
+   "label": "MIDI Learned from 14 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton1activate",
+   "label": "MIDI Learned from 26 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton1activate",
+   "label": "MIDI Learned from 20 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton2activate",
+   "label": "[Channel1] VestaxVCI400.padbutton2Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton2activate",
+   "label": "[Channel2] VestaxVCI400.padbutton2Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton2activate",
+   "label": "[Channel3] VestaxVCI400.padbutton2Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton2activate",
+   "label": "[Channel4] VestaxVCI400.padbutton2Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-group-master-enable",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-group-master-enable",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton3activate",
+   "label": "MIDI Learned from 6 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton3activate",
+   "label": "MIDI Learned from 18 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton3activate",
+   "label": "MIDI Learned from 10 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton3activate",
+   "label": "MIDI Learned from 24 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-next-chain",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-next-chain",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton4activate",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton4activate",
+   "label": "MIDI Learned from 16 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton4activate",
+   "label": "MIDI Learned from 12 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton4activate",
+   "label": "MIDI Learned from 22 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton5activate",
+   "label": "MIDI Learned from 8 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton5activate",
+   "label": "MIDI Learned from 24 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton5activate",
+   "label": "MIDI Learned from 16 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton5activate",
+   "label": "MIDI Learned from 32 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton6activate",
+   "label": "[Channel1] VestaxVCI400.padbutton6Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton6activate",
+   "label": "[Channel2] VestaxVCI400.padbutton6Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton6activate",
+   "label": "[Channel3] VestaxVCI400.padbutton6Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton6activate",
+   "label": "[Channel4] VestaxVCI400.padbutton6Activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "MIDI Learned from 770 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 12
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "MIDI Learned from 700 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 12
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel3-pregain",
+   "label": "MIDI Learned from 368 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 12
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel4-pregain",
+   "label": "MIDI Learned from 680 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 12
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton7activate",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton7activate",
+   "label": "MIDI Learned from 20 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton7activate",
+   "label": "MIDI Learned from 12 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton7activate",
+   "label": "MIDI Learned from 28 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "MIDI Learned from 651 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 13
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "MIDI Learned from 648 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 13
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter3",
+   "label": "MIDI Learned from 405 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 13
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter3",
+   "label": "MIDI Learned from 759 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 13
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-padbutton8activate",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-padbutton8activate",
+   "label": "MIDI Learned from 18 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-padbutton8activate",
+   "label": "MIDI Learned from 10 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-padbutton8activate",
+   "label": "MIDI Learned from 26 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "MIDI Learned from 560 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 14
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "MIDI Learned from 572 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 14
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter2",
+   "label": "MIDI Learned from 378 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 14
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter2",
+   "label": "MIDI Learned from 704 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 14
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "MIDI Learned from 513 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "MIDI Learned from 550 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter1",
+   "label": "MIDI Learned from 338 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter1",
+   "label": "MIDI Learned from 775 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1",
+   "label": "MIDI Learned from 106 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 16
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1",
+   "label": "MIDI Learned from 226 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 16
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel3-super1",
+   "label": "MIDI Learned from 213 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 16
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel4-super1",
+   "label": "MIDI Learned from 248 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 16
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "channel1-pitch-adjust-set-default",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pitch-adjust-set-default",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pitch-adjust-set-default",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pitch-adjust-set-default",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "MIDI Learned from 432 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 17
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 17
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-volume",
+   "label": "MIDI Learned from 48 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 17
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-volume",
+   "label": "MIDI Learned from 1056 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 17
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-rate",
+   "label": "MIDI Learned from 560 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-rate",
+   "label": "MIDI Learned from 2184 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-rate",
+   "label": "MIDI Learned from 540 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-rate",
+   "label": "MIDI Learned from 3496 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-wheelmove",
+   "label": "[Channel1] VestaxVCI400.wheelMove",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-vestaxvci400-wheelmove",
+   "label": "[Channel2] VestaxVCI400.wheelMove",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel3-vestaxvci400-wheelmove",
+   "label": "[Channel3] VestaxVCI400.wheelMove",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel4-vestaxvci400-wheelmove",
+   "label": "[Channel4] VestaxVCI400.wheelMove",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel1-reloop-exit",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-reloop-exit",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-reloop-exit",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-reloop-exit",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-beatloop",
+   "label": "[Channel1] VestaxVCI400.beatLoop",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel1-vestaxvci400-modehotcue",
+   "label": "[Channel1] VestaxVCI400.modeHotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-modehotcue",
+   "label": "[Channel2] VestaxVCI400.modeHotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-modehotcue",
+   "label": "[Channel3] VestaxVCI400.modeHotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-modehotcue",
+   "label": "[Channel4] VestaxVCI400.modeHotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-modeloop",
+   "label": "[Channel1] VestaxVCI400.modeLoop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-modeloop",
+   "label": "[Channel2] VestaxVCI400.modeLoop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-modeloop",
+   "label": "[Channel3] VestaxVCI400.modeLoop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-modeloop",
+   "label": "[Channel4] VestaxVCI400.modeLoop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-moderoll",
+   "label": "[Channel1] VestaxVCI400.modeRoll",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-moderoll",
+   "label": "[Channel2] VestaxVCI400.modeRoll",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-moderoll",
+   "label": "[Channel3] VestaxVCI400.modeRoll",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-moderoll",
+   "label": "[Channel4] VestaxVCI400.modeRoll",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-modesampler",
+   "label": "[Channel1] VestaxVCI400.modeSampler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-modesampler",
+   "label": "[Channel2] VestaxVCI400.modeSampler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-modesampler",
+   "label": "[Channel3] VestaxVCI400.modeSampler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-modesampler",
+   "label": "[Channel4] VestaxVCI400.modeSampler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "MIDI Learned from 16 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-playbutton",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-playbutton",
+   "label": "MIDI Learned from 14 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-default-2",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-default-2",
+   "label": "MIDI Learned from 22 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-censorbutton",
+   "label": "MIDI Learned from 12 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-censorbutton",
+   "label": "MIDI Learned from 18 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-playbutton-2",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-playbutton-2",
+   "label": "MIDI Learned from 20 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-cue-default",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-cue-default",
+   "label": "MIDI Learned from 80 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vinylcontrol-mode",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vinylcontrol-mode",
+   "label": "MIDI Learned from 6 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-playbutton",
+   "label": "MIDI Learned from 8 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-playbutton",
+   "label": "MIDI Learned from 78 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vinylcontrol-enabled",
+   "label": "MIDI Learned from 10 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vinylcontrol-enabled",
+   "label": "MIDI Learned from 12 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-censorbutton",
+   "label": "MIDI Learned from 6 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-censorbutton",
+   "label": "MIDI Learned from 82 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-censorbutton-2",
+   "label": "MIDI Learned from 24 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-censorbutton-2",
+   "label": "MIDI Learned from 24 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-cue-default-2",
+   "label": "MIDI Learned from 25 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-cue-default-2",
+   "label": "MIDI Learned from 42 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-playbutton-2",
+   "label": "MIDI Learned from 8 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-playbutton-2",
+   "label": "MIDI Learned from 26 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-deckswitch",
+   "label": "[Channel1] VestaxVCI400.deckSwitch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-deckswitch",
+   "label": "[Channel2] VestaxVCI400.deckSwitch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-censorbutton-2",
+   "label": "MIDI Learned from 6 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-censorbutton-2",
+   "label": "MIDI Learned from 30 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-deckswitch",
+   "label": "[Channel3] VestaxVCI400.deckSwitch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-deckswitch",
+   "label": "[Channel4] VestaxVCI400.deckSwitch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-censorbutton-3",
+   "label": "MIDI Learned from 42 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-censorbutton-3",
+   "label": "MIDI Learned from 48 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vinylcontrol-mode",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vinylcontrol-mode",
+   "label": "MIDI Learned from 8 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vinylcontrol-enabled",
+   "label": "MIDI Learned from 14 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vinylcontrol-enabled",
+   "label": "MIDI Learned from 16 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-censorbutton-3",
+   "label": "MIDI Learned from 36 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-censorbutton-3",
+   "label": "MIDI Learned from 54 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci400-wheeltouch",
+   "label": "[Channel1] VestaxVCI400.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci400-wheeltouch",
+   "label": "[Channel2] VestaxVCI400.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-vestaxvci400-wheeltouch",
+   "label": "[Channel3] VestaxVCI400.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-vestaxvci400-wheeltouch",
+   "label": "[Channel4] VestaxVCI400.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-movevertical",
+   "label": "MIDI Learned from 7 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 40
+   },
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 42
+   }
+  },
+  {
+   "id": "master-volume",
+   "label": "MIDI Learned from 928 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 43
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "channel1-volume-2",
+   "label": "MIDI Learned from 432 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 49
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume-2",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 49
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-volume-2",
+   "label": "MIDI Learned from 48 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 49
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-volume-2",
+   "label": "MIDI Learned from 1056 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 49
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-rate-2",
+   "label": "MIDI Learned from 560 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 50
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-rate-2",
+   "label": "MIDI Learned from 2184 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 50
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-rate-2",
+   "label": "MIDI Learned from 540 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 50
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-rate-2",
+   "label": "MIDI Learned from 3496 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 50
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "library-movefocus",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 113
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

@@ -1,0 +1,702 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-party-mix",
+ "name": "Numark Party Mix",
+ "manufacturer": "Numark",
+ "model": "Party Mix",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "numark party mix"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark-Party-Mix.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by olaf; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-gain",
+   "label": "[Master] gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 10
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 13
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "[Master] headGain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-headphonebutton-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].headphoneButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-headphonebutton-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].headphoneButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-headphonebutton-input-2",
+   "label": "[Channel1] NumarkPartyMix.deck[0].headphoneButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-headphonebutton-input-2",
+   "label": "[Channel2] NumarkPartyMix.deck[1].headphoneButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-gain-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].gain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-gain-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].gain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-treble-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].treble.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-treble-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].treble.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-bass-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].bass.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-bass-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].bass.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-volume-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-volume-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-pitch-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].pitch.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-pitch-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].pitch.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-syncbutton-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-syncbutton-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-syncbutton-input-2",
+   "label": "[Channel1] NumarkPartyMix.deck[0].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-syncbutton-input-2",
+   "label": "[Channel2] NumarkPartyMix.deck[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-cuebutton-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-cuebutton-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-cuebutton-input-2",
+   "label": "[Channel1] NumarkPartyMix.deck[0].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-cuebutton-input-2",
+   "label": "[Channel2] NumarkPartyMix.deck[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-playbutton-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-playbutton-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-playbutton-input-2",
+   "label": "[Channel1] NumarkPartyMix.deck[0].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-playbutton-input-2",
+   "label": "[Channel2] NumarkPartyMix.deck[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-scratchtoggle-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-scratchtoggle-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-wheelturn-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].wheelTurn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-wheelturn-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].wheelTurn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-modebuttonpress",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-modebuttonpress",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-modebuttonpress-2",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-modebuttonpress-2",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-modebuttonpress-3",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-modebuttonpress-3",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-modebuttonpress-4",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-modebuttonpress-4",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress-2",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress-2",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress-3",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress-3",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress-4",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress-4",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress-5",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress-5",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress-6",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress-6",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress-7",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress-7",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-padsection-padpress-8",
+   "label": "[Channel1] NumarkPartyMix.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-padsection-padpress-8",
+   "label": "[Channel2] NumarkPartyMix.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-numarkpartymix-browse-knob-input",
+   "label": "[Library] NumarkPartyMix.browse.knob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 0
+   }
+  },
+  {
+   "id": "library-numarkpartymix-browse-knobbutton-input",
+   "label": "[Library] NumarkPartyMix.browse.knobButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-numarkpartymix-browse-knobbutton-input-2",
+   "label": "[Library] NumarkPartyMix.browse.knobButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkpartymix-deck-0-loadbutton-input",
+   "label": "[Channel1] NumarkPartyMix.deck[0].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkpartymix-deck-1-loadbutton-input",
+   "label": "[Channel2] NumarkPartyMix.deck[1].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

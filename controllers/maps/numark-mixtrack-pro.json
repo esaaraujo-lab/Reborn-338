@@ -1,0 +1,795 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-mixtrack-pro",
+ "name": "Numark MixTrack Pro",
+ "manufacturer": "Numark",
+ "model": "MixTrack Pro",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "numark mix track pro midi 1",
+   "numark mixtrack pro"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark Mixtrack Pro.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Matteo (matteo@magm3.com), James Ralston, and D. J. Freije (dario2004@gmail.com); mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-volume",
+   "label": "[Master] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "master-headvolume",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "playlist-numarkmixtrackpro-selectknob",
+   "label": "[Playlist] NumarkMixTrackPro.selectKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "playlist-numarkmixtrackpro-toggledirectorymode",
+   "label": "[Playlist] NumarkMixTrackPro.toggleDirectoryMode",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-loadselectedintofirststopped",
+   "label": "[Playlist] LoadSelectedIntoFirstStopped",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "flanger-lfodepth",
+   "label": "[Flanger] lfoDepth",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "flanger-lfodelay",
+   "label": "[Flanger] lfoDelay",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "[Channel1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-playbutton",
+   "label": "[Channel1] NumarkMixTrackPro.playbutton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-cuebutton",
+   "label": "[Channel1] NumarkMixTrackPro.cuebutton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-beatsync",
+   "label": "[Channel1] NumarkMixTrackPro.beatsync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-playfromcue",
+   "label": "[Channel1] NumarkMixTrackPro.playFromCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "[Channel1] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-changehotcue",
+   "label": "[Channel1] NumarkMixTrackPro.changeHotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-changehotcue-2",
+   "label": "[Channel1] NumarkMixTrackPro.changeHotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 91
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-changehotcue-3",
+   "label": "[Channel1] NumarkMixTrackPro.changeHotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-toggledeletekey",
+   "label": "[Channel1] NumarkMixTrackPro.toggleDeleteKey",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-filterhigh",
+   "label": "[Channel1] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel1-filtermid",
+   "label": "[Channel1] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-filterlow",
+   "label": "[Channel1] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-togglemanuallooping",
+   "label": "[Channel1] NumarkMixTrackPro.toggleManualLooping",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-loopin",
+   "label": "[Channel1] NumarkMixTrackPro.loopIn",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-loopout",
+   "label": "[Channel1] NumarkMixTrackPro.loopOut",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-reloop",
+   "label": "[Channel1] NumarkMixTrackPro.reLoop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-loadtrack",
+   "label": "[Channel1] NumarkMixTrackPro.LoadTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-pitch",
+   "label": "[Channel1] NumarkMixTrackPro.pitch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel1-rate-temp-up",
+   "label": "[Channel1] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel1-rate-temp-down",
+   "label": "[Channel1] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-togglescratchmode",
+   "label": "[Channel1] NumarkMixTrackPro.toggleScratchMode",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-jogwheel",
+   "label": "[Channel1] NumarkMixTrackPro.jogWheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-wheeltouch",
+   "label": "[Channel1] NumarkMixTrackPro.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-keylock",
+   "label": "[Channel1] keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrackpro-flanger",
+   "label": "[Channel1] NumarkMixTrackPro.flanger",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "flanger-lfodepth-2",
+   "label": "[Flanger] lfoDepth",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "flanger-lfodelay-2",
+   "label": "[Flanger] lfoDelay",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "[Channel2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-playbutton",
+   "label": "[Channel2] NumarkMixTrackPro.playbutton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-cuebutton",
+   "label": "[Channel2] NumarkMixTrackPro.cuebutton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-beatsync",
+   "label": "[Channel2] NumarkMixTrackPro.beatsync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-playfromcue",
+   "label": "[Channel2] NumarkMixTrackPro.playFromCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "[Channel2] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-changehotcue",
+   "label": "[Channel2] NumarkMixTrackPro.changeHotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-changehotcue-2",
+   "label": "[Channel2] NumarkMixTrackPro.changeHotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 95
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-changehotcue-3",
+   "label": "[Channel2] NumarkMixTrackPro.changeHotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-toggledeletekey",
+   "label": "[Channel2] NumarkMixTrackPro.toggleDeleteKey",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-filterhigh",
+   "label": "[Channel2] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel2-filtermid",
+   "label": "[Channel2] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel2-filterlow",
+   "label": "[Channel2] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-togglemanuallooping",
+   "label": "[Channel2] NumarkMixTrackPro.toggleManualLooping",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-loopin",
+   "label": "[Channel2] NumarkMixTrackPro.loopIn",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-loopout",
+   "label": "[Channel2] NumarkMixTrackPro.loopOut",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-reloop",
+   "label": "[Channel2] NumarkMixTrackPro.reLoop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-loadtrack",
+   "label": "[Channel2] NumarkMixTrackPro.LoadTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-pitch",
+   "label": "[Channel2] NumarkMixTrackPro.pitch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel2-rate-temp-up",
+   "label": "[Channel2] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-down",
+   "label": "[Channel2] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-togglescratchmode",
+   "label": "[Channel2] NumarkMixTrackPro.toggleScratchMode",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-jogwheel",
+   "label": "[Channel2] NumarkMixTrackPro.jogWheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-wheeltouch",
+   "label": "[Channel2] NumarkMixTrackPro.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-keylock",
+   "label": "[Channel2] keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrackpro-flanger",
+   "label": "[Channel2] NumarkMixTrackPro.flanger",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

@@ -1,0 +1,398 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "m-audio-oxygen-61-v3",
+ "name": "M-Audio Oxygen 61 v3",
+ "manufacturer": "M-Audio",
+ "model": "Oxygen 61 v3",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "oxygen 61"
+  ]
+ },
+ "source": {
+  "name": "Ardour MIDI binding map (M-Audio_Oxygen61v3.map)",
+  "url": "https://github.com/Ardour/ardour/tree/master/share/midi_maps",
+  "license": "GPL-2.0-or-later",
+  "credit": "Ardour MIDI binding map by Sebastiaan Lokhorst; mapping data converted, no Ardour code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "route-gain-1",
+   "label": "/route/gain 1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-2",
+   "label": "/route/gain 2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-3",
+   "label": "/route/gain 3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 91
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-4",
+   "label": "/route/gain 4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 93
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-5",
+   "label": "/route/gain 5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 73
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-6",
+   "label": "/route/gain 6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 72
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-7",
+   "label": "/route/gain 7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-8",
+   "label": "/route/gain 8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 84
+   },
+   "takeover": true
+  },
+  {
+   "id": "bus-gain-master",
+   "label": "/bus/gain master",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "route-pandirection-1",
+   "label": "/route/pandirection 1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-2",
+   "label": "/route/pandirection 2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-3",
+   "label": "/route/pandirection 3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 92
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-4",
+   "label": "/route/pandirection 4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 95
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-5",
+   "label": "/route/pandirection 5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-6",
+   "label": "/route/pandirection 6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-7",
+   "label": "/route/pandirection 7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 78
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-8",
+   "label": "/route/pandirection 8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 79
+   },
+   "takeover": true
+  },
+  {
+   "id": "loop-toggle",
+   "label": "loop-toggle",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 113
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
+  },
+  {
+   "id": "transport-start",
+   "label": "transport-start",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-end",
+   "label": "transport-end",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-stop",
+   "label": "transport-stop",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 116
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "transport-roll",
+   "label": "transport-roll",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 117
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play"
+   }
+  },
+  {
+   "id": "rec-enable",
+   "label": "rec-enable",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 118
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
+  },
+  {
+   "id": "keys",
+   "label": "KEYS",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 0,
+    "high": 127
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "pitch-bend",
+   "label": "PITCH BEND",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod-wheel",
+   "label": "MOD WHEEL (CC 1)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "SUSTAIN PEDAL (CC 64)",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

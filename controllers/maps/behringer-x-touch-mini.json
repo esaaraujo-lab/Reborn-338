@@ -1,0 +1,422 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "behringer-x-touch-mini",
+ "name": "Behringer X-Touch Mini",
+ "manufacturer": "Behringer",
+ "model": "X-Touch Mini",
+ "kind": "surface",
+ "match": {
+  "port_patterns": [
+   "x-touch mini",
+   "xtouch mini"
+  ]
+ },
+ "source": {
+  "name": "open-audiovisual profile (behringer-x-touch-mini.json)",
+  "url": "https://github.com/frank890417/open-audiovisual",
+  "license": "MIT",
+  "credit": "open-audiovisual (frank890417); mapping data converted, no code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "enc1",
+   "label": "1",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "enc2",
+   "label": "2",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 2
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "enc3",
+   "label": "3",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 3
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "enc4",
+   "label": "4",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 4
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 3
+   }
+  },
+  {
+   "id": "enc5",
+   "label": "5",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 5
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 4
+   }
+  },
+  {
+   "id": "enc6",
+   "label": "6",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 6
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 5
+   }
+  },
+  {
+   "id": "enc7",
+   "label": "7",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 7
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 6
+   }
+  },
+  {
+   "id": "enc8",
+   "label": "8",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 8
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 7
+   }
+  },
+  {
+   "id": "push1",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "push2",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "push3",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "push4",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "push5",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "push6",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "push7",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "push8",
+   "label": "Push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b1",
+   "label": "1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b2",
+   "label": "2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b3",
+   "label": "3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b4",
+   "label": "4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b5",
+   "label": "5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b6",
+   "label": "6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b7",
+   "label": "7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b8",
+   "label": "8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b9",
+   "label": "9",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b10",
+   "label": "10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b11",
+   "label": "11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b12",
+   "label": "12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b13",
+   "label": "13",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b14",
+   "label": "14",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b15",
+   "label": "15",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "b16",
+   "label": "16",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "fader",
+   "label": "Fader",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 9
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.master"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1465 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "reloop-digital-jockey-2-interface-edition",
+ "name": "Reloop Digital Jockey 2 Interface Edition",
+ "manufacturer": "Reloop",
+ "model": "Digital Jockey 2 Interface Edition",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "digitaljockey2",
+   "reloop digital jockey 2 interface edition"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Reloop-Digital-Jockey-2-IE.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by DJ aK; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-gain",
+   "label": "[Master] gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "[Master] headGain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-playbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-playbutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-cuebutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-cuebutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-play",
+   "label": "[Channel1] cue_play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-gotoandplay",
+   "label": "[Channel1] cue_gotoandplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-syncbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-syncbutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-bendplusbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.bendPlusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-gotoitem",
+   "label": "[Library] GoToItem",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-bendminusbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.bendMinusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-gotoitem-2",
+   "label": "[Library] GoToItem",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-onjogtouch",
+   "label": "[Channel1] RDJ2.leftDeck.onJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-onjogspin",
+   "label": "[Channel1] RDJ2.leftDeck.onJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-onjogspin-2",
+   "label": "[Channel1] RDJ2.leftDeck.onJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-jogmodeselector-input",
+   "label": "[Channel1] RDJ2.leftDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-jogmodeselector-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-jogmodeselector-input-3",
+   "label": "[Channel1] RDJ2.leftDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-jogmodeselector-input-4",
+   "label": "[Channel1] RDJ2.leftDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-jogmodeselector-input-5",
+   "label": "[Channel1] RDJ2.leftDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-jogmodeselector-input-6",
+   "label": "[Channel1] RDJ2.leftDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter1",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] button_parameter1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter2",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] button_parameter2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1",
+   "label": "[QuickEffectRack1_[Channel1]] super1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-rdj2-leftdeck-highkillquickeffectbutton-input",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] RDJ2.leftDeck.highKillQuickEffectButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel1-effect1-rdj2-leftdeck-highkillquickeffectbutton-input",
+   "label": "[QuickEffectRack1_[Channel1]_Effect1] RDJ2.leftDeck.highKillQuickEffectButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "[Channel1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-keylock",
+   "label": "[Channel1] keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "[Channel1] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftshiftbutton-input",
+   "label": "[Channel1] RDJ2.leftShiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loadbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loadbutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-playbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-playbutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-cuebutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-cuebutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-play",
+   "label": "[Channel2] cue_play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-gotoandplay",
+   "label": "[Channel2] cue_gotoandplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 113
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-syncbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-syncbutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 91
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-bendplusbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.bendPlusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-gotoitem-3",
+   "label": "[Library] GoToItem",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-bendminusbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.bendMinusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-gotoitem-4",
+   "label": "[Library] GoToItem",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-onjogtouch",
+   "label": "[Channel2] RDJ2.rightDeck.onJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-onjogspin",
+   "label": "[Channel2] RDJ2.rightDeck.onJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   }
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-onjogspin-2",
+   "label": "[Channel2] RDJ2.rightDeck.onJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 101
+   }
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-jogmodeselector-input",
+   "label": "[Channel2] RDJ2.rightDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-jogmodeselector-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 116
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-jogmodeselector-input-3",
+   "label": "[Channel2] RDJ2.rightDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-jogmodeselector-input-4",
+   "label": "[Channel2] RDJ2.rightDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 117
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-jogmodeselector-input-5",
+   "label": "[Channel2] RDJ2.rightDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-jogmodeselector-input-6",
+   "label": "[Channel2] RDJ2.rightDeck.jogModeSelector.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 118
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 65
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter1",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] button_parameter1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter2",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] button_parameter2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 63
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1",
+   "label": "[QuickEffectRack1_[Channel2]] super1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 93
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-rdj2-rightdeck-highkillquickeffectbutton-input",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] RDJ2.rightDeck.highKillQuickEffectButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel2-effect1-rdj2-rightdeck-highkillquickeffectbutton-input",
+   "label": "[QuickEffectRack1_[Channel2]_Effect1] RDJ2.rightDeck.highKillQuickEffectButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 66
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "[Channel2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 62
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-keylock",
+   "label": "[Channel2] keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "[Channel2] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightshiftbutton-input",
+   "label": "[Channel2] RDJ2.rightShiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loadbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loadbutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-fx1-enablebuttons-1-input",
+   "label": "[Channel1] RDJ2.fx1.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-fx1-enablebuttons-1-input-2",
+   "label": "[Channel1] RDJ2.fx1.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-fx1-enablebuttons-2-input",
+   "label": "[Channel1] RDJ2.fx1.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-fx1-enablebuttons-2-input-2",
+   "label": "[Channel1] RDJ2.fx1.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-fx1-enablebuttons-3-input",
+   "label": "[Channel1] RDJ2.fx1.enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-fx1assignmentbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.fx1AssignmentButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-fx1-knobs-1-input",
+   "label": "[Channel1] RDJ2.fx1.knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel1-rdj2-fx1-knobs-1-input-2",
+   "label": "[Channel1] RDJ2.fx1.knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-rdj2-fx1-knobs-2-input",
+   "label": "[Channel1] RDJ2.fx1.knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-rdj2-fx1-knobs-2-input-2",
+   "label": "[Channel1] RDJ2.fx1.knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel1-rdj2-fx1-knobs-3-input",
+   "label": "[Channel1] RDJ2.fx1.knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-rdj2-fx1-knobs-3-input-2",
+   "label": "[Channel1] RDJ2.fx1.knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel1-rdj2-fx1-drywetknob-input",
+   "label": "[Channel1] RDJ2.fx1.dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loopsizeknob-input",
+   "label": "[Channel1] RDJ2.leftDeck.loopsizeKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel1-rdj2-fx1-effectfocusbutton-input",
+   "label": "[Channel1] RDJ2.fx1.effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-fx2assignmentbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.fx2AssignmentButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-fx2-enablebuttons-1-input",
+   "label": "[Channel2] RDJ2.fx2.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-fx2-enablebuttons-1-input-2",
+   "label": "[Channel2] RDJ2.fx2.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-fx2-enablebuttons-2-input",
+   "label": "[Channel2] RDJ2.fx2.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-fx2-enablebuttons-2-input-2",
+   "label": "[Channel2] RDJ2.fx2.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-fx2-enablebuttons-3-input",
+   "label": "[Channel2] RDJ2.fx2.enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-fx1assignmentbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.fx1AssignmentButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-fx2-knobs-1-input",
+   "label": "[Channel2] RDJ2.fx2.knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 68
+   }
+  },
+  {
+   "id": "channel2-rdj2-fx2-knobs-1-input-2",
+   "label": "[Channel2] RDJ2.fx2.knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 98
+   }
+  },
+  {
+   "id": "channel2-rdj2-fx2-knobs-2-input",
+   "label": "[Channel2] RDJ2.fx2.knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 67
+   }
+  },
+  {
+   "id": "channel2-rdj2-fx2-knobs-2-input-2",
+   "label": "[Channel2] RDJ2.fx2.knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 97
+   }
+  },
+  {
+   "id": "channel2-rdj2-fx2-knobs-3-input",
+   "label": "[Channel2] RDJ2.fx2.knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   }
+  },
+  {
+   "id": "channel2-rdj2-fx2-knobs-3-input-2",
+   "label": "[Channel2] RDJ2.fx2.knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 100
+   }
+  },
+  {
+   "id": "channel2-rdj2-fx2-drywetknob-input",
+   "label": "[Channel2] RDJ2.fx2.dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 69
+   }
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loopsizeknob-input",
+   "label": "[Channel2] RDJ2.rightDeck.loopsizeKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 99
+   }
+  },
+  {
+   "id": "channel2-rdj2-fx2-effectfocusbutton-input",
+   "label": "[Channel2] RDJ2.fx2.effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-fx2assignmentbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.fx2AssignmentButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loopinbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.loopInButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loopinbutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.loopInButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loopoutbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.loopOutButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loopoutbutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.loopOutButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-autoloopbutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.autoLoopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-autoloopbutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.autoLoopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loopactivebutton-input",
+   "label": "[Channel1] RDJ2.leftDeck.loopActiveButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rdj2-leftdeck-loopactivebutton-input-2",
+   "label": "[Channel1] RDJ2.leftDeck.loopActiveButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loopinbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.loopInButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loopinbutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.loopInButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loopoutbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.loopOutButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loopoutbutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.loopOutButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-autoloopbutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.autoLoopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-autoloopbutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.autoLoopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loopactivebutton-input",
+   "label": "[Channel2] RDJ2.rightDeck.loopActiveButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rdj2-rightdeck-loopactivebutton-input-2",
+   "label": "[Channel2] RDJ2.rightDeck.loopActiveButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 108
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-rdj2-trax-traxbutton-input",
+   "label": "[Master] RDJ2.trax.traxButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-rdj2-trax-traxbutton-input-2",
+   "label": "[Master] RDJ2.trax.traxButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-rdj2-trax-traxknob-input",
+   "label": "[Library] RDJ2.trax.traxKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "library-rdj2-trax-traxknob-input-2",
+   "label": "[Library] RDJ2.trax.traxKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  }
+ ]
+}

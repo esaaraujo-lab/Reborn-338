@@ -1,0 +1,796 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "novation-dicer",
+ "name": "Novation Dicer",
+ "manufacturer": "Novation",
+ "model": "Dicer",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "dicer novation dicer",
+   "novation dicer"
+  ],
+  "usb": [
+   {
+    "vid": "0x1235",
+    "pid": "0x0015"
+   }
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Novation Dicer.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Shaun (DJPandemonium@gmail.com); mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "playlist-selectprevtrack",
+   "label": "[Playlist] SelectPrevTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 66
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-loadselectedtrack",
+   "label": "[Channel1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectnexttrack",
+   "label": "[Playlist] SelectNextTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 68
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-selectnextplaylist",
+   "label": "[Playlist] SelectNextPlaylist",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-effectthencontinue",
+   "label": "[Channel1] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-effectthencontinue-2",
+   "label": "[Channel1] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-effectthencontinue-3",
+   "label": "[Channel1] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-effectthencontinue-4",
+   "label": "[Channel1] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-effectthencontinue-5",
+   "label": "[Channel1] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatloop-1-toggle",
+   "label": "[Channel1] beatloop_1_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 65
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beatloop-2-toggle",
+   "label": "[Channel1] beatloop_2_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 66
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beatloop-4-toggle",
+   "label": "[Channel1] beatloop_4_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 67
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beatloop-8-toggle",
+   "label": "[Channel1] beatloop_8_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 68
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beatloop-16-toggle",
+   "label": "[Channel1] beatloop_16_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 69
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-activate",
+   "label": "[Channel1] hotcue_1_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 60
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-hotcue-2-activate",
+   "label": "[Channel1] hotcue_2_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 61
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-activate",
+   "label": "[Channel1] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 62
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-hotcue-4-activate",
+   "label": "[Channel1] hotcue_4_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 63
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel1-hotcue-5-activate",
+   "label": "[Channel1] hotcue_5_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 64
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-clear",
+   "label": "[Channel1] hotcue_1_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-2-clear",
+   "label": "[Channel1] hotcue_2_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-3-clear",
+   "label": "[Channel1] hotcue_3_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-effectthencontinue",
+   "label": "[Channel2] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-4-clear",
+   "label": "[Channel1] hotcue_4_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-cuebutton",
+   "label": "[Channel2] NovationDicer.cueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-5-clear",
+   "label": "[Channel1] hotcue_5_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel2-effect1-novationdicer-togglequickeffect",
+   "label": "[QuickEffectRack1_[Channel2]_Effect1] NovationDicer.toggleQuickEffect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-transformer",
+   "label": "[Channel2] NovationDicer.transformer",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-effectthencontinue-2",
+   "label": "[Channel2] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectprevplaylist",
+   "label": "[Playlist] SelectPrevPlaylist",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectprevtrack-2",
+   "label": "[Playlist] SelectPrevTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 66
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel2-loadselectedtrack",
+   "label": "[Channel2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectnexttrack-2",
+   "label": "[Playlist] SelectNextTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 68
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-selectnextplaylist-2",
+   "label": "[Playlist] SelectNextPlaylist",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-effectthencontinue-3",
+   "label": "[Channel2] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-effectthencontinue-4",
+   "label": "[Channel2] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-effectthencontinue-5",
+   "label": "[Channel2] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-effectthencontinue-6",
+   "label": "[Channel2] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-novationdicer-effectthencontinue-7",
+   "label": "[Channel2] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatloop-1-toggle",
+   "label": "[Channel2] beatloop_1_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 65
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beatloop-2-toggle",
+   "label": "[Channel2] beatloop_2_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 66
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beatloop-4-toggle",
+   "label": "[Channel2] beatloop_4_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 67
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beatloop-8-toggle",
+   "label": "[Channel2] beatloop_8_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 68
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beatloop-16-toggle",
+   "label": "[Channel2] beatloop_16_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 69
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-activate",
+   "label": "[Channel2] hotcue_1_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 60
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel2-hotcue-2-activate",
+   "label": "[Channel2] hotcue_2_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 61
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-activate",
+   "label": "[Channel2] hotcue_3_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 62
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-4-activate",
+   "label": "[Channel2] hotcue_4_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 63
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel2-hotcue-5-activate",
+   "label": "[Channel2] hotcue_5_activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 64
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-clear",
+   "label": "[Channel2] hotcue_1_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-2-clear",
+   "label": "[Channel2] hotcue_2_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-3-clear",
+   "label": "[Channel2] hotcue_3_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-4-clear",
+   "label": "[Channel2] hotcue_4_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-5-clear",
+   "label": "[Channel2] hotcue_5_clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-effectthencontinue-6",
+   "label": "[Channel1] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-cuebutton",
+   "label": "[Channel1] NovationDicer.cueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel1-effect1-novationdicer-togglequickeffect",
+   "label": "[QuickEffectRack1_[Channel1]_Effect1] NovationDicer.toggleQuickEffect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-transformer",
+   "label": "[Channel1] NovationDicer.transformer",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-novationdicer-effectthencontinue-7",
+   "label": "[Channel1] NovationDicer.effectThenContinue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectprevplaylist-2",
+   "label": "[Playlist] SelectPrevPlaylist",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 65
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

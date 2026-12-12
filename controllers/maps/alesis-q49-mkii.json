@@ -1,0 +1,174 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "alesis-q49-mkii",
+ "name": "Alesis Q49 MKII",
+ "manufacturer": "Alesis",
+ "model": "Q49 MKII",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "q49"
+  ]
+ },
+ "source": {
+  "name": "Ardour MIDI binding map (Alesis_Q49v2.map)",
+  "url": "https://github.com/Ardour/ardour/tree/master/share/midi_maps",
+  "license": "GPL-2.0-or-later",
+  "credit": "Ardour MIDI binding map by Vincent Tassy; mapping data converted, no Ardour code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "transport-stop",
+   "label": "transport-stop",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 118
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "transport-roll",
+   "label": "transport-roll",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 119
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play"
+   }
+  },
+  {
+   "id": "transport-alternate-record-roll",
+   "label": "Transport/alternate-record-roll",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-start",
+   "label": "transport-start",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-end",
+   "label": "transport-end",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "common-alternate-jump-backward-to-mark",
+   "label": "Common/alternate-jump-backward-to-mark",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "common-alternate-jump-forward-to-mark",
+   "label": "Common/alternate-jump-forward-to-mark",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-togglerollforgetcapture",
+   "label": "Transport/ToggleRollForgetCapture",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keys",
+   "label": "KEYS",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 0,
+    "high": 127
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "pitch-bend",
+   "label": "PITCH BEND",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod-wheel",
+   "label": "MOD WHEEL (CC 1)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "SUSTAIN PEDAL (CC 64)",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

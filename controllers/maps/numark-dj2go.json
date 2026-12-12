@@ -1,0 +1,414 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-dj2go",
+ "name": "Numark DJ2Go",
+ "manufacturer": "Numark",
+ "model": "DJ2Go",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "numark dj2go",
+   "numark dj2go midi 1"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark DJ2Go.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Alimantado, mod by Coval; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-volume",
+   "label": "[Master] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "master-headvolume",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "takeover": true
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "takeover": true
+  },
+  {
+   "id": "playlist-numarkdj2go-backbut",
+   "label": "[Playlist] NumarkDJ2Go.backBut",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-numarkdj2go-enterbut",
+   "label": "[Playlist] NumarkDJ2Go.enterBut",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-numarkdj2go-shiftbck",
+   "label": "[Playlist] NumarkDJ2Go.shiftBck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-numarkdj2go-shiftent",
+   "label": "[Playlist] NumarkDJ2Go.shiftEnt",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-numarkdj2go-selectknob",
+   "label": "[Playlist] NumarkDJ2Go.selectKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-numarkdj2go-shifta",
+   "label": "[Channel1] NumarkDJ2Go.shiftA",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-load",
+   "label": "[Channel1] NumarkDJ2Go.load",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-numarkdj2go-loopout",
+   "label": "[Channel1] NumarkDJ2Go.loopOut",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-loopin",
+   "label": "[Channel1] NumarkDJ2Go.loopIn",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate",
+   "label": "[Channel1] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-numarkdj2go-sync",
+   "label": "[Channel1] NumarkDJ2Go.sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-pfl",
+   "label": "[Channel1] NumarkDJ2Go.pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-cue",
+   "label": "[Channel1] NumarkDJ2Go.cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-cue-2",
+   "label": "[Channel1] NumarkDJ2Go.cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-play",
+   "label": "[Channel1] NumarkDJ2Go.play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-play-2",
+   "label": "[Channel1] NumarkDJ2Go.play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkdj2go-wheel",
+   "label": "[Channel1] NumarkDJ2Go.wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel2-numarkdj2go-shiftb",
+   "label": "[Channel2] NumarkDJ2Go.shiftB",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-load",
+   "label": "[Channel2] NumarkDJ2Go.load",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-numarkdj2go-loopout",
+   "label": "[Channel2] NumarkDJ2Go.loopOut",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-loopin",
+   "label": "[Channel2] NumarkDJ2Go.loopIn",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rate",
+   "label": "[Channel2] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-numarkdj2go-sync",
+   "label": "[Channel2] NumarkDJ2Go.sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-pfl",
+   "label": "[Channel2] NumarkDJ2Go.pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-cue",
+   "label": "[Channel2] NumarkDJ2Go.cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-cue-2",
+   "label": "[Channel2] NumarkDJ2Go.cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-play",
+   "label": "[Channel2] NumarkDJ2Go.play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-play-2",
+   "label": "[Channel2] NumarkDJ2Go.play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkdj2go-wheel",
+   "label": "[Channel2] NumarkDJ2Go.wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  }
+ ]
+}

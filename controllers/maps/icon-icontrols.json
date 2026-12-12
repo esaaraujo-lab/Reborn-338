@@ -1,0 +1,378 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "icon-icontrols",
+ "name": "Icon iControls",
+ "manufacturer": "Icon",
+ "model": "iControls",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "icon icontrols",
+   "icon-icontrols"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Icon-iControls.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sam Whited; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel3-icontrols-controller-pflbutton-0-input",
+   "label": "Bottom button for f1.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-pflbutton-1-input",
+   "label": "Bottom button for f2.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-icontrols-controller-pflbutton-2-input",
+   "label": "Bottom button for f3.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-icontrols-controller-pflbutton-3-input",
+   "label": "Bottom button for f4.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel3-effect1-icontrols-controller-nexteffectbutton-0-input",
+   "label": "Bottom button for f5.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel1-effect1-icontrols-controller-nexteffectbutton-1-input",
+   "label": "Bottom button for f6.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel2-effect1-icontrols-controller-nexteffectbutton-2-input",
+   "label": "Bottom button for f7.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel4-effect1-icontrols-controller-nexteffectbutton-3-input",
+   "label": "Bottom button for f8.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-icontrols-controller-slipbutton-0-input",
+   "label": "Top button for f1.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-slipbutton-1-input",
+   "label": "Top button for f2.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-icontrols-controller-slipbutton-2-input",
+   "label": "Top button for f3.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-icontrols-controller-slipbutton-3-input",
+   "label": "Top button for f4.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-icontrols-controller-superbutton-0-input",
+   "label": "Top button for f5.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-superbutton-1-input",
+   "label": "Top button for f6.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-icontrols-controller-superbutton-2-input",
+   "label": "Top button for f7.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-icontrols-controller-superbutton-3-input",
+   "label": "Bottom button for f8.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-activedeck-leftdeckbtn-input",
+   "label": "Top button for F9.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-activedeck-rightdeckbtn-input",
+   "label": "Bottom button for F9.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-icontrols-controller-knobs-8-input",
+   "label": "Knob e9",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel3-icontrols-controller-knobs-0-input",
+   "label": "Knob e1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-icontrols-controller-knobs-1-input",
+   "label": "Knob e2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-icontrols-controller-knobs-2-input",
+   "label": "Knob e3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel4-icontrols-controller-knobs-3-input",
+   "label": "Knob e4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel3-icontrols-controller-knobs-4-input",
+   "label": "Knob e5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel1-icontrols-controller-knobs-5-input",
+   "label": "Knob e6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "channel2-icontrols-controller-knobs-6-input",
+   "label": "Knob e7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel4-icontrols-controller-knobs-7-input",
+   "label": "Knob e8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-icontrols-controller-activedeck-loopbutton-input",
+   "label": "Repeat button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-activedeck-backbutton-input",
+   "label": "Rewind button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 91
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-activedeck-forwardbutton-input",
+   "label": "Fast forward button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-activedeck-cuebutton-input",
+   "label": "Stop/cue button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-icontrols-controller-activedeck-playbutton-input",
+   "label": "Play button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "recording-icontrols-controller-recordbutton-input",
+   "label": "Record button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 95
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

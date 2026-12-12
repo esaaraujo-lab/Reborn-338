@@ -1,0 +1,3161 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "denon-mc6000mk2",
+ "name": "Denon MC6000MK2",
+ "manufacturer": "Denon",
+ "model": "MC6000MK2",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "denon mc6000mk2",
+   "mc6000mk2"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Denon-MC6000MK2.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Uwe Klotz a/k/a tapir; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-4-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-4-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-4-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-4-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-oldleftside-efxunit-recvdeckbutton",
+   "label": "[Channel2] DenonMC6000MK2.oldLeftSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-1-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-oldrightside-recvfilterbutton",
+   "label": "DenonMC6000MK2.oldRightSide.recvFilterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-3-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-2-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-2-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-1-input-2",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-2-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-2-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvjogtouchvinyl",
+   "label": "[Channel1] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvjogtouchvinyl",
+   "label": "[Channel3] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvjogtouchvinyl",
+   "label": "[Channel2] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvjogtouchvinyl",
+   "label": "[Channel4] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-knobs-3-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 91
+   }
+  },
+  {
+   "id": "denonmc6000mk2-oldleftside-recvfilterbutton",
+   "label": "DenonMC6000MK2.oldLeftSide.recvFilterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-3-input-2",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-knobs-1-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 89
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-2-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-2-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-2-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-2-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvjogtouchvinyl-2",
+   "label": "[Channel1] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvjogtouchvinyl-2",
+   "label": "[Channel3] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvareabutton",
+   "label": "DenonMC6000MK2.recvAreaButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvjogtouchvinyl-2",
+   "label": "[Channel2] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvjogtouchvinyl-2",
+   "label": "[Channel4] DenonMC6000MK2.recvJogTouchVinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-knobs-3-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 87
+   }
+  },
+  {
+   "id": "denonmc6000mk2-oldleftside-recvfilterbutton-2",
+   "label": "DenonMC6000MK2.oldLeftSide.recvFilterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-2-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-knobs-1-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 85
+   }
+  },
+  {
+   "id": "denonmc6000mk2-recvareabutton-2",
+   "label": "DenonMC6000MK2.recvAreaButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-2-input-2",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-oldrightside-efxunit-recvtapbutton",
+   "label": "DenonMC6000MK2.oldRightSide.efxUnit.recvTapButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvjogspinvinyl",
+   "label": "[Channel1] DenonMC6000MK2.recvJogSpinVinyl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 81
+   }
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvjogspinvinyl",
+   "label": "[Channel3] DenonMC6000MK2.recvJogSpinVinyl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 81
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvjogspinvinyl",
+   "label": "[Channel2] DenonMC6000MK2.recvJogSpinVinyl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 81
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvbendplusbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvjogspinvinyl",
+   "label": "[Channel4] DenonMC6000MK2.recvJogSpinVinyl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 81
+   }
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvbendplusbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvbendplusbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvbendplusbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "denonmc6000mk2-oldrightside-efxunit-recvtapbutton-2",
+   "label": "DenonMC6000MK2.oldRightSide.efxUnit.recvTapButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel4]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-playbutton-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-playbutton-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-playbutton-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-playbutton-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvbendplusbutton-2",
+   "label": "[Channel1] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvbendplusbutton-2",
+   "label": "[Channel3] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvbendplusbutton-2",
+   "label": "[Channel2] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvbendplusbutton-2",
+   "label": "[Channel4] DenonMC6000MK2.recvBendPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel4]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-effectfocusbutton-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-oldrightside-recvdeckbutton",
+   "label": "[Channel4] DenonMC6000MK2.oldRightSide.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-playbutton-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-playbutton-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-volume",
+   "label": "[Channel3] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-playbutton-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-playbutton-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-oldrightside-recvdeckbutton",
+   "label": "[Channel2] DenonMC6000MK2.oldRightSide.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-effectfocusbutton-input-2",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel3]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvkeylockbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvKeyLockButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvkeylockbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvKeyLockButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvkeylockbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvKeyLockButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvkeylockbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvKeyLockButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvxfaderassignrightbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvXfaderAssignRightButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pregain",
+   "label": "[Channel3] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "denonmc6000mk2-recvxfadercontourknob",
+   "label": "DenonMC6000MK2.recvXfaderContourKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 69
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvvinylbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvVinylButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvvinylbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvVinylButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvvinylbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvVinylButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvvinylbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvVinylButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvxfaderassignleftbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvXfaderAssignLeftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 67
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvcuemixbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvCueMixButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvxfaderassignthrubutton",
+   "label": "[Channel3] DenonMC6000MK2.recvXfaderAssignThruButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-loopoutbuttoninput",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-loopoutbuttoninput",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-loopoutbuttoninput",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-loopoutbuttoninput",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-loopoutbuttoninput-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-loopoutbuttoninput-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-loopoutbuttoninput-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-loopoutbuttoninput-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.loopOutButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-loopinbuttoninput",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-loopinbuttoninput",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-loopinbuttoninput",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-loopinbuttoninput",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-loopinbuttoninput-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-loopinbuttoninput-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-loopinbuttoninput-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-loopinbuttoninput-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.loopInButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvxfaderassignthrubutton",
+   "label": "[Channel2] DenonMC6000MK2.recvXfaderAssignThruButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvloopcutplusbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvloopcutplusbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvloopcutplusbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvloopcutplusbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvxfaderassignrightbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvXfaderAssignRightButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvxfaderassignleftbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvXfaderAssignLeftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvloopcutplusbutton-2",
+   "label": "[Channel1] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvloopcutplusbutton-2",
+   "label": "[Channel3] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvloopcutplusbutton-2",
+   "label": "[Channel2] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvloopcutplusbutton-2",
+   "label": "[Channel4] DenonMC6000MK2.recvLoopCutPlusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvpanelbutton",
+   "label": "DenonMC6000MK2.recvPanelButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-loadbutton-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-loadbutton-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvpanelbutton-2",
+   "label": "DenonMC6000MK2.recvPanelButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftside-shiftbuttoninput",
+   "label": "[Channel1] DenonMC6000MK2.leftSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftside-shiftbuttoninput",
+   "label": "[Channel3] DenonMC6000MK2.leftSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvfwdbutton",
+   "label": "DenonMC6000MK2.recvFwdButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-loadbutton-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-loadbutton-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler3] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftside-shiftbuttoninput-2",
+   "label": "[Channel1] DenonMC6000MK2.leftSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler7] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftside-shiftbuttoninput-2",
+   "label": "[Channel3] DenonMC6000MK2.leftSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-oldleftside-recvfilterknob",
+   "label": "DenonMC6000MK2.oldLeftSide.recvFilterKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 102
+   }
+  },
+  {
+   "id": "sampler1-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler1] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-oldrightside-efxunit-recvdeckbutton",
+   "label": "[Channel3] DenonMC6000MK2.oldRightSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler5] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler3] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler7] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-oldrightside-efxunit-recvdeckbutton",
+   "label": "[Channel1] DenonMC6000MK2.oldRightSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler1] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler5] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-oldleftside-efxunit-recvdeckbutton",
+   "label": "[Channel3] DenonMC6000MK2.oldLeftSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvjogtouch",
+   "label": "[Channel1] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvjogtouch",
+   "label": "[Channel3] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvjogtouch",
+   "label": "[Channel2] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvjogtouch",
+   "label": "[Channel4] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-oldleftside-efxunit-recvdeckbutton",
+   "label": "[Channel1] DenonMC6000MK2.oldLeftSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvautoloopbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvAutoLoopButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvautoloopbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvAutoLoopButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-3-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvautoloopbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvAutoLoopButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-3-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvautoloopbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvAutoLoopButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvjogtouch-2",
+   "label": "[Channel1] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-3-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvjogtouch-2",
+   "label": "[Channel3] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-3-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-2-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvjogtouch-2",
+   "label": "[Channel2] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvjogtouch-2",
+   "label": "[Channel4] DenonMC6000MK2.recvJogTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-drywetknob-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 92
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-1-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-1-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-1-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-1-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvcensorbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvcensorbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvcensorbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvcensorbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-knobs-2-input",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 90
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-3-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-3-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-1-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-3-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-3-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-2-input-2",
+   "label": "DenonMC6000MK2.rightSide.effectUnit.enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-drywetknob-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 88
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-1-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-1-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-3-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-1-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-1-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvcensorbutton-2",
+   "label": "[Channel1] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvcensorbutton-2",
+   "label": "[Channel3] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvviewbutton",
+   "label": "DenonMC6000MK2.recvViewButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvcensorbutton-2",
+   "label": "[Channel2] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvcensorbutton-2",
+   "label": "[Channel4] DenonMC6000MK2.recvCensorButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-knobs-2-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 86
+   }
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-1-input-2",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvtrackselectknob",
+   "label": "DenonMC6000MK2.recvTrackSelectKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 84
+   }
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-3-input-2",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvviewbutton-2",
+   "label": "DenonMC6000MK2.recvViewButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvjogspin",
+   "label": "[Channel1] DenonMC6000MK2.recvJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 82
+   }
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvjogspin",
+   "label": "[Channel3] DenonMC6000MK2.recvJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 82
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvjogspin",
+   "label": "[Channel2] DenonMC6000MK2.recvJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 82
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvbendminusbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvjogspin",
+   "label": "[Channel4] DenonMC6000MK2.recvJogSpin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 82
+   }
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvbendminusbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvbendminusbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvbendminusbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-crossfader-2",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "denonmc6000mk2-oldleftside-efxunit-recvtapbutton",
+   "label": "DenonMC6000MK2.oldLeftSide.efxUnit.recvTapButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-volume",
+   "label": "[Channel4] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvbendminusbutton-2",
+   "label": "[Channel1] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvbendminusbutton-2",
+   "label": "[Channel3] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvbendminusbutton-2",
+   "label": "[Channel2] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvbendminusbutton-2",
+   "label": "[Channel4] DenonMC6000MK2.recvBendMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-oldleftside-efxunit-recvtapbutton-2",
+   "label": "DenonMC6000MK2.oldLeftSide.efxUnit.recvTapButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel4]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-cuebutton-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-cuebutton-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-cuebutton-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-cuebutton-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pregain",
+   "label": "[Channel4] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-effectfocusbutton-input",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-oldleftside-recvdeckbutton",
+   "label": "[Channel3] DenonMC6000MK2.oldLeftSide.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-cuebutton-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-cuebutton-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel3]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-cuebutton-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-cuebutton-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvcuemixbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvCueMixButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-leftside-effectunit-effectfocusbutton-input-2",
+   "label": "DenonMC6000MK2.leftSide.effectUnit.effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel3]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvcuemixbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvCueMixButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvxfaderassignthrubutton",
+   "label": "[Channel4] DenonMC6000MK2.recvXfaderAssignThruButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "[Master] headGain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 68
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-oldleftside-recvdeckbutton",
+   "label": "[Channel1] DenonMC6000MK2.oldLeftSide.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvxfaderassignrightbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvXfaderAssignRightButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvcuemixbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvCueMixButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvxfaderassignleftbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvXfaderAssignLeftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "[Channel2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvxfaderassignrightbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvXfaderAssignRightButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-syncbutton-input",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-syncbutton-input",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-syncbutton-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-syncbutton-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvxfaderassignleftbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvXfaderAssignLeftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "[Channel1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvloopcutminusbutton",
+   "label": "[Channel1] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvloopcutminusbutton",
+   "label": "[Channel3] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvloopcutminusbutton",
+   "label": "[Channel2] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvloopcutminusbutton",
+   "label": "[Channel4] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvxfaderassignthrubutton",
+   "label": "[Channel1] DenonMC6000MK2.recvXfaderAssignThruButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-syncbutton-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-syncbutton-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-syncbutton-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-syncbutton-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvbackbutton",
+   "label": "DenonMC6000MK2.recvBackButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-recvloopcutminusbutton-2",
+   "label": "[Channel1] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-recvloopcutminusbutton-2",
+   "label": "[Channel3] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvlistbutton",
+   "label": "DenonMC6000MK2.recvListButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-recvloopcutminusbutton-2",
+   "label": "[Channel2] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-recvloopcutminusbutton-2",
+   "label": "[Channel4] DenonMC6000MK2.recvLoopCutMinusButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-loadbutton-input",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-loadbutton-input",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvlistbutton-2",
+   "label": "DenonMC6000MK2.recvListButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightside-shiftbuttoninput",
+   "label": "[Channel2] DenonMC6000MK2.rightSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightside-shiftbuttoninput",
+   "label": "[Channel4] DenonMC6000MK2.rightSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-loadbutton-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-loadbutton-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-recvtrackselectbutton",
+   "label": "DenonMC6000MK2.recvTrackSelectButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler4] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler8] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightside-shiftbuttoninput-2",
+   "label": "[Channel2] DenonMC6000MK2.rightSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightside-shiftbuttoninput-2",
+   "label": "[Channel4] DenonMC6000MK2.rightSide.shiftButtonInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-oldrightside-recvfilterknob",
+   "label": "DenonMC6000MK2.oldRightSide.recvFilterKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 103
+   }
+  },
+  {
+   "id": "sampler2-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler2] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-oldrightside-efxunit-recvdeckbutton",
+   "label": "[Channel4] DenonMC6000MK2.oldRightSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 95
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-denonmc6000mk2-recvsamplerbutton",
+   "label": "[Sampler6] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler4] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-4-input-2",
+   "label": "[Channel1] DenonMC6000MK2.leftDeck1.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler8] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-4-input-2",
+   "label": "[Channel3] DenonMC6000MK2.leftDeck3.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-oldrightside-efxunit-recvdeckbutton",
+   "label": "[Channel2] DenonMC6000MK2.oldRightSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-4-input-2",
+   "label": "[Channel2] DenonMC6000MK2.rightDeck2.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-rightdeck4-hotcuebuttons-4-input-2",
+   "label": "[Channel4] DenonMC6000MK2.rightDeck4.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler2] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "denonmc6000mk2-oldrightside-recvfilterbutton-2",
+   "label": "DenonMC6000MK2.oldRightSide.recvFilterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-denonmc6000mk2-recvsamplerbutton-2",
+   "label": "[Sampler6] DenonMC6000MK2.recvSamplerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-denonmc6000mk2-oldleftside-efxunit-recvdeckbutton",
+   "label": "[Channel4] DenonMC6000MK2.oldLeftSide.efxUnit.recvDeckButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 91
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

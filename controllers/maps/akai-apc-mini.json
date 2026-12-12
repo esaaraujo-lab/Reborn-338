@@ -1,0 +1,1073 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "akai-apc-mini",
+ "name": "Akai APC mini",
+ "manufacturer": "Akai",
+ "model": "APC mini",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "apc mini"
+  ]
+ },
+ "source": {
+  "name": "Ardour MIDI binding map (AKAI_APCmini.map)",
+  "url": "https://github.com/Ardour/ardour/tree/master/share/midi_maps",
+  "license": "GPL-2.0-or-later",
+  "credit": "Ardour MIDI binding map by Albert Gräf; mapping data converted, no Ardour code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "route-gain-b1",
+   "label": "/route/gain B1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b2",
+   "label": "/route/gain B2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b3",
+   "label": "/route/gain B3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b4",
+   "label": "/route/gain B4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b5",
+   "label": "/route/gain B5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b6",
+   "label": "/route/gain B6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b7",
+   "label": "/route/gain B7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b8",
+   "label": "/route/gain B8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   },
+   "takeover": true
+  },
+  {
+   "id": "bus-gain-master",
+   "label": "/bus/gain master",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "cues-trigger-cue-0",
+   "label": "Cues/trigger-cue-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 0
+   }
+  },
+  {
+   "id": "cues-trigger-cue-1",
+   "label": "Cues/trigger-cue-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 1
+   }
+  },
+  {
+   "id": "cues-trigger-cue-2",
+   "label": "Cues/trigger-cue-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 2
+   }
+  },
+  {
+   "id": "cues-trigger-cue-3",
+   "label": "Cues/trigger-cue-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 3
+   }
+  },
+  {
+   "id": "cues-trigger-cue-4",
+   "label": "Cues/trigger-cue-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 4
+   }
+  },
+  {
+   "id": "cues-trigger-cue-5",
+   "label": "Cues/trigger-cue-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 5
+   }
+  },
+  {
+   "id": "cues-trigger-cue-6",
+   "label": "Cues/trigger-cue-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 6
+   }
+  },
+  {
+   "id": "cues-trigger-cue-7",
+   "label": "Cues/trigger-cue-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 89
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "index": 7
+   }
+  },
+  {
+   "id": "cues-trigger-slot-0-0",
+   "label": "Cues/trigger-slot-0-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-0",
+   "label": "Cues/trigger-slot-1-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-0",
+   "label": "Cues/trigger-slot-2-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-0",
+   "label": "Cues/trigger-slot-3-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-0",
+   "label": "Cues/trigger-slot-4-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-0",
+   "label": "Cues/trigger-slot-5-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-0",
+   "label": "Cues/trigger-slot-6-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-0",
+   "label": "Cues/trigger-slot-7-0",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-0-1",
+   "label": "Cues/trigger-slot-0-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-1",
+   "label": "Cues/trigger-slot-1-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-1",
+   "label": "Cues/trigger-slot-2-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-1",
+   "label": "Cues/trigger-slot-3-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-1",
+   "label": "Cues/trigger-slot-4-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-1",
+   "label": "Cues/trigger-slot-5-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-1",
+   "label": "Cues/trigger-slot-6-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-1",
+   "label": "Cues/trigger-slot-7-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-0-2",
+   "label": "Cues/trigger-slot-0-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-2",
+   "label": "Cues/trigger-slot-1-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-2",
+   "label": "Cues/trigger-slot-2-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-2",
+   "label": "Cues/trigger-slot-3-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-2",
+   "label": "Cues/trigger-slot-4-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-2",
+   "label": "Cues/trigger-slot-5-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-2",
+   "label": "Cues/trigger-slot-6-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-2",
+   "label": "Cues/trigger-slot-7-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-0-3",
+   "label": "Cues/trigger-slot-0-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-3",
+   "label": "Cues/trigger-slot-1-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-3",
+   "label": "Cues/trigger-slot-2-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-3",
+   "label": "Cues/trigger-slot-3-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-3",
+   "label": "Cues/trigger-slot-4-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-3",
+   "label": "Cues/trigger-slot-5-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-3",
+   "label": "Cues/trigger-slot-6-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-3",
+   "label": "Cues/trigger-slot-7-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-0-4",
+   "label": "Cues/trigger-slot-0-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-4",
+   "label": "Cues/trigger-slot-1-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-4",
+   "label": "Cues/trigger-slot-2-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-4",
+   "label": "Cues/trigger-slot-3-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-4",
+   "label": "Cues/trigger-slot-4-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-4",
+   "label": "Cues/trigger-slot-5-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-4",
+   "label": "Cues/trigger-slot-6-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-4",
+   "label": "Cues/trigger-slot-7-4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-0-5",
+   "label": "Cues/trigger-slot-0-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-5",
+   "label": "Cues/trigger-slot-1-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-5",
+   "label": "Cues/trigger-slot-2-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-5",
+   "label": "Cues/trigger-slot-3-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-5",
+   "label": "Cues/trigger-slot-4-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-5",
+   "label": "Cues/trigger-slot-5-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-5",
+   "label": "Cues/trigger-slot-6-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-5",
+   "label": "Cues/trigger-slot-7-5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-0-6",
+   "label": "Cues/trigger-slot-0-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-6",
+   "label": "Cues/trigger-slot-1-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-6",
+   "label": "Cues/trigger-slot-2-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-6",
+   "label": "Cues/trigger-slot-3-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-6",
+   "label": "Cues/trigger-slot-4-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-6",
+   "label": "Cues/trigger-slot-5-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-6",
+   "label": "Cues/trigger-slot-6-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-6",
+   "label": "Cues/trigger-slot-7-6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-0-7",
+   "label": "Cues/trigger-slot-0-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-1-7",
+   "label": "Cues/trigger-slot-1-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-2-7",
+   "label": "Cues/trigger-slot-2-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-3-7",
+   "label": "Cues/trigger-slot-3-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-4-7",
+   "label": "Cues/trigger-slot-4-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-5-7",
+   "label": "Cues/trigger-slot-5-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-6-7",
+   "label": "Cues/trigger-slot-6-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-trigger-slot-7-7",
+   "label": "Cues/trigger-slot-7-7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-0-soon",
+   "label": "Cues/stop-cues-0-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-1-soon",
+   "label": "Cues/stop-cues-1-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-2-soon",
+   "label": "Cues/stop-cues-2-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-3-soon",
+   "label": "Cues/stop-cues-3-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-4-soon",
+   "label": "Cues/stop-cues-4-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-5-soon",
+   "label": "Cues/stop-cues-5-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-6-soon",
+   "label": "Cues/stop-cues-6-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-cues-7-soon",
+   "label": "Cues/stop-cues-7-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "cues-stop-all-cues-soon",
+   "label": "Cues/stop-all-cues-soon",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

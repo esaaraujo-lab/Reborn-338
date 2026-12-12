@@ -1,0 +1,512 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "yaeltex-minimixxx",
+ "name": "Yaeltex MiniMixxx",
+ "manufacturer": "Yaeltex",
+ "model": "MiniMixxx",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "minimixxx",
+   "yaeltex minimixxx"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Yaeltex MiniMixxx.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Owen Williams; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-play",
+   "label": "[Channel1] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-play",
+   "label": "[Channel2] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "[Channel1] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "[Channel2] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-minimixxx-pitchsliderhandler",
+   "label": "[Channel1] MiniMixxx.pitchSliderHandler",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel2-minimixxx-pitchsliderhandler",
+   "label": "[Channel2] MiniMixxx.pitchSliderHandler",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel1-filterlow",
+   "label": "[Channel1] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-filterlow",
+   "label": "[Channel2] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-filtermid",
+   "label": "[Channel1] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel2-filtermid",
+   "label": "[Channel2] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-filterhigh",
+   "label": "[Channel1] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel2-filterhigh",
+   "label": "[Channel2] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1",
+   "label": "[QuickEffectRack1_[Channel1]] super1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1",
+   "label": "[QuickEffectRack1_[Channel2]] super1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "channel1-minimixxx-encoderhandler",
+   "label": "[Channel1] MiniMixxx.encoderHandler",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-minimixxx-encoderhandler-2",
+   "label": "[Channel1] MiniMixxx.encoderHandler",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-minimixxx-encoderhandler",
+   "label": "[Channel2] MiniMixxx.encoderHandler",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel2-minimixxx-encoderhandler-2",
+   "label": "[Channel2] MiniMixxx.encoderHandler",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-minimixxx-encoderbuttonhandler",
+   "label": "[Channel1] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-minimixxx-encoderbuttonhandler-2",
+   "label": "[Channel1] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-encoderbuttonhandler",
+   "label": "[Channel2] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-encoderbuttonhandler-2",
+   "label": "[Channel2] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-minimixxx-encoderbuttonhandler-3",
+   "label": "[Channel1] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-minimixxx-encoderbuttonhandler-4",
+   "label": "[Channel1] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-encoderbuttonhandler-3",
+   "label": "[Channel2] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-encoderbuttonhandler-4",
+   "label": "[Channel2] MiniMixxx.encoderButtonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-minimixxx-buttonhandler",
+   "label": "[Channel1] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-minimixxx-buttonhandler-2",
+   "label": "[Channel1] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler-2",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler-3",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler-4",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-minimixxx-buttonhandler-3",
+   "label": "[Channel1] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-minimixxx-buttonhandler-4",
+   "label": "[Channel1] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler-5",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler-6",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler-7",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-minimixxx-buttonhandler-8",
+   "label": "[Channel2] MiniMixxx.buttonHandler",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

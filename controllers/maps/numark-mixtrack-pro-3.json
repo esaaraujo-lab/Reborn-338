@@ -1,0 +1,1013 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-mixtrack-pro-3",
+ "name": "Numark Mixtrack (Pro) 3",
+ "manufacturer": "Numark",
+ "model": "Mixtrack (Pro) 3",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "mixtrack3",
+   "numark mixtrack (pro) 3",
+   "numark mixtrack pro 3"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark-Mixtrack-3.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Stéphane Morin; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-crossfader",
+   "label": "Crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-volume",
+   "label": "Channel 1 line fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-volume",
+   "label": "Channel 2 line fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 5
+   }
+  },
+  {
+   "id": "master-gain",
+   "label": "Master gain knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "Cue mix knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "Cue gain knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "playlist-numarkmixtrack3-browsebutton",
+   "label": "Browse button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-numarkmixtrack3-browseknob",
+   "label": "Browse knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-loadbutton",
+   "label": "Channel 1 load button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-loadbutton",
+   "label": "Channel 2 load button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-padmodebutton",
+   "label": "Channel 1 Pad Mode button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-padmodebutton",
+   "label": "Channel 2 Pad Mode button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-bpmtap",
+   "label": "bpm_tap",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-bpmtap",
+   "label": "bpm_tap",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-fxbutton",
+   "label": "Channel 1 FX 1 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-fxbutton",
+   "label": "Channel 2 FX 1 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-fxbutton-2",
+   "label": "Channel 1 FX 2 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-fxbutton-2",
+   "label": "Channel 2 FX 2 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-fxbutton-3",
+   "label": "Channel 1 FX 3 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-fxbutton-3",
+   "label": "Channel 2 FX 3 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-pflbutton",
+   "label": "Channel 1 PFL button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-pflbutton",
+   "label": "Channel 2 PFL button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-playbutton",
+   "label": "Channel 1 play/pause button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-playbutton",
+   "label": "Channel 2 play/pause button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-cuebutton",
+   "label": "Channel 1 cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-cuebutton",
+   "label": "Channel 2 cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-syncbutton",
+   "label": "Channel 1 sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-syncbutton",
+   "label": "Channel 2 sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-shiftbutton",
+   "label": "Channel 1 shift button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-shiftbutton",
+   "label": "Channel 2 shift button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-eqknob",
+   "label": "Channel 1 low EQ knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-eqknob",
+   "label": "Channel 2 low EQ knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-eqknob-2",
+   "label": "Channel 1 mid EQ knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-eqknob-2",
+   "label": "Channel 2 mid EQ knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-eqknob-3",
+   "label": "Channel 1 high EQ knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-eqknob-3",
+   "label": "Channel 2 high EQ knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 1
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-numarkmixtrack3-filterknob",
+   "label": "Channel 1 filter knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 4
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-numarkmixtrack3-filterknob",
+   "label": "Channel 2 filter knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-loop-in",
+   "label": "Channel 1 loop in button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-loop-in",
+   "label": "Channel 1 loop in button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-loop-out",
+   "label": "Channel 1 loop out button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-loop-out",
+   "label": "Channel 2 loop out button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-reloop-exit",
+   "label": "Channel 1 loop on/off button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-reloop-exit",
+   "label": "Channel 2 loop on/off button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-loophalvebutton",
+   "label": "Channel 1 halve loop button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-loophalvebutton",
+   "label": "Channel 2 halve loop button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-padloopbutton",
+   "label": "Channel 1 PAD loop button 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-padloopbutton",
+   "label": "Channel 2 PAD loop button 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-padloopbutton-2",
+   "label": "Channel 1 PAD loop button 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-padloopbutton-2",
+   "label": "Channel 2 PAD loop button 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-padloopbutton-3",
+   "label": "Channel 1 PAD loop button 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-padloopbutton-3",
+   "label": "Channel 2 PAD loop button 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-padloopbutton-4",
+   "label": "Channel 1 PAD loop button 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-padloopbutton-4",
+   "label": "Channel 2 PAD loop button 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-hotcuebutton",
+   "label": "Channel 1 hotcue 1 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-hotcuebutton",
+   "label": "Channel 2 hotcue 1 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-hotcuebutton-2",
+   "label": "Channel 1 hotcue 2 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-hotcuebutton-2",
+   "label": "Channel 2 hotcue 2 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-hotcuebutton-3",
+   "label": "Channel 1 hotcue 3 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-hotcuebutton-3",
+   "label": "Channel 2 hotcue 3 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-hotcuebutton-4",
+   "label": "Channel 1 hotcue 4 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-hotcuebutton-4",
+   "label": "Channel 2 hotcue 4 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-wheelmove",
+   "label": "Channel 1 jogwheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-wheelmove",
+   "label": "Channel 2 jogwheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-wheeltouch",
+   "label": "Channel 1 jogwheel capacitive sensor",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-wheeltouch",
+   "label": "Channel 2 jogwheel capacitive sensor",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-togglejogmode",
+   "label": "Channel 1 wheel button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-togglejogmode",
+   "label": "Channel 2 wheel button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-pitchfaderhighvalue",
+   "label": "Channel 1 pitch fader main bits",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-pitchfaderhighvalue",
+   "label": "Channel 2 pitch fader main bits",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-pitchfaderlowvalue",
+   "label": "Channel 1 pitch fader precision bits",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 56
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-pitchfaderlowvalue",
+   "label": "Channel 2 pitch fader precision bits",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 56
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-pitchbendplusbutton",
+   "label": "Channel 1 pitch bend up button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-pitchbendplusbutton",
+   "label": "Channel 2 pitch bend up button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-pitchbendminusbutton",
+   "label": "Channel 1 pitch bend down button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-pitchbendminusbutton",
+   "label": "Channel 2 pitch bend down button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-numarkmixtrack3-samplerbutton",
+   "label": "Channel 1 sampler 1 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-numarkmixtrack3-samplerbutton",
+   "label": "Channel 2 sampler 1 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-numarkmixtrack3-samplerbutton",
+   "label": "Channel 1 sampler 2 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-numarkmixtrack3-samplerbutton",
+   "label": "Channel 2 sampler 2 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-numarkmixtrack3-samplerbutton",
+   "label": "Channel 1 sampler 3 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-numarkmixtrack3-samplerbutton",
+   "label": "Channel 2 sampler 3 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-numarkmixtrack3-samplerbutton",
+   "label": "Channel 1 sampler 4 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-numarkmixtrack3-samplerbutton",
+   "label": "Channel 2 sampler 4 button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-striptoucheffect",
+   "label": "Channel 1 strip",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-striptoucheffect",
+   "label": "Channel 2 strip",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-striptoucheffect-2",
+   "label": "Channel 1 SHIFT+strip",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 27
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-striptoucheffect-2",
+   "label": "Channel 2 SHIFT+strip",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 27
+   }
+  },
+  {
+   "id": "channel1-numarkmixtrack3-instantfxoff",
+   "label": "Channel 1 strip Instant FX Off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkmixtrack3-instantfxoff",
+   "label": "Channel 2 strip Instant FX Off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkmixtrack3-beatknob",
+   "label": "Channel 1 FX 3 Knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-numarkmixtrack3-beatknob",
+   "label": "Channel 2 Beat Knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 19
+   }
+  }
+ ]
+}

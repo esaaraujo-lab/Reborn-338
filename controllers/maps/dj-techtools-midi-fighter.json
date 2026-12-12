@@ -1,0 +1,376 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "dj-techtools-midi-fighter",
+ "name": "DJ TechTools MIDI Fighter",
+ "manufacturer": "DJ TechTools",
+ "model": "MIDI Fighter",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "dj techtools midi fighter",
+   "djtechtools midifighter"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (DJTechTools MIDI Fighter.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by RJ Ryan; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-midifighter-button-down",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-2",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-3",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-4",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-5",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-6",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-7",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-8",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-9",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-10",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-11",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-12",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-13",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-14",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-15",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-down-16",
+   "label": "[Master] MIDIFighter.button_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-2",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-3",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-4",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-5",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-6",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-7",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-8",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-9",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-10",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-11",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-12",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-13",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-14",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-15",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-midifighter-button-up-16",
+   "label": "[Master] MIDIFighter.button_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 51
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

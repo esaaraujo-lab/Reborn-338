@@ -1,0 +1,801 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "icon-p1-nano-midi-1",
+ "name": "Icon P1-Nano MIDI 1",
+ "manufacturer": "Icon",
+ "model": "P1-Nano MIDI 1",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "icon p1 nano midi 1",
+   "icon p1-nano midi 1",
+   "icon-p1nano"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Icon-P1Nano.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sam Whited; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-p1nano-controller-knob-0-input",
+   "label": "Knob 1.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "master-p1nano-controller-knob-1-input",
+   "label": "Knob 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "master-p1nano-controller-knob-2-input",
+   "label": "Knob 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "master-p1nano-controller-knob-3-input",
+   "label": "Knob 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel1-p1nano-controller-knobpress-0-input",
+   "label": "Knob button 1.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-knobpress-1-input",
+   "label": "Knob button 2.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-knobpress-2-input",
+   "label": "Knob button 3.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-knobpress-3-input",
+   "label": "Knob button 4.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-loopbutton-input",
+   "label": "Loop transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-backbutton-input",
+   "label": "Rewind transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 91
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-forwardbutton-input",
+   "label": "Fast forward transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-cuebutton-input",
+   "label": "Pause transport button (used for Cue).",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-playbutton-input",
+   "label": "Play transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "recording-p1nano-controller-recordbutton-input",
+   "label": "Record transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 95
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-deckselectinput",
+   "label": "Deck 3 (volume) selected on controller.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-p1nano-controller-deckselectinput",
+   "label": "Deck 1 (volume) selected on controller.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-p1nano-controller-deckselectinput",
+   "label": "Deck 2 (volume) selected on controller.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-p1nano-controller-deckselectinput",
+   "label": "Deck 4 (volume) selected on controller.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-p1nano-controller-jogup-input",
+   "label": "Jogwheel move mode up.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-p1nano-controller-jogdown-input",
+   "label": "Jogwheel move mode down.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-p1nano-controller-jogleft-input",
+   "label": "Jogwheel move mode left.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-p1nano-controller-jogright-input",
+   "label": "Jogwheel move mode right.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-p1nano-controller-focusmode-input",
+   "label": "Jogwheel focus/zoom side up/down or left/right button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-p1nano-controller-jogbutton-input",
+   "label": "Jogwheel press.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-shiftbutton-input",
+   "label": "Flip button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-mutebutton-0-input",
+   "label": "\"M\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-p1nano-controller-mutebutton-1-input",
+   "label": "\"M\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-p1nano-controller-mutebutton-2-input",
+   "label": "\"M\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-p1nano-controller-mutebutton-3-input",
+   "label": "\"M\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-solobutton-0-input",
+   "label": "\"S\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-p1nano-controller-solobutton-1-input",
+   "label": "\"S\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-p1nano-controller-solobutton-2-input",
+   "label": "\"S\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-p1nano-controller-solobutton-3-input",
+   "label": "\"S\" button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-recordbutton-0-input",
+   "label": "Record button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-p1nano-controller-recordbutton-1-input",
+   "label": "Record button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-p1nano-controller-recordbutton-2-input",
+   "label": "Record button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-p1nano-controller-recordbutton-3-input",
+   "label": "Record button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-jogwheel-inputwheel",
+   "label": "Jog wheel.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   }
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-taptempobutton-input",
+   "label": "Tap Tempo",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-introstartbtn-input",
+   "label": "Intro Start",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-introendbtn-input",
+   "label": "Intro End",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-outrostartbtn-input",
+   "label": "Outro Start",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-outroendbtn-input",
+   "label": "Outro End",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-0-input",
+   "label": "Hotcue 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-1-input",
+   "label": "Hotcue 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-2-input",
+   "label": "Hotcue 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-3-input",
+   "label": "Hotcue 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-4-input",
+   "label": "Hotcue 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-5-input",
+   "label": "Hotcue 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-6-input",
+   "label": "Hotcue 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-7-input",
+   "label": "Hotcue 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-8-input",
+   "label": "Hotcue 9",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-9-input",
+   "label": "Hotcue 10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-10-input",
+   "label": "Hotcue 11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-hotcues-11-input",
+   "label": "Hotcue 12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-0-input",
+   "label": "Sampler 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-1-input",
+   "label": "Sampler 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-2-input",
+   "label": "Sampler 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-3-input",
+   "label": "Sampler 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-4-input",
+   "label": "Sampler 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-5-input",
+   "label": "Sampler 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-6-input",
+   "label": "Sampler 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-7-input",
+   "label": "Sampler 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-8-input",
+   "label": "Sampler 9",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-9-input",
+   "label": "Sampler 10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-10-input",
+   "label": "Sampler 11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-11-input",
+   "label": "Sampler 12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-12-input",
+   "label": "Sampler 13",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-13-input",
+   "label": "Sampler 14",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-14-input",
+   "label": "Sampler 15",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-p1nano-controller-activedeck-touchscreen-samplers-15-input",
+   "label": "Sampler 16",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 15
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

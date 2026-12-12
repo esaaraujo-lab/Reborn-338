@@ -1,0 +1,2570 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "american-audio-vms4-4-1",
+ "name": "American Audio VMS4/4.1",
+ "manufacturer": "American Audio",
+ "model": "VMS4/4.1",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "american audio vms4",
+   "american audio vms4 4 1",
+   "american audio vms4/4.1"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (American Audio VMS4.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Anders Gunnarsson & Sean M. Pappalardo; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-vms4-pitchcenter",
+   "label": "[Channel1] VMS4.pitchCenter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-pitchcenter-2",
+   "label": "[Channel1] VMS4.pitchCenter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-down",
+   "label": "[Channel1] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel1-rate-temp-down-2",
+   "label": "[Channel1] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-up",
+   "label": "[Channel1] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel1-rate-temp-up-2",
+   "label": "[Channel1] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-down-3",
+   "label": "[Channel1] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-down-4",
+   "label": "[Channel1] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-up-3",
+   "label": "[Channel1] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-up-4",
+   "label": "[Channel1] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pitch-down-small",
+   "label": "[Channel1] pitch_down_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pitch-down-small-2",
+   "label": "[Channel1] pitch_down_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pitch-up-small",
+   "label": "[Channel1] pitch_up_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pitch-up-small-2",
+   "label": "[Channel1] pitch_up_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-enabled",
+   "label": "[Channel1] sync_enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-enabled-2",
+   "label": "[Channel1] sync_enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-group-channel1-enable",
+   "label": "[EffectRack1_EffectUnit1] group_[Channel1]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-group-channel1-enable-2",
+   "label": "[EffectRack1_EffectUnit1] group_[Channel1]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-effectselect",
+   "label": "[Channel1] VMS4.effectSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-vms4-effectselectpress",
+   "label": "[Channel1] VMS4.effectSelectPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-effectselectpress-2",
+   "label": "[Channel1] VMS4.effectSelectPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-effectcontrol",
+   "label": "[Channel1] VMS4.effectControl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-vms4-effectparameterbutton",
+   "label": "[Channel1] VMS4.effectParameterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-effectparameterbutton-2",
+   "label": "[Channel1] VMS4.effectParameterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-rate-range",
+   "label": "[Channel1] VMS4.rate_range",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-rate-range-2",
+   "label": "[Channel1] VMS4.rate_range",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "[Channel1] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-default-2",
+   "label": "[Channel1] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-gotoandplay",
+   "label": "[Channel1] cue_gotoandplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-gotoandplay-2",
+   "label": "[Channel1] cue_gotoandplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-play",
+   "label": "[Channel1] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 14
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "channel1-play-2",
+   "label": "[Channel1] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary",
+   "led": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 14
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "channel1-sync-leader",
+   "label": "[Channel1] sync_leader",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-leader-2",
+   "label": "[Channel1] sync_leader",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stop",
+   "label": "[Channel1] stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-stop-2",
+   "label": "[Channel1] stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-2",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-3",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-4",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-5",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-6",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-7",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-8",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-9",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-10",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-11",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-12",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-13",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-14",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-15",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-hotcue-16",
+   "label": "[Channel1] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-in",
+   "label": "[Channel1] loop_in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-loop-in-2",
+   "label": "[Channel1] loop_in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-out",
+   "label": "[Channel1] loop_out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-loop-out-2",
+   "label": "[Channel1] loop_out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reloop-toggle",
+   "label": "[Channel1] reloop_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reloop-toggle-2",
+   "label": "[Channel1] reloop_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatloop-4",
+   "label": "[Channel1] beatloop_4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-quantize",
+   "label": "[Channel1] quantize",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-quantize-2",
+   "label": "[Channel1] quantize",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-back",
+   "label": "[Channel1] back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-back-2",
+   "label": "[Channel1] back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-fwd",
+   "label": "[Channel1] fwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-fwd-2",
+   "label": "[Channel1] fwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-halve",
+   "label": "[Channel1] loop_halve",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-halve-2",
+   "label": "[Channel1] loop_halve",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-double",
+   "label": "[Channel1] loop_double",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-double-2",
+   "label": "[Channel1] loop_double",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-keylock",
+   "label": "[Channel1] VMS4.keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-keylock-2",
+   "label": "[Channel1] VMS4.keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-vinyl",
+   "label": "[Channel1] VMS4.vinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-vinyl-2",
+   "label": "[Channel1] VMS4.vinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loadselectedtrack",
+   "label": "[Channel1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loadselectedtrack-2",
+   "label": "[Channel1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-jog-touch",
+   "label": "[Channel1] VMS4.jog_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-jog-touch-2",
+   "label": "[Channel1] VMS4.jog_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-jog-move-lsb",
+   "label": "[Channel1] VMS4.jog_move_lsb",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   }
+  },
+  {
+   "id": "channel1-vms4-jog-move-msb",
+   "label": "[Channel1] VMS4.jog_move_msb",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "library-vms4-strip-scroll",
+   "label": "[Library] VMS4.strip_scroll",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel1-vms4-strip-fx-dw",
+   "label": "[Channel1] VMS4.strip_fx_dw",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel1-vms4-strip-touch",
+   "label": "[Channel1] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-strip-touch-2",
+   "label": "[Channel1] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-strip-touch-3",
+   "label": "[Channel1] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-strip-touch-4",
+   "label": "[Channel1] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-pitchcenter",
+   "label": "[Channel2] VMS4.pitchCenter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-pitchcenter-2",
+   "label": "[Channel2] VMS4.pitchCenter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rate-temp-down",
+   "label": "[Channel2] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-down-2",
+   "label": "[Channel2] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rate-temp-up",
+   "label": "[Channel2] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-up-2",
+   "label": "[Channel2] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pitch-down-small",
+   "label": "[Channel2] pitch_down_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pitch-down-small-2",
+   "label": "[Channel2] pitch_down_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pitch-up-small",
+   "label": "[Channel2] pitch_up_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pitch-up-small-2",
+   "label": "[Channel2] pitch_up_small",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-enabled",
+   "label": "[Channel2] sync_enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-enabled-2",
+   "label": "[Channel2] sync_enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-group-channel2-enable",
+   "label": "[EffectRack1_EffectUnit2] group_[Channel2]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-group-channel2-enable-2",
+   "label": "[EffectRack1_EffectUnit2] group_[Channel2]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-effectselect",
+   "label": "[Channel2] VMS4.effectSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel2-vms4-effectselectpress",
+   "label": "[Channel2] VMS4.effectSelectPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-effectselectpress-2",
+   "label": "[Channel2] VMS4.effectSelectPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-effectcontrol",
+   "label": "[Channel2] VMS4.effectControl",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "channel2-vms4-effectparameterbutton",
+   "label": "[Channel2] VMS4.effectParameterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-effectparameterbutton-2",
+   "label": "[Channel2] VMS4.effectParameterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-rate-range",
+   "label": "[Channel2] VMS4.rate_range",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-rate-range-2",
+   "label": "[Channel2] VMS4.rate_range",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "[Channel2] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-default-2",
+   "label": "[Channel2] cue_default",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-gotoandplay",
+   "label": "[Channel2] cue_gotoandplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-gotoandplay-2",
+   "label": "[Channel2] cue_gotoandplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-play",
+   "label": "[Channel2] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 48
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "channel2-sync-leader",
+   "label": "[Channel2] sync_leader",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-leader-2",
+   "label": "[Channel2] sync_leader",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-stop",
+   "label": "[Channel2] stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-stop-2",
+   "label": "[Channel2] stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-2",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-3",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-4",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-5",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-6",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-7",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-8",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-9",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-10",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-11",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-12",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-13",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-14",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-15",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-hotcue-16",
+   "label": "[Channel2] VMS4.hotCue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-in",
+   "label": "[Channel2] loop_in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-loop-in-2",
+   "label": "[Channel2] loop_in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-out",
+   "label": "[Channel2] loop_out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-loop-out-2",
+   "label": "[Channel2] loop_out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reloop-toggle",
+   "label": "[Channel2] reloop_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reloop-toggle-2",
+   "label": "[Channel2] reloop_toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatloop-4",
+   "label": "[Channel2] beatloop_4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-quantize",
+   "label": "[Channel2] quantize",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-quantize-2",
+   "label": "[Channel2] quantize",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-back",
+   "label": "[Channel2] back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-back-2",
+   "label": "[Channel2] back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-fwd",
+   "label": "[Channel2] fwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-fwd-2",
+   "label": "[Channel2] fwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-halve",
+   "label": "[Channel2] loop_halve",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-halve-2",
+   "label": "[Channel2] loop_halve",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-double",
+   "label": "[Channel2] loop_double",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-double-2",
+   "label": "[Channel2] loop_double",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-keylock",
+   "label": "[Channel2] VMS4.keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-keylock-2",
+   "label": "[Channel2] VMS4.keylock",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-vinyl",
+   "label": "[Channel2] VMS4.vinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-vinyl-2",
+   "label": "[Channel2] VMS4.vinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loadselectedtrack",
+   "label": "[Channel2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loadselectedtrack-2",
+   "label": "[Channel2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-jog-touch",
+   "label": "[Channel2] VMS4.jog_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-jog-touch-2",
+   "label": "[Channel2] VMS4.jog_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-jog-move-lsb",
+   "label": "[Channel2] VMS4.jog_move_lsb",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   }
+  },
+  {
+   "id": "channel2-vms4-jog-move-msb",
+   "label": "[Channel2] VMS4.jog_move_msb",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "library-vms4-strip-scroll-2",
+   "label": "[Library] VMS4.strip_scroll",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   }
+  },
+  {
+   "id": "channel2-vms4-strip-fx-dw",
+   "label": "[Channel2] VMS4.strip_fx_dw",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 45
+   }
+  },
+  {
+   "id": "channel2-vms4-strip-touch",
+   "label": "[Channel2] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-strip-touch-2",
+   "label": "[Channel2] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-strip-touch-3",
+   "label": "[Channel2] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-strip-touch-4",
+   "label": "[Channel2] VMS4.strip_touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   },
+   "takeover": true
+  },
+  {
+   "id": "master-headvolume",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   },
+   "takeover": true
+  },
+  {
+   "id": "master-volume",
+   "label": "[Master] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "master-balance",
+   "label": "[Master] balance",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   },
+   "takeover": true
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "[Channel1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "[Channel1] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pfl-2",
+   "label": "[Channel1] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "[Channel2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "[Channel2] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl-2",
+   "label": "[Channel2] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pregain",
+   "label": "[Channel3] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel3]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel3]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel3]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel3-pfl",
+   "label": "[Channel3] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pfl-2",
+   "label": "[Channel3] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pregain",
+   "label": "[Channel4] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter3",
+   "label": "[EqualizerRack1_[Channel4]_Effect1] parameter3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter2",
+   "label": "[EqualizerRack1_[Channel4]_Effect1] parameter2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-parameter1",
+   "label": "[EqualizerRack1_[Channel4]_Effect1] parameter1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel4-pfl",
+   "label": "[Channel4] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pfl-2",
+   "label": "[Channel4] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vms4-sampleselect",
+   "label": "[Channel1] VMS4.sampleSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "sampler1-loadselectedtrack",
+   "label": "[Sampler1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-loadselectedtrack-2",
+   "label": "[Sampler1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-eject",
+   "label": "[Sampler1] eject",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-eject-2",
+   "label": "[Sampler1] eject",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-pregain",
+   "label": "[Sampler1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sampler1-start-play",
+   "label": "[Sampler1] start_play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler1-start-play-2",
+   "label": "[Sampler1] start_play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-start-stop",
+   "label": "[Sampler1] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 29
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler1-start-stop-2",
+   "label": "[Sampler1] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vms4-sampleselect",
+   "label": "[Channel2] VMS4.sampleSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "sampler2-loadselectedtrack",
+   "label": "[Sampler2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-loadselectedtrack-2",
+   "label": "[Sampler2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-eject",
+   "label": "[Sampler2] eject",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-eject-2",
+   "label": "[Sampler2] eject",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-pregain",
+   "label": "[Sampler2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sampler2-start-play",
+   "label": "[Sampler2] start_play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler2-start-play-2",
+   "label": "[Sampler2] start_play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-start-stop",
+   "label": "[Sampler2] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 63
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler2-start-stop-2",
+   "label": "[Sampler2] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 63
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

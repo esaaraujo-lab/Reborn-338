@@ -1,0 +1,1387 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "vestax-vci-100-mixvibes-3dex-editon",
+ "name": "Vestax VCI-100 (MixVibes 3DEX Editon)",
+ "manufacturer": "Vestax",
+ "model": "VCI-100 (MixVibes 3DEX Editon)",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "vestax vci 100 mixvibes 3dex editon",
+   "vestax vci-100 (mixvibes 3dex editon)",
+   "vestax vci-100-3dex"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Vestax VCI-100-3DEX.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Julius Alexander Kohout edler von Dolnobransky; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "master-volume",
+   "label": "[Master] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "master-headvolume",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 88
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 89
+   }
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopin",
+   "label": "[Master] VestaxVCI1003DEX.loopin",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopin-2",
+   "label": "[Master] VestaxVCI1003DEX.loopin",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopout",
+   "label": "[Master] VestaxVCI1003DEX.loopout",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopout-2",
+   "label": "[Master] VestaxVCI1003DEX.loopout",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-reloop-exit",
+   "label": "[Master] VestaxVCI1003DEX.reloop_exit",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-reloop-exit-2",
+   "label": "[Master] VestaxVCI1003DEX.reloop_exit",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-loadselectedintofirststopped",
+   "label": "[Playlist] LoadSelectedIntoFirstStopped",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-selectdeck1",
+   "label": "[Channel1] VestaxVCI1003DEX.selectDeck1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-selectdeck1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.selectDeck1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-selectdeck2",
+   "label": "[Channel2] VestaxVCI1003DEX.selectDeck2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-selectdeck2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.selectDeck2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopminus",
+   "label": "[Master] VestaxVCI1003DEX.loopMinus",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopminus-2",
+   "label": "[Master] VestaxVCI1003DEX.loopMinus",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopplus",
+   "label": "[Master] VestaxVCI1003DEX.loopPlus",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-vestaxvci1003dex-loopplus-2",
+   "label": "[Master] VestaxVCI1003DEX.loopPlus",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "[Channel1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-pregainreset1",
+   "label": "[Channel1] VestaxVCI1003DEX.pregainreset1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-filterhigh",
+   "label": "[Channel1] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-filterhighreset1",
+   "label": "[Channel1] VestaxVCI1003DEX.filterHighreset1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-filtermid",
+   "label": "[Channel1] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-filtermidreset1",
+   "label": "[Channel1] VestaxVCI1003DEX.filterMidreset1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-filterlow",
+   "label": "[Channel1] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-filterlowreset1",
+   "label": "[Channel1] VestaxVCI1003DEX.filterLowreset1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate",
+   "label": "[Channel1] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-jog-touch1",
+   "label": "[Channel1] VestaxVCI1003DEX.jog_touch1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-jog-wheel1",
+   "label": "[Channel1] VestaxVCI1003DEX.jog_wheel1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-jog-wheel-seek1",
+   "label": "[Channel1] VestaxVCI1003DEX.jog_wheel_seek1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-play1",
+   "label": "[Channel1] VestaxVCI1003DEX.play1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-play1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.play1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-cue1",
+   "label": "[Channel1] VestaxVCI1003DEX.cue1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-cue1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.cue1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-start-stop",
+   "label": "[Channel1] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-start-stop-2",
+   "label": "[Channel1] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-autoloop1",
+   "label": "[Channel1] VestaxVCI1003DEX.autoloop1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-autoloop1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.autoloop1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-pfl1",
+   "label": "[Channel1] VestaxVCI1003DEX.pfl1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-pfl1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.pfl1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-reverse1",
+   "label": "[Channel1] VestaxVCI1003DEX.reverse1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-reverse1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.reverse1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-keylock1",
+   "label": "[Channel1] VestaxVCI1003DEX.keylock1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-keylock1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.keylock1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatsync",
+   "label": "[Channel1] beatsync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatsync-2",
+   "label": "[Channel1] beatsync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-flanger1",
+   "label": "[Channel1] VestaxVCI1003DEX.flanger1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-vestaxvci1003dex-flanger1-2",
+   "label": "[Channel1] VestaxVCI1003DEX.flanger1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loadselectedtrack",
+   "label": "[Channel1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loadselectedtrack-2",
+   "label": "[Channel1] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-up",
+   "label": "[Channel1] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel1-rate-temp-up-2",
+   "label": "[Channel1] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-down",
+   "label": "[Channel1] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel1-rate-temp-down-2",
+   "label": "[Channel1] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "[Channel2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-pregainreset2",
+   "label": "[Channel2] VestaxVCI1003DEX.pregainreset2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-filterhigh",
+   "label": "[Channel2] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-filterhighreset2",
+   "label": "[Channel2] VestaxVCI1003DEX.filterHighreset2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-filtermid",
+   "label": "[Channel2] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-filtermidreset2",
+   "label": "[Channel2] VestaxVCI1003DEX.filterMidreset2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-filterlow",
+   "label": "[Channel2] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-filterlowreset2",
+   "label": "[Channel2] VestaxVCI1003DEX.filterLowreset2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rate",
+   "label": "[Channel2] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-jog-touch2",
+   "label": "[Channel2] VestaxVCI1003DEX.jog_touch2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-jog-wheel2",
+   "label": "[Channel2] VestaxVCI1003DEX.jog_wheel2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-jog-wheel-seek2",
+   "label": "[Channel2] VestaxVCI1003DEX.jog_wheel_seek2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-play2",
+   "label": "[Channel2] VestaxVCI1003DEX.play2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-play2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.play2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-cue2",
+   "label": "[Channel2] VestaxVCI1003DEX.cue2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-cue2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.cue2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-start-stop",
+   "label": "[Channel2] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-start-stop-2",
+   "label": "[Channel2] start_stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-autoloop2",
+   "label": "[Channel2] VestaxVCI1003DEX.autoloop2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-autoloop2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.autoloop2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-pfl2",
+   "label": "[Channel2] VestaxVCI1003DEX.pfl2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-pfl2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.pfl2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-reverse2",
+   "label": "[Channel2] VestaxVCI1003DEX.reverse2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-reverse2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.reverse2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-keylock2",
+   "label": "[Channel2] VestaxVCI1003DEX.keylock2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-keylock2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.keylock2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatsync",
+   "label": "[Channel2] beatsync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatsync-2",
+   "label": "[Channel2] beatsync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-flanger2",
+   "label": "[Channel2] VestaxVCI1003DEX.flanger2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-vestaxvci1003dex-flanger2-2",
+   "label": "[Channel2] VestaxVCI1003DEX.flanger2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loadselectedtrack",
+   "label": "[Channel2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loadselectedtrack-2",
+   "label": "[Channel2] LoadSelectedTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rate-temp-up",
+   "label": "[Channel2] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-up-2",
+   "label": "[Channel2] rate_temp_up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-rate-temp-down",
+   "label": "[Channel2] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-down-2",
+   "label": "[Channel2] rate_temp_down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "microphone-volume",
+   "label": "[Microphone] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "flanger-lfoperiod",
+   "label": "[Flanger] lfoPeriod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 73
+   }
+  },
+  {
+   "id": "flanger-lfodepth",
+   "label": "[Flanger] lfoDepth",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 72
+   }
+  },
+  {
+   "id": "flanger-lfodelay",
+   "label": "[Flanger] lfoDelay",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   }
+  },
+  {
+   "id": "microphone-volume-2",
+   "label": "[Microphone] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 84
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "flanger-lfoperiod-2",
+   "label": "[Flanger] lfoPeriod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 87
+   }
+  },
+  {
+   "id": "flanger-lfodepth-2",
+   "label": "[Flanger] lfoDepth",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 86
+   }
+  },
+  {
+   "id": "flanger-lfodelay-2",
+   "label": "[Flanger] lfoDelay",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 85
+   }
+  },
+  {
+   "id": "sampler1-pregain",
+   "label": "[Sampler1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   },
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sampler2-pregain",
+   "label": "[Sampler2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   },
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sampler3-pregain",
+   "label": "[Sampler3] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   },
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sampler4-pregain",
+   "label": "[Sampler4] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   },
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sampler1-vestaxvci1003dex-sampler1play",
+   "label": "[Sampler1] VestaxVCI1003DEX.sampler1play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-vestaxvci1003dex-sampler1play-2",
+   "label": "[Sampler1] VestaxVCI1003DEX.sampler1play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-vestaxvci1003dex-sampler2play",
+   "label": "[Sampler2] VestaxVCI1003DEX.sampler2play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-vestaxvci1003dex-sampler2play-2",
+   "label": "[Sampler2] VestaxVCI1003DEX.sampler2play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-vestaxvci1003dex-sampler3play",
+   "label": "[Sampler3] VestaxVCI1003DEX.sampler3play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-vestaxvci1003dex-sampler3play-2",
+   "label": "[Sampler3] VestaxVCI1003DEX.sampler3play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectnexttrack",
+   "label": "[Playlist] SelectNextTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-selectnexttrack-2",
+   "label": "[Playlist] SelectNextTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-selectprevtrack",
+   "label": "[Playlist] SelectPrevTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "playlist-selectprevtrack-2",
+   "label": "[Playlist] SelectPrevTrack",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

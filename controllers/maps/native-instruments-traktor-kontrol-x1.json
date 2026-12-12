@@ -1,0 +1,910 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "native-instruments-traktor-kontrol-x1",
+ "name": "Native Instruments Traktor Kontrol X1",
+ "manufacturer": "Native Instruments",
+ "model": "Traktor Kontrol X1",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "kontrolx1",
+   "native instruments traktor kontrol x1"
+  ],
+  "usb": [
+   {
+    "vid": "0x17cc",
+    "pid": "0x2305"
+   }
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Traktor Kontrol X1.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Ilkka Tuohela <hile@iki.fi>; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "knobs-kontrolx1-knobs",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-2",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-3",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-4",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-5",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-6",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-7",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-8",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-2",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-3",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-4",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-5",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-6",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-7",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-8",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders-2",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders-3",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders-4",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-9",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-10",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-11",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-12",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-13",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-14",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-15",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-16",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-17",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-18",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-19",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-20",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-21",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-22",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-23",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-24",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-25",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-26",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-27",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-28",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-29",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-30",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-31",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-32",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-9",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-10",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-11",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 46
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-12",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-13",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-14",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-15",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   }
+  },
+  {
+   "id": "knobs-kontrolx1-knobs-16",
+   "label": "knobs KontrolX1.knobs",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-33",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-34",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-35",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-36",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-37",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-38",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 57
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-39",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-40",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders-5",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-41",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 62
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders-6",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 61
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-42",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 63
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-43",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 68
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-44",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 69
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders-7",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   }
+  },
+  {
+   "id": "encoders-kontrolx1-encoders-8",
+   "label": "encoders KontrolX1.encoders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-45",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-46",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 65
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-47",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 66
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-48",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 67
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-49",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 72
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-50",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 73
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-51",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-52",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-53",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-54",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-55",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 78
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-56",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 79
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-57",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 80
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-58",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 81
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-59",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 82
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-60",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 83
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-61",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 84
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-62",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 85
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-63",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 86
+   }
+  },
+  {
+   "id": "buttons-kontrolx1-buttons-64",
+   "label": "buttons KontrolX1.buttons",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 87
+   }
+  }
+ ]
+}

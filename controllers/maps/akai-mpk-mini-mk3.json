@@ -1,0 +1,308 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "akai-mpk-mini-mk3",
+ "name": "Akai MPK mini mk3",
+ "manufacturer": "Akai",
+ "model": "MPK mini mk3",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "mpk mini mk3",
+   "mpk mini 3"
+  ]
+ },
+ "source": {
+  "name": "open-audiovisual profile (akai-mpk-mini-mk3.json)",
+  "url": "https://github.com/frank890417/open-audiovisual",
+  "license": "MIT",
+  "credit": "open-audiovisual (frank890417); mapping data converted, no code copied",
+  "confidence": "unverified"
+ },
+ "controls": [
+  {
+   "id": "bend",
+   "label": "Bend",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod",
+   "label": "Mod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "k1",
+   "label": "K1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "k2",
+   "label": "K2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "k3",
+   "label": "K3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 72
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "k4",
+   "label": "K4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 73
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 3
+   }
+  },
+  {
+   "id": "k5",
+   "label": "K5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 4
+   }
+  },
+  {
+   "id": "k6",
+   "label": "K6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 5
+   }
+  },
+  {
+   "id": "k7",
+   "label": "K7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 6
+   }
+  },
+  {
+   "id": "k8",
+   "label": "K8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 7
+   }
+  },
+  {
+   "id": "pad1",
+   "label": "1",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad2",
+   "label": "2",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad3",
+   "label": "3",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad4",
+   "label": "4",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad5",
+   "label": "5",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad6",
+   "label": "6",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 41
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad7",
+   "label": "7",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 42
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad8",
+   "label": "8",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "keys",
+   "label": "Keys",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 48,
+    "high": 72
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  }
+ ]
+}

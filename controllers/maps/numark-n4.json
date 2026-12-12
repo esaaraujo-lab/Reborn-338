@@ -1,0 +1,2864 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-n4",
+ "name": "Numark N4",
+ "manufacturer": "Numark",
+ "model": "N4",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "n4 midi 1",
+   "numark n4"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark N4.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Swiftb0y; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "library-numarkn4-mixer-navigationencodertick-input",
+   "label": "[Library] NumarkN4.Mixer.navigationEncoderTick.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 68
+   }
+  },
+  {
+   "id": "library-numarkn4-mixer-navigationencoderbutton-input",
+   "label": "[Library] NumarkN4.Mixer.navigationEncoderButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-numarkn4-mixer-navigationencoderbutton-input-2",
+   "label": "[Library] NumarkN4.Mixer.navigationEncoderButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-orientationbuttonleft-input",
+   "label": "[Channel1] NumarkN4.Decks[1].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-orientationbuttonright-input",
+   "label": "[Channel1] NumarkN4.Decks[1].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-orientationbuttonleft-input",
+   "label": "[Channel2] NumarkN4.Decks[2].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-orientationbuttonright-input",
+   "label": "[Channel2] NumarkN4.Decks[2].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-orientationbuttonleft-input",
+   "label": "[Channel3] NumarkN4.Decks[3].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-orientationbuttonright-input",
+   "label": "[Channel3] NumarkN4.Decks[3].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-orientationbuttonleft-input",
+   "label": "[Channel4] NumarkN4.Decks[4].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-orientationbuttonright-input",
+   "label": "[Channel4] NumarkN4.Decks[4].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-orientationbuttonleft-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-orientationbuttonright-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-orientationbuttonleft-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-orientationbuttonright-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-orientationbuttonleft-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-orientationbuttonright-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-orientationbuttonleft-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].orientationButtonLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-orientationbuttonright-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].orientationButtonRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btneffect1-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btneffect1-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btneffect1-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btneffect1-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btneffect2-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btneffect2-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btneffect2-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btneffect2-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btnsample3-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btnsample3-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btnsample3-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btnsample3-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btnsample4-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btnsample4-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btnsample4-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btnsample4-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btneffect1-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btneffect1-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btneffect1-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btneffect1-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnEffect1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btneffect2-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btneffect2-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btneffect2-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btneffect2-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnEffect2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btnsample3-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btnsample3-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btnsample3-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btnsample3-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnSample3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-btnsample4-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-btnsample4-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-btnsample4-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-btnsample4-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.btnSample4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-0-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-0-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-0-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-0-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-1-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-1-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-1-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-1-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-2-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-2-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-2-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-2-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-3-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-3-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-3-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-3-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-0-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-0-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-0-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-0-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-1-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-1-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-1-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-1-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-2-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-2-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-2-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-2-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-hotcuebuttons-3-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-hotcuebuttons-3-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-hotcuebuttons-3-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-hotcuebuttons-3-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-encfxparam1-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.encFxParam1.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 87
+   }
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-encfxparam1-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.encFxParam1.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 87
+   }
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-encfxparam1-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.encFxParam1.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 87
+   }
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-encfxparam1-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.encFxParam1.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 87
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-encfxparam2-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.encFxParam2.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 88
+   }
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-encfxparam2-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.encFxParam2.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 88
+   }
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-encfxparam2-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.encFxParam2.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 88
+   }
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-encfxparam2-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.encFxParam2.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 88
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-encsample3-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.encSample3.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 89
+   }
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-encsample3-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.encSample3.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 89
+   }
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-encsample3-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.encSample3.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 89
+   }
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-encsample3-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.encSample3.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 89
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-topcontainer-encsample4-input",
+   "label": "[Channel1] NumarkN4.Decks[1].topContainer.encSample4.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 90
+   }
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-topcontainer-encsample4-input",
+   "label": "[Channel2] NumarkN4.Decks[2].topContainer.encSample4.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 90
+   }
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-topcontainer-encsample4-input",
+   "label": "[Channel3] NumarkN4.Decks[3].topContainer.encSample4.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 90
+   }
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-topcontainer-encsample4-input",
+   "label": "[Channel4] NumarkN4.Decks[4].topContainer.encSample4.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 90
+   }
+  },
+  {
+   "id": "master-numarkn4-mixer-pflvumeter",
+   "label": "[Master] NumarkN4.Mixer.pflVuMeter",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 92
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-loadbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-loadbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-loadbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-loadbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-loadbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-loadbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-loadbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-loadbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-pflbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-pflbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-pflbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-pflbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-pflbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-pflbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-pflbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-pflbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-cuebutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-cuebutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-cuebutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-cuebutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-cuebutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-cuebutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-cuebutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-cuebutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-searchbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-searchbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-searchbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-searchbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-searchbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-searchbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-searchbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-searchbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].searchButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixer-profile-numarkn4-mixer-changecrossfadercontour-input",
+   "label": "[Mixer Profile] NumarkN4.Mixer.changeCrossfaderContour.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixer-profile-numarkn4-mixer-changecrossfadercontour-input-2",
+   "label": "[Mixer Profile] NumarkN4.Mixer.changeCrossfaderContour.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-mixer-channelinputswitcherl-input",
+   "label": "[Channel3] NumarkN4.Mixer.channelInputSwitcherL.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-mixer-channelinputswitcherr-input",
+   "label": "[Channel4] NumarkN4.Mixer.channelInputSwitcherR.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-mixer-channelinputswitcherl-input-2",
+   "label": "[Channel3] NumarkN4.Mixer.channelInputSwitcherL.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-mixer-channelinputswitcherr-input-2",
+   "label": "[Channel4] NumarkN4.Mixer.channelInputSwitcherR.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-numarkn4-mixer-deckchangel-input",
+   "label": "handles deck assignment led feedback right",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 80
+   }
+  },
+  {
+   "id": "master-numarkn4-mixer-deckchanger-input",
+   "label": "handles deck assignment led feedback left",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 81
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-playbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-playbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-playbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-playbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-playbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-playbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-playbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-playbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-syncbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-syncbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-syncbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-syncbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-syncbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-syncbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-syncbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-syncbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-tapbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-tapbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-tapbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-tapbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-tapbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-tapbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-tapbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-tapbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].tapButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-keylockbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-keylockbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-keylockbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-keylockbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-keylockbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-keylockbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-keylockbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-keylockbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].keylockButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-pitchrange-input",
+   "label": "[Channel1] NumarkN4.Decks[1].pitchRange.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-pitchrange-input",
+   "label": "[Channel2] NumarkN4.Decks[2].pitchRange.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-pitchrange-input",
+   "label": "[Channel3] NumarkN4.Decks[3].pitchRange.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-pitchrange-input",
+   "label": "[Channel4] NumarkN4.Decks[4].pitchRange.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-jogwheelscratchenable-input",
+   "label": "[Channel1] NumarkN4.Decks[1].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-jogwheelscratchenable-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-jogwheelscratchenable-input",
+   "label": "[Channel2] NumarkN4.Decks[2].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-jogwheelscratchenable-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-jogwheelscratchenable-input",
+   "label": "[Channel3] NumarkN4.Decks[3].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-jogwheelscratchenable-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-jogwheelscratchenable-input",
+   "label": "[Channel4] NumarkN4.Decks[4].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-jogwheelscratchenable-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].jogWheelScratchEnable.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-jogwheelturn-input",
+   "label": "[Channel1] NumarkN4.Decks[1].jogWheelTurn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-jogwheelturn-input",
+   "label": "[Channel2] NumarkN4.Decks[2].jogWheelTurn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-jogwheelturn-input",
+   "label": "[Channel3] NumarkN4.Decks[3].jogWheelTurn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-jogwheelturn-input",
+   "label": "[Channel4] NumarkN4.Decks[4].jogWheelTurn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-shiftbutton-input",
+   "label": "[Channel1] NumarkN4.Decks[1].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-shiftbutton-input-2",
+   "label": "[Channel1] NumarkN4.Decks[1].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-shiftbutton-input",
+   "label": "[Channel2] NumarkN4.Decks[2].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-shiftbutton-input-2",
+   "label": "[Channel2] NumarkN4.Decks[2].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-shiftbutton-input",
+   "label": "[Channel3] NumarkN4.Decks[3].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-shiftbutton-input-2",
+   "label": "[Channel3] NumarkN4.Decks[3].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-shiftbutton-input",
+   "label": "[Channel4] NumarkN4.Decks[4].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-shiftbutton-input-2",
+   "label": "[Channel4] NumarkN4.Decks[4].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-pitchbendminus-input",
+   "label": "pitchBendMinus left on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-pitchbendminus-input",
+   "label": "pitchBendMinus right on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-pitchbendminus-input-2",
+   "label": "pitchBendMinus right off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-pitchbendminus-input-2",
+   "label": "pitchBendMinus right off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-pitchbendplus-input",
+   "label": "pitchBendPlus left on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-pitchbendplus-input",
+   "label": "pitchBendPlus right on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-pitchbendplus-input-2",
+   "label": "pitchBendPlus left off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-pitchbendplus-input-2",
+   "label": "pitchBendPlus right off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-pitchbendminus-input",
+   "label": "pitchBendMinus left on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-pitchbendminus-input",
+   "label": "pitchBendMinus right on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-pitchbendminus-input-2",
+   "label": "pitchBendMinus right off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-pitchbendminus-input-2",
+   "label": "pitchBendMinus right off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-pitchbendplus-input",
+   "label": "pitchBendPlus left on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-pitchbendplus-input",
+   "label": "pitchBendPlus right on",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-pitchbendplus-input-2",
+   "label": "pitchBendPlus left off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-pitchbendplus-input-2",
+   "label": "pitchBendPlus right off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "master-crossfader-2",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-numarkn4-decks-1-eqknobs-1-inputlsb",
+   "label": "Channel1 EQ_LOW LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-numarkn4-decks-1-eqknobs-1-inputmsb",
+   "label": "Channel1 EQ_LOW MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-eqknobs-1-inputlsb",
+   "label": "Channel2 EQ_LOW LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 46
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-eqknobs-1-inputmsb",
+   "label": "Channel2 EQ_LOW MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-eqknobs-1-inputlsb",
+   "label": "Channel3 EQ_LOW LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-eqknobs-1-inputmsb",
+   "label": "Channel3 EQ_LOW MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-eqknobs-1-inputlsb",
+   "label": "Channel4 EQ_LOW LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 57
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-eqknobs-1-inputmsb",
+   "label": "Channel4 EQ_LOW MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-numarkn4-decks-1-eqknobs-2-inputlsb",
+   "label": "Channel1 EQ_MID LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-numarkn4-decks-1-eqknobs-2-inputmsb",
+   "label": "Channel1 EQ_MID MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-eqknobs-2-inputlsb",
+   "label": "Channel2 EQ_MID LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-eqknobs-2-inputmsb",
+   "label": "Channel2 EQ_MID MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-eqknobs-2-inputlsb",
+   "label": "Channel3 EQ_MID LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-eqknobs-2-inputmsb",
+   "label": "Channel3 EQ_MID MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-eqknobs-2-inputlsb",
+   "label": "Channel4 EQ_MID LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-eqknobs-2-inputmsb",
+   "label": "Channel4 EQ_MID MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-numarkn4-decks-1-eqknobs-3-inputlsb",
+   "label": "Channel1 EQ_HIGH LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-numarkn4-decks-1-eqknobs-3-inputmsb",
+   "label": "Channel1 EQ_HIGH MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-eqknobs-3-inputlsb",
+   "label": "Channel2 EQ_HIGH LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-eqknobs-3-inputmsb",
+   "label": "Channel2 EQ_HIGH MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-eqknobs-3-inputlsb",
+   "label": "Channel3 EQ_HIGH LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-eqknobs-3-inputmsb",
+   "label": "Channel3 EQ_HIGH MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-eqknobs-3-inputlsb",
+   "label": "Channel4 EQ_HIGH LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-eqknobs-3-inputmsb",
+   "label": "Channel4 EQ_HIGH MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-gainknob-inputlsb",
+   "label": "Channel1 GAIN LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-numarkn4-decks-1-gainknob-inputmsb",
+   "label": "Channel1 GAIN MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-gainknob-inputlsb",
+   "label": "Channel2 GAIN LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-numarkn4-decks-2-gainknob-inputmsb",
+   "label": "Channel2 GAIN MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-gainknob-inputlsb",
+   "label": "Channel3 GAIN LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-numarkn4-decks-3-gainknob-inputmsb",
+   "label": "Channel3 GAIN MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-gainknob-inputlsb",
+   "label": "Channel4 GAIN LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-numarkn4-decks-4-gainknob-inputmsb",
+   "label": "Channel4 GAIN MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-volume",
+   "label": "Channel1 Volume LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-volume-2",
+   "label": "Channel1 Volume MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "Channel2 Volume LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-volume-2",
+   "label": "Channel2 Volume MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-volume",
+   "label": "Channel3 Volume LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel3-volume-2",
+   "label": "Channel3 Volume MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-volume",
+   "label": "Channel4 Volume LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-volume-2",
+   "label": "Channel4 Volume MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-bpmslider-inputmsb",
+   "label": "[Channel1] NumarkN4.Decks[1].bpmSlider.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-numarkn4-decks-1-bpmslider-inputlsb",
+   "label": "[Channel1] NumarkN4.Decks[1].bpmSlider.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-bpmslider-inputmsb",
+   "label": "[Channel2] NumarkN4.Decks[2].bpmSlider.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-numarkn4-decks-2-bpmslider-inputlsb",
+   "label": "[Channel2] NumarkN4.Decks[2].bpmSlider.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-bpmslider-inputmsb",
+   "label": "[Channel3] NumarkN4.Decks[3].bpmSlider.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel3-numarkn4-decks-3-bpmslider-inputlsb",
+   "label": "[Channel3] NumarkN4.Decks[3].bpmSlider.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-bpmslider-inputmsb",
+   "label": "[Channel4] NumarkN4.Decks[4].bpmSlider.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel4-numarkn4-decks-4-bpmslider-inputlsb",
+   "label": "[Channel4] NumarkN4.Decks[4].bpmSlider.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 33
+   }
+  }
+ ]
+}

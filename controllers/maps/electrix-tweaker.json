@@ -1,0 +1,782 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "electrix-tweaker",
+ "name": "Electrix Tweaker",
+ "manufacturer": "Electrix",
+ "model": "Tweaker",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "electrix tweaker",
+   "tweaker"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Electrix Tweaker.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Be; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-electrixtweaker-hotcue",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-hotcue-2",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-hotcue-3",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-hotcue-4",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue-2",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue-3",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue-4",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-hotcue-5",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-hotcue-6",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-hotcue-7",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-hotcue-8",
+   "label": "[Channel1] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue-5",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue-6",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue-7",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-hotcue-8",
+   "label": "[Channel2] ElectrixTweaker.hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-forward",
+   "label": "[Channel1] ElectrixTweaker.forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-slipbutton",
+   "label": "[Channel1] ElectrixTweaker.slipButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-deckshiftbutton",
+   "label": "[Channel1] ElectrixTweaker.deckShiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-decktoggle",
+   "label": "[Channel1] ElectrixTweaker.deckToggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-forward",
+   "label": "[Channel2] ElectrixTweaker.forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-slipbutton",
+   "label": "[Channel2] ElectrixTweaker.slipButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-deckshiftbutton",
+   "label": "[Channel2] ElectrixTweaker.deckShiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-decktoggle",
+   "label": "[Channel2] ElectrixTweaker.deckToggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-back",
+   "label": "[Channel1] ElectrixTweaker.back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-quantize",
+   "label": "[Channel1] ElectrixTweaker.quantize",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-key",
+   "label": "[Channel1] ElectrixTweaker.key",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-sync",
+   "label": "[Channel1] ElectrixTweaker.sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-back",
+   "label": "[Channel2] ElectrixTweaker.back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-quantize",
+   "label": "[Channel2] ElectrixTweaker.quantize",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-key",
+   "label": "[Channel2] ElectrixTweaker.key",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-sync",
+   "label": "[Channel2] ElectrixTweaker.sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-modebutton",
+   "label": "[Channel1] ElectrixTweaker.modeButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-pflbutton",
+   "label": "[Channel1] ElectrixTweaker.pflButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-playbutton",
+   "label": "[Channel1] ElectrixTweaker.playButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-modebutton",
+   "label": "[Channel2] ElectrixTweaker.modeButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-pflbutton",
+   "label": "[Channel2] ElectrixTweaker.pflButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-playbutton",
+   "label": "[Channel2] ElectrixTweaker.playButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-electrixtweaker-arrowup",
+   "label": "[Playlist] ElectrixTweaker.arrowUp",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-topshiftbutton",
+   "label": "[Channel1] ElectrixTweaker.topShiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-electrixtweaker-arrowdown",
+   "label": "[Playlist] ElectrixTweaker.arrowDown",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-arrowside",
+   "label": "[Channel1] ElectrixTweaker.arrowSide",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-arrowside",
+   "label": "[Channel2] ElectrixTweaker.arrowSide",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-electrixtweaker-bigencoderbutton",
+   "label": "[Master] ElectrixTweaker.bigEncoderButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-highencoderpress",
+   "label": "[Channel1] ElectrixTweaker.highEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-midencoderpress",
+   "label": "[Channel1] ElectrixTweaker.midEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-lowencoderpress",
+   "label": "[Channel1] ElectrixTweaker.lowEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-highencoderpress",
+   "label": "[Channel2] ElectrixTweaker.highEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-midencoderpress",
+   "label": "[Channel2] ElectrixTweaker.midEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-electrixtweaker-lowencoderpress",
+   "label": "[Channel2] ElectrixTweaker.lowEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-electrixtweaker-leftknob",
+   "label": "[Channel1] ElectrixTweaker.leftKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel2-electrixtweaker-rightknob",
+   "label": "[Channel2] ElectrixTweaker.rightKnob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel1-electrixtweaker-fader",
+   "label": "[Channel1] ElectrixTweaker.fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel2-electrixtweaker-fader",
+   "label": "[Channel2] ElectrixTweaker.fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "playlist-electrixtweaker-bigencoder",
+   "label": "[Playlist] ElectrixTweaker.bigEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   }
+  },
+  {
+   "id": "channel1-electrixtweaker-highencoder",
+   "label": "[Channel1] ElectrixTweaker.highEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 57
+   }
+  },
+  {
+   "id": "channel1-electrixtweaker-midencoder",
+   "label": "[Channel1] ElectrixTweaker.midEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel1-electrixtweaker-lowencoder",
+   "label": "[Channel1] ElectrixTweaker.lowEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel2-electrixtweaker-highencoder",
+   "label": "[Channel2] ElectrixTweaker.highEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   }
+  },
+  {
+   "id": "channel2-electrixtweaker-midencoder",
+   "label": "[Channel2] ElectrixTweaker.midEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 61
+   }
+  },
+  {
+   "id": "channel2-electrixtweaker-lowencoder",
+   "label": "[Channel2] ElectrixTweaker.lowEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 62
+   }
+  },
+  {
+   "id": "sampler1-electrixtweaker-oneshot",
+   "label": "[Sampler1] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-electrixtweaker-oneshot",
+   "label": "[Sampler2] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-electrixtweaker-oneshot",
+   "label": "[Sampler3] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-electrixtweaker-oneshot",
+   "label": "[Sampler4] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-electrixtweaker-oneshot",
+   "label": "[Sampler5] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-electrixtweaker-oneshot",
+   "label": "[Sampler6] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-electrixtweaker-oneshot",
+   "label": "[Sampler7] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-electrixtweaker-oneshot",
+   "label": "[Sampler8] ElectrixTweaker.oneShot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

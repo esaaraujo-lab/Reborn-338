@@ -1,0 +1,493 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "behringer-cmd-mm-1",
+ "name": "Behringer CMD MM-1",
+ "manufacturer": "Behringer",
+ "model": "CMD MM-1",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "behringer cmd mm 1",
+   "behringer cmd mm-1"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Behringer CMD MM1.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Swiftb0y; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "mixereq-cmdmm-decks-1-knobunit-knobs-2-input",
+   "label": "knob[2,3]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 15
+   }
+  },
+  {
+   "id": "mixereq-cmdmm-decks-3-knobunit-knobs-0-input",
+   "label": "knob[4,1]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel4-cmdmm-decks-3-buttoncue-input",
+   "label": "pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-cmdmm-decks-1-button1-input",
+   "label": "group_[Channel2]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cmdmm-decks-0-fader-input",
+   "label": "volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 48
+   }
+  },
+  {
+   "id": "mixereq-cmdmm-decks-2-knobunit-knobs-3-input",
+   "label": "knob[3,4]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 20
+   }
+  },
+  {
+   "id": "master-cmdmm-shiftbutton-input",
+   "label": "shiftOff",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-cmdmm-libraryencoder-input",
+   "label": "left/right library select encoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 3
+   }
+  },
+  {
+   "id": "master-cmdmm-ctrlbutton-input",
+   "label": "ctrlOn",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-0-knobunit-knobs-2-input",
+   "label": "knob[1,3]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 14
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-cmdmm-decks-2-button2-input",
+   "label": "group_[Channel3]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-cmdmm-crossfader-input",
+   "label": "crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 64
+   }
+  },
+  {
+   "id": "mixereq-cmdmm-decks-2-knobunit-knobs-0-input",
+   "label": "knob[3,1]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel3-cmdmm-decks-2-buttoncue-input",
+   "label": "pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-1-knobunit-knobs-3-input",
+   "label": "knob[2,4]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 19
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-cmdmm-out2-input",
+   "label": "Master Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 2
+   }
+  },
+  {
+   "id": "master-cmdmm-shiftbutton-input-2",
+   "label": "shiftOn",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-3-knobunit-knobs-1-input",
+   "label": "knob[4,2]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 13
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-cmdmm-decks-2-button1-input",
+   "label": "group_[Channel3]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cmdmm-decks-1-buttoncue-input",
+   "label": "pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-1-knobunit-knobs-0-input",
+   "label": "knob[2,1]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 7
+   }
+  },
+  {
+   "id": "mixereq-cmdmm-decks-0-knobunit-knobs-3-input",
+   "label": "knob[1,4]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 18
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-cmdmm-decks-3-button2-input",
+   "label": "group_[Channel4]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-cmdmm-out1-input",
+   "label": "Master balance",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 1
+   }
+  },
+  {
+   "id": "mixereq-cmdmm-decks-2-knobunit-knobs-1-input",
+   "label": "knob[3,2]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel4-cmdmm-decks-3-fader-input",
+   "label": "volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel1-cmdmm-decks-0-buttoncue-input",
+   "label": "pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-0-knobunit-knobs-0-input",
+   "label": "knob[1,1]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 6
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-cmdmm-decks-0-button2-input",
+   "label": "group_[Channel1]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-3-knobunit-knobs-2-input",
+   "label": "knob[4,3]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 17
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-cmdmm-decks-3-button1-input",
+   "label": "group_[Channel4]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-cmdmm-librarybutton-input",
+   "label": "Middle click libraryEncoder",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-cmdmm-librarybutton-input-2",
+   "label": "Middle click libraryEncoder",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-1-knobunit-knobs-1-input",
+   "label": "knob[2,2]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel3-cmdmm-decks-2-fader-input",
+   "label": "volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 50
+   }
+  },
+  {
+   "id": "master-cmdmm-cuemix-input",
+   "label": "script pfl mix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 5
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-cmdmm-decks-0-button1-input",
+   "label": "group_[Channel1]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixereq-cmdmm-decks-2-knobunit-knobs-2-input",
+   "label": "knob[3,3]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 16
+   }
+  },
+  {
+   "id": "mixereq-cmdmm-decks-0-knobunit-knobs-1-input",
+   "label": "knob[1,2]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 10
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-cmdmm-decks-1-button2-input",
+   "label": "group_[Channel2]_enable",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cmdmm-decks-1-fader-input",
+   "label": "volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 49
+   }
+  },
+  {
+   "id": "mixereq-cmdmm-decks-3-knobunit-knobs-3-input",
+   "label": "knob[4,4]",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 21
+   }
+  },
+  {
+   "id": "master-cmdmm-ctrlbutton-input-2",
+   "label": "ctrl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-cmdmm-cuevol-input",
+   "label": "inscript pfl volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 4
+   }
+  },
+  {
+   "id": "master-cmdmm-middlebutton-input",
+   "label": "Button in the Middle (shift on other mappings)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 18
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

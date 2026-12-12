@@ -1,0 +1,722 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "behringer-ddx3216",
+ "name": "Behringer DDX3216",
+ "manufacturer": "Behringer",
+ "model": "DDX3216",
+ "kind": "surface",
+ "match": {
+  "port_patterns": [
+   "ddx3216"
+  ]
+ },
+ "source": {
+  "name": "Ardour MIDI binding map (DDX3216.map)",
+  "url": "https://github.com/Ardour/ardour/tree/master/share/midi_maps",
+  "license": "GPL-2.0-or-later",
+  "credit": "Ardour MIDI binding map by Quentin Harley; mapping data converted, no Ardour code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "route-gain-b1",
+   "label": "/route/gain B1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b2",
+   "label": "/route/gain B2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b3",
+   "label": "/route/gain B3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b4",
+   "label": "/route/gain B4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b5",
+   "label": "/route/gain B5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-b6",
+   "label": "/route/gain B6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b7",
+   "label": "/route/gain B7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b8",
+   "label": "/route/gain B8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b9",
+   "label": "/route/gain B9",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b10",
+   "label": "/route/gain B10",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b11",
+   "label": "/route/gain B11",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b12",
+   "label": "/route/gain B12",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b13",
+   "label": "/route/gain B13",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b14",
+   "label": "/route/gain B14",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b15",
+   "label": "/route/gain B15",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b16",
+   "label": "/route/gain B16",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b17",
+   "label": "/route/gain B17",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b18",
+   "label": "/route/gain B18",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b19",
+   "label": "/route/gain B19",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b20",
+   "label": "/route/gain B20",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b21",
+   "label": "/route/gain B21",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b22",
+   "label": "/route/gain B22",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b23",
+   "label": "/route/gain B23",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b24",
+   "label": "/route/gain B24",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b25",
+   "label": "/route/gain B25",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b26",
+   "label": "/route/gain B26",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b27",
+   "label": "/route/gain B27",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b28",
+   "label": "/route/gain B28",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b29",
+   "label": "/route/gain B29",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b30",
+   "label": "/route/gain B30",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b31",
+   "label": "/route/gain B31",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b32",
+   "label": "/route/gain B32",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b33",
+   "label": "/route/gain B33",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b34",
+   "label": "/route/gain B34",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b35",
+   "label": "/route/gain B35",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b36",
+   "label": "/route/gain B36",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b37",
+   "label": "/route/gain B37",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b38",
+   "label": "/route/gain B38",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b39",
+   "label": "/route/gain B39",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b40",
+   "label": "/route/gain B40",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b41",
+   "label": "/route/gain B41",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b42",
+   "label": "/route/gain B42",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b43",
+   "label": "/route/gain B43",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b44",
+   "label": "/route/gain B44",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b45",
+   "label": "/route/gain B45",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b46",
+   "label": "/route/gain B46",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 46
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b47",
+   "label": "/route/gain B47",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b48",
+   "label": "/route/gain B48",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b33-2",
+   "label": "/route/gain B33",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b34-2",
+   "label": "/route/gain B34",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b35-2",
+   "label": "/route/gain B35",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b36-2",
+   "label": "/route/gain B36",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b37-2",
+   "label": "/route/gain B37",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b38-2",
+   "label": "/route/gain B38",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b39-2",
+   "label": "/route/gain B39",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b40-2",
+   "label": "/route/gain B40",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b41-2",
+   "label": "/route/gain B41",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 57
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b42-2",
+   "label": "/route/gain B42",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b43-2",
+   "label": "/route/gain B43",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-b44-2",
+   "label": "/route/gain B44",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   },
+   "takeover": true
+  },
+  {
+   "id": "bus-gain-master",
+   "label": "/bus/gain master",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 61
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.master"
+   }
+  }
+ ]
+}

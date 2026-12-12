@@ -1,0 +1,895 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "novation-launchpad-mini",
+ "name": "Novation Launchpad Mini",
+ "manufacturer": "Novation",
+ "model": "Launchpad Mini",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "novation launchpad mini"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Novation-Launchpad-Mini.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by marczis; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-nlm-incomingdata",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 104
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-2",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 105
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-3",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 106
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-4",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 107
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-5",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 108
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-6",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 109
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-7",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 110
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-8",
+   "label": "[Master] NLM.incomingData",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 111
+   }
+  },
+  {
+   "id": "master-nlm-incomingdata-9",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-10",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-11",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-12",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-13",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-14",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-15",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-16",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 120
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-17",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-18",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-19",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-20",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-21",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-22",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-23",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-24",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-25",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-26",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-27",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-28",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-29",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-30",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-31",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-32",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-33",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-34",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-35",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-36",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-37",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-38",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-39",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-40",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-41",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-42",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-43",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-44",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-45",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-46",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-47",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-48",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-49",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-50",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-51",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-52",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-53",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-54",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-55",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-56",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-57",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-58",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-59",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-60",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-61",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-62",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-63",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-64",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-65",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-66",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-67",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-68",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-69",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-70",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-71",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-72",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-73",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-74",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 113
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-75",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-76",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-77",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 116
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-78",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 117
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-79",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 118
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-nlm-incomingdata-80",
+   "label": "[Master] NLM.incomingData",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 119
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

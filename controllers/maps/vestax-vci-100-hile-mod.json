@@ -1,0 +1,822 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "vestax-vci-100-hile-mod",
+ "name": "Vestax VCI-100 Hile Mod",
+ "manufacturer": "Vestax",
+ "model": "VCI-100 Hile Mod",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "vestax vci 100 hile mod",
+   "vestax vci-100 hile mod",
+   "vestax vci-100 hile variant"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Vestax VCI-100-hile.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Ilkka Tuohela; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-hilevci100-faders",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-2",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-3",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-4",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-5",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 88
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-6",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 89
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-7",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-8",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-9",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-10",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-11",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-12",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-13",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-14",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-15",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-16",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-17",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "master-hilevci100-faders-18",
+   "label": "[Master] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "playlist-hilevci100-buttons",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hilevci100-buttons-2",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hilevci100-buttons-3",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hilevci100-buttons-4",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hilevci100-buttons-5",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-2",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-3",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-4",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-5",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-6",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-7",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-faders",
+   "label": "[Effects] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 84
+   }
+  },
+  {
+   "id": "effects-hilevci100-faders-2",
+   "label": "[Effects] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 85
+   }
+  },
+  {
+   "id": "effects-hilevci100-faders-3",
+   "label": "[Effects] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 86
+   }
+  },
+  {
+   "id": "effects-hilevci100-faders-4",
+   "label": "[Effects] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 87
+   }
+  },
+  {
+   "id": "effects-hilevci100-buttons-8",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-9",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-10",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 91
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effects-hilevci100-buttons-11",
+   "label": "[Effects] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-faders",
+   "label": "[Channel1] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-hilevci100-faders-2",
+   "label": "[Channel1] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel1-hilevci100-faders-3",
+   "label": "[Channel1] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel1-hilevci100-buttons",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-2",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-3",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-4",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-5",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-6",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-7",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-8",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-9",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-10",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-11",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-12",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-13",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-14",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-faders",
+   "label": "[Channel2] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-hilevci100-faders-2",
+   "label": "[Channel2] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-hilevci100-faders-3",
+   "label": "[Channel2] HileVci100.faders",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel2-hilevci100-buttons",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hilevci100-buttons-15",
+   "label": "[Channel1] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-2",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 108
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-3",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-4",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-5",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-6",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-7",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-8",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-9",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-10",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-11",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-12",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hilevci100-buttons-13",
+   "label": "[Channel2] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hilevci100-buttons-6",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hilevci100-buttons-7",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hilevci100-buttons-8",
+   "label": "[Playlist] HileVci100.buttons",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

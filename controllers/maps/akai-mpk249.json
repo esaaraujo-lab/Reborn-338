@@ -1,0 +1,926 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "akai-mpk249",
+ "name": "Akai MPK249",
+ "manufacturer": "Akai",
+ "model": "MPK249",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "mpk249",
+   "mpk 249"
+  ]
+ },
+ "source": {
+  "name": "Ardour MIDI binding map (AKAI_MPK249.map)",
+  "url": "https://github.com/Ardour/ardour/tree/master/share/midi_maps",
+  "license": "GPL-2.0-or-later",
+  "credit": "Ardour MIDI binding map by J. Hoffman; mapping data converted, no Ardour code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "route-gain-1",
+   "label": "/route/gain 1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-2",
+   "label": "/route/gain 2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-3",
+   "label": "/route/gain 3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-4",
+   "label": "/route/gain 4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-5",
+   "label": "/route/gain 5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   }
+  },
+  {
+   "id": "route-gain-6",
+   "label": "/route/gain 6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-7",
+   "label": "/route/gain 7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-8",
+   "label": "/route/gain 8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-9",
+   "label": "/route/gain 9",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 61
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-10",
+   "label": "/route/gain 10",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 62
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-11",
+   "label": "/route/gain 11",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 63
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-12",
+   "label": "/route/gain 12",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-13",
+   "label": "/route/gain 13",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-14",
+   "label": "/route/gain 14",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 72
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-15",
+   "label": "/route/gain 15",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 73
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-16",
+   "label": "/route/gain 16",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-17",
+   "label": "/route/gain 17",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 92
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-18",
+   "label": "/route/gain 18",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 93
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-19",
+   "label": "/route/gain 19",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 94
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-20",
+   "label": "/route/gain 20",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 95
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-21",
+   "label": "/route/gain 21",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 102
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-22",
+   "label": "/route/gain 22",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 103
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-gain-23",
+   "label": "/route/gain 23",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 104
+   },
+   "takeover": true
+  },
+  {
+   "id": "bus-gain-master",
+   "label": "/bus/gain master",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 105
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "route-pandirection-1",
+   "label": "/route/pandirection 1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-2",
+   "label": "/route/pandirection 2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-3",
+   "label": "/route/pandirection 3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-4",
+   "label": "/route/pandirection 4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-5",
+   "label": "/route/pandirection 5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   }
+  },
+  {
+   "id": "route-pandirection-6",
+   "label": "/route/pandirection 6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-7",
+   "label": "/route/pandirection 7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-8",
+   "label": "/route/pandirection 8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-9",
+   "label": "/route/pandirection 9",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-10",
+   "label": "/route/pandirection 10",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-11",
+   "label": "/route/pandirection 11",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-12",
+   "label": "/route/pandirection 12",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-13",
+   "label": "/route/pandirection 13",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 57
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-14",
+   "label": "/route/pandirection 14",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-15",
+   "label": "/route/pandirection 15",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-16",
+   "label": "/route/pandirection 16",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-17",
+   "label": "/route/pandirection 17",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 83
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-18",
+   "label": "/route/pandirection 18",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 85
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-19",
+   "label": "/route/pandirection 19",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 86
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-20",
+   "label": "/route/pandirection 20",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 87
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-21",
+   "label": "/route/pandirection 21",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 88
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-22",
+   "label": "/route/pandirection 22",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 89
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-pandirection-23",
+   "label": "/route/pandirection 23",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 90
+   },
+   "takeover": true
+  },
+  {
+   "id": "bus-pandirection-master",
+   "label": "/bus/pandirection master",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 91
+   },
+   "takeover": true
+  },
+  {
+   "id": "route-solo-1",
+   "label": "/route/solo 1",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-2",
+   "label": "/route/solo 2",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-3",
+   "label": "/route/solo 3",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-4",
+   "label": "/route/solo 4",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-5",
+   "label": "/route/solo 5",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-6",
+   "label": "/route/solo 6",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-7",
+   "label": "/route/solo 7",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-8",
+   "label": "/route/solo 8",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-9",
+   "label": "/route/solo 9",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-10",
+   "label": "/route/solo 10",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-11",
+   "label": "/route/solo 11",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-12",
+   "label": "/route/solo 12",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-13",
+   "label": "/route/solo 13",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-14",
+   "label": "/route/solo 14",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-15",
+   "label": "/route/solo 15",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-16",
+   "label": "/route/solo 16",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-17",
+   "label": "/route/solo 17",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-18",
+   "label": "/route/solo 18",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-19",
+   "label": "/route/solo 19",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 108
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-20",
+   "label": "/route/solo 20",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-21",
+   "label": "/route/solo 21",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-22",
+   "label": "/route/solo 22",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "route-solo-23",
+   "label": "/route/solo 23",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "bus-mute-master",
+   "label": "/bus/mute master",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 113
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keys",
+   "label": "KEYS",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 0,
+    "high": 127
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "pitch-bend",
+   "label": "PITCH BEND",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod-wheel",
+   "label": "MOD WHEEL (CC 1)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "SUSTAIN PEDAL (CC 64)",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

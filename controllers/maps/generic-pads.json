@@ -1,0 +1,163 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "generic-pads",
+ "name": "Generic pad controller",
+ "manufacturer": "Generic",
+ "model": "Pads",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "mpd",
+   "lpd",
+   "pad",
+   "maschine",
+   "launchpad",
+   "beatstep"
+  ]
+ },
+ "source": {
+  "name": "Reborn generic template",
+  "url": "https://github.com/esaaraujo-lab/Reborn-338/tree/main/controllers",
+  "license": "GPL-3.0-only",
+  "credit": "Reborn 338 project",
+  "confidence": "verified"
+ },
+ "controls": [
+  {
+   "id": "pads",
+   "label": "PADS",
+   "type": "pad",
+   "midi": {
+    "type": "note_range",
+    "channel": 10,
+    "low": 36,
+    "high": 51
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "knob_1",
+   "label": "KNOB 1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "knob_2",
+   "label": "KNOB 2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "knob_3",
+   "label": "KNOB 3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "knob_4",
+   "label": "KNOB 4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 3
+   }
+  },
+  {
+   "id": "knob_5",
+   "label": "KNOB 5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "knob_6",
+   "label": "KNOB 6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "knob_7",
+   "label": "KNOB 7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "knob_8",
+   "label": "KNOB 8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 3
+   }
+  }
+ ]
+}

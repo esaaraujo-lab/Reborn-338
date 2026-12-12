@@ -1,0 +1,5838 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "pioneer-ddj-sb3",
+ "name": "Pioneer DDJ-SB3",
+ "manufacturer": "Pioneer",
+ "model": "DDJ-SB3",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "pioneer ddj sb3",
+   "pioneer ddj-sb3"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Pioneer-DDJ-SB3.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Dancephy.com; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-playbutton-input",
+   "label": "Toggles Play/Pause Deck 1, Button: left PLAY (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-playbutton-input",
+   "label": "Toggles Play/Pause Deck 2, Button: right PLAY (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-playbutton-input",
+   "label": "Toggles Play/Pause Deck 3, Button: left PLAY (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-playbutton-input",
+   "label": "Toggles Play/Pause Deck 4, Button: right PLAY (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-playbutton-input-2",
+   "label": "Reverse play Deck 1, Button: SHIFT left PLAY (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-playbutton-input-2",
+   "label": "Reverse play Deck 2, Button: SHIFT right PLAY (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-playbutton-input-2",
+   "label": "Reverse play Deck 3, Button: SHIFT left PLAY (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-playbutton-input-2",
+   "label": "Reverse play Deck 4, Button: SHIFT right PLAY (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-cuebutton-input",
+   "label": "Cue Deck 1, Button: left CUE (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-cuebutton-input",
+   "label": "Cue Deck 2, Button: right CUE (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-cuebutton-input",
+   "label": "Cue Deck 3, Button: left CUE (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-cuebutton-input",
+   "label": "Cue Deck 4, Button: right CUE (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-cuebutton-input-2",
+   "label": "Break Deck 1, Button: left SHIFT CUE (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-cuebutton-input-2",
+   "label": "Break Deck 2, Button: right SHIFT CUE (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-cuebutton-input-2",
+   "label": "Break Deck 3, Button: left SHIFT CUE (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-cuebutton-input-2",
+   "label": "Break Deck 4, Button: right SHIFT CUE (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-syncbutton-input",
+   "label": "Sync Deck 1, Button: left SYNC (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-syncbutton-input",
+   "label": "Sync Deck 2, Button: right SYNC (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-syncbutton-input",
+   "label": "Sync Deck 3, Button: left SYNC (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-syncbutton-input",
+   "label": "Sync Deck 4, Button: right SYNC (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-syncbutton-input-2",
+   "label": "Quantize Deck 1, Button: left SHIFT SYNC (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-syncbutton-input-2",
+   "label": "Quantize Deck 2, Button: right SHIFT SYNC (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-syncbutton-input-2",
+   "label": "Quantize Deck 3, Button: left SHIFT SYNC (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-syncbutton-input-2",
+   "label": "Quantize Deck 4, Button: right SHIFT SYNC (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogplattertick",
+   "label": "Jog (Vinyl Mode) Deck 1, left JOGDIAL (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogplattertick",
+   "label": "Jog (Vinyl Mode) Deck 2, right JOGDIAL (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogplattertick",
+   "label": "Jog (Vinyl Mode) Deck 3, left JOGDIAL (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogplattertick",
+   "label": "Jog (Vinyl Mode) Deck 4, right JOGDIAL (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogplattertick-2",
+   "label": "Jog (no Vinyl Mode) Deck 1, left JOGDIAL (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogplattertick-2",
+   "label": "Jog (no Vinyl Mode) Deck 2, right JOGDIAL (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogplattertick-2",
+   "label": "Jog (no Vinyl Mode) Deck 3, left JOGDIAL (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogplattertick-2",
+   "label": "Jog (no Vinyl Mode) Deck 4, right JOGDIAL (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogplattertickshift",
+   "label": "Jog fast Deck 1, SHIFT left JOGDIAL (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogplattertickshift",
+   "label": "Jog fast Deck 2, SHIFT right JOGDIAL (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogplattertickshift",
+   "label": "Jog fast Deck 3, SHIFT left JOGDIAL (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogplattertickshift",
+   "label": "Jog fast Deck 4, SHIFT right JOGDIAL (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogtouch",
+   "label": "Jog touch (Vinyl Mode) Deck 1, left JOGDIAL (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogtouch",
+   "label": "Jog touch (Vinyl Mode) Deck 2, right JOGDIAL (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogtouch",
+   "label": "Jog touch (Vinyl Mode) Deck 3, left JOGDIAL (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogtouch",
+   "label": "Jog touch (Vinyl Mode) Deck 4, right JOGDIAL (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogtouch-2",
+   "label": "Jog touch (No Vinyl Mode) Deck 1, left JOGDIAL (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogtouch-2",
+   "label": "Jog touch (No Vinyl Mode) Deck 2, right JOGDIAL (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogtouch-2",
+   "label": "Jog touch (No Vinyl Mode) Deck 3, left JOGDIAL (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogtouch-2",
+   "label": "Jog touch (No Vinyl Mode) Deck 4, right JOGDIAL (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogtouch-3",
+   "label": "Jog shift touch Deck 4, SHIFT right JOGDIAL (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogtouch-3",
+   "label": "Jog shift touch Deck 2, SHIFT right JOGDIAL (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogtouch-3",
+   "label": "Jog shift touch Deck 3, SHIFT left JOGDIAL (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogtouch-3",
+   "label": "Jog shift touch Deck 4, SHIFT right JOGDIAL (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogringtick",
+   "label": "Jog ring Deck 1, left JOGDIALSIDE (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogringtick",
+   "label": "Jog ring Deck 2, right JOGDIALSIDE (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogringtick",
+   "label": "Jog ring Deck 3, left JOGDIALSIDE (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogringtick",
+   "label": "Jog ring Deck 4, right JOGDIALSIDE (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-jogringtickshift",
+   "label": "Jog ring shift Deck 1, SHIFT left JOGDIALSIDE (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-jogringtickshift",
+   "label": "Jog ring shift Deck 2, SHIFT right JOGDIALSIDE (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-jogringtickshift",
+   "label": "Jog ring shift Deck 3, SHIFT left JOGDIALSIDE (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-jogringtickshift",
+   "label": "Jog ring shift Deck 4, SHIFT right JOGDIALSIDE (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-tempofader-inputmsb",
+   "label": "Tempo slider Deck 1 (MSB), Slider: left TEMPO (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-tempofader-inputlsb",
+   "label": "Tempo slider Deck 1 (LSB), Slider: left TEMPO (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-tempofader-inputmsb",
+   "label": "Tempo slider Deck 2 (MSB), Slider: right TEMPO (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-tempofader-inputlsb",
+   "label": "Tempo slider Deck 2 (LSB), Slider: right TEMPO (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-tempofader-inputmsb",
+   "label": "Tempo slider Deck 3 (MSB), Slider: left TEMPO (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-tempofader-inputlsb",
+   "label": "Tempo slider Deck 3 (LSB), Slider: left TEMPO (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-tempofader-inputmsb",
+   "label": "Tempo slider Deck 4 (MSB), Slider: right TEMPO (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-tempofader-inputlsb",
+   "label": "Tempo slider Deck 4 (LSB), Slider: right TEMPO (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-tempofader-inputmsb-2",
+   "label": "Tempo slider Deck 1 (MSB), Slider: SHIFT left TEMPO (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-tempofader-inputlsb-2",
+   "label": "Tempo slider Deck 1 (LSB), Slider: SHIFT left TEMPO (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-tempofader-inputmsb-2",
+   "label": "Tempo slider Deck 2 (MSB), Slider: SHIFT right TEMPO (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-tempofader-inputlsb-2",
+   "label": "Tempo slider Deck 2 (LSB), Slider: SHIFT right TEMPO (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-tempofader-inputmsb-2",
+   "label": "Tempo slider Deck 3 (MSB), Slider: SHIFT left TEMPO (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-tempofader-inputlsb-2",
+   "label": "Tempo slider Deck 3 (LSB), Slider: SHIFT left TEMPO (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-tempofader-inputmsb-2",
+   "label": "Tempo slider Deck 4 (MSB), Slider: SHIFT right TEMPO (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-tempofader-inputlsb-2",
+   "label": "Tempo slider Deck 4 (LSB), Slider: SHIFT right TEMPO (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-vinylbutton",
+   "label": "Vinyl Deck 1, Button: left VINYL (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-vinylbutton",
+   "label": "Vinyl Deck 2, Button: right VINYL (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-vinylbutton",
+   "label": "Vinyl Deck 3, Button: left VINYL (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-vinylbutton",
+   "label": "Vinyl Deck 4, Button: right VINYL (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-slipbutton",
+   "label": "Slip Deck 1, Button: SHIFT left VINYL (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-slipbutton",
+   "label": "Slip Deck 2, Button: SHIFT right VINYL (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-slipbutton",
+   "label": "Slip Deck 3, Button: SHIFT left VINYL (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-slipbutton",
+   "label": "Slip Deck 4, Button: SHIFT right VINYL (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-keylockbutton",
+   "label": "Key lock Deck 1, Button: left KEYLOCK (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-keylockbutton",
+   "label": "Key lock Deck 2, Button: right KEYLOCK (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-keylockbutton",
+   "label": "Key lock Deck 3, Button: left KEYLOCK (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-keylockbutton",
+   "label": "Key lock Deck 4, Button: right KEYLOCK (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-shiftkeylockbutton",
+   "label": "Shift KeyLock, Button: left SHIFT & KeyLock(Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-shiftkeylockbutton",
+   "label": "Shift KeyLock, Button: right SHIFT & KeyLock(Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-shiftkeylockbutton",
+   "label": "Shift KeyLock, Button: left SHIFT & KeyLock(Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-shiftkeylockbutton",
+   "label": "Shift KeyLock, Button: right SHIFT & KeyLock(Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-shiftbutton",
+   "label": "Shift Deck 1, Button: left SHIFT (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-shiftbutton",
+   "label": "Shift Deck 2, Button: right SHIFT (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-shiftbutton",
+   "label": "Shift Deck 3, Button: left SHIFT (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-shiftbutton",
+   "label": "Shift Deck 4, Button: right SHIFT (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck1button",
+   "label": "Toggles Deck 1 Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck3button",
+   "label": "Toggles Deck 3 Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck2button",
+   "label": "Toggles Deck 2 Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck4button",
+   "label": "Toggles Deck 4 Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "autodj-pioneerddjsb3-autodjskipnext",
+   "label": "AutoDJ skip next, Button: SHIFT & DECK3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "autodj-pioneerddjsb3-autodjtoggle",
+   "label": "Toggle AutoDJ On/Off, Button: SHIFT DECK4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "autodj-pioneerddjsb3-autodjskipnext-2",
+   "label": "AutoDJ skip next, Button: SHIFT DECK3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "autodj-pioneerddjsb3-autodjtoggle-2",
+   "label": "Toggle AutoDJ On/Off, Button: SHIFT DECK4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deckfadermsb",
+   "label": "Channel fader Deck 1 (MSB), Slider: left CHANNELFADER (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deckfaderlsb",
+   "label": "Channel fader Deck 1 (LSB), Slider: left CHANNELFADER (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deckfadermsb",
+   "label": "Channel fader Deck 2 (MSB), Slider: right CHANNELFADER (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deckfaderlsb",
+   "label": "Channel fader Deck 2 (LSB), Slider: right CHANNELFADER (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deckfadermsb",
+   "label": "Channel fader Deck 3 (MSB), Slider: left CHANNELFADER (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deckfaderlsb",
+   "label": "Channel fader Deck 3 (LSB), Slider: left CHANNELFADER (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deckfadermsb",
+   "label": "Channel fader Deck 4 (MSB), Slider: right CHANNELFADER (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deckfaderlsb",
+   "label": "Channel fader Deck 4 (LSB), Slider: right CHANNELFADER (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-gainknob-inputmsb",
+   "label": "Gain Deck 1 (MSB), Knob: left TRIM (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-gainknob-inputlsb",
+   "label": "Gain Deck 1 (LSB), Knob: left TRIM (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-gainknob-inputmsb",
+   "label": "Gain Deck 2 (MSB), Knob: right TRIM (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-gainknob-inputlsb",
+   "label": "Gain Deck 2 (LSB), Knob: right TRIM (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-gainknob-inputmsb",
+   "label": "Gain Deck 3 (MSB), Knob: left TRIM (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-gainknob-inputlsb",
+   "label": "Gain Deck 3 (LSB), Knob: left TRIM (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-gainknob-inputmsb",
+   "label": "Gain Deck 4 (MSB), Knob: right TRIM (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-gainknob-inputlsb",
+   "label": "Gain Deck 4 (LSB), Knob: right TRIM (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-quickeffectknob-inputmsb",
+   "label": "Filter Deck 1 (MSB), Knob: left FILTER (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-quickeffectknob-inputlsb",
+   "label": "Filter Deck 1 (LSB), Knob: left FILTER (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-quickeffectknob-inputmsb",
+   "label": "Filter Deck 2 (MSB), Knob: right FILTER (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-quickeffectknob-inputlsb",
+   "label": "Filter Deck 2 (LSB), Knob: right FILTER (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 56
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-quickeffectknob-inputmsb",
+   "label": "Filter Deck 3 (MSB), Knob: left FILTER (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-quickeffectknob-inputlsb",
+   "label": "Filter Deck 3 (LSB), Knob: left FILTER (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 57
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-quickeffectknob-inputmsb",
+   "label": "Filter Deck 4 (MSB), Knob: right FILTER (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-quickeffectknob-inputlsb",
+   "label": "Filter Deck 4 (LSB), Knob: right FILTER (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 58
+   }
+  },
+  {
+   "id": "master-gain",
+   "label": "Master Level",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 8
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-gain-2",
+   "label": "Master Level",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 40
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "Headphones Level",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 13
+   }
+  },
+  {
+   "id": "master-headgain-2",
+   "label": "Headphones Level",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 45
+   }
+  },
+  {
+   "id": "playlist-pioneerddjsb3-rotaryselector",
+   "label": "Browser rotate, Knob: BROWSER",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 64
+   }
+  },
+  {
+   "id": "playlist-pioneerddjsb3-shiftedrotaryselector",
+   "label": "Shift Browser rotate, Knob: BROWSER",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 100
+   }
+  },
+  {
+   "id": "previewdeck1-pioneerddjsb3-rotaryselectorclick",
+   "label": "Preview of selected song, stop preview if no rotation between next press (Down: Load and start -- Up: Jump to position 30%), Knob: BROWSER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-pioneerddjsb3-rotaryselectorshiftedclick",
+   "label": "Open/close selected left List, Knob: SHIFT & BROWSER",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-loadbutton",
+   "label": "Load selected Deck 1, Button: left LOAD (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-show",
+   "label": "Toggle Effect view, Button: SHIFT & left LOAD (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-loadbutton",
+   "label": "Load selected Deck 3, Button: left LOAD (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-show-2",
+   "label": "Toggle Effect view, Button: SHIFT & left LOAD (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-loadbutton",
+   "label": "Load selected Deck 2, Button: right LOAD (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "samplers-show-samplers",
+   "label": "Toggle Sampler view, Button: SHIFT & right LOAD (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-loadbutton",
+   "label": "Load selected Deck 4, Button: right LOAD (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "samplers-show-samplers-2",
+   "label": "Toggle Sampler view, Button: SHIFT & right LOAD (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-button-1-input",
+   "label": "FX1-1 (Deck1), Button: left FX1-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-button-4-input",
+   "label": "Shift FX1-1, Button: left SHIFT & FX1-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-button-2-input",
+   "label": "FX1-2 (Head), Button: left FX1-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-button-5-input",
+   "label": "Shift FX1-2 (Head), Button: left SHIFT & FX1-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-button-3-input",
+   "label": "FX1-3  (Deck2), Button: left FX1-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-button-6-input",
+   "label": "Shift FX1-3  (Deck2), Button: left SHIFT & FX1-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-knob-inputmsb",
+   "label": "FX1 (MSB), Knob: left FX1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 6
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-knob-inputlsb",
+   "label": "FX1 (LSB), Knob: left FX1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 38
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-shiftknob-inputmsb",
+   "label": "Shift FX1 (MSB), Knob: left SHIFT & FX1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 18
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddjsb3-effectunit-1-shiftknob-inputlsb",
+   "label": "Shift FX1 (LSB), Knob: left SHIFT & FX1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 50
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-button-1-input",
+   "label": "FX2-1 (Deck1), Button: right FX2-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-button-4-input",
+   "label": "Shift FX2-1 (Deck1), Button: right SHIFT & FX2-1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-button-2-input",
+   "label": "FX2-2 (Head), Button: right FX2-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-button-5-input",
+   "label": "Shift FX2-2 (Head), Button: right SHIFT & FX2-2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-button-3-input",
+   "label": "FX2-3 (Deck2), Button: right FX2-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-button-6-input",
+   "label": "Shift FX2-3 (Deck2), Button: right SHIFT & FX2-3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-knob-inputmsb",
+   "label": "FX2 (MSB), Knob: right FX2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 6
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-knob-inputlsb",
+   "label": "FX2 (LSB), Knob: right FX2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 38
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-shiftknob-inputmsb",
+   "label": "Shift FX2 (MSB), Knob: right SHIFT & FX1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 18
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-pioneerddjsb3-effectunit-2-shiftknob-inputlsb",
+   "label": "Shift FX2 (LSB), Knob: right SHIFT & FX2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 50
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-eqknob-3-inputmsb",
+   "label": "High level Deck 1 (MSB), Knob: left HI (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-eqknob-3-inputlsb",
+   "label": "High level Deck 1 (LSB), Knob: left HI (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-eqknob-3-inputmsb",
+   "label": "High level Deck 2 (MSB), Knob: right HI (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-eqknob-3-inputlsb",
+   "label": "High level Deck 2 (LSB), Knob: right HI (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-eqknob-3-inputmsb",
+   "label": "High level Deck 3 (MSB), Knob: left HI (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-eqknob-3-inputlsb",
+   "label": "High level Deck 3 (LSB), Knob: left HI (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-eqknob-3-inputmsb",
+   "label": "High level Deck 4 (MSB), Knob: right HI (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-eqknob-3-inputlsb",
+   "label": "High level Deck 4 (LSB), Knob: right HI (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-eqknob-2-inputmsb",
+   "label": "Mid level Deck 1 (MSB), Knob: left MID (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-eqknob-2-inputlsb",
+   "label": "Mid level Deck 1 (LSB), Knob: left MID (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-eqknob-2-inputmsb",
+   "label": "Mid level Deck 2 (MSB), Knob: right HI (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-eqknob-2-inputlsb",
+   "label": "Mid level Deck 2 (LSB), Knob: right HI (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-eqknob-2-inputmsb",
+   "label": "Mid level Deck 3 (MSB), Knob: left MID (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-eqknob-2-inputlsb",
+   "label": "Mid level Deck 3 (LSB), Knob: left MID (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-eqknob-2-inputmsb",
+   "label": "Mid level Deck 4 (MSB), Knob: right MID (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-eqknob-2-inputlsb",
+   "label": "Mid level Deck 4 (LSB), Knob: right MID (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-eqknob-1-inputmsb",
+   "label": "Low level Deck 1 (MSB), Knob: left LOW (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-deck-1-eqknob-1-inputlsb",
+   "label": "Low level Deck 1 (LSB), Knob: left LOW (Deck 1 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-eqknob-1-inputmsb",
+   "label": "Low level Deck 2 (MSB), Knob: right LOW (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel2-pioneerddjsb3-deck-2-eqknob-1-inputlsb",
+   "label": "Low level Deck 2 (LSB), Knob: right LOW (Deck 2 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 47
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-eqknob-1-inputmsb",
+   "label": "Low level Deck 3 (MSB), Knob: left LOW (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel3-pioneerddjsb3-deck-3-eqknob-1-inputlsb",
+   "label": "Low level Deck 3 (LSB), Knob: left LOW (Deck 3 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 47
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-eqknob-1-inputmsb",
+   "label": "Low level Deck 4 (MSB), Knob: right LOW (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel4-pioneerddjsb3-deck-4-eqknob-1-inputlsb",
+   "label": "Low level Deck 4 (LSB), Knob: right LOW (Deck 4 active)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 47
+   }
+  },
+  {
+   "id": "master-pioneerddjsb3-mastercuebutton",
+   "label": "Toggles headphone master cue, Button: Master",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 91
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-pioneerddjsb3-mastercuebutton-2",
+   "label": "Toggles headphone master cue, Button: SHIFT + Master",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 120
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-headphonecuebutton",
+   "label": "Toggles headphone cueing Deck 1, Button: left CUE (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-headphonecuebutton",
+   "label": "Toggles headphone cueing Deck 2, Button: right CUE (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-headphonecuebutton",
+   "label": "Toggles headphone cueing Deck 3, Button: left CUE (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-headphonecuebutton",
+   "label": "Toggles headphone cueing Deck 4, Button: right CUE (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-headphoneshiftcuebutton",
+   "label": "Toggles headphone cueing Deck 3, Button: SHIFT & left CUE (Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-headphoneshiftcuebutton",
+   "label": "Toggles headphone cueing Deck 4, Button: SHIFT & right CUE (Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-headphoneshiftcuebutton",
+   "label": "Toggles headphone cueing Deck 1, Button: SHIFT & left CUE (Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-headphoneshiftcuebutton",
+   "label": "Toggles headphone cueing Deck 2, Button: SHIFT & right CUE (Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-autoloopbutton",
+   "label": "Deck 1 Auto Loop, Button: Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-autoloopbutton",
+   "label": "Deck 2 Auto Loop, Button: Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-autoloopbutton",
+   "label": "Deck 3 Auto Loop, Button: Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-autoloopbutton",
+   "label": "Deck 4 Auto Loop, Button: Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-reloopbutton",
+   "label": "Deck 1 Reloop, Button: SHIFT + Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-reloopbutton",
+   "label": "Deck 2 Reloop, Button: SHIFT + Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-reloopbutton",
+   "label": "Deck 3 Reloop, Button: SHIFT + Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-reloopbutton",
+   "label": "Deck 4 Reloop, Button: SHIFT + Auto Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-halve",
+   "label": "Deck 1 Loop halve, Button: 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-halve",
+   "label": "Deck 2 Loop halve, Button: 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-loop-halve",
+   "label": "Deck 4 Loop halve, Button: 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-loop-halve",
+   "label": "Deck 4 Loop halve, Button: 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-in",
+   "label": "Deck 1 Loop in, Button: SHIFT + 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-loop-in",
+   "label": "Deck 2 Loop in, Button: SHIFT + 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 97
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-loop-in",
+   "label": "Deck 3 Loop in, Button: SHIFT + 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 97
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-loop-in",
+   "label": "Deck 4 Loop in, Button: SHIFT + 1/2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 97
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-loop-double",
+   "label": "Deck 1 Loop Double, Button: 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-double",
+   "label": "Deck 2 Loop Double, Button: 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-loop-double",
+   "label": "Deck 3 Loop Double, Button: 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-loop-double",
+   "label": "Deck 4 Loop Double, Button: 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-out",
+   "label": "Deck 1 Loop Out, Button: SHIFT + 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-loop-out",
+   "label": "Deck 2 Loop Out, Button: SHIFT + 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 98
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-loop-out",
+   "label": "Deck 3 Loop Out, Button: SHIFT + 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 98
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-loop-out",
+   "label": "Deck 4 Loop Out, Button: SHIFT + 2X",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 98
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "Crossfader (MSB), Slider: FADE",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 31
+   }
+  },
+  {
+   "id": "master-crossfader-2",
+   "label": "Crossfader (LSB), Slider: FADE",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 63
+   }
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-beatjumpdivide",
+   "label": "BeatJump Size /2 Deck 1, Button: PAD1 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-beatjumpdivide",
+   "label": "BeatJump Size /2 Deck 2, Button: PAD1 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-beatjumpdivide",
+   "label": "BeatJump Size /2 Deck 3, Button: PAD1 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-beatjumpdivide",
+   "label": "BeatJump Size /2 Deck 4, Button: PAD1 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-4-backward",
+   "label": "BeatJump Backward 4 Deck 1, Button: SHIFT & PAD1 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-4-backward",
+   "label": "BeatJump Backward 4 Deck 2, Button: SHIFT & PAD1 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-4-backward",
+   "label": "BeatJump Backward 4 Deck 3, Button: SHIFT & PAD1 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-4-backward",
+   "label": "BeatJump Backward 4 Deck 4, Button: SHIFT & PAD1 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-beatjumpmultiply",
+   "label": "BeatJump Size *2 Deck 1, Button: PAD2 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-beatjumpmultiply",
+   "label": "BeatJump Size *2 Deck 2, Button: PAD2 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-beatjumpmultiply",
+   "label": "BeatJump Size *2 Deck 3, Button: PAD2 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-beatjumpmultiply",
+   "label": "BeatJump Size *2 Deck 4, Button: PAD2 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-8-backward",
+   "label": "BeatJump Backward 8 Deck 1, Button: SHIFT & PAD2 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-8-backward",
+   "label": "BeatJump Backward 8 Deck 2, Button: SHIFT & PAD2 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-8-backward",
+   "label": "BeatJump Backward 8 Deck 3, Button: SHIFT & PAD2 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-8-backward",
+   "label": "BeatJump Backward 8 Deck 4, Button: SHIFT & PAD2 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-backward",
+   "label": "BeatJump Move Back Deck 1, Button: PAD3 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-backward",
+   "label": "BeatJump Move Back Deck 2, Button: PAD3 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-backward",
+   "label": "BeatJump Move Back Deck 3, Button: PAD3 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-backward",
+   "label": "BeatJump Move Back Deck 4, Button: PAD3 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-16-backward",
+   "label": "BeatJump Backward 16 Deck 1, Button: SHIFT & PAD3 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-16-backward",
+   "label": "BeatJump Backward 16 Deck 2, Button: SHIFT & PAD3 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-16-backward",
+   "label": "BeatJump Backward 16 Deck 3, Button: SHIFT & PAD3 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-16-backward",
+   "label": "BeatJump Backward 16 Deck 4, Button: SHIFT & PAD3 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-forward",
+   "label": "BeatJump Move Next Deck 1, Button: PAD4 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-forward",
+   "label": "BeatJump Move Next Deck 2, Button: PAD4 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-forward",
+   "label": "BeatJump Move Next Deck 3, Button: PAD4 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-forward",
+   "label": "BeatJump Move Next Deck 4, Button: PAD4 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-32-backward",
+   "label": "BeatJump Backward 32 Deck 1, Button: SHIFT & PAD4 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-32-backward",
+   "label": "BeatJump Backward 32 Deck 2, Button: SHIFT & PAD4 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-32-backward",
+   "label": "BeatJump Backward 32 Deck 3, Button: SHIFT & PAD4 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-32-backward",
+   "label": "BeatJump Backward 32 Deck 4, Button: SHIFT & PAD4 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-start",
+   "label": "Start of track Deck 1, Button: PAD5 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-start",
+   "label": "Start of track Deck 2, Button: PAD5 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-start",
+   "label": "Start of track Deck 3, Button: PAD5 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-start",
+   "label": "Start of track Deck 4, Button: PAD5 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-4-forward",
+   "label": "Beatjump Forward 4 Deck 1, Button: SHIFT + PAD5 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-4-forward",
+   "label": "Beatjump Forward 4 Deck 2, Button: SHIFT + PAD5 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-4-forward",
+   "label": "Beatjump Forward 4 Deck 3, Button: SHIFT + PAD5 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-4-forward",
+   "label": "Beatjump Forward 4 Deck 4, Button: SHIFT + PAD5 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-back",
+   "label": "Back for track Deck 1, Button: PAD6 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 69
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-back",
+   "label": "Back for track Deck 2, Button: PAD6 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 69
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-back",
+   "label": "Back for track Deck 3, Button: PAD6 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 69
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-back",
+   "label": "Back for track Deck 4, Button: PAD6 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 69
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-beatjump-8-forward",
+   "label": "Beatjump Forward 8 Deck 1, Button: SHIFT + PAD6 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-8-forward",
+   "label": "Beatjump Forward 8 Deck 2, Button: SHIFT + PAD6 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-8-forward",
+   "label": "Beatjump Forward 8 Deck 3, Button: SHIFT + PAD6 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-8-forward",
+   "label": "Beatjump Forward 8 Deck 4, Button: SHIFT + PAD6 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-fwd",
+   "label": "Forward for track Deck 1, Button: PAD7 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 70
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-fwd",
+   "label": "Forward for track Deck 2, Button: PAD7 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 70
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-fwd",
+   "label": "Forward for track Deck 3, Button: PAD7 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 70
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-fwd",
+   "label": "Forward for track Deck 4, Button: PAD7 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 70
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel1-beatjump-16-forward",
+   "label": "Beatjump 16 forward Deck 1, Button: SHIFT + PAD7 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-16-forward",
+   "label": "Beatjump 16 forward Deck 2, Button: SHIFT + PAD7 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-16-forward",
+   "label": "Beatjump 16 forward Deck 3, Button: SHIFT + PAD7 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-16-forward",
+   "label": "Beatjump 16 forward Deck 4, Button: SHIFT + PAD7 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reverse",
+   "label": "Set track Deck 1 to reverse, Button: PAD8 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reverse",
+   "label": "Set track Deck 2 to reverse, Button: PAD8 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-reverse",
+   "label": "Set track Deck 3 to reverse, Button: PAD8 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-reverse",
+   "label": "Set track Deck 4 to reverse, Button: PAD8 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatjump-32-forward",
+   "label": "Beatjump 32 forward Deck 1, Button: PAD8 (in BEATJUMP-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatjump-32-forward",
+   "label": "Beatjump 32 forward Deck 2, Button: PAD8 (in BEATJUMP-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-beatjump-32-forward",
+   "label": "Beatjump 32 forward Deck 3, Button: PAD8 (in BEATJUMP-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-beatjump-32-forward",
+   "label": "Beatjump 32 forward Deck 4, Button: PAD8 (in BEATJUMP-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-1-activate",
+   "label": "Hot-Cue 1 Deck 1, Button: PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-activate",
+   "label": "Hot-Cue 1 Deck 2, Button: PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel3-hotcue-1-activate",
+   "label": "Hot-Cue 1 Deck 3, Button: PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel4-hotcue-1-activate",
+   "label": "Hot-Cue 1 Deck 4, Button: PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-clear",
+   "label": "Clear Hot-Cue 1 Deck 1, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-1-clear",
+   "label": "Clear Hot-Cue 1 Deck 2, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-1-clear",
+   "label": "Clear Hot-Cue 1 Deck 3, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-1-clear",
+   "label": "Clear Hot-Cue 1 Deck 4, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-2-activate",
+   "label": "Hot-Cue 2 Deck 1, Button: PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel2-hotcue-2-activate",
+   "label": "Hot-Cue 2 Deck 2, Button: PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel3-hotcue-2-activate",
+   "label": "Hot-Cue 2 Deck 3, Button: PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel4-hotcue-2-activate",
+   "label": "Hot-Cue 2 Deck 4, Button: PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel1-hotcue-2-clear",
+   "label": "Clear Hot-Cue 2 Deck 1, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-2-clear",
+   "label": "Clear Hot-Cue 2 Deck 2, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-2-clear",
+   "label": "Clear Hot-Cue 2 Deck 3, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-2-clear",
+   "label": "Clear Hot-Cue 2 Deck 4, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-3-activate",
+   "label": "Hot-Cue 3 Deck 1, Button: PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-activate",
+   "label": "Hot-Cue 3 Deck 2, Button: PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel3-hotcue-3-activate",
+   "label": "Hot-Cue 3 Deck 3, Button: PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel4-hotcue-3-activate",
+   "label": "Hot-Cue 3 Deck 4, Button: PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-clear",
+   "label": "Clear Hot-Cue 3 Deck 1, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-3-clear",
+   "label": "Clear Hot-Cue 3 Deck 2, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-3-clear",
+   "label": "Clear Hot-Cue 3 Deck 3, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-3-clear",
+   "label": "Clear Hot-Cue 3 Deck 4, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-4-activate",
+   "label": "Hot-Cue 4 Deck 1, Button: PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel2-hotcue-4-activate",
+   "label": "Hot-Cue 4 Deck 2, Button: PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel3-hotcue-4-activate",
+   "label": "Hot-Cue 4 Deck 3, Button: PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel4-hotcue-4-activate",
+   "label": "Hot-Cue 4 Deck 4, Button: PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel1-hotcue-4-clear",
+   "label": "Clear Hot-Cue 4 Deck 1, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-4-clear",
+   "label": "Clear Hot-Cue 4 Deck 2, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-4-clear",
+   "label": "Clear Hot-Cue 4 Deck 3, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-4-clear",
+   "label": "Clear Hot-Cue 4 Deck 4, Button: SHIFT & PAD1 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-5-activate",
+   "label": "Hot-Cue 5 Deck 1, Button: PAD5 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel2-hotcue-5-activate",
+   "label": "Hot-Cue 5 Deck 2, Button: PAD5 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel3-hotcue-5-activate",
+   "label": "Hot-Cue 5 Deck 3, Button: PAD5 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel4-hotcue-5-activate",
+   "label": "Hot-Cue 5 Deck 4, Button: PAD5 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel1-hotcue-5-clear",
+   "label": "Hot-Cue 5 Deck 1, Button: SHIFT + PAD5 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-5-clear",
+   "label": "Hot-Cue 5 Deck 2, Button: SHIFT + PAD5 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-5-clear",
+   "label": "Hot-Cue 5 Deck 3, Button: SHIFT + PAD5 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-5-clear",
+   "label": "Hot-Cue 5 Deck 4, Button: SHIFT + PAD5 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-6-activate",
+   "label": "Hot-Cue 6 Deck 1, Button: PAD6 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 5
+   }
+  },
+  {
+   "id": "channel2-hotcue-6-activate",
+   "label": "Hot-Cue 6 Deck 2, Button: PAD6 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 5
+   }
+  },
+  {
+   "id": "channel3-hotcue-6-activate",
+   "label": "Hot-Cue 6 Deck 3, Button: PAD6 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 5
+   }
+  },
+  {
+   "id": "channel4-hotcue-6-activate",
+   "label": "Hot-Cue 6 Deck 4, Button: SHIFT (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 5
+   }
+  },
+  {
+   "id": "channel1-hotcue-6-clear",
+   "label": "Hot-Cue 6 Deck 1, Button: SHIFT + PAD6 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-6-clear",
+   "label": "Hot-Cue 6 Deck 2, Button: SHIFT + PAD6 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-6-clear",
+   "label": "Hot-Cue 6 Deck 3, Button: SHIFT + PAD6 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-6-clear",
+   "label": "Hot-Cue 6 Deck 4, Button: SHIFT + PAD6 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-7-activate",
+   "label": "Hot-Cue 7 Deck 1, Button: PAD7 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 6
+   }
+  },
+  {
+   "id": "channel2-hotcue-7-activate",
+   "label": "Hot-Cue 7 Deck 2, Button: PAD7 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 6
+   }
+  },
+  {
+   "id": "channel3-hotcue-7-activate",
+   "label": "Hot-Cue 7 Deck 3, Button: PAD7 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 6
+   }
+  },
+  {
+   "id": "channel4-hotcue-7-activate",
+   "label": "Hot-Cue 7 Deck 4, Button: PAD7 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 6
+   }
+  },
+  {
+   "id": "channel1-hotcue-7-clear",
+   "label": "Hot-Cue 7 Deck 1, Button: SHIFT + PAD7 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-7-clear",
+   "label": "Hot-Cue 7 Deck 2, Button: SHIFT + PAD7 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-7-clear",
+   "label": "Hot-Cue 7 Deck 3, Button: SHIFT + PAD7 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-7-clear",
+   "label": "Hot-Cue 7 Deck 4, Button: SHIFT + PAD7 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-8-activate",
+   "label": "Hot-Cue 8 Deck 1, Button: PAD8 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 7
+   }
+  },
+  {
+   "id": "channel2-hotcue-8-activate",
+   "label": "Hot-Cue 8 Deck 2, Button: PAD8 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 7
+   }
+  },
+  {
+   "id": "channel3-hotcue-8-activate",
+   "label": "Hot-Cue 8 Deck 3, Button: PAD8 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 7
+   }
+  },
+  {
+   "id": "channel4-hotcue-8-activate",
+   "label": "Hot-Cue 8 Deck 4, Button: PAD8 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "focused",
+    "index": 7
+   }
+  },
+  {
+   "id": "channel1-hotcue-8-clear",
+   "label": "Hot-Cue 8 Deck 1, Button: SHIFT + PAD8 (in HOT-CUE-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-8-clear",
+   "label": "Hot-Cue 8 Deck 2, Button: SHIFT + PAD8 (in HOT-CUE-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hotcue-8-clear",
+   "label": "Hot-Cue 8 Deck 3, Button: SHIFT + PAD8 (in HOT-CUE-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hotcue-8-clear",
+   "label": "Hot-Cue 8 Deck 4, Button: SHIFT + PAD8 (in HOT-CUE-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-hotcuemode",
+   "label": "Pad Hot-Cue button, activate HotCue mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-beatjumpmode",
+   "label": "SHIFT + Pad Hot-Cue button, activate BeatJump mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-hotcuemode",
+   "label": "Pad Hot-Cue button, activate HotCue mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-beatjumpmode",
+   "label": "SHIFT + Pad Hot-Cue button, activate BeatJump mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-hotcuemode",
+   "label": "Pad Hot-Cue button, activate HotCue mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-beatjumpmode",
+   "label": "SHIFT + Pad Hot-Cue button, activate BeatJump mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-hotcuemode",
+   "label": "Pad Hot-Cue button, activate HotCue mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-beatjumpmode",
+   "label": "SHIFT + Pad Hot-Cue button, activate BeatJump mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-fxfademode",
+   "label": "Pad FX FADE button, activate FX Fade mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-rollmode",
+   "label": "SHIFT + Pad FX FADE button, activate Roll mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-fxfademode",
+   "label": "Pad FX FADE button, activate FX Fade mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-rollmode",
+   "label": "SHIFT + Pad FX FADE button, activate Roll mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-fxfademode",
+   "label": "Pad FX FADE button, activate FX Fade mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-rollmode",
+   "label": "SHIFT + Pad FX FADE button, activate Roll mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-fxfademode",
+   "label": "Pad FX FADE button, activate FX Fade mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-rollmode",
+   "label": "SHIFT + Pad FX FADE button, activate Roll mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-padscratchmode",
+   "label": "Pad PAD SCRATCH button, activate Pad Scratch mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicermode",
+   "label": "SHIFT + Pad PAD SCRATCH button, activate Slicer mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-padscratchmode",
+   "label": "Pad PAD SCRATCH button, activate Pad Scratch mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicermode",
+   "label": "SHIFT + Pad PAD SCRATCH button, activate Slicer mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-padscratchmode",
+   "label": "Pad PAD SCRATCH button, activate Pad Scratch mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicermode",
+   "label": "SHIFT + Pad PAD SCRATCH button, activate Slicer mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-padscratchmode",
+   "label": "Pad PAD SCRATCH button, activate Pad Scratch mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicermode",
+   "label": "SHIFT + Pad PAD SCRATCH button, activate Slicer mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-samplermode",
+   "label": "Pad SAMPLER button, activate Sampler mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-transmode",
+   "label": "SHIFT + Pad SAMPLER button, activate Trans mode (Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-samplermode",
+   "label": "Pad SAMPLER button, activate Sampler mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-transmode",
+   "label": "SHIFT + Pad SAMPLER button, activate Trans mode (Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-samplermode",
+   "label": "Pad SAMPLER button, activate Sampler mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-transmode",
+   "label": "SHIFT + Pad SAMPLER button, activate Trans mode (Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-samplermode",
+   "label": "Pad SAMPLER button, activate Sampler mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-transmode",
+   "label": "SHIFT + Pad SAMPLER button, activate Trans mode (Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons",
+   "label": "Beatloop Roll, Button: PAD1 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons",
+   "label": "Beatloop Roll, Button: PAD1 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons",
+   "label": "Beatloop Roll, Button: PAD1 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons",
+   "label": "Beatloop Roll, Button: PAD1 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons-2",
+   "label": "Beatloop Roll, Button: PAD2 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons-2",
+   "label": "Beatloop Roll, Button: PAD2 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons-2",
+   "label": "Beatloop Roll, Button: PAD2 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons-2",
+   "label": "Beatloop Roll, Button: PAD2 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons-3",
+   "label": "Beatloop Roll, Button: PAD3 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons-3",
+   "label": "Beatloop Roll, Button: PAD3 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons-3",
+   "label": "Beatloop Roll, Button: PAD3 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons-3",
+   "label": "Beatloop Roll, Button: PAD3 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons-4",
+   "label": "Beatloop Roll, Button: PAD4 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons-4",
+   "label": "Beatloop Roll, Button: PAD4 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons-4",
+   "label": "Beatloop Roll, Button: PAD4 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons-4",
+   "label": "Beatloop Roll, Button: PAD4 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons-5",
+   "label": "Beatloop Roll, Button: PAD5 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons-5",
+   "label": "Beatloop Roll, Button: PAD5 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons-5",
+   "label": "Beatloop Roll, Button: PAD5 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons-5",
+   "label": "Beatloop Roll, Button: PAD5 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons-6",
+   "label": "Beatloop Roll, Button: PAD6 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons-6",
+   "label": "Beatloop Roll, Button: PAD6 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons-6",
+   "label": "Beatloop Roll, Button: PAD6 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons-6",
+   "label": "Beatloop Roll, Button: PAD6 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons-7",
+   "label": "Beatloop Roll, Button: PAD7 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons-7",
+   "label": "Beatloop Roll, Button: PAD7 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons-7",
+   "label": "Beatloop Roll, Button: PAD7 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons-7",
+   "label": "Beatloop Roll, Button: PAD7 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-beatlooprollbuttons-8",
+   "label": "Beatloop Roll, Button: PAD8 (in ROLL-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-beatlooprollbuttons-8",
+   "label": "Beatloop Roll, Button: PAD8 (in ROLL-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-beatlooprollbuttons-8",
+   "label": "Beatloop Roll, Button: PAD8 (in ROLL-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-beatlooprollbuttons-8",
+   "label": "Beatloop Roll, Button: PAD8 (in ROLL-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-start-play",
+   "label": "Sampler 1 play, Button: PAD1 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 48
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler5-start-play",
+   "label": "Sampler 5 play, Button: PAD1 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 48
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler1-start-play-2",
+   "label": "Sampler 1 play, Button: PAD1 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 48
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler5-start-play-2",
+   "label": "Sampler 5 play, Button: PAD1 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 48
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler1-stop",
+   "label": "Sampler 1 stop, Button: SHIFT & PAD1 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 56
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler5-stop",
+   "label": "Sampler 5 stop, Button: SHIFT & PAD1 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 56
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler1-stop-2",
+   "label": "Sampler 1 stop, Button: SHIFT & PAD1 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 56
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler5-stop-2",
+   "label": "Sampler 5 stop, Button: SHIFT & PAD1 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 56
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler2-start-play",
+   "label": "Sampler 2 play, Button: PAD2 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 49
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler6-start-play",
+   "label": "Sampler 6 play, Button: PAD2 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 49
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler2-start-play-2",
+   "label": "Sampler 2 play, Button: PAD2 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 49
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler6-start-play-2",
+   "label": "Sampler 6 play, Button: PAD2 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 49
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler2-stop",
+   "label": "Sampler 2 stop, Button: SHIFT & PAD2 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 57
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler6-stop",
+   "label": "Sampler 6 stop, Button: SHIFT & PAD2 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 57
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler2-stop-2",
+   "label": "Sampler 2 stop, Button: SHIFT & PAD2 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 57
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler6-stop-2",
+   "label": "Sampler 6 stop, Button: SHIFT & PAD2 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 57
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler3-start-play",
+   "label": "Sampler 3 play, Button: PAD3 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 50
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler7-start-play",
+   "label": "Sampler 7 play, Button: PAD3 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 50
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler3-start-play-2",
+   "label": "Sampler 3 play, Button: PAD3 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 50
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler7-start-play-2",
+   "label": "Sampler 7 play, Button: PAD3 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 50
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler3-stop",
+   "label": "Sampler 3 stop, Button: SHIFT & PAD3 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 58
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler7-stop",
+   "label": "Sampler 7 stop, Button: SHIFT & PAD3 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 58
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler3-stop-2",
+   "label": "Sampler 3 stop, Button: SHIFT & PAD3 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 58
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler7-stop-2",
+   "label": "Sampler 7 stop, Button: SHIFT & PAD3 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 58
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler4-start-play",
+   "label": "Sampler4 play, Button: PAD4 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 51
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler8-start-play",
+   "label": "Sampler8 play, Button: PAD4 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 51
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler4-start-play-2",
+   "label": "Sampler4 play, Button: PAD4 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 51
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler8-start-play-2",
+   "label": "Sampler8 play, Button: PAD4 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 51
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
+  },
+  {
+   "id": "sampler4-stop",
+   "label": "Sampler4 stop, Button: SHIFT & PAD4 (in SAMPLER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 59
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler8-stop",
+   "label": "Sampler8 stop, Button: SHIFT & PAD4 (in SAMPLER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 59
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler4-stop-2",
+   "label": "Sampler4 stop, Button: SHIFT & PAD4 (in SAMPLER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 59
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler8-stop-2",
+   "label": "Sampler8 stop, Button: SHIFT & PAD4 (in SAMPLER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 59
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "sampler1-loadselectedtrack",
+   "label": "Load selected track in Sampler1, Button: PAD5 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-loadselectedtrack",
+   "label": "Load selected track in Sampler5, Button: PAD5 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-loadselectedtrack-2",
+   "label": "Load selected track in Sampler1, Button: PAD5 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-loadselectedtrack-2",
+   "label": "Load selected track in Sampler5, Button: PAD5 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-eject",
+   "label": "Eject Sampler1, Button: SHIFT PAD5 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-eject",
+   "label": "Eject Sampler5, Button: SHIFT PAD5 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-eject-2",
+   "label": "Eject Sampler1, Button: SHIFT PAD5 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-eject-2",
+   "label": "Eject Sampler5, Button: SHIFT PAD5 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-loadselectedtrack",
+   "label": "Load selected track in Sampler1, Button: PAD6 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-loadselectedtrack",
+   "label": "Load selected track in Sampler1, Button: PAD6 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-loadselectedtrack-2",
+   "label": "Load selected track in Sampler1, Button: PAD6 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-loadselectedtrack-2",
+   "label": "Load selected track in Sampler1, Button: PAD6 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-eject",
+   "label": "Eject Sampler2, Button: SHIFT PAD6 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-eject",
+   "label": "Eject Sampler6, Button: SHIFT PAD6 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-eject-2",
+   "label": "Eject Sampler2, Button: SHIFT PAD6 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-eject-2",
+   "label": "Eject Sampler6, Button: SHIFT PAD6 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-loadselectedtrack",
+   "label": "Load selected track in Sampler3, Button: PAD7 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-loadselectedtrack",
+   "label": "Load selected track in Sampler7, Button: PAD7 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-loadselectedtrack-2",
+   "label": "Load selected track in Sampler3, Button: PAD7 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-loadselectedtrack-2",
+   "label": "Load selected track in Sampler7, Button: PAD7 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-eject",
+   "label": "Eject Sampler3, Button: SHIFT PAD7 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-eject",
+   "label": "Eject Sampler7, Button: SHIFT PAD7 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-eject-2",
+   "label": "Eject Sampler3, Button: SHIFT PAD7 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-eject-2",
+   "label": "Eject Sampler7, Button: SHIFT PAD7 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-loadselectedtrack",
+   "label": "Load selected track in Sampler4, Button: PAD8 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-loadselectedtrack",
+   "label": "Load selected track in Sampler8, Button: PAD8 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-loadselectedtrack-2",
+   "label": "Load selected track in Sampler4, Button: PAD8 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-loadselectedtrack-2",
+   "label": "Load selected track in Sampler8, Button: PAD8 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-eject",
+   "label": "Eject Sampler4, Button: SHIFT PAD8 (in SAMPLER-Mode, Deck 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-eject",
+   "label": "Eject Sampler8, Button: SHIFT PAD8 (in SAMPLER-Mode, Deck 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-eject-2",
+   "label": "Eject Sampler4, Button: SHIFT PAD8 (in SAMPLER-Mode, Deck 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-eject-2",
+   "label": "Eject Sampler8, Button: SHIFT PAD8 (in SAMPLER-Mode, Deck 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-1",
+   "label": "Slicer, Button: PAD1 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-1",
+   "label": "Slicer, Button: PAD1 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-1",
+   "label": "Slicer, Button: PAD1 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-1",
+   "label": "Slicer, Button: PAD1 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-2",
+   "label": "Slicer, Button: PAD2 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-2",
+   "label": "Slicer, Button: PAD2 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-2",
+   "label": "Slicer, Button: PAD2 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-2",
+   "label": "Slicer, Button: PAD2 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-3",
+   "label": "Slicer, Button: PAD3 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-3",
+   "label": "Slicer, Button: PAD3 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-3",
+   "label": "Slicer, Button: PAD3 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-3",
+   "label": "Slicer, Button: PAD3 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-4",
+   "label": "Slicer, Button: PAD4 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-4",
+   "label": "Slicer, Button: PAD4 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-4",
+   "label": "Slicer, Button: PAD4 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-4",
+   "label": "Slicer, Button: PAD4 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-5",
+   "label": "Slicer, Button: PAD5 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-5",
+   "label": "Slicer, Button: PAD5 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-5",
+   "label": "Slicer, Button: PAD5 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-5",
+   "label": "Slicer, Button: PAD5 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-6",
+   "label": "Slicer, Button: PAD6 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-6",
+   "label": "Slicer, Button: PAD6 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-6",
+   "label": "Slicer, Button: PAD6 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-6",
+   "label": "Slicer, Button: PAD6 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-7",
+   "label": "Slicer, Button: PAD7 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-7",
+   "label": "Slicer, Button: PAD7 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-7",
+   "label": "Slicer, Button: PAD7 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-7",
+   "label": "Slicer, Button: PAD7 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddjsb3-padfordeck-1-slicerbuttons-8",
+   "label": "Slicer, Button: PAD8 (in SLICER-Mode, Deck 1 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddjsb3-padfordeck-2-slicerbuttons-8",
+   "label": "Slicer, Button: PAD8 (in SLICER-Mode, Deck 2 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-pioneerddjsb3-padfordeck-3-slicerbuttons-8",
+   "label": "Slicer, Button: PAD8 (in SLICER-Mode, Deck 3 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-pioneerddjsb3-padfordeck-4-slicerbuttons-8",
+   "label": "Slicer, Button: PAD8 (in SLICER-Mode, Deck 4 active)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 103
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

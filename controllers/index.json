@@ -1,0 +1,3033 @@
+{
+ "format": "reborn-controller-index",
+ "version": 1,
+ "maps": [
+  {
+   "id": "akai-apc-mini",
+   "name": "Akai APC mini",
+   "manufacturer": "Akai",
+   "model": "APC mini",
+   "kind": "pads",
+   "port_patterns": [
+    "apc mini"
+   ],
+   "file": "maps/akai-apc-mini.json",
+   "sha256": "e2ccc87504e1b545f4bcb2b1e05ac1a735b30e4b40951c9c80df28e080f09357",
+   "controls": 90,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-apc-mini-mk2",
+   "name": "Akai APC mini mk2",
+   "manufacturer": "Akai",
+   "model": "APC mini mk2",
+   "kind": "pads",
+   "port_patterns": [
+    "apc mini mk2",
+    "apc mini mkii"
+   ],
+   "file": "maps/akai-apc-mini-mk2.json",
+   "sha256": "0f34a6a8d58dad1c47143273e5913108a6b59314d5a45a71400c5b28d84434e7",
+   "controls": 90,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-apc40-mk2",
+   "name": "Akai APC40 mkII",
+   "manufacturer": "Akai",
+   "model": "APC40 mkII",
+   "kind": "surface",
+   "port_patterns": [
+    "apc40 mk2",
+    "apc40 mkii",
+    "apc 40 mk2"
+   ],
+   "file": "maps/akai-apc40-mk2.json",
+   "sha256": "0c247f093ddd1e4c4bf14886cf255718049defefa774d1fc0d0a37953f85aadb",
+   "controls": 139,
+   "confidence": "unverified"
+  },
+  {
+   "id": "akai-lpd8",
+   "name": "Akai LPD8",
+   "manufacturer": "Akai",
+   "model": "LPD8",
+   "kind": "pads",
+   "port_patterns": [
+    "akai lpd8",
+    "lpd8"
+   ],
+   "file": "maps/akai-lpd8.json",
+   "sha256": "62e67e02ae9ea85c8e141b165107ef16375497ec9cfc5846bdff69fa7e54a8c5",
+   "controls": 100,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-midimix",
+   "name": "Akai MIDImix",
+   "manufacturer": "Akai",
+   "model": "MIDImix",
+   "kind": "surface",
+   "port_patterns": [
+    "midimix",
+    "midi mix"
+   ],
+   "file": "maps/akai-midimix.json",
+   "sha256": "7a7ce2e59f20179453f32e018deef59982e0d62c48ed4c40f26708fdf9394cdf",
+   "controls": 52,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-mpd24",
+   "name": "Akai MPD24",
+   "manufacturer": "Akai",
+   "model": "MPD24",
+   "kind": "pads",
+   "port_patterns": [
+    "akai mpd24",
+    "akai mpd24 midi 1"
+   ],
+   "file": "maps/akai-mpd24.json",
+   "sha256": "0f8c9ccb25cf7a87f04c8e0c5baf8f9e1c80d57ff2d3651f5533275b936500a3",
+   "controls": 49,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-mpd32",
+   "name": "Akai MPD32",
+   "manufacturer": "Akai",
+   "model": "MPD32",
+   "kind": "pads",
+   "port_patterns": [
+    "mpd32",
+    "mpd 32"
+   ],
+   "file": "maps/akai-mpd32.json",
+   "sha256": "e7a453983628a161723b01df8306bb4b79aa15025db65c8d13a9e01815a0442a",
+   "controls": 54,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-mpk-mini",
+   "name": "Akai MPK mini",
+   "manufacturer": "Akai",
+   "model": "MPK mini",
+   "kind": "keyboard",
+   "port_patterns": [
+    "mpk mini"
+   ],
+   "file": "maps/akai-mpk-mini.json",
+   "sha256": "757c69fe4b006b82ddce797ca22e7279457221fdbf78118e0ddee44fab68f2ac",
+   "controls": 12,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-mpk-mini-mk3",
+   "name": "Akai MPK mini mk3",
+   "manufacturer": "Akai",
+   "model": "MPK mini mk3",
+   "kind": "keyboard",
+   "port_patterns": [
+    "mpk mini mk3",
+    "mpk mini 3"
+   ],
+   "file": "maps/akai-mpk-mini-mk3.json",
+   "sha256": "c3a62761a58a8a329b9e2d9bc70761c558f7579c10d401666cd06695d2cea3e0",
+   "controls": 19,
+   "confidence": "unverified"
+  },
+  {
+   "id": "akai-mpk-mini-plus",
+   "name": "Akai MPK mini Plus",
+   "manufacturer": "Akai",
+   "model": "MPK mini Plus",
+   "kind": "keyboard",
+   "port_patterns": [
+    "mpk mini plus",
+    "mpk miniplus"
+   ],
+   "file": "maps/akai-mpk-mini-plus.json",
+   "sha256": "b5a64109673096f6bf38776f9bf4fca1155c380d8f91e2e3c12a1ed42a2d9c81",
+   "controls": 17,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-mpk225",
+   "name": "Akai MPK225",
+   "manufacturer": "Akai",
+   "model": "MPK225",
+   "kind": "keyboard",
+   "port_patterns": [
+    "mpk225",
+    "mpk 225"
+   ],
+   "file": "maps/akai-mpk225.json",
+   "sha256": "b862925228fa7a6a05aaf591155336843d18a1cff257c95a0484f919de6a9c1f",
+   "controls": 45,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-mpk249",
+   "name": "Akai MPK249",
+   "manufacturer": "Akai",
+   "model": "MPK249",
+   "kind": "keyboard",
+   "port_patterns": [
+    "mpk249",
+    "mpk 249"
+   ],
+   "file": "maps/akai-mpk249.json",
+   "sha256": "15c75a49dd6da60accbe3410ecdebae50d3a0165fb5c332227a512682f2a9ba2",
+   "controls": 76,
+   "confidence": "community"
+  },
+  {
+   "id": "akai-mpk61",
+   "name": "Akai MPK61",
+   "manufacturer": "Akai",
+   "model": "MPK61",
+   "kind": "keyboard",
+   "port_patterns": [
+    "mpk61",
+    "mpk 61"
+   ],
+   "file": "maps/akai-mpk61.json",
+   "sha256": "9c3a63cfc49ac6ebe8308b01f37b13406ee8e15ec2cce0f8cc3bd74c4e45ff6f",
+   "controls": 76,
+   "confidence": "community"
+  },
+  {
+   "id": "alesis-q49-mkii",
+   "name": "Alesis Q49 MKII",
+   "manufacturer": "Alesis",
+   "model": "Q49 MKII",
+   "kind": "keyboard",
+   "port_patterns": [
+    "q49"
+   ],
+   "file": "maps/alesis-q49-mkii.json",
+   "sha256": "0f3dcef4a66d1f4d29d6435c55e4615405673e344f6c32ee44d4fbf314181827",
+   "controls": 12,
+   "confidence": "community"
+  },
+  {
+   "id": "alesis-qx25",
+   "name": "Alesis QX25",
+   "manufacturer": "Alesis",
+   "model": "QX25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "qx25"
+   ],
+   "file": "maps/alesis-qx25.json",
+   "sha256": "5a36eb8995824f6811f9b7f975c1b71339d7c7d7fb2a706d226faa053df0d5e2",
+   "controls": 10,
+   "confidence": "community"
+  },
+  {
+   "id": "alesis-vi25",
+   "name": "Alesis VI25",
+   "manufacturer": "Alesis",
+   "model": "VI25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "vi25"
+   ],
+   "file": "maps/alesis-vi25.json",
+   "sha256": "eb7475e8480962b8d507a5281b8734b90a134408696c28d27ac23c80a71aa234",
+   "controls": 10,
+   "confidence": "community"
+  },
+  {
+   "id": "allen-heath-xone-k1-k2-k3",
+   "name": "Allen&Heath Xone K1/K2/K3",
+   "manufacturer": "Allen&Heath",
+   "model": "Xone K1/K2/K3",
+   "kind": "controller",
+   "port_patterns": [
+    "allen heath xone k1 k2 k3",
+    "allen&heath xone k1/k2/k3",
+    "xone:k2"
+   ],
+   "file": "maps/allen-heath-xone-k1-k2-k3.json",
+   "sha256": "431ad90707ce111b36692922778d12bbbe116cfc8ab629f34f4c6a831448013c",
+   "controls": 740,
+   "confidence": "community"
+  },
+  {
+   "id": "american-audio-radius-2000-ch1",
+   "name": "American Audio Radius 2000 CH1",
+   "manufacturer": "American Audio",
+   "model": "Radius 2000 CH1",
+   "kind": "controller",
+   "port_patterns": [
+    "american audio radius 2000 ch1",
+    "radius 2000 midi 1"
+   ],
+   "file": "maps/american-audio-radius-2000-ch1.json",
+   "sha256": "a7e0b5470839f36b46e0709d1cdba81a7873c3d91d4b7a765fa9d6a8360216a2",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "american-audio-radius-2000-ch2",
+   "name": "American Audio Radius 2000 CH2",
+   "manufacturer": "American Audio",
+   "model": "Radius 2000 CH2",
+   "kind": "controller",
+   "port_patterns": [
+    "american audio radius 2000 ch2"
+   ],
+   "file": "maps/american-audio-radius-2000-ch2.json",
+   "sha256": "1d0006c0e4c20a0884b1e8c518b08f31a5343d08ebcd3797fbbd693819be293d",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "american-audio-vms2",
+   "name": "American Audio VMS2",
+   "manufacturer": "American Audio",
+   "model": "VMS2",
+   "kind": "controller",
+   "port_patterns": [
+    "american audio vms2"
+   ],
+   "file": "maps/american-audio-vms2.json",
+   "sha256": "df6c985257a3bd8ef700f91769acebc49b40176a5db73705a92fa86fd2bba6ee",
+   "controls": 144,
+   "confidence": "community"
+  },
+  {
+   "id": "american-audio-vms4-4-1",
+   "name": "American Audio VMS4/4.1",
+   "manufacturer": "American Audio",
+   "model": "VMS4/4.1",
+   "kind": "controller",
+   "port_patterns": [
+    "american audio vms4",
+    "american audio vms4 4 1",
+    "american audio vms4/4.1"
+   ],
+   "file": "maps/american-audio-vms4-4-1.json",
+   "sha256": "8ae49d32be56ae3c329004cc1fa37001646f5dcaaab3283ca911fc259c55d4d7",
+   "controls": 213,
+   "confidence": "community"
+  },
+  {
+   "id": "arturia-beatstep",
+   "name": "Arturia BeatStep",
+   "manufacturer": "Arturia",
+   "model": "BeatStep",
+   "kind": "pads",
+   "port_patterns": [
+    "arturia beatstep"
+   ],
+   "file": "maps/arturia-beatstep.json",
+   "sha256": "6b79a86d00bd84d8250268ecdff1c88d29c9546e75e38f96e74f7bc88a7f43f3",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "arturia-keylab-mk2",
+   "name": "Arturia KeyLab 49/61/88 mk2",
+   "manufacturer": "Arturia",
+   "model": "KeyLab 49/61/88 mk2",
+   "kind": "keyboard",
+   "port_patterns": [
+    "keylab 49 mk2",
+    "keylab 61 mk2",
+    "keylab 88 mk2",
+    "keylab mkii"
+   ],
+   "file": "maps/arturia-keylab-mk2.json",
+   "sha256": "cbf68ff8f5cf7717a8cd0eeb56696fb3045c355f7444ace3b80e7be2c2289c8f",
+   "controls": 57,
+   "confidence": "community"
+  },
+  {
+   "id": "arturia-keylab-mk-1",
+   "name": "Arturia KeyLab Mk 1",
+   "manufacturer": "Arturia",
+   "model": "KeyLab Mk 1",
+   "kind": "keyboard",
+   "port_patterns": [
+    "arturia keylab mk 1",
+    "arturiakeylabmk1"
+   ],
+   "file": "maps/arturia-keylab-mk-1.json",
+   "sha256": "b951f4238778199057b97820aed8e3b6db11c344723c8cfa0e19be00c7c93117",
+   "controls": 47,
+   "confidence": "community"
+  },
+  {
+   "id": "arturia-keystep-37",
+   "name": "Arturia KeyStep 37",
+   "manufacturer": "Arturia",
+   "model": "KeyStep 37",
+   "kind": "keyboard",
+   "port_patterns": [
+    "keystep 37",
+    "keystep37"
+   ],
+   "file": "maps/arturia-keystep-37.json",
+   "sha256": "df847a375033a21b13ad57625357e9f84654d0457a1c2105de897dc46ecfcf30",
+   "controls": 8,
+   "confidence": "unverified"
+  },
+  {
+   "id": "arturia-minilab-3",
+   "name": "Arturia MiniLab 3",
+   "manufacturer": "Arturia",
+   "model": "MiniLab 3",
+   "kind": "keyboard",
+   "port_patterns": [
+    "minilab 3",
+    "minilab3"
+   ],
+   "file": "maps/arturia-minilab-3.json",
+   "sha256": "3d666130f2f8113ed2b62fa20601395a1c6477fb7a71a6c55c032adb0692d312",
+   "controls": 24,
+   "confidence": "unverified"
+  },
+  {
+   "id": "arturia-minilab-mkii",
+   "name": "Arturia MiniLab mkII",
+   "manufacturer": "Arturia",
+   "model": "MiniLab mkII",
+   "kind": "keyboard",
+   "port_patterns": [
+    "minilab mkii",
+    "minilab mk2"
+   ],
+   "file": "maps/arturia-minilab-mkii.json",
+   "sha256": "30caa30f06abed7a8fc4c074cd1f6949db4b735fecc6860102afb235af07a932",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-bcd2000",
+   "name": "Behringer BCD2000",
+   "manufacturer": "Behringer",
+   "model": "BCD2000",
+   "kind": "controller",
+   "port_patterns": [
+    "bcd2000",
+    "bcd 2000"
+   ],
+   "priority": 10,
+   "file": "maps/behringer-bcd2000.json",
+   "sha256": "c7659506ae8412f9160dcacd5e90028f6bdbd41d4f0f91509c19784e95628e0e",
+   "controls": 55,
+   "confidence": "verified"
+  },
+  {
+   "id": "behringer-bcd3000",
+   "name": "Behringer BCD3000",
+   "manufacturer": "Behringer",
+   "model": "BCD3000",
+   "kind": "controller",
+   "port_patterns": [
+    "bcd3000",
+    "bcd 3000"
+   ],
+   "priority": 10,
+   "file": "maps/behringer-bcd3000.json",
+   "sha256": "1eec8c5f1fa8377a0a847e518d0239f1ceb383344108dbb879851aa5e5172669",
+   "controls": 55,
+   "confidence": "verified"
+  },
+  {
+   "id": "behringer-bcd3000-advanced",
+   "name": "Behringer BCD3000 Advanced",
+   "manufacturer": "Behringer",
+   "model": "BCD3000 Advanced",
+   "kind": "controller",
+   "port_patterns": [
+    "behringer bcd3000 advanced"
+   ],
+   "file": "maps/behringer-bcd3000-advanced.json",
+   "sha256": "284615e0e16b3edae31fbc657e3b82b05adf40a3c2a6659a530c98c6d62863b8",
+   "controls": 74,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-bcf2000",
+   "name": "Behringer BCF2000",
+   "manufacturer": "Behringer",
+   "model": "BCF2000",
+   "kind": "surface",
+   "port_patterns": [
+    "bcf2000"
+   ],
+   "file": "maps/behringer-bcf2000.json",
+   "sha256": "75a0332b165952a9e89bdf6a11bf803770e87ed895cb0842b78b486f3c52eb95",
+   "controls": 33,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-cmd-lc-1",
+   "name": "Behringer CMD LC-1",
+   "manufacturer": "Behringer",
+   "model": "CMD LC-1",
+   "kind": "surface",
+   "port_patterns": [
+    "cmd lc-1",
+    "cmd lc1"
+   ],
+   "file": "maps/behringer-cmd-lc-1.json",
+   "sha256": "ca083de6d4e25a47800a12275005c7931aa32405588ceca8b4b2480b52c3bf7c",
+   "controls": 28,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-cmd-micro",
+   "name": "Behringer CMD Micro",
+   "manufacturer": "Behringer",
+   "model": "CMD Micro",
+   "kind": "controller",
+   "port_patterns": [
+    "behringer cmd micro"
+   ],
+   "file": "maps/behringer-cmd-micro.json",
+   "sha256": "690837cfa5d0f1bc41cae7fee7125c5dcf1d877720e9def61ee31b7852fd09fb",
+   "controls": 54,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-cmd-mm-1",
+   "name": "Behringer CMD MM-1",
+   "manufacturer": "Behringer",
+   "model": "CMD MM-1",
+   "kind": "controller",
+   "port_patterns": [
+    "behringer cmd mm 1",
+    "behringer cmd mm-1"
+   ],
+   "file": "maps/behringer-cmd-mm-1.json",
+   "sha256": "0c449435b860192957f7a4d2df1594ecf167e603a2b031baa19b68ade4baa65a",
+   "controls": 45,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-cmd-studio-4a",
+   "name": "Behringer CMD STUDIO 4a",
+   "manufacturer": "Behringer",
+   "model": "CMD STUDIO 4a",
+   "kind": "controller",
+   "port_patterns": [
+    "behringer cmd studio 4a"
+   ],
+   "file": "maps/behringer-cmd-studio-4a.json",
+   "sha256": "2c7fbcfb835df075359ab4cab2c3e10913ef428e1661fef0310cde01a9f198fe",
+   "controls": 244,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-ddx3216",
+   "name": "Behringer DDX3216",
+   "manufacturer": "Behringer",
+   "model": "DDX3216",
+   "kind": "surface",
+   "port_patterns": [
+    "ddx3216"
+   ],
+   "file": "maps/behringer-ddx3216.json",
+   "sha256": "64e5e06f9f01c7f5b130f27110b9b308a88771e978d36a30d0e71753c8bffa2f",
+   "controls": 61,
+   "confidence": "community"
+  },
+  {
+   "id": "behringer-x-touch-mini",
+   "name": "Behringer X-Touch Mini",
+   "manufacturer": "Behringer",
+   "model": "X-Touch Mini",
+   "kind": "surface",
+   "port_patterns": [
+    "x-touch mini",
+    "xtouch mini"
+   ],
+   "file": "maps/behringer-x-touch-mini.json",
+   "sha256": "384aa0cdcbc72d99520309dbce4e8f4b4bceda880525bd79a9580d2f2286b99e",
+   "controls": 33,
+   "confidence": "community"
+  },
+  {
+   "id": "denon-dn-sc2000",
+   "name": "Denon DN SC2000",
+   "manufacturer": "Denon",
+   "model": "DN SC2000",
+   "kind": "controller",
+   "port_patterns": [
+    "denon dn sc2000",
+    "denon dn-sc2000"
+   ],
+   "file": "maps/denon-dn-sc2000.json",
+   "sha256": "410ab0c84c73ff39056553f478ace6d7c79eb70395495f6a67d2e0adc45c3641",
+   "controls": 112,
+   "confidence": "community"
+  },
+  {
+   "id": "denon-hs5500",
+   "name": "Denon HS5500",
+   "manufacturer": "Denon",
+   "model": "HS5500",
+   "kind": "controller",
+   "port_patterns": [
+    "denon hs5500",
+    "dn-hs5500"
+   ],
+   "file": "maps/denon-hs5500.json",
+   "sha256": "d66b6ff490c06e6c5f65956a6dcb15d0eb3f3963265c31bac0e55001f68b4674",
+   "controls": 82,
+   "confidence": "community"
+  },
+  {
+   "id": "denon-mc3000-v0-995",
+   "name": "Denon MC3000 v0.995",
+   "manufacturer": "Denon",
+   "model": "MC3000 v0.995",
+   "kind": "controller",
+   "port_patterns": [
+    "denon mc3000 v0 995",
+    "denon mc3000 v0.995",
+    "mc3000 midi 1"
+   ],
+   "file": "maps/denon-mc3000-v0-995.json",
+   "sha256": "4cb2b049cd25924099dc4fe4ea096368f5f9c9662e7ee1416cac7dc065a0cd59",
+   "controls": 158,
+   "confidence": "community"
+  },
+  {
+   "id": "denon-mc4000",
+   "name": "Denon MC4000",
+   "manufacturer": "Denon",
+   "model": "MC4000",
+   "kind": "controller",
+   "port_patterns": [
+    "denon mc4000",
+    "mc4000"
+   ],
+   "file": "maps/denon-mc4000.json",
+   "sha256": "e29fcef9b22952f836a23fa1cb76bb7bf0e3564e2fe2c66e79ed38855f088370",
+   "controls": 124,
+   "confidence": "community"
+  },
+  {
+   "id": "denon-mc6000mk2",
+   "name": "Denon MC6000MK2",
+   "manufacturer": "Denon",
+   "model": "MC6000MK2",
+   "kind": "controller",
+   "port_patterns": [
+    "denon mc6000mk2",
+    "mc6000mk2"
+   ],
+   "file": "maps/denon-mc6000mk2.json",
+   "sha256": "9f18a90c9e665ae0af05d5b886bdd5af0412c099a74bb95a7ba1d57006b80c7b",
+   "controls": 279,
+   "confidence": "community"
+  },
+  {
+   "id": "denon-mc7000",
+   "name": "Denon MC7000",
+   "manufacturer": "Denon",
+   "model": "MC7000",
+   "kind": "controller",
+   "port_patterns": [
+    "denon mc7000"
+   ],
+   "file": "maps/denon-mc7000.json",
+   "sha256": "b9c0faf1d7a23f20d168a6440aab3dde71b5b05e9db23c2eefce3ad444ec0450",
+   "controls": 352,
+   "confidence": "community"
+  },
+  {
+   "id": "devine-versakey",
+   "name": "Devine VersaKey",
+   "manufacturer": "Devine",
+   "model": "VersaKey",
+   "kind": "keyboard",
+   "port_patterns": [
+    "versakey"
+   ],
+   "file": "maps/devine-versakey.json",
+   "sha256": "ada6fc8c6ae4da5e602d742272bfb94c54c8cd79de73e1b81dd1fa1c6bb8157e",
+   "controls": 9,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-techtools-midi-fighter",
+   "name": "DJ TechTools MIDI Fighter",
+   "manufacturer": "DJ TechTools",
+   "model": "MIDI Fighter",
+   "kind": "pads",
+   "port_patterns": [
+    "dj techtools midi fighter",
+    "djtechtools midifighter"
+   ],
+   "file": "maps/dj-techtools-midi-fighter.json",
+   "sha256": "61e70c83bfbec546a5f179207ec59790a0f5e6b3f343bc4259440fbb0cee5d7d",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-techtools-midi-fighter-spectra",
+   "name": "DJ TechTools MIDI Fighter Spectra",
+   "manufacturer": "DJ TechTools",
+   "model": "MIDI Fighter Spectra",
+   "kind": "pads",
+   "port_patterns": [
+    "dj techtools midi fighter spectra",
+    "dj-techtools-midi-fighter-spectra"
+   ],
+   "file": "maps/dj-techtools-midi-fighter-spectra.json",
+   "sha256": "e0b80b4e24fa5b5f6d827b630cd87bfeb9b5253844afa9a0ef8fbd6575e69be6",
+   "controls": 68,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-techtools-midi-fighter-twister",
+   "name": "DJ TechTools MIDI Fighter Twister",
+   "manufacturer": "DJ TechTools",
+   "model": "MIDI Fighter Twister",
+   "kind": "pads",
+   "port_patterns": [
+    "dj techtools midi fighter twister"
+   ],
+   "file": "maps/dj-techtools-midi-fighter-twister.json",
+   "sha256": "0361b4c17af2022379e62bddcc761b5bd14092e3143a666f8f04dc7e3f3d8eaa",
+   "controls": 100,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-tech-cdj-101",
+   "name": "DJ-Tech CDJ-101",
+   "manufacturer": "DJ-Tech",
+   "model": "CDJ-101",
+   "kind": "controller",
+   "port_patterns": [
+    "dj tech cdj 101",
+    "dj-tech cdj-101"
+   ],
+   "file": "maps/dj-tech-cdj-101.json",
+   "sha256": "3a3243809ef01e07a94dfa683b21aa75a028672e0c6ebd8453f2cab6c03593af",
+   "controls": 14,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-tech-djm-101",
+   "name": "DJ-Tech DJM-101",
+   "manufacturer": "DJ-Tech",
+   "model": "DJM-101",
+   "kind": "controller",
+   "port_patterns": [
+    "dj tech djm 101",
+    "dj-tech djm-101",
+    "djm-101"
+   ],
+   "file": "maps/dj-tech-djm-101.json",
+   "sha256": "430a2d652a791347865774b1468c0416be264efe7f2e61b756028565a5deb645",
+   "controls": 18,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-tech-i-mix-reload",
+   "name": "DJ-Tech i-Mix Reload",
+   "manufacturer": "DJ-Tech",
+   "model": "i-Mix Reload",
+   "kind": "controller",
+   "port_patterns": [
+    "dj tech i mix reload",
+    "dj-tech i-mix reload"
+   ],
+   "file": "maps/dj-tech-i-mix-reload.json",
+   "sha256": "31369e91b09c4003bbf1e5fcc4b72ac83a4293b53a48b23d8b9465c64bea8e6a",
+   "controls": 75,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-tech-kontrol-one",
+   "name": "DJ-Tech Kontrol One",
+   "manufacturer": "DJ-Tech",
+   "model": "Kontrol One",
+   "kind": "controller",
+   "port_patterns": [
+    "dj tech kontrol one",
+    "dj-tech kontrol one",
+    "kontrol1"
+   ],
+   "file": "maps/dj-tech-kontrol-one.json",
+   "sha256": "f90f33c36337c0507b217132d402f59905445cec7fd6b31fe5a93bfb67357ea3",
+   "controls": 132,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-tech-mix-101",
+   "name": "DJ-Tech MIX-101",
+   "manufacturer": "DJ-Tech",
+   "model": "MIX-101",
+   "kind": "controller",
+   "port_patterns": [
+    "dj tech mix 101",
+    "dj-tech mix-101",
+    "mix-101 midi 1"
+   ],
+   "file": "maps/dj-tech-mix-101.json",
+   "sha256": "eb389c3ab2f051675254333df8bf9b87801e79fcf94ab18c538f6d4eecff607b",
+   "controls": 30,
+   "confidence": "community"
+  },
+  {
+   "id": "dj-tech-mixer-one",
+   "name": "DJ-Tech Mixer One",
+   "manufacturer": "DJ-Tech",
+   "model": "Mixer One",
+   "kind": "controller",
+   "port_patterns": [
+    "dj tech mixer one",
+    "dj-tech mixer one",
+    "mixer1"
+   ],
+   "file": "maps/dj-tech-mixer-one.json",
+   "sha256": "f40808cfc01db4351fe2950c08623d62e6fcbfd5aad805694e172110e950ccae",
+   "controls": 50,
+   "confidence": "community"
+  },
+  {
+   "id": "donner-dmk25",
+   "name": "Donner DMK25",
+   "manufacturer": "Donner",
+   "model": "DMK25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "dmk25"
+   ],
+   "file": "maps/donner-dmk25.json",
+   "sha256": "2e93f23f9885f68a9c88dff55f4162abe696d2d9a395fa762673cc623a6d41d4",
+   "controls": 10,
+   "confidence": "community"
+  },
+  {
+   "id": "donner-starrypad",
+   "name": "Donner StarryPad",
+   "manufacturer": "Donner",
+   "model": "StarryPad",
+   "kind": "pads",
+   "port_patterns": [
+    "starrypad"
+   ],
+   "file": "maps/donner-starrypad.json",
+   "sha256": "cd6752272816a2e2033c134f37c616bcb9c83c531fa41dffaf6adc2735fff426",
+   "controls": 9,
+   "confidence": "community"
+  },
+  {
+   "id": "e-mu-xboard-61",
+   "name": "E-MU Xboard 61",
+   "manufacturer": "E-MU",
+   "model": "Xboard 61",
+   "kind": "keyboard",
+   "port_patterns": [
+    "xboard 61",
+    "xboard61"
+   ],
+   "file": "maps/e-mu-xboard-61.json",
+   "sha256": "556f6713e3acc180ca7f54e45167460dba53bc2f1c4d71e25b5a1f5ca132783d",
+   "controls": 29,
+   "confidence": "community"
+  },
+  {
+   "id": "electrix-tweaker",
+   "name": "Electrix Tweaker",
+   "manufacturer": "Electrix",
+   "model": "Tweaker",
+   "kind": "controller",
+   "port_patterns": [
+    "electrix tweaker",
+    "tweaker"
+   ],
+   "file": "maps/electrix-tweaker.json",
+   "sha256": "16333e7bc942349e13bfd88211280ee259ba955e188c993d1c86282e574283fa",
+   "controls": 70,
+   "confidence": "community"
+  },
+  {
+   "id": "evolution-x-session",
+   "name": "Evolution X-Session",
+   "manufacturer": "Evolution",
+   "model": "X-Session",
+   "kind": "controller",
+   "port_patterns": [
+    "evolution x session",
+    "evolution x-session",
+    "evolution xsession"
+   ],
+   "file": "maps/evolution-x-session.json",
+   "sha256": "79a872cf6523d5a7b8a7fcaa3dffac1ebcda6a7c992f5bf89312c20b6fc1329e",
+   "controls": 37,
+   "confidence": "community"
+  },
+  {
+   "id": "faderfox-dj2",
+   "name": "FaderFox DJ2",
+   "manufacturer": "FaderFox",
+   "model": "DJ2",
+   "kind": "controller",
+   "port_patterns": [
+    "faderfox dj2",
+    "faderfoxdj2"
+   ],
+   "file": "maps/faderfox-dj2.json",
+   "sha256": "ea548c89e1eb0912ca1cf4f7027012ff34e527862796112d53451fd1f9b4e050",
+   "controls": 115,
+   "confidence": "community"
+  },
+  {
+   "id": "gemini-cdmp-7000-l",
+   "name": "Gemini CDMP-7000 L",
+   "manufacturer": "Gemini",
+   "model": "CDMP-7000 L",
+   "kind": "controller",
+   "port_patterns": [
+    "gemini cdmp 7000 l",
+    "gemini cdmp-7000 l"
+   ],
+   "file": "maps/gemini-cdmp-7000-l.json",
+   "sha256": "83c71bedf07df705990ef70c9141b8697344790784c60b2b25b42b08aa0b011d",
+   "controls": 50,
+   "confidence": "community"
+  },
+  {
+   "id": "gemini-cdmp-7000-r",
+   "name": "Gemini CDMP-7000 R",
+   "manufacturer": "Gemini",
+   "model": "CDMP-7000 R",
+   "kind": "controller",
+   "port_patterns": [
+    "gemini cdmp 7000 r",
+    "gemini cdmp-7000 r"
+   ],
+   "file": "maps/gemini-cdmp-7000-r.json",
+   "sha256": "03c254411b2ba019d40ade8d9f26972261e69d41c77a85729fc944949cb406ea",
+   "controls": 50,
+   "confidence": "community"
+  },
+  {
+   "id": "gemini-firstmix",
+   "name": "Gemini FirstMix",
+   "manufacturer": "Gemini",
+   "model": "FirstMix",
+   "kind": "controller",
+   "port_patterns": [
+    "firstmix",
+    "gemini firstmix"
+   ],
+   "file": "maps/gemini-firstmix.json",
+   "sha256": "390d9359eb451bd6aa46abb7ddc7f8b761678e47532a8a5198c524374a76b7ba",
+   "controls": 39,
+   "confidence": "community"
+  },
+  {
+   "id": "generic-keyboard",
+   "name": "Generic MIDI keyboard",
+   "manufacturer": "Generic",
+   "model": "Keyboard",
+   "kind": "keyboard",
+   "port_patterns": [
+    "keyboard",
+    "keystation",
+    "oxygen",
+    "launchkey",
+    "keylab",
+    "minilab",
+    "komplete kontrol",
+    "a-series",
+    "v49",
+    "v61",
+    "impact"
+   ],
+   "file": "maps/generic-keyboard.json",
+   "sha256": "17ccca6a97ea372648ed4252cad11346799cabc8db8f965913439f1cf4b097c1",
+   "controls": 5,
+   "confidence": "verified"
+  },
+  {
+   "id": "generic-pads",
+   "name": "Generic pad controller",
+   "manufacturer": "Generic",
+   "model": "Pads",
+   "kind": "pads",
+   "port_patterns": [
+    "mpd",
+    "lpd",
+    "pad",
+    "maschine",
+    "launchpad",
+    "beatstep"
+   ],
+   "file": "maps/generic-pads.json",
+   "sha256": "a4b988b0fd82c7167b63929f8248b0023cbd1268a7d80e634ae6bc56f576b7aa",
+   "controls": 9,
+   "confidence": "verified"
+  },
+  {
+   "id": "hercules-dj-console-4-mx",
+   "name": "Hercules DJ Console 4-Mx",
+   "manufacturer": "Hercules",
+   "model": "DJ Console 4-Mx",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj console 4 mx",
+    "hercules dj console 4-mx"
+   ],
+   "file": "maps/hercules-dj-console-4-mx.json",
+   "sha256": "32fe1787c8347a7dd950b4504f42b54b685f8f72f7ce4cc81a7c79d0db1c5c02",
+   "controls": 184,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-console-mac-edition",
+   "name": "Hercules DJ Console Mac Edition",
+   "manufacturer": "Hercules",
+   "model": "DJ Console Mac Edition",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj console mac edition"
+   ],
+   "file": "maps/hercules-dj-console-mac-edition.json",
+   "sha256": "41675ba4183459aaeb1ba71747f68ca85335bf9d5d01495610ae02f22a0b8191",
+   "controls": 29,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-console-mk2",
+   "name": "Hercules DJ Console Mk2",
+   "manufacturer": "Hercules",
+   "model": "DJ Console Mk2",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj console mk2",
+    "hercules dj console mk2 midi"
+   ],
+   "file": "maps/hercules-dj-console-mk2.json",
+   "sha256": "319275e79a7f27e659fcef5fb94f08b9e92ea022797848c5441ff695bc2cf1f6",
+   "controls": 43,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-console-mk4",
+   "name": "Hercules DJ Console MK4",
+   "manufacturer": "Hercules",
+   "model": "DJ Console MK4",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj console mk4",
+    "hercules dj control mk4 gain v3"
+   ],
+   "file": "maps/hercules-dj-console-mk4.json",
+   "sha256": "619e9bc30a551203060dc352bc7890e4ac4cc2259237a70c9018a879c6ec9bc4",
+   "controls": 55,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-console-rmx",
+   "name": "Hercules DJ Console RMX",
+   "manufacturer": "Hercules",
+   "model": "DJ Console RMX",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj console rmx",
+    "hercules dj console rmx midi"
+   ],
+   "file": "maps/hercules-dj-console-rmx.json",
+   "sha256": "f204c286f04990ae9466d92bd751caba636a0bc5deff1d40d4cfca6d16ebb381",
+   "controls": 55,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-console-rmx-advanced",
+   "name": "Hercules DJ Console RMX Advanced",
+   "manufacturer": "Hercules",
+   "model": "DJ Console RMX Advanced",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj console rmx advanced"
+   ],
+   "file": "maps/hercules-dj-console-rmx-advanced.json",
+   "sha256": "8825a1832670fe0faaf405209e5b005ad71c83203a7d7d19590bb367c6b0e993",
+   "controls": 61,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-console-rmx2",
+   "name": "Hercules DJ Console RMX2",
+   "manufacturer": "Hercules",
+   "model": "DJ Console RMX2",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj console rmx2"
+   ],
+   "file": "maps/hercules-dj-console-rmx2.json",
+   "sha256": "e9c3664a9b64fd776ad174ab962b992e22719d05845173a82429dc19a3ce95e2",
+   "controls": 113,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-control-air",
+   "name": "Hercules DJ Control AIR",
+   "manufacturer": "Hercules",
+   "model": "DJ Control AIR",
+   "kind": "controller",
+   "port_patterns": [
+    "dj control air",
+    "hercules dj control air"
+   ],
+   "file": "maps/hercules-dj-control-air.json",
+   "sha256": "4324d5d0e3f9c8b70e88607b6ef4d224db6fab267f6186c4619193ab50bbd14d",
+   "controls": 68,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-control-instinct",
+   "name": "Hercules DJ Control Instinct",
+   "manufacturer": "Hercules",
+   "model": "DJ Control Instinct",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj control instinct",
+    "hercules djcontrol instinct mid"
+   ],
+   "file": "maps/hercules-dj-control-instinct.json",
+   "sha256": "b5c985212bfbfe354081315df4f1ce9ff7d7c83687dceb0ba8ed840eaecea086",
+   "controls": 105,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-control-mp3",
+   "name": "Hercules DJ Control MP3",
+   "manufacturer": "Hercules",
+   "model": "DJ Control MP3",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj control mp3",
+    "hercules dj control mp3 midi"
+   ],
+   "file": "maps/hercules-dj-control-mp3.json",
+   "sha256": "4b062e15aa1829e148b5a16f706c40ed97bed6d74dbc8149f12f93160ba86489",
+   "controls": 40,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-control-mp3-e2-mp3-le-glow",
+   "name": "Hercules DJ Control MP3 e2 / MP3 LE / Glow",
+   "manufacturer": "Hercules",
+   "model": "DJ Control MP3 e2 / MP3 LE / Glow",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj control mp3 e2",
+    "hercules dj control mp3 e2 / mp3 le / glow",
+    "hercules dj control mp3 e2 mp3 le glow"
+   ],
+   "file": "maps/hercules-dj-control-mp3-e2-mp3-le-glow.json",
+   "sha256": "0f2fc3b39691a4ba4abfef3f07388cc167c83466fa703d0af114f22122c2f3f3",
+   "controls": 55,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-dj-control-steel",
+   "name": "Hercules DJ Control Steel",
+   "manufacturer": "Hercules",
+   "model": "DJ Control Steel",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules dj control steel",
+    "hercules dj control steel midi"
+   ],
+   "file": "maps/hercules-dj-control-steel.json",
+   "sha256": "aab4f9ba9e03d12481318481a9e6ff0deef69030a3867bcc34150bc464e9e7dd",
+   "controls": 71,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-djcontrol-compact",
+   "name": "Hercules DJControl Compact",
+   "manufacturer": "Hercules",
+   "model": "DJControl Compact",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules djcontrol compact"
+   ],
+   "file": "maps/hercules-djcontrol-compact.json",
+   "sha256": "c765dafcbf94451b5a78e6fec3e9525732163200b23c14fa6ab60d675bbb336f",
+   "controls": 78,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-djcontrol-inpulse-200",
+   "name": "Hercules DJControl Inpulse 200",
+   "manufacturer": "Hercules",
+   "model": "DJControl Inpulse 200",
+   "kind": "controller",
+   "port_patterns": [
+    "djcontrol inpulse 200",
+    "hercules djcontrol inpulse 200"
+   ],
+   "file": "maps/hercules-djcontrol-inpulse-200.json",
+   "sha256": "0e39f76f71a4042ae3032ebdc073411a00efeb6364d9bfa73a81ea97eaab346e",
+   "controls": 106,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-djcontrol-inpulse-300",
+   "name": "Hercules DJControl Inpulse 300",
+   "manufacturer": "Hercules",
+   "model": "DJControl Inpulse 300",
+   "kind": "controller",
+   "port_patterns": [
+    "djcontrol inpulse 300",
+    "hercules djcontrol inpulse 300"
+   ],
+   "file": "maps/hercules-djcontrol-inpulse-300.json",
+   "sha256": "2d0b135c28bcab2be4ea9f5e7618ecb73b7dd9a8728260bdd78837c8bf53e686",
+   "controls": 282,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-djcontrol-inpulse-500",
+   "name": "Hercules DJControl Inpulse 500",
+   "manufacturer": "Hercules",
+   "model": "DJControl Inpulse 500",
+   "kind": "controller",
+   "port_patterns": [
+    "djcontrol inpulse 500",
+    "hercules djcontrol inpulse 500"
+   ],
+   "file": "maps/hercules-djcontrol-inpulse-500.json",
+   "sha256": "3579ef0fd1fb583d2834c66947c83f9477817df2204c6402a5eae120a7f06c86",
+   "controls": 328,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-djcontrol-jogvision",
+   "name": "Hercules DJControl Jogvision",
+   "manufacturer": "Hercules",
+   "model": "DJControl Jogvision",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules djcontrol jogvision"
+   ],
+   "file": "maps/hercules-djcontrol-jogvision.json",
+   "sha256": "4f80d6399a981c464bc5b2a3a9f33ad456c3f14142d4845a1cb30fa2549d8ccb",
+   "controls": 136,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-djcontrol-mix",
+   "name": "Hercules DJControl MIX",
+   "manufacturer": "Hercules",
+   "model": "DJControl MIX",
+   "kind": "controller",
+   "port_patterns": [
+    "djcontrol mix",
+    "hercules djcontrol mix"
+   ],
+   "file": "maps/hercules-djcontrol-mix.json",
+   "sha256": "926c7abd2d4da5321c2d57503c7557e290839fe6698339d48f77da1ba229927a",
+   "controls": 87,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-djcontrol-starlight",
+   "name": "Hercules DJControl Starlight",
+   "manufacturer": "Hercules",
+   "model": "DJControl Starlight",
+   "kind": "controller",
+   "port_patterns": [
+    "djcontrol starlight",
+    "hercules djcontrol starlight"
+   ],
+   "file": "maps/hercules-djcontrol-starlight.json",
+   "sha256": "f181a619879fe1e964b471bfa4e0ee767d54f571e49c716facf39011ba0add19",
+   "controls": 89,
+   "confidence": "community"
+  },
+  {
+   "id": "hercules-p32-dj",
+   "name": "Hercules P32 DJ",
+   "manufacturer": "Hercules",
+   "model": "P32 DJ",
+   "kind": "controller",
+   "port_patterns": [
+    "hercules p32 dj"
+   ],
+   "file": "maps/hercules-p32-dj.json",
+   "sha256": "7b497f62173e6f54a8ab72d503e6c613f27d47610c5f11443787d5a86f5519d2",
+   "controls": 268,
+   "confidence": "community"
+  },
+  {
+   "id": "icon-icontrols",
+   "name": "Icon iControls",
+   "manufacturer": "Icon",
+   "model": "iControls",
+   "kind": "controller",
+   "port_patterns": [
+    "icon icontrols",
+    "icon-icontrols"
+   ],
+   "file": "maps/icon-icontrols.json",
+   "sha256": "69d06c36e8f1e737afc764895484424991d193ca1df1bfe7235bed0461603079",
+   "controls": 33,
+   "confidence": "community"
+  },
+  {
+   "id": "icon-p1-nano-midi-1",
+   "name": "Icon P1-Nano MIDI 1",
+   "manufacturer": "Icon",
+   "model": "P1-Nano MIDI 1",
+   "kind": "controller",
+   "port_patterns": [
+    "icon p1 nano midi 1",
+    "icon p1-nano midi 1",
+    "icon-p1nano"
+   ],
+   "file": "maps/icon-p1-nano-midi-1.json",
+   "sha256": "f1cd153511b9f98970d41c98a89d0c879f0174e3c5bca5f327b5456202570371",
+   "controls": 71,
+   "confidence": "community"
+  },
+  {
+   "id": "intech-tek2",
+   "name": "Intech TEK2",
+   "manufacturer": "Intech",
+   "model": "TEK2",
+   "kind": "controller",
+   "port_patterns": [
+    "intech tek2",
+    "tek2"
+   ],
+   "file": "maps/intech-tek2.json",
+   "sha256": "8c4a59e362870833601e2368abc5704c3555d99ea7402bef75c8f8d9591b3b29",
+   "controls": 8,
+   "confidence": "community"
+  },
+  {
+   "id": "ion-discover-dj",
+   "name": "Ion Discover DJ",
+   "manufacturer": "Ion",
+   "model": "Discover DJ",
+   "kind": "controller",
+   "port_patterns": [
+    "ion discover dj"
+   ],
+   "file": "maps/ion-discover-dj.json",
+   "sha256": "f6d157811f1643c5de002bda997b0bca5af359d9c4f8fb1f2d026b9eb94eee57",
+   "controls": 45,
+   "confidence": "community"
+  },
+  {
+   "id": "ion-discover-dj-pro",
+   "name": "Ion Discover DJ Pro",
+   "manufacturer": "Ion",
+   "model": "Discover DJ Pro",
+   "kind": "controller",
+   "port_patterns": [
+    "discover dj pro midi 1",
+    "ion discover dj pro"
+   ],
+   "file": "maps/ion-discover-dj-pro.json",
+   "sha256": "d358fd31b951d7350a43af6f0214232f21f75d5e7465669ce316f513b4ec716c",
+   "controls": 56,
+   "confidence": "community"
+  },
+  {
+   "id": "keith-mcmillen-instruments-quneo",
+   "name": "Keith McMillen Instruments QuNeo",
+   "manufacturer": "Keith",
+   "model": "McMillen Instruments QuNeo",
+   "kind": "controller",
+   "port_patterns": [
+    "keith mcmillen instruments quneo",
+    "quneo"
+   ],
+   "file": "maps/keith-mcmillen-instruments-quneo.json",
+   "sha256": "4c20eecad4d4a9dfd58f87abb9b365d1a01587b65abacedb27ea8e7823b861f3",
+   "controls": 364,
+   "confidence": "community"
+  },
+  {
+   "id": "kontrol-dj-kdj500",
+   "name": "Kontrol DJ KDJ500",
+   "manufacturer": "Kontrol",
+   "model": "DJ KDJ500",
+   "kind": "controller",
+   "port_patterns": [
+    "kdj500",
+    "kontrol dj kdj500"
+   ],
+   "file": "maps/kontrol-dj-kdj500.json",
+   "sha256": "b883146438cb5834d66350c1ed902b18f36c98ac71067cc27d2412205675b6df",
+   "controls": 27,
+   "confidence": "community"
+  },
+  {
+   "id": "korg-kaoss-dj",
+   "name": "Korg KAOSS DJ",
+   "manufacturer": "Korg",
+   "model": "KAOSS DJ",
+   "kind": "controller",
+   "port_patterns": [
+    "korg kaoss dj"
+   ],
+   "file": "maps/korg-kaoss-dj.json",
+   "sha256": "d16f5799065a6f31cc6ba723db66d187be600d0131dbdf92857ea64df17d83bb",
+   "controls": 82,
+   "confidence": "community"
+  },
+  {
+   "id": "korg-nanokey2",
+   "name": "Korg nanoKEY2",
+   "manufacturer": "Korg",
+   "model": "nanoKEY2",
+   "kind": "keyboard",
+   "port_patterns": [
+    "nanokey2",
+    "nanokey 2"
+   ],
+   "file": "maps/korg-nanokey2.json",
+   "sha256": "2d451bf4d55d1c650e1e7e4ebda3944189f7a87ddc475b37f30475cfc855c51e",
+   "controls": 4,
+   "confidence": "unverified"
+  },
+  {
+   "id": "korg-nanokontrol",
+   "name": "Korg nanoKONTROL",
+   "manufacturer": "Korg",
+   "model": "nanoKONTROL",
+   "kind": "controller",
+   "port_patterns": [
+    "korg nanokontrol",
+    "nanokontrol midi 1"
+   ],
+   "file": "maps/korg-nanokontrol.json",
+   "sha256": "784f0495306977d8942dd3726912b3f0fea9ded662868d4b6e223857d7ce79c4",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "korg-nanokontrol-studio",
+   "name": "Korg nanoKONTROL Studio",
+   "manufacturer": "Korg",
+   "model": "nanoKONTROL Studio",
+   "kind": "surface",
+   "port_patterns": [
+    "nanokontrol studio"
+   ],
+   "file": "maps/korg-nanokontrol-studio.json",
+   "sha256": "9aa3dad297fe2e93125d40b084835b7fe1a860888e40e8a6c36fc32ce2da5295",
+   "controls": 62,
+   "confidence": "community"
+  },
+  {
+   "id": "korg-nanokontrol2",
+   "name": "Korg nanoKONTROL2",
+   "manufacturer": "Korg",
+   "model": "nanoKONTROL2",
+   "kind": "controller",
+   "port_patterns": [
+    "korg nanokontrol2",
+    "nk2"
+   ],
+   "file": "maps/korg-nanokontrol2.json",
+   "sha256": "020f32d4923940d4ff6c145b4ba6b8a271770eeee9467c7c84b2c0193bf8b9a6",
+   "controls": 51,
+   "confidence": "community"
+  },
+  {
+   "id": "korg-nanopad2",
+   "name": "Korg nanoPAD2",
+   "manufacturer": "Korg",
+   "model": "nanoPAD2",
+   "kind": "pads",
+   "port_patterns": [
+    "korg nanopad2",
+    "nanopad2"
+   ],
+   "file": "maps/korg-nanopad2.json",
+   "sha256": "115de60b433baa595e26aa0d3e95e0e43f0b971ac59f423ca73823bad19f0d7f",
+   "controls": 86,
+   "confidence": "community"
+  },
+  {
+   "id": "korg-taktile",
+   "name": "Korg Taktile",
+   "manufacturer": "Korg",
+   "model": "Taktile",
+   "kind": "keyboard",
+   "port_patterns": [
+    "taktile"
+   ],
+   "file": "maps/korg-taktile.json",
+   "sha256": "4770e19686d579e276976686162df79099c28f1365f140be4a2437bc6db78bf0",
+   "controls": 55,
+   "confidence": "community"
+  },
+  {
+   "id": "laudio-easycontrol-9",
+   "name": "LAudio EASYCONTROL.9",
+   "manufacturer": "LAudio",
+   "model": "EASYCONTROL.9",
+   "kind": "surface",
+   "port_patterns": [
+    "easycontrol"
+   ],
+   "file": "maps/laudio-easycontrol-9.json",
+   "sha256": "3f39ccb1222f0b559cc8804d336995ba81d174520c2509f31df0ed8415c42929",
+   "controls": 33,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-axiom-25",
+   "name": "M-Audio Axiom 25",
+   "manufacturer": "M-Audio",
+   "model": "Axiom 25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "axiom 25"
+   ],
+   "file": "maps/m-audio-axiom-25.json",
+   "sha256": "c4811d47aaba788ad90a48d17e04ca702f6f7aa07b0f14d2c05d370de17ec8da",
+   "controls": 18,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-axiom-49-mkii",
+   "name": "M-Audio Axiom 49 MkII",
+   "manufacturer": "M-Audio",
+   "model": "Axiom 49 MkII",
+   "kind": "keyboard",
+   "port_patterns": [
+    "axiom 49 mkii",
+    "axiom 49 mk2"
+   ],
+   "file": "maps/m-audio-axiom-49-mkii.json",
+   "sha256": "b801833621408a44276a0850a2d50924223ebc219b2686975c1d7e0a5a0156cd",
+   "controls": 27,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-axiom-61",
+   "name": "M-Audio Axiom 61",
+   "manufacturer": "M-Audio",
+   "model": "Axiom 61",
+   "kind": "keyboard",
+   "port_patterns": [
+    "axiom 61"
+   ],
+   "file": "maps/m-audio-axiom-61.json",
+   "sha256": "d58616710690930948c9a3139a0de6afc3a7a80d3fce387c29cac8cf9c39ead4",
+   "controls": 27,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-axiom-air-25",
+   "name": "M-Audio Axiom Air 25",
+   "manufacturer": "M-Audio",
+   "model": "Axiom Air 25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "axiom air 25"
+   ],
+   "file": "maps/m-audio-axiom-air-25.json",
+   "sha256": "1ab48c9b78b0372f7d3ebdc2f02c9a2561bdfa184ab13061f2fc0a46a6b11529",
+   "controls": 10,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-axiom-air-mini-32",
+   "name": "M-Audio Axiom AIR Mini 32",
+   "manufacturer": "M-Audio",
+   "model": "Axiom AIR Mini 32",
+   "kind": "keyboard",
+   "port_patterns": [
+    "axiom air mini 32"
+   ],
+   "file": "maps/m-audio-axiom-air-mini-32.json",
+   "sha256": "5c79c0730397c8e7dc1ceb366c5bb44adc40f16e3acfa78cb4b18c9f6c9ae92a",
+   "controls": 19,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-keystation-88",
+   "name": "M-Audio Keystation 88",
+   "manufacturer": "M-Audio",
+   "model": "Keystation 88",
+   "kind": "keyboard",
+   "port_patterns": [
+    "keystation 88"
+   ],
+   "file": "maps/m-audio-keystation-88.json",
+   "sha256": "a36e77967c890f7d34424087ec12a523d66a1abf4baf8be269a6e42b3169a326",
+   "controls": 12,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-oxygen-25",
+   "name": "M-Audio Oxygen 25",
+   "manufacturer": "M-Audio",
+   "model": "Oxygen 25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "oxygen 25"
+   ],
+   "file": "maps/m-audio-oxygen-25.json",
+   "sha256": "e3542343a8cd7e5c133baaab4e3790f1e144cd5e7552f7eafa2e5e36a112db1a",
+   "controls": 10,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-oxygen-49",
+   "name": "M-Audio Oxygen 49",
+   "manufacturer": "M-Audio",
+   "model": "Oxygen 49",
+   "kind": "keyboard",
+   "port_patterns": [
+    "oxygen 49"
+   ],
+   "file": "maps/m-audio-oxygen-49.json",
+   "sha256": "87c016371a37040b52c874f120596df24925ed76e358cda2c623ab1e4a910de0",
+   "controls": 36,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-oxygen-61-v3",
+   "name": "M-Audio Oxygen 61 v3",
+   "manufacturer": "M-Audio",
+   "model": "Oxygen 61 v3",
+   "kind": "keyboard",
+   "port_patterns": [
+    "oxygen 61"
+   ],
+   "file": "maps/m-audio-oxygen-61-v3.json",
+   "sha256": "c3d23ad3c3581a3b4c64717a1ca34d811df74cd9a45c9037152ed5a8d2484619",
+   "controls": 27,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-oxygen-8-v2",
+   "name": "M-Audio Oxygen 8 v2",
+   "manufacturer": "M-Audio",
+   "model": "Oxygen 8 v2",
+   "kind": "keyboard",
+   "port_patterns": [
+    "oxygen 8"
+   ],
+   "file": "maps/m-audio-oxygen-8-v2.json",
+   "sha256": "9920af422b7d94af235f529fdb79cff59614228799bb07832ae07b2db24e9ea8",
+   "controls": 42,
+   "confidence": "community"
+  },
+  {
+   "id": "m-audio-x-session-pro",
+   "name": "M-Audio X-Session Pro",
+   "manufacturer": "M-Audio",
+   "model": "X-Session Pro",
+   "kind": "controller",
+   "port_patterns": [
+    "m audio x session pro",
+    "m-audio x-session pro",
+    "m-audio xsession pro"
+   ],
+   "file": "maps/m-audio-x-session-pro.json",
+   "sha256": "c985f39d65214bcf65aec70c9d585873f13496eb521cdccba905eabdd8f8ad96",
+   "controls": 37,
+   "confidence": "community"
+  },
+  {
+   "id": "m-vave-smc-mixer",
+   "name": "M-Vave SMC-Mixer",
+   "manufacturer": "M-Vave",
+   "model": "SMC-Mixer",
+   "kind": "controller",
+   "port_patterns": [
+    "m vave smc mixer",
+    "m-vave smc-mixer",
+    "mvave-smc-mixer"
+   ],
+   "file": "maps/m-vave-smc-mixer.json",
+   "sha256": "108bcbd1b211a012457f3669ec92dbfae3c3bd6503b561281775ca38c74efd78",
+   "controls": 51,
+   "confidence": "community"
+  },
+  {
+   "id": "m-vave-smk-25-ii",
+   "name": "M-Vave SMK-25 II",
+   "manufacturer": "M-Vave",
+   "model": "SMK-25 II",
+   "kind": "controller",
+   "port_patterns": [
+    "m vave smk 25 ii",
+    "m-vave smk-25 ii",
+    "mvave-smk-25-ii"
+   ],
+   "file": "maps/m-vave-smk-25-ii.json",
+   "sha256": "dd8cc42a1949de81770a5a0fb7eeba071741dbb3a9c3c0576a30076c363deae2",
+   "controls": 25,
+   "confidence": "community"
+  },
+  {
+   "id": "midi-keyboard",
+   "name": "MIDI Keyboard",
+   "manufacturer": "MIDI",
+   "model": "Keyboard",
+   "kind": "keyboard",
+   "port_patterns": [
+    "midi keyboard",
+    "midi-keyboard"
+   ],
+   "file": "maps/midi-keyboard.json",
+   "sha256": "c542d7971e1db226468f79e9893e0b88291956ad5454043d626e3254ec46fe2c",
+   "controls": 41,
+   "confidence": "community"
+  },
+  {
+   "id": "miditech-midicontrol",
+   "name": "MidiTech MidiControl",
+   "manufacturer": "MidiTech",
+   "model": "MidiControl",
+   "kind": "controller",
+   "port_patterns": [
+    "miditech midicontrol",
+    "miditech-midicontrol"
+   ],
+   "file": "maps/miditech-midicontrol.json",
+   "sha256": "36562c480225e8e51a66177cd9f47847bc8666bb8a39a88c4caef4aead6f99fd",
+   "controls": 59,
+   "confidence": "community"
+  },
+  {
+   "id": "mixman-dm2-linux",
+   "name": "Mixman DM2 (Linux)",
+   "manufacturer": "Mixman",
+   "model": "DM2 (Linux)",
+   "kind": "controller",
+   "port_patterns": [
+    "mixman dm2 (linux)",
+    "mixman dm2 linux"
+   ],
+   "file": "maps/mixman-dm2-linux.json",
+   "sha256": "01c3ed873d99df45b0e8344d6051c0671538039bdb1b55d452ed9b2228779e5e",
+   "controls": 50,
+   "confidence": "community"
+  },
+  {
+   "id": "mixman-dm2-os-x",
+   "name": "Mixman DM2 (OS X)",
+   "manufacturer": "Mixman",
+   "model": "DM2 (OS X)",
+   "kind": "controller",
+   "port_patterns": [
+    "mixman dm2",
+    "mixman dm2 (os x)",
+    "mixman dm2 os x"
+   ],
+   "file": "maps/mixman-dm2-os-x.json",
+   "sha256": "779562c8f52ce5ddc3432cc7b8834335075a77a41a4b06044bdb4a9dfaae3384",
+   "controls": 35,
+   "confidence": "community"
+  },
+  {
+   "id": "mixman-dm2-windows",
+   "name": "Mixman DM2 (Windows)",
+   "manufacturer": "Mixman",
+   "model": "DM2 (Windows)",
+   "kind": "controller",
+   "port_patterns": [
+    "mixman dm2 (windows)",
+    "mixman dm2 windows"
+   ],
+   "file": "maps/mixman-dm2-windows.json",
+   "sha256": "f3a0ebe04ce58e65188935f52b7b7c1485ea9dd71483f668b588f143e2226d30",
+   "controls": 43,
+   "confidence": "community"
+  },
+  {
+   "id": "mixvibes-u-mix-control-2",
+   "name": "MixVibes U-Mix Control 2",
+   "manufacturer": "MixVibes",
+   "model": "U-Mix Control 2",
+   "kind": "controller",
+   "port_patterns": [
+    "mixvibes u mix control 2",
+    "mixvibes u-mix control 2",
+    "mixvibes u-mix control 2 midi 1"
+   ],
+   "file": "maps/mixvibes-u-mix-control-2.json",
+   "sha256": "7d7a8db0305937d679557fac4d7e726609fd8a076b95698625429aad1a78b324",
+   "controls": 78,
+   "confidence": "community"
+  },
+  {
+   "id": "mixvibes-u-mix-control-pro-2",
+   "name": "MixVibes U-Mix Control Pro 2",
+   "manufacturer": "MixVibes",
+   "model": "U-Mix Control Pro 2",
+   "kind": "controller",
+   "port_patterns": [
+    "mixvibes u mix control pro 2",
+    "mixvibes u-mix control pro 2"
+   ],
+   "file": "maps/mixvibes-u-mix-control-pro-2.json",
+   "sha256": "6fe6882733351f87a99b6a86c03a41de1041d5fa132269f626302ab265a12650",
+   "controls": 63,
+   "confidence": "community"
+  },
+  {
+   "id": "native-instruments-traktor-kontrol-x1",
+   "name": "Native Instruments Traktor Kontrol X1",
+   "manufacturer": "Native Instruments",
+   "model": "Traktor Kontrol X1",
+   "kind": "controller",
+   "port_patterns": [
+    "kontrolx1",
+    "native instruments traktor kontrol x1"
+   ],
+   "file": "maps/native-instruments-traktor-kontrol-x1.json",
+   "sha256": "cbdefab63bc1b36b89980728222b4428dcb23bb56e2ef5980d7fdaac48462e7d",
+   "controls": 88,
+   "confidence": "community"
+  },
+  {
+   "id": "nektar-impact-gx",
+   "name": "Nektar Impact GX",
+   "manufacturer": "Nektar",
+   "model": "Impact GX",
+   "kind": "keyboard",
+   "port_patterns": [
+    "impact gx"
+   ],
+   "file": "maps/nektar-impact-gx.json",
+   "sha256": "77b75382c2163c8a0cc405d50967ac3f0b7dad2eb6475169516555300a161927",
+   "controls": 19,
+   "confidence": "community"
+  },
+  {
+   "id": "nektar-impact-lx",
+   "name": "Nektar Impact LX",
+   "manufacturer": "Nektar",
+   "model": "Impact LX",
+   "kind": "keyboard",
+   "port_patterns": [
+    "impact lx"
+   ],
+   "file": "maps/nektar-impact-lx.json",
+   "sha256": "d428e78e62191f90b3df3426e59c7541788a4af1e6431393387181063271bedd",
+   "controls": 47,
+   "confidence": "community"
+  },
+  {
+   "id": "nektar-panorama",
+   "name": "Nektar Panorama",
+   "manufacturer": "Nektar",
+   "model": "Panorama",
+   "kind": "keyboard",
+   "port_patterns": [
+    "panorama"
+   ],
+   "file": "maps/nektar-panorama.json",
+   "sha256": "f5e3056d7c0f2a3c03af2d96615fcce23c039009c14815358e6e585d79cfcf45",
+   "controls": 48,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-dicer",
+   "name": "Novation Dicer",
+   "manufacturer": "Novation",
+   "model": "Dicer",
+   "kind": "controller",
+   "port_patterns": [
+    "dicer novation dicer",
+    "novation dicer"
+   ],
+   "file": "maps/novation-dicer.json",
+   "sha256": "36ca7e3c974ba58f0cbd3f33595a1eca16e7c0ad224a37238dff92df9759df43",
+   "controls": 60,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-impulse-49",
+   "name": "Novation Impulse 49",
+   "manufacturer": "Novation",
+   "model": "Impulse 49",
+   "kind": "keyboard",
+   "port_patterns": [
+    "impulse 49"
+   ],
+   "file": "maps/novation-impulse-49.json",
+   "sha256": "b3450ecfada003c6ce5f7d81d4a4f1e90eba531050e52461e874e883350c0fc4",
+   "controls": 27,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-impulse-61",
+   "name": "Novation Impulse 61",
+   "manufacturer": "Novation",
+   "model": "Impulse 61",
+   "kind": "keyboard",
+   "port_patterns": [
+    "impulse 61"
+   ],
+   "file": "maps/novation-impulse-61.json",
+   "sha256": "a7c2158811510620546e7517b2213804096af9efb9639f3d5e0d5312bce7258d",
+   "controls": 36,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launch-control-xl-3",
+   "name": "Novation Launch Control XL 3",
+   "manufacturer": "Novation",
+   "model": "Launch Control XL 3",
+   "kind": "surface",
+   "port_patterns": [
+    "launch control xl 3",
+    "lcxl3",
+    "lcxl 3"
+   ],
+   "file": "maps/novation-launch-control-xl-3.json",
+   "sha256": "010fdb1dc8307b0c6651124d8e81565383c03a6ee3261b65805d1fab3071df5d",
+   "controls": 48,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launch-control-xl-mk2",
+   "name": "Novation Launch Control XL mk2",
+   "manufacturer": "Novation",
+   "model": "Launch Control XL mk2",
+   "kind": "surface",
+   "port_patterns": [
+    "launch control xl mk2",
+    "launch control xl"
+   ],
+   "file": "maps/novation-launch-control-xl-mk2.json",
+   "sha256": "d2b11a96eea2546988a847e95f94c8763b4f85f4aacae8af9e83024456c660b4",
+   "controls": 56,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launchkey-25",
+   "name": "Novation Launchkey 25",
+   "manufacturer": "Novation",
+   "model": "Launchkey 25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "launchkey 25"
+   ],
+   "file": "maps/novation-launchkey-25.json",
+   "sha256": "0d3c53e9250af4d94befb7732adf9565e905b73f6715158b7cbd898efe7bb180",
+   "controls": 12,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launchkey-25-mk4",
+   "name": "Novation Launchkey 25 MK4",
+   "manufacturer": "Novation",
+   "model": "Launchkey 25 MK4",
+   "kind": "keyboard",
+   "port_patterns": [
+    "launchkey 25 mk4",
+    "launchkey mk4 25"
+   ],
+   "file": "maps/novation-launchkey-25-mk4.json",
+   "sha256": "2a39b3305261102b2260ff130583edb421319c40183372e3322aad6361b65f46",
+   "controls": 28,
+   "confidence": "unverified"
+  },
+  {
+   "id": "novation-launchkey-37-mk4",
+   "name": "Novation Launchkey 37 MK4",
+   "manufacturer": "Novation",
+   "model": "Launchkey 37 MK4",
+   "kind": "keyboard",
+   "port_patterns": [
+    "launchkey 37 mk4",
+    "launchkey mk4 37"
+   ],
+   "file": "maps/novation-launchkey-37-mk4.json",
+   "sha256": "120c2c03acd612bd02ab028f2a061db7b617e5f96be19e0f4ea7db36c2062154",
+   "controls": 28,
+   "confidence": "unverified"
+  },
+  {
+   "id": "novation-launchkey-49",
+   "name": "Novation Launchkey 49",
+   "manufacturer": "Novation",
+   "model": "Launchkey 49",
+   "kind": "keyboard",
+   "port_patterns": [
+    "launchkey 49"
+   ],
+   "file": "maps/novation-launchkey-49.json",
+   "sha256": "1e0defb32a24781f44e783dbcc249891f77b588b502841faa29c88175c2ea579",
+   "controls": 40,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launchkey-mini-mk3",
+   "name": "Novation Launchkey Mini MK3",
+   "manufacturer": "Novation",
+   "model": "Launchkey Mini MK3",
+   "kind": "keyboard",
+   "port_patterns": [
+    "launchkey mini mk3",
+    "launchkey mini mkiii"
+   ],
+   "file": "maps/novation-launchkey-mini-mk3.json",
+   "sha256": "8f9a5c72a487454640bb078ebae9622cd958a3d08366f90719633b57a668c03b",
+   "controls": 27,
+   "confidence": "unverified"
+  },
+  {
+   "id": "novation-launchpad",
+   "name": "Novation Launchpad",
+   "manufacturer": "Novation",
+   "model": "Launchpad",
+   "kind": "pads",
+   "port_patterns": [
+    "novation launchpad"
+   ],
+   "file": "maps/novation-launchpad.json",
+   "sha256": "b61f6f9f46ced8921d45177ff0633ac7df9a9c313539b42aa013fa405ec4071e",
+   "controls": 80,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launchpad-mini",
+   "name": "Novation Launchpad Mini",
+   "manufacturer": "Novation",
+   "model": "Launchpad Mini",
+   "kind": "pads",
+   "port_patterns": [
+    "novation launchpad mini"
+   ],
+   "file": "maps/novation-launchpad-mini.json",
+   "sha256": "f4e9974a93d42f35dfdd613e4e322255a41b016642b12026470c8ba269aadc5e",
+   "controls": 80,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launchpad-mini-mk3",
+   "name": "Novation Launchpad Mini MK3",
+   "manufacturer": "Novation",
+   "model": "Launchpad Mini MK3",
+   "kind": "pads",
+   "port_patterns": [
+    "novation launchpad mini mk3"
+   ],
+   "file": "maps/novation-launchpad-mini-mk3.json",
+   "sha256": "e804073fc4bbc5e62ae45c39e0d51cc33a9694c5889f9a9222bae80461f4cce4",
+   "controls": 80,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launchpad-mk2",
+   "name": "Novation Launchpad MK2",
+   "manufacturer": "Novation",
+   "model": "Launchpad MK2",
+   "kind": "pads",
+   "port_patterns": [
+    "novation launchpad mk2"
+   ],
+   "file": "maps/novation-launchpad-mk2.json",
+   "sha256": "bb4d068357fa14b5559a941aff16fab00c44055b97f98b3065fe7fd23a5f7115",
+   "controls": 80,
+   "confidence": "community"
+  },
+  {
+   "id": "novation-launchpad-pro-mk3",
+   "name": "Novation Launchpad Pro MK3",
+   "manufacturer": "Novation",
+   "model": "Launchpad Pro MK3",
+   "kind": "pads",
+   "port_patterns": [
+    "launchpad pro mk3",
+    "lppromk3"
+   ],
+   "file": "maps/novation-launchpad-pro-mk3.json",
+   "sha256": "5a3124f3e23d1d5fc270ed183ffebcdd682a2c7d777a5120a3b0e0911b586ae7",
+   "controls": 105,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-dj2go",
+   "name": "Numark DJ2Go",
+   "manufacturer": "Numark",
+   "model": "DJ2Go",
+   "kind": "controller",
+   "port_patterns": [
+    "numark dj2go",
+    "numark dj2go midi 1"
+   ],
+   "file": "maps/numark-dj2go.json",
+   "sha256": "dfbe4031ed683a9e96f738fa13a351220c1c861f04b82b523a577e140a49db9f",
+   "controls": 34,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-dj2go2-touch",
+   "name": "Numark DJ2GO2 Touch",
+   "manufacturer": "Numark",
+   "model": "DJ2GO2 Touch",
+   "kind": "controller",
+   "port_patterns": [
+    "numark dj2go2 touch"
+   ],
+   "file": "maps/numark-dj2go2-touch.json",
+   "sha256": "f53f803d66c216129c39e92fd59287a2e61e716ffc8a3665594beae29aac2b32",
+   "controls": 116,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-idj-live-ii",
+   "name": "Numark iDJ Live II",
+   "manufacturer": "Numark",
+   "model": "iDJ Live II",
+   "kind": "controller",
+   "port_patterns": [
+    "numark idj live ii"
+   ],
+   "file": "maps/numark-idj-live-ii.json",
+   "sha256": "0c6c62ae6ecc6cf0747af21003465a81254f8983e842c5764464042bd9738f40",
+   "controls": 43,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixstream-pro",
+   "name": "Numark Mixstream Pro",
+   "manufacturer": "Numark",
+   "model": "Mixstream Pro",
+   "kind": "controller",
+   "port_patterns": [
+    "mixstreampro",
+    "numark mixstream pro"
+   ],
+   "file": "maps/numark-mixstream-pro.json",
+   "sha256": "2384b8bb50219bf958772a0aececdfe41905c8433848df04a54bf6e9b9f61363",
+   "controls": 74,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixtrack",
+   "name": "Numark MIXTRACK",
+   "manufacturer": "Numark",
+   "model": "MIXTRACK",
+   "kind": "controller",
+   "port_patterns": [
+    "numark mix track midi 1",
+    "numark mixtrack"
+   ],
+   "file": "maps/numark-mixtrack.json",
+   "sha256": "4ea2ac15ef2f72637228786a9fc990ac8970324fe8178d92d7c998deb34bf11a",
+   "controls": 62,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixtrack-pro-3",
+   "name": "Numark Mixtrack (Pro) 3",
+   "manufacturer": "Numark",
+   "model": "Mixtrack (Pro) 3",
+   "kind": "controller",
+   "port_patterns": [
+    "mixtrack3",
+    "numark mixtrack (pro) 3",
+    "numark mixtrack pro 3"
+   ],
+   "file": "maps/numark-mixtrack-pro-3.json",
+   "sha256": "f4679bc44d4f9c922c54932deb37dc788c8b77e526a742628871220b4e6820f4",
+   "controls": 92,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixtrack-pro-ii",
+   "name": "Numark MixTrack (Pro) II",
+   "manufacturer": "Numark",
+   "model": "MixTrack (Pro) II",
+   "kind": "controller",
+   "port_patterns": [
+    "numark mixtrack (pro) ii",
+    "numark mixtrack pro ii"
+   ],
+   "file": "maps/numark-mixtrack-pro-ii.json",
+   "sha256": "a7a9379edf034348632a16e8c14c5ca8c4824d65107a963e924c78d80394cb90",
+   "controls": 83,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixtrack-platinum",
+   "name": "Numark Mixtrack Platinum",
+   "manufacturer": "Numark",
+   "model": "Mixtrack Platinum",
+   "kind": "controller",
+   "port_patterns": [
+    "numark mixtrack platinum"
+   ],
+   "file": "maps/numark-mixtrack-platinum.json",
+   "sha256": "8359f44e5b0009ec5b25eb82e2be71c03d4ea8f4b755878f00fb14b3ac898511",
+   "controls": 237,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixtrack-platinum-fx",
+   "name": "Numark Mixtrack Platinum FX",
+   "manufacturer": "Numark",
+   "model": "Mixtrack Platinum FX",
+   "kind": "controller",
+   "port_patterns": [
+    "numark mixtrack platinum fx"
+   ],
+   "file": "maps/numark-mixtrack-platinum-fx.json",
+   "sha256": "1ec503ee3b1d868a8bb0b61330490d1c3974c377f8f27252e96d98faebda5c86",
+   "controls": 421,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixtrack-pro",
+   "name": "Numark MixTrack Pro",
+   "manufacturer": "Numark",
+   "model": "MixTrack Pro",
+   "kind": "controller",
+   "port_patterns": [
+    "numark mix track pro midi 1",
+    "numark mixtrack pro"
+   ],
+   "file": "maps/numark-mixtrack-pro.json",
+   "sha256": "a7bd53195738b0c63d26ba1f467d4424c4767423f110fe3ab0141ec3ad4bfd71",
+   "controls": 65,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-mixtrack-pro-fx",
+   "name": "Numark Mixtrack Pro FX",
+   "manufacturer": "Numark",
+   "model": "Mixtrack Pro FX",
+   "kind": "controller",
+   "port_patterns": [
+    "numark mixtrack pro fx"
+   ],
+   "file": "maps/numark-mixtrack-pro-fx.json",
+   "sha256": "36c070b2960fce21af32ead7638b451a9cd96215d8b690274ceb6da1e0734101",
+   "controls": 225,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-n4",
+   "name": "Numark N4",
+   "manufacturer": "Numark",
+   "model": "N4",
+   "kind": "controller",
+   "port_patterns": [
+    "n4 midi 1",
+    "numark n4"
+   ],
+   "file": "maps/numark-n4.json",
+   "sha256": "6d5af5a1fdf4d6762ab7cf550cd71d33ef6564a195b8b0b5d400ed3e03ce2cc4",
+   "controls": 262,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-ns4fx",
+   "name": "Numark NS4FX",
+   "manufacturer": "Numark",
+   "model": "NS4FX",
+   "kind": "controller",
+   "port_patterns": [
+    "ns4fx",
+    "numark ns4fx"
+   ],
+   "file": "maps/numark-ns4fx.json",
+   "sha256": "71e60035f5535f297fdcf2b2b16375c94a599eff823fedf0e0ec2cb302d2a7cc",
+   "controls": 361,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-ns6ii",
+   "name": "Numark NS6II",
+   "manufacturer": "Numark",
+   "model": "NS6II",
+   "kind": "controller",
+   "port_patterns": [
+    "ns6",
+    "numark ns6ii"
+   ],
+   "file": "maps/numark-ns6ii.json",
+   "sha256": "3399faf5058b79279d57605ada3281d7820323d1ef3b8a1a7abae568fc4ca48b",
+   "controls": 548,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-ns7",
+   "name": "Numark NS7",
+   "manufacturer": "Numark",
+   "model": "NS7",
+   "kind": "controller",
+   "port_patterns": [
+    "numark ns7",
+    "numark ns7 midi"
+   ],
+   "file": "maps/numark-ns7.json",
+   "sha256": "be2479ca442083d14d4e3b4efb6c919c931d67ed55e7ad203f84b8166520967a",
+   "controls": 58,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-omni-control",
+   "name": "Numark Omni Control",
+   "manufacturer": "Numark",
+   "model": "Omni Control",
+   "kind": "controller",
+   "port_patterns": [
+    "numark omni control",
+    "numark omni control midi"
+   ],
+   "file": "maps/numark-omni-control.json",
+   "sha256": "ceac2dfeb8a9ce99ffd89d4ce51b3b61cbb7fe5a6e9ad75a170517897757885f",
+   "controls": 65,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-party-mix",
+   "name": "Numark Party Mix",
+   "manufacturer": "Numark",
+   "model": "Party Mix",
+   "kind": "controller",
+   "port_patterns": [
+    "numark party mix"
+   ],
+   "file": "maps/numark-party-mix.json",
+   "sha256": "c119d84afdc6a816989d189ac165af721fdfbe19239fbd2592bd191270d1b2f8",
+   "controls": 63,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-scratch",
+   "name": "Numark Scratch",
+   "manufacturer": "Numark",
+   "model": "Scratch",
+   "kind": "controller",
+   "port_patterns": [
+    "numark scratch",
+    "numark-scratch"
+   ],
+   "file": "maps/numark-scratch.json",
+   "sha256": "3514e09119dc234c083edb2390f58618431354f6950de087e01cdba2f79784e8",
+   "controls": 95,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-total-control",
+   "name": "Numark Total Control",
+   "manufacturer": "Numark",
+   "model": "Total Control",
+   "kind": "controller",
+   "port_patterns": [
+    "numark total control",
+    "totaltrack control"
+   ],
+   "file": "maps/numark-total-control.json",
+   "sha256": "1215df28fcc6347192fcb76591d1d2baceefc7555165ce21f4da5d05966ed4e2",
+   "controls": 65,
+   "confidence": "community"
+  },
+  {
+   "id": "numark-v7",
+   "name": "Numark V7",
+   "manufacturer": "Numark",
+   "model": "V7",
+   "kind": "controller",
+   "port_patterns": [
+    "numark v7"
+   ],
+   "file": "maps/numark-v7.json",
+   "sha256": "e71ac2fe7a5ba461f97a2c426b7593b24cd088baa56acff10676c41850d8e5ec",
+   "controls": 89,
+   "confidence": "community"
+  },
+  {
+   "id": "odd-ball",
+   "name": "ODD Ball",
+   "manufacturer": "ODD",
+   "model": "Ball",
+   "kind": "controller",
+   "port_patterns": [
+    "odd ball"
+   ],
+   "file": "maps/odd-ball.json",
+   "sha256": "b74718e3d466fbc71e4c1921814a29739cc06c816766674b48519ce2fc6635f4",
+   "controls": 10,
+   "confidence": "unverified"
+  },
+  {
+   "id": "pioneer-cdj-2000",
+   "name": "Pioneer CDJ-2000",
+   "manufacturer": "Pioneer",
+   "model": "CDJ-2000",
+   "kind": "controller",
+   "port_patterns": [
+    "pioneer cdj 2000",
+    "pioneer cdj-2000"
+   ],
+   "file": "maps/pioneer-cdj-2000.json",
+   "sha256": "3b9c07cc6e54e00b8fba3e4ad9e241b0b93be75c797a224f16828b385d91dada",
+   "controls": 64,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-cdj-350-ch1",
+   "name": "Pioneer CDJ-350 CH1",
+   "manufacturer": "Pioneer",
+   "model": "CDJ-350 CH1",
+   "kind": "controller",
+   "port_patterns": [
+    "pioneer cdj 350 ch1",
+    "pioneer cdj-350 ch1"
+   ],
+   "file": "maps/pioneer-cdj-350-ch1.json",
+   "sha256": "5e5e551eeaed69214c7faa7b8a61c811e7b7f7832228089cffd7e4969cc60c6d",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-cdj-350-ch2",
+   "name": "Pioneer CDJ-350 CH2",
+   "manufacturer": "Pioneer",
+   "model": "CDJ-350 CH2",
+   "kind": "controller",
+   "port_patterns": [
+    "pioneer cdj 350 ch2",
+    "pioneer cdj-350 ch2"
+   ],
+   "file": "maps/pioneer-cdj-350-ch2.json",
+   "sha256": "2aea09a1b91090c6d77b47ef6722e1e6f03c69a492284c297c4736e7c3d9d1a7",
+   "controls": 32,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-cdj-850",
+   "name": "Pioneer CDJ-850",
+   "manufacturer": "Pioneer",
+   "model": "CDJ-850",
+   "kind": "controller",
+   "port_patterns": [
+    "pioneer cdj 850",
+    "pioneer cdj-850"
+   ],
+   "file": "maps/pioneer-cdj-850.json",
+   "sha256": "fb4a945efc24b01b60af094521dc612144b32987c806369dfb8f22f8d1b16173",
+   "controls": 70,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-ddj-200",
+   "name": "Pioneer DDJ-200",
+   "manufacturer": "Pioneer",
+   "model": "DDJ-200",
+   "kind": "controller",
+   "port_patterns": [
+    "ddj-200",
+    "pioneer ddj 200",
+    "pioneer ddj-200"
+   ],
+   "file": "maps/pioneer-ddj-200.json",
+   "sha256": "310fc83b90157b5eda388aeeb3f95d1f9fe14a2d128db8af6851fbfbcf22d804",
+   "controls": 80,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-ddj-400",
+   "name": "Pioneer DDJ-400",
+   "manufacturer": "Pioneer",
+   "model": "DDJ-400",
+   "kind": "controller",
+   "port_patterns": [
+    "ddj-400",
+    "pioneer ddj 400",
+    "pioneer ddj-400"
+   ],
+   "file": "maps/pioneer-ddj-400.json",
+   "sha256": "76dbf60a5ce2472cdbb486c8ed7bbc849a0cde691664ca3df03d877292412c06",
+   "controls": 199,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-ddj-flx4",
+   "name": "Pioneer DDJ-FLX4",
+   "manufacturer": "Pioneer",
+   "model": "DDJ-FLX4",
+   "kind": "controller",
+   "port_patterns": [
+    "ddj-flx4",
+    "pioneer ddj flx4",
+    "pioneer ddj-flx4"
+   ],
+   "file": "maps/pioneer-ddj-flx4.json",
+   "sha256": "7ecae4bdacc262333bace14190855a0dbfa16777025eee0c13c67a77913c9d4e",
+   "controls": 281,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-ddj-sb",
+   "name": "Pioneer DDJ-SB",
+   "manufacturer": "Pioneer",
+   "model": "DDJ-SB",
+   "kind": "controller",
+   "port_patterns": [
+    "pioneer ddj sb",
+    "pioneer ddj-sb"
+   ],
+   "file": "maps/pioneer-ddj-sb.json",
+   "sha256": "f316cdf718371c79675ec8632b3422bb948a10d55cb943f66eb51c2e66e7d492",
+   "controls": 220,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-ddj-sb2",
+   "name": "Pioneer DDJ-SB2",
+   "manufacturer": "Pioneer",
+   "model": "DDJ-SB2",
+   "kind": "controller",
+   "port_patterns": [
+    "ddj-sb2",
+    "pioneer ddj sb2",
+    "pioneer ddj-sb2"
+   ],
+   "file": "maps/pioneer-ddj-sb2.json",
+   "sha256": "5ef9504a9f755015a7d002e3ec8d85db5aa2709dd2529098ee00a1ae042cbb5a",
+   "controls": 432,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-ddj-sb3",
+   "name": "Pioneer DDJ-SB3",
+   "manufacturer": "Pioneer",
+   "model": "DDJ-SB3",
+   "kind": "controller",
+   "port_patterns": [
+    "pioneer ddj sb3",
+    "pioneer ddj-sb3"
+   ],
+   "file": "maps/pioneer-ddj-sb3.json",
+   "sha256": "938f23c49ae7fecc7a822f0085d4cedc03b48bbf27eeca52bab89d0b91939469",
+   "controls": 508,
+   "confidence": "community"
+  },
+  {
+   "id": "pioneer-ddj-sx",
+   "name": "Pioneer DDJ-SX",
+   "manufacturer": "Pioneer",
+   "model": "DDJ-SX",
+   "kind": "controller",
+   "port_patterns": [
+    "ddj-sx",
+    "pioneer ddj sx",
+    "pioneer ddj-sx"
+   ],
+   "file": "maps/pioneer-ddj-sx.json",
+   "sha256": "4aa80b8004248062fbdad330ce99e5c1d69239c53ddc96a5ed3f05414c1fc48a",
+   "controls": 645,
+   "confidence": "community"
+  },
+  {
+   "id": "reloop-beatmix-2-4-mk2",
+   "name": "Reloop Beatmix 2/4 MK2",
+   "manufacturer": "Reloop",
+   "model": "Beatmix 2/4 MK2",
+   "kind": "controller",
+   "port_patterns": [
+    "reloop beatmix 2 4 mk2",
+    "reloop beatmix 2/4 mk2"
+   ],
+   "file": "maps/reloop-beatmix-2-4-mk2.json",
+   "sha256": "f760ab270c538e8dc3b3a1811c5ec1089264e87cc27880583cd4afb708094500",
+   "controls": 265,
+   "confidence": "community"
+  },
+  {
+   "id": "reloop-beatpad",
+   "name": "Reloop Beatpad",
+   "manufacturer": "Reloop",
+   "model": "Beatpad",
+   "kind": "pads",
+   "port_patterns": [
+    "reloop beatpad"
+   ],
+   "file": "maps/reloop-beatpad.json",
+   "sha256": "46095cbdf3cf2c193ccbfe004d47958c62651b5c3ea50dcca0edf9f50b6701b2",
+   "controls": 195,
+   "confidence": "community"
+  },
+  {
+   "id": "reloop-digital-jockey-2-controller",
+   "name": "Reloop Digital Jockey 2 Controller",
+   "manufacturer": "Reloop",
+   "model": "Digital Jockey 2 Controller",
+   "kind": "controller",
+   "port_patterns": [
+    "digital jockey",
+    "reloop digital jockey 2 controller"
+   ],
+   "file": "maps/reloop-digital-jockey-2-controller.json",
+   "sha256": "fdb79134c35771dbd9be756b8e080cbbb6a0c02123fb08aa8bca6190773bb896",
+   "controls": 67,
+   "confidence": "community"
+  },
+  {
+   "id": "reloop-digital-jockey-2-interface-edition",
+   "name": "Reloop Digital Jockey 2 Interface Edition",
+   "manufacturer": "Reloop",
+   "model": "Digital Jockey 2 Interface Edition",
+   "kind": "controller",
+   "port_patterns": [
+    "digitaljockey2",
+    "reloop digital jockey 2 interface edition"
+   ],
+   "file": "maps/reloop-digital-jockey-2-interface-edition.json",
+   "sha256": "b7fced261fcd0dd48993d0a206efbc5b955c73d5d7f3ea04d66ecc45fd37d750",
+   "controls": 128,
+   "confidence": "community"
+  },
+  {
+   "id": "reloop-jockey-3-me",
+   "name": "Reloop Jockey 3 ME",
+   "manufacturer": "Reloop",
+   "model": "Jockey 3 ME",
+   "kind": "controller",
+   "port_patterns": [
+    "reloop jockey 3 me"
+   ],
+   "file": "maps/reloop-jockey-3-me.json",
+   "sha256": "2455b32f6bd485ae6fc6f1843094e7cb8101e55ec16865bac4941a317037cea3",
+   "controls": 259,
+   "confidence": "community"
+  },
+  {
+   "id": "reloop-mixage",
+   "name": "Reloop Mixage",
+   "manufacturer": "Reloop",
+   "model": "Mixage",
+   "kind": "controller",
+   "port_patterns": [
+    "reloop mixage"
+   ],
+   "file": "maps/reloop-mixage.json",
+   "sha256": "8efc2bc82c24190d9cd75f39477d8d0fc0d436c143da2c806e00a162d28e3517",
+   "controls": 112,
+   "confidence": "community"
+  },
+  {
+   "id": "reloop-terminal-mix-2-4",
+   "name": "Reloop Terminal Mix 2/4",
+   "manufacturer": "Reloop",
+   "model": "Terminal Mix 2/4",
+   "kind": "controller",
+   "port_patterns": [
+    "reloop terminal mix 2 4",
+    "reloop terminal mix 2/4",
+    "terminalmix"
+   ],
+   "file": "maps/reloop-terminal-mix-2-4.json",
+   "sha256": "38fa3a1aa4c8f8667218f3223cdbcc0592aab48f4f859e5214f0fca00002238c",
+   "controls": 287,
+   "confidence": "community"
+  },
+  {
+   "id": "roland-a-30",
+   "name": "Roland A-30",
+   "manufacturer": "Roland",
+   "model": "A-30",
+   "kind": "keyboard",
+   "port_patterns": [
+    "roland a-30",
+    "a-30"
+   ],
+   "file": "maps/roland-a-30.json",
+   "sha256": "435956e1730aee87643e11e4c3e56da84d6312cfb7953b202a648bf740cb761c",
+   "controls": 4,
+   "confidence": "community"
+  },
+  {
+   "id": "roland-dj-505",
+   "name": "Roland DJ-505",
+   "manufacturer": "Roland",
+   "model": "DJ-505",
+   "kind": "controller",
+   "port_patterns": [
+    "dj-505",
+    "roland dj 505",
+    "roland dj-505"
+   ],
+   "file": "maps/roland-dj-505.json",
+   "sha256": "3bbfa348e5d206f7b3e9ed84b2158a22dc0d5a6573a3cf1d13e2b34f043e6ae4",
+   "controls": 356,
+   "confidence": "community"
+  },
+  {
+   "id": "roland-si-24",
+   "name": "Roland SI-24",
+   "manufacturer": "Roland",
+   "model": "SI-24",
+   "kind": "surface",
+   "port_patterns": [
+    "si-24"
+   ],
+   "file": "maps/roland-si-24.json",
+   "sha256": "d7b278c2cd4f7be84c46c39a07c1757df6014502850b0dc2b856facea07d19e8",
+   "controls": 45,
+   "confidence": "community"
+  },
+  {
+   "id": "roland-v-studio-20",
+   "name": "Roland V-Studio 20",
+   "manufacturer": "Roland",
+   "model": "V-Studio 20",
+   "kind": "surface",
+   "port_patterns": [
+    "v-studio 20"
+   ],
+   "file": "maps/roland-v-studio-20.json",
+   "sha256": "02a7f632fe37a439643276247bf3bf521f397810167c4ee17fd462e30280ba04",
+   "controls": 25,
+   "confidence": "community"
+  },
+  {
+   "id": "soundless-joymidi",
+   "name": "Soundless joyMIDI",
+   "manufacturer": "Soundless",
+   "model": "joyMIDI",
+   "kind": "controller",
+   "port_patterns": [
+    "soundless joymidi"
+   ],
+   "file": "maps/soundless-joymidi.json",
+   "sha256": "8d807a2cb90e66973bd9dbdd3252cccac7f95786a764ee58ce7f29af1abee0eb",
+   "controls": 132,
+   "confidence": "community"
+  },
+  {
+   "id": "stanton-djc-4",
+   "name": "Stanton DJC.4",
+   "manufacturer": "Stanton",
+   "model": "DJC.4",
+   "kind": "controller",
+   "port_patterns": [
+    "djc-4",
+    "stanton djc 4",
+    "stanton djc.4"
+   ],
+   "file": "maps/stanton-djc-4.json",
+   "sha256": "cc7d77a3043359428495a332622c8819e6d9137db95149ca8dc1db1c6b9c38d6",
+   "controls": 290,
+   "confidence": "community"
+  },
+  {
+   "id": "stanton-scs-1d-unfinished",
+   "name": "Stanton SCS.1d (unfinished)",
+   "manufacturer": "Stanton",
+   "model": "SCS.1d (unfinished)",
+   "kind": "controller",
+   "port_patterns": [
+    "stanton scs 1d unfinished",
+    "stanton scs.1d",
+    "stanton scs.1d (unfinished)"
+   ],
+   "file": "maps/stanton-scs-1d-unfinished.json",
+   "sha256": "0e5596c0353c9492e4fd3080d77e4312d83fe8eb70737eed7ae26f156cb109dd",
+   "controls": 105,
+   "confidence": "community"
+  },
+  {
+   "id": "stanton-scs-1m",
+   "name": "Stanton SCS.1m",
+   "manufacturer": "Stanton",
+   "model": "SCS.1m",
+   "kind": "controller",
+   "port_patterns": [
+    "stanton scs 1m",
+    "stanton scs.1m"
+   ],
+   "file": "maps/stanton-scs-1m.json",
+   "sha256": "7a60fafc779135418d6c04612b94d56c23a8f8b5d377e2f2da572b15677fa115",
+   "controls": 104,
+   "confidence": "community"
+  },
+  {
+   "id": "stanton-scs-3d",
+   "name": "Stanton SCS.3d",
+   "manufacturer": "Stanton",
+   "model": "SCS.3d",
+   "kind": "controller",
+   "port_patterns": [
+    "stanton scs 3d",
+    "stanton scs.3d"
+   ],
+   "file": "maps/stanton-scs-3d.json",
+   "sha256": "6bccbcfb230c0bf72e0994a0b41715baca26e6472f48cf53ab11a37b2b2ea826",
+   "controls": 65,
+   "confidence": "community"
+  },
+  {
+   "id": "stanton-scs-3d-alternate",
+   "name": "Stanton SCS.3d (alternate)",
+   "manufacturer": "Stanton",
+   "model": "SCS.3d (alternate)",
+   "kind": "controller",
+   "port_patterns": [
+    "scs.3d",
+    "stanton scs 3d alternate",
+    "stanton scs.3d (alternate)"
+   ],
+   "file": "maps/stanton-scs-3d-alternate.json",
+   "sha256": "ba8a7785e83ecb11aacfa2fbc9f33c2e7e8dc6e520361a2a0cbea6db0382e2f9",
+   "controls": 68,
+   "confidence": "community"
+  },
+  {
+   "id": "stanton-scs-3m",
+   "name": "Stanton SCS.3m",
+   "manufacturer": "Stanton",
+   "model": "SCS.3m",
+   "kind": "controller",
+   "port_patterns": [
+    "scs.3m",
+    "stanton scs 3m",
+    "stanton scs.3m"
+   ],
+   "file": "maps/stanton-scs-3m.json",
+   "sha256": "6262abcfcd2cbab4bb444da4bab99b32b1440747aa58a764a409843242a9cdea",
+   "controls": 57,
+   "confidence": "community"
+  },
+  {
+   "id": "tascam-us-428",
+   "name": "Tascam US-428",
+   "manufacturer": "Tascam",
+   "model": "US-428",
+   "kind": "controller",
+   "port_patterns": [
+    "tascam us 428",
+    "tascam us-428",
+    "us428"
+   ],
+   "file": "maps/tascam-us-428.json",
+   "sha256": "dab96ca11dcd3751b1f82138f8a1cd1c8c5bc3b608b467efb54c3a1a941d6954",
+   "controls": 51,
+   "confidence": "community"
+  },
+  {
+   "id": "teenage-engineering-op-1-field",
+   "name": "Teenage Engineering OP-1 field",
+   "manufacturer": "Teenage Engineering",
+   "model": "OP-1 field",
+   "kind": "keyboard",
+   "port_patterns": [
+    "op-1 field",
+    "op1 field"
+   ],
+   "file": "maps/teenage-engineering-op-1-field.json",
+   "sha256": "d2be4535f32d9ed3396260a4434c313d3a1dc49212fe5a1e4969aaa0702f7f16",
+   "controls": 38,
+   "confidence": "community"
+  },
+  {
+   "id": "trakprodj-ipad",
+   "name": "TrakProDJ iPad",
+   "manufacturer": "TrakProDJ",
+   "model": "iPad",
+   "kind": "pads",
+   "port_patterns": [
+    "trakprodj ipad"
+   ],
+   "file": "maps/trakprodj-ipad.json",
+   "sha256": "9bd8b1987abb34f5d2dd991d6ad6c32dd27f03fe7ab672143fa809ab74a14919",
+   "controls": 49,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-spin",
+   "name": "Vestax Spin",
+   "manufacturer": "Vestax",
+   "model": "Spin",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax spin"
+   ],
+   "file": "maps/vestax-spin.json",
+   "sha256": "3b6b8308cd310d8c322d44abf614d05ffa7e5bf9b67eafdaf6535b2774ef3a02",
+   "controls": 58,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-typhoon",
+   "name": "Vestax Typhoon",
+   "manufacturer": "Vestax",
+   "model": "Typhoon",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax typhoon"
+   ],
+   "file": "maps/vestax-typhoon.json",
+   "sha256": "fffab85ac00dbf07284781cc83544fc98b0180ffbf56217284312751c2309168",
+   "controls": 58,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-typhoon-enhanced",
+   "name": "Vestax Typhoon Enhanced",
+   "manufacturer": "Vestax",
+   "model": "Typhoon Enhanced",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax typhoon enhanced"
+   ],
+   "file": "maps/vestax-typhoon-enhanced.json",
+   "sha256": "a18de2039591c1aef9ab8fae9a6dd3f2fff21339204afcb87fea227164aa6b94",
+   "controls": 58,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-vci-100",
+   "name": "Vestax VCI-100",
+   "manufacturer": "Vestax",
+   "model": "VCI-100",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax vci 100",
+    "vestax vci-100"
+   ],
+   "file": "maps/vestax-vci-100.json",
+   "sha256": "fa6b9fa42b6d7f3835d60a7a370401a9e267791b1234fb4ffaecf1965acf5235",
+   "controls": 95,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-vci-100-mixvibes-3dex-editon",
+   "name": "Vestax VCI-100 (MixVibes 3DEX Editon)",
+   "manufacturer": "Vestax",
+   "model": "VCI-100 (MixVibes 3DEX Editon)",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax vci 100 mixvibes 3dex editon",
+    "vestax vci-100 (mixvibes 3dex editon)",
+    "vestax vci-100-3dex"
+   ],
+   "file": "maps/vestax-vci-100-mixvibes-3dex-editon.json",
+   "sha256": "95b013c7c63d29f82fcd2bde35349f30df912f16c535050886700bc1e2daec51",
+   "controls": 115,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-vci-100-hile-mod",
+   "name": "Vestax VCI-100 Hile Mod",
+   "manufacturer": "Vestax",
+   "model": "VCI-100 Hile Mod",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax vci 100 hile mod",
+    "vestax vci-100 hile mod",
+    "vestax vci-100 hile variant"
+   ],
+   "file": "maps/vestax-vci-100-hile-mod.json",
+   "sha256": "c07dd9f3fcd06577f2a8ca025301b7be6a68ffe02897e2fb87037c080cadb1ed",
+   "controls": 75,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-vci-100mkii",
+   "name": "Vestax VCI-100MKII",
+   "manufacturer": "Vestax",
+   "model": "VCI-100MKII",
+   "kind": "controller",
+   "port_patterns": [
+    "vci-100mkii",
+    "vestax vci 100mkii",
+    "vestax vci-100mkii"
+   ],
+   "file": "maps/vestax-vci-100mkii.json",
+   "sha256": "a325aba4e5a162a495e44a0108bcab3b66cdc35256ad228ea69177db6b296c35",
+   "controls": 230,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-vci-300",
+   "name": "Vestax VCI-300",
+   "manufacturer": "Vestax",
+   "model": "VCI-300",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax vci 300",
+    "vestax vci-300"
+   ],
+   "file": "maps/vestax-vci-300.json",
+   "sha256": "c8325be84f39183c0426076126e9f1a1779dc6ed19c70110d84b336db9a43ff0",
+   "controls": 73,
+   "confidence": "community"
+  },
+  {
+   "id": "vestax-vci-400",
+   "name": "Vestax VCI-400",
+   "manufacturer": "Vestax",
+   "model": "VCI-400",
+   "kind": "controller",
+   "port_patterns": [
+    "vestax vci 400",
+    "vestax vci-400"
+   ],
+   "file": "maps/vestax-vci-400.json",
+   "sha256": "60d7244778a9f740936e5aff9ca37df66013aa4d72d1bb9578d588c9e6781f97",
+   "controls": 203,
+   "confidence": "community"
+  },
+  {
+   "id": "wireless-dj-app",
+   "name": "Wireless DJ App",
+   "manufacturer": "Wireless",
+   "model": "DJ App",
+   "kind": "controller",
+   "port_patterns": [
+    "network wireless dj",
+    "wireless dj app"
+   ],
+   "file": "maps/wireless-dj-app.json",
+   "sha256": "46cece383219fac100b53992ba8089a9e785dc3f1a6b58fa4f48a4afaacf0875",
+   "controls": 42,
+   "confidence": "community"
+  },
+  {
+   "id": "yaeltex-minimixxx",
+   "name": "Yaeltex MiniMixxx",
+   "manufacturer": "Yaeltex",
+   "model": "MiniMixxx",
+   "kind": "controller",
+   "port_patterns": [
+    "minimixxx",
+    "yaeltex minimixxx"
+   ],
+   "file": "maps/yaeltex-minimixxx.json",
+   "sha256": "2cb52fb6b00d342e255af606a283820e9c23afdee006af72bda0e3674b691aff",
+   "controls": 40,
+   "confidence": "community"
+  },
+  {
+   "id": "yamaha-kx25",
+   "name": "Yamaha KX25",
+   "manufacturer": "Yamaha",
+   "model": "KX25",
+   "kind": "keyboard",
+   "port_patterns": [
+    "kx25"
+   ],
+   "file": "maps/yamaha-kx25.json",
+   "sha256": "77c3c8cc77c426809a7b82b11a9a9bbef115a2575a86a5b269b16ebf27c6a3b6",
+   "controls": 18,
+   "confidence": "community"
+  }
+ ]
+}

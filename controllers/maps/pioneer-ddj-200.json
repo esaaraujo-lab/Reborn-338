@@ -1,0 +1,899 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "pioneer-ddj-200",
+ "name": "Pioneer DDJ-200",
+ "manufacturer": "Pioneer",
+ "model": "DDJ-200",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "ddj-200",
+   "pioneer ddj 200",
+   "pioneer ddj-200"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Pioneer DDJ-200.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Dan Giddins, Frank.Breitling at gmx.de; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-crossfader",
+   "label": "Master crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 31
+   },
+   "takeover": true
+  },
+  {
+   "id": "master-crossfader-2",
+   "label": "Master crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 63
+   },
+   "takeover": true
+  },
+  {
+   "id": "master-ddj200-headmix",
+   "label": "Headphones master as headMix knob",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-ddj200-togglefourdeckmode",
+   "label": "Headphones master + shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 120
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-shiftleft",
+   "label": "Deck 1: Shift pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-shiftright",
+   "label": "Deck 2: Shift pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-pfl",
+   "label": "Deck 1: Headphone listen (pfl) button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-toggledeck",
+   "label": "Deck 1: Headphone (pfl) + shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-pfl",
+   "label": "Deck 2: Headphone listen (pfl) button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-toggledeck",
+   "label": "Deck 2: Headphone (pfl) + shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-syncenabled",
+   "label": "Deck 1: Tap to sync tempo (and phase with quantize enabled), hold to enable permanent sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-syncenabled",
+   "label": "Deck 2: Tap to sync tempo (and phase with quantize enabled), hold to enable permanent sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-seek",
+   "label": "Deck 2: Seek",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-ddj200-seek",
+   "label": "Deck 1: Seek",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "autodj-enabled",
+   "label": "Toggle Auto DJ On/Off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "autodj-fade-now",
+   "label": "Trigger the transition to the next track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-touch",
+   "label": "Deck 2: Touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-touch",
+   "label": "Deck 1: Touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-ddj200-eq",
+   "label": "Deck 1: Adjust Low EQ",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-ddj200-eq-2",
+   "label": "Deck 1: Adjust Mid EQ",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-ddj200-eq-3",
+   "label": "Deck 1: Adjust High EQ",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-ddj200-super1",
+   "label": "Super Knob (msb): control linked effect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-ddj200-eq",
+   "label": "Deck 2: Adjust Low EQ",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 15
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-ddj200-eq-2",
+   "label": "Deck 2: Adjust Mid EQ",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 11
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-ddj200-eq-3",
+   "label": "Deck 2: Adjust High EQ",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 7
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-ddj200-super1",
+   "label": "Quick Effect: Quick Effect Super Knob (control linked effect parameters)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel1-bpm-tap",
+   "label": "Deck 1: BPM tap button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
+  },
+  {
+   "id": "channel2-bpm-tap",
+   "label": "Deck 2: BPM tap button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 96
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
+  },
+  {
+   "id": "channel1-ddj200-volumemsb",
+   "label": "Deck 1: Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel1-ddj200-volumelsb",
+   "label": "Deck 1: Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel2-ddj200-volumemsb",
+   "label": "Deck 2: Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-ddj200-volumelsb",
+   "label": "Deck 2: Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel1-ddj200-play",
+   "label": "Deck 1: Play button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-play",
+   "label": "Deck 2: Play button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-cuedefault",
+   "label": "Deck 1: Cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-cuedefault",
+   "label": "Deck 2:  Cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-cuegotoandstop",
+   "label": "Deck 1: Go to cue point and stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-cuegotoandstop",
+   "label": "Deck 2: Go to cue point and stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-ratemsb",
+   "label": "Deck 1: Playback speed control",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   },
+   "takeover": true
+  },
+  {
+   "id": "channel1-ddj200-ratelsb",
+   "label": "Deck 1: Playback speed control",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   },
+   "takeover": true
+  },
+  {
+   "id": "channel2-ddj200-ratemsb",
+   "label": "Deck 2: Playback speed control",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel2-ddj200-ratelsb",
+   "label": "Deck 2: Playback speed control",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel2-ddj200-jog",
+   "label": "Deck 2: Jog",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-ddj200-jog",
+   "label": "Deck 1: Jog",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-ddj200-scratch",
+   "label": "Deck 2: Scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel1-ddj200-scratch",
+   "label": "Deck 1: Scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-cue-set",
+   "label": "Deck 2: Set cue point",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 71
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-cue-set",
+   "label": "Deck 1: Set cue point",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate",
+   "label": "Hotcue 1, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate-2",
+   "label": "Hotcue 2, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate-3",
+   "label": "Hotcue 3, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate-4",
+   "label": "Hotcue 4, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate-5",
+   "label": "Hotcue 5, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate-6",
+   "label": "Hotcue 6, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate-7",
+   "label": "Hotcue 7, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenactivate-8",
+   "label": "Hotcue 8, Deck 1: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate",
+   "label": "Hotcue 1, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate-2",
+   "label": "Hotcue 2, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate-3",
+   "label": "Hotcue 3, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate-4",
+   "label": "Hotcue 4, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate-5",
+   "label": "Hotcue 5, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate-6",
+   "label": "Hotcue 6, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate-7",
+   "label": "Hotcue 7, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenactivate-8",
+   "label": "Hotcue 8, Deck 2: Set, preview, jump to",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear",
+   "label": "Hotcue 1, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear-2",
+   "label": "Hotcue 2, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear-3",
+   "label": "Hotcue 3, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear-4",
+   "label": "Hotcue 4, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear-5",
+   "label": "Hotcue 5, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear-6",
+   "label": "Hotcue 6, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear-7",
+   "label": "Hotcue 7, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ddj200-hotcuenclear-8",
+   "label": "Hotcue 8, Deck 1: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear",
+   "label": "Hotcue 1, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear-2",
+   "label": "Hotcue 2, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear-3",
+   "label": "Hotcue 3, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear-4",
+   "label": "Hotcue 4, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear-5",
+   "label": "Hotcue 5, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear-6",
+   "label": "Hotcue 6, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear-7",
+   "label": "Hotcue 7, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ddj200-hotcuenclear-8",
+   "label": "Hotcue 8, Deck 2: Clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 7
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

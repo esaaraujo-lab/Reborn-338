@@ -1,0 +1,568 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "korg-nanokontrol2",
+ "name": "Korg nanoKONTROL2",
+ "manufacturer": "Korg",
+ "model": "nanoKONTROL2",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "korg nanokontrol2",
+   "nk2"
+  ],
+  "usb": [
+   {
+    "vid": "0x0944",
+    "pid": "0x0117"
+   }
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Korg nanoKONTROL 2.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Rob K; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel3-volume",
+   "label": "[Channel3] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "channel4-volume",
+   "label": "[Channel4] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "sampler1-volume",
+   "label": "[Sampler1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "sampler2-volume",
+   "label": "[Sampler2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "sampler3-volume",
+   "label": "[Sampler3] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "sampler4-volume",
+   "label": "[Sampler4] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "channel1-nk2-knob",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-nk2-knob-2",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel1-nk2-knob-3",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel1-nk2-knob-4",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel1-nk2-knob-5",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel1-nk2-knob-6",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "channel1-nk2-knob-7",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel1-nk2-knob-8",
+   "label": "[Channel1] NK2.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-nk2-button",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-nk2-button-2",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-nk2-button-3",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel1-nk2-button-4",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel1-nk2-button-5",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-nk2-button-6",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-nk2-button-7",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel1-nk2-button-8",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel1-nk2-button-9",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   }
+  },
+  {
+   "id": "channel1-nk2-button-10",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "channel1-nk2-button-11",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   }
+  },
+  {
+   "id": "channel1-nk2-button-12",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel1-nk2-button-13",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel1-nk2-button-14",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel1-nk2-button-15",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel1-nk2-button-16",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel1-nk2-button-17",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   }
+  },
+  {
+   "id": "channel1-nk2-button-18",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 65
+   }
+  },
+  {
+   "id": "channel1-nk2-button-19",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 66
+   }
+  },
+  {
+   "id": "channel1-nk2-button-20",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 67
+   }
+  },
+  {
+   "id": "channel1-nk2-button-21",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 68
+   }
+  },
+  {
+   "id": "channel1-nk2-button-22",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 69
+   }
+  },
+  {
+   "id": "channel1-nk2-button-23",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   }
+  },
+  {
+   "id": "channel1-nk2-button-24",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   }
+  },
+  {
+   "id": "channel1-nk2-button-25",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel1-nk2-button-26",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel1-nk2-button-27",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 46
+   }
+  },
+  {
+   "id": "channel1-nk2-button-28",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   }
+  },
+  {
+   "id": "channel1-nk2-button-29",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 61
+   }
+  },
+  {
+   "id": "channel1-nk2-button-30",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 62
+   }
+  },
+  {
+   "id": "channel1-nk2-button-31",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel1-nk2-button-32",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   }
+  },
+  {
+   "id": "channel1-nk2-button-33",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "channel1-nk2-button-34",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-nk2-button-35",
+   "label": "[Channel1] NK2.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   }
+  }
+ ]
+}

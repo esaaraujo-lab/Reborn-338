@@ -1,0 +1,7993 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "allen-heath-xone-k1-k2-k3",
+ "name": "Allen&Heath Xone K1/K2/K3",
+ "manufacturer": "Allen&Heath",
+ "model": "Xone K1/K2/K3",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "allen heath xone k1 k2 k3",
+   "allen&heath xone k1/k2/k3",
+   "xone:k2"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Allen and Heath Xone K2.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Be; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "xonek2-controllers-0xe-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0xE].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0xE].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0xE].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0xE].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0xE].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-fader-input",
+   "label": "XoneK2.controllers[0xE].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xE].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0xE].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0xE].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0xE].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0xE].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0xE].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-fader-input",
+   "label": "XoneK2.controllers[0xE].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xE].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0xE].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0xE].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0xE].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0xE].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0xE].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-fader-input",
+   "label": "XoneK2.controllers[0xE].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xE].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0xE].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0xE].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0xE].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0xE].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0xE].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-fader-input",
+   "label": "XoneK2.controllers[0xE].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xe-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xE].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-2",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-2",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-2",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-2",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 15,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoder",
+   "label": "XoneK2.decksBottomLeftEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 20
+   }
+  },
+  {
+   "id": "xonek2-decksbottomrightencoder",
+   "label": "XoneK2.decksBottomRightEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 21
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0xD].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0xD].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0xD].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0xD].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0xD].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-fader-input",
+   "label": "XoneK2.controllers[0xD].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xD].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0xD].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0xD].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0xD].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0xD].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0xD].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-fader-input",
+   "label": "XoneK2.controllers[0xD].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xD].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0xD].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0xD].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0xD].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0xD].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0xD].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-fader-input",
+   "label": "XoneK2.controllers[0xD].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xD].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0xD].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0xD].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0xD].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0xD].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0xD].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-fader-input",
+   "label": "XoneK2.controllers[0xD].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xd-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xD].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-3",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-4",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-3",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-4",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-3",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-4",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-3",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-4",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 14,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoder-2",
+   "label": "XoneK2.decksBottomLeftEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 20
+   }
+  },
+  {
+   "id": "xonek2-decksbottomrightencoder-2",
+   "label": "XoneK2.decksBottomRightEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 14,
+    "number": 21
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0xC].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0xC].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0xC].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0xC].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0xC].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-fader-input",
+   "label": "XoneK2.controllers[0xC].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xC].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0xC].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0xC].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0xC].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0xC].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0xC].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-fader-input",
+   "label": "XoneK2.controllers[0xC].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xC].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0xC].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0xC].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0xC].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0xC].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0xC].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-fader-input",
+   "label": "XoneK2.controllers[0xC].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xC].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0xC].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0xC].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0xC].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0xC].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0xC].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-fader-input",
+   "label": "XoneK2.controllers[0xC].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xc-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xC].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-5",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-6",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-5",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-6",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-5",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-6",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-5",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-6",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 13,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoder-3",
+   "label": "XoneK2.decksBottomLeftEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 20
+   }
+  },
+  {
+   "id": "xonek2-decksbottomrightencoder-3",
+   "label": "XoneK2.decksBottomRightEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 13,
+    "number": 21
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0xB].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0xB].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0xB].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0xB].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0xB].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-fader-input",
+   "label": "XoneK2.controllers[0xB].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xB].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0xB].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0xB].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0xB].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0xB].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0xB].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-fader-input",
+   "label": "XoneK2.controllers[0xB].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xB].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0xB].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0xB].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0xB].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0xB].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0xB].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-fader-input",
+   "label": "XoneK2.controllers[0xB].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xB].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0xB].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0xB].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0xB].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0xB].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0xB].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-fader-input",
+   "label": "XoneK2.controllers[0xB].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xb-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xB].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-7",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-8",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-7",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-8",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-7",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-8",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-7",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-8",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 12,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoder-4",
+   "label": "XoneK2.decksBottomLeftEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 20
+   }
+  },
+  {
+   "id": "xonek2-decksbottomrightencoder-4",
+   "label": "XoneK2.decksBottomRightEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 12,
+    "number": 21
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0xA].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0xA].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0xA].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0xA].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0xA].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-fader-input",
+   "label": "XoneK2.controllers[0xA].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xA].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0xA].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0xA].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0xA].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0xA].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0xA].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-fader-input",
+   "label": "XoneK2.controllers[0xA].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xA].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0xA].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0xA].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0xA].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0xA].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0xA].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-fader-input",
+   "label": "XoneK2.controllers[0xA].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xA].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0xA].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0xA].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0xA].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0xA].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0xA].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-fader-input",
+   "label": "XoneK2.controllers[0xA].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0xa-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0xA].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-9",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-10",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-9",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-10",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-9",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-10",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-9",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-10",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoder-5",
+   "label": "XoneK2.decksBottomLeftEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 20
+   }
+  },
+  {
+   "id": "xonek2-decksbottomrightencoder-5",
+   "label": "XoneK2.decksBottomRightEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 11,
+    "number": 21
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0x9].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0x9].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0x9].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0x9].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0x9].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-fader-input",
+   "label": "XoneK2.controllers[0x9].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x9].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0x9].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0x9].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0x9].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0x9].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0x9].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-fader-input",
+   "label": "XoneK2.controllers[0x9].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x9].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0x9].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0x9].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0x9].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0x9].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0x9].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-fader-input",
+   "label": "XoneK2.controllers[0x9].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x9].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0x9].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0x9].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0x9].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0x9].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0x9].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-fader-input",
+   "label": "XoneK2.controllers[0x9].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x9-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x9].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-11",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-deckslayerbutton-12",
+   "label": "XoneK2.decksLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-11",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoderpress-12",
+   "label": "XoneK2.decksBottomLeftEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-11",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomrightencoderpress-12",
+   "label": "XoneK2.decksBottomRightEncoderPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-11",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-12",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-decksbottomleftencoder-6",
+   "label": "XoneK2.decksBottomLeftEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 20
+   }
+  },
+  {
+   "id": "xonek2-decksbottomrightencoder-6",
+   "label": "XoneK2.decksBottomRightEncoder",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 21
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0x8].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0x8].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0x8].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0x8].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0x8].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-fader-input",
+   "label": "XoneK2.controllers[0x8].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x8].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0x8].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0x8].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0x8].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0x8].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0x8].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-fader-input",
+   "label": "XoneK2.controllers[0x8].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x8].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0x8].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0x8].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0x8].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0x8].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0x8].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-fader-input",
+   "label": "XoneK2.controllers[0x8].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x8].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0x8].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0x8].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0x8].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0x8].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0x8].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-fader-input",
+   "label": "XoneK2.controllers[0x8].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x8-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x8].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-13",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-14",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-effectslayerbutton",
+   "label": "XoneK2.effectsLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-effectslayerbutton-2",
+   "label": "XoneK2.effectsLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-encoder-input",
+   "label": "XoneK2.controllers[0x7].columns[1].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 0
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-encoderpress-input",
+   "label": "XoneK2.controllers[0x7].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-knobs-1-input",
+   "label": "XoneK2.controllers[0x7].columns[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 4
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-knobs-2-input",
+   "label": "XoneK2.controllers[0x7].columns[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 8
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-knobs-3-input",
+   "label": "XoneK2.controllers[0x7].columns[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 12
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-fader-input",
+   "label": "XoneK2.controllers[0x7].columns[1].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 16
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-1-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x7].columns[1].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-encoder-input",
+   "label": "XoneK2.controllers[0x7].columns[2].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 1
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-encoderpress-input",
+   "label": "XoneK2.controllers[0x7].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-knobs-1-input",
+   "label": "XoneK2.controllers[0x7].columns[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 5
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-knobs-2-input",
+   "label": "XoneK2.controllers[0x7].columns[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 9
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-knobs-3-input",
+   "label": "XoneK2.controllers[0x7].columns[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 13
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-fader-input",
+   "label": "XoneK2.controllers[0x7].columns[2].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 17
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-2-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x7].columns[2].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-encoder-input",
+   "label": "XoneK2.controllers[0x7].columns[3].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 2
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-encoderpress-input",
+   "label": "XoneK2.controllers[0x7].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-knobs-1-input",
+   "label": "XoneK2.controllers[0x7].columns[3].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 6
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-knobs-2-input",
+   "label": "XoneK2.controllers[0x7].columns[3].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 10
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-knobs-3-input",
+   "label": "XoneK2.controllers[0x7].columns[3].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 14
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-fader-input",
+   "label": "XoneK2.controllers[0x7].columns[3].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 18
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-3-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x7].columns[3].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-encoder-input",
+   "label": "XoneK2.controllers[0x7].columns[4].encoder.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 3
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-encoderpress-input",
+   "label": "XoneK2.controllers[0x7].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-encoderpress-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].encoderPress.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-knobs-1-input",
+   "label": "XoneK2.controllers[0x7].columns[4].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 7
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-knobs-2-input",
+   "label": "XoneK2.controllers[0x7].columns[4].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 11
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-knobs-3-input",
+   "label": "XoneK2.controllers[0x7].columns[4].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 15
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-topbuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-topbuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].topButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-topbuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-topbuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].topButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-topbuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-topbuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].topButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-fader-input",
+   "label": "XoneK2.controllers[0x7].columns[4].fader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 19
+   }
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-1-input",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-1-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-2-input",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-2-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-3-input",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-3-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-4-input",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-controllers-0x7-columns-4-bottombuttons-4-input-2",
+   "label": "XoneK2.controllers[0x7].columns[4].bottomButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-15",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-shiftbutton-16",
+   "label": "XoneK2.shiftButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-effectslayerbutton-3",
+   "label": "XoneK2.effectsLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "xonek2-effectslayerbutton-4",
+   "label": "XoneK2.effectsLayerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 12
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

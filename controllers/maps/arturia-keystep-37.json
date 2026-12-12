@@ -1,0 +1,143 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "arturia-keystep-37",
+ "name": "Arturia KeyStep 37",
+ "manufacturer": "Arturia",
+ "model": "KeyStep 37",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "keystep 37",
+   "keystep37"
+  ]
+ },
+ "source": {
+  "name": "open-audiovisual profile (arturia-keystep37.json)",
+  "url": "https://github.com/frank890417/open-audiovisual",
+  "license": "MIT",
+  "credit": "open-audiovisual (frank890417); mapping data converted, no code copied",
+  "confidence": "unverified"
+ },
+ "controls": [
+  {
+   "id": "pitch",
+   "label": "Pitch",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod",
+   "label": "Mod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "Sustain",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "k1",
+   "label": "1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "k2",
+   "label": "2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "k3",
+   "label": "3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "k4",
+   "label": "4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 3
+   }
+  },
+  {
+   "id": "keys",
+   "label": "Keys",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 48,
+    "high": 84
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  }
+ ]
+}

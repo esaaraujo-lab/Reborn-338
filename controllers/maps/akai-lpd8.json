@@ -1,0 +1,1060 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "akai-lpd8",
+ "name": "Akai LPD8",
+ "manufacturer": "Akai",
+ "model": "LPD8",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "akai lpd8",
+   "lpd8"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Akai-LPD8-RK.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Rob K; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-lpd8rk-softvolume",
+   "label": "[Channel1] LPD8RK.softVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 101
+   }
+  },
+  {
+   "id": "master-lpd8rk-softxfade",
+   "label": "[Master] LPD8RK.softXfade",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 102
+   }
+  },
+  {
+   "id": "master-headvolume",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 103
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 104
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-softrate",
+   "label": "[Channel1] LPD8RK.softRate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 105
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-beatjumpdial",
+   "label": "[Channel1] LPD8RK.beatjumpDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 106
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-hotcuebankdial",
+   "label": "[Channel1] LPD8RK.hotcueBankDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 107
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-looplendial",
+   "label": "[Channel1] LPD8RK.looplenDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 108
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-hotcuebutton",
+   "label": "[Channel1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-hotcuebutton-2",
+   "label": "[Channel1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-hotcuebutton-3",
+   "label": "[Channel1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-hotcuebutton-4",
+   "label": "[Channel1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-hotcuebutton-5",
+   "label": "[Channel1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-hotcuebutton-6",
+   "label": "[Channel1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-beatjump",
+   "label": "[Channel1] LPD8RK.beatjump",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-clear",
+   "label": "[Channel1] LPD8RK.clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-noclear",
+   "label": "[Channel1] LPD8RK.noclear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-lpd8rk-loopbutton",
+   "label": "[Channel1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-loopbutton-2",
+   "label": "[Channel1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-loopbutton-3",
+   "label": "[Channel1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-loopbutton-4",
+   "label": "[Channel1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-loopminus",
+   "label": "[Channel1] LPD8RK.loopminus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-loopplus",
+   "label": "[Channel1] LPD8RK.loopplus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-beatjump-2",
+   "label": "[Channel1] LPD8RK.beatjump",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel1-lpd8rk-reloopbutton",
+   "label": "[Channel1] LPD8RK.reloopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-softvolume",
+   "label": "[Channel2] LPD8RK.softVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 101
+   }
+  },
+  {
+   "id": "master-lpd8rk-softxfade-2",
+   "label": "[Master] LPD8RK.softXfade",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 102
+   }
+  },
+  {
+   "id": "master-headvolume-2",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 103
+   }
+  },
+  {
+   "id": "master-headmix-2",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 104
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-softrate",
+   "label": "[Channel2] LPD8RK.softRate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 105
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-beatjumpdial",
+   "label": "[Channel2] LPD8RK.beatjumpDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 106
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-hotcuebankdial",
+   "label": "[Channel2] LPD8RK.hotcueBankDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 107
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-looplendial",
+   "label": "[Channel2] LPD8RK.looplenDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 108
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-hotcuebutton",
+   "label": "[Channel2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-hotcuebutton-2",
+   "label": "[Channel2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-hotcuebutton-3",
+   "label": "[Channel2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-hotcuebutton-4",
+   "label": "[Channel2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-hotcuebutton-5",
+   "label": "[Channel2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-hotcuebutton-6",
+   "label": "[Channel2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-beatjump",
+   "label": "[Channel2] LPD8RK.beatjump",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-clear",
+   "label": "[Channel2] LPD8RK.clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-noclear",
+   "label": "[Channel2] LPD8RK.noclear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-lpd8rk-loopbutton",
+   "label": "[Channel2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-loopbutton-2",
+   "label": "[Channel2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-loopbutton-3",
+   "label": "[Channel2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-loopbutton-4",
+   "label": "[Channel2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-loopminus",
+   "label": "[Channel2] LPD8RK.loopminus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-loopplus",
+   "label": "[Channel2] LPD8RK.loopplus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-beatjump-2",
+   "label": "[Channel2] LPD8RK.beatjump",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel2-lpd8rk-reloopbutton",
+   "label": "[Channel2] LPD8RK.reloopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 1
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-softvolume",
+   "label": "[Sampler1] LPD8RK.softVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 101
+   }
+  },
+  {
+   "id": "master-lpd8rk-softxfade-3",
+   "label": "[Master] LPD8RK.softXfade",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 102
+   }
+  },
+  {
+   "id": "master-headvolume-3",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 103
+   }
+  },
+  {
+   "id": "master-headmix-3",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 104
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-softrate",
+   "label": "[Sampler1] LPD8RK.softRate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 105
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-beatjumpdial",
+   "label": "[Sampler1] LPD8RK.beatjumpDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 106
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-hotcuebankdial",
+   "label": "[Sampler1] LPD8RK.hotcueBankDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 107
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-looplendial",
+   "label": "[Sampler1] LPD8RK.looplenDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 108
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-hotcuebutton",
+   "label": "[Sampler1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-hotcuebutton-2",
+   "label": "[Sampler1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-hotcuebutton-3",
+   "label": "[Sampler1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-hotcuebutton-4",
+   "label": "[Sampler1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-hotcuebutton-5",
+   "label": "[Sampler1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-hotcuebutton-6",
+   "label": "[Sampler1] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-beatjump",
+   "label": "[Sampler1] LPD8RK.beatjump",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-clear",
+   "label": "[Sampler1] LPD8RK.clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-noclear",
+   "label": "[Sampler1] LPD8RK.noclear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-lpd8rk-loopbutton",
+   "label": "[Sampler1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 9
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-loopbutton-2",
+   "label": "[Sampler1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 8
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-loopbutton-3",
+   "label": "[Sampler1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 4
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-loopbutton-4",
+   "label": "[Sampler1] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 3
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-loopminus",
+   "label": "[Sampler1] LPD8RK.loopminus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 6
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-loopplus",
+   "label": "[Sampler1] LPD8RK.loopplus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 2
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-beatjump-2",
+   "label": "[Sampler1] LPD8RK.beatjump",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 5
+   }
+  },
+  {
+   "id": "sampler1-lpd8rk-reloopbutton",
+   "label": "[Sampler1] LPD8RK.reloopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 1
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-softvolume",
+   "label": "[Sampler2] LPD8RK.softVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 101
+   }
+  },
+  {
+   "id": "master-lpd8rk-softxfade-4",
+   "label": "[Master] LPD8RK.softXfade",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 102
+   }
+  },
+  {
+   "id": "master-headvolume-4",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 103
+   }
+  },
+  {
+   "id": "master-headmix-4",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 104
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-softrate",
+   "label": "[Sampler2] LPD8RK.softRate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 105
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-beatjumpdial",
+   "label": "[Sampler2] LPD8RK.beatjumpDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 106
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-hotcuebankdial",
+   "label": "[Sampler2] LPD8RK.hotcueBankDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 107
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-looplendial",
+   "label": "[Sampler2] LPD8RK.looplenDial",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 108
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-hotcuebutton",
+   "label": "[Sampler2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-hotcuebutton-2",
+   "label": "[Sampler2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-hotcuebutton-3",
+   "label": "[Sampler2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-hotcuebutton-4",
+   "label": "[Sampler2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-hotcuebutton-5",
+   "label": "[Sampler2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-hotcuebutton-6",
+   "label": "[Sampler2] LPD8RK.hotcueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-beatjump",
+   "label": "[Sampler2] LPD8RK.beatjump",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-clear",
+   "label": "[Sampler2] LPD8RK.clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-noclear",
+   "label": "[Sampler2] LPD8RK.noclear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-lpd8rk-loopbutton",
+   "label": "[Sampler2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 9
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-loopbutton-2",
+   "label": "[Sampler2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 8
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-loopbutton-3",
+   "label": "[Sampler2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 4
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-loopbutton-4",
+   "label": "[Sampler2] LPD8RK.loopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 3
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-loopminus",
+   "label": "[Sampler2] LPD8RK.loopminus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 6
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-loopplus",
+   "label": "[Sampler2] LPD8RK.loopplus",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 2
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-beatjump-2",
+   "label": "[Sampler2] LPD8RK.beatjump",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 5
+   }
+  },
+  {
+   "id": "sampler2-lpd8rk-reloopbutton",
+   "label": "[Sampler2] LPD8RK.reloopButton",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 1
+   }
+  }
+ ]
+}

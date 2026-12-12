@@ -1,0 +1,262 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "nektar-impact-gx",
+ "name": "Nektar Impact GX",
+ "manufacturer": "Nektar",
+ "model": "Impact GX",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "impact gx"
+  ]
+ },
+ "source": {
+  "name": "Ardour MIDI binding map (Nektar_Impact_GX.map)",
+  "url": "https://github.com/Ardour/ardour/tree/master/share/midi_maps",
+  "license": "GPL-2.0-or-later",
+  "credit": "Ardour MIDI binding map; mapping data converted, no Ardour code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "route-gain-s1",
+   "label": "/route/gain S1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 20
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   }
+  },
+  {
+   "id": "transport-toggleclick",
+   "label": "Transport/ToggleClick",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "loop-toggle",
+   "label": "loop-toggle",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 102
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
+  },
+  {
+   "id": "common-alternate-jump-backward-to-mark",
+   "label": "Common/alternate-jump-backward-to-mark",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "common-alternate-jump-forward-to-mark",
+   "label": "Common/alternate-jump-forward-to-mark",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-stop",
+   "label": "transport-stop",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 105
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
+  },
+  {
+   "id": "transport-roll",
+   "label": "transport-roll",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 106
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play"
+   }
+  },
+  {
+   "id": "toggle-rec-enable",
+   "label": "toggle-rec-enable",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 107
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
+  },
+  {
+   "id": "control",
+   "label": "control",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 113
+   },
+   "takeover": true
+  },
+  {
+   "id": "transport-gotostart",
+   "label": "Transport/GotoStart",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-gotoend",
+   "label": "Transport/GotoEnd",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "editor-select-prev-route",
+   "label": "Editor/select-prev-route",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "editor-select-next-route",
+   "label": "Editor/select-next-route",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "transport-playselection",
+   "label": "Transport/PlaySelection",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "editor-track-record-enable-toggle",
+   "label": "Editor/track-record-enable-toggle",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keys",
+   "label": "KEYS",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 0,
+    "high": 127
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "pitch-bend",
+   "label": "PITCH BEND",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod-wheel",
+   "label": "MOD WHEEL (CC 1)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "SUSTAIN PEDAL (CC 64)",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

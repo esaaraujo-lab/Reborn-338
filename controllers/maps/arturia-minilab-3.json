@@ -1,0 +1,388 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "arturia-minilab-3",
+ "name": "Arturia MiniLab 3",
+ "manufacturer": "Arturia",
+ "model": "MiniLab 3",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "minilab 3",
+   "minilab3"
+  ]
+ },
+ "source": {
+  "name": "open-audiovisual profile (arturia-minilab3.json)",
+  "url": "https://github.com/frank890417/open-audiovisual",
+  "license": "MIT",
+  "credit": "open-audiovisual (frank890417); mapping data converted, no code copied",
+  "confidence": "unverified"
+ },
+ "controls": [
+  {
+   "id": "pitch",
+   "label": "Pitch",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod",
+   "label": "Mod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "enc",
+   "label": "Main",
+   "type": "encoder",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "relative",
+   "relative": "offset64",
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "knob1",
+   "label": "1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "knob2",
+   "label": "2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "knob3",
+   "label": "3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "knob4",
+   "label": "4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 3
+   }
+  },
+  {
+   "id": "knob5",
+   "label": "5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 93
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 4
+   }
+  },
+  {
+   "id": "knob6",
+   "label": "6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 5
+   }
+  },
+  {
+   "id": "knob7",
+   "label": "7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 6
+   }
+  },
+  {
+   "id": "knob8",
+   "label": "8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 7
+   }
+  },
+  {
+   "id": "s1",
+   "label": "S1",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 82
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   }
+  },
+  {
+   "id": "s2",
+   "label": "S2",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 83
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   }
+  },
+  {
+   "id": "s3",
+   "label": "S3",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 85
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   }
+  },
+  {
+   "id": "s4",
+   "label": "S4",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   }
+  },
+  {
+   "id": "pad1",
+   "label": "1",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad2",
+   "label": "2",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad3",
+   "label": "3",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad4",
+   "label": "4",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad5",
+   "label": "5",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad6",
+   "label": "6",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 41
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad7",
+   "label": "7",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 42
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad8",
+   "label": "8",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "keys",
+   "label": "Keys",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 48,
+    "high": 72
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  }
+ ]
+}

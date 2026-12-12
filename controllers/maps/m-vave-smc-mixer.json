@@ -1,0 +1,578 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "m-vave-smc-mixer",
+ "name": "M-Vave SMC-Mixer",
+ "manufacturer": "M-Vave",
+ "model": "SMC-Mixer",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "m vave smc mixer",
+   "m-vave smc-mixer",
+   "mvave-smc-mixer"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (MVave-SMC-Mixer.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sam Whited; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "equalizerrack1-channel3-effect1-smcmixer-controller-eqbuttons-0-midkillbutton-input",
+   "label": "First S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-smcmixer-controller-eqbuttons-0-lowkillbutton-input",
+   "label": "First R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-smcmixer-controller-eqbuttons-0-highkillbutton-input",
+   "label": "First M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel3-smcmixer-controller-eqbuttons-0-quickeffectbutton-input",
+   "label": "First square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-smcmixer-controller-eqbuttons-1-midkillbutton-input",
+   "label": "Second S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-smcmixer-controller-eqbuttons-1-lowkillbutton-input",
+   "label": "Second R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-smcmixer-controller-eqbuttons-1-highkillbutton-input",
+   "label": "Second M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel1-smcmixer-controller-eqbuttons-1-quickeffectbutton-input",
+   "label": "Second square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-smcmixer-controller-eqbuttons-2-midkillbutton-input",
+   "label": "Third S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-smcmixer-controller-eqbuttons-2-lowkillbutton-input",
+   "label": "Third R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-smcmixer-controller-eqbuttons-2-highkillbutton-input",
+   "label": "Third M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel2-smcmixer-controller-eqbuttons-2-quickeffectbutton-input",
+   "label": "Third square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-smcmixer-controller-eqbuttons-3-midkillbutton-input",
+   "label": "Fourth S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-smcmixer-controller-eqbuttons-3-lowkillbutton-input",
+   "label": "Third R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-smcmixer-controller-eqbuttons-3-highkillbutton-input",
+   "label": "Fourth M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel4-smcmixer-controller-eqbuttons-3-quickeffectbutton-input",
+   "label": "Fourth square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-smcmixer-controller-slipbuttons-0-input",
+   "label": "Fifth M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-slipbuttons-1-input",
+   "label": "Sixth M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-smcmixer-controller-slipbuttons-2-input",
+   "label": "Seventh M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-smcmixer-controller-slipbuttons-3-input",
+   "label": "Eighth M button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-smcmixer-controller-quantizebuttons-0-input",
+   "label": "Fifth S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-quantizebuttons-1-input",
+   "label": "Sixth S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-smcmixer-controller-quantizebuttons-2-input",
+   "label": "Seventh S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-smcmixer-controller-quantizebuttons-3-input",
+   "label": "Eighth S button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-smcmixer-controller-keylockbuttons-0-input",
+   "label": "Fifth R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-keylockbuttons-1-input",
+   "label": "Sixth R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-smcmixer-controller-keylockbuttons-2-input",
+   "label": "Seventh R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-smcmixer-controller-keylockbuttons-3-input",
+   "label": "Eighth R button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-smcmixer-controller-pflbuttons-0-input",
+   "label": "Fifth square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-pflbuttons-1-input",
+   "label": "Sixth square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-smcmixer-controller-pflbuttons-2-input",
+   "label": "Seventh square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-smcmixer-controller-pflbuttons-3-input",
+   "label": "Eighth square button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-smcmixer-controller-eqbuttons-0-knob-input",
+   "label": "Knob 1.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-smcmixer-controller-eqbuttons-1-knob-input",
+   "label": "Knob 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-smcmixer-controller-eqbuttons-2-knob-input",
+   "label": "Knob 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel4-smcmixer-controller-eqbuttons-3-knob-input",
+   "label": "Knob 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "master-smcmixer-controller-gainknob-input",
+   "label": "Knob 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "master-smcmixer-controller-balanceknob-input",
+   "label": "Knob 5.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "master-smcmixer-controller-headgainknob-input",
+   "label": "Knob 6.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "master-smcmixer-controller-headmixknob-input",
+   "label": "Knob 7.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-smcmixer-controller-deckleftbutton-input",
+   "label": "Channel Left button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-deckrightbutton-input",
+   "label": "Channel Right button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-activedeck-backbutton-input",
+   "label": "Rewind transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 91
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-activedeck-forwardbutton-input",
+   "label": "Fast forward transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-activedeck-cuebutton-input",
+   "label": "Pause transport button (used for Cue).",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-activedeck-playbutton-input",
+   "label": "Play transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "recording-smcmixer-controller-recordbutton-input",
+   "label": "Record transport button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 95
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-downbutton-input",
+   "label": "Down button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-upbutton-input",
+   "label": "Down button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-leftbutton-input",
+   "label": "Left button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-smcmixer-controller-rightbutton-input",
+   "label": "Right button.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 99
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

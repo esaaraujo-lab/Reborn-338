@@ -1,0 +1,643 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "tascam-us-428",
+ "name": "Tascam US-428",
+ "manufacturer": "Tascam",
+ "model": "US-428",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "tascam us 428",
+   "tascam us-428",
+   "us428"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (us428.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Auto-converted by madjesta's PHP script; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-headvolume",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   }
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-filterlow",
+   "label": "[Channel1] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 66
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-filtermid",
+   "label": "[Channel1] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 67
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-filterhigh",
+   "label": "[Channel1] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 68
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel1-rate",
+   "label": "[Channel1] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 72
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "[Channel1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-play",
+   "label": "[Channel1] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-play-2",
+   "label": "[Channel1] play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-goto",
+   "label": "[Channel1] cue_goto",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-goto-2",
+   "label": "[Channel1] cue_goto",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-set",
+   "label": "[Channel1] cue_set",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-cue-set-2",
+   "label": "[Channel1] cue_set",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "[Channel1] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pfl-2",
+   "label": "[Channel1] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-flanger",
+   "label": "[Channel1] flanger",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-flanger-2",
+   "label": "[Channel1] flanger",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reverse",
+   "label": "[Channel1] reverse",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reverse-2",
+   "label": "[Channel1] reverse",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-playposition",
+   "label": "[Channel1] playposition",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 96
+   }
+  },
+  {
+   "id": "channel1-slowback",
+   "label": "[Channel1] slowback",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-slowback-2",
+   "label": "[Channel1] slowback",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-slowfwd",
+   "label": "[Channel1] slowfwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-slowfwd-2",
+   "label": "[Channel1] slowfwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 65
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-filterlow",
+   "label": "[Channel2] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 69
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-filtermid",
+   "label": "[Channel2] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel2-filterhigh",
+   "label": "[Channel2] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel2-rate",
+   "label": "[Channel2] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 73
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "[Channel2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-preplay",
+   "label": "[Channel2] preplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-preplay-2",
+   "label": "[Channel2] preplay",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-goto",
+   "label": "[Channel2] cue_goto",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-goto-2",
+   "label": "[Channel2] cue_goto",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-set",
+   "label": "[Channel2] cue_set",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 64
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-cue-set-2",
+   "label": "[Channel2] cue_set",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "[Channel2] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl-2",
+   "label": "[Channel2] pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-flanger",
+   "label": "[Channel2] flanger",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-flanger-2",
+   "label": "[Channel2] flanger",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reverse",
+   "label": "[Channel2] reverse",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reverse-2",
+   "label": "[Channel2] reverse",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-playposition",
+   "label": "[Channel2] playposition",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 96
+   }
+  },
+  {
+   "id": "channel2-slowback",
+   "label": "[Channel2] slowback",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-slowback-2",
+   "label": "[Channel2] slowback",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-slowfwd",
+   "label": "[Channel2] slowfwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-slowfwd-2",
+   "label": "[Channel2] slowfwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "flanger-lfodepth",
+   "label": "[Flanger] lfoDepth",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 80
+   }
+  },
+  {
+   "id": "flanger-lfodelay",
+   "label": "[Flanger] lfoDelay",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 81
+   }
+  },
+  {
+   "id": "flanger-lfoperiod",
+   "label": "[Flanger] lfoPeriod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 82
+   }
+  }
+ ]
+}

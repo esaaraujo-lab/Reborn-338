@@ -1,0 +1,5996 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-ns6ii",
+ "name": "Numark NS6II",
+ "manufacturer": "Numark",
+ "model": "NS6II",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "ns6",
+   "numark ns6ii"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark NS6II.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Swiftb0y; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-ns6ii-decks-0-play-input",
+   "label": "[Channel1] NS6II.decks[0].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-play-input",
+   "label": "[Channel2] NS6II.decks[1].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-play-input",
+   "label": "[Channel3] NS6II.decks[2].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-play-input",
+   "label": "[Channel4] NS6II.decks[3].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-cues-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-cues-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-cues-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-cues-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-1-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-1-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-play-input-2",
+   "label": "[Channel1] NS6II.decks[0].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-play-input-2",
+   "label": "[Channel2] NS6II.decks[1].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-play-input-2",
+   "label": "[Channel3] NS6II.decks[2].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-play-input-2",
+   "label": "[Channel4] NS6II.decks[3].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-cues-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-cues-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-cues-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-cues-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-1-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-1-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-knobs-1-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 0
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-knobs-1-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 0
+   }
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-librarynavigation-turn-input",
+   "label": "[NS6II] NS6II.mixer.browseSection.libraryNavigation.turn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-cue-input",
+   "label": "[Channel1] NS6II.decks[0].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-cue-input",
+   "label": "[Channel2] NS6II.decks[1].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-cue-input",
+   "label": "[Channel3] NS6II.decks[2].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-cue-input",
+   "label": "[Channel4] NS6II.decks[3].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-2-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-2-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-cue-input-2",
+   "label": "[Channel1] NS6II.decks[0].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-cue-input-2",
+   "label": "[Channel2] NS6II.decks[1].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-cue-input-2",
+   "label": "[Channel3] NS6II.decks[2].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-cue-input-2",
+   "label": "[Channel4] NS6II.decks[3].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-2-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-2-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-knobs-2-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 1
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-knobs-2-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 1
+   }
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-librarynavigation-turn-input-2",
+   "label": "[NS6II] NS6II.mixer.browseSection.libraryNavigation.turn.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-sync-input",
+   "label": "[Channel1] NS6II.decks[0].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-sync-input",
+   "label": "[Channel2] NS6II.decks[1].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-sync-input",
+   "label": "[Channel3] NS6II.decks[2].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-sync-input",
+   "label": "[Channel4] NS6II.decks[3].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-cues-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-cues-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-cues-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-cues-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-3-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-3-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-0-loadtrackintodeck-input",
+   "label": "[NS6II] NS6II.mixer.channels[0].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-sync-input-2",
+   "label": "[Channel1] NS6II.decks[0].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-sync-input-2",
+   "label": "[Channel2] NS6II.decks[1].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-sync-input-2",
+   "label": "[Channel3] NS6II.decks[2].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-sync-input-2",
+   "label": "[Channel4] NS6II.decks[3].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-cues-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-cues-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-cues-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-cues-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.cues.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-3-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-3-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-0-loadtrackintodeck-input-2",
+   "label": "[NS6II] NS6II.mixer.channels[0].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-knobs-3-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 2
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-knobs-3-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-sync-input-3",
+   "label": "[Channel1] NS6II.decks[0].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-sync-input-3",
+   "label": "[Channel2] NS6II.decks[1].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-sync-input-3",
+   "label": "[Channel3] NS6II.decks[2].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-sync-input-3",
+   "label": "[Channel4] NS6II.decks[3].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-1-loadtrackintodeck-input",
+   "label": "[NS6II] NS6II.mixer.channels[1].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-sync-input-4",
+   "label": "[Channel1] NS6II.decks[0].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-sync-input-4",
+   "label": "[Channel2] NS6II.decks[1].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-sync-input-4",
+   "label": "[Channel3] NS6II.decks[2].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-sync-input-4",
+   "label": "[Channel4] NS6II.decks[3].sync.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-1-loadtrackintodeck-input-2",
+   "label": "[NS6II] NS6II.mixer.channels[1].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-drywetknob-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 3
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-drywetknob-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-play-input-3",
+   "label": "[Channel1] NS6II.decks[0].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-play-input-3",
+   "label": "[Channel2] NS6II.decks[1].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-play-input-3",
+   "label": "[Channel3] NS6II.decks[2].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-play-input-3",
+   "label": "[Channel4] NS6II.decks[3].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-slip-input",
+   "label": "[Channel1] NS6II.decks[0].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-slip-input",
+   "label": "[Channel2] NS6II.decks[1].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-slip-input",
+   "label": "[Channel3] NS6II.decks[2].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-slip-input",
+   "label": "[Channel4] NS6II.decks[3].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-effectfocusbutton-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-effectfocusbutton-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-2-loadtrackintodeck-input",
+   "label": "[NS6II] NS6II.mixer.channels[2].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-play-input-4",
+   "label": "[Channel1] NS6II.decks[0].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-play-input-4",
+   "label": "[Channel2] NS6II.decks[1].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-play-input-4",
+   "label": "[Channel3] NS6II.decks[2].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-play-input-4",
+   "label": "[Channel4] NS6II.decks[3].play.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-slip-input-2",
+   "label": "[Channel1] NS6II.decks[0].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-slip-input-2",
+   "label": "[Channel2] NS6II.decks[1].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-slip-input-2",
+   "label": "[Channel3] NS6II.decks[2].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-slip-input-2",
+   "label": "[Channel4] NS6II.decks[3].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-effectfocusbutton-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-effectfocusbutton-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].effectFocusButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-2-loadtrackintodeck-input-2",
+   "label": "[NS6II] NS6II.mixer.channels[2].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-cue-input-3",
+   "label": "[Channel1] NS6II.decks[0].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-cue-input-3",
+   "label": "[Channel2] NS6II.decks[1].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-cue-input-3",
+   "label": "[Channel3] NS6II.decks[2].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-cue-input-3",
+   "label": "[Channel4] NS6II.decks[3].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel1-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel1-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-3-loadtrackintodeck-input",
+   "label": "[NS6II] NS6II.mixer.channels[3].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-cue-input-4",
+   "label": "[Channel1] NS6II.decks[0].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-cue-input-4",
+   "label": "[Channel2] NS6II.decks[1].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-cue-input-4",
+   "label": "[Channel3] NS6II.decks[2].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-cue-input-4",
+   "label": "[Channel4] NS6II.decks[3].cue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel1-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel1-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel1.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-channels-3-loadtrackintodeck-input-2",
+   "label": "[NS6II] NS6II.mixer.channels[3].loadTrackIntoDeck.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-jog-inputtouch",
+   "label": "[Channel1] NS6II.decks[0].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-jog-inputtouch",
+   "label": "[Channel2] NS6II.decks[1].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-jog-inputtouch",
+   "label": "[Channel3] NS6II.decks[2].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-jog-inputtouch",
+   "label": "[Channel4] NS6II.decks[3].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel2-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel2-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-librarynavigation-press-input",
+   "label": "[NS6II] NS6II.mixer.browseSection.libraryNavigation.press.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-jog-inputtouch-2",
+   "label": "[Channel1] NS6II.decks[0].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-jog-inputtouch-2",
+   "label": "[Channel2] NS6II.decks[1].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-jog-inputtouch-2",
+   "label": "[Channel3] NS6II.decks[2].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-jog-inputtouch-2",
+   "label": "[Channel4] NS6II.decks[3].jog.inputTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel2-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel2-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel2.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-librarynavigation-press-input-2",
+   "label": "[NS6II] NS6II.mixer.browseSection.libraryNavigation.press.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-jog-inputwheel",
+   "label": "[Channel1] NS6II.decks[0].jog.inputWheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-jog-inputwheel",
+   "label": "[Channel2] NS6II.decks[1].jog.inputWheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-jog-inputwheel",
+   "label": "[Channel3] NS6II.decks[2].jog.inputWheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-jog-inputwheel",
+   "label": "[Channel4] NS6II.decks[3].jog.inputWheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-scratch-input",
+   "label": "[Channel1] NS6II.decks[0].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-scratch-input",
+   "label": "[Channel2] NS6II.decks[1].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-scratch-input",
+   "label": "[Channel3] NS6II.decks[2].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-scratch-input",
+   "label": "[Channel4] NS6II.decks[3].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel3-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel3-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-scratch-input-2",
+   "label": "[Channel1] NS6II.decks[0].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-scratch-input-2",
+   "label": "[Channel2] NS6II.decks[1].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-scratch-input-2",
+   "label": "[Channel3] NS6II.decks[2].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-scratch-input-2",
+   "label": "[Channel4] NS6II.decks[3].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel3-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel3-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel4-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel4-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enableonchannelbuttons-channel4-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableOnChannelButtons.Channel4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enableonchannelbuttons-channel4-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableOnChannelButtons.Channel4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-ns6ii-mixer-crossfader-input",
+   "label": "[Master] NS6II.mixer.crossfader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-slider-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-slider-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-slider-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-slider-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-slider-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-slider-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-slider-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-slider-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.slider.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitch-inputmsb",
+   "label": "[Channel1] NS6II.decks[0].pitch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitch-inputmsb",
+   "label": "[Channel2] NS6II.decks[1].pitch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitch-inputmsb",
+   "label": "[Channel3] NS6II.decks[2].pitch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitch-inputmsb",
+   "label": "[Channel4] NS6II.decks[3].pitch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 9
+   }
+  },
+  {
+   "id": "mixer-profile-ns6ii-mixer-crossfadercontour-input",
+   "label": "[Mixer Profile] NS6II.mixer.crossfaderContour.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendplus-input",
+   "label": "[Channel1] NS6II.decks[0].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendplus-input",
+   "label": "[Channel2] NS6II.decks[1].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendplus-input",
+   "label": "[Channel3] NS6II.decks[2].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendplus-input",
+   "label": "[Channel4] NS6II.decks[3].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-sampler-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-sampler-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-sampler-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-sampler-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-1-input-3",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-1-input-3",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendplus-input-2",
+   "label": "[Channel1] NS6II.decks[0].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendplus-input-2",
+   "label": "[Channel2] NS6II.decks[1].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendplus-input-2",
+   "label": "[Channel3] NS6II.decks[2].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendplus-input-2",
+   "label": "[Channel4] NS6II.decks[3].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-sampler-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-sampler-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-sampler-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-sampler-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-1-input-4",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-1-input-4",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendminus-input",
+   "label": "[Channel1] NS6II.decks[0].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendminus-input",
+   "label": "[Channel2] NS6II.decks[1].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendminus-input",
+   "label": "[Channel3] NS6II.decks[2].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendminus-input",
+   "label": "[Channel4] NS6II.decks[3].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-2-input-3",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-2-input-3",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendminus-input-2",
+   "label": "[Channel1] NS6II.decks[0].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendminus-input-2",
+   "label": "[Channel2] NS6II.decks[1].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendminus-input-2",
+   "label": "[Channel3] NS6II.decks[2].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendminus-input-2",
+   "label": "[Channel4] NS6II.decks[3].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-2-input-4",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-2-input-4",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-bleep-input",
+   "label": "[Channel1] NS6II.decks[0].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-bleep-input",
+   "label": "[Channel2] NS6II.decks[1].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-bleep-input",
+   "label": "[Channel3] NS6II.decks[2].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-bleep-input",
+   "label": "[Channel4] NS6II.decks[3].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-3-input-3",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-3-input-3",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-bleep-input-2",
+   "label": "[Channel1] NS6II.decks[0].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-bleep-input-2",
+   "label": "[Channel2] NS6II.decks[1].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-bleep-input-2",
+   "label": "[Channel3] NS6II.decks[2].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-bleep-input-2",
+   "label": "[Channel4] NS6II.decks[3].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-enablebuttons-3-input-4",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-3-input-4",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].enableButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-loop-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-loop-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-loop-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-loop-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-view-input",
+   "label": "[NS6II] NS6II.mixer.browseSection.view.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-loop-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-loop-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-loop-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-loop-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-view-input-2",
+   "label": "[NS6II] NS6II.mixer.browseSection.view.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-sampler-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-sampler-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-sampler-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-sampler-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-area-input",
+   "label": "[NS6II] NS6II.mixer.browseSection.area.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-sampler-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-sampler-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-sampler-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-sampler-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.sampler.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-area-input-2",
+   "label": "[NS6II] NS6II.mixer.browseSection.area.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-bleep-input-3",
+   "label": "[Channel1] NS6II.decks[0].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-bleep-input-3",
+   "label": "[Channel2] NS6II.decks[1].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-bleep-input-3",
+   "label": "[Channel3] NS6II.decks[2].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-bleep-input-3",
+   "label": "[Channel4] NS6II.decks[3].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-auto-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-auto-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-auto-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-auto-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-bleep-input-4",
+   "label": "[Channel1] NS6II.decks[0].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-bleep-input-4",
+   "label": "[Channel2] NS6II.decks[1].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-bleep-input-4",
+   "label": "[Channel3] NS6II.decks[2].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-bleep-input-4",
+   "label": "[Channel4] NS6II.decks[3].bleep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-modeselectors-auto-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-modeselectors-auto-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-modeselectors-auto-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-modeselectors-auto-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.modeSelectors.auto.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-back-input",
+   "label": "[NS6II] NS6II.mixer.browseSection.back.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-back-input-2",
+   "label": "[NS6II] NS6II.mixer.browseSection.back.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-back-input-3",
+   "label": "[NS6II] NS6II.mixer.browseSection.back.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-back-input-4",
+   "label": "[NS6II] NS6II.mixer.browseSection.back.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-view-input-3",
+   "label": "[NS6II] NS6II.mixer.browseSection.view.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-view-input-4",
+   "label": "[NS6II] NS6II.mixer.browseSection.view.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-0-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-0-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-0-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-0-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-lprep-input",
+   "label": "[NS6II] NS6II.mixer.browseSection.lprep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-0-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-0-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-0-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-0-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-lprep-input-2",
+   "label": "[NS6II] NS6II.mixer.browseSection.lprep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-1-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-1-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-1-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-1-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-1-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-1-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-1-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-1-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-2-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-2-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-2-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-2-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-2-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-2-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-2-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-2-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-pregain-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].preGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-pregain-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].preGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-pregain-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].preGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-pregain-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].preGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqcaps-0-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqcaps-0-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqcaps-0-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqcaps-0-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-3-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-3-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-3-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-3-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqcaps-0-input-2",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqcaps-0-input-2",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqcaps-0-input-2",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqcaps-0-input-2",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqCaps[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-3-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-3-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-3-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-3-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqknobs-0-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqKnobs[0].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqknobs-0-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqKnobs[0].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqknobs-0-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqKnobs[0].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqknobs-0-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqKnobs[0].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqcaps-1-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqcaps-1-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqcaps-1-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqcaps-1-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-4-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-4-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-4-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-4-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqcaps-1-input-2",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqcaps-1-input-2",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqcaps-1-input-2",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqcaps-1-input-2",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-4-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-4-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-4-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-4-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqknobs-1-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqKnobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqknobs-1-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqKnobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqknobs-1-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqKnobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqknobs-1-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqKnobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqcaps-2-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqcaps-2-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqcaps-2-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqcaps-2-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-5-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-5-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-5-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-5-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqcaps-2-input-2",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqcaps-2-input-2",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqcaps-2-input-2",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqcaps-2-input-2",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-5-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-5-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-5-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-5-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-eqknobs-2-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].eqKnobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-eqknobs-2-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].eqKnobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-eqknobs-2-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].eqKnobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-eqknobs-2-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].eqKnobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-filtercap-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-filtercap-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-filtercap-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-filtercap-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-6-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-6-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-6-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-6-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-filtercap-input-2",
+   "label": "[Channel1] NS6II.mixer.channels[0].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-filtercap-input-2",
+   "label": "[Channel2] NS6II.mixer.channels[1].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-filtercap-input-2",
+   "label": "[Channel3] NS6II.mixer.channels[2].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-filtercap-input-2",
+   "label": "[Channel4] NS6II.mixer.channels[3].filterCap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-6-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-6-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-6-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-6-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-filter-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-filter-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-filter-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-filter-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-pfl-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-pfl-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-pfl-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-pfl-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-7-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-7-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-7-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-7-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-lprep-input-3",
+   "label": "[NS6II] NS6II.mixer.browseSection.lprep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-pfl-input-2",
+   "label": "[Channel1] NS6II.mixer.channels[0].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-pfl-input-2",
+   "label": "[Channel2] NS6II.mixer.channels[1].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-pfl-input-2",
+   "label": "[Channel3] NS6II.mixer.channels[2].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-pfl-input-2",
+   "label": "[Channel4] NS6II.mixer.channels[3].pfl.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-7-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-7-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-7-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-7-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-lprep-input-4",
+   "label": "[NS6II] NS6II.mixer.browseSection.lprep.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-0-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-0-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-0-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-0-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-ns6ii-mixer-splitcue-input",
+   "label": "[Master] NS6II.mixer.splitCue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-0-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-0-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-0-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-0-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-ns6ii-mixer-splitcue-input-2",
+   "label": "[Master] NS6II.mixer.splitCue.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-volume-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-volume-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-2-volume-input",
+   "label": "[Channel1] NS6II.mixer.channels[2].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-volume-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-1-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-1-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-1-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-1-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-1-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-1-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-1-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-1-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-crossfaderorientation-input",
+   "label": "[Channel1] NS6II.mixer.channels[0].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-crossfaderorientation-input",
+   "label": "[Channel2] NS6II.mixer.channels[1].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-crossfaderorientation-input",
+   "label": "[Channel3] NS6II.mixer.channels[2].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-crossfaderorientation-input",
+   "label": "[Channel4] NS6II.mixer.channels[3].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-2-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-2-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-2-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-2-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-area-input-3",
+   "label": "[NS6II] NS6II.mixer.browseSection.area.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-mixer-channels-0-crossfaderorientation-input-2",
+   "label": "[Channel1] NS6II.mixer.channels[0].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-mixer-channels-1-crossfaderorientation-input-2",
+   "label": "[Channel2] NS6II.mixer.channels[1].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-mixer-channels-2-crossfaderorientation-input-2",
+   "label": "[Channel3] NS6II.mixer.channels[2].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-channels-3-crossfaderorientation-input-2",
+   "label": "[Channel4] NS6II.mixer.channels[3].crossfaderOrientation.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-2-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-2-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-2-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-2-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-mixer-browsesection-area-input-4",
+   "label": "[NS6II] NS6II.mixer.browseSection.area.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-slip-input-3",
+   "label": "[Channel1] NS6II.decks[0].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-slip-input-3",
+   "label": "[Channel2] NS6II.decks[1].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-slip-input-3",
+   "label": "[Channel3] NS6II.decks[2].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-slip-input-3",
+   "label": "[Channel4] NS6II.decks[3].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-3-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-3-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-3-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-3-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-slip-input-4",
+   "label": "[Channel1] NS6II.decks[0].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-slip-input-4",
+   "label": "[Channel2] NS6II.decks[1].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-slip-input-4",
+   "label": "[Channel3] NS6II.decks[2].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-slip-input-4",
+   "label": "[Channel4] NS6II.decks[3].slip.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-3-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-3-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-3-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-3-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-shiftbutton-input",
+   "label": "[Channel1] NS6II.decks[0].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-shiftbutton-input",
+   "label": "[Channel2] NS6II.decks[1].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-shiftbutton-input",
+   "label": "[Channel3] NS6II.decks[2].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-shiftbutton-input",
+   "label": "[Channel4] NS6II.decks[3].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-4-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-4-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-4-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-4-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-fxcaps-1-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].fxCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-fxcaps-1-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].fxCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-shiftbutton-input-2",
+   "label": "[Channel1] NS6II.decks[0].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-shiftbutton-input-2",
+   "label": "[Channel2] NS6II.decks[1].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-shiftbutton-input-2",
+   "label": "[Channel3] NS6II.decks[2].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-shiftbutton-input-2",
+   "label": "[Channel4] NS6II.decks[3].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-4-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-4-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-4-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-4-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-fxcaps-1-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].fxCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-fxcaps-1-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].fxCaps[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-5-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-5-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-5-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-5-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-fxcaps-2-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].fxCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-fxcaps-2-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].fxCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-5-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-5-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-5-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-5-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[5].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-fxcaps-2-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].fxCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-fxcaps-2-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].fxCaps[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-6-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-6-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-6-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-6-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-fxcaps-3-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].fxCaps[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-fxcaps-3-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].fxCaps[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-6-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-6-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-6-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-6-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[6].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-fxcaps-3-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].fxCaps[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-fxcaps-3-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].fxCaps[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-7-input-3",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-7-input-3",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-7-input-3",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-7-input-3",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-pads-7-input-4",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-7-input-4",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-pads-7-input-4",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-pads-7-input-4",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.pads[7].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-parameterleft-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-parameterleft-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-parameterleft-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-parameterleft-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-parameterleft-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-parameterleft-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-parameterleft-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-parameterleft-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.parameterLeft.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-parameterright-input",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-parameterright-input",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-parameterright-input",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-parameterright-input",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-padunit-padscontainer-parameterright-input-2",
+   "label": "[Channel1] NS6II.decks[0].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-padunit-padscontainer-parameterright-input-2",
+   "label": "[Channel2] NS6II.decks[1].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-padunit-padscontainer-parameterright-input-2",
+   "label": "[Channel3] NS6II.decks[2].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-padunit-padscontainer-parameterright-input-2",
+   "label": "[Channel4] NS6II.decks[3].padUnit.padsContainer.parameterRight.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitch-inputlsb",
+   "label": "[Channel1] NS6II.decks[0].pitch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitch-inputlsb",
+   "label": "[Channel2] NS6II.decks[1].pitch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitch-inputlsb",
+   "label": "[Channel3] NS6II.decks[2].pitch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitch-inputlsb",
+   "label": "[Channel4] NS6II.decks[3].pitch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendplus-input-3",
+   "label": "[Channel1] NS6II.decks[0].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendplus-input-3",
+   "label": "[Channel2] NS6II.decks[1].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendplus-input-3",
+   "label": "[Channel3] NS6II.decks[2].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendplus-input-3",
+   "label": "[Channel4] NS6II.decks[3].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendplus-input-4",
+   "label": "[Channel1] NS6II.decks[0].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendplus-input-4",
+   "label": "[Channel2] NS6II.decks[1].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendplus-input-4",
+   "label": "[Channel3] NS6II.decks[2].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendplus-input-4",
+   "label": "[Channel4] NS6II.decks[3].pitchBendPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-stripsearch-inputmsb",
+   "label": "[Channel1] NS6II.decks[0].stripSearch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-stripsearch-inputmsb",
+   "label": "[Channel2] NS6II.decks[1].stripSearch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-stripsearch-inputmsb",
+   "label": "[Channel3] NS6II.decks[2].stripSearch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-stripsearch-inputmsb",
+   "label": "[Channel4] NS6II.decks[3].stripSearch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendminus-input-3",
+   "label": "[Channel1] NS6II.decks[0].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendminus-input-3",
+   "label": "[Channel2] NS6II.decks[1].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendminus-input-3",
+   "label": "[Channel3] NS6II.decks[2].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendminus-input-3",
+   "label": "[Channel4] NS6II.decks[3].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-pitchbendminus-input-4",
+   "label": "[Channel1] NS6II.decks[0].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-pitchbendminus-input-4",
+   "label": "[Channel2] NS6II.decks[1].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-pitchbendminus-input-4",
+   "label": "[Channel3] NS6II.decks[2].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-pitchbendminus-input-4",
+   "label": "[Channel4] NS6II.decks[3].pitchBendMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-mixmode-input",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].mixMode.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-mixmode-input",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].mixMode.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-ns6ii-effectunits-1-mixmode-input-2",
+   "label": "[EffectRack1_EffectUnit1] NS6II.EffectUnits[1].mixMode.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-ns6ii-effectunits-2-mixmode-input-2",
+   "label": "[EffectRack1_EffectUnit2] NS6II.EffectUnits[2].mixMode.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-scratch-input-3",
+   "label": "[Channel1] NS6II.decks[0].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-scratch-input-3",
+   "label": "[Channel2] NS6II.decks[1].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-scratch-input-3",
+   "label": "[Channel3] NS6II.decks[2].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-scratch-input-3",
+   "label": "[Channel4] NS6II.decks[3].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-scratch-input-4",
+   "label": "[Channel1] NS6II.decks[0].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-scratch-input-4",
+   "label": "[Channel2] NS6II.decks[1].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-scratch-input-4",
+   "label": "[Channel3] NS6II.decks[2].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-scratch-input-4",
+   "label": "[Channel4] NS6II.decks[3].scratch.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-decks-0-stripsearch-inputlsb",
+   "label": "[Channel1] NS6II.decks[0].stripSearch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   }
+  },
+  {
+   "id": "channel2-ns6ii-decks-1-stripsearch-inputlsb",
+   "label": "[Channel2] NS6II.decks[1].stripSearch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 75
+   }
+  },
+  {
+   "id": "channel3-ns6ii-decks-2-stripsearch-inputlsb",
+   "label": "[Channel3] NS6II.decks[2].stripSearch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 75
+   }
+  },
+  {
+   "id": "channel4-ns6ii-decks-3-stripsearch-inputlsb",
+   "label": "[Channel4] NS6II.decks[3].stripSearch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 75
+   }
+  },
+  {
+   "id": "channel3-ns6ii-mixer-extinputchannel3-input",
+   "label": "[Channel3] NS6II.mixer.extInputChannel3.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-knobcapbehavior-input",
+   "label": "[NS6II] NS6II.knobCapBehavior.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 89
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-ns6ii-filterknobbehavior-input",
+   "label": "[NS6II] NS6II.filterKnobBehavior.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 90
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-mixer-extinputchannel4-input",
+   "label": "[Channel4] NS6II.mixer.extInputChannel4.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-ns6ii-deckwatcherinput",
+   "label": "[Channel1] NS6II.deckWatcherInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-ns6ii-deckwatcherinput",
+   "label": "[Channel2] NS6II.deckWatcherInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-ns6ii-deckwatcherinput",
+   "label": "[Channel3] NS6II.deckWatcherInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-ns6ii-deckwatcherinput",
+   "label": "[Channel4] NS6II.deckWatcherInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-pcselectorinput",
+   "label": "NS6II.PCSelectorInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-pcselectorinput-2",
+   "label": "NS6II.PCSelectorInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-pcselectorinput-3",
+   "label": "NS6II.PCSelectorInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "ns6ii-pcselectorinput-4",
+   "label": "NS6II.PCSelectorInput",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 61
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

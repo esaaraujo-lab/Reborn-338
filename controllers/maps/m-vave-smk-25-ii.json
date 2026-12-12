@@ -1,0 +1,291 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "m-vave-smk-25-ii",
+ "name": "M-Vave SMK-25 II",
+ "manufacturer": "M-Vave",
+ "model": "SMK-25 II",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "m vave smk 25 ii",
+   "m-vave smk-25 ii",
+   "mvave-smk-25-ii"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (MVave-SMK-25-II.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sam Whited; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-smk25ii-controller-activedeck-modstrip-input",
+   "label": "Modulation strip.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-activedeck-gainknob-input",
+   "label": "Encoder 1.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-activedeck-highknob-input",
+   "label": "Encoder 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-activedeck-midknob-input",
+   "label": "Encoder 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-activedeck-lowknob-input",
+   "label": "Encoder 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-activedeck-effectknob-input",
+   "label": "Encoder 5.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-xfadeknob-input",
+   "label": "Encoder 6.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-headgainknob-input",
+   "label": "Encoder 7.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-smk25ii-controller-gainknob-input",
+   "label": "Encoder 8.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-0-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-1-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-2-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-3-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-4-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-5-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-6-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-7-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-8-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-9-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-10-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-11-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-12-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-13-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-14-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler-smk25ii-controller-samplers-15-input",
+   "label": "Drum pad.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

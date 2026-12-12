@@ -1,0 +1,136 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "odd-ball",
+ "name": "ODD Ball",
+ "manufacturer": "ODD",
+ "model": "Ball",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "odd ball"
+  ]
+ },
+ "source": {
+  "name": "open-audiovisual profile (odd-ball.json)",
+  "url": "https://github.com/frank890417/open-audiovisual",
+  "license": "MIT",
+  "credit": "open-audiovisual (frank890417); mapping data converted, no code copied",
+  "confidence": "unverified"
+ },
+ "controls": [
+  {
+   "id": "move",
+   "label": "Move",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   },
+   "takeover": true
+  },
+  {
+   "id": "spin",
+   "label": "Spin",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "takeover": true
+  },
+  {
+   "id": "freefall",
+   "label": "Free fall",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   },
+   "takeover": true
+  },
+  {
+   "id": "rotx",
+   "label": "Rot X",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "takeover": true
+  },
+  {
+   "id": "roty",
+   "label": "Rot Y",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "takeover": true
+  },
+  {
+   "id": "rotz",
+   "label": "Rot Z",
+   "type": "fader",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "takeover": true
+  },
+  {
+   "id": "energy",
+   "label": "Energy",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "takeover": true
+  },
+  {
+   "id": "tap",
+   "label": "Tap / Bounce",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
+  },
+  {
+   "id": "shake",
+   "label": "Shake",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "twist",
+   "label": "Twist",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

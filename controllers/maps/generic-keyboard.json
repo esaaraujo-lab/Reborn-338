@@ -1,0 +1,104 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "generic-keyboard",
+ "name": "Generic MIDI keyboard",
+ "manufacturer": "Generic",
+ "model": "Keyboard",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "keyboard",
+   "keystation",
+   "oxygen",
+   "launchkey",
+   "keylab",
+   "minilab",
+   "komplete kontrol",
+   "a-series",
+   "v49",
+   "v61",
+   "impact"
+  ]
+ },
+ "source": {
+  "name": "Reborn generic template",
+  "url": "https://github.com/esaaraujo-lab/Reborn-338/tree/main/controllers",
+  "license": "GPL-3.0-only",
+  "credit": "Reborn 338 project",
+  "confidence": "verified"
+ },
+ "controls": [
+  {
+   "id": "keys",
+   "label": "KEYS",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 0,
+    "high": 127
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "pitch_bend",
+   "label": "PITCH BEND",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod_wheel",
+   "label": "MOD WHEEL",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "SUSTAIN PEDAL",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "volume",
+   "label": "VOLUME",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "takeover": true,
+   "target": {
+    "function": "instance.volume",
+    "instance": "focused"
+   }
+  }
+ ]
+}

@@ -1,0 +1,600 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "hercules-dj-console-rmx",
+ "name": "Hercules DJ Console RMX",
+ "manufacturer": "Hercules",
+ "model": "DJ Console RMX",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "hercules dj console rmx",
+   "hercules dj console rmx midi"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Hercules DJ Console RMX.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Anders Gunnarsson; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-herculesrmx-headphonemix",
+   "label": "[Master] HerculesRMX.headPhoneMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 58
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-jog-wheel",
+   "label": "[Channel1] HerculesRMX.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-jog-wheel",
+   "label": "[Channel2] HerculesRMX.jog_wheel",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 48
+   }
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "[Channel1] cue_default",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "[Channel2] cue_default",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-play",
+   "label": "[Channel1] play",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 11
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "channel2-play",
+   "label": "[Channel2] play",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   },
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   },
+   "led": {
+    "midi": {
+     "type": "cc",
+     "channel": 1,
+     "number": 35
+    },
+    "on": 127,
+    "off": 0
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-sourceselect",
+   "label": "[Channel1] HerculesRMX.sourceSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-sourceselect",
+   "label": "[Channel2] HerculesRMX.sourceSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-load",
+   "label": "[Channel1] HerculesRMX.load",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-load",
+   "label": "[Channel2] HerculesRMX.load",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-stop",
+   "label": "[Channel1] HerculesRMX.stop",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-stop",
+   "label": "[Channel2] HerculesRMX.stop",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-flanger",
+   "label": "[Channel1] flanger",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-flanger",
+   "label": "[Channel2] flanger",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "master-herculesrmx-crossfader",
+   "label": "[Master] HerculesRMX.crossFader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 57
+   }
+  },
+  {
+   "id": "master-herculesrmx-balance",
+   "label": "[Master] HerculesRMX.balance",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-previous",
+   "label": "[Channel1] HerculesRMX.previous",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-next",
+   "label": "[Channel1] HerculesRMX.next",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-deckvolume",
+   "label": "[Channel1] HerculesRMX.deckVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 50
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-rate",
+   "label": "[Channel1] HerculesRMX.rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "master-herculesrmx-volume",
+   "label": "[Master] HerculesRMX.volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-cueselect",
+   "label": "[Channel1] HerculesRMX.cueSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-bass",
+   "label": "[Channel1] HerculesRMX.bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-medium",
+   "label": "[Channel1] HerculesRMX.medium",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-treble",
+   "label": "[Channel1] HerculesRMX.treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-killlow",
+   "label": "[Channel1] HerculesRMX.killLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-killmid",
+   "label": "[Channel1] HerculesRMX.killMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-killhigh",
+   "label": "[Channel1] HerculesRMX.killHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-previous",
+   "label": "[Channel2] HerculesRMX.previous",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-next",
+   "label": "[Channel2] HerculesRMX.next",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-deckvolume",
+   "label": "[Channel2] HerculesRMX.deckVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 60
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-rate",
+   "label": "[Channel2] HerculesRMX.rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-cueselect",
+   "label": "[Channel2] HerculesRMX.cueSelect",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-bass",
+   "label": "[Channel2] HerculesRMX.bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-medium",
+   "label": "[Channel2] HerculesRMX.medium",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 63
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-treble",
+   "label": "[Channel2] HerculesRMX.treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 62
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-killlow",
+   "label": "[Channel2] HerculesRMX.killLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-killmid",
+   "label": "[Channel2] HerculesRMX.killMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-killhigh",
+   "label": "[Channel2] HerculesRMX.killHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-gain",
+   "label": "[Channel1] HerculesRMX.gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-gain",
+   "label": "[Channel2] HerculesRMX.gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 61
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-beatsync",
+   "label": "[Channel1] HerculesRMX.beatSync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-beatsync",
+   "label": "[Channel2] HerculesRMX.beatSync",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel1-herculesrmx-ratereset",
+   "label": "[Channel1] HerculesRMX.rateReset",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-herculesrmx-ratereset",
+   "label": "[Channel2] HerculesRMX.rateReset",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-keylock",
+   "label": "[Channel1] keylock",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel2-keylock",
+   "label": "[Channel2] keylock",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "master-herculesrmx-scratch",
+   "label": "[Master] HerculesRMX.scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "playlist-herculesrmx-up",
+   "label": "[Playlist] HerculesRMX.up",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "playlist-herculesrmx-down",
+   "label": "[Playlist] HerculesRMX.down",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "playlist-herculesrmx-left",
+   "label": "[Playlist] HerculesRMX.left",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   }
+  },
+  {
+   "id": "playlist-herculesrmx-right",
+   "label": "[Playlist] HerculesRMX.right",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   }
+  },
+  {
+   "id": "channel1-reverse",
+   "label": "[Channel1] reverse",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel2-reverse",
+   "label": "[Channel2] reverse",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  }
+ ]
+}

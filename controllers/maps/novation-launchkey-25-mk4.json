@@ -1,0 +1,443 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "novation-launchkey-25-mk4",
+ "name": "Novation Launchkey 25 MK4",
+ "manufacturer": "Novation",
+ "model": "Launchkey 25 MK4",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "launchkey 25 mk4",
+   "launchkey mk4 25"
+  ]
+ },
+ "source": {
+  "name": "open-audiovisual profile (novation-launchkey-25-mk4.json)",
+  "url": "https://github.com/frank890417/open-audiovisual",
+  "license": "MIT",
+  "credit": "open-audiovisual (frank890417); mapping data converted, no code copied",
+  "confidence": "unverified"
+ },
+ "controls": [
+  {
+   "id": "pitch",
+   "label": "Pitch",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod",
+   "label": "Mod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "k1",
+   "label": "1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 0
+   }
+  },
+  {
+   "id": "k2",
+   "label": "2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 1
+   }
+  },
+  {
+   "id": "k3",
+   "label": "3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 2
+   }
+  },
+  {
+   "id": "k4",
+   "label": "4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 3
+   }
+  },
+  {
+   "id": "k5",
+   "label": "5",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 4
+   }
+  },
+  {
+   "id": "k6",
+   "label": "6",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 5
+   }
+  },
+  {
+   "id": "k7",
+   "label": "7",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 6
+   }
+  },
+  {
+   "id": "k8",
+   "label": "8",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   },
+   "takeover": true,
+   "target": {
+    "function": "fx.data",
+    "index": 7
+   }
+  },
+  {
+   "id": "pad1",
+   "label": "pad1",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad2",
+   "label": "pad2",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad3",
+   "label": "pad3",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad4",
+   "label": "pad4",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad5",
+   "label": "pad5",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 44
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad6",
+   "label": "pad6",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 45
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad7",
+   "label": "pad7",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 46
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad8",
+   "label": "pad8",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 47
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad9",
+   "label": "pad9",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad10",
+   "label": "pad10",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 41
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad11",
+   "label": "pad11",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 42
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad12",
+   "label": "pad12",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad13",
+   "label": "pad13",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 48
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad14",
+   "label": "pad14",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 49
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad15",
+   "label": "pad15",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 50
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "pad16",
+   "label": "pad16",
+   "type": "pad",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 51
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_notes",
+    "instrument": "909"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "Sustain",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "keys",
+   "label": "Keys",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 48,
+    "high": 72
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  }
+ ]
+}

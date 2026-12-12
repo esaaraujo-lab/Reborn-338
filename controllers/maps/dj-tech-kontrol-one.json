@@ -1,0 +1,1453 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "dj-tech-kontrol-one",
+ "name": "DJ-Tech Kontrol One",
+ "manufacturer": "DJ-Tech",
+ "model": "Kontrol One",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "dj tech kontrol one",
+   "dj-tech kontrol one",
+   "kontrol1"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (DJ-Tech Kontrol One.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Rob K; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-kontrol1-knob",
+   "label": "[Channel1] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel1-kontrol1-knob-2",
+   "label": "[Channel1] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel1-kontrol1-knob-3",
+   "label": "[Channel1] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel1-kontrol1-knob-4",
+   "label": "[Channel1] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel1-kontrol1-knob-5",
+   "label": "[Channel1] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-kontrol1-button",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-knob-6",
+   "label": "[Channel1] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-kontrol1-button-2",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-3",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-4",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-5",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-6",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-7",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-8",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-9",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-10",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-11",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-12",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-13",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-14",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-15",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-16",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-17",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-18",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-19",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-20",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-21",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-22",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-23",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-24",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-25",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-26",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kontrol1-button-27",
+   "label": "[Channel1] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-knob",
+   "label": "[Channel2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel2-kontrol1-knob-2",
+   "label": "[Channel2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel2-kontrol1-knob-3",
+   "label": "[Channel2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel2-kontrol1-knob-4",
+   "label": "[Channel2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel2-kontrol1-knob-5",
+   "label": "[Channel2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-kontrol1-button",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-knob-6",
+   "label": "[Channel2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel2-kontrol1-button-2",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-3",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-4",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-5",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-6",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-7",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-8",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-9",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-10",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-11",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-12",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-13",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-14",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-15",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-16",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-17",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-18",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-19",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-20",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-21",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-22",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-23",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-24",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-25",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-26",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kontrol1-button-27",
+   "label": "[Channel2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-knob",
+   "label": "[Channel3] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel3-kontrol1-knob-2",
+   "label": "[Channel3] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel3-kontrol1-knob-3",
+   "label": "[Channel3] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel3-kontrol1-knob-4",
+   "label": "[Channel3] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 52
+   }
+  },
+  {
+   "id": "channel3-kontrol1-knob-5",
+   "label": "[Channel3] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel3-kontrol1-button",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-knob-6",
+   "label": "[Channel3] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel3-kontrol1-button-2",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-3",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-4",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-5",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-6",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-7",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-8",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-9",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-10",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-11",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-12",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-13",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-14",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-15",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-16",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-17",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-18",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-19",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-20",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-21",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-22",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-23",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-24",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-25",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-26",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-kontrol1-button-27",
+   "label": "[Channel3] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-knob",
+   "label": "[Sampler2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 55
+   }
+  },
+  {
+   "id": "sampler2-kontrol1-knob-2",
+   "label": "[Sampler2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 54
+   }
+  },
+  {
+   "id": "sampler2-kontrol1-knob-3",
+   "label": "[Sampler2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 53
+   }
+  },
+  {
+   "id": "sampler2-kontrol1-knob-4",
+   "label": "[Sampler2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 52
+   }
+  },
+  {
+   "id": "sampler2-kontrol1-knob-5",
+   "label": "[Sampler2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 33
+   }
+  },
+  {
+   "id": "sampler2-kontrol1-button",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-knob-6",
+   "label": "[Sampler2] KONTROL1.knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 32
+   }
+  },
+  {
+   "id": "sampler2-kontrol1-button-2",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-3",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-4",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-5",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-6",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-7",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-8",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-9",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-10",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-11",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-12",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-13",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-14",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-15",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-16",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-17",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-18",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-19",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-20",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-21",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-22",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-23",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-24",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-25",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-26",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-kontrol1-button-27",
+   "label": "[Sampler2] KONTROL1.button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 21
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

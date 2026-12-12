@@ -1,0 +1,510 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "arturia-keylab-mk-1",
+ "name": "Arturia KeyLab Mk 1",
+ "manufacturer": "Arturia",
+ "model": "KeyLab Mk 1",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "arturia keylab mk 1",
+   "arturiakeylabmk1"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (ArturiaKeyLab.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sam Whited; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-keylabmk1-controller-maingain-input",
+   "label": "Volume encoder on bank 1 controls main gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "master-keylabmk1-controller-headgain-input",
+   "label": "Volume encoder on bank 2 controls headphone gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-stopbutton-input",
+   "label": "Stop active deck and seek to start.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-playbutton-input",
+   "label": "Play/pause active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-forwardbutton-input",
+   "label": "Jump forward on the active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-backbutton-input",
+   "label": "Jump back on the active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "recording-keylabmk1-controller-recordbutton-input",
+   "label": "Start/stop recording.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-loopbutton-input",
+   "label": "[Channel1] KeyLabMk1.controller.activeDeck.loopButton.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-padgrid-radiogroup-0-input",
+   "label": "Select the default pad mode (intro/outro + hotcues).",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-padgrid-radiogroup-1-input",
+   "label": "Set drum pads to be hotcues.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-padgrid-radiogroup-2-input",
+   "label": "Set drum pads to be samplers.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-pregainpot-input",
+   "label": "Sets the pregain on the active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 74
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-keylabmk1-controller-activedeck-highfiltergainpot-input",
+   "label": "Sets the high filter gain on the active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 71
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-keylabmk1-controller-activedeck-midfiltergainpot-input",
+   "label": "Sets the mid filter gain on the active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 76
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-keylabmk1-controller-activedeck-lowfiltergainpot-input",
+   "label": "Sets the low filter gain on the active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 77
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-keylabmk1-controller-activedeck-quickeffectpot-input",
+   "label": "Adjusts the quick effect super knob on the active deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 93
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-paramencoder-input",
+   "label": "Select a parameter to adjust with the value encoder.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 112
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-parambutton-input",
+   "label": "Enter a submenu on the parameter menu.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 113
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-valueencoder-input",
+   "label": "Perform operation selected in the menu.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 114
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-activedeck-valuebutton-input",
+   "label": "Perform operation selected in the menu.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 115
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-deck1button-input",
+   "label": "Select Deck 1.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 118
+   }
+  },
+  {
+   "id": "channel2-keylabmk1-controller-deck2button-input",
+   "label": "Select Deck 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 119
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-faders-1-input",
+   "label": "F2 controls the first deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 75
+   }
+  },
+  {
+   "id": "channel2-keylabmk1-controller-faders-2-input",
+   "label": "F3 controls the second deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 79
+   }
+  },
+  {
+   "id": "channel3-keylabmk1-controller-faders-0-input",
+   "label": "F1 controls the third deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 73
+   }
+  },
+  {
+   "id": "channel4-keylabmk1-controller-faders-3-input",
+   "label": "F4 controls the fourth deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 72
+   }
+  },
+  {
+   "id": "channel1-keylabmk1-controller-faders-5-input",
+   "label": "F2 controls the first deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 81
+   }
+  },
+  {
+   "id": "channel2-keylabmk1-controller-faders-6-input",
+   "label": "F3 controls the second deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 82
+   }
+  },
+  {
+   "id": "channel3-keylabmk1-controller-faders-4-input",
+   "label": "F1 controls the third deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 80
+   }
+  },
+  {
+   "id": "channel4-keylabmk1-controller-faders-7-input",
+   "label": "F4 controls the fourth deck.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 83
+   }
+  },
+  {
+   "id": "master-keylabmk1-controller-faders-8-input",
+   "label": "F9 controls the crossfade.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 85
+   }
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-2",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-3",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-4",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-5",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-6",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-7",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-8",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-9",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-10",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-11",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-12",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-13",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-14",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-15",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "keylabmk1-controller-activedeck-padgrid-input-16",
+   "label": "Configurable samplers or hotcues.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

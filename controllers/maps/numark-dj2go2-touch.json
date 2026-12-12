@@ -1,0 +1,1298 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-dj2go2-touch",
+ "name": "Numark DJ2GO2 Touch",
+ "manufacturer": "Numark",
+ "model": "DJ2GO2 Touch",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "numark dj2go2 touch"
+  ],
+  "usb": [
+   {
+    "vid": "0x15e4",
+    "pid": "0x003c"
+   }
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark_DJ2GO2_Touch.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by tandy1000; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-dj2go2touch-leftdeck-loadbutton-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-loadbutton-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-wheeltouch",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-wheeltouch-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-wheelturn",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.wheelTurn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-1-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-1-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-2-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-2-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-3-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-3-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-4-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-4-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.beatloopButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-cuebutton-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-cuebutton-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-1-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-1-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-2-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-2-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-3-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-3-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-4-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-4-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-1-input-3",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-1-input-4",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-2-input-3",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-2-input-4",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-3-input-3",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-3-input-4",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-4-input-3",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-hotcuebuttons-4-input-4",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-loopin-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.loopIn.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-loopin-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.loopIn.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-loopout-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.loopOut.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-loopout-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.loopOut.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-reloopstop-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.reLoopStop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-reloopstop-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.reLoopStop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-pflbutton-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-pflbutton-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-playbutton-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-playbutton-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-tempofader-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.tempoFader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-looptogglebutton-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.LoopToggleButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-looptogglebutton-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.LoopToggleButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel1-dj2go2touch-leftdeck-pregain-input",
+   "label": "[QuickEffectRack1_[Channel1]] DJ2GO2Touch.leftDeck.preGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-syncbutton-input",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-leftdeck-syncbutton-input-2",
+   "label": "[Channel1] DJ2GO2Touch.leftDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-loadbutton-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-loadbutton-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-wheeltouch",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-wheeltouch-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-wheelturn",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.wheelTurn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-1-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.beatloopButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-1-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.beatloopButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-2-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.beatloopButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-2-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.beatloopButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-3-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.beatloopButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-3-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.beatloopButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-rightdeck-beatloopbuttons-4-input",
+   "label": "[Channel1] DJ2GO2Touch.rightDeck.beatloopButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-dj2go2touch-rightdeck-beatloopbuttons-4-input-2",
+   "label": "[Channel1] DJ2GO2Touch.rightDeck.beatloopButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-cuebutton-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-cuebutton-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-1-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-1-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-2-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-2-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-3-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-3-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-4-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-4-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-1-input-3",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-1-input-4",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-2-input-3",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-2-input-4",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-3-input-3",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-3-input-4",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-4-input-3",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-hotcuebuttons-4-input-4",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.hotcueButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-loopin-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.loopIn.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-loopin-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.loopIn.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-loopout-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.loopOut.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-loopout-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.loopOut.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-reloopstop-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.reLoopStop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-reloopstop-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.reLoopStop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-pflbutton-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-pflbutton-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-playbutton-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-playbutton-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-tempofader-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.tempoFader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-looptogglebutton-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.LoopToggleButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-looptogglebutton-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.LoopToggleButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel2-dj2go2touch-rightdeck-pregain-input",
+   "label": "[QuickEffectRack1_[Channel2]] DJ2GO2Touch.rightDeck.preGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-syncbutton-input",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-dj2go2touch-rightdeck-syncbutton-input-2",
+   "label": "[Channel2] DJ2GO2Touch.rightDeck.syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj2go2touch-browseencoder-input",
+   "label": "BROWSER KNOB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 0
+   }
+  },
+  {
+   "id": "library-dj2go2touch-browseencoder-input-2",
+   "label": "BROWSER KNOB PRESS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-dj2go2touch-browseencoder-input-3",
+   "label": "BROWSER KNOB PRESS",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 8
+   }
+  },
+  {
+   "id": "master-gain",
+   "label": "[Master] gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 10
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "[Master] headGain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 12
+   }
+  },
+  {
+   "id": "sampler1-dj2go2touch-leftdeck-samplerbuttons-1-input",
+   "label": "[Sampler1] DJ2GO2Touch.leftDeck.samplerButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-dj2go2touch-leftdeck-samplerbuttons-1-input-2",
+   "label": "[Sampler1] DJ2GO2Touch.leftDeck.samplerButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-dj2go2touch-leftdeck-samplerbuttons-2-input",
+   "label": "[Sampler2] DJ2GO2Touch.leftDeck.samplerButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-dj2go2touch-leftdeck-samplerbuttons-2-input-2",
+   "label": "[Sampler2] DJ2GO2Touch.leftDeck.samplerButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-dj2go2touch-leftdeck-samplerbuttons-3-input",
+   "label": "[Sampler3] DJ2GO2Touch.leftDeck.samplerButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-dj2go2touch-leftdeck-samplerbuttons-3-input-2",
+   "label": "[Sampler3] DJ2GO2Touch.leftDeck.samplerButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-dj2go2touch-leftdeck-samplerbuttons-4-input",
+   "label": "[Sampler4] DJ2GO2Touch.leftDeck.samplerButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-dj2go2touch-leftdeck-samplerbuttons-4-input-2",
+   "label": "[Sampler4] DJ2GO2Touch.leftDeck.samplerButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-dj2go2touch-rightdeck-samplerbuttons-1-input",
+   "label": "[Sampler5] DJ2GO2Touch.rightDeck.samplerButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-dj2go2touch-rightdeck-samplerbuttons-1-input-2",
+   "label": "[Sampler5] DJ2GO2Touch.rightDeck.samplerButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-dj2go2touch-rightdeck-samplerbuttons-2-input",
+   "label": "[Sampler6] DJ2GO2Touch.rightDeck.samplerButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-dj2go2touch-rightdeck-samplerbuttons-2-input-2",
+   "label": "[Sampler6] DJ2GO2Touch.rightDeck.samplerButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-dj2go2touch-rightdeck-samplerbuttons-3-input",
+   "label": "[Sampler7] DJ2GO2Touch.rightDeck.samplerButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-dj2go2touch-rightdeck-samplerbuttons-3-input-2",
+   "label": "[Sampler7] DJ2GO2Touch.rightDeck.samplerButtons[3].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-dj2go2touch-rightdeck-samplerbuttons-4-input",
+   "label": "[Sampler8] DJ2GO2Touch.rightDeck.samplerButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-dj2go2touch-rightdeck-samplerbuttons-4-input-2",
+   "label": "[Sampler8] DJ2GO2Touch.rightDeck.samplerButtons[4].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 52
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

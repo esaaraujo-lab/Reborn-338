@@ -1,0 +1,2496 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "pioneer-ddj-400",
+ "name": "Pioneer DDJ-400",
+ "manufacturer": "Pioneer",
+ "model": "DDJ-400",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "ddj-400",
+   "pioneer ddj 400",
+   "pioneer ddj-400"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Pioneer-DDJ-400.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Warker, nschloe, dj3730, jusko, tiesjan; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "library-movevertical",
+   "label": "BROWSE - rotate - Scroll tracklist/tree view",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 64
+   },
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "library-movefocusforward",
+   "label": "BROWSE - press - Move cursor between track list and tree view",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-movefocusbackward",
+   "label": "BROWSE +SHIFT - press - Move cursor between track list and tree view",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loadselectedtrack",
+   "label": "LOAD (DECK1) - press - Load a Track into Deck 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loadselectedtrack",
+   "label": "LOAD (DECK2) - press - Load a Track into Deck 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-shiftpressed",
+   "label": "Shift (DECK1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-shiftpressed",
+   "label": "Shift (DECK2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-play",
+   "label": "PLAY/PAUSE (DECK1) - press - Play/Pause",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-reverseroll",
+   "label": "PLAY/PAUSE +SHIFT (DECK1) - press - Reverse playback in Slip Mode while held (Censor)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-play",
+   "label": "PLAY/PAUSE (DECK2) - press - Play/Pause",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-reverseroll",
+   "label": "PLAY/PAUSE +SHIFT (DECK2) - press - Reverse playback in Slip Mode while held (Censor)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "CUE (DECK1) - press - Set/Call Cue, Back Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-start-play",
+   "label": "CUE +SHIFT (DECK1) - press - Jump to track start",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "CUE (DECK2) - press - Set/Call Cue, Back Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-start-play",
+   "label": "CUE +SHIFT (DECK2) - press - Jump to track start",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 72
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-jogturn",
+   "label": "JOG DIAL PLATTER Vinyl mode On (DECK1) - rotate - Scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-jogturn-2",
+   "label": "JOG DIAL PLATTER Vinyl mode Off (DECK1) - rotate - Pitch bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-jogsearch",
+   "label": "JOG DIAL PLATTER +SHIFT (DECK1) - rotate - Search (Fast Pitch bend)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-jogtouch",
+   "label": "JOG DIAL PLATTER (DECK1) - touch - enable (on touch) / disable (on release) Scratching/Pitch\n                    bend",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-jogtouch-2",
+   "label": "JOG DIAL PLATTER +SHIFT (DECK1) - touch - enable (on touch) / disable (on release) highspeed\n                    Pitch bend",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-jogturn-3",
+   "label": "JOG DIAL SIDE (DECK1) - rotate - Pitch bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-pioneerddj400-jogturn",
+   "label": "JOG DIAL PLATTER Vinyl mode On (DECK2) - rotate - Scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-pioneerddj400-jogturn-2",
+   "label": "JOG DIAL PLATTER Vinyl mode Off (DECK2) - rotate - Pitch bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel2-pioneerddj400-jogsearch",
+   "label": "JOG DIAL PLATTER +SHIFT (DECK2) - rotate - Search (Fast Pitch bend)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel2-pioneerddj400-jogtouch",
+   "label": "JOG DIAL PLATTER (DECK2) - touch - enable (on touch) / disable (on release) Scratching/Pitch\n                    bend",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-jogtouch-2",
+   "label": "JOG DIAL PLATTER +SHIFT (DECK2) - touch - enable (on touch) / disable (on release) highspeed\n                    Pitch bend",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-jogturn-3",
+   "label": "JOG DIAL SIDE (DECK2) - rotate - Pitch bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-temposliderlsb",
+   "label": "TEMPO (DECK1) - fader - Tempo control LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-temposlidermsb",
+   "label": "TEMPO (DECK1) - fader - Tempo control MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel2-pioneerddj400-temposliderlsb",
+   "label": "TEMPO (DECK2) - fader - Tempo control LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel2-pioneerddj400-temposlidermsb",
+   "label": "TEMPO (DECK2) - fader - Tempo control MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-syncpressed",
+   "label": "BEAT SYNC (DECK1) - press - Beat Sync to Master deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-synclongpressed",
+   "label": "BEAT SYNC LONG PRESS (DECK1) - press - Set as Master deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-cycletemporange",
+   "label": "BEAT SYNC +SHIFT (DECK1) - press - change Tempo range",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-syncpressed",
+   "label": "BEAT SYNC (DECK2) - press - Beat Sync to Master deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-synclongpressed",
+   "label": "BEAT SYNC LONG PRESS (DECK2) - press - Set as Master deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-cycletemporange",
+   "label": "BEAT SYNC +SHIFT (DECK2) - press - change Tempo range",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-in",
+   "label": "LOOP IN/4 BEAT (DECK1) - press - Set loop in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-loop-in",
+   "label": "LOOP IN/4 BEAT (DECK2) - press - Set loop in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-loop-out",
+   "label": "LOOP OUT (DECK1) - press - Set loop out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-loop-out",
+   "label": "LOOP OUT (DECK2) - press - Set loop out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 17
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-reloop-toggle",
+   "label": "RELOOP/EXIT (DECK1) - press - (loop off) Reloop, (loop on) Loop exit",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reloop-toggle",
+   "label": "RELOOP/EXIT (DECK2) - press - (loop off) Reloop, (loop on) Loop exit",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reloop-andstop",
+   "label": "RELOOP/EXIT +SHIFT (DECK1) - press - Reloop and stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 80
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-reloop-andstop",
+   "label": "RELOOP/EXIT +SHIFT (DECK2) - press - Reloop and stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 80
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-toggleloopadjustin",
+   "label": "SHIFT + LOOP IN (DECK1) - Loop in adjust (using jog wheel)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-toggleloopadjustin",
+   "label": "SHIFT + LOOP IN (DECK2) - Loop in adjust (using jog wheel)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-toggleloopadjustout",
+   "label": "SHIFT + LOOP OUT (DECK1) - Loop out adjust (using jog wheel)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-toggleloopadjustout",
+   "label": "SHIFT + LOOP OUT (DECK2) - Loop out adjust (using jog wheel)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-cueloopcallleft",
+   "label": "CUE/LOOP CALL LEFT (DECK1) - press - half active loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-quickjumpback",
+   "label": "CUE/LOOP CALL LEFT + SHIFT (DECK1) - press - quick jump back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-cueloopcallleft",
+   "label": "CUE/LOOP CALL LEFT (DECK2) - press - half active loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-quickjumpback",
+   "label": "CUE/LOOP CALL LEFT + SHIFT (DECK2) - press - quick jump back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-cueloopcallright",
+   "label": "CUE/LOOP CALL LEFT (DECK1) - press - double active loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-quickjumpforward",
+   "label": "CUE/LOOP CALL RIGHT + SHIFT (DECK1) - press - quick jump forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-cueloopcallright",
+   "label": "CUE/LOOP CALL LEFT (DECK2) - press - double active loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-quickjumpforward",
+   "label": "CUE/LOOP CALL RIGHT + SHIFT (DECK2) - press - quick jump forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-crossfader",
+   "label": "CROSSFADER - slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 31
+   }
+  },
+  {
+   "id": "master-crossfader-2",
+   "label": "CROSSFADER - slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 63
+   }
+  },
+  {
+   "id": "channel1-volume",
+   "label": "CHANNELFADER - slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 51
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-volume-2",
+   "label": "CHANNELFADER - slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "CHANNELFADER - slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 51
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-volume-2",
+   "label": "CHANNELFADER - slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 19
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-togglequantize",
+   "label": "Shift + Left CUE - Toggle quantize on/off (Deck1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-togglequantize",
+   "label": "Shift + Right CUE - Toggle quantize on/off (Deck2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "TRIM - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-pregain-2",
+   "label": "TRIM - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "TRIM - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 36
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain-2",
+   "label": "TRIM - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 4
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "EQ HI - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "EQ MID - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "EQ LOW - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3-2",
+   "label": "EQ HI - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2-2",
+   "label": "EQ MID - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1-2",
+   "label": "EQ LOW - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "EQ HI - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 39
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "EQ MID - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 43
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "EQ LOW - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 47
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3-2",
+   "label": "EQ HI - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 7
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2-2",
+   "label": "EQ MID - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 11
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1-2",
+   "label": "EQ LOW - rotate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 15
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "CUE Channel - press - toggle Headphone Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "CUE Channel - press - toggle Headphone Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-headgain",
+   "label": "HEADPHONES LEVEL - rotate - Headphone gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 45
+   }
+  },
+  {
+   "id": "master-headgain-2",
+   "label": "HEADPHONES LEVEL - rotate - Headphone gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 13
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1",
+   "label": "FILTER CH1 - rotate - Filter Effect Knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 23
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1-2",
+   "label": "FILTER CH1 - rotate - Filter Effect Knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 55
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1",
+   "label": "FILTER CH2 - rotate - Filter Effect Knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 24
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1-2",
+   "label": "FILTER CH2 - rotate - Filter Effect Knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 56
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxleftpressed",
+   "label": "BEAT LEFT - press - toggle focused Effect leftward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxrightpressed",
+   "label": "BEAT RIGHT - press - toggle focused Effect rightward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxselectpressed",
+   "label": "BEAT FX SELECT - press - load next effect entry for focused Effect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxselectshiftpressed",
+   "label": "BEAT FX SELECT +SHIFT - press - load previous effect entry for focused Effect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxchannel",
+   "label": "BEAT FX CH SELECT CH1 - slide - Select FX on DECK 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxchannel-2",
+   "label": "BEAT FX CH SELECT CH2 - slide - Select FX on DECK 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxchannel-3",
+   "label": "BEAT FX CH SELECT MASTER - slide - Select FX on Master",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxleveldepthrotate",
+   "label": "BEAT FX LEVEL/DEPTH - rotate (MSB) - Adjust FX Level (mix) and BEAT FX Depth (meta) in the\n                    selected slot",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 2
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxonoffpressed",
+   "label": "BEAT FX ON/OFF - press - Toggle FX in the selected Slot",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-pioneerddj400-beatfxonoffshiftpressed",
+   "label": "BEAT FX ON/OFF +SHIFT - press - Disable all enabled Beat FX Slots",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-1-activate",
+   "label": "PAD 1 (DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-clear",
+   "label": "PAD 1 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-1-activate",
+   "label": "PAD 1 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-clear",
+   "label": "PAD 1 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-2-activate",
+   "label": "PAD 2 (DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel1-hotcue-2-clear",
+   "label": "PAD 2 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-2-activate",
+   "label": "PAD 2 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel2-hotcue-2-clear",
+   "label": "PAD 2 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-3-activate",
+   "label": "PAD 3 (DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-clear",
+   "label": "PAD 3 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-3-activate",
+   "label": "PAD 3 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-clear",
+   "label": "PAD 3 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-4-activate",
+   "label": "PAD 4 (DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel1-hotcue-4-clear",
+   "label": "PAD 4 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-4-activate",
+   "label": "PAD 4 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel2-hotcue-4-clear",
+   "label": "PAD 4 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-5-activate",
+   "label": "PAD 5(DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel1-hotcue-5-clear",
+   "label": "PAD 5 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-5-activate",
+   "label": "PAD 5 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 4
+   }
+  },
+  {
+   "id": "channel2-hotcue-5-clear",
+   "label": "PAD 5 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-6-activate",
+   "label": "PAD 6 (DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 5
+   }
+  },
+  {
+   "id": "channel1-hotcue-6-clear",
+   "label": "PAD 6 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-6-activate",
+   "label": "PAD 6 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 5
+   }
+  },
+  {
+   "id": "channel2-hotcue-6-clear",
+   "label": "PAD 6 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-7-activate",
+   "label": "PAD 7 (DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 6
+   }
+  },
+  {
+   "id": "channel1-hotcue-7-clear",
+   "label": "PAD 7 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-7-activate",
+   "label": "PAD 7 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 6
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 6
+   }
+  },
+  {
+   "id": "channel2-hotcue-7-clear",
+   "label": "PAD 7 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-8-activate",
+   "label": "PAD 8 (DECK1) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 7
+   }
+  },
+  {
+   "id": "channel1-hotcue-8-clear",
+   "label": "PAD 8 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-8-activate",
+   "label": "PAD 8 (DECK2) HOT CUE MODE - press - set hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 7
+   }
+  },
+  {
+   "id": "channel2-hotcue-8-clear",
+   "label": "PAD 8 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatloop-0-25-toggle",
+   "label": "PAD 1 (DECK1) BEAT LOOP MODE - press - 1/4 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 96
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-0-25-toggle",
+   "label": "PAD 1 (DECK2) BEAT LOOP MODE - press - 1/4 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 96
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-beatloop-0-5-toggle",
+   "label": "PAD 2 (DECK1) BEAT LOOP MODE - press - 1/2 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 97
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-0-5-toggle",
+   "label": "PAD 2 (DECK2) BEAT LOOP MODE - press - 1/2 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 97
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-beatloop-1-toggle",
+   "label": "PAD 3 (DECK1) BEAT LOOP MODE - press - 1/1 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 98
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-1-toggle",
+   "label": "PAD 3 (DECK2) BEAT LOOP MODE - press - 1/1 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 98
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-beatloop-2-toggle",
+   "label": "PAD 4 (DECK1) BEAT LOOP MODE - press - 2 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 99
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-2-toggle",
+   "label": "PAD 4 (DECK2) BEAT LOOP MODE - press - 2 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 99
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-beatloop-4-toggle",
+   "label": "PAD 5 (DECK1) BEAT LOOP MODE - press - 4 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 100
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-4-toggle",
+   "label": "PAD 5 (DECK2) BEAT LOOP MODE - press - 4 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 100
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-beatloop-8-toggle",
+   "label": "PAD 6 (DECK1) BEAT LOOP MODE - press - 8 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 101
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-8-toggle",
+   "label": "PAD 6 (DECK2) BEAT LOOP MODE - press - 8 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 101
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-beatloop-16-toggle",
+   "label": "PAD 7 (DECK1) BEAT LOOP MODE - press - 16 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 102
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-16-toggle",
+   "label": "PAD 7 (DECK2) BEAT LOOP MODE - press - 16 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 102
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-beatloop-32-toggle",
+   "label": "PAD 8 (DECK1) BEAT LOOP MODE - press - 32 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 103
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-beatloop-32-toggle",
+   "label": "PAD 8 (DECK2) BEAT LOOP MODE - press - 32 Beatloop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 103
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed",
+   "label": "PAD 1 (DECK1) BEAT JUMP MODE - press - Jump 1 Beat backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed",
+   "label": "PAD 1 (DECK2) BEAT JUMP MODE - press - Jump 1 Beat backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed-2",
+   "label": "PAD 2 (DECK1) BEAT JUMP MODE - press - Jump 1 Beat forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed-2",
+   "label": "PAD 2 (DECK2) BEAT JUMP MODE - press - Jump 1 Beat forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed-3",
+   "label": "PAD 3 (DECK1) BEAT JUMP MODE - press - Jump 2 Beats backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed-3",
+   "label": "PAD 3 (DECK2) BEAT JUMP MODE - press - Jump 2 Beats backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed-4",
+   "label": "PAD 4 (DECK1) BEAT JUMP MODE - press - Jump 2 Beats forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed-4",
+   "label": "PAD 4 (DECK2) BEAT JUMP MODE - press - Jump 2 Beats forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed-5",
+   "label": "PAD 5 (DECK1) BEAT JUMP MODE - press - Jump 4 Beats backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed-5",
+   "label": "PAD 5 (DECK2) BEAT JUMP MODE - press - Jump 4 Beats backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed-6",
+   "label": "PAD 6 (DECK1) BEAT JUMP MODE - press - Jump 4 Beats forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed-6",
+   "label": "PAD 6 (DECK2) BEAT JUMP MODE - press - Jump 4 Beats forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed-7",
+   "label": "PAD 7 (DECK1) BEAT JUMP MODE - press - Jump 8 Beats backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed-7",
+   "label": "PAD 7 (DECK2) BEAT JUMP MODE - press - Jump 8 Beats backwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-beatjumppadpressed-8",
+   "label": "PAD 8 (DECK1) BEAT JUMP MODE - press - Jump 8 Beats forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-beatjumppadpressed-8",
+   "label": "PAD 8 (DECK2) BEAT JUMP MODE - press - Jump 8 Beats forwards",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-decreasebeatjumpsizes",
+   "label": "PAD 7 (DECK1) +SHift BEAT JUMP MODE - press - decrease Beatjump by a factor of 16",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-decreasebeatjumpsizes",
+   "label": "PAD 7 (DECK2) +Shift BEAT JUMP MODE - press - decrease Beatjump by a factor of 16",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pioneerddj400-increasebeatjumpsizes",
+   "label": "PAD 8 (DECK1) +SHift BEAT JUMP MODE - press - increase Beatjump by a factor of 16",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pioneerddj400-increasebeatjumpsizes",
+   "label": "PAD 8 (DECK2) +Shift BEAT JUMP MODE - press - increase Beatjump by a factor of 16",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-pioneerddj400-samplerpadpressed",
+   "label": "PAD 1 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 1 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-pioneerddj400-samplerpadpressed",
+   "label": "PAD 2 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 2 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-pioneerddj400-samplerpadpressed",
+   "label": "PAD 3 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 3 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-pioneerddj400-samplerpadpressed",
+   "label": "PAD 4 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 4 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-pioneerddj400-samplerpadpressed",
+   "label": "PAD 5 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 5 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-pioneerddj400-samplerpadpressed",
+   "label": "PAD 6 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 6 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-pioneerddj400-samplerpadpressed",
+   "label": "PAD 7 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 7 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-pioneerddj400-samplerpadpressed",
+   "label": "PAD 8 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 8 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler9-pioneerddj400-samplerpadpressed",
+   "label": "PAD 1 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler9-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 1 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler10-pioneerddj400-samplerpadpressed",
+   "label": "PAD 2 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler10-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 2 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler11-pioneerddj400-samplerpadpressed",
+   "label": "PAD 3 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler11-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 3 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler12-pioneerddj400-samplerpadpressed",
+   "label": "PAD 4 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler12-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 4 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler13-pioneerddj400-samplerpadpressed",
+   "label": "PAD 5 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler13-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 5 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler14-pioneerddj400-samplerpadpressed",
+   "label": "PAD 6 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler14-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 6 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler15-pioneerddj400-samplerpadpressed",
+   "label": "PAD 7 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler15-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 7 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler16-pioneerddj400-samplerpadpressed",
+   "label": "PAD 8 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler16-pioneerddj400-samplerpadshiftpressed",
+   "label": "PAD 8 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 11,
+    "number": 55
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

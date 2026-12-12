@@ -1,0 +1,1050 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-scratch",
+ "name": "Numark Scratch",
+ "manufacturer": "Numark",
+ "model": "Scratch",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "numark scratch",
+   "numark-scratch"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark-Scratch.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Al Hadebe(NotYourAverageAl); mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-numarkscratch-setchannelinput",
+   "label": "CH 1 PC",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-numarkscratch-setchannelinput-2",
+   "label": "CH 1 LINE/PHONO",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-numarkscratch-setchannelinput-3",
+   "label": "CH 2 PC",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-numarkscratch-setchannelinput-4",
+   "label": "CH 2 LINE/PHONO",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-numarkscratch-xfader-crossfader-input",
+   "label": "[Master] NumarkScratch.xfader.crossfader.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 8
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-gain-input",
+   "label": "[Channel1] NumarkScratch.deck[0].gain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-gain-input",
+   "label": "[Channel2] NumarkScratch.deck[1].gain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 22
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-numarkscratch-deck-0-treble-input",
+   "label": "[EqualizerRack1_[Channel1]] NumarkScratch.deck[0].treble.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-numarkscratch-deck-1-treble-input",
+   "label": "[EqualizerRack1_[Channel2]] NumarkScratch.deck[1].treble.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-numarkscratch-deck-0-mid-input",
+   "label": "[EqualizerRack1_[Channel1]] NumarkScratch.deck[0].mid.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-numarkscratch-deck-1-mid-input",
+   "label": "[EqualizerRack1_[Channel2]] NumarkScratch.deck[1].mid.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-numarkscratch-deck-0-bass-input",
+   "label": "[EqualizerRack1_[Channel1]] NumarkScratch.deck[0].bass.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-numarkscratch-deck-1-bass-input",
+   "label": "[EqualizerRack1_[Channel2]] NumarkScratch.deck[1].bass.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 25
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-numarkscratch-deck-0-filter-input",
+   "label": "[QuickEffectRack1_[Channel1]] NumarkScratch.deck[0].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-numarkscratch-deck-1-filter-input",
+   "label": "[QuickEffectRack1_[Channel2]] NumarkScratch.deck[1].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-volume-input",
+   "label": "[Channel1] NumarkScratch.deck[0].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-volume-input",
+   "label": "[Channel2] NumarkScratch.deck[1].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 28
+   }
+  },
+  {
+   "id": "mixer-profile-numarkscratch-xfader-xfaderreverse-input",
+   "label": "[Mixer Profile] NumarkScratch.xfader.xFaderReverse.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixer-profile-numarkscratch-xfader-xfaderreverse-input-2",
+   "label": "[Mixer Profile] NumarkScratch.xfader.xFaderReverse.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixer-profile-numarkscratch-xfader-setcurve",
+   "label": "[Mixer Profile] NumarkScratch.xfader.setCurve",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 9
+   }
+  },
+  {
+   "id": "master-numarkscratch-shiftbutton-input",
+   "label": "[Master] NumarkScratch.shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-numarkscratch-shiftbutton-input-2",
+   "label": "[Master] NumarkScratch.shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-modebuttonpress",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-modebuttonpress",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-modebuttonpress-2",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-modebuttonpress-2",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-modebuttonpress-3",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-modebuttonpress-3",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-modebuttonpress-4",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-modebuttonpress-4",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-modebuttonpress-5",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-modebuttonpress-5",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-modebuttonpress-6",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-modebuttonpress-6",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-2",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-2",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-3",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-3",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-4",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-4",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-5",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-5",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-6",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-6",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-7",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-7",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-8",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-8",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-9",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-9",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-10",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-10",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-11",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-11",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-12",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-12",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-13",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-13",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-14",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-14",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-15",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-15",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-padsection-padpress-16",
+   "label": "[Channel1] NumarkScratch.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-padsection-padpress-16",
+   "label": "[Channel2] NumarkScratch.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-loopminus-input",
+   "label": "[Channel1] NumarkScratch.deck[0].loopMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-loopplus-input",
+   "label": "[Channel1] NumarkScratch.deck[0].loopPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-loopminus-input",
+   "label": "[Channel2] NumarkScratch.deck[1].loopMinus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-loopplus-input",
+   "label": "[Channel2] NumarkScratch.deck[1].loopPlus.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-loopbutton-input",
+   "label": "[Channel1] NumarkScratch.deck[0].loopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-loopbutton-input",
+   "label": "[Channel2] NumarkScratch.deck[1].loopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-loopbutton-input-2",
+   "label": "[Channel1] NumarkScratch.deck[0].loopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-loopbutton-input-2",
+   "label": "[Channel2] NumarkScratch.deck[1].loopButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-drywetknob-input",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 4
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-drywetknob-input",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 4
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-effectbuttons-0-input",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].effectButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-effectbuttons-0-input-2",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].effectButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-effectbuttons-1-input",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].effectButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-effectbuttons-1-input-2",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].effectButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-effectbuttons-2-input",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].effectButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-effectbuttons-2-input-2",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].effectButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-effectbuttons-0-input",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].effectButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-effectbuttons-0-input-2",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].effectButtons[0].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-effectbuttons-1-input",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].effectButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-effectbuttons-1-input-2",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].effectButtons[1].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-effectbuttons-2-input",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].effectButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-effectbuttons-2-input-2",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].effectButtons[2].input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-numarkscratch-effect-0-paddle-input",
+   "label": "[EffectRack1_EffectUnit1] NumarkScratch.effect[0].paddle.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 3
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-numarkscratch-effect-1-paddle-input",
+   "label": "[EffectRack1_EffectUnit2] NumarkScratch.effect[1].paddle.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-pflbutton-input",
+   "label": "[Channel1] NumarkScratch.deck[0].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-pflbutton-input",
+   "label": "[Channel2] NumarkScratch.deck[1].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-numarkscratch-deck-0-pflbutton-input-2",
+   "label": "[Channel1] NumarkScratch.deck[0].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-numarkscratch-deck-1-pflbutton-input-2",
+   "label": "[Channel2] NumarkScratch.deck[1].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

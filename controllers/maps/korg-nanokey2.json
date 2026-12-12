@@ -1,0 +1,83 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "korg-nanokey2",
+ "name": "Korg nanoKEY2",
+ "manufacturer": "Korg",
+ "model": "nanoKEY2",
+ "kind": "keyboard",
+ "match": {
+  "port_patterns": [
+   "nanokey2",
+   "nanokey 2"
+  ]
+ },
+ "source": {
+  "name": "open-audiovisual profile (korg-nanokey2.json)",
+  "url": "https://github.com/frank890417/open-audiovisual",
+  "license": "MIT",
+  "credit": "open-audiovisual (frank890417); mapping data converted, no code copied",
+  "confidence": "unverified"
+ },
+ "controls": [
+  {
+   "id": "bend",
+   "label": "Pitch −/+",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "live_bend",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "mod",
+   "label": "MOD",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_mod",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "sustain",
+   "label": "SUSTAIN",
+   "type": "button",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "live_sustain",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "keys",
+   "label": "Keys",
+   "type": "keys",
+   "midi": {
+    "type": "note_range",
+    "channel": 1,
+    "low": 48,
+    "high": 72
+   },
+   "target": {
+    "function": "live_notes",
+    "instrument": "focused"
+   }
+  }
+ ]
+}

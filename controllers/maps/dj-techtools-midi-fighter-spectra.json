@@ -1,0 +1,772 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "dj-techtools-midi-fighter-spectra",
+ "name": "DJ TechTools MIDI Fighter Spectra",
+ "manufacturer": "DJ TechTools",
+ "model": "MIDI Fighter Spectra",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "dj techtools midi fighter spectra",
+   "dj-techtools-midi-fighter-spectra"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (DJ TechTools MIDI Fighter Spectra.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sam Whited; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel3-midifighterspectra-controller-eqlayer-0-input",
+   "label": "High cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-eqlayer-1-input",
+   "label": "High cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-midifighterspectra-controller-eqlayer-2-input",
+   "label": "High cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-midifighterspectra-controller-eqlayer-3-input",
+   "label": "High cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-midifighterspectra-controller-eqlayer-4-input",
+   "label": "Mid cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-eqlayer-5-input",
+   "label": "Mid cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-midifighterspectra-controller-eqlayer-6-input",
+   "label": "Mid cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-midifighterspectra-controller-eqlayer-7-input",
+   "label": "Mid cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-midifighterspectra-controller-eqlayer-8-input",
+   "label": "Low cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-eqlayer-9-input",
+   "label": "Low cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-midifighterspectra-controller-eqlayer-10-input",
+   "label": "Low cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-midifighterspectra-controller-eqlayer-11-input",
+   "label": "Low cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-midifighterspectra-controller-eqlayer-12-input",
+   "label": "Quick effect cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-eqlayer-13-input",
+   "label": "Quick effect cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-midifighterspectra-controller-eqlayer-14-input",
+   "label": "Quick effect cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-midifighterspectra-controller-eqlayer-15-input",
+   "label": "Quick effect cutoff.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-0-input",
+   "label": "Set intro start marker.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-1-input",
+   "label": "Set intro end marker.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-2-input",
+   "label": "Set outro start marker.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-3-input",
+   "label": "Set outro end marker.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-4-input",
+   "label": "Set/activate hotcue 1.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-5-input",
+   "label": "Set/activate hotcue 2.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-6-input",
+   "label": "Set/activate hotcue 3.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-7-input",
+   "label": "Set/activate hotcue 4.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-8-input",
+   "label": "Set/activate hotcue 5.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-9-input",
+   "label": "Set/activate hotcue 6.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-10-input",
+   "label": "Set/activate hotcue 7.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-11-input",
+   "label": "Set/activate hotcue 8.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-4-input-2",
+   "label": "Release hotcue 1.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-5-input-2",
+   "label": "Release hotcue 2.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-6-input-2",
+   "label": "Release hotcue 3.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-7-input-2",
+   "label": "Release hotcue 4.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-8-input-2",
+   "label": "Release hotcue 5.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-9-input-2",
+   "label": "Release hotcue 6.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-10-input-2",
+   "label": "Release hotcue 7.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-11-input-2",
+   "label": "Release hotcue 8.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-selectdeck-0-input",
+   "label": "Select deck 1.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-midifighterspectra-controller-selectdeck-1-input",
+   "label": "Select deck 2.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-midifighterspectra-controller-selectdeck-2-input",
+   "label": "Select deck 3.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-midifighterspectra-controller-selectdeck-3-input",
+   "label": "Select deck 4.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-midifighterspectra-controller-selectdeck-4-input",
+   "label": "Select deck 1.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-midifighterspectra-controller-selectdeck-5-input",
+   "label": "Select deck 2.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-midifighterspectra-controller-selectdeck-6-input",
+   "label": "Select deck 3.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-midifighterspectra-controller-selectdeck-7-input",
+   "label": "Select deck 4.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-midifighterspectra-controller-samplerlayer-0-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-midifighterspectra-controller-samplerlayer-1-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-midifighterspectra-controller-samplerlayer-2-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-midifighterspectra-controller-samplerlayer-3-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-midifighterspectra-controller-samplerlayer-4-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-midifighterspectra-controller-samplerlayer-5-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-midifighterspectra-controller-samplerlayer-6-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-midifighterspectra-controller-samplerlayer-7-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler9-midifighterspectra-controller-samplerlayer-8-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler10-midifighterspectra-controller-samplerlayer-9-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler11-midifighterspectra-controller-samplerlayer-10-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler12-midifighterspectra-controller-samplerlayer-11-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler13-midifighterspectra-controller-samplerlayer-12-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler14-midifighterspectra-controller-samplerlayer-13-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler15-midifighterspectra-controller-samplerlayer-14-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler16-midifighterspectra-controller-samplerlayer-15-input",
+   "label": "Load or play sampler.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem1-midifighterspectra-controller-activedeck-stemlayer-0-input",
+   "label": "Activate/deactivate stem.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem2-midifighterspectra-controller-activedeck-stemlayer-1-input",
+   "label": "Activate/deactivate stem.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem3-midifighterspectra-controller-activedeck-stemlayer-2-input",
+   "label": "Activate/deactivate stem.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem4-midifighterspectra-controller-activedeck-stemlayer-3-input",
+   "label": "Activate/deactivate stem.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem1-midifighterspectra-controller-activedeck-stemlayer-4-input",
+   "label": "Activate/deactivate stem FX.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 92
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem2-midifighterspectra-controller-activedeck-stemlayer-5-input",
+   "label": "Activate/deactivate stem FX.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 93
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem3-midifighterspectra-controller-activedeck-stemlayer-6-input",
+   "label": "Activate/deactivate stem FX.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 94
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-stem4-midifighterspectra-controller-activedeck-stemlayer-7-input",
+   "label": "Activate/deactivate stem FX.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 95
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

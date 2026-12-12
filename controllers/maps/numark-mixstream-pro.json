@@ -1,0 +1,895 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-mixstream-pro",
+ "name": "Numark Mixstream Pro",
+ "manufacturer": "Numark",
+ "model": "Mixstream Pro",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "mixstreampro",
+   "numark mixstream pro"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark-Mixstream-Pro.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by danielkinahan and ptrex (aka audministrator); mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-gain",
+   "label": "Master Volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 15
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "master-booth-gain",
+   "label": "Booth Volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 17
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "Head Mix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 9
+   }
+  },
+  {
+   "id": "master-headgain",
+   "label": "Head Mix Volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 10
+   }
+  },
+  {
+   "id": "master-mixstreampro-effectbutton",
+   "label": "Effectbutton 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-mixstreampro-effectbutton-2",
+   "label": "Effectbutton 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-mixstreampro-effectbutton-3",
+   "label": "Effectbutton 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-mixstreampro-effectbutton-4",
+   "label": "Effectbutton 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "auxiliary1-pregain",
+   "label": "Auxiliary 1 Volume - LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 0
+   },
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "auxiliary1-mixstreampro-playaux1",
+   "label": "Auxiliary 1 Play Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "auxiliary1-pregain-2",
+   "label": "Auxiliary 1 Volume - MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 18
+   },
+   "target": {
+    "function": "mixer.channel",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "EqualizerRack1 Deck1 Effect1 Param3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "EqualizerRack1 Deck2 Effect1 Param3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 4
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "EqualizerRack1 Deck1 Effect1 Param2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "EqualizerRack1 Deck2 Effect1 Param2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "EqualizerRack1 Deck1 Effect1 Param1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "EqualizerRack1 Deck2 Effect1 Param1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 8
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-mixstreampro-loadtrack",
+   "label": "Deck1 Load Selected Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-loadtrack",
+   "label": "Deck2 Load Selected Track",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "Deck1 Volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "Deck2 Volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 3
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-mixstreampro-effecttoggleswitch",
+   "label": "Deck1 Effect Toggle Switch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-effecttoggleswitch",
+   "label": "Deck2 Effect Toggle Switch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-movevertical",
+   "label": "Library Browse",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 5
+   },
+   "target": {
+    "function": "instance.load_prev",
+    "instance": "focused"
+   }
+  },
+  {
+   "id": "library-gotoitem",
+   "label": "Library GoToItem",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-enabled",
+   "label": "Deck1 Sync Enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-enabled",
+   "label": "Deck2 Sync Enabled",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-cue",
+   "label": "Deck1 Cue Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-cue",
+   "label": "Deck2 Cue Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-play",
+   "label": "Deck1 Play/Pause Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-play",
+   "label": "Deck2 Play/Pause Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-togglehotcueorstems",
+   "label": "Deck1 Hotcue Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-togglehotcueorstems",
+   "label": "Deck2 Hotcue Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1",
+   "label": "Deck1 Super FX Filter Button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1",
+   "label": "Deck2 Super FX Filter Button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 11
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "channel1-mixstreampro-togglesavedloop",
+   "label": "Deck1 Saved Loop Toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-togglesavedloop",
+   "label": "Deck2 Saved Loop Toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "Deck1 Pre-Fader Listen",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "Deck2 Pre-Fader Listen",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-togglerollorsampler",
+   "label": "Deck1 Roll Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-togglerollorsampler",
+   "label": "Deck2 Roll Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-toggleautoloop",
+   "label": "Deck1 Autoloop Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-toggleautoloop",
+   "label": "Deck2 Autoloop Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "Deck1 Volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "Deck2 Volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 14
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "Cross Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel1-mixstreampro-performancepad",
+   "label": "Deck1 Pad1 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-performancepad",
+   "label": "Deck2 Pad1 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-performancepad-2",
+   "label": "Deck1 Pad2 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-performancepad-2",
+   "label": "Deck2 Pad2 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "skin-show-maximized-library",
+   "label": "View",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-movefocusforward",
+   "label": "Back",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-performancepad-3",
+   "label": "Deck1 Pad3 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-performancepad-3",
+   "label": "Deck2 Pad3 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-performancepad-4",
+   "label": "Deck1 Pad4 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-performancepad-4",
+   "label": "Deck2 Pad4 Script",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-shiftbutton",
+   "label": "Deck1 shift Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-shiftbutton",
+   "label": "Deck2 shift Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-pitchbend",
+   "label": "Deck1 Pitch Bend Down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-pitchbend",
+   "label": "Deck2 Pitch Bend Down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-pitchbend-2",
+   "label": "Deck1 Pitch Bend Up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-pitchbend-2",
+   "label": "Deck2 Pitch Bend Up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-deck-1-pitchslider-inputmsb",
+   "label": "Deck1 Pitch Slider (Coarse)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel2-mixstreampro-deck-2-pitchslider-inputmsb",
+   "label": "Deck2 Pitch Slide (Coarse)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel1-mixstreampro-deck-1-pitchslider-inputlsb",
+   "label": "Deck1 Pitch Slider (Fine)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 75
+   }
+  },
+  {
+   "id": "channel2-mixstreampro-deck-2-pitchslider-inputlsb",
+   "label": "Deck2 Slider (Fine)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 75
+   }
+  },
+  {
+   "id": "channel1-mixstreampro-wheeltouch",
+   "label": "Deck1 Wheel Touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-wheeltouch",
+   "label": "Deck2 Wheel Touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-togglescratch",
+   "label": "Deck1 Slip Enabled Toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixstreampro-togglescratch",
+   "label": "Deck2 Slip Enabled Toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixstreampro-jogmsb",
+   "label": "Deck1 JogWheel MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel2-mixstreampro-jogmsb",
+   "label": "Deck2 JogWheel MSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 55
+   }
+  },
+  {
+   "id": "channel1-mixstreampro-joglsb",
+   "label": "Deck1 JogWheel LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 77
+   }
+  },
+  {
+   "id": "channel2-mixstreampro-joglsb",
+   "label": "Deck2 JogWheel LSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 77
+   }
+  }
+ ]
+}

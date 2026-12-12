@@ -1,0 +1,574 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "trakprodj-ipad",
+ "name": "TrakProDJ iPad",
+ "manufacturer": "TrakProDJ",
+ "model": "iPad",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "trakprodj ipad"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (TrakProDJ iPad.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Ilkka Tuohela <hile@iki.fi>; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-trakprodj-button",
+   "label": "[Channel1] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-trakprodj-button",
+   "label": "[Channel2] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-trakprodj-loadselectedtrack",
+   "label": "[Channel1] TrakProDJ.LoadSelectedTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel2-trakprodj-loadselectedtrack",
+   "label": "[Channel2] TrakProDJ.LoadSelectedTrack",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-trakprodj-button-2",
+   "label": "[Channel1] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel2-trakprodj-button-2",
+   "label": "[Channel2] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel1-trakprodj-hotcue",
+   "label": "[Channel1] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel1-trakprodj-hotcue-2",
+   "label": "[Channel1] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel1-trakprodj-hotcue-3",
+   "label": "[Channel1] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel1-trakprodj-hotcue-4",
+   "label": "[Channel1] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel2-trakprodj-hotcue",
+   "label": "[Channel2] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel2-trakprodj-hotcue-2",
+   "label": "[Channel2] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel2-trakprodj-hotcue-3",
+   "label": "[Channel2] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel2-trakprodj-hotcue-4",
+   "label": "[Channel2] TrakProDJ.hotcue",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel1-trakprodj-jog",
+   "label": "[Channel1] TrakProDJ.jog",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 1
+   }
+  },
+  {
+   "id": "channel2-trakprodj-jog",
+   "label": "[Channel2] TrakProDJ.jog",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 2
+   }
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "[Channel1] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "[Channel2] pregain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 16
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel1-trakprodj-button-3",
+   "label": "[Channel1] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-trakprodj-button-3",
+   "label": "[Channel2] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel1-volume",
+   "label": "[Channel1] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "[Channel2] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-filterhigh",
+   "label": "[Channel1] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel2-filterhigh",
+   "label": "[Channel2] filterHigh",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 11
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "channel1-trakprodj-button-4",
+   "label": "[Channel1] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel2-trakprodj-button-4",
+   "label": "[Channel2] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel1-filterlow",
+   "label": "[Channel1] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel2-filterlow",
+   "label": "[Channel2] filterLow",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-trakprodj-button-5",
+   "label": "[Channel1] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel2-trakprodj-button-5",
+   "label": "[Channel2] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-filtermid",
+   "label": "[Channel1] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel2-filtermid",
+   "label": "[Channel2] filterMid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 10
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-trakprodj-button-6",
+   "label": "[Channel1] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel2-trakprodj-button-6",
+   "label": "[Channel2] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel1-trakprodj-button-7",
+   "label": "[Channel1] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel2-trakprodj-button-7",
+   "label": "[Channel2] TrakProDJ.button",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-rate",
+   "label": "[Channel1] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-rate",
+   "label": "[Channel2] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 5
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "playlist-trakprodj-browse",
+   "label": "[Playlist] TrakProDJ.browse",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 3
+   }
+  },
+  {
+   "id": "playlist-trakprodj-browse-2",
+   "label": "[Playlist] TrakProDJ.browse",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 5
+   }
+  },
+  {
+   "id": "playlist-trakprodj-browse-3",
+   "label": "[Playlist] TrakProDJ.browse",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 4
+   }
+  },
+  {
+   "id": "playlist-trakprodj-browse-4",
+   "label": "[Playlist] TrakProDJ.browse",
+   "type": "knob",
+   "midi": {
+    "type": "pitch_bend",
+    "channel": 6
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "master-headmix",
+   "label": "[Master] headMix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "master-headvolume",
+   "label": "[Master] headVolume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 27
+   }
+  },
+  {
+   "id": "microphone-volume",
+   "label": "[Microphone] volume",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   },
+   "target": {
+    "function": "instance.volume"
+   }
+  },
+  {
+   "id": "flanger-lfoperiod",
+   "label": "[Flanger] lfoPeriod",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "flanger-lfodepth",
+   "label": "[Flanger] lfoDepth",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 13
+   }
+  },
+  {
+   "id": "flanger-lfodelay",
+   "label": "[Flanger] lfoDelay",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  }
+ ]
+}

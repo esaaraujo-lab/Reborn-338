@@ -1,0 +1,887 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "novation-launchpad-mini-mk3",
+ "name": "Novation Launchpad Mini MK3",
+ "manufacturer": "Novation",
+ "model": "Launchpad Mini MK3",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "novation launchpad mini mk3"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Novation Launchpad Mini MK3.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Christian Neumann; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "nlmmk3-midi-0xb0-0x5b",
+   "label": "NLMMK3.__midi_0xB0_0x5B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 91
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x5c",
+   "label": "NLMMK3.__midi_0xB0_0x5C",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 92
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x5d",
+   "label": "NLMMK3.__midi_0xB0_0x5D",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 93
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x5e",
+   "label": "NLMMK3.__midi_0xB0_0x5E",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 94
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x5f",
+   "label": "NLMMK3.__midi_0xB0_0x5F",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 95
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x60",
+   "label": "NLMMK3.__midi_0xB0_0x60",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 96
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x61",
+   "label": "NLMMK3.__midi_0xB0_0x61",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 97
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x62",
+   "label": "NLMMK3.__midi_0xB0_0x62",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 98
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x59",
+   "label": "NLMMK3.__midi_0xB0_0x59",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 89
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x4f",
+   "label": "NLMMK3.__midi_0xB0_0x4F",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 79
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x45",
+   "label": "NLMMK3.__midi_0xB0_0x45",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 69
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x3b",
+   "label": "NLMMK3.__midi_0xB0_0x3B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 59
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x31",
+   "label": "NLMMK3.__midi_0xB0_0x31",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 49
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x27",
+   "label": "NLMMK3.__midi_0xB0_0x27",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x1d",
+   "label": "NLMMK3.__midi_0xB0_0x1D",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0xb0-0x13",
+   "label": "NLMMK3.__midi_0xB0_0x13",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x51",
+   "label": "NLMMK3.__midi_0x90_0x51",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x52",
+   "label": "NLMMK3.__midi_0x90_0x52",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x53",
+   "label": "NLMMK3.__midi_0x90_0x53",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x54",
+   "label": "NLMMK3.__midi_0x90_0x54",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x55",
+   "label": "NLMMK3.__midi_0x90_0x55",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x56",
+   "label": "NLMMK3.__midi_0x90_0x56",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x57",
+   "label": "NLMMK3.__midi_0x90_0x57",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x58",
+   "label": "NLMMK3.__midi_0x90_0x58",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 88
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x47",
+   "label": "NLMMK3.__midi_0x90_0x47",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x48",
+   "label": "NLMMK3.__midi_0x90_0x48",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x49",
+   "label": "NLMMK3.__midi_0x90_0x49",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x4a",
+   "label": "NLMMK3.__midi_0x90_0x4A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x4b",
+   "label": "NLMMK3.__midi_0x90_0x4B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x4c",
+   "label": "NLMMK3.__midi_0x90_0x4C",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x4d",
+   "label": "NLMMK3.__midi_0x90_0x4D",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 77
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x4e",
+   "label": "NLMMK3.__midi_0x90_0x4E",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x3d",
+   "label": "NLMMK3.__midi_0x90_0x3D",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x3e",
+   "label": "NLMMK3.__midi_0x90_0x3E",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x3f",
+   "label": "NLMMK3.__midi_0x90_0x3F",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x40",
+   "label": "NLMMK3.__midi_0x90_0x40",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x41",
+   "label": "NLMMK3.__midi_0x90_0x41",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x42",
+   "label": "NLMMK3.__midi_0x90_0x42",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x43",
+   "label": "NLMMK3.__midi_0x90_0x43",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x44",
+   "label": "NLMMK3.__midi_0x90_0x44",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x33",
+   "label": "NLMMK3.__midi_0x90_0x33",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x34",
+   "label": "NLMMK3.__midi_0x90_0x34",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x35",
+   "label": "NLMMK3.__midi_0x90_0x35",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x36",
+   "label": "NLMMK3.__midi_0x90_0x36",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x37",
+   "label": "NLMMK3.__midi_0x90_0x37",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x38",
+   "label": "NLMMK3.__midi_0x90_0x38",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x39",
+   "label": "NLMMK3.__midi_0x90_0x39",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x3a",
+   "label": "NLMMK3.__midi_0x90_0x3A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x29",
+   "label": "NLMMK3.__midi_0x90_0x29",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x2a",
+   "label": "NLMMK3.__midi_0x90_0x2A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x2b",
+   "label": "NLMMK3.__midi_0x90_0x2B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x2c",
+   "label": "NLMMK3.__midi_0x90_0x2C",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x2d",
+   "label": "NLMMK3.__midi_0x90_0x2D",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x2e",
+   "label": "NLMMK3.__midi_0x90_0x2E",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x2f",
+   "label": "NLMMK3.__midi_0x90_0x2F",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x30",
+   "label": "NLMMK3.__midi_0x90_0x30",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x1f",
+   "label": "NLMMK3.__midi_0x90_0x1F",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x20",
+   "label": "NLMMK3.__midi_0x90_0x20",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x21",
+   "label": "NLMMK3.__midi_0x90_0x21",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x22",
+   "label": "NLMMK3.__midi_0x90_0x22",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x23",
+   "label": "NLMMK3.__midi_0x90_0x23",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x24",
+   "label": "NLMMK3.__midi_0x90_0x24",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x25",
+   "label": "NLMMK3.__midi_0x90_0x25",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x26",
+   "label": "NLMMK3.__midi_0x90_0x26",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x15",
+   "label": "NLMMK3.__midi_0x90_0x15",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x16",
+   "label": "NLMMK3.__midi_0x90_0x16",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x17",
+   "label": "NLMMK3.__midi_0x90_0x17",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x18",
+   "label": "NLMMK3.__midi_0x90_0x18",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x19",
+   "label": "NLMMK3.__midi_0x90_0x19",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x1a",
+   "label": "NLMMK3.__midi_0x90_0x1A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x1b",
+   "label": "NLMMK3.__midi_0x90_0x1B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x1c",
+   "label": "NLMMK3.__midi_0x90_0x1C",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x0b",
+   "label": "NLMMK3.__midi_0x90_0x0B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x0c",
+   "label": "NLMMK3.__midi_0x90_0x0C",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x0d",
+   "label": "NLMMK3.__midi_0x90_0x0D",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x0e",
+   "label": "NLMMK3.__midi_0x90_0x0E",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x0f",
+   "label": "NLMMK3.__midi_0x90_0x0F",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x10",
+   "label": "NLMMK3.__midi_0x90_0x10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x11",
+   "label": "NLMMK3.__midi_0x90_0x11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "nlmmk3-midi-0x90-0x12",
+   "label": "NLMMK3.__midi_0x90_0x12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

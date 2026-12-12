@@ -1,0 +1,728 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "stanton-scs-3d",
+ "name": "Stanton SCS.3d",
+ "manufacturer": "Stanton",
+ "model": "SCS.3d",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "stanton scs 3d",
+   "stanton scs.3d"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Stanton SCS.3d.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sean M. Pappalardo; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-stantonscs3d-gain",
+   "label": "Gain slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "master-stantonscs3d-gainrelative",
+   "label": "Gain slider relative mode",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "master-stantonscs3d-pitch",
+   "label": "Pitch slider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "master-stantonscs3d-pitchabsolute",
+   "label": "Pitch absolute",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "master-stantonscs3d-pitchtouch",
+   "label": "Pitch touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-pitchtouch-2",
+   "label": "Pitch touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-fx",
+   "label": "FX",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-fx-2",
+   "label": "FX",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-eq",
+   "label": "EQ",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-eq-2",
+   "label": "EQ",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-loop",
+   "label": "Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-loop-2",
+   "label": "Loop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-trig",
+   "label": "Trig",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-trig-2",
+   "label": "Trig",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-vinyl",
+   "label": "Vinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-vinyl-2",
+   "label": "Vinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-deckbutton",
+   "label": "Deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-deckbutton-2",
+   "label": "Deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b11",
+   "label": "B11 headphone cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b11-2",
+   "label": "B11 headphone cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b12",
+   "label": "B12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b12-2",
+   "label": "B12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b13",
+   "label": "[Master] StantonSCS3d.B13",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b13-2",
+   "label": "[Master] StantonSCS3d.B13",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b14",
+   "label": "[Master] StantonSCS3d.B14",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-b14-2",
+   "label": "[Master] StantonSCS3d.B14",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-c1relative",
+   "label": "[Master] StantonSCS3d.C1relative",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 99
+   }
+  },
+  {
+   "id": "master-stantonscs3d-c1absolute",
+   "label": "[Master] StantonSCS3d.C1absolute",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 98
+   }
+  },
+  {
+   "id": "master-stantonscs3d-c1touch",
+   "label": "[Master] StantonSCS3d.C1touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-c1touch-2",
+   "label": "[Master] StantonSCS3d.C1touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-s3absolute",
+   "label": "[Master] StantonSCS3d.S3absolute",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-stantonscs3d-s3touch",
+   "label": "[Master] StantonSCS3d.S3touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-s3touch-2",
+   "label": "[Master] StantonSCS3d.S3touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-s4relative",
+   "label": "[Master] StantonSCS3d.S4relative",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "master-stantonscs3d-s4absolute",
+   "label": "[Master] StantonSCS3d.S4absolute",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "master-stantonscs3d-s4touch",
+   "label": "[Master] StantonSCS3d.S4touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-s4touch-2",
+   "label": "[Master] StantonSCS3d.S4touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-s5absolute",
+   "label": "[Master] StantonSCS3d.S5absolute",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "master-stantonscs3d-s5relative",
+   "label": "[Master] StantonSCS3d.S5relative",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "master-stantonscs3d-s5touch",
+   "label": "[Master] StantonSCS3d.S5touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-s5touch-2",
+   "label": "[Master] StantonSCS3d.S5touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-playbutton",
+   "label": "[Master] StantonSCS3d.playButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-playbutton-2",
+   "label": "[Master] StantonSCS3d.playButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-cuebutton",
+   "label": "[Master] StantonSCS3d.cueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-cuebutton-2",
+   "label": "[Master] StantonSCS3d.cueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-syncbutton",
+   "label": "[Master] StantonSCS3d.syncButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-syncbutton-2",
+   "label": "[Master] StantonSCS3d.syncButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-tapbutton",
+   "label": "[Master] StantonSCS3d.tapButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-tapbutton-2",
+   "label": "[Master] StantonSCS3d.tapButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-2",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-3",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-4",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-5",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-6",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-7",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-8",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-9",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-10",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-11",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-12",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-13",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-14",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-15",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs3d-surfacebutton-16",
+   "label": "[Master] StantonSCS3d.SurfaceButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

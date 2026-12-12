@@ -1,0 +1,1132 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "hercules-djcontrol-starlight",
+ "name": "Hercules DJControl Starlight",
+ "manufacturer": "Hercules",
+ "model": "DJControl Starlight",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "djcontrol starlight",
+   "hercules djcontrol starlight"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Hercules DJControl Starlight.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by DJ Phatso for Hercules Technical Support, contributions by Kerrick Staley; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-djcstarlight-shiftbutton",
+   "label": "Shift button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-play",
+   "label": "Play button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "Cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-enabled",
+   "label": "Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "PFL button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-djcstarlight-vinylbutton",
+   "label": "Vinyl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djcstarlight-wheeltouch",
+   "label": "Jog Wheel Touch Deck A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-play",
+   "label": "Play button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "Cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-enabled",
+   "label": "Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "PFL button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djcstarlight-wheeltouch",
+   "label": "Jog Wheel Touch Deck B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-play-stutter",
+   "label": "SHIFT + Play: Play Stutter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-start",
+   "label": "SHIFT + Cue: REWIND to beginning",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-sync-leader",
+   "label": "SHIFT + Sync: Sync Master",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-djcstarlight-cuemaster",
+   "label": "CUE Master",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djcstarlight-wheeltouchshift",
+   "label": "Jog Wheel Shift Touch Deck A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-play-stutter",
+   "label": "SHIFT + Play: Play Stutter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-start",
+   "label": "SHIFT + Cue: REWIND to beginning",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-leader",
+   "label": "SHIFT + Sync: Sync Master",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-djcstarlight-cuemix",
+   "label": "Headphone CUE + MIX",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djcstarlight-wheeltouchshift",
+   "label": "Jog Wheel Shift Touch Deck B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-1-activate",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-hotcue-2-activate",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-activate",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-hotcue-4-activate",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-clear",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-2-clear",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-3-clear",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-4-clear",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-beatloop-1-toggle",
+   "label": "Loop 1 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beatloop-2-toggle",
+   "label": "Loop 2 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 17
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beatloop-4-toggle",
+   "label": "Loop 4 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 18
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-beatloop-8-toggle",
+   "label": "Loop 8 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 19
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-super1",
+   "label": "SHIFT + Filter",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 1
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-super1-2",
+   "label": "SHIFT + Bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 2
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-enabled",
+   "label": "(Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 32
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-effect2-enabled",
+   "label": "(Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 33
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-effect3-enabled",
+   "label": "(Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 34
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-group-channel1-enable",
+   "label": "(Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-effect-selector",
+   "label": "SHIFT + (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect2-effect-selector",
+   "label": "SHIFT + (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect3-effect-selector",
+   "label": "SHIFT + (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-cue-gotoandplay",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-cue-gotoandplay",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-cue-gotoandplay",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-cue-gotoandplay",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-1-activate",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel2-hotcue-2-activate",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 1
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-activate",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-4-activate",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 3
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 3
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-clear",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-2-clear",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-3-clear",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-4-clear",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-beatloop-1-toggle",
+   "label": "Loop 1 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 16
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beatloop-2-toggle",
+   "label": "Loop 2 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 17
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beatloop-4-toggle",
+   "label": "Loop 4 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 18
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-beatloop-8-toggle",
+   "label": "Loop 8 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 19
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-super1",
+   "label": "SHIFT + Filter",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 1
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-super1-2",
+   "label": "SHIFT + Bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 2
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-enabled",
+   "label": "(Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-effect2-enabled",
+   "label": "(Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-effect3-enabled",
+   "label": "(Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle"
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-group-channel2-enable",
+   "label": "(Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-effect-selector",
+   "label": "SHIFT +(Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-effect2-effect-selector",
+   "label": "SHIFT +(Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-effect3-effect-selector",
+   "label": "SHIFT +(Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-cue-gotoandplay",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-cue-gotoandplay",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-cue-gotoandplay",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-cue-gotoandplay",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-crossfader",
+   "label": "Crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-volume",
+   "label": "Volume Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 0
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "EQ LOW Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 2
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-super1",
+   "label": "Filter Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 1
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "channel1-rate",
+   "label": "[Channel1] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 8
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-rate-2",
+   "label": "[Channel1] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 40
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-djcstarlight-scratchwheel",
+   "label": "Jog-Wheel Scratch (Held down)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-djcstarlight-scratchwheelshift",
+   "label": "Jog-Wheel Seek (Held down + Shift)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-djcstarlight-bendwheel",
+   "label": "Jog-Wheel Pitch Bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "Volume Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 0
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "EQ LOW Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 2
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-super1",
+   "label": "Filter Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 1
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "filter"
+   }
+  },
+  {
+   "id": "channel2-rate",
+   "label": "[Channel2] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 8
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-rate-2",
+   "label": "[Channel2] rate",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 40
+   },
+   "takeover": true,
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-djcstarlight-scratchwheel",
+   "label": "Jog-Wheel Scratch (Held down)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-djcstarlight-scratchwheelshift-2",
+   "label": "Jog-Wheel Seek (Held down + Shift)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel2-djcstarlight-bendwheel",
+   "label": "Jog-Wheel Pitch Bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 9
+   }
+  }
+ ]
+}

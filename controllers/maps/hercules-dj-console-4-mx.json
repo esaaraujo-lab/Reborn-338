@@ -1,0 +1,2007 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "hercules-dj-console-4-mx",
+ "name": "Hercules DJ Console 4-Mx",
+ "manufacturer": "Hercules",
+ "model": "DJ Console 4-Mx",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "hercules dj console 4 mx",
+   "hercules dj console 4-mx"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Hercules DJ Console 4-Mx.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by josepma; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "control",
+   "label": "Button Mic On/Off pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-loadselectedtrack",
+   "label": "Button Load on Right Deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-loadselectedtrack",
+   "label": "Button Load on Right Deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-loadselectedtrack",
+   "label": "Button Load on Left Deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-loadselectedtrack",
+   "label": "Button Load on Left Deck",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-hercules4mx-deckdstatechange",
+   "label": "Button Deck D (State)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 73
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-hercules4mx-deckcstatechange",
+   "label": "Button Deck C (State)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "control-2",
+   "label": "Button Mic On/Off (state)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 71
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-forwardbutton",
+   "label": "Right Forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-forwardbutton",
+   "label": "Right Forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-rewindbutton",
+   "label": "Right Rewind",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-rewindbutton",
+   "label": "Right Rewind",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-pbendupbutton",
+   "label": "Right P. Bend +",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-pbenddownbutton",
+   "label": "Right P. Bend -",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-pbendupbutton",
+   "label": "Right P. Bend +",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-pbenddownbutton",
+   "label": "Right P. Bend -",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-presseffectshift",
+   "label": "Right button shift pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-presseffectshift",
+   "label": "Right button shift pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hercules4mx-navigation",
+   "label": "Button Nav Down",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hercules4mx-navigation-2",
+   "label": "Button Nav Up",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hercules4mx-navigationfolders",
+   "label": "Button Nav Folder",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-hercules4mx-navigationfiles",
+   "label": "Button Nav Files",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-hercules4mx-scratchbutton",
+   "label": "Button Scratch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "autodj-hercules4mx-autodjbutton",
+   "label": "Button Auto (DJ)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-stateeffectshift",
+   "label": "Right button shift State",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-stateeffectshift",
+   "label": "Right button shift State",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-wheeltouch",
+   "label": "Right Jog wheel pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-wheeltouch",
+   "label": "Right Jog wheel pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter1",
+   "label": "Right Kill bass",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-button-parameter1",
+   "label": "Right Kill bass",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter2",
+   "label": "Right Kill mid",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-button-parameter2",
+   "label": "Right Kill mid",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-button-parameter3",
+   "label": "Right Kill treble",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-button-parameter3",
+   "label": "Right Kill treble",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-passthrough",
+   "label": "Button Source 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-passthrough",
+   "label": "Button Source 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reset-key",
+   "label": "Right Pitch reset (press both pitch scale to send)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-reset-key",
+   "label": "Right Pitch reset (press both pitch scale to send)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-pscaledownbutton",
+   "label": "Right Pitch scale-",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-pscaledownbutton",
+   "label": "Right Pitch scale-",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-pscaleupbutton",
+   "label": "Right Pitch scale+",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-pscaleupbutton",
+   "label": "Right Pitch scale+",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "control-3",
+   "label": "Button Deck D (pressed)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-syncbutton",
+   "label": "Right Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-syncbutton",
+   "label": "Right Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-stopbutton",
+   "label": "Right Stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-stopbutton",
+   "label": "Right Stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-deckheadphones",
+   "label": "Right Cue Select Deck (PFL headphones)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-deckheadphones",
+   "label": "Right Cue Select Deck (PFL headphones)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-playbutton",
+   "label": "Right Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-playbutton",
+   "label": "Right Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-cuebutton",
+   "label": "Right Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-cuebutton",
+   "label": "Right Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton",
+   "label": "Right Effect button 12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton",
+   "label": "Right Effect button 12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-2",
+   "label": "Right Effect button 11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-2",
+   "label": "Right Effect button 11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-3",
+   "label": "Right Effect button 10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-3",
+   "label": "Right Effect button 10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-4",
+   "label": "Right Effect button 9",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-4",
+   "label": "Right Effect button 9",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-5",
+   "label": "Right Effect button 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-5",
+   "label": "Right Effect button 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-6",
+   "label": "Right Effect button 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-hercules4mx-onsensitivitychange",
+   "label": "Receives information about the sensitivity setting",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 70
+   }
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-6",
+   "label": "Right Effect button 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-7",
+   "label": "Right Effect button 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-7",
+   "label": "Right Effect button 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-8",
+   "label": "Right Effect button 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-8",
+   "label": "Right Effect button 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-9",
+   "label": "Right Effect button 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-9",
+   "label": "Right Effect button 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-10",
+   "label": "Right Effect button 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-10",
+   "label": "Right Effect button 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-11",
+   "label": "Right Effect button 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-11",
+   "label": "Right Effect button 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-fxbutton-12",
+   "label": "Right Effect button 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-fxbutton-12",
+   "label": "Right Effect button 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-forwardbutton",
+   "label": "Left Forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-forwardbutton",
+   "label": "Left Forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-rewindbutton",
+   "label": "Left Rewind",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-rewindbutton",
+   "label": "Left Rewind",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-pbendupbutton",
+   "label": "Left P.Bend +",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-pbendupbutton",
+   "label": "Left P.Bend +",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-pbenddownbutton",
+   "label": "Left P.Bend -",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-pbenddownbutton",
+   "label": "Left P.Bend -",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-presseffectshift",
+   "label": "Left button shift pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-presseffectshift",
+   "label": "Left button shift pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-stateeffectshift",
+   "label": "Left button shift State",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-stateeffectshift",
+   "label": "Left button shift State",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-wheeltouch",
+   "label": "Left Jog wheel pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-wheeltouch",
+   "label": "Left Jog wheel pressed",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter1",
+   "label": "Left Kill bass",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter2",
+   "label": "Left Kill mid",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-button-parameter1",
+   "label": "Left Kill bass",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-button-parameter2",
+   "label": "Left Kill mid",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-button-parameter3",
+   "label": "Left Kill treble",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-button-parameter3",
+   "label": "Left Kill treble",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-passthrough",
+   "label": "Button Source 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-passthrough",
+   "label": "Button Source 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-reset-key",
+   "label": "Left Pitch reset (press both pitch scale to send)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-reset-key",
+   "label": "Left Pitch reset (press both pitch scale to send)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-pscaledownbutton",
+   "label": "Left Pitch scale-",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-pscaledownbutton",
+   "label": "Left Pitch scale-",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-pscaleupbutton",
+   "label": "Left Pitch scale+",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-pscaleupbutton",
+   "label": "Left Pitch scale+",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "control-4",
+   "label": "Button Deck C (pressed)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-syncbutton",
+   "label": "Left Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-syncbutton",
+   "label": "Left Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-stopbutton",
+   "label": "Left Stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-stopbutton",
+   "label": "Left Stop",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-deckheadphones",
+   "label": "Left Deck Cue Select (PFL headphones)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-deckheadphones",
+   "label": "Left Deck Cue Select (PFL headphones)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-playbutton",
+   "label": "Left Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-playbutton",
+   "label": "Left Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-cuebutton",
+   "label": "Left Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-cuebutton",
+   "label": "Left Cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton",
+   "label": "Left Effect button 12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-deckratelsb",
+   "label": "Right Pitch (14bits LSB).",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton",
+   "label": "Left Effect button 12",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-2",
+   "label": "Left Effect button 11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-deckratelsb",
+   "label": "Left Pitch (14bits LSB).",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-2",
+   "label": "Left Effect button 11",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-3",
+   "label": "Left Effect button 10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-deckratelsb",
+   "label": "Right Pitch (14bits LSB).",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-3",
+   "label": "Left Effect button 10",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-4",
+   "label": "Left Effect button 9",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-deckratelsb",
+   "label": "Right Pitch (14bits LSB).",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-4",
+   "label": "Left Effect button 9",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-5",
+   "label": "Left Effect button 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel4-hercules4mx-scratchwheel",
+   "label": "Right Jog wheel moved with pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-5",
+   "label": "Left Effect button 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-6",
+   "label": "Left Effect button 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-scratchwheel",
+   "label": "Left Jog wheel moved with pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-6",
+   "label": "Left Effect button 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-7",
+   "label": "Left Effect button 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hercules4mx-scratchwheel",
+   "label": "Right Jog wheel moved with pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-7",
+   "label": "Left Effect button 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-8",
+   "label": "Left Effect button 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-scratchwheel",
+   "label": "Left Jog wheel moved with pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-8",
+   "label": "Left Effect button 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-9",
+   "label": "Left Effect button 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-9",
+   "label": "Left Effect button 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-10",
+   "label": "Left Effect button 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-headmix",
+   "label": "Heaphone Cue/Mix",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-11",
+   "label": "Left Effect button 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-10",
+   "label": "Left Effect button 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-hercules4mx-crossfader",
+   "label": "Crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-11",
+   "label": "Left Effect button 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hercules4mx-fxbutton-12",
+   "label": "Left Effect button 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-gain",
+   "label": "Vol Main",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   },
+   "target": {
+    "function": "mixer.master"
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-fxbutton-12",
+   "label": "Left Effect button 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-hercules4mx-deckbass",
+   "label": "Right Bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-hercules4mx-deckmids",
+   "label": "Right Mid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 31
+   }
+  },
+  {
+   "id": "equalizerrack1-channel4-effect1-hercules4mx-decktreble",
+   "label": "Right Treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel4-hercules4mx-deckratemsb",
+   "label": "Right Pitch (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   }
+  },
+  {
+   "id": "channel4-hercules4mx-deckgain",
+   "label": "Right Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel4-hercules4mx-deckvolume",
+   "label": "Right Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 27
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel4-hercules4mx-effectknob",
+   "label": "Right effect knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel4-hercules4mx-jogwheel",
+   "label": "Right Jog wheel moved without pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-hercules4mx-deckbass",
+   "label": "Left Bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-hercules4mx-deckmids",
+   "label": "Left Mid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel3-effect1-hercules4mx-decktreble",
+   "label": "Left Treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-deckratemsb",
+   "label": "Left Pitch (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-deckgain",
+   "label": "Left Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-deckvolume",
+   "label": "Left Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel3-hercules4mx-effectknob",
+   "label": "Left effect knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel3-hercules4mx-jogwheel",
+   "label": "Left Jog wheel moved without pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-hercules4mx-deckbass",
+   "label": "Right Bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-hercules4mx-deckmids",
+   "label": "Right Mid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-hercules4mx-decktreble",
+   "label": "Right Treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel2-hercules4mx-deckratemsb",
+   "label": "Right Pitch (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel2-hercules4mx-deckgain",
+   "label": "Right Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel2-hercules4mx-deckvolume",
+   "label": "Right Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-hercules4mx-effectknob",
+   "label": "Right effect knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel2-hercules4mx-jogwheel",
+   "label": "Right Jog wheel moved without pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-hercules4mx-deckbass",
+   "label": "Left Bass",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-hercules4mx-deckmids",
+   "label": "Left Mid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-hercules4mx-decktreble",
+   "label": "Left Treble",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-hercules4mx-deckratemsb",
+   "label": "Left Pitch (MSB)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel1-hercules4mx-deckgain",
+   "label": "Left Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-hercules4mx-deckvolume",
+   "label": "Left Volume Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-hercules4mx-effectknob",
+   "label": "Left effect knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel1-hercules4mx-jogwheel",
+   "label": "Left Jog wheel moved without pressure",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  }
+ ]
+}

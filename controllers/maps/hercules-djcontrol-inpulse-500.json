@@ -1,0 +1,3580 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "hercules-djcontrol-inpulse-500",
+ "name": "Hercules DJControl Inpulse 500",
+ "manufacturer": "Hercules",
+ "model": "DJControl Inpulse 500",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "djcontrol inpulse 500",
+   "hercules djcontrol inpulse 500"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Hercules_DJControl_Inpulse_500.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by DJ Phatso, Event1ne and Reset Reboot; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "library-movefocus",
+   "label": "Browser button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "autodj-enabled",
+   "label": "AutoDJ On/Off",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixer-profile-djci500-crossfaderenable",
+   "label": "CROSS FADER ENABLE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "mixer-profile-djci500-crossfadersetcurve",
+   "label": "CROSS FADER SET CURVE",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-playbutton-input",
+   "label": "Play button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-cuebutton-input",
+   "label": "Cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-syncbutton-input",
+   "label": "Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pflbutton-input",
+   "label": "PFL button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loadbutton-input",
+   "label": "LOAD A button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loadbutton-input-2",
+   "label": "LOAD A button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-shiftbutton-input",
+   "label": "Shift Deck A button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slipbutton-input",
+   "label": "SLIP button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-quantbutton-input",
+   "label": "Quantize button - Deck 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-quantbutton-input-2",
+   "label": "Keylock button (shift+quant) - Deck 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-djci500-decka-vinylbutton-input",
+   "label": "Vinyl Deck A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-vinylbutton-input",
+   "label": "Shift + Vinyl Deck A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopinbutton-input",
+   "label": "Loop In button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopoutbutton-input",
+   "label": "Loop Out button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopinbutton-input-2",
+   "label": "S+Loop In button (loop in goto)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopoutbutton-input-2",
+   "label": "S+Loop Out button (loop out goto)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopencoderpush-input",
+   "label": "Loop Encoder Push button Deck A Reloop toggle",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopencoderpush-input-2",
+   "label": "Loop Encoder Push button Deck A 4 Beat loop activate",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopencoder-input",
+   "label": "Loop Halve/Double (Loop Knob Deck A)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-playbutton-input",
+   "label": "Play button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-cuebutton-input",
+   "label": "Cue button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-syncbutton-input",
+   "label": "Sync button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pflbutton-input",
+   "label": "PFL button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loadbutton-input",
+   "label": "LOAD B button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loadbutton-input-2",
+   "label": "LOAD B button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-shiftbutton-input",
+   "label": "Shift Deck A button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slipbutton-input",
+   "label": "SLIP button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-quantbutton-input",
+   "label": "Quantize button - Deck 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-quantbutton-input-2",
+   "label": "Keylock button (shift+quant) - Deck 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-djci500-deckb-vinylbutton-input",
+   "label": "Vinyl Deck B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-vinylbutton-input",
+   "label": "Shift + Vinyl Deck B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopinbutton-input",
+   "label": "Loop In button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopoutbutton-input",
+   "label": "Loop Out button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopinbutton-input-2",
+   "label": "Loop In button (Loop In Goto)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopoutbutton-input-2",
+   "label": "Loop Out button (loop out goto)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopencoderpush-input",
+   "label": "Loop Encoder Push button Deck B (reloop toggle)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopencoderpush-input-2",
+   "label": "Loop Encoder Push button Deck B (beatloop 4 activated)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopencoder-input",
+   "label": "Loop Halve/Double (Loop Knob Deck B)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 14
+   }
+  },
+  {
+   "id": "skin-show-maximized-library",
+   "label": "Browser button - Maximize Library view",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 4,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-playbutton-input-2",
+   "label": "SHIFT + Play: Play Stutter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-cuebutton-input-2",
+   "label": "SHIFT + Cue: REWIND to beginning",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-syncbutton-input-2",
+   "label": "SHIFT + Sync: Match key",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-playbutton-input-2",
+   "label": "SHIFT + Play: Play Stutter",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-cuebutton-input-2",
+   "label": "SHIFT + Cue: REWIND to beginning",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-syncbutton-input-2",
+   "label": "SHIFT + Sync: Sync key",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-1-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-2-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-3-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-4-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-5-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-6-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-7-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-padselectbuttons-8-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-1-input-2",
+   "label": "PAD 1 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-2-input-2",
+   "label": "PAD 2 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-3-input-2",
+   "label": "PAD 3 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-4-input-2",
+   "label": "PAD 4 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-5-input-2",
+   "label": "PAD 5 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-6-input-2",
+   "label": "PAD 6 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-7-input-2",
+   "label": "PAD 7 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-hotcuebuttons-8-input-2",
+   "label": "PAD 8 + L-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-1-input",
+   "label": "Loop 1/8 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-2-input",
+   "label": "Loop 1/4 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-3-input",
+   "label": "Loop 1/2 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-4-input",
+   "label": "Loop 1 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-5-input",
+   "label": "Loop 2 Beat (Pad 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-6-input",
+   "label": "Loop 4 Beat (Pad 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-7-input",
+   "label": "Loop 8 Beat (Pad 7)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopbuttons-8-input",
+   "label": "Loop 16 Beat (Pad 8)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-1-input",
+   "label": "Loop 3/4 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-2-input",
+   "label": "Loop 5/4 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-3-input",
+   "label": "Loop 6/4 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-4-input",
+   "label": "Loop 7/4 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-5-input",
+   "label": "Loop 32 Beat (Pad 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-6-input",
+   "label": "Loop 64 Beat (Pad 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-7-input",
+   "label": "Loop 128 Beat (Pad 7)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-loopshiftbuttons-8-input",
+   "label": "Loop 256 Beat (Pad 8)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-slicerbuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-djci500-decka-samplerbuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-djci500-decka-samplerbuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-djci500-decka-samplerbuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-djci500-decka-samplerbuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-djci500-decka-samplerbuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-djci500-decka-samplerbuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-djci500-decka-samplerbuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-djci500-decka-samplerbuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-djci500-decka-samplerbuttons-1-input-2",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-djci500-decka-samplerbuttons-2-input-2",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-djci500-decka-samplerbuttons-3-input-2",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-djci500-decka-samplerbuttons-4-input-2",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-djci500-decka-samplerbuttons-5-input-2",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-djci500-decka-samplerbuttons-6-input-2",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-djci500-decka-samplerbuttons-7-input-2",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-djci500-decka-samplerbuttons-8-input-2",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pitchdowntone-input",
+   "label": "Pitch down - tone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pitchdownsemitone-input",
+   "label": "Pitch down - semitone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pitchupsemitone-input",
+   "label": "Pitch up - semitone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pitchuptone-input",
+   "label": "Pitch up - tone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pitchsliderincrease-input",
+   "label": "Pitch slider increase resolution",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pitchsliderdecrease-input",
+   "label": "Pitch slider Decrease resolution",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-pitchsliderreset-input",
+   "label": "Pitch slider Reset resolution",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-1-input",
+   "label": "Loop 1/8 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-2-input",
+   "label": "Loop 1/4 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-3-input",
+   "label": "Loop 1/2 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-4-input",
+   "label": "Loop 1 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-5-input",
+   "label": "Loop 2 Beat (Pad 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-6-input",
+   "label": "Loop 2 Beat (Pad 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-7-input",
+   "label": "Loop 8 Beat (Pad 7)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-rollbuttons-8-input",
+   "label": "Loop 2 Beat (Pad 8)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-1-input-2",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-2-input-2",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-3-input-2",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-4-input-2",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-5-input-2",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 108
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-6-input-2",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-7-input-2",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-effectbuttons-8-input-2",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-1-input",
+   "label": "Beat jump 1 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-2-input",
+   "label": "Beat jump 1 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 113
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-3-input",
+   "label": "Beat jump 2 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-4-input",
+   "label": "Beat jump 2 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-5-input",
+   "label": "Beat jump 4 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 116
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-6-input",
+   "label": "Beat jump 4 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 117
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-7-input",
+   "label": "Beat jump 8 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 118
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-8-input",
+   "label": "Beat jump 8 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 119
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-1-input-2",
+   "label": "Beat jump 16 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 120
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-2-input-2",
+   "label": "Beat jump 16 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 121
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-3-input-2",
+   "label": "Beat jump 32 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 122
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-4-input-2",
+   "label": "Beat jump 32 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 123
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-5-input-2",
+   "label": "Beat jump 64 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 124
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-6-input-2",
+   "label": "Beat jump 64 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 125
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-7-input-2",
+   "label": "Beat jump 128 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 126
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-beatjumpbuttons-8-input-2",
+   "label": "Beat jump 128 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 127
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-1-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-2-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-3-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-4-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-5-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-6-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-7-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-padselectbuttons-8-input",
+   "label": "PAD select",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-1-input-2",
+   "label": "PAD 1 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-2-input-2",
+   "label": "PAD 2 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-3-input-2",
+   "label": "PAD 3 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-4-input-2",
+   "label": "PAD 4 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-5-input-2",
+   "label": "PAD 5 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-6-input-2",
+   "label": "PAD 6 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-7-input-2",
+   "label": "PAD 7 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-hotcuebuttons-8-input-2",
+   "label": "PAD 8 + R-Shift",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-1-input",
+   "label": "Loop 1/8 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-2-input",
+   "label": "Loop 1/4 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-3-input",
+   "label": "Loop 1/2 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-4-input",
+   "label": "Loop 1 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-5-input",
+   "label": "Loop 2 Beat (Pad 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-6-input",
+   "label": "Loop 4 Beat (Pad 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-7-input",
+   "label": "Loop 8 Beat (Pad 7)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopbuttons-8-input",
+   "label": "Loop 16 Beat (Pad 8)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-1-input",
+   "label": "Loop 3/4 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-2-input",
+   "label": "Loop 5/4 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-3-input",
+   "label": "Loop 6/4 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-4-input",
+   "label": "Loop 7/4 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-5-input",
+   "label": "Loop 32 Beat (Pad 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-6-input",
+   "label": "Loop 64 Beat (Pad 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-7-input",
+   "label": "Loop 128 Beat (Pad 7)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-loopshiftbuttons-8-input",
+   "label": "Loop 256 Beat (Pad 8)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 37
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-slicerbuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 39
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-djci500-deckb-samplerbuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-djci500-deckb-samplerbuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-djci500-deckb-samplerbuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-djci500-deckb-samplerbuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-djci500-deckb-samplerbuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-djci500-deckb-samplerbuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-djci500-deckb-samplerbuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-djci500-deckb-samplerbuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-djci500-deckb-samplerbuttons-1-input-2",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 56
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-djci500-deckb-samplerbuttons-2-input-2",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 57
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-djci500-deckb-samplerbuttons-3-input-2",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 58
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-djci500-deckb-samplerbuttons-4-input-2",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 59
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler5-djci500-deckb-samplerbuttons-5-input-2",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 60
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler6-djci500-deckb-samplerbuttons-6-input-2",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 61
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler7-djci500-deckb-samplerbuttons-7-input-2",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 62
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler8-djci500-deckb-samplerbuttons-8-input-2",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 63
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchupsemitone-input",
+   "label": "Pitch up - semitone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 66
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchdownsemitone-input",
+   "label": "Pitch down - semitone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchuptone-input",
+   "label": "Pitch up - tone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 67
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchdowntone-input",
+   "label": "Pitch down - tone",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchsliderincrease-input",
+   "label": "Pitch slider increase resolution",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 70
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchsliderdecrease-input",
+   "label": "Pitch slider Decrease resolution",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 69
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchsliderreset-input",
+   "label": "Pitch slider Reset resolution",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 68
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-1-input",
+   "label": "Loop 1/8 Beat (Pad 1)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 80
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-2-input",
+   "label": "Loop 1/4 Beat (Pad 2)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-3-input",
+   "label": "Loop 1/2 Beat (Pad 3)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 82
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-4-input",
+   "label": "Loop 1 Beat (Pad 4)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-5-input",
+   "label": "Loop 2 Beat (Pad 5)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 84
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-6-input",
+   "label": "Loop 2 Beat (Pad 6)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-7-input",
+   "label": "Loop 8 Beat (Pad 7)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 86
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-rollbuttons-8-input",
+   "label": "Loop 2 Beat (Pad 8)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 87
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-1-input",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 96
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-2-input",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 97
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-3-input",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-4-input",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 99
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-5-input",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 100
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-6-input",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 101
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-7-input",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 102
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-8-input",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 103
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-1-input-2",
+   "label": "PAD 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 104
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-2-input-2",
+   "label": "PAD 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 105
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-3-input-2",
+   "label": "PAD 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 106
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-4-input-2",
+   "label": "PAD 4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 107
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-5-input-2",
+   "label": "PAD 5",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 108
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-6-input-2",
+   "label": "PAD 6",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-7-input-2",
+   "label": "PAD 7",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-effectbuttons-8-input-2",
+   "label": "PAD 8",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-1-input",
+   "label": "Beat jump 1 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-2-input",
+   "label": "Beat jump 1 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 113
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-3-input",
+   "label": "Beat jump 2 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 114
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-4-input",
+   "label": "Beat jump 2 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 115
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-5-input",
+   "label": "Beat jump 4 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 116
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-6-input",
+   "label": "Beat jump 4 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 117
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-7-input",
+   "label": "Beat jump 8 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 118
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-8-input",
+   "label": "Beat jump 8 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 119
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-1-input-2",
+   "label": "Beat jump 16 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 120
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-2-input-2",
+   "label": "Beat jump 16 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 121
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-3-input-2",
+   "label": "Beat jump 32 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 122
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-4-input-2",
+   "label": "Beat jump 32 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 123
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-5-input-2",
+   "label": "Beat jump 64 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 124
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-6-input-2",
+   "label": "Beat jump 64 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 125
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-7-input-2",
+   "label": "Beat jump 128 backward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 126
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-deckb-beatjumpbuttons-8-input-2",
+   "label": "Beat jump 128 forward",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 127
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-djci500-crossfader",
+   "label": "Crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "library-djci500-movelibrary",
+   "label": "Move Vertical (Browser Knob)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "library-movehorizontal",
+   "label": "Move Horizontal (Browser Knob)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-volume-inputmsb",
+   "label": "Volume Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-volume-inputlsb",
+   "label": "Volume Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-volume-inputmsb-2",
+   "label": "Volume Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-volume-inputlsb-2",
+   "label": "Volume Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 32
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-1-inputmsb",
+   "label": "EQ LOW Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 2
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-1-inputlsb",
+   "label": "EQ LOW Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 34
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-2-inputmsb",
+   "label": "EQ MID Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 3
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-2-inputlsb",
+   "label": "EQ MID Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 35
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-3-inputmsb",
+   "label": "EQ HIGH Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 4
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-3-inputlsb",
+   "label": "EQ HIGH Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-gainknob-inputmsb",
+   "label": "Gain Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-gainknob-inputlsb",
+   "label": "Gain Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-filterknob-input",
+   "label": "Filter Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-pitchfader-inputmsb",
+   "label": "[Channel1] DJCi500.deckA.pitchFader.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-pitchfader-inputlsb",
+   "label": "[Channel1] DJCi500.deckA.pitchFader.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-pitchfader-inputmsb-2",
+   "label": "[Channel1] DJCi500.deckA.pitchFader.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-pitchfader-inputlsb-2",
+   "label": "[Channel1] DJCi500.deckA.pitchFader.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheel-inputtouch",
+   "label": "Jog Wheel Touch Deck A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheel-inputtouch-2",
+   "label": "Jog Wheel Touch Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheel-inputwheel",
+   "label": "Scratch Deck A (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheel-inputwheel-2",
+   "label": "Pitch Bend Deck A (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheel-inputtouch-3",
+   "label": "Jog Wheel Touch Deck A",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheelshift-inputtouch",
+   "label": "Jog Wheel Shift Touch Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheelshift-inputwheel",
+   "label": "Scratch Deck A (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel1-djci500-decka-jogwheelshift-inputwheel-2",
+   "label": "Pitch Bend Deck A (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 5,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-volume-inputmsb",
+   "label": "Volume Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-volume-inputlsb",
+   "label": "Volume Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-volume-inputmsb-2",
+   "label": "Volume Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-volume-inputlsb-2",
+   "label": "Volume Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 32
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-1-inputmsb",
+   "label": "EQ LOW Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 2
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-1-inputlsb",
+   "label": "EQ LOW Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 34
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-2-inputmsb",
+   "label": "EQ MID Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 3
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-2-inputlsb",
+   "label": "EQ MID Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 35
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-3-inputmsb",
+   "label": "EQ HIGH Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 4
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-3-inputlsb",
+   "label": "EQ HIGH Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-gainknob-inputmsb",
+   "label": "Gain Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-gainknob-inputlsb",
+   "label": "Gain Deck A",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-filterknob-input",
+   "label": "Filter Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 1
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchfader-inputmsb",
+   "label": "[Channel2] DJCi500.deckB.pitchFader.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchfader-inputlsb",
+   "label": "[Channel2] DJCi500.deckB.pitchFader.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchfader-inputmsb-2",
+   "label": "[Channel2] DJCi500.deckB.pitchFader.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-pitchfader-inputlsb-2",
+   "label": "[Channel2] DJCi500.deckB.pitchFader.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheel-inputtouch",
+   "label": "Jog Wheel Touch Deck B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 3,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheel-inputtouch-2",
+   "label": "Jog Wheel Touch Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheel-inputwheel",
+   "label": "Scratch Deck B (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheel-inputwheel-2",
+   "label": "Pitch Bend Deck B (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 3,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheel-inputtouch-3",
+   "label": "Jog Wheel Touch Deck B",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheelshift-inputtouch",
+   "label": "Jog Wheel Shift Touch Deck B",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheelshift-inputwheel",
+   "label": "Scratch Deck B (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel2-djci500-deckb-jogwheelshift-inputwheel-2",
+   "label": "Pitch Bend Deck B (Jog-Wheel)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 6,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel-djci500-deckselector",
+   "label": "Activate Deck1 (FX1 button)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel-djci500-deckselector-2",
+   "label": "Activate Deck2 (FX2 button)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel-djci500-deckselector-3",
+   "label": "Activate Deck3 (FX3 button)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel-djci500-deckselector-4",
+   "label": "Activate Deck4 (FX4 button)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

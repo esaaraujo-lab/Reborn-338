@@ -1,0 +1,1023 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "dj-techtools-midi-fighter-twister",
+ "name": "DJ TechTools MIDI Fighter Twister",
+ "manufacturer": "DJ TechTools",
+ "model": "MIDI Fighter Twister",
+ "kind": "pads",
+ "match": {
+  "port_patterns": [
+   "dj techtools midi fighter twister"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (DJ TechTools MIDI Fighter Twister.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by tock203, Sam Whited; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-midifightertwister-controller-leftdeck-gainknob-input",
+   "label": "Sets the decks pregain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftdeck-gainbutton-input",
+   "label": "Resets the decks pregain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 0
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-highknob-input",
+   "label": "Sets the decks high EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-highbutton-input",
+   "label": "Resets the decks high EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 1
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-highknob-input",
+   "label": "Sets the decks high EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-highbutton-input",
+   "label": "Resets the decks high EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 2
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightdeck-gainknob-input",
+   "label": "Sets the decks pregain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightdeck-gainbutton-input",
+   "label": "Resets the decks pregain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftdeck-rateknob-input",
+   "label": "Sets the decks tempo.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftdeck-ratebutton-input",
+   "label": "Resets the decks tempo.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 4
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-midknob-input",
+   "label": "Sets the decks mid EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 5
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-midbutton-input",
+   "label": "Resets the decks mid EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 5
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-midknob-input",
+   "label": "Sets the decks mid EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-midbutton-input",
+   "label": "Resets the decks mid EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightdeck-rateknob-input",
+   "label": "Sets the decks tempo.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightdeck-ratebutton-input",
+   "label": "Resets the decks tempo.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 7
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftdeck-volumeknob-input",
+   "label": "Sets the decks volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftdeck-pflbutton-input",
+   "label": "Toggles headphone output.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 8
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-lowknob-input",
+   "label": "Sets the decks low EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-lowbutton-input",
+   "label": "Resets the decks low EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-lowknob-input",
+   "label": "Sets the decks low EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 10
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-lowbutton-input",
+   "label": "Resets the decks low EQ.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightdeck-volumeknob-input",
+   "label": "Sets the decks volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightdeck-pflbutton-input",
+   "label": "Toggles headphone output.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 11
+   }
+  },
+  {
+   "id": "master-midifightertwister-controller-crossfaderknob-input",
+   "label": "Adjust the crossfade between the decks.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-midifightertwister-controller-crossfaderbutton-input",
+   "label": "Reset the crossfader to center.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 12
+   }
+  },
+  {
+   "id": "master-midifightertwister-controller-maingainknob-input",
+   "label": "Adjust the main gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "master-midifightertwister-controller-maingainbutton-input",
+   "label": "Reset the main gain.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 15
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-midifightertwister-controller-leftdeck-superknob-input",
+   "label": "Set the decks effect super knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-midifightertwister-controller-leftdeck-superbutton-input",
+   "label": "Reset the decks effect super knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 13
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-midifightertwister-controller-rightdeck-superknob-input",
+   "label": "Set the decks effect super knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-midifightertwister-controller-rightdeck-superbutton-input",
+   "label": "Reset the decks effect super knob.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-toggledeck",
+   "label": "Toggle the left side of the controller between decks 1 and 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-toggledeck",
+   "label": "Toggle the right side of the controller between decks 2 and 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 11
+   }
+  },
+  {
+   "id": "channel1-stem-midifightertwister-controller-toggledeck",
+   "label": "Toggle the left side of the controller between decks 1 and 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel2-stem-midifightertwister-controller-toggledeck",
+   "label": "Toggle the right side of the controller between decks 2 and 4.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-toggleeffects",
+   "label": "[Channel1] MidiFighterTwister.controller.toggleEffects",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-enableonchannelbuttons-channel1-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].enableOnChannelButtons[\"Channel1\"].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-enableonchannelbuttons-channel2-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].enableOnChannelButtons[\"Channel2\"].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 20
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-enableonchannelbuttons-headphone-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].enableOnChannelButtons[\"Headphone\"].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-mixmodebutton-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].mixModeButton.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-enablebuttons-1-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].enableButtons[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-enablebuttons-2-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].enableButtons[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 21
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-enablebuttons-3-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].enableButtons[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-knobs-1-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-knobs-2-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 21
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-knobs-3-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-drywetknob-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 29
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-fx-0-effectfocusbutton-input",
+   "label": "[Channel1] MidiFighterTwister.controller.fx[0].effectFocusButton.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 29
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-toggleeffects",
+   "label": "[Channel2] MidiFighterTwister.controller.toggleEffects",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-enableonchannelbuttons-channel1-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].enableOnChannelButtons[\"Channel1\"].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-enableonchannelbuttons-channel2-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].enableOnChannelButtons[\"Channel2\"].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-enableonchannelbuttons-headphone-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].enableOnChannelButtons[\"Headphone\"].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 27
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-mixmodebutton-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].mixModeButton.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-enablebuttons-1-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].enableButtons[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-enablebuttons-2-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].enableButtons[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-enablebuttons-3-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].enableButtons[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-knobs-1-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].knobs[1].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-knobs-2-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].knobs[2].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-knobs-3-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].knobs[3].input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-drywetknob-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-fx-1-effectfocusbutton-input",
+   "label": "[Channel2] MidiFighterTwister.controller.fx[1].effectFocusButton.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-toggleshift",
+   "label": "Shift button for layer 1.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 10
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-toggleshift",
+   "label": "Shift button for layer 1.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-toggleshift-2",
+   "label": "Shift button for layer 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-toggleshift-2",
+   "label": "Shift button for layer 2.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 19
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-toggleshift-3",
+   "label": "Shift button for layer 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-toggleshift-3",
+   "label": "Shift button for layer 3.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 4,
+    "number": 25
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-volume-0-input",
+   "label": "Stem 1 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-volume-1-input",
+   "label": "Stem 2 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-volume-2-input",
+   "label": "Stem 3 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-volume-3-input",
+   "label": "Stem 4 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 44
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-mute-0-input",
+   "label": "Stem 1 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 32
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-mute-1-input",
+   "label": "Stem 2 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 36
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-mute-2-input",
+   "label": "Stem 3 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 40
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-mute-3-input",
+   "label": "Stem 4 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 44
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effect-0-input",
+   "label": "Stem 1 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effect-1-input",
+   "label": "Stem 2 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effect-2-input",
+   "label": "Stem 3 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effect-3-input",
+   "label": "Stem 4 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 45
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-0-input",
+   "label": "Stem 1 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-1-input",
+   "label": "Stem 2 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 37
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-2-input",
+   "label": "Stem 3 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-3-input",
+   "label": "Stem 4 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 45
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-volume-0-input",
+   "label": "Stem 1 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-volume-1-input",
+   "label": "Stem 2 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-volume-2-input",
+   "label": "Stem 3 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-volume-3-input",
+   "label": "Stem 4 volume.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 47
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-mute-0-input",
+   "label": "Stem 1 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 35
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-mute-1-input",
+   "label": "Stem 2 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-mute-2-input",
+   "label": "Stem 3 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 43
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-mute-3-input",
+   "label": "Stem 4 mute.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 47
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effect-0-input",
+   "label": "Stem 1 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effect-1-input",
+   "label": "Stem 2 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effect-2-input",
+   "label": "Stem 3 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 42
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effect-3-input",
+   "label": "Stem 4 FX.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 46
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-0-input",
+   "label": "Stem 1 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 34
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-1-input",
+   "label": "Stem 2 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 38
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-2-input",
+   "label": "Stem 3 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 42
+   }
+  },
+  {
+   "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-3-input",
+   "label": "Stem 4 FX reset.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 46
+   }
+  }
+ ]
+}

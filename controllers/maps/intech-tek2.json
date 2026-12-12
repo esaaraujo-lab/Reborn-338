@@ -1,0 +1,118 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "intech-tek2",
+ "name": "Intech TEK2",
+ "manufacturer": "Intech",
+ "model": "TEK2",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "intech tek2",
+   "tek2"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Intech TEK2.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by the Mixxx community; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-tek2-wheelturn",
+   "label": "[Channel1] TEK2.wheelTurn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel2-tek2-wheelturn",
+   "label": "[Channel2] TEK2.wheelTurn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-tek2-wheeltouch",
+   "label": "[Channel1] TEK2.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-tek2-wheeltouch",
+   "label": "[Channel2] TEK2.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-play",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-play",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

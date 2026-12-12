@@ -1,0 +1,172 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "dj-tech-cdj-101",
+ "name": "DJ-Tech CDJ-101",
+ "manufacturer": "DJ-Tech",
+ "model": "CDJ-101",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "dj tech cdj 101",
+   "dj-tech cdj-101"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (DJ-Tech CDJ-101.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by zestoi; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-djtechcdj101-play",
+   "label": "[Channel1] DJTechCDJ101.play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djtechcdj101-cue",
+   "label": "[Channel1] DJTechCDJ101.cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djtechcdj101-jogtouch",
+   "label": "[Channel1] DJTechCDJ101.jogtouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djtechcdj101-jogouter",
+   "label": "[Channel1] DJTechCDJ101.jogouter",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel1-djtechcdj101-jogtop",
+   "label": "[Channel1] DJTechCDJ101.jogtop",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel1-djtechcdj101-push",
+   "label": "[Channel1] DJTechCDJ101.push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djtechcdj101-browse",
+   "label": "[Channel1] DJTechCDJ101.browse",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 56
+   }
+  },
+  {
+   "id": "channel2-djtechcdj101-play",
+   "label": "[Channel2] DJTechCDJ101.play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djtechcdj101-cue",
+   "label": "[Channel2] DJTechCDJ101.cue",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djtechcdj101-jogtouch",
+   "label": "[Channel2] DJTechCDJ101.jogtouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-djtechcdj101-jogouter",
+   "label": "[Channel2] DJTechCDJ101.jogouter",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 53
+   }
+  },
+  {
+   "id": "channel2-djtechcdj101-jogtop",
+   "label": "[Channel2] DJTechCDJ101.jogtop",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 54
+   }
+  },
+  {
+   "id": "channel2-djtechcdj101-push",
+   "label": "[Channel2] DJTechCDJ101.push",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-djtechcdj101-browse-2",
+   "label": "[Channel1] DJTechCDJ101.browse",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 56
+   }
+  }
+ ]
+}

@@ -1,0 +1,1035 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "korg-kaoss-dj",
+ "name": "Korg KAOSS DJ",
+ "manufacturer": "Korg",
+ "model": "KAOSS DJ",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "korg kaoss dj"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Korg-KAOSS-DJ.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Seb Dooris, Fayaaz Ahmed, Lee Arromba, Raphael Quast; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "channel1-kaossdj-changefocus",
+   "label": "Change focus between library and playlist",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kaossdj-tapbuttoncallback",
+   "label": "[Channel1] KAOSSDJ.tapButtonCallback",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kaossdj-fxtouchmovehorizontal",
+   "label": "Fx Control",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 12
+   }
+  },
+  {
+   "id": "channel1-kaossdj-fxtouchmovevertical",
+   "label": "Fx Control",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 13
+   }
+  },
+  {
+   "id": "channel1-kaossdj-loadcallback",
+   "label": "Load into Deck 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kaossdj-loadcallback",
+   "label": "Load into Deck 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kaossdj-wheelturn",
+   "label": "Left Jog Wheel Turn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel2-kaossdj-wheelturn",
+   "label": "Right Jog Wheel Turn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 14
+   }
+  },
+  {
+   "id": "channel1-loop-halve",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-halve",
+   "label": "MIDI Learned from 6 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kaossdj-wheelturnshift",
+   "label": "Left Jog Wheel Turn Shift",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel2-kaossdj-wheelturnshift",
+   "label": "Right Jog Wheel Turn Shift",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 15
+   }
+  },
+  {
+   "id": "channel1-kaossdj-toggleloop",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kaossdj-wheelturn-2",
+   "label": "Left Jog Wheel Turn Scratch",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel2-kaossdj-toggleloop",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kaossdj-wheelturn-2",
+   "label": "Right Jog Wheel Turn SCRATCH",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 16
+   }
+  },
+  {
+   "id": "channel1-loop-double",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-loop-double",
+   "label": "MIDI Learned from 8 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kaossdj-fxtouchmoveverticalshift",
+   "label": "[Channel1] KAOSSDJ.fxTouchMoveVerticalShift",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 17
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-activate",
+   "label": "Left HotCue 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 18
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel2-hotcue-1-activate",
+   "label": "Right HotCue 1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 18
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 0
+   }
+  },
+  {
+   "id": "channel1-kaossdj-fxtouchmovehorizontalshift",
+   "label": "[Channel1] KAOSSDJ.fxTouchMoveHorizontalShift",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 18
+   }
+  },
+  {
+   "id": "channel1-hotcue-2-activate",
+   "label": "Left HotCue 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 19
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel2-hotcue-2-activate",
+   "label": "Right HotCue 2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 19
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 1
+   }
+  },
+  {
+   "id": "channel1-hotcue-3-activate",
+   "label": "Left HotCue 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "a",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel2-hotcue-3-activate",
+   "label": "Right HotCue 3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 20
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instance": "b",
+    "index": 2
+   }
+  },
+  {
+   "id": "channel1-rate-temp-down",
+   "label": "Nudge (pitch -)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 21
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-down",
+   "label": "Nudge (pitch-)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 21
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "down"
+   }
+  },
+  {
+   "id": "channel1-kaossdj-scratchmode",
+   "label": "Scratch mode button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kaossdj-scratchmode",
+   "label": "Scratch mode button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate-temp-up",
+   "label": "Nudge (pitch +)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 23
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "a",
+    "param": "up"
+   }
+  },
+  {
+   "id": "channel2-rate-temp-up",
+   "label": "Nudge (pitch+)",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 23
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "tempo.nudge",
+    "instance": "b",
+    "param": "up"
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "X-Fader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 23
+   }
+  },
+  {
+   "id": "channel1-kaossdj-fxtogglebutton",
+   "label": "Left Fx Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kaossdj-fxtogglebutton",
+   "label": "Right Fx Toggle Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-volume",
+   "label": "MIDI Learned from 150 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 24
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-volume",
+   "label": "MIDI Learned from 238 messages.",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 24
+   },
+   "target": {
+    "function": "instance.volume",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-pfl",
+   "label": "Left Headphones Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-pfl",
+   "label": "Right Headphones Button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-rate",
+   "label": "Left Pitch Bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 25
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-rate",
+   "label": "Right Pitch Bend",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 25
+   },
+   "target": {
+    "function": "tempo.master",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-kaossdj-shiftleftcallback",
+   "label": "Right shift button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kaossdj-shiftrightcallback",
+   "label": "Left shift button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-pregain",
+   "label": "Left Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 26
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "a",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain",
+   "label": "Right Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 26
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instance": "b",
+    "param": "level",
+    "instrument": "focused"
+   }
+  },
+  {
+   "id": "channel2-pregain-2",
+   "label": "Right Gain",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-play",
+   "label": "Left Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 27
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-play",
+   "label": "Right Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 27
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter3",
+   "label": "Left Equaliser High",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 27
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter3",
+   "label": "Right Equaliser High",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 27
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "high"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter2",
+   "label": "Left Equaliser Mid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 28
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter2",
+   "label": "Right Equaliser Mid",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 28
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "mid"
+   }
+  },
+  {
+   "id": "channel1-sync-enabled",
+   "label": "Left Sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-sync-enabled",
+   "label": "Right Sync",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-parameter1",
+   "label": "Left Equaliser Low",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 29
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "a",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-parameter1",
+   "label": "Right Equaliser Low",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 29
+   },
+   "target": {
+    "function": "instrument.param",
+    "instance": "b",
+    "instrument": "focused",
+    "param": "low"
+   }
+  },
+  {
+   "id": "channel1-cue-default",
+   "label": "Left CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-cue-default",
+   "label": "Right CUE",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "playlist-kaossdj-browseknob",
+   "label": "Library Browse",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 30
+   }
+  },
+  {
+   "id": "channel1-kaossdj-wheeltouch",
+   "label": "Left Jog Wheel Touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kaossdj-wheeltouch",
+   "label": "Right Jog Wheel Touch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-kaossdj-fxknob",
+   "label": "Fx Knob",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 7,
+    "number": 31
+   }
+  },
+  {
+   "id": "channel1-kaossdj-fxtouch",
+   "label": "Fx Control",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-kaossdj-fxtouch",
+   "label": "Fx Control",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-playposition",
+   "label": "Track Seek",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 8,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel2-playposition",
+   "label": "Track Seek",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 33
+   }
+  },
+  {
+   "id": "channel1-loop-in",
+   "label": "Left Loop in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-loop-in",
+   "label": "Right Loop in",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 40
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-reloop-toggle",
+   "label": "MIDI Learned from 2 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-reloop-toggle",
+   "label": "MIDI Learned from 4 messages.",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-loop-out",
+   "label": "Left Loop out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 42
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "a"
+   }
+  },
+  {
+   "id": "channel2-loop-out",
+   "label": "Right Loop out",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 42
+   },
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle",
+    "instance": "b"
+   }
+  },
+  {
+   "id": "channel1-hotcue-1-clear",
+   "label": "Left HotCue 1 clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-1-clear",
+   "label": "Right HotCue 1 clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-2-clear",
+   "label": "Left HotCue 2 clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-2-clear",
+   "label": "Right HotCue 2 clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-hotcue-3-clear",
+   "label": "Left HotCue 3 clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 8,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-hotcue-3-clear",
+   "label": "Right HotCue 3 clear",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 45
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler1-cue-gotoandplay",
+   "label": "Sampler 1 Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler2-cue-gotoandplay",
+   "label": "Sampler 2 Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 75
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler3-cue-gotoandplay",
+   "label": "Sampler 3 Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "sampler4-cue-gotoandplay",
+   "label": "Sampler 4 Play",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 7,
+    "number": 77
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

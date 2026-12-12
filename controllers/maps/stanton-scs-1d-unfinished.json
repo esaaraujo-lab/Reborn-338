@@ -1,0 +1,1175 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "stanton-scs-1d-unfinished",
+ "name": "Stanton SCS.1d (unfinished)",
+ "manufacturer": "Stanton",
+ "model": "SCS.1d (unfinished)",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "stanton scs 1d unfinished",
+   "stanton scs.1d",
+   "stanton scs.1d (unfinished)"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Stanton SCS.1d.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by Sean M. Pappalardo; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-stantonscs1d-encoderbank",
+   "label": "[Master] StantonSCS1d.encoderBank",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoderbank-2",
+   "label": "[Master] StantonSCS1d.encoderBank",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder4",
+   "label": "[Master] StantonSCS1d.encoder4",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 124
+   }
+  },
+  {
+   "id": "master-stantonscs1d-encoder4-2",
+   "label": "[Master] StantonSCS1d.encoder4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder4-3",
+   "label": "[Master] StantonSCS1d.encoder4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display4button",
+   "label": "[Master] StantonSCS1d.display4button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display4button-2",
+   "label": "[Master] StantonSCS1d.display4button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 17
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder3",
+   "label": "[Master] StantonSCS1d.encoder3",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 125
+   }
+  },
+  {
+   "id": "master-stantonscs1d-encoder3-2",
+   "label": "[Master] StantonSCS1d.encoder3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder3-3",
+   "label": "[Master] StantonSCS1d.encoder3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display3button",
+   "label": "[Master] StantonSCS1d.display3button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display3button-2",
+   "label": "[Master] StantonSCS1d.display3button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 16
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder2",
+   "label": "[Master] StantonSCS1d.encoder2",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 126
+   }
+  },
+  {
+   "id": "master-stantonscs1d-encoder2-2",
+   "label": "[Master] StantonSCS1d.encoder2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder2-3",
+   "label": "[Master] StantonSCS1d.encoder2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display2button",
+   "label": "[Master] StantonSCS1d.display2button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display2button-2",
+   "label": "[Master] StantonSCS1d.display2button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder1",
+   "label": "[Master] StantonSCS1d.encoder1",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 127
+   }
+  },
+  {
+   "id": "master-stantonscs1d-encoder1-2",
+   "label": "[Master] StantonSCS1d.encoder1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-encoder1-3",
+   "label": "[Master] StantonSCS1d.encoder1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display1button",
+   "label": "[Master] StantonSCS1d.display1button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-display1button-2",
+   "label": "[Master] StantonSCS1d.display1button",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pfl",
+   "label": "[Master] StantonSCS1d.pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pfl-2",
+   "label": "[Master] StantonSCS1d.pfl",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-playbutton",
+   "label": "[Master] StantonSCS1d.playButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-playbutton-2",
+   "label": "[Master] StantonSCS1d.playButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-cuebutton",
+   "label": "[Master] StantonSCS1d.cueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-cuebutton-2",
+   "label": "[Master] StantonSCS1d.cueButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-syncbutton",
+   "label": "[Master] StantonSCS1d.syncButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-syncbutton-2",
+   "label": "[Master] StantonSCS1d.syncButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-bpmbutton",
+   "label": "[Master] StantonSCS1d.bpmButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-bpmbutton-2",
+   "label": "[Master] StantonSCS1d.bpmButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-ffwd",
+   "label": "[Master] StantonSCS1d.ffwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-ffwd-2",
+   "label": "[Master] StantonSCS1d.ffwd",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-rew",
+   "label": "[Master] StantonSCS1d.rew",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-rew-2",
+   "label": "[Master] StantonSCS1d.rew",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 47
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-enterbutton",
+   "label": "[Master] StantonSCS1d.EnterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-enterbutton-2",
+   "label": "[Master] StantonSCS1d.EnterButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-deckchange",
+   "label": "[Master] StantonSCS1d.DeckChange",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-deckchange-2",
+   "label": "[Master] StantonSCS1d.DeckChange",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-setupbutton",
+   "label": "[Master] StantonSCS1d.setupButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-setupbutton-2",
+   "label": "[Master] StantonSCS1d.setupButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-controlbutton",
+   "label": "[Master] StantonSCS1d.controlButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-controlbutton-2",
+   "label": "[Master] StantonSCS1d.controlButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-browsebutton",
+   "label": "[Master] StantonSCS1d.browseButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-browsebutton-2",
+   "label": "[Master] StantonSCS1d.browseButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-vinylbutton",
+   "label": "[Master] StantonSCS1d.vinylButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-vinylbutton-2",
+   "label": "[Master] StantonSCS1d.vinylButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-rangebutton",
+   "label": "[Master] StantonSCS1d.rangeButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-rangebutton-2",
+   "label": "[Master] StantonSCS1d.rangeButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pitchreset",
+   "label": "[Master] StantonSCS1d.pitchReset",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pitchreset-2",
+   "label": "[Master] StantonSCS1d.pitchReset",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pitchslider",
+   "label": "[Master] StantonSCS1d.pitchSlider",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 0
+   }
+  },
+  {
+   "id": "master-stantonscs1d-pad",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pad-2",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pad-3",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pad-4",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pad-5",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pad-6",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pad-7",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-pad-8",
+   "label": "[Master] StantonSCS1d.pad",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop1",
+   "label": "[Master] StantonSCS1d.padTop1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop1-2",
+   "label": "[Master] StantonSCS1d.padTop1",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop2",
+   "label": "[Master] StantonSCS1d.padTop2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop2-2",
+   "label": "[Master] StantonSCS1d.padTop2",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 49
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop3",
+   "label": "[Master] StantonSCS1d.padTop3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop3-2",
+   "label": "[Master] StantonSCS1d.padTop3",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop4",
+   "label": "[Master] StantonSCS1d.padTop4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padtop4-2",
+   "label": "[Master] StantonSCS1d.padTop4",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 51
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-velocitybutton",
+   "label": "[Master] StantonSCS1d.velocityButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-velocitybutton-2",
+   "label": "[Master] StantonSCS1d.velocityButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padbankbutton",
+   "label": "[Master] StantonSCS1d.padBankButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padbankbutton-2",
+   "label": "[Master] StantonSCS1d.padBankButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padbankbutton-3",
+   "label": "[Master] StantonSCS1d.padBankButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-padbankbutton-4",
+   "label": "[Master] StantonSCS1d.padBankButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbankselect",
+   "label": "[Master] StantonSCS1d.triggerBankSelect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbankselect-2",
+   "label": "[Master] StantonSCS1d.triggerBankSelect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbankselect-3",
+   "label": "[Master] StantonSCS1d.triggerBankSelect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbankselect-4",
+   "label": "[Master] StantonSCS1d.triggerBankSelect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbankselect-5",
+   "label": "[Master] StantonSCS1d.triggerBankSelect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbankselect-6",
+   "label": "[Master] StantonSCS1d.triggerBankSelect",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-2",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-3",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-4",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-5",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-6",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 10
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-7",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-8",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-9",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-10",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-11",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-12",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-13",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-14",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-15",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-16",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-17",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-18",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 18
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-19",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-20",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 19
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-21",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-22",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-23",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-stantonscs1d-triggerbutton-24",
+   "label": "[Master] StantonSCS1d.triggerButton",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 21
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

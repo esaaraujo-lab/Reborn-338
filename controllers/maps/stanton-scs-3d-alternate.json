@@ -1,0 +1,761 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "stanton-scs-3d-alternate",
+ "name": "Stanton SCS.3d (alternate)",
+ "manufacturer": "Stanton",
+ "model": "SCS.3d (alternate)",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "scs.3d",
+   "stanton scs 3d alternate",
+   "stanton scs.3d (alternate)"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Stanton SCS.3d Alternate.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by sbalmer; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "scs3d-receive",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-2",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-3",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   }
+  },
+  {
+   "id": "scs3d-receive-4",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 2
+   }
+  },
+  {
+   "id": "scs3d-receive-5",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-6",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-7",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 3
+   }
+  },
+  {
+   "id": "scs3d-receive-8",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 4
+   }
+  },
+  {
+   "id": "scs3d-receive-9",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-10",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-11",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 7
+   }
+  },
+  {
+   "id": "scs3d-receive-12",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 8
+   }
+  },
+  {
+   "id": "scs3d-receive-13",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-14",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-15",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 12
+   }
+  },
+  {
+   "id": "scs3d-receive-16",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 13
+   }
+  },
+  {
+   "id": "scs3d-receive-17",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-18",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 14
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-19",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 14
+   }
+  },
+  {
+   "id": "scs3d-receive-20",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 15
+   }
+  },
+  {
+   "id": "scs3d-receive-21",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-22",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-23",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-24",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-25",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-26",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-27",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-28",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 38
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-29",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-30",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-31",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-32",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-33",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-34",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-35",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-36",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 46
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-37",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-38",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 48
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-39",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-40",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 50
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-41",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-42",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 72
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-43",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-44",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 74
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-45",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-46",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 76
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-47",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-48",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 78
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-49",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-50",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 79
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-51",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-52",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 81
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-53",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-54",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 83
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-55",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-56",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 85
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-57",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-58",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 98
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-59",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 98
+   }
+  },
+  {
+   "id": "scs3d-receive-60",
+   "label": "SCS3D.receive",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 99
+   }
+  },
+  {
+   "id": "scs3d-receive-61",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-62",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 109
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-63",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-64",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 110
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-65",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-66",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 111
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-67",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 112
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "scs3d-receive-68",
+   "label": "SCS3D.receive",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 112
+   },
+   "behavior": "momentary"
+  }
+ ]
+}

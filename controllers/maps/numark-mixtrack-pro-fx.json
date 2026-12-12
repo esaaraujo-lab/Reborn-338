@@ -1,0 +1,2467 @@
+{
+ "format": "reborn-controller-map",
+ "version": 1,
+ "id": "numark-mixtrack-pro-fx",
+ "name": "Numark Mixtrack Pro FX",
+ "manufacturer": "Numark",
+ "model": "Mixtrack Pro FX",
+ "kind": "controller",
+ "match": {
+  "port_patterns": [
+   "numark mixtrack pro fx"
+  ]
+ },
+ "source": {
+  "name": "Mixxx mapping preset (Numark Mixtrack Pro FX.midi.xml)",
+  "url": "https://github.com/mixxxdj/mixxx/tree/main/res/controllers",
+  "license": "GPL-2.0-or-later",
+  "credit": "Mixxx mapping by h67ma, bad1dea5, photoenix; mapping data converted, no Mixxx code copied",
+  "confidence": "community"
+ },
+ "controls": [
+  {
+   "id": "master-mixtrackprofx-gains-maingain-input",
+   "label": "[Master] MixtrackProFX.gains.mainGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 35
+   }
+  },
+  {
+   "id": "master-crossfader",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 8
+   }
+  },
+  {
+   "id": "master-crossfader-2",
+   "label": "[Master] crossfader",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 8
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-gain-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].gain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 22
+   }
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-gain-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].gain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 22
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-mixtrackprofx-deck-0-treble-input",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] MixtrackProFX.deck[0].treble.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-mixtrackprofx-deck-1-treble-input",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] MixtrackProFX.deck[1].treble.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 23
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-mixtrackprofx-deck-0-mid-input",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] MixtrackProFX.deck[0].mid.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-mixtrackprofx-deck-1-mid-input",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] MixtrackProFX.deck[1].mid.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 24
+   }
+  },
+  {
+   "id": "equalizerrack1-channel1-effect1-mixtrackprofx-deck-0-bass-input",
+   "label": "[EqualizerRack1_[Channel1]_Effect1] MixtrackProFX.deck[0].bass.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 25
+   }
+  },
+  {
+   "id": "equalizerrack1-channel2-effect1-mixtrackprofx-deck-1-bass-input",
+   "label": "[EqualizerRack1_[Channel2]_Effect1] MixtrackProFX.deck[1].bass.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 25
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel1-mixtrackprofx-deck-0-filter-input",
+   "label": "[QuickEffectRack1_[Channel1]] MixtrackProFX.deck[0].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 26
+   }
+  },
+  {
+   "id": "quickeffectrack1-channel2-mixtrackprofx-deck-1-filter-input",
+   "label": "[QuickEffectRack1_[Channel2]] MixtrackProFX.deck[1].filter.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 26
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-volume-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-volume-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].volume.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 28
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitch-inputmsb",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitch-inputmsb",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitch.inputMSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 9
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitch-inputlsb",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitch-inputlsb",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitch.inputLSB",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 41
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-syncbutton-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-syncbutton-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-syncbutton-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-syncbutton-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-syncbutton-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-syncbutton-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-syncbutton-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-syncbutton-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].syncButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-cuebutton-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-cuebutton-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-cuebutton-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-cuebutton-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-cuebutton-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-cuebutton-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-cuebutton-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-cuebutton-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].cueButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-playbutton-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-playbutton-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-playbutton-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-playbutton-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-playbutton-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-playbutton-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-playbutton-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-playbutton-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].playButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-shiftbutton-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-shiftbutton-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-shiftbutton-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-shiftbutton-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].shiftButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-scratchtoggle-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-scratchtoggle-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-scratchtoggle-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-scratchtoggle-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-scratchtoggle-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-scratchtoggle-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-scratchtoggle-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-scratchtoggle-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].scratchToggle.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 8
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-5",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-5",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-6",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-6",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 13
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-7",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-7",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-8",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-8",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-9",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-9",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-10",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-10",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-11",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-11",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-modebuttonpress-12",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-modebuttonpress-12",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.modeButtonPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 15
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-5",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-5",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-6",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-6",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-7",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-7",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-8",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-8",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-9",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-9",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 20
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-10",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-10",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 21
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-11",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-11",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 22
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-12",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-12",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 23
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-13",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-13",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 24
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-14",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-14",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 25
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-15",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-15",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 26
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-16",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-16",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-17",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-17",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-18",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-18",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-19",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-19",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-20",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-20",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-21",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-21",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-22",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-22",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-23",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-23",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-24",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-24",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-25",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-25",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 28
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-26",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-26",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 29
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-27",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-27",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 30
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-28",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-28",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 31
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-29",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-29",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 32
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-30",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-30",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 33
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-31",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-31",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 34
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-padsection-padpress-32",
+   "label": "[Channel1] MixtrackProFX.deck[0].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-padsection-padpress-32",
+   "label": "[Channel2] MixtrackProFX.deck[1].padSection.padPress",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 35
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loop-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loop-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loop-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loop-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 64
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loop-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loop-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loop-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loop-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].loop.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 65
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loophalf-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loophalf-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loophalf-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loophalf-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 52
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loophalf-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loophalf-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loophalf-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loophalf-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopHalf.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 54
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loopdouble-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loopdouble-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loopdouble-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loopdouble-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 53
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loopdouble-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loopdouble-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loopdouble-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 5,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loopdouble-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].loopDouble.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 6,
+    "number": 55
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-wheelturn",
+   "label": "[Channel1] MixtrackProFX.wheelTurn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel2-mixtrackprofx-wheelturn",
+   "label": "[Channel2] MixtrackProFX.wheelTurn",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 6
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-wheeltouch",
+   "label": "[Channel1] MixtrackProFX.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-wheeltouch",
+   "label": "[Channel2] MixtrackProFX.wheelTouch",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-mixtrackprofx-browse-knob-input",
+   "label": "[Library] MixtrackProFX.browse.knob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 0
+   }
+  },
+  {
+   "id": "library-mixtrackprofx-browse-knob-input-2",
+   "label": "[Library] MixtrackProFX.browse.knob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 16,
+    "number": 1
+   }
+  },
+  {
+   "id": "library-mixtrackprofx-browse-knobbutton-input",
+   "label": "[Library] MixtrackProFX.browse.knobButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-mixtrackprofx-browse-knobbutton-input-2",
+   "label": "[Library] MixtrackProFX.browse.knobButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 7
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-mixtrackprofx-browse-knobbutton-input-3",
+   "label": "[Library] MixtrackProFX.browse.knobButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-mixtrackprofx-browse-knobbutton-input-4",
+   "label": "[Library] MixtrackProFX.browse.knobButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 6
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loadbutton-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loadbutton-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-loadbutton-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-loadbutton-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].loadButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 16,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-mixtrackprofx-effect-0-drywetknob-input",
+   "label": "[EffectRack1_EffectUnit1] MixtrackProFX.effect[0].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 4
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-mixtrackprofx-effect-1-drywetknob-input",
+   "label": "[EffectRack1_EffectUnit2] MixtrackProFX.effect[1].dryWetKnob.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 4
+   }
+  },
+  {
+   "id": "effectrack1-effectunit1-mixtrackprofx-effect-0-effectparam-input",
+   "label": "[EffectRack1_EffectUnit1] MixtrackProFX.effect[0].effectParam.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 5
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-mixtrackprofx-effect-1-effectparam-input",
+   "label": "[EffectRack1_EffectUnit2] MixtrackProFX.effect[1].effectParam.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 5
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-tap-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].tap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-tap-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].tap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-tap-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].tap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-tap-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].tap.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 9
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-mixtrackprofx-effect-0-preveffect-input",
+   "label": "[EffectRack1_EffectUnit1_Effect1] MixtrackProFX.effect[0].prevEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-mixtrackprofx-effect-0-preveffect-input-2",
+   "label": "[EffectRack1_EffectUnit1_Effect1] MixtrackProFX.effect[0].prevEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 0
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-mixtrackprofx-deck-0-setbeatgrid-input",
+   "label": "[Library] MixtrackProFX.deck[0].setBeatgrid.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "library-mixtrackprofx-deck-0-setbeatgrid-input-2",
+   "label": "[Library] MixtrackProFX.deck[0].setBeatgrid.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 1
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-mixtrackprofx-effect-1-preveffect-input",
+   "label": "[EffectRack1_EffectUnit2_Effect1] MixtrackProFX.effect[1].prevEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-mixtrackprofx-effect-1-preveffect-input-2",
+   "label": "[EffectRack1_EffectUnit2_Effect1] MixtrackProFX.effect[1].prevEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 9,
+    "number": 2
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-mixtrackprofx-effect-0-nexteffect-input",
+   "label": "[EffectRack1_EffectUnit1_Effect1] MixtrackProFX.effect[0].nextEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-mixtrackprofx-effect-0-nexteffect-input-2",
+   "label": "[EffectRack1_EffectUnit1_Effect1] MixtrackProFX.effect[0].nextEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 3
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-setbeatgrid-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].setBeatgrid.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-setbeatgrid-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].setBeatgrid.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 4
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-mixtrackprofx-effect-1-nexteffect-input",
+   "label": "[EffectRack1_EffectUnit2_Effect1] MixtrackProFX.effect[1].nextEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-mixtrackprofx-effect-1-nexteffect-input-2",
+   "label": "[EffectRack1_EffectUnit2_Effect1] MixtrackProFX.effect[1].nextEffect.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 10,
+    "number": 5
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "effectrack1-effectunit1-effect1-mixtrackprofx-effect-0-enableswitch-input",
+   "label": "[EffectRack1_EffectUnit1_Effect1] MixtrackProFX.effect[0].enableSwitch.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 9,
+    "number": 3
+   }
+  },
+  {
+   "id": "effectrack1-effectunit2-effect1-mixtrackprofx-effect-1-enableswitch-input",
+   "label": "[EffectRack1_EffectUnit2_Effect1] MixtrackProFX.effect[1].enableSwitch.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 10,
+    "number": 3
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pflbutton-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pflbutton-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pflbutton-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pflbutton-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].pflButton.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 27
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "master-mixtrackprofx-gains-cuegain-input",
+   "label": "[Master] MixtrackProFX.gains.cueGain.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 47
+   }
+  },
+  {
+   "id": "master-mixtrackprofx-gains-cuemix-input",
+   "label": "[Master] MixtrackProFX.gains.cueMix.input",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 15,
+    "number": 39
+   }
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbenddown-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbenddown-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbenddown-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbenddown-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 12
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbenddown-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbenddown-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbenddown-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbenddown-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendDown.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 44
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbendup-input",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbendup-input",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbendup-input-2",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbendup-input-2",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 11
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbendup-input-3",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbendup-input-3",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel1-mixtrackprofx-deck-0-pitchbendup-input-4",
+   "label": "[Channel1] MixtrackProFX.deck[0].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "behavior": "momentary"
+  },
+  {
+   "id": "channel2-mixtrackprofx-deck-1-pitchbendup-input-4",
+   "label": "[Channel2] MixtrackProFX.deck[1].pitchBendUp.input",
+   "type": "button",
+   "midi": {
+    "type": "note",
+    "channel": 2,
+    "number": 43
+   },
+   "behavior": "momentary"
+  }
+ ]
+}
