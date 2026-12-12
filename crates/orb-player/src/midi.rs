@@ -539,6 +539,9 @@ pub enum Action {
     /// The sampler bus's reverb send (the Reborn extension's packed CCs 8..10):
     /// [`Command::SamplerReverb`]. The value is the send's, 0..127.
     SamplerReverb(u8),
+    /// The sampler/707's pattern 0..31 (a Program Change on its
+    /// channel): [`Command::StudioParam`].
+    SamplerPattern(u8),
     Play,
     Stop,
     Record(bool),
@@ -601,6 +604,10 @@ impl Action {
                 value: value as f64 / 127.0,
             },
             Action::SamplerReverb(value) => Command::SamplerReverb(value),
+            Action::SamplerPattern(pattern) => Command::StudioParam {
+                param: orb_engine::studio::StudioParam::SamplerPattern,
+                value: i32::from(pattern),
+            },
             Action::Play => Command::Play,
             Action::Stop => Command::Stop,
             Action::Record(on) => Command::Record(on),
@@ -2357,6 +2364,28 @@ impl MidiRouter {
                     }
                     AdaptedNote::Drop => {}
                 }
+                continue;
+            }
+            // Program Change 0..31 on a device channel selects that
+            // device's pattern (channel 5: the sampler/707's), as in
+            // the plugin; it needs no remote switch, like the live
+            // notes on those channels
+            if let Message::ProgramChange { channel, program } = m.event
+                && program < 32
+                && let Some(device) = LiveDevice::of_channel(channel)
+            {
+                let event = match device.fixed_device() {
+                    Some(device) => Action::DeviceParam {
+                        device,
+                        ctrl: 1,
+                        value: program,
+                    },
+                    None => Action::SamplerPattern(program),
+                };
+                self.actions.push(Timed {
+                    time: m.time,
+                    event,
+                });
                 continue;
             }
             if self.remote {

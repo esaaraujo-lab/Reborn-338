@@ -170,6 +170,53 @@ pub trait Embed: Send {
     fn live_hint(&self) -> Option<String> {
         None
     }
+    /// MIDI Learn for the panel control `control_id`: what the
+    /// right-click menu shows (the parameter's name and its binding,
+    /// as (channel 1..16, CC)), or `None` when the control is no host
+    /// parameter (the default: no learn menu anywhere).
+    fn learn_control(&self, control_id: &str) -> Option<LearnControl> {
+        let _ = control_id;
+        None
+    }
+    /// The right-click menu chose MIDI Learn for `control_id`: the
+    /// next CC the plugin hears is captured for it.
+    fn learn_arm(&mut self, control_id: &str) {
+        let _ = control_id;
+    }
+    /// The right-click menu chose to remove `control_id`'s binding.
+    fn learn_clear(&mut self, control_id: &str) {
+        let _ = control_id;
+    }
+    /// The MIDI ao vivo submenu's learn line: how many bindings, and
+    /// whether a learn is armed (and for what); `None` (the default)
+    /// when the plugin has no learn.
+    fn learn_status(&self) -> Option<LearnStatus> {
+        None
+    }
+    /// The submenu chose to clear every binding.
+    fn learn_clear_all(&mut self) {}
+    /// The submenu chose to cancel an armed learn.
+    fn learn_disarm(&mut self) {}
+}
+
+/// One control's MIDI Learn state, for its right-click menu.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LearnControl {
+    /// The parameter's name ("303-1 Cutoff").
+    pub name: String,
+    /// Its binding as (MIDI channel 1..16, CC), if any.
+    pub bound: Option<(u8, u8)>,
+    /// A learn is armed for this control, waiting for a CC.
+    pub armed: bool,
+}
+
+/// The MIDI Learn map's state, for the MIDI ao vivo submenu.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LearnStatus {
+    /// How many bindings the map holds.
+    pub bindings: usize,
+    /// The parameter a learn is armed for, by name.
+    pub armed: Option<String>,
 }
 
 /// What the mod wheel or aftertouch offsets on a 303.

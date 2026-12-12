@@ -129,6 +129,11 @@ pub enum Cmd {
     /// Options > MIDI ao vivo (a plugin's editor only): the live-playing
     /// settings as the submenu left them.
     LiveMidi(LiveMidiSettings),
+    /// Options > MIDI ao vivo > Limpar MIDI Learn (a plugin's editor
+    /// only): every learned binding goes.
+    LearnClearAll,
+    /// Options > MIDI ao vivo > Cancelar MIDI Learn: disarm the capture.
+    LearnDisarm,
     /// Help > About.
     About,
     /// "Choose File..." of the Mods menu: the browser for a mod.
@@ -1828,6 +1833,16 @@ impl App {
                     e.set_live_midi(settings);
                 }
             }
+            Cmd::LearnClearAll => {
+                if let Some(e) = self.embed() {
+                    e.learn_clear_all();
+                }
+            }
+            Cmd::LearnDisarm => {
+                if let Some(e) = self.embed() {
+                    e.learn_disarm();
+                }
+            }
             Cmd::About => self.show_about(),
             #[cfg(not(target_arch = "wasm32"))]
             Cmd::ChooseModFile => self.open_browser(Mode::ChooseMod),
@@ -3045,10 +3060,11 @@ impl App {
                     *cmd = Some(Cmd::Master);
                 }
                 if let Some(settings) = self.embed().and_then(|e| e.live_midi()) {
+                    let learn = self.embed().and_then(|e| e.learn_status());
                     ui.separator();
                     let b = egui::containers::menu::SubMenuButton::new("MIDI ao vivo");
                     b.ui(ui, |ui| {
-                        live_midi_menu(ui, settings, cmd);
+                        live_midi_menu(ui, settings, learn.as_ref(), cmd);
                     });
                 }
                 if has_routing {
@@ -3138,7 +3154,12 @@ impl App {
 /// Options > MIDI ao vivo: the remote control switch and channel, and how
 /// the keyboard plays (transpose, wheels, pedal, velocity, omni). Every
 /// choice is one [`Cmd::LiveMidi`] with the settings as left.
-fn live_midi_menu(ui: &mut Ui, settings: LiveMidiSettings, cmd: &mut Option<Cmd>) {
+fn live_midi_menu(
+    ui: &mut Ui,
+    settings: LiveMidiSettings,
+    learn: Option<&crate::embed::LearnStatus>,
+    cmd: &mut Option<Cmd>,
+) {
     let mut s = settings;
     let mut changed = false;
     if ui
@@ -3234,6 +3255,37 @@ fn live_midi_menu(ui: &mut Ui, settings: LiveMidiSettings, cmd: &mut Option<Cmd>
     if changed {
         *cmd = Some(Cmd::LiveMidi(s));
         ui.close();
+    }
+    // MIDI Learn: right-click a knob to bind a CC to it; here the
+    // map's state and clearing it whole
+    if let Some(learn) = learn {
+        ui.separator();
+        match &learn.armed {
+            Some(name) => {
+                ui.label(format!("MIDI Learn: {name} — mova um controle…"));
+                if item(ui, "Cancelar MIDI Learn", None) {
+                    *cmd = Some(Cmd::LearnDisarm);
+                }
+            }
+            None => {
+                ui.label(format!(
+                    "MIDI Learn: {} {} (botão direito num knob)",
+                    learn.bindings,
+                    if learn.bindings == 1 {
+                        "controle"
+                    } else {
+                        "controles"
+                    }
+                ))
+                .on_hover_text(
+                    "Botão direito num knob, MIDI Learn, e mova o controle da \
+                     controladora. O mapa fica salvo no estado do plugin.",
+                );
+                if learn.bindings > 0 && item(ui, "Limpar MIDI Learn", None) {
+                    *cmd = Some(Cmd::LearnClearAll);
+                }
+            }
+        }
     }
 }
 

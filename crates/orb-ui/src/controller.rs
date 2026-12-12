@@ -436,6 +436,49 @@ impl App {
         ui.data_mut(|d| d.insert_temp(id, g));
     }
 
+    /// The MIDI Learn right-click menu of a knob or fader (the plugin's
+    /// editor; the standalone's embed has no learn, so no menu): Learn
+    /// arms the capture, the binding shows, and it can be removed.
+    /// True when the control has a learn menu.
+    fn learn_menu(&mut self, r: &egui::Response, id: &str) -> bool {
+        let Some(embed) = self.embed() else {
+            return false;
+        };
+        let Some(control) = embed.learn_control(id) else {
+            return false;
+        };
+        let id = id.to_string();
+        r.context_menu(|ui| {
+            ui.label(&control.name);
+            if control.armed {
+                ui.label("Mova um controle MIDI…");
+                if ui.button("Cancelar").clicked() {
+                    if let Some(embed) = self.embed() {
+                        embed.learn_disarm();
+                    }
+                    ui.close();
+                }
+            } else {
+                if ui.button("MIDI Learn").clicked() {
+                    if let Some(embed) = self.embed() {
+                        embed.learn_arm(&id);
+                    }
+                    ui.close();
+                }
+                if let Some((channel, cc)) = control.bound {
+                    ui.label(format!("CC {cc} no canal {channel}"));
+                    if ui.button("Remover MIDI Learn").clicked() {
+                        if let Some(embed) = self.embed() {
+                            embed.learn_clear(&id);
+                        }
+                        ui.close();
+                    }
+                }
+            }
+        });
+        true
+    }
+
     /// A knob: a vertical drag over the skin's `span` for the full range (5 times with Shift
     /// held at mouse down), no jump; a double click resets it.
     fn knob(&mut self, ui: &mut Ui, view: &View, placed: Placed) {
@@ -473,8 +516,10 @@ impl App {
         }
         // The 707's FLAM TYPE selector: a right-click on the sampler's FLAM knob
         // cycles the pattern's flam type (0 = the legacy FLAM knob, 1..=9 the ms
-        // table), so the type is reachable without a new control.
-        if c.id == "ondamoler.flam" && r.secondary_clicked() {
+        // table), so the type is reachable without a new control. In the
+        // plugin the right-click is the MIDI Learn menu instead (the flam
+        // type stays reachable in the standalone).
+        if !self.learn_menu(&r, &c.id) && c.id == "ondamoler.flam" && r.secondary_clicked() {
             self.panel.cycle_sampler_flam_type();
         }
         // The flam type has no knob of its own, so hovering the FLAM knob shows
@@ -527,6 +572,7 @@ impl App {
         }
         g.down = down;
         ui.data_mut(|d| d.insert_temp(id, g));
+        self.learn_menu(&r, &c.id);
     }
 
     /// The step strips of the two drum machines and the 3-M4T1C: press sets the step to

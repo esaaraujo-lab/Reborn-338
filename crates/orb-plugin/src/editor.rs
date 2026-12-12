@@ -38,8 +38,8 @@ use orb_engine::song::Song;
 use orb_player::{Command, Snapshot, Tracks};
 use orb_ui::app::{App, FOCUS_MARGIN};
 use orb_ui::embed::{
-    Embed, LiveMidiSettings, LiveModTarget as UiLiveTarget, MARGIN_X, MARGIN_Y, MENU_H, PluginMode,
-    SongView,
+    Embed, LearnControl, LearnStatus, LiveMidiSettings, LiveModTarget as UiLiveTarget, MARGIN_X,
+    MARGIN_Y, MENU_H, PluginMode, SongView,
 };
 use orb_ui::layout::{MIN_WINDOW_H, MIN_WINDOW_W, PANEL_H, PANEL_W};
 use orb_ui::link::{Link, Port};
@@ -1190,6 +1190,15 @@ pub struct PluginPort {
     gui: GuiContext,
     snapshot: Snapshot,
     tracks: Tracks,
+    /// The last Studio settings box the panel sent: an edit's box is
+    /// diffed against it, and the Studio parameters that changed are
+    /// set through the host, so a sampler/FX edit in the panel is
+    /// recorded and saved like any other control (before the Studio
+    /// parameters existed the box was dropped here and the edit never
+    /// reached the engine). The first box only sets the baseline: it
+    /// is the panel's opening state, not an edit, and must not
+    /// overwrite the host's automation.
+    last_studio: Option<Box<orb_engine::studio::Settings>>,
 }
 
 impl PluginPort {
@@ -1199,12 +1208,43 @@ impl PluginPort {
             gui,
             snapshot: Snapshot::default(),
             tracks: Tracks::default(),
+            last_studio: None,
         }
+    }
+
+    /// A Studio settings box from the panel: the Studio parameters
+    /// whose value changed since the last box are set through the
+    /// host (the preview set while the preview runs). The box itself
+    /// is not forwarded: it would replace the settings whole and
+    /// erase the host's automated values the panel does not show.
+    /// Step and pattern edits of the sampler are not parameters and
+    /// stay panel-side, as before.
+    fn studio_box(&mut self, settings: Box<orb_engine::studio::Settings>) {
+        if let Some(last) = &self.last_studio {
+            for (i, s) in SPECS.iter().enumerate() {
+                let Target::Studio(p) = s.target else {
+                    continue;
+                };
+                let (was, now) = (p.get(last), p.get(&settings));
+                if was != now {
+                    if self.params.previewing() {
+                        let _ = self.params.set_preview_value(i, now);
+                    } else {
+                        set_param(&self.params, &self.gui, i, now);
+                    }
+                }
+            }
+        }
+        self.last_studio = Some(settings);
     }
 }
 
 impl Port for PluginPort {
     fn send(&mut self, c: Command) -> Result<(), Command> {
+        if let Command::StudioSettings(settings) = c {
+            self.studio_box(settings);
+            return Ok(());
+        }
         let p = &self.params;
         // a failure (a full queue) drops the change: the panel then follows the engine
         let _ = match c {
@@ -1295,6 +1335,90 @@ fn mod_files() -> std::sync::MutexGuard<'static, BTreeMap<String, PathBuf>> {
     FILES.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// The host parameter a panel control sets, for MIDI Learn: the
+/// devices' knobs (`orb_ui::link::controls`), the mixer and master,
+/// the shuffle, the sampler row's knobs and bus, and the dedicated FX
+/// plates (`fx_<machine>_<plate>.<knob>`, the sampler's `s3m_*`).
+/// `None` for a control that is no parameter (a pattern button, a
+/// step, a module's knob: modules have no host parameters).
+fn param_of_control(id: &str) -> Option<usize> {
+    use orb_engine::studio::StudioParam;
+    use orb_ui::link::MixerTarget;
+    let target = if id == "transport.shuffle" {
+        Target::Shuffle
+    } else if let Some(m) = orb_ui::link::mixer_target(id) {
+        match m {
+            MixerTarget::Global(0) => Target::Master,
+            MixerTarget::Global(1) => Target::CompId,
+            MixerTarget::Global(2) => Target::PcfId,
+            MixerTarget::Global(_) => return None,
+            MixerTarget::Channel(c, k) => Target::Channel(c, k),
+        }
+    } else if let Some(name) = id.strip_prefix("mixer5.") {
+        // the sampler's MIX column is its bus
+        let field = match name {
+            "mute" => 0,
+            "level" => 1,
+            "pan" => 2,
+            "delay" => 3,
+            "reverb" => 4,
+            "dist" => 5,
+            "pcf" => 6,
+            "comp" => 7,
+            _ => return None,
+        };
+        Target::Studio(StudioParam::SamplerBus(field))
+    } else if let Some(name) = id.strip_prefix("ondamoler.") {
+        let byte = orb_ui::model::sampler_knob_byte(name)?;
+        Target::Studio(StudioParam::SamplerKnob(byte as u8))
+    } else if let Some(rest) = id.strip_prefix("fx_").or_else(|| id.strip_prefix("s3m_")) {
+        // fx_tb303_1_pcf.freq, s3m_dist.amount: the owner, the plate,
+        // the knob
+        let (owner, rest) = if id.starts_with("s3m_") {
+            (orb_engine::studio::FX_SAMPLER, rest)
+        } else {
+            let mut found = None;
+            for (prefix, owner) in [
+                ("tb303_1_", 0),
+                ("tb303_2_", 1),
+                ("tr808_", 2),
+                ("tr909_", 3),
+            ] {
+                if let Some(rest) = rest.strip_prefix(prefix) {
+                    found = Some((owner, rest));
+                    break;
+                }
+            }
+            found?
+        };
+        let (plate, knob) = rest.split_once('.')?;
+        let knob = match (plate, knob) {
+            ("pcf", "on") => 0,
+            ("pcf", "freq") => 1,
+            ("pcf", "q") => 2,
+            ("pcf", "amt") => 3,
+            ("pcf", "dec") => 4,
+            ("delay", "on") => 5,
+            ("delay", "feedback") => 6,
+            ("delay", "pan") => 7,
+            ("delay", "steps") => 8,
+            ("delay", "triplet") => 9,
+            ("dist", "on") => 10,
+            ("dist", "amount") => 11,
+            ("dist", "shape") => 12,
+            ("comp", "on") => 13,
+            ("comp", "ratio") => 14,
+            ("comp", "threshold") => 15,
+            _ => return None,
+        };
+        Target::Studio(StudioParam::Fx { owner, knob })
+    } else {
+        let (device, ctrl) = *orb_ui::link::controls().get(id)?;
+        Target::Ctrl(device, ctrl)
+    };
+    SPECS.iter().position(|s| s.target == target)
+}
+
 /// The plugin's side of the panel.
 pub struct EditorEmbed {
     params: Arc<OrbParams>,
@@ -1316,6 +1440,10 @@ pub struct EditorEmbed {
     midi_out_fingerprint: Option<u64>,
     /// The keyboard hint last shown, as (sequence, until when).
     hint_until: Cell<(u64, Option<Instant>)>,
+    /// The MIDI Learn capture last persisted (its sequence) and the
+    /// line it earned, shown for a few seconds.
+    learn_seen: u64,
+    learn_hint: Option<(String, Instant)>,
 }
 
 impl EditorEmbed {
@@ -1330,6 +1458,8 @@ impl EditorEmbed {
             drag: None,
             midi_out_fingerprint: None,
             hint_until: Cell::new((0, None)),
+            learn_seen: 0,
+            learn_hint: None,
         }
     }
 
@@ -1631,6 +1761,24 @@ impl Embed for EditorEmbed {
     /// keeps the song that plays.
     fn show_windows(&mut self, ui: &mut egui::Ui) {
         self.rebuild_live_tracks();
+        // a MIDI Learn capture: persist the map and say what was bound
+        if let Some((seq, channel, cc, param)) = self.params.learn_captured()
+            && seq != self.learn_seen
+        {
+            self.learn_seen = seq;
+            self.params.learn_persist();
+            if let Some(spec) = SPECS.get(param) {
+                self.learn_hint = Some((
+                    format!(
+                        "MIDI Learn: {} ← CC {} no canal {}",
+                        params::name(spec.target),
+                        cc,
+                        channel + 1
+                    ),
+                    Instant::now() + Duration::from_secs(8),
+                ));
+            }
+        }
         self.show_hint(ui);
         let Some((_bytes, instances, selected)) = &mut self.pending_single else {
             return;
@@ -1694,7 +1842,9 @@ impl Embed for EditorEmbed {
     }
 
     fn mode(&self) -> Option<PluginMode> {
-        Some(match self.params.mode() {
+        // the process side's mode: automation of the `mode` parameter
+        // moves the selector too
+        Some(match self.params.shared().mode() {
             Mode::Song => PluginMode::Song,
             Mode::Latch => PluginMode::Latch,
             Mode::Gate => PluginMode::Gate,
@@ -1752,6 +1902,20 @@ impl Embed for EditorEmbed {
     /// in Song Mode a 303 note transposes instead of playing, and a drum
     /// note does not play at all — say so instead of staying silent.
     fn live_hint(&self) -> Option<String> {
+        if let Some((text, until)) = &self.learn_hint
+            && Instant::now() < *until
+        {
+            return Some(text.clone());
+        }
+        if let Some(param) = self.params.learn_armed()
+            && let Some(spec) = SPECS.get(param)
+        {
+            return Some(format!(
+                "MIDI Learn: mova um controle da controladora para ligar em {} (Options > \
+                 MIDI ao vivo cancela).",
+                params::name(spec.target)
+            ));
+        }
         let (seq, code) = self.params.keyboard_hint();
         if code == 0 {
             return None;
@@ -1777,12 +1941,58 @@ impl Embed for EditorEmbed {
     }
 
     fn set_mode(&mut self, mode: PluginMode) {
-        self.params.set_mode(match mode {
+        let mode = match mode {
             PluginMode::Song => Mode::Song,
             PluginMode::Latch => Mode::Latch,
             PluginMode::Gate => Mode::Gate,
             PluginMode::Note => Mode::Note,
-        });
+        };
+        self.params.set_mode(mode);
+        // the host's `mode` parameter follows the selector, so the
+        // saved state and the automation lane agree with the panel
+        if let Some(i) = SPECS.iter().position(|s| s.target == Target::Mode) {
+            set_param(&self.params, &self.gui, i, mode.param_value());
+        }
+    }
+
+    fn learn_control(&self, control_id: &str) -> Option<LearnControl> {
+        let i = param_of_control(control_id)?;
+        Some(LearnControl {
+            name: params::name(SPECS[i].target),
+            bound: self.params.learn_bound(i).map(|(c, cc)| (c + 1, cc)),
+            armed: self.params.learn_armed() == Some(i),
+        })
+    }
+
+    fn learn_arm(&mut self, control_id: &str) {
+        if let Some(i) = param_of_control(control_id) {
+            self.params.learn_arm(i);
+        }
+    }
+
+    fn learn_clear(&mut self, control_id: &str) {
+        if let Some(i) = param_of_control(control_id) {
+            self.params.learn_clear(i);
+        }
+    }
+
+    fn learn_status(&self) -> Option<LearnStatus> {
+        Some(LearnStatus {
+            bindings: self.params.learn_bindings().len(),
+            armed: self
+                .params
+                .learn_armed()
+                .and_then(|i| SPECS.get(i))
+                .map(|s| params::name(s.target)),
+        })
+    }
+
+    fn learn_clear_all(&mut self) {
+        self.params.learn_clear_all();
+    }
+
+    fn learn_disarm(&mut self) {
+        self.params.learn_disarm();
     }
 
     /// The pattern drag-out (task-203): the clip's file, for the native drag after the frame.

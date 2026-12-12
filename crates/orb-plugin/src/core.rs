@@ -94,6 +94,17 @@
 //! is the host's. The preview ignores every message and suspends the live offsets, so it
 //! auditions the song as written.
 //!
+//! MIDI Learn (`crate::learn`, `docs/plugin.md` section 8.2) sits before all of that, on the
+//! channel as it arrived: an armed learn captures the next CC, and a bound (channel, CC)
+//! drives its parameter with a soft takeover (the CC must cross the knob's value) and ~5 ms
+//! of smoothing, winning over the section aliases and the Standard Mapping on its exact
+//! channel. The host's automation lane is not written; automation moving the same knob makes
+//! the CC pick it up again. Program Change 0..31 on channels 1..4 selects the section's
+//! pattern (channel 5: the sampler/707's) when the host delivers one — not every host does
+//! to a VST3, so the pattern parameters are the reliable way. The mode is a host parameter
+//! too (`mode`): only a change of its value applies, so a state saved before it existed
+//! loads with its saved mode governing until automation moves the parameter.
+//!
 //! # A full garbage queue (task-225)
 //!
 //! Every host event is applied at once (`Audio::apply_now`), even while the garbage queue is
@@ -114,6 +125,7 @@ use orb_player::midi::{Action, Message, StandardMapping, Timed, section_control_
 use orb_player::{Audio, Command, TimedMidi};
 
 use crate::instance::{Mode, ROWS, Shared};
+use crate::learn::{MAX_BINDINGS, Pickup};
 use crate::live_out::{EnginePos, LiveOut, OutEvent};
 use crate::params::{self, COUNT, SPECS};
 use crate::resample::{Blocks, ENGINE_RATE, Resampler};
@@ -305,6 +317,13 @@ struct Engine {
     /// continuous velocity, mod target, aftertouch target, bend range,
     /// transpose latch, preview suspends); `None` before the first send.
     live_sent: Option<(u64, bool, u8, u8, u8, bool, bool)>,
+    /// The MIDI Learn map as last read (`crate::learn`), each slot's
+    /// soft takeover and smoothing, and the value each slot last
+    /// applied (-1: none). A slot whose binding changed starts its
+    /// takeover again.
+    learn_map: [Option<(u8, u8, usize)>; MAX_BINDINGS],
+    learn_pickup: [Pickup; MAX_BINDINGS],
+    learn_value: [i32; MAX_BINDINGS],
     shared: Arc<Shared>,
     /// The live MIDI output's scheduler.
     live_out: LiveOut,
@@ -1052,11 +1071,108 @@ impl Engine {
         }
     }
 
+    /// The knob's current value normalized over parameter `i`'s range,
+    /// for a learn takeover: the engine's byte where it has one, the
+    /// mode itself, else the host's value.
+    fn normalized_now(&self, i: usize) -> f32 {
+        let s = &SPECS[i];
+        let v = if s.target == params::Target::Mode {
+            self.shared.mode().param_value()
+        } else {
+            params::engine_byte(self.audio.newest(), s.target)
+                .map_or(self.host[i], |b| params::value_of(s, b))
+        };
+        (v - s.min as i32) as f32 / (s.max as i32 - s.min as i32) as f32
+    }
+
+    /// A CC for the learn map: captured when a learn is armed (the
+    /// message is consumed), else driving its bound parameter through
+    /// the soft takeover. True when the learn took the message, so it
+    /// does not also route as a section or remote CC: a binding wins
+    /// on its exact channel.
+    /// Reads the learn map, restarting the takeover of any slot whose
+    /// binding changed since the last read.
+    fn learn_refresh(&mut self) {
+        let mut map = [None; MAX_BINDINGS];
+        self.shared.learn.read(&mut map);
+        for (slot, binding) in map.iter().enumerate() {
+            if *binding != self.learn_map[slot] {
+                self.learn_map[slot] = *binding;
+                self.learn_pickup[slot] = Pickup::default();
+                self.learn_value[slot] = -1;
+            }
+        }
+    }
+
+    fn learn_cc(&mut self, channel: u8, controller: u8, value: u8) -> bool {
+        if self.shared.learn.capture(channel, controller) {
+            return true;
+        }
+        if self.previewing() {
+            return false;
+        }
+        self.learn_refresh();
+        for (slot, binding) in self.learn_map.iter().enumerate() {
+            if let Some((c, cc, param)) = *binding
+                && c == channel
+                && cc == controller
+            {
+                let current = self.normalized_now(param);
+                self.learn_pickup[slot].cc(value, current);
+                return true;
+            }
+        }
+        false
+    }
+
+    /// One block of the learn smoothing: each picked-up binding's
+    /// value chases its CC (~5 ms) and is applied when its integer
+    /// changes. A binding that appeared, moved or vanished restarts
+    /// its takeover, so it never jumps.
+    fn learn_block(&mut self) {
+        self.learn_refresh();
+        if self.previewing() {
+            return;
+        }
+        for slot in 0..MAX_BINDINGS {
+            let Some((_, _, param)) = self.learn_map[slot] else {
+                continue;
+            };
+            let Some(t) = self.learn_pickup[slot].block() else {
+                continue;
+            };
+            let s = &SPECS[param];
+            let v = s.min as i32 + (t * (s.max as i32 - s.min as i32) as f32).round() as i32;
+            if v == self.learn_value[slot] {
+                continue;
+            }
+            self.learn_value[slot] = v;
+            if s.target == params::Target::Mode {
+                self.shared.set_mode(Mode::from_param(v));
+            } else {
+                self.apply_one(param, v);
+            }
+        }
+    }
+
     /// One host MIDI message.
     fn message(&mut self, m: &Message) {
         // the MIDI LED counts it even in the preview, which ignores it
         self.audio.midi_received(1);
         self.sync_live_controls();
+        // MIDI Learn first, on the channel as it arrived: a capture
+        // consumes the CC (also during the preview, which otherwise
+        // ignores it), and a bound CC drives its knob instead of
+        // routing as a section or remote CC
+        if let Message::ControlChange {
+            channel,
+            controller,
+            value,
+        } = *m
+            && self.learn_cc(channel, controller, value)
+        {
+            return;
+        }
         if self.previewing() {
             return;
         }
@@ -1090,6 +1206,37 @@ impl Engine {
             return;
         };
         let m = &m;
+        // Program Change 0..31 on a section channel selects that
+        // section's pattern (channel 5: the sampler/707's), as a Latch
+        // note does. Hosts do not all deliver a raw PC to a VST3 (the
+        // Ableton track's clip Program Change may never arrive), so the
+        // pattern parameters are the reliable, automatizable way; a PC
+        // that does arrive is honored.
+        if let Message::ProgramChange { channel, program } = *m
+            && program < 32
+        {
+            match channel {
+                0..=3 => {
+                    self.send(Command::DeviceParam {
+                        device: ROWS[channel as usize],
+                        ctrl: 1,
+                        value: program,
+                    });
+                    if self.audio.current().playing() {
+                        self.send(Command::Relocate(ROWS[channel as usize]));
+                    }
+                    return;
+                }
+                4 => {
+                    self.send(Command::StudioParam {
+                        param: orb_engine::studio::StudioParam::SamplerPattern,
+                        value: i32::from(program),
+                    });
+                    return;
+                }
+                _ => {}
+            }
+        }
         match self.route(m) {
             c @ 0..=3 => {
                 self.section_message(c, m);
@@ -1173,6 +1320,7 @@ impl Blocks for Engine {
     fn next_block(&mut self) -> BlockOut<'_> {
         self.audio.drain();
         self.modes();
+        self.learn_block();
         self.sync_live_controls();
         self.sync();
         // the live MIDI output's block: the engine's position before the block, and
@@ -1338,6 +1486,9 @@ impl Core {
                 aftertouch: [0; 2],
                 sustain: [false; 4],
                 live_sent: None,
+                learn_map: [None; MAX_BINDINGS],
+                learn_pickup: [Pickup::default(); MAX_BINDINGS],
+                learn_value: [-1; MAX_BINDINGS],
                 shared,
                 live_out: LiveOut::new(),
             },
@@ -1481,7 +1632,24 @@ impl Core {
             }
             self.engine.host[i] = v;
             if !preview {
-                self.engine.apply_one(i, v);
+                if SPECS[i].target == params::Target::Mode {
+                    // the mode parameter changed under automation: the
+                    // mode follows it at the next block. Only a change
+                    // applies, so a state saved before the parameter
+                    // existed (parameter at Song, saved mode governing)
+                    // loads exactly as saved until automation moves it.
+                    self.engine.shared.set_mode(Mode::from_param(v));
+                } else {
+                    self.engine.apply_one(i, v);
+                }
+                // automation took the knob: a learned CC must pick it
+                // up again before it drives it
+                for slot in 0..MAX_BINDINGS {
+                    if matches!(self.engine.learn_map[slot], Some((_, _, p)) if p == i) {
+                        self.engine.learn_pickup[slot] = Pickup::default();
+                        self.engine.learn_value[slot] = -1;
+                    }
+                }
             }
         }
     }

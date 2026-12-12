@@ -672,9 +672,10 @@ fn the_vst3_parameters_are_continuous() {
                 assert_eq!(got, old as f64, "{title} {v}");
             }
         }
-        // 90 continuous: the 86 of the rack plus the four reverb sends (one per mixer
-        // channel, 0..127 like the level)
-        assert_eq!((seen, continuous), (params::COUNT, 90));
+        // 177 continuous: the 90 released (86 of the rack plus the four
+        // reverb sends) plus the 87 Studio knobs of P2 (sampler knobs
+        // and bus, dedicated FX, bitcrusher, reverb)
+        assert_eq!((seen, continuous), (params::COUNT, 177));
         assert_eq!(component.terminate(), kResultOk);
         drop(ctl);
         drop(component);

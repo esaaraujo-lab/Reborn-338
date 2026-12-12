@@ -362,6 +362,20 @@ pub enum Command {
     /// carries the bus). Unlike the four mixer channels, the sampler's send is not
     /// in the song file: it is a live Studio setting, like the bus's gain and pan.
     SamplerReverb(u8),
+    /// One Studio setting as a host parameter's integer
+    /// ([`studio::StudioParam`]: the sampler/707, its bus and own
+    /// inserts, a fixed machine's dedicated FX rack, the Master Rack's
+    /// bitcrusher, the convolution reverb): the process side patches
+    /// the frame's Studio settings in place and tells the frame when
+    /// the dedicated list or the bitcrusher changed. No Studio yet:
+    /// nothing to patch, the value is dropped (the settings box that
+    /// creates the Studio carries the values). A value the settings
+    /// already read as changes nothing, and a dedicated rack appears
+    /// only when a value leaves its default.
+    StudioParam {
+        param: studio::StudioParam,
+        value: i32,
+    },
     /// The pattern editor's notes for a rack module by id (not a message of the
     /// original's): into the slot's MIDI queue ([`Engine::module_midi`]), for the
     /// block loop to drain into the module's device.
@@ -1209,6 +1223,26 @@ impl Audio {
             Command::SamplerReverb(value) => {
                 if let Some(studio) = self.target().frame.studio.as_mut() {
                     studio.settings.sampler_bus.reverb_send = value as f64 / 127.0;
+                }
+            }
+            Command::StudioParam { param, value } => {
+                let engine = self.target();
+                let changed = match engine.frame.studio.as_mut() {
+                    Some(studio) => param.set(&mut studio.settings, value),
+                    None => false,
+                };
+                if changed {
+                    // the dedicated list or the bitcrusher: the frame's
+                    // own copies follow the settings (a no-op when they
+                    // already hold them)
+                    let (dedicated, bitcrush) = match engine.frame.studio.as_ref() {
+                        Some(studio) => {
+                            (studio.settings.dedicated.clone(), studio.settings.bitcrush)
+                        }
+                        None => (Vec::new(), Default::default()),
+                    };
+                    engine.frame.set_dedicated(&dedicated);
+                    engine.frame.set_bitcrush(bitcrush);
                 }
             }
             Command::StudioAudition { lane, step } => {

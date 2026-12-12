@@ -12,6 +12,8 @@ pub use dedicated::{
 pub mod drums;
 mod fft;
 pub mod meter;
+pub mod param;
+pub use param::{FX_SAMPLER, StudioParam};
 mod s3m_fx;
 pub mod sampler;
 mod symphonia;

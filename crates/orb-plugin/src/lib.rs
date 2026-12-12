@@ -24,6 +24,7 @@ pub mod core;
 pub mod drag;
 pub mod editor;
 pub mod instance;
+pub mod learn;
 pub mod live_out;
 pub mod params;
 pub mod plugin_log;

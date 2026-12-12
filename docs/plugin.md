@@ -101,16 +101,33 @@ build that reported `0.1.0` loads unchanged (`tests/continuous.rs`).
 
 ## 3. Parameters
 
-One parameter per control the plugin's panel shows (119; continuous or stepped, below): every controller of
+One parameter per control the plugin's panel shows (250; continuous or stepped, below): every controller of
 the 303s (0..8 each: on/off, pattern, tune, cutoff, resonance, env mod, decay, accent,
 waveform), the 808 (0..28, the voice switches 11, 14, 17, 19, 21 included), the 909 (0..29),
 the delay (0..4), the distortion (0..2), the PCF (0..6) and the compressor (0..2); the mixer's
-master, compressor and PCF inserts, and per channel on, level, pan, delay send and distortion;
-and the shuffle. Hidden in the plugin and not parameters: the
+master, compressor and PCF inserts, and per channel on, level, pan, delay send, distortion and
+reverb send; and the shuffle. Those 123 are the released build's, in its order, and they never
+move: new parameters are only appended after them. Appended since: the pattern/note **mode**
+(`mode`, 0 Song, 1 Latch, 2 Gate, 3 Note), so automation can change it — only a *change* of
+its value applies, so a state saved before the parameter existed (the parameter at its Song
+default, the saved mode in the state) loads exactly as saved until automation or the panel's
+selector moves it, and a fresh single still starts in Note mode; and the 126 **Studio**
+parameters: the sampler/707's pattern, its 25 knobs and its bus (on, level, pan, delay and
+reverb sends, distortion/PCF/compressor routing), each fixed machine's dedicated FX rack and
+the sampler's own inserts (16 each: PCF on/frequency/resonance/amount/decay, delay
+on/feedback/pan/steps/triplets, distortion on/amount/shape, compressor on/ratio/threshold),
+the Master Rack's bitcrusher (on, mode, rate, bits, mix, level) and the convolution reverb
+(on, return, predelay, low cut, high cut, width). A Studio value is the panel's byte where
+the panel has one and 0..127 over the setting's range otherwise
+(`orb_engine::studio::StudioParam`); a value the settings already read as changes nothing,
+and a dedicated rack is created only when one of its values leaves its default, so with
+nothing automated no rack appears and old songs render byte-identically. An edit of the
+sampler or an FX plate in the panel sets the parameters that changed through the host, like
+any other control (the panel's settings box is diffed, never forwarded whole, so it cannot
+erase automated values the panel does not show). Hidden in the plugin and not parameters: the
 pattern/song switch, the loop switch and range, Rewind, Record, the tempo buttons (task-185).
-Not parameters either since task-217: orb's Play/Stop (the preview, section 4.2) and the
-pattern/note mode (a setting of the state, section 5), so automation cannot change them; the
-mode parameter `g1` of task-197 is gone, and states saved with it are not migrated (the user,
+Not a parameter either since task-217: orb's Play/Stop (the preview, section 4.2); the mode
+parameter `g1` of task-197 stays unused, and states saved with it are not migrated (the user,
 2026-11-16: no compatibility with plugin states before the first release).
 The pattern edits (steps, a pattern's length and shuffle flag) are pattern data, kept in the
 state (section 5), not parameters.
@@ -121,26 +138,36 @@ state (section 5), not parameters.
   (`docs/song_load.md` section 5; the 909's in RBS order). For the mixer `n` is the byte's
   offset in its msg-41 block (section 4.1: 0 master, 1 compressor id, 2 PCF id, `5 + 6c + k`
   channel c's field k, 0 on .. 4 distortion), which equals the controller number where the byte
-  has one (`6 + 6c` .. `9 + 6c`). `crates/orb-plugin/tests/param_ids.txt` lists every id with
+  has one (`6 + 6c` .. `9 + 6c`). The appended ones: `mode`; `707p` the sampler's pattern,
+  `707k<byte>` its knobs (the 909-layout parameter byte), `707b<field>` its bus;
+  `fx<owner>k<knob>` an FX rack (owner 0..3 the fixed machines, 4 the sampler's own inserts);
+  `bc<field>` the bitcrusher, `rv<field>` the reverb. Six characters at most (nice-plug's
+  limit). `crates/orb-plugin/tests/param_ids.txt` lists every id with
   its target, range and default; `tests/params.rs` fails when the list changes.
 - **Ranges.** 0..127 for the knobs and faders; 0..1 for the switches; 0..31 the patterns (shown
   A1..D8), 1..32 the delay steps, 0..54 the PCF wave, 0..5 the compressor insert (off, master,
-  channel 1..4), 0..4 the PCF insert (off, channel 1..4).
+  channel 1..4), 0..4 the PCF insert (off, channel 1..4), 0..3 the mode (Song, Latch, Gate,
+  Note), 0..16 a dedicated delay's steps, 0..2 the bitcrusher's mode, 1..16 its bits.
 - **Continuous and stepped** (task-275, GitHub issue 21: Studio One 7 drew and played the
   automation of a stepped parameter, "303-2 Cutoff", as a staircase and would not draw a
   ramp; REAPER and Ableton do not, which is why no test had caught it). Until task-275 every
   parameter was a nice-plug `IntParam`, which gives VST3 a `stepCount` of `max - min`.
-  - **Continuous** (86): every value over 0..127 (`params::Spec::continuous`: `Kind::Value`,
-    0..=127): the shuffle, the master level, the four channels' level, pan and delay send, the
+  - **Continuous** (177): every value over 0..127 (`params::Spec::continuous`: `Kind::Value`,
+    0..=127): the shuffle, the master level, the four channels' level, pan, delay send and
+    reverb send, the
     303s' tune, cutoff, resonance, env mod, decay and accent, the 808's and 909's knobs and
     levels (controllers 2.. other than the 808's voice switches), the delay's feedback and pan,
     the distortion's amount and shape, the PCF's frequency, resonance, amount and decay, the
-    compressor's ratio and threshold. Each is a nice-plug `FloatParam`, linear over 0..127, with
+    compressor's ratio and threshold, and the Studio knobs (the sampler's, its bus level, pan
+    and sends, the FX racks' amounts, the bitcrusher's rate, mix and level, the reverb's
+    return, predelay, cuts and width). Each is a nice-plug `FloatParam`, linear over 0..127, with
     no step size: VST3 `stepCount` 0.
-  - **Stepped** (33), `IntParam`s as before: the switches (`Kind::Switch`: the devices' and
+  - **Stepped** (73), `IntParam`s as before: the switches (`Kind::Switch`: the devices' and
     channels' on, the 303s' waveform, the 808's voice switches, the delay's sixteenths, the
-    distortion switches of the channels; `Kind::PcfMode`), the patterns 0..31, the delay steps
-    1..32, the PCF wave 0..54, the compressor insert 0..5 and the PCF insert 0..4.
+    distortion switches of the channels, the sampler bus's and FX plates' switches;
+    `Kind::PcfMode`), the patterns 0..31, the delay steps
+    1..32, the PCF wave 0..54, the compressor insert 0..5, the PCF insert 0..4, the mode 0..3,
+    a dedicated delay's steps 0..16, the bitcrusher's mode 0..2 and bits 1..16.
   - **Into integers.** The engine, the panel, the display and `OrbParams::values` get a
     continuous parameter's host value rounded to the nearest integer, a half away from zero
     (`f32::round`), clamped to the range (NaN: the minimum; `params::round`,
@@ -318,6 +345,7 @@ field, `orb`, a JSON object (version 1):
 | `remote_channel` | the Standard Mapping's MIDI channel, 0-based (15: channel 16, the default and when absent); a section's channel (0..3, MIDI 1..4) restores as 15 with `last_error` set, the rest of the state kept (section 8) |
 | `mode` | `"song"`, `"latch"`, `"gate"` or `"note"` (section 4; a new rack: song, a new single: note) |
 | `live` | Options > MIDI ao vivo (section 8.1): continuous velocity, the omni keyboard, transpose latch, the pitch bend range (2 or 12) and the mod wheel / aftertouch targets; absent in an older state: the defaults (all off, bend 2, cutoff) |
+| `learn` | the MIDI Learn map (section 8.1): a list of `{channel, cc, param}` (channel 0-based, the parameter's stable id); absent in an older state: no bindings. The saved `mode` follows the process side (automation included), as the map follows the captures |
 | `preview` | the preview set (section 4.2): an object of parameter id to value, or null before the first preview; an id it lacks takes the parameter's value |
 | `routing` | Options > Output Routing (section 13.1, task-300): an object of a box's stable key ("mix.303-1" .. "mix.909", "808.bd" .. "909.rc") to whether it is checked; absent (a state of the released build) or a key absent: checked |
 
@@ -796,10 +824,12 @@ with `last_error` set, and the rest of the state (song, patterns, controls) is k
 plays: notes, the pitch bend, the mod wheel, aftertouch and the sustain pedal act in every
 mode (section 8.1; everything still counts for the MIDI LED).
 
-**The main way to map a controller** is the host's MIDI learn of the plugin's parameters, not
-the Standard Mapping: in Reaper the FX window's Param button > Learn (move the control, then
-pick the parameter). Play/Stop and the mode are no parameters (task-217): in pattern mode the
-host's transport starts and stops orb, and stopping from MIDI is the host's stop.
+**Mapping a controller** can be done three ways: the plugin's own MIDI Learn (right-click a
+knob, section 8.1), the host's MIDI learn of the plugin's parameters (in Reaper the FX
+window's Param button > Learn: move the control, then pick the parameter), or the Standard
+Mapping. Play/Stop is no parameter (task-217): in pattern mode the
+host's transport starts and stops orb, and stopping from MIDI is the host's stop. The mode
+is a parameter (`mode`, section 3).
 
 The Standard Mapping's control actions (the devices' and the
 mixer's knobs and switches, the pattern notes 12..63, the shuffle) are applied to the engine at
@@ -819,6 +849,28 @@ Options > MIDI ao vivo (the plugin editor only) holds the live-playing settings,
 state's `live` key. A fresh **single** is an instrument: Note Mode with the omni keyboard on,
 so notes on any channel of its track play it. A fresh **rack** stays in Song Mode. A note that
 arrives in Song Mode says so on the status line instead of staying silent.
+
+- **MIDI Learn.** Right-click a knob or fader → **MIDI Learn** → move a control of the
+  controller: that CC now drives the knob. The binding is the exact (channel, CC) pair and
+  the parameter's stable id, saved in the state's `learn` key (up to 64 bindings; one CC
+  drives one parameter and one parameter takes one CC — a new learn replaces either side's
+  old binding). On its exact channel a binding wins over the section aliases and the
+  Standard Mapping; the same CC on another channel keeps its other meanings. The knob takes
+  over softly (pick-up): the CC must cross the knob's current value before it moves it, so
+  grabbing a fader that sits elsewhere never jumps, and the value is smoothed over ~5 ms
+  against zipper noise. The host's automation lane is not written (as with the Standard
+  Mapping knobs): the knob moves, the panel follows, the last writer wins — and automation
+  moving the same knob makes the CC pick it up again. Right-click again to remove a binding;
+  Options > MIDI ao vivo shows the map's size, cancels an armed learn and clears the map.
+  The capture also works while the preview runs (the bound CC does not drive the knob then).
+  Macro knobs (one CC driving several parameters, CC 41–48 style) are not implemented: each
+  of those CCs can be learned to one knob like any other.
+- **Program Change.** PC 0..31 on channels 1..4 selects that section's pattern (channel 5:
+  the sampler/707's), at once while the song plays, as a Latch note does. Not every host
+  delivers a raw Program Change to a VST3 (a DAW clip's Program Change may never arrive),
+  so the pattern parameters (`d1c1`, `d2c1`, `d3c1`, `d4c1`, `707p`) are the reliable,
+  automatizable way; a PC that does arrive is honored. The standalone does the same on its
+  device channels.
 
 - **Section-channel CCs.** With Remote MIDI Control on, a control change on a section's own
   channel (1..4) acts on that section: the General MIDI aliases CC 74 (cutoff), 71

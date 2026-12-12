@@ -374,6 +374,7 @@ mod c {
     pub const DEDICATED_FX: u8 = 38;
     pub const SAMPLER_REVERB: u8 = 39;
     pub const LIVE_CONTROL: u8 = 40;
+    pub const STUDIO_PARAM: u8 = 41;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -695,6 +696,42 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
             w.u8(c::SAMPLER_REVERB);
             w.u8(*value);
         }
+        Command::StudioParam { param, value } => {
+            w.u8(c::STUDIO_PARAM);
+            match param {
+                studio::StudioParam::SamplerPattern => {
+                    w.u8(0);
+                    w.u8(0);
+                    w.u8(0);
+                }
+                studio::StudioParam::SamplerKnob(byte) => {
+                    w.u8(1);
+                    w.u8(*byte);
+                    w.u8(0);
+                }
+                studio::StudioParam::SamplerBus(field) => {
+                    w.u8(2);
+                    w.u8(*field);
+                    w.u8(0);
+                }
+                studio::StudioParam::Fx { owner, knob } => {
+                    w.u8(3);
+                    w.u8(*owner);
+                    w.u8(*knob);
+                }
+                studio::StudioParam::Bitcrush(field) => {
+                    w.u8(4);
+                    w.u8(*field);
+                    w.u8(0);
+                }
+                studio::StudioParam::Reverb(field) => {
+                    w.u8(5);
+                    w.u8(*field);
+                    w.u8(0);
+                }
+            }
+            w.u8((*value).clamp(0, 127) as u8);
+        }
         // The module's notes as (frame, on, channel, note, velocity) per note: only
         // NoteOn/NoteOff travel, any other message is skipped (the frame is clamped
         // to the 64-frame block).
@@ -881,6 +918,22 @@ fn read_command(r: &mut Rd) -> R<Command> {
             value: r.f64()?,
         },
         c::SAMPLER_REVERB => Command::SamplerReverb(r.u8()?),
+        c::STUDIO_PARAM => {
+            let (kind, a, b) = (r.u8()?, r.u8()?, r.u8()?);
+            let param = match kind {
+                0 => studio::StudioParam::SamplerPattern,
+                1 => studio::StudioParam::SamplerKnob(a),
+                2 => studio::StudioParam::SamplerBus(a),
+                3 => studio::StudioParam::Fx { owner: a, knob: b },
+                4 => studio::StudioParam::Bitcrush(a),
+                5 => studio::StudioParam::Reverb(a),
+                _ => return Err(Malformed),
+            };
+            Command::StudioParam {
+                param,
+                value: i32::from(r.u8()?),
+            }
+        }
         c::MODULE_MIDI => {
             let module = r.u32()?;
             let count = r.u16()?;
@@ -1452,6 +1505,18 @@ mod tests {
                 owner: studio::DedicatedOwner::Module(7),
                 knob: studio::DedicatedKnob::PcfFreq,
                 value: 0.25,
+            },
+            Command::StudioParam {
+                param: studio::StudioParam::SamplerPattern,
+                value: 17,
+            },
+            Command::StudioParam {
+                param: studio::StudioParam::Fx { owner: 4, knob: 11 },
+                value: 90,
+            },
+            Command::StudioParam {
+                param: studio::StudioParam::Bitcrush(2),
+                value: 44,
             },
             Command::Vintage(true),
             Command::InitSong(Box::new(Pool::new())),

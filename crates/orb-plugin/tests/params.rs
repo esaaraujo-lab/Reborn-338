@@ -100,20 +100,28 @@ fn every_visible_control_is_a_parameter() {
     }
 }
 
-/// task-217: the mode (`g1`, orb's Play/Stop until then) is no host parameter: it is the
-/// plugin state's pattern/note mode, and Play/Stop are the preview.
+/// The mode is a host parameter again (`mode`, 0 Song..3 Note) so
+/// automation can change it; `g1`, orb's Play/Stop until task-217,
+/// stays unused, and Play/Stop are the preview. The 123 parameters of
+/// the released build keep their ids and order; the mode and the 126
+/// Studio parameters are appended after them.
 #[test]
-fn the_mode_is_no_host_parameter() {
+fn the_mode_is_a_host_parameter_appended_after_the_released_123() {
     let p = OrbParams::new();
     assert!(p.param("g1").is_none());
     assert!(!p.ids().iter().any(|i| i == "g1"));
-    assert!(!include_str!("param_ids.txt").contains("g1\t"));
-    assert_eq!(COUNT, 119);
+    assert_eq!(COUNT, 250);
+    assert_eq!(SPECS[123].target, Target::Mode);
+    assert_eq!(p.ids()[123], "mode");
+    assert_eq!(p.param("mode").unwrap().value(), 0, "Song by default");
     assert_eq!(
         p.param("g20").unwrap().value(),
         64,
         "the shuffle keeps its id"
     );
+    // the Studio parameters follow, sampler first, reverb last
+    assert_eq!(p.ids()[124], "707p");
+    assert_eq!(p.ids()[COUNT - 1], "rv5");
 }
 
 /// The defaults are the new song's values (`docs/song_load.md` section 4.9): a new instance's
@@ -128,11 +136,16 @@ fn the_defaults_are_the_new_songs_values() {
     let engine = values_of(&e);
     let ours = OrbParams::new().values();
     for (i, s) in SPECS.iter().enumerate() {
-        assert!(
-            params::engine_byte(&e, s.target).is_some(),
-            "{:?}",
-            s.target
-        );
+        // the mode is the instance's, not an engine byte; every other
+        // parameter reads in a new song (the Studio ones as their
+        // default settings, which the spec defaults must equal)
+        if s.target != Target::Mode {
+            assert!(
+                params::engine_byte(&e, s.target).is_some(),
+                "{:?}",
+                s.target
+            );
+        }
         assert_eq!(ours[i], engine[i], "{}", params::id(s.target));
     }
 }

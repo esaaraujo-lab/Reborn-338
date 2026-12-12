@@ -825,7 +825,15 @@ fn the_hidden_controls_take_no_clicks() {
     for id in PLUGIN_HIDDEN {
         h.click(Harness::center(id));
     }
-    assert_eq!(h.params.values(), before, "no parameter changed");
+    // the hidden transport.mode's spot is the plugin's own mode knob,
+    // so its click may move the mode parameter (P2) — nothing else
+    let mode = orb_plugin::params::SPECS
+        .iter()
+        .position(|s| orb_plugin::params::id(s.target) == "mode")
+        .unwrap();
+    let mut after = h.params.values();
+    after[mode] = before[mode];
+    assert_eq!(after, before, "no parameter but the mode changed");
     assert!(!h.app.panel.transport.recording);
     assert!(!h.app.panel.transport.song_mode);
 }
