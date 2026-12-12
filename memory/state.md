@@ -5452,3 +5452,23 @@ do knob parado; glide próprio aproximando nunca re-arma
 sweep com CCs intermediários + refresh por bloco/frame
 assentando no valor final nos dois caminhos, edição de painel
 afastando durante o glide e overshoot de automação re-armando.
+
+## Release v2026.1212.1137 (12/12/2026)
+
+Ordem expressa do Elton (12/12 11:37 -03): "Lança a release nova e
+sincroniza o Open-Reborn-338". Tag `v2026.1212.1137` sobre o main
+`c555fcf` (P2 + Live PA novo sem modo DJ/preto + biblioteca de
+controladoras ligada nos apps com scanner/gerador + cara nova do
+single). Workflow `release` run `48986535445` success na primeira
+tentativa (~34 min, pacote macOS x86_64 o mais lento), draft com 15
+assets (DMG Apple silicon/Intel, setup.exe x64/ARM64, Linux
+tarballs/AppImages/plugins, SHA256SUMS.txt). Notas em PT resumindo
+P2/Live PA/biblioteca+scanner/single prependidas ao changelog
+gerado; publicada como latest em 12/12 12:12 -03. Pages disparado
+do main após a publicação (regra permanente), landing apontando
+para a release nova, verificação ao vivo registrada no relatório
+da frente. Instalação Linux da VM atualizada para a v2026.1212.1137
+(SHA conferido, standalone/Live sob Xvfb, 5 plugins no vst3-host)
+e versão anterior removida por completo (E-VM-26); dependências
+apt reinstaladas após restart da VM (E-VM-27). Sincronização do
+Open-Reborn-338 é a frente seguinte.
