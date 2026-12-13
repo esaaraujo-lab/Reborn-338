@@ -25,8 +25,10 @@ Pipeline, deterministic (no randomness anywhere):
      fundamental from normalized autocorrelation of the body/tail
      (attack skipped, low-passed per lane), nearest note, deviation
      in cents, periodicity confidence. Cached in kits/analysis.json.
-  2. Generate 48 kits: 8 styles x 6, distributed over the Camelot
-     wheel (every A key 3x, every B key 1x; minor keys predominate
+  2. Generate 96 kits: 16 styles x 6 in two waves (wave 2 styles
+     from ia-estilos, generated after wave 1 so wave-1 kits stay
+     byte-identical), distributed over the Camelot
+     wheel (every A key 6x, every B key 2x; minor keys predominate
      for techno/hard/DnB). Harmonic layout per kit, root = tonic:
      BD on the root; LT root+12; MT minor/major third or fifth above
      that; HT fifth/octave; SD/RS/CP bodies on compatible scale
@@ -232,22 +234,109 @@ STYLES = {
 STYLE_ORDER = list(STYLES)
 KITS_PER_STYLE = 6
 
+# Wave 2 (Elton, 13/12/2026 20:19: "monta mais kits com a skill de
+# musica"): 8 more styles from ia-estilos / ia-techno / ia-hard-techno /
+# ia-drum-and-bass character, 6 kits each = 48 new, 96 total. Wave 2 is
+# planned and generated AFTER wave 1 so the original 48 kits stay
+# byte-identical (same plan order, same source picks).
+WAVE2_STYLES = {
+    "deep-house": {
+        "name": "Deep House", "bpm": "118-124", "root_midi": 33,
+        "note": "warm round kick, soft clap, hats breathing; long bass notes",
+        "ideal": _ideal((0.52, 750), (0.36, 3100), (0.90, 290), (0.66, 430),
+                        (0.48, 620), (0.20, 2400), (0.50, 2700), (0.09, 8600),
+                        (0.58, 7500), (1.80, 6600), (1.10, 7200)),
+        "bonus": r"deep|round|warm|classic|909",
+        "avoid": r"schranz|hardstyle|rumble|distort|industrial|hard",
+    },
+    "tech-house": {
+        "name": "Tech House", "bpm": "122-128", "root_midi": 32,
+        "note": "tight groove kick, offbeat open hats, percussive rims",
+        "ideal": _ideal((0.40, 900), (0.34, 3500), (0.72, 330), (0.55, 470),
+                        (0.42, 680), (0.17, 2700), (0.42, 3000), (0.08, 9200),
+                        (0.46, 8200), (1.50, 7000), (0.95, 7600)),
+        "bonus": r"perc|groove|tight|909|classic",
+        "avoid": r"schranz|hardstyle|rumble|industrial",
+    },
+    "minimal": {
+        "name": "Minimal", "bpm": "122-130", "root_midi": 31,
+        "note": "sparse dub-leaning kit, few hits, lots of space and filter",
+        "ideal": _ideal((0.44, 820), (0.30, 3200), (0.85, 300), (0.62, 440),
+                        (0.46, 640), (0.16, 2600), (0.36, 2900), (0.07, 9000),
+                        (0.50, 7900), (1.70, 6800), (1.05, 7400)),
+        "bonus": r"deep|dub|round|classic|909",
+        "avoid": r"schranz|hardstyle|rumble|distort|industrial|hard",
+    },
+    "trance": {
+        "name": "Trance", "bpm": "135-145", "root_midi": 33,
+        "note": "bright driving kit for rolling offbeat bass and arpeggios",
+        "ideal": _ideal((0.40, 950), (0.36, 3800), (0.72, 330), (0.54, 480),
+                        (0.42, 700), (0.18, 2800), (0.44, 3300), (0.08, 9600),
+                        (0.48, 8600), (1.80, 7300), (1.10, 7900)),
+        "bonus": r"909|classic|bright|punchy",
+        "avoid": r"schranz|hardstyle|rumble|industrial",
+    },
+    "breakbeat": {
+        "name": "Breakbeat", "bpm": "130-140", "root_midi": 34,
+        "note": "broken-beat kit, punchy kick and snare carry the break",
+        "ideal": _ideal((0.36, 1000), (0.34, 3900), (0.68, 340), (0.52, 500),
+                        (0.40, 720), (0.16, 3000), (0.38, 3200), (0.07, 9500),
+                        (0.40, 8500), (1.40, 7200), (0.85, 7800)),
+        "bonus": r"punchy|tight|crisp|909|classic",
+        "avoid": r"schranz|rumble|hardstyle|industrial",
+    },
+    "jungle": {
+        "name": "Jungle", "bpm": "160-175", "root_midi": 34,
+        "note": "fast chopped-break kit, dry snare, short hats, deep sub space",
+        "ideal": _ideal((0.30, 1050), (0.26, 4300), (0.64, 330), (0.48, 490),
+                        (0.34, 710), (0.14, 3300), (0.28, 3700), (0.06, 10200),
+                        (0.28, 9200), (1.20, 7400), (0.65, 8300)),
+        "bonus": r"punchy|tight|dry|crisp|dnb|drum",
+        "avoid": r"schranz|rumble|hardstyle|industrial",
+    },
+    "industrial": {
+        "name": "Industrial", "bpm": "135-150", "root_midi": 29,
+        "note": "factory-metal kit, distorted kick, harsh rims and claps",
+        "ideal": _ideal((0.62, 680), (0.44, 3400), (0.86, 270), (0.66, 410),
+                        (0.48, 610), (0.26, 3000), (0.52, 3400), (0.10, 9800),
+                        (0.50, 8700), (1.90, 7400), (1.15, 8000)),
+        "bonus": r"industrial|metal|raw|distort|hard|kortex",
+        "avoid": r"hardstyle|soft|deep-house|round",
+    },
+    "hardcore": {
+        "name": "Hardcore", "bpm": "160-180", "root_midi": 28,
+        "note": "gabber-leaning saturated kick is the bass, relentless hats",
+        "ideal": _ideal((0.72, 580), (0.38, 3500), (0.78, 250), (0.58, 390),
+                        (0.44, 590), (0.22, 2900), (0.58, 3500), (0.09, 10200),
+                        (0.48, 9200), (1.60, 7700), (0.95, 8200)),
+        "bonus": r"hard|distort|raw|rumble|industrial",
+        "avoid": r"soft|round|deep-house",
+    },
+}
+WAVE2_ORDER = list(WAVE2_STYLES)
+ALL_STYLES = {**STYLES, **WAVE2_STYLES}
+ALL_STYLE_ORDER = STYLE_ORDER + WAVE2_ORDER
 
-def kit_plan():
-    """48 kits: 8 styles x 6, Camelot keys distributed over the wheel
+
+def kit_plan(styles=None, order=None):
+    """8 styles x 6, Camelot keys distributed over the wheel
     (each A key 3x, each B key 1x), assigned to styles by how close
-    the key's tonic sits to the style's preferred kick root."""
+    the key's tonic sits to the style's preferred kick root.
+    Default = wave 1; wave 2 passes its own styles/order and is
+    generated after wave 1, so wave-1 kits stay byte-identical."""
+    styles = STYLES if styles is None else styles
+    order = STYLE_ORDER if order is None else order
     # assign keys to styles: each style 6 distinct keys, each A key in
     # 3 styles, each B key in 1, minimizing |style root preference -
     # key tonic| (integer program, HiGHS via scipy; deterministic)
     from scipy.optimize import Bounds, LinearConstraint, milp
     codes = [f"{n}A" for n in range(1, 13)] + [f"{n}B" for n in range(1, 13)]
-    ns, nk = len(STYLE_ORDER), len(codes)
+    ns, nk = len(order), len(codes)
     cost = np.zeros(ns * nk)
-    for si, style in enumerate(STYLE_ORDER):
+    for si, style in enumerate(order):
         for ki, code in enumerate(codes):
             rm = root_midi_for_pc(camelot_tonic_pc(code))
-            cost[si * nk + ki] = abs(STYLES[style]["root_midi"] - rm) \
+            cost[si * nk + ki] = abs(styles[style]["root_midi"] - rm) \
                 + 0.01 * si + 0.001 * ki  # deterministic tie-break
     rows, lb, ub = [], [], []
     for si in range(ns):  # 6 kits per style
@@ -262,14 +351,14 @@ def kit_plan():
     assert res.success, res.message
     x = np.round(res.x).reshape(ns, nk)
     assigned = {}
-    for si, style in enumerate(STYLE_ORDER):
+    for si, style in enumerate(order):
         chosen = [codes[ki] for ki in range(nk) if x[si, ki] > 0.5]
         # slot order within the style: by wheel number, A before B
         chosen.sort(key=lambda c: (int(c[:-1]), c[-1]))
         for i, code in enumerate(chosen):
             assigned[(style, i)] = code
     plan = []
-    for style in STYLE_ORDER:
+    for style in order:
         for i in range(KITS_PER_STYLE):
             code = assigned[(style, i)]
             pc = camelot_tonic_pc(code)
@@ -277,18 +366,18 @@ def kit_plan():
             num = i + 1
             plan.append({
                 "id": f"{style}-{code.lower()}-{num:02d}",
-                "name": f"{STYLES[style]['name']} {code} {num:02d}",
-                "style": style, "bpm": STYLES[style]["bpm"],
+                "name": f"{styles[style]['name']} {code} {num:02d}",
+                "style": style, "bpm": styles[style]["bpm"],
                 "camelot": code, "root_midi": root,
                 "root_note": midi_name(root),
                 "root_hz": round(midi_hz(root), 2),
                 "minor": code.endswith("A"),
                 "slot": i,
-                "note": STYLES[style]["note"],
+                "note": styles[style]["note"],
             })
     # interleave styles for generation so scarce lanes spread evenly;
     # the index itself is sorted by style/slot afterwards
-    plan.sort(key=lambda k: (k["slot"], STYLE_ORDER.index(k["style"])))
+    plan.sort(key=lambda k: (k["slot"], order.index(k["style"])))
     return plan
 
 
@@ -557,7 +646,7 @@ def write_analysis(samples_repo, sources):
 
 # --------------------------------------------------------------- selection
 def style_score(style, lane, source_name, rec):
-    ideal_d, ideal_c = STYLES[style]["ideal"][lane]
+    ideal_d, ideal_c = ALL_STYLES[style]["ideal"][lane]
     d, c = rec["duration_s"], max(rec["centroid_hz"], 1)
     s = -abs(math.log2(max(d, 0.01) / ideal_d)) * 2.0
     s += -abs(math.log2(c / ideal_c)) * 1.5
@@ -565,9 +654,9 @@ def style_score(style, lane, source_name, rec):
     if rec["peak"] >= 0.999:
         s -= 0.3
     name = source_name.lower()
-    if re.search(STYLES[style]["bonus"], name):
+    if re.search(ALL_STYLES[style]["bonus"], name):
         s += 1.0
-    if re.search(STYLES[style]["avoid"], name):
+    if re.search(ALL_STYLES[style]["avoid"], name):
         s -= 1.2
     if lane == "BD":
         s += rec["low_ratio"] * 1.5
@@ -660,7 +749,7 @@ def build(samples_repo, use_cache=True):
         by_group[group].sort(key=lambda c: c["source"])
         print(f"  usable {group}: {len(by_group[group])}")
 
-    plan = kit_plan()
+    plan = kit_plan() + kit_plan(WAVE2_STYLES, WAVE2_ORDER)
     used = Counter()          # source sha256 -> times used (global)
     output_hashes = set()
     kits_out = []
@@ -688,6 +777,15 @@ def build(samples_repo, use_cache=True):
                 rec = cand["rec"]
                 s = style_score(kit["style"], lane, os.path.basename(cand["source"]), rec)
                 tune, declared = 0, False
+                if lane == "BD":
+                    # kick must sit on the kit root: only candidates
+                    # inside the fine-tune window of the target note
+                    if rec["hz"] is None:
+                        continue
+                    dev = abs((69 + 12 * math.log2(rec["hz"] / 440.0)
+                               - targets[lane]) * 100.0)
+                    if dev > TUNE_MAX_CENTS:
+                        continue
                 if lane in TONAL_LANES:
                     ps, tune, declared = pitch_score(lane, targets[lane], rec)
                     s += ps
@@ -756,7 +854,7 @@ def build(samples_repo, use_cache=True):
               "BD", entry["lanes"]["BD"]["source"].split("/")[-1],
               entry["lanes"]["BD"]["note"], entry["lanes"]["BD"]["tune_cents"])
 
-    kits_out.sort(key=lambda k: (STYLE_ORDER.index(k["style"]), k["id"].rsplit("-", 1)[-1]))
+    kits_out.sort(key=lambda k: (ALL_STYLE_ORDER.index(k["style"]), k["id"].rsplit("-", 1)[-1]))
     index = {"format": "reborn-707-kit-index", "version": 1,
              "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
              "kits": kits_out}
@@ -773,7 +871,7 @@ def update_readme(samples_repo, kits):
     text = open(path).read() if os.path.exists(path) else "# reborn-338-samples\n"
     by_style = Counter(k["style"] for k in kits)
     by_camelot = Counter(k["camelot"] for k in kits)
-    styles_line = ", ".join(f"{STYLES[s]['name']} {by_style[s]}" for s in STYLE_ORDER if by_style[s])
+    styles_line = ", ".join(f"{ALL_STYLES[s]['name']} {by_style[s]}" for s in ALL_STYLE_ORDER if by_style[s])
     camelot_line = ", ".join(f"{c}×{by_camelot[c]}" for c in
                              sorted(by_camelot, key=lambda c: (int(c[:-1]), c[-1])))
     section = f"""<!-- kits:start -->
@@ -906,11 +1004,14 @@ def selftest():
     assert camelot_for_note(5, "4A") == "4A"      # F in Fm
     assert camelot_for_note(0, "4A") == "5A"      # C = fifth, +1 wheel
     assert camelot_for_note(8, "4A") == "4B"      # Ab = relative major
-    plan = kit_plan()
-    assert len(plan) == 48
+    plan = kit_plan() + kit_plan(WAVE2_STYLES, WAVE2_ORDER)
+    assert len(plan) == 96, len(plan)
+    assert len({k["id"] for k in plan}) == 96
     cc = Counter(k["camelot"] for k in plan)
-    assert all(cc[f"{n}A"] == 3 for n in range(1, 13))
-    assert all(cc[f"{n}B"] == 1 for n in range(1, 13))
+    assert all(cc[f"{n}A"] == 6 for n in range(1, 13))
+    assert all(cc[f"{n}B"] == 2 for n in range(1, 13))
+    assert Counter(k["style"] for k in plan) == Counter(
+        {s: KITS_PER_STYLE for s in ALL_STYLE_ORDER})
     print("camelot plan:", dict(sorted(cc.items(), key=lambda kv: (int(kv[0][:-1]), kv[0][-1]))))
     for k in plan:
         print(k["id"], k["name"], k["root_note"], k["root_hz"])
