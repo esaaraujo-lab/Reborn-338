@@ -14,10 +14,16 @@ A/B variant closest on the wheel to the kit key -- same key, +/-1 on
 the wheel, or relative major/minor). Inharmonic lanes (hats, cymbals)
 record note/camelot = null plus their spectral centroid.
 
-Sources (author's own library only, never factory Ableton/Kontakt/BFD/
-Reason content): ~/workspace/src/reborn-338-samples
-  * samples/hard-techno/one-shots -- the big one-shot pool
-  * samples/<style>/one-shots     -- the per-style starter kits
+Sources (never factory Ableton/Kontakt/BFD/Reason content):
+  * author's own library: ~/workspace/src/reborn-338-samples
+    samples/hard-techno/one-shots + samples/<style>/one-shots
+  * wave 3 only, CC0 GitHub libraries audited file by file
+    (~/workspace/scratch-kits-gh): Boochi44/free-drum-samples
+    (README: CC0 1.0; some derived from Edward Loveall's TR-808
+    set, CC0) and august-byrne/phazite-sounds (LICENSE.txt:
+    CC0 1.0; sources.json provenance per sound). External
+    candidates are eligible ONLY for wave-3 styles, so waves
+    1-2 stay byte-identical; credit/license recorded per lane.
 
 Pipeline, deterministic (no randomness anywhere):
   1. Analyze every candidate sample per lane group: duration, RMS,
@@ -25,8 +31,9 @@ Pipeline, deterministic (no randomness anywhere):
      fundamental from normalized autocorrelation of the body/tail
      (attack skipped, low-passed per lane), nearest note, deviation
      in cents, periodicity confidence. Cached in kits/analysis.json.
-  2. Generate 96 kits: 16 styles x 6 in two waves (wave 2 styles
-     from ia-estilos, generated after wave 1 so wave-1 kits stay
+  2. Generate 144 kits: 24 styles x 6 in three waves (wave 2 styles
+     from ia-estilos, wave 3 other styles from CC0 GitHub libraries;
+     each wave generated after the previous so earlier kits stay
      byte-identical), distributed over the Camelot
      wheel (every A key 6x, every B key 2x; minor keys predominate
      for techno/hard/DnB). Harmonic layout per kit, root = tonic:
@@ -314,8 +321,88 @@ WAVE2_STYLES = {
     },
 }
 WAVE2_ORDER = list(WAVE2_STYLES)
-ALL_STYLES = {**STYLES, **WAVE2_STYLES}
-ALL_STYLE_ORDER = STYLE_ORDER + WAVE2_ORDER
+
+# Wave 3 (Elton, 13/12/2026 20:29: "busca biblioteca de Samples no
+# Github para os outros estilos"): 8 styles the author's pool does not
+# cover, from CC0 GitHub libraries (see docstring). Generated after
+# waves 1-2; external candidates eligible only here.
+WAVE3_STYLES = {
+    "trap": {
+        "name": "Trap", "bpm": "130-150", "root_midi": 30,
+        "note": "808 bass on the root is the bassline, crisp snare, tight hats",
+        "ideal": _ideal((0.60, 700), (0.32, 4000), (0.70, 320), (0.55, 470),
+                        (0.42, 680), (0.16, 3000), (0.40, 3300), (0.06, 10000),
+                        (0.40, 8800), (1.40, 7200), (0.85, 7900)),
+        "bonus": r"01-hard-trap|808|hard-kick|hard-snare",
+        "avoid": r"soulful|vintage|acoustic|bongo|conga",
+    },
+    "hip-hop": {
+        "name": "Hip-Hop", "bpm": "85-100", "root_midi": 32,
+        "note": "round 808 and punchy kick, snappy clap, bounce groove",
+        "ideal": _ideal((0.50, 800), (0.36, 3600), (0.75, 320), (0.58, 460),
+                        (0.44, 660), (0.18, 2800), (0.44, 3100), (0.08, 9200),
+                        (0.45, 8200), (1.50, 7000), (0.95, 7600)),
+        "bonus": r"02-bounce|bounce|808-round|punchy",
+        "avoid": r"soulful|vintage|acoustic|industrial",
+    },
+    "lo-fi": {
+        "name": "Lo-Fi", "bpm": "70-90", "root_midi": 33,
+        "note": "vinyl-warm downsampled drums, soft kick, dusty hats",
+        "ideal": _ideal((0.48, 650), (0.40, 2600), (0.85, 280), (0.65, 420),
+                        (0.50, 600), (0.22, 2200), (0.48, 2500), (0.10, 7000),
+                        (0.50, 6500), (1.70, 5800), (1.05, 6400)),
+        "bonus": r"soulful|vintage|lofi|lo-fi",
+        "avoid": r"hard-trap|electronic hard|industrial",
+    },
+    "idm-glitch": {
+        "name": "IDM Glitch", "bpm": "120-160", "root_midi": 34,
+        "note": "electronic and foley hits, metallic rims, broken accents",
+        "ideal": _ideal((0.36, 1000), (0.30, 4200), (0.62, 360), (0.50, 520),
+                        (0.38, 740), (0.14, 3400), (0.34, 3600), (0.06, 10200),
+                        (0.36, 9000), (1.30, 7600), (0.80, 8300)),
+        "bonus": r"electronic|foley|metal|tin hit|anvil|coins|latch",
+        "avoid": r"soulful|vintage|acoustic|bongo|conga",
+    },
+    "dubstep": {
+        "name": "Dubstep", "bpm": "140-150", "root_midi": 29,
+        "note": "heavy electronic kick and snare crack, sub space below",
+        "ideal": _ideal((0.55, 750), (0.40, 3800), (0.80, 300), (0.60, 450),
+                        (0.45, 650), (0.20, 2900), (0.46, 3200), (0.08, 9500),
+                        (0.48, 8500), (1.70, 7200), (1.00, 7800)),
+        "bonus": r"electronic hard|808|impact|hard-trap|snare crack",
+        "avoid": r"soulful|vintage|acoustic|soft",
+    },
+    "synthwave": {
+        "name": "Synthwave", "bpm": "100-120", "root_midi": 33,
+        "note": "analog gated-style kit, bright hats, dark cinematic drive",
+        "ideal": _ideal((0.46, 900), (0.42, 3600), (0.80, 320), (0.60, 470),
+                        (0.46, 680), (0.18, 2800), (0.52, 3200), (0.08, 9400),
+                        (0.52, 8400), (1.80, 7200), (1.05, 7800)),
+        "bonus": r"analog|808|electronic",
+        "avoid": r"soulful|vintage|acoustic|bongo|conga",
+    },
+    "latin-afro": {
+        "name": "Latin Afro", "bpm": "100-130", "root_midi": 34,
+        "note": "bongos, congas, cowbell and shaker carry the groove",
+        "ideal": _ideal((0.44, 850), (0.34, 3400), (0.70, 340), (0.55, 500),
+                        (0.42, 700), (0.16, 3000), (0.40, 3000), (0.08, 9200),
+                        (0.45, 8200), (1.50, 7000), (0.95, 7600)),
+        "bonus": r"bongo|conga|cowbell|claves|shaker|tambourine|maraca|percussion",
+        "avoid": r"hard-trap|electronic hard|industrial",
+    },
+    "acoustic-jazz": {
+        "name": "Acoustic Jazz", "bpm": "90-140", "root_midi": 35,
+        "note": "acoustic kit, ride-led, warm toms and rim side stick",
+        "ideal": _ideal((0.45, 800), (0.38, 3400), (0.90, 300), (0.70, 440),
+                        (0.55, 620), (0.18, 2700), (0.40, 2800), (0.09, 8800),
+                        (0.55, 7800), (1.90, 6800), (1.30, 7400)),
+        "bonus": r"acoustic|ride|tom floor|rim side",
+        "avoid": r"hard-trap|electronic|808|industrial",
+    },
+}
+WAVE3_ORDER = list(WAVE3_STYLES)
+ALL_STYLES = {**STYLES, **WAVE2_STYLES, **WAVE3_STYLES}
+ALL_STYLE_ORDER = STYLE_ORDER + WAVE2_ORDER + WAVE3_ORDER
 
 
 def kit_plan(styles=None, order=None):
@@ -397,7 +484,22 @@ def lane_targets(kit):
 
 # ------------------------------------------------------------------- audio
 def decode(path):
-    """WAV -> float32 stereo 44.1k, or None."""
+    """WAV/FLAC -> float32 stereo 44.1k, or None. FLAC (phazite
+    pack) is decoded with ffmpeg to raw f32le; no code from the
+    external repos is ever executed, only audio is read."""
+    if path.lower().endswith(".flac"):
+        import subprocess
+        try:
+            raw = subprocess.run(
+                ["ffmpeg", "-v", "error", "-i", path, "-f", "f32le",
+                 "-ac", "2", "-ar", str(SR), "pipe:1"],
+                capture_output=True, timeout=60, check=True).stdout
+        except Exception:
+            return None
+        a = np.frombuffer(raw, dtype="<f4").astype(np.float32)
+        if len(a) < 2:
+            return None
+        return a.reshape(-1, 2).copy()
     try:
         with wave.open(path) as w:
             n, ch, sw, fr = w.getnframes(), w.getnchannels(), w.getsampwidth(), w.getframerate()
@@ -543,6 +645,104 @@ def analyze(a, group):
 
 
 # ------------------------------------------------------------------ pools
+EXTERNAL_ROOT = os.path.join(HOME, "workspace/scratch-kits-gh")
+# source id -> (credit, license) for external CC0 candidates
+SOURCE_META = {}
+
+
+def external_candidates(pool):
+    """Add CC0 GitHub one-shots (wave-3 styles only) to the pool.
+    Mapping is by folder/filename, audited file by file: loops, FX
+    sweeps/risers and piano are excluded; only drum one-shots enter."""
+    boochi = os.path.join(EXTERNAL_ROOT, "boochi/drum-samples")
+    phazite = os.path.join(EXTERNAL_ROOT, "phazite/pack")
+    b_credit = ("Boochi44/free-drum-samples (some derived from Edward "
+                "Loveall TR-808 set), via GitHub")
+    b_license = "CC0 1.0 (repository README licensing section)"
+    p_credit = "august-byrne/phazite-sounds, via GitHub"
+    p_license = "CC0 1.0 (LICENSE.txt; provenance in pack/sources.json)"
+
+    def add(group, path, source, credit, license_):
+        if os.path.exists(path):
+            pool[group].append((path, source))
+            SOURCE_META[source] = (credit, license_)
+
+    if os.path.isdir(boochi):
+        for kit in sorted(os.listdir(boochi)):
+            base = os.path.join(boochi, kit)
+            if not os.path.isdir(base):
+                continue
+            for sub, group in (("kicks", "BD"), ("808s", "BD"),
+                               ("snares", "SD"), ("claps", "CP"),
+                               ("hi-hats", "CH"), ("open-hats", "OH")):
+                d = os.path.join(base, sub)
+                if os.path.isdir(d):
+                    for f in sorted(os.listdir(d)):
+                        if f.lower().endswith(".wav"):
+                            add(group, os.path.join(d, f),
+                                f"github:Boochi44/free-drum-samples/drum-samples/{kit}/{sub}/{f}",
+                                b_credit, b_license)
+            for sub in ("percs", "fx"):
+                d = os.path.join(base, sub)
+                if not os.path.isdir(d):
+                    continue
+                for f in sorted(os.listdir(d)):
+                    if not f.lower().endswith(".wav"):
+                        continue
+                    low = f.lower()
+                    if "tom" in low or low.startswith(("lt", "ht")):
+                        group = "TOM"
+                    elif "rim" in low or "cowbell" in low or "maraca" in low:
+                        group = "RS"
+                    elif "cymbal" in low or low.startswith("cy"):
+                        group = "CC"
+                    else:
+                        continue
+                    add(group, os.path.join(d, f),
+                        f"github:Boochi44/free-drum-samples/drum-samples/{kit}/{sub}/{f}",
+                        b_credit, b_license)
+    if os.path.isdir(phazite):
+        rules = [
+            ("808s", "BD", None), ("Drums/Kicks", "BD", None),
+            ("Drums/Snares", "SD", None), ("Drums/Claps", "CP", None),
+            ("Drums/Toms", "TOM", None),
+            ("Drums/Percussion", None, None),
+            ("Foley", "RS", r"metal|tin|anvil|coins|latch|wood knock"),
+        ]
+        for sub, group, keep in rules:
+            d = os.path.join(phazite, sub)
+            if not os.path.isdir(d):
+                continue
+            for f in sorted(os.listdir(d)):
+                if not f.lower().endswith(".flac"):
+                    continue
+                low = f.lower()
+                if keep and not re.search(keep, low):
+                    continue
+                g = group
+                if sub == "Drums/Snares" and "rim side" in low:
+                    g = "RS"
+                elif sub == "Drums/Percussion":
+                    g = "TOM" if re.search(r"bongo|conga", low) else "RS"
+                add(g, os.path.join(d, f),
+                    f"github:august-byrne/phazite-sounds/pack/{sub}/{f}",
+                    p_credit, p_license)
+        for f in sorted(os.listdir(os.path.join(phazite, "Drums/Hats"))):
+            if not f.lower().endswith(".flac") or "pedal" in f.lower():
+                continue
+            g = "OH" if "open" in f.lower() else "CH"
+            add(g, os.path.join(phazite, "Drums/Hats", f),
+                f"github:august-byrne/phazite-sounds/pack/Drums/Hats/{f}",
+                p_credit, p_license)
+        for f in sorted(os.listdir(os.path.join(phazite, "Drums/Cymbals"))):
+            if not f.lower().endswith(".flac"):
+                continue
+            g = "RC" if "ride" in f.lower() else "CC"
+            add(g, os.path.join(phazite, "Drums/Cymbals", f),
+                f"github:august-byrne/phazite-sounds/pack/Drums/Cymbals/{f}",
+                p_credit, p_license)
+
+
 def candidates(samples_repo):
     """group -> [(abs path, repo-relative source)] from the published pool."""
     pool = {g: [] for g in POOL_RE}
@@ -564,6 +764,7 @@ def candidates(samples_repo):
             if os.path.exists(p):
                 pool[GROUP[lane]].append(
                     (p, f"samples/{style}/one-shots/{lane}.wav"))
+    external_candidates(pool)
     # dedupe identical paths within a group (hard-techno starter lanes)
     for group in pool:
         seen, uniq = set(), []
@@ -723,8 +924,11 @@ def write_aiff(path, a):
     ssnd = struct.pack(">II", 0, 0) + pcm
     form_body = b"AIFF" + chunk(b"COMM", comm) + chunk(b"SSND", ssnd)
     data = b"FORM" + struct.pack(">I", len(form_body)) + form_body
-    with open(path, "wb") as f:
-        f.write(data)
+    # skip the write when identical: reruns stay cheap and earlier
+    # waves are literally untouched on disk
+    if not (os.path.exists(path) and open(path, "rb").read() == data):
+        with open(path, "wb") as f:
+            f.write(data)
     return data
 
 
@@ -744,12 +948,14 @@ def build(samples_repo, use_cache=True):
         for group, rec in entry["groups"].items():
             if usable(rec):
                 by_group[group].append({"source": source, "path": entry["_path"],
-                                        "sha256": entry["sha256"], "rec": rec})
+                                        "sha256": entry["sha256"], "rec": rec,
+                                        "external": source in SOURCE_META})
     for group in by_group:
         by_group[group].sort(key=lambda c: c["source"])
         print(f"  usable {group}: {len(by_group[group])}")
 
-    plan = kit_plan() + kit_plan(WAVE2_STYLES, WAVE2_ORDER)
+    plan = (kit_plan() + kit_plan(WAVE2_STYLES, WAVE2_ORDER)
+            + kit_plan(WAVE3_STYLES, WAVE3_ORDER))
     used = Counter()          # source sha256 -> times used (global)
     output_hashes = set()
     kits_out = []
@@ -771,11 +977,17 @@ def build(samples_repo, use_cache=True):
             lane = lane_key.rstrip("2")
             group = GROUP[lane]
             ranked = []
+            wave3 = kit["style"] in WAVE3_STYLES
             for cand in by_group[group]:
                 if cand["sha256"] in in_kit:
                     continue
+                if cand["external"] and not wave3:
+                    continue  # external CC0 pool: wave-3 styles only
                 rec = cand["rec"]
-                s = style_score(kit["style"], lane, os.path.basename(cand["source"]), rec)
+                match_name = cand["source"] if wave3 else os.path.basename(cand["source"])
+                s = style_score(kit["style"], lane, match_name, rec)
+                if wave3 and cand["external"]:
+                    s += 8.0  # new styles carry the new libraries' character
                 tune, declared = 0, False
                 if lane == "BD":
                     # kick must sit on the kit root: only candidates
@@ -840,8 +1052,14 @@ def build(samples_repo, use_cache=True):
                 "centroid_hz": rec["centroid_hz"],
                 "confidence": rec["confidence"],
                 "source": cand["source"],
-                "credit": "author sample library (Elton), via reborn-338-samples",
-                "license": "author's own library; no factory library content",
+                "credit": SOURCE_META.get(
+                    cand["source"],
+                    ("author sample library (Elton), via reborn-338-samples",
+                     "author's own library; no factory library content"))[0],
+                "license": SOURCE_META.get(
+                    cand["source"],
+                    ("author sample library (Elton), via reborn-338-samples",
+                     "author's own library; no factory library content"))[1],
             }
             if reused:
                 lane_rec["reused"] = True
@@ -879,8 +1097,12 @@ def update_readme(samples_repo, kits):
 
 `kits/` holds **{len(kits)} complete RBR 707 kits** ({styles_line}), each with
 11 lanes (BD SD LT MT HT RS CP CH OH CC RC) plus alt sounds (BD2 SD2 RS2 CP2)
-as pure AIFF 16-bit stereo 44.1 kHz, generated from the one-shot pool above by
-`tools/707-kits/build_library.py` in the Reborn 338 repo.
+as pure AIFF 16-bit stereo 44.1 kHz, generated by
+`tools/707-kits/build_library.py` in the Reborn 338 repo from the one-shot
+pool above plus, for the wave-3 styles (trap, hip-hop, lo-fi, IDM glitch,
+dubstep, synthwave, latin/afro, acoustic jazz), CC0 GitHub libraries
+Boochi44/free-drum-samples and august-byrne/phazite-sounds — credit and
+license recorded per lane in the index.
 
 Every kit is declared in the **Camelot wheel** (the circle-of-fifths
 adaptation used by Mixed In Key / Rekordbox / Serato / Traktor / VirtualDJ:
@@ -1004,12 +1226,13 @@ def selftest():
     assert camelot_for_note(5, "4A") == "4A"      # F in Fm
     assert camelot_for_note(0, "4A") == "5A"      # C = fifth, +1 wheel
     assert camelot_for_note(8, "4A") == "4B"      # Ab = relative major
-    plan = kit_plan() + kit_plan(WAVE2_STYLES, WAVE2_ORDER)
-    assert len(plan) == 96, len(plan)
-    assert len({k["id"] for k in plan}) == 96
+    plan = (kit_plan() + kit_plan(WAVE2_STYLES, WAVE2_ORDER)
+            + kit_plan(WAVE3_STYLES, WAVE3_ORDER))
+    assert len(plan) == 144, len(plan)
+    assert len({k["id"] for k in plan}) == 144
     cc = Counter(k["camelot"] for k in plan)
-    assert all(cc[f"{n}A"] == 6 for n in range(1, 13))
-    assert all(cc[f"{n}B"] == 2 for n in range(1, 13))
+    assert all(cc[f"{n}A"] == 9 for n in range(1, 13))
+    assert all(cc[f"{n}B"] == 3 for n in range(1, 13))
     assert Counter(k["style"] for k in plan) == Counter(
         {s: KITS_PER_STYLE for s in ALL_STYLE_ORDER})
     print("camelot plan:", dict(sorted(cc.items(), key=lambda kv: (int(kv[0][:-1]), kv[0][-1]))))
