@@ -28,27 +28,7 @@ use orb_cli::mods::Kit;
 
 use crate::collection::{self, Index};
 
-/// The standard mods, by INFO name (Decide D-STD-1, DECIDED by Elton on
-/// 2026-12-08: option A, the ten mods that cover the most songs of the
-/// collection that do not use the built-in kit, about 44% of them, about
-/// 38 MB in all; every one is in the `rb-mods` catalog and recrypted,
-/// checked against the live index on 2026-12-08). The four CD mods are
-/// among them under their catalog names (Pitch Black Edition 2.0 is
-/// `PBE2.rbm`, Massen's MSM 2.0 is `MSM2.rbm`, Orbit 2.0 is `Orbit2.rbm`,
-/// Metallicon+ is `Metallicon.rbm`); their short names are file names, not
-/// INFO names, and are not in the catalog.
-pub const STANDARD_MODS: [&str; 10] = [
-    "Pitch Black Edition 2.0",
-    "Massen's MSM 2.0",
-    "Orbit 2.0",
-    "AXIOM peace",
-    "Trancer",
-    "Nord Beat",
-    "Millennium",
-    "Regulation Issue",
-    "Metallicon+",
-    "Red Stripe - Drum & Bass",
-];
+pub use crate::drum_kits::STANDARD_MODS;
 
 /// The marker in the Reborn folder: the standard mods are downloaded.
 const MARKER: &str = ".standard-mods-downloaded";
@@ -248,6 +228,7 @@ impl crate::app::App {
                     }
                     match r {
                         Ok(index) => {
+                            crate::drum_kits::publish_index(&index);
                             self.mod_downloads.index = IndexState::Ready(index);
                             self.start_pending_downloads();
                         }
@@ -634,7 +615,21 @@ impl crate::app::App {
         match done.result {
             Ok(path) => {
                 self.refresh_mods();
-                if self.doc.mod_name == done.name {
+                // a kit bar choice waiting on this mod applies to its
+                // machine(s) now (Elton, 14/12)
+                if self.doc.kit_names.contains(&done.name)
+                    && self.doc.kit_names[0] != self.doc.kit_names[1]
+                {
+                    let mut kits = self.doc.kits.clone();
+                    for (m, slot) in kits.iter_mut().enumerate() {
+                        if self.doc.kit_names[m] == done.name {
+                            *slot = Kit::Mod(path.clone());
+                        }
+                    }
+                    let names = self.doc.kit_names.clone();
+                    self.apply_drum_kits(kits, names, None);
+                    self.status = Some(format!("O kit \"{}\" foi baixado e já toca.", done.name));
+                } else if self.doc.mod_name == done.name {
                     self.use_kit(Kit::Mod(path.clone()));
                     if self.doc.kit == Kit::Mod(path) {
                         self.status = Some(format!(

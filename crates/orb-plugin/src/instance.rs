@@ -244,6 +244,10 @@ pub struct Doc {
     /// The Vintage sound model (song msg 35 id 21; `None` before the first build: the song's).
     pub vintage: Option<bool>,
     pub kit: Kit,
+    /// The 909's kit when it differs from the 808's (`kit`, Elton
+    /// 14/12): `None` is the legacy single kit on both machines,
+    /// `Some(Standard)` a divergent built-in 909.
+    pub kit909: Option<Kit>,
     /// The editor's size, kept for the editor (task-201).
     pub editor_size: Option<(u32, u32)>,
     /// Whether the Standard Mapping (Remote MIDI) is on. A fresh instance
@@ -307,6 +311,7 @@ impl Default for Doc {
             patterns: Default::default(),
             vintage: None,
             kit: Kit::default(),
+            kit909: None,
             editor_size: None,
             remote_enabled: true,
             remote_channel: DEFAULT_REMOTE_CHANNEL,
@@ -794,6 +799,15 @@ struct SavedMod {
     data: String,
 }
 
+/// The 909's divergent kit in the state: `standard` true is the
+/// built-in kit, else `mod` holds the embedded mod.
+#[derive(Serialize, Deserialize)]
+struct SavedKit909 {
+    standard: bool,
+    #[serde(rename = "mod")]
+    kit: Option<SavedMod>,
+}
+
 /// One sampler lane's loaded sample, as the panel holds it.
 #[derive(Serialize, Deserialize)]
 struct SavedSample {
@@ -849,6 +863,10 @@ struct Saved {
     /// state, which loads with no pick, exactly as before.
     #[serde(default)]
     single_instance: Option<String>,
+    /// The 909's divergent kit (Elton, 14/12); absent in an old state
+    /// (the single kit plays both machines, exactly as saved).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    mod909: Option<SavedKit909>,
 }
 
 impl Doc {
@@ -881,6 +899,24 @@ impl Doc {
                     data: B64.encode(bytes.as_slice()),
                 }),
             },
+            mod909: self.kit909.as_ref().map(|k| match k {
+                Kit::Standard => SavedKit909 {
+                    standard: true,
+                    kit: None,
+                },
+                Kit::Mod {
+                    name,
+                    sha256,
+                    bytes,
+                } => SavedKit909 {
+                    standard: false,
+                    kit: Some(SavedMod {
+                        name: name.clone(),
+                        sha256: sha256.clone(),
+                        data: B64.encode(bytes.as_slice()),
+                    }),
+                },
+            }),
             editor_size: self.editor_size,
             remote_enabled: self.remote_enabled,
             remote_channel: self.remote_channel,
@@ -955,6 +991,28 @@ impl Doc {
                 }
             }
         };
+        let kit909 = match s.mod909 {
+            None => None,
+            Some(SavedKit909 { standard: true, .. }) => Some(Kit::Standard),
+            Some(SavedKit909 {
+                standard: false,
+                kit: Some(m),
+            }) => {
+                let data = bytes(&m.data)?;
+                if sha256_hex(&data) != m.sha256 {
+                    return Err(format!(
+                        "the 909 mod {:?} does not match its SHA-256",
+                        m.name
+                    ));
+                }
+                Some(Kit::Mod {
+                    name: m.name,
+                    sha256: m.sha256,
+                    bytes: Arc::new(data),
+                })
+            }
+            Some(_) => return Err("the 909 kit in the state is incomplete".into()),
+        };
         // a section's channel as the remote channel is checked by the restore, which keeps the
         // rest of the document (`OrbParams::deserialize_fields`)
         if s.samples.len() != 11 && !s.samples.is_empty() {
@@ -993,6 +1051,7 @@ impl Doc {
             patterns,
             vintage: s.vintage,
             kit,
+            kit909,
             editor_size: s.editor_size,
             remote_enabled: s.remote_enabled,
             remote_channel: s.remote_channel,
@@ -1537,15 +1596,23 @@ impl Main {
         if let Some(s) = &self.samples {
             return s.clone();
         }
-        let s = match &self.doc.kit {
+        let load = |kit: &Kit, this: &mut Self| match kit {
             Kit::Standard => rbm::standard::builtin_samples(),
             Kit::Mod { bytes, .. } => match load_kit(bytes.as_ref().clone()) {
                 Ok((_, s)) => s,
                 Err(e) => {
-                    self.last_error = Some(format!("the mod: {e}"));
+                    this.last_error = Some(format!("the mod: {e}"));
                     rbm::standard::builtin_samples()
                 }
             },
+        };
+        let a = load(&self.doc.kit.clone(), self);
+        let s = match &self.doc.kit909.clone() {
+            None => a,
+            Some(kit909) => {
+                let b = load(kit909, self);
+                Arc::new(SampleSet::composed(&a, &b))
+            }
         };
         self.samples = Some(s.clone());
         s
@@ -1655,6 +1722,7 @@ impl Main {
             song,
             vintage: None,
             kit: self.doc.kit.clone(),
+            kit909: self.doc.kit909.clone(),
             editor_size: self.doc.editor_size,
             remote_enabled: self.doc.remote_enabled,
             remote_channel: self.doc.remote_channel,
@@ -1967,6 +2035,16 @@ impl OrbParams {
     /// The instance's kit (the built-in kit or the embedded mod).
     pub fn kit(&self) -> Kit {
         self.main().doc.kit.clone()
+    }
+
+    /// The per-machine kits: index 0 the 808, 1 the 909 (the single
+    /// kit on both when no divergent assignment was made).
+    pub fn kits(&self) -> [Kit; 2] {
+        let m = self.main();
+        [
+            m.doc.kit.clone(),
+            m.doc.kit909.clone().unwrap_or_else(|| m.doc.kit.clone()),
+        ]
     }
 
     /// The song file as loaded (`None`: a new song).
@@ -2500,6 +2578,38 @@ impl OrbParams {
                 .map_err(|_| "the plugin's command queue is full".to_string())?;
         }
         m.doc.kit = kit;
+        m.doc.kit909 = None;
+        m.samples = Some(samples);
+        Ok(())
+    }
+
+    /// The 808/909 kit bars' assignment (Elton, 14/12): a mod per
+    /// machine (`None` the built-in kit), composed into one sample
+    /// set; both mods embed in the state, so a project reopens
+    /// exactly. Patterns and parameters are untouched.
+    pub fn set_drum_kits(
+        &self,
+        rbm808: Option<Vec<u8>>,
+        rbm909: Option<Vec<u8>>,
+    ) -> Result<(), String> {
+        let load = |rbm: Option<Vec<u8>>| match rbm {
+            None => Ok((Kit::Standard, rbm::standard::builtin_samples())),
+            Some(b) => load_kit(b),
+        };
+        let (kit808, a) = load(rbm808)?;
+        let (kit909, b) = load(rbm909)?;
+        let samples = if kit808 == kit909 {
+            a
+        } else {
+            Arc::new(SampleSet::composed(&a, &b))
+        };
+        let mut m = self.main();
+        if let Some(p) = &mut m.player {
+            p.set_mod(samples.clone())
+                .map_err(|_| "the plugin's command queue is full".to_string())?;
+        }
+        m.doc.kit = kit808;
+        m.doc.kit909 = Some(kit909);
         m.samples = Some(samples);
         Ok(())
     }

@@ -341,7 +341,11 @@ impl SvgSkin {
     fn paint_lcd(&self, ui: &Ui, view: &View, f: &Frame, c: &Ctl) {
         let panel = f.panel;
         let text = match c.name() {
-            "kit_name" => panel.sampler_kit_name().to_string(),
+            "kit_name" => match c.section.as_str() {
+                "tr808" => panel.drum_kit[0].clone(),
+                "tr909" => panel.drum_kit[1].clone(),
+                _ => panel.sampler_kit_name().to_string(),
+            },
             "ptn_name" => format!("Pattern {}", panel.sampler_pattern + 1),
             "bank_name" => format!("Banco {}", (b'A' + panel.sampler_bank.min(3)) as char),
             "sample_name" => {
@@ -419,12 +423,53 @@ impl SvgSkin {
     /// to the panel's first visible row. Geometry shared with the
     /// controllers' hit test ([`kit_list_window`]).
     fn paint_kit_list(&self, ui: &Ui, view: &View, f: &Frame) {
+        // the 808/909 kit list (Elton, 14/12) shares the 707's overlay
+        if let Some(machine) = f.panel.drum_kit_list {
+            let catalog =
+                crate::drum_kits::catalog_with(&[&f.panel.drum_kit[0], &f.panel.drum_kit[1]]);
+            let rows: Vec<(String, String)> = catalog
+                .iter()
+                .map(|e| (e.name.clone(), e.label.clone()))
+                .collect();
+            self.paint_kit_rows(
+                ui,
+                view,
+                &rows,
+                &f.panel.drum_kit[machine],
+                ["tr808.kit_name", "tr909.kit_name"][machine],
+                f.panel.drum_kit_list_scroll,
+            );
+            return;
+        }
         if !f.panel.sampler_kit_list {
             return;
         }
         let catalog = crate::kit_library::catalog();
+        let rows: Vec<(String, String)> = catalog
+            .iter()
+            .map(|e| (e.name.clone(), e.label.clone()))
+            .collect();
+        self.paint_kit_rows(
+            ui,
+            view,
+            &rows,
+            f.panel.sampler_kit_name(),
+            "ondamoler.kit_name",
+            f.panel.sampler_kit_list_scroll,
+        );
+    }
+
+    fn paint_kit_rows(
+        &self,
+        ui: &Ui,
+        view: &View,
+        catalog: &[(String, String)],
+        current_name: &str,
+        anchor: &str,
+        scroll: usize,
+    ) {
         let Some((x, y, w, item_h, first, visible)) =
-            kit_list_window(&self.layout, catalog.len(), f.panel.sampler_kit_list_scroll)
+            kit_list_window_at(&self.layout, catalog.len(), scroll, anchor)
         else {
             return;
         };
@@ -434,7 +479,7 @@ impl SvgSkin {
         painter.rect_filled(plate, 3.0 * view.scale, Color32::from_rgb(0xdf, 0xe0, 0xdb));
         for (row, entry) in catalog.iter().skip(first).take(visible).enumerate() {
             let r = view.rect(x, y + item_h * row as f32, w, item_h);
-            let current = f.panel.sampler_kit_name() == entry.name;
+            let current = current_name == entry.0;
             if current {
                 painter.rect_filled(r, 2.0 * view.scale, Color32::from_rgb(0x1a, 0x1a, 0x1a));
             }
@@ -445,7 +490,7 @@ impl SvgSkin {
                 egui::StrokeKind::Inside,
             );
             let galley = painter.layout(
-                entry.label.clone(),
+                entry.1.clone(),
                 egui::FontId::proportional(9.0 * view.scale),
                 if current {
                     Color32::WHITE
@@ -659,10 +704,18 @@ pub fn kit_list_window(
     total: usize,
     scroll: usize,
 ) -> Option<(f32, f32, f32, f32, usize, usize)> {
-    let lcd = layout
-        .controls
-        .iter()
-        .find(|c| c.id == "ondamoler.kit_name")?;
+    kit_list_window_at(layout, total, scroll, "ondamoler.kit_name")
+}
+
+/// [`kit_list_window`] anchored on another kit bar's LCD (the 808's
+/// or the 909's, Elton 14/12).
+pub fn kit_list_window_at(
+    layout: &Layout,
+    total: usize,
+    scroll: usize,
+    anchor: &str,
+) -> Option<(f32, f32, f32, f32, usize, usize)> {
+    let lcd = layout.controls.iter().find(|c| c.id == anchor)?;
     let item_h = 16.0;
     let w = (lcd.w + 150.0).min((layout.size.x - 8.0).max(lcd.w + 28.0));
     let x = (lcd.x - 14.0).clamp(4.0, (layout.size.x - w - 4.0).max(4.0));

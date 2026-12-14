@@ -479,6 +479,9 @@ pub enum Picked {
     Dropped(String, Vec<u8>),
     /// A menu command that waited for its mod to be read (`App::web_load_then`).
     Command(crate::menu::Cmd),
+    /// A drum kit bar choice that waited for its mod to be read:
+    /// machine (0 the 808, 1 the 909) and the mod's INFO name.
+    DrumKit(usize, String),
     /// What the status line shows while a picked folder is checked.
     Status(String),
     /// The collection index was read (the numbers of songs and mods) or not (task-174).
@@ -1638,6 +1641,7 @@ impl crate::app::App {
             Picked::LinkMod(path) => self.web_link_mod(&path),
             Picked::Popstate(link, n) => self.web_popstate(link, n),
             Picked::Command(cmd) => self.command(cmd),
+            Picked::DrumKit(machine, name) => self.apply_drum_kit(machine, &name),
             Picked::Status(s) => self.status = Some(s),
             Picked::Collection(r) => self.web_collection_read(r),
             Picked::Mod(path) => match crate::browser::ModStatus::of(&path) {

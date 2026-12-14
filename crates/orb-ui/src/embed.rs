@@ -47,6 +47,10 @@ pub struct SongView {
     pub song: Option<Vec<u8>>,
     /// The mod: `None` for the built-in kit, else its INFO name and a file that holds it.
     pub kit: Option<(String, PathBuf)>,
+    /// The per-machine kits (Elton, 14/12): index 0 the 808, 1 the
+    /// 909; `None` per machine is the built-in kit. A view that does
+    /// not set them (an old test double) shows `kit` on both.
+    pub kits: [Option<(String, PathBuf)>; 2],
     /// The four pattern arrays as the plugin holds them.
     pub patterns: [Vec<u8>; 4],
     /// The engine's values of the song (a snapshot of it).
@@ -68,6 +72,17 @@ pub trait Embed: Send {
     /// plugin keeps the mod's bytes in its state; [`SongView::kit`] names this file while the
     /// editor is open.
     fn set_mod(&mut self, file: Option<&Path>) -> Result<(), String>;
+    /// The 808/909 kit bars' assignment (Elton, 14/12): a mod file per
+    /// machine, `None` for the built-in kit. The default keeps the
+    /// single-kit behaviour: both machines on one kit is `set_mod`,
+    /// a divergent assignment is refused with the cause.
+    fn set_drum_kits(&mut self, files: [Option<&Path>; 2]) -> Result<(), String> {
+        if files[0] == files[1] {
+            self.set_mod(files[0])
+        } else {
+            Err("kits diferentes na 808 e na 909 não são suportados aqui".into())
+        }
+    }
     /// An error the plugin met on its own (a state that did not load), once.
     fn take_error(&mut self) -> Option<String> {
         None
@@ -762,12 +777,32 @@ impl App {
         }
         p.revision = Some(rev);
         let v = p.embed.view();
-        let (mod_name, kit) = match v.kit {
+        let (mod_name, kit) = match &v.kit {
             None => (STANDARD.to_string(), Kit::Standard),
-            Some((name, path)) => (name, Kit::Mod(path)),
+            Some((name, path)) => (name.clone(), Kit::Mod(path.clone())),
         };
+        let kits: [Kit; 2] = std::array::from_fn(|m| match &v.kits[m] {
+            Some((_, path)) => Kit::Mod(path.clone()),
+            None => {
+                if v.kits.iter().all(|k| k.is_none()) {
+                    kit.clone()
+                } else {
+                    Kit::Standard
+                }
+            }
+        });
+        let kit_names: [String; 2] = std::array::from_fn(|m| match &v.kits[m] {
+            Some((name, _)) => name.clone(),
+            None => {
+                if v.kits.iter().all(|k| k.is_none()) {
+                    mod_name.clone()
+                } else {
+                    STANDARD.to_string()
+                }
+            }
+        });
         // the drum samples, for the startup sound of the logo
-        let samples = match self.kit_samples(&kit) {
+        let samples = match self.composed_samples(&kits) {
             Ok(s) => s,
             Err(_) => self.samples.clone(),
         };
@@ -780,6 +815,8 @@ impl App {
             None => (rbs::Song::empty(), None),
         };
         self.doc_serial += 1;
+        self.panel.drum_kit = kit_names.clone();
+        self.panel.drum_kit_list = None;
         self.doc = Document {
             source,
             facts_1x,
@@ -787,11 +824,12 @@ impl App {
             modified: false,
             mod_name,
             kit,
+            kit_names,
+            kits,
         };
         // the plugin's rack comes with its song (the RACK chunk), like the desktop's open:
         // the next settings box carries it to the plugin's engine (VSTi parity, T9.1).
-        // The per-machine kits of an RKIT chunk do not apply here yet: the plugin plays
-        // its single kit (the host's mod), so a divergent assignment falls back to it.
+        // The per-machine kits ride in the plugin's state (Elton, 14/12).
         self.modules = crate::document::modules_of(&self.doc.source);
         #[cfg(feature = "rack-modular")]
         self.reset_next_module_id();
@@ -868,6 +906,19 @@ impl App {
         };
         match self.embed() {
             Some(e) => e.set_mod(file),
+            None => Ok(()),
+        }
+    }
+
+    /// The plugin takes the per-machine kit assignment (nothing in
+    /// the standalone app).
+    pub(crate) fn embed_drum_kits(&mut self, kits: &[Kit; 2]) -> Result<(), String> {
+        let files: [Option<&Path>; 2] = std::array::from_fn(|m| match &kits[m] {
+            Kit::Standard => None,
+            Kit::Mod(p) => Some(p.as_path()),
+        });
+        match self.embed() {
+            Some(e) => e.set_drum_kits(files),
             None => Ok(()),
         }
     }

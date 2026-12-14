@@ -558,6 +558,10 @@ impl App {
     /// the current mod and the splash picture of the mod window.
     pub fn refresh_mods(&mut self) {
         self.mod_list = Some(self.list_mods());
+        // the 808/909 kit bars list the installed mods too (Elton, 14/12)
+        if let Some(Ok(list)) = &self.mod_list {
+            crate::drum_kits::publish_local(list.iter().map(|e| e.name.clone()).collect());
+        }
         self.demo_cache = None;
         self.splash = None;
     }
@@ -725,7 +729,8 @@ impl App {
         &mut self,
         source: &rbs::Song,
         kit: Kit,
-    ) -> (Kit, Option<Arc<SampleSet>>) {
+    ) -> (Kit, Option<Arc<SampleSet>>, [Kit; 2], [String; 2]) {
+        let names = document::kit_names_of(source);
         let load = |s: &mut Self, kit: &Kit| match s.kit_samples(kit) {
             Ok(samples) => Some(samples),
             Err(e) => {
@@ -735,8 +740,13 @@ impl App {
         };
         let Some(rkit) = &source.rkit else {
             return match load(self, &kit) {
-                Some(samples) => (kit, samples),
-                None => (Kit::Standard, self.samples.clone()),
+                Some(samples) => (kit.clone(), samples, [kit.clone(), kit], names),
+                None => (
+                    Kit::Standard,
+                    self.samples.clone(),
+                    [Kit::Standard, Kit::Standard],
+                    names,
+                ),
             };
         };
         let kit808 = self.kit_for_ref(&rkit.tr808);
@@ -745,16 +755,31 @@ impl App {
             // the chunk names one kit for both machines: it is the kit that plays,
             // even when the GLOB name disagrees (a hand-made file)
             return match load(self, &kit808) {
-                Some(samples) => (kit808, samples),
-                None => (Kit::Standard, self.samples.clone()),
+                Some(samples) => (kit808.clone(), samples, [kit808.clone(), kit808], names),
+                None => (
+                    Kit::Standard,
+                    self.samples.clone(),
+                    [Kit::Standard, Kit::Standard],
+                    names,
+                ),
             };
         }
         // `load` returns `Option<Option<...>>`: the outer `None` is a load error, the
         // inner `None` is the built-in kit with no samples loaded yet.
         let (Some(Some(a)), Some(Some(b))) = (load(self, &kit808), load(self, &kit909)) else {
-            return (Kit::Standard, self.samples.clone());
+            return (
+                Kit::Standard,
+                self.samples.clone(),
+                [Kit::Standard, Kit::Standard],
+                names,
+            );
         };
-        (kit, Some(Arc::new(SampleSet::composed(&a, &b))))
+        (
+            kit,
+            Some(Arc::new(SampleSet::composed(&a, &b))),
+            [kit808, kit909],
+            names,
+        )
     }
 
     // ---- opening ------------------------------------------------------------------------
@@ -835,12 +860,12 @@ impl App {
         };
         // a mod that does not load (not recrypted, unreadable) plays the built-in kit;
         // an RKIT chunk may name a kit per machine instead of the song's single mod
-        let (kit, samples) = self.samples_for(&opened.source, kit);
+        let (kit, samples, kits, kit_names) = self.samples_for(&opened.source, kit);
         if self.is_plugin() {
             // the plugin's song (task-201): the mod first (the song is built with it), then
             // the song; the panel shows it at the next refresh, now
             let before = self.doc.kit.clone();
-            if let Err(e) = self.embed_mod(&kit) {
+            if let Err(e) = self.embed_drum_kits(&kits) {
                 self.fail(e);
             }
             let file = opened.file.clone();
@@ -914,7 +939,15 @@ impl App {
         // the song document's constructor `sub_425C4D` opens the mod, then `sub_426C67`
         // (0x425FAB for a 1.x song, 0x426400 for an RBS song): the old song was closed first
         // (the unsaved prompt is the close's), so this song is its mod's only user
-        self.settle(path, opened.source, opened.facts_1x, mod_name, kit);
+        self.settle(
+            path,
+            opened.source,
+            opened.facts_1x,
+            mod_name,
+            kit,
+            kits,
+            kit_names,
+        );
         // the GENERATE menu comes with the song: an `.rbsx`'s OGEN chunk first (its
         // settings win over the RGEN chunk), else the RGEN chunk; a song with neither
         // starts with the menu empty. The OGEN chunk's other lines stay in `ogen` for
@@ -1008,6 +1041,7 @@ impl App {
     /// The song is loaded in the player: its mod's startup sound plays when the preference is
     /// on and the kit changed (task-099), and the document is the song, not modified. The tail
     /// of [`App::adopt`] and [`App::fresh`].
+    #[allow(clippy::too_many_arguments)]
     fn settle(
         &mut self,
         path: Option<PathBuf>,
@@ -1015,6 +1049,8 @@ impl App {
         facts_1x: Option<SongFacts>,
         mod_name: String,
         kit: Kit,
+        kits: [Kit; 2],
+        kit_names: [String; 2],
     ) {
         // only a changed kit plays its sound (task-099); the first song has no previous kit
         if !self.settled || self.doc.kit != kit {
@@ -1022,6 +1058,10 @@ impl App {
         }
         self.settled = true;
         self.doc_serial += 1;
+        // the kit bars show the song's own assignment (RKIT/GLOB),
+        // never the previous song's (Elton, 14/12)
+        self.panel.drum_kit = kit_names.clone();
+        self.panel.drum_kit_list = None;
         self.doc = Document {
             source,
             facts_1x,
@@ -1029,6 +1069,8 @@ impl App {
             modified: false,
             mod_name,
             kit,
+            kit_names,
+            kits,
         };
         self.undo = None;
         self.events_seen = 0;
@@ -1087,6 +1129,8 @@ impl App {
             None,
             STANDARD.into(),
             Kit::Standard,
+            [Kit::Standard, Kit::Standard],
+            [STANDARD.into(), STANDARD.into()],
         );
     }
 
@@ -1144,7 +1188,7 @@ impl App {
         let before = link.recorded_revision();
         link.refresh_tracks();
         self.doc.modified |= link.recorded_revision() != before;
-        let mut song = document::compose(
+        let mut song = document::compose_rkit(
             &self.doc.source,
             &self.panel,
             link,
@@ -1154,6 +1198,7 @@ impl App {
             document::rgen_of(&gen_state),
             document::smpl_of(&self.panel),
             document::bcsh_of(&self.bitcrush),
+            &self.doc.kit_names,
         );
         // the `.rbsx`'s OGEN chunk: only an `.rbsx` carries it (its GENERATE settings
         // and the lines the Reborn does not own yet); an `.rbs`/`.rbse` keeps the
@@ -1689,11 +1734,129 @@ impl App {
             f.mod_ftp = self.doc.source.glob.mod_ftp.clone();
             f.mod_www = web;
         }
+        self.doc.kits = [kit.clone(), kit.clone()];
+        self.doc.kit_names = [name.clone(), name.clone()];
+        self.panel.drum_kit = [name.clone(), name.clone()];
         self.doc.kit = kit;
         if changed {
             self.doc.modified = true;
         }
         self.doc.mod_name = name;
+    }
+
+    /// A kit bar choice for one fixed machine (Elton, 14/12): that
+    /// machine takes the chosen mod's half, the other machine keeps
+    /// its kit, and patterns/mix/effects are untouched — only the
+    /// sample set sent to the player changes. A mod not installed
+    /// downloads in the background (the built-in kit plays that
+    /// machine meanwhile, with the status line saying so; the frame
+    /// applies it when it lands, `adopt_mod_download`). The choice
+    /// persists in the song's `RKIT` chunk; the GLOB name references
+    /// the 808's mod (else the 909's) so stock ReBirth opens the song
+    /// on a named mod.
+    pub fn apply_drum_kit(&mut self, machine: usize, name: &str) {
+        self.action(|s| s.apply_drum_kit_inner(machine, name));
+    }
+
+    fn apply_drum_kit_inner(&mut self, machine: usize, name: &str) {
+        // the web page: a collection mod is a lazy file, read first
+        #[cfg(target_arch = "wasm32")]
+        if name != STANDARD
+            && let Ok(Some(path)) = self.resolve_mod_file(name)
+            && orb_cli::fs::is_lazy(&path)
+        {
+            self.panel.drum_kit[machine] = name.to_string();
+            self.web_load_then(path, crate::web::Picked::DrumKit(machine, name.to_string()));
+            return;
+        }
+        let kit = self.kit_for(name);
+        let mut kits = self.doc.kits.clone();
+        kits[machine] = kit;
+        let mut names = self.doc.kit_names.clone();
+        names[machine] = name.to_string();
+        self.apply_drum_kits(kits, names, Some(machine));
+    }
+
+    /// Both machines' kits at once (a bar choice, a download landing,
+    /// a song load in the plugin): composed samples to the player,
+    /// the document and the panel in step, modified when the
+    /// assignment changed. `changed` is the machine the user chose,
+    /// for the status line.
+    pub(crate) fn apply_drum_kits(
+        &mut self,
+        kits: [Kit; 2],
+        names: [String; 2],
+        changed: Option<usize>,
+    ) {
+        let samples = match self.composed_samples(&kits) {
+            Ok(s) => s,
+            Err(e) => {
+                self.fail(e);
+                self.panel.drum_kit = self.doc.kit_names.clone();
+                return;
+            }
+        };
+        if let Err(e) = self.embed_drum_kits(&kits) {
+            self.fail(e);
+            self.panel.drum_kit = self.doc.kit_names.clone();
+            return;
+        }
+        if let Some(link) = &mut self.link
+            && let Some(samples) = samples
+        {
+            link.set_mod(samples, &mut self.panel);
+        }
+        let assignment_changed = self.doc.kit_names != names;
+        self.doc.kits = kits;
+        self.doc.kit_names = names.clone();
+        self.panel.drum_kit = names.clone();
+        // the GLOB reference for stock ReBirth: the 808's mod when it
+        // has one, else the 909's, else Standard
+        let glob = if names[0] != STANDARD {
+            0
+        } else if names[1] != STANDARD {
+            1
+        } else {
+            0
+        };
+        self.doc.mod_name = names[glob].clone();
+        self.doc.kit = self.doc.kits[glob].clone();
+        if assignment_changed {
+            self.doc.modified = true;
+        }
+        if let Some(machine) = changed {
+            let label = ["808", "909"][machine];
+            // a named kit still downloading/absent: Standard plays
+            // that machine meanwhile, and the status says so
+            self.status = Some(
+                if names[machine] != STANDARD && self.doc.kits[machine] == Kit::Standard {
+                    format!(
+                        "Kit {} na {label}: mod ausente, Standard tocando (baixando se der)",
+                        names[machine]
+                    )
+                } else {
+                    format!("Kit {} na {label}", names[machine])
+                },
+            );
+        }
+    }
+
+    /// The sample set of a per-machine assignment: each machine's
+    /// half of its kit, composed. One kit on both machines is that
+    /// kit whole.
+    pub(crate) fn composed_samples(
+        &self,
+        kits: &[Kit; 2],
+    ) -> Result<Option<Arc<SampleSet>>, String> {
+        if kits[0] == kits[1] {
+            return self.kit_samples(&kits[0]);
+        }
+        let a = self.kit_samples(&kits[0])?;
+        let b = self.kit_samples(&kits[1])?;
+        match (a, b) {
+            (Some(a), Some(b)) => Ok(Some(Arc::new(SampleSet::composed(&a, &b)))),
+            (a, b) => Ok(a.or(b)),
+        }
     }
 
     // ---- commands -----------------------------------------------------------------------

@@ -1,0 +1,228 @@
+//! The 808/909 kit catalog (Elton, 14/12): the same kit bar as the 707,
+//! on the two fixed drum machines. A drum kit is a mod: choosing one for
+//! a machine plays that mod's half of the sample set on that machine
+//! (`SampleSet::composed`), and the choice persists per machine in the
+//! song's `RKIT` chunk (the GLOB mod name keeps referencing a mod for
+//! stock ReBirth). The catalog is process-wide, like the 707 library:
+//! "Standard ReBirth" first, then every mod the app knows — the local
+//! Mods folder and the downloaded mods ([`publish_local`]), and the
+//! GitHub collection index's recrypted mods ([`publish_index`], the
+//! same index `mod_download` fetches; choosing one not installed
+//! downloads it through that path, verified by SHA-256, cached in the
+//! Reborn mods folder for offline use). A mod's style (the index's
+//! catalog style) and a Camelot code carried in its name show in the
+//! list label; nothing is invented when the index has neither.
+
+use std::sync::{OnceLock, RwLock};
+
+use orb_cli::mods::STANDARD;
+
+/// The standard mods, by INFO name (Decide D-STD-1, DECIDED by Elton on
+/// 2026-12-08: option A, the ten mods that cover the most songs of the
+/// collection that do not use the built-in kit, about 44% of them, about
+/// 38 MB in all; every one is in the `rb-mods` catalog and recrypted,
+/// checked against the live index on 2026-12-08). The four CD mods are
+/// among them under their catalog names (Pitch Black Edition 2.0 is
+/// `PBE2.rbm`, Massen's MSM 2.0 is `MSM2.rbm`, Orbit 2.0 is `Orbit2.rbm`,
+/// Metallicon+ is `Metallicon.rbm`); their short names are file names, not
+/// INFO names, and are not in the catalog.
+pub const STANDARD_MODS: [&str; 10] = [
+    "Pitch Black Edition 2.0",
+    "Massen's MSM 2.0",
+    "Orbit 2.0",
+    "AXIOM peace",
+    "Trancer",
+    "Nord Beat",
+    "Millennium",
+    "Regulation Issue",
+    "Metallicon+",
+    "Red Stripe - Drum & Bass",
+];
+
+/// One row of a drum kit bar's catalog.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DrumKitEntry {
+    /// The mod's INFO name (the kit's identity in the song), or
+    /// "Standard ReBirth" for the built-in kit.
+    pub name: String,
+    /// The list label: name, then Camelot and style when known and not
+    /// already in the name.
+    pub label: String,
+    pub style: Option<String>,
+    pub camelot: Option<String>,
+}
+
+/// A Camelot code (`1A`..`12B`) as a whole token of `name`, when the
+/// mod's name carries one (the Camelot-organized mods). Never guessed:
+/// a name without the token has no code.
+pub fn camelot_of(name: &str) -> Option<String> {
+    for token in name.split(|c: char| !c.is_ascii_alphanumeric()) {
+        let t = token.to_ascii_uppercase();
+        let (digits, letter) = t.split_at(t.len().saturating_sub(1));
+        if (letter == "A" || letter == "B")
+            && digits.parse::<u8>().is_ok_and(|n| (1..=12).contains(&n))
+            && digits.len() == t.len() - 1
+            && !digits.starts_with('0')
+        {
+            return Some(t);
+        }
+    }
+    None
+}
+
+fn entry(name: &str, style: Option<String>) -> DrumKitEntry {
+    let camelot = camelot_of(name);
+    let mut label = name.to_string();
+    for extra in [&camelot, &style].into_iter().flatten() {
+        // whole words only: "Trancer" does not already say "Trance"
+        let words = |s: &str| {
+            let flat: String = s
+                .to_lowercase()
+                .chars()
+                .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+                .collect();
+            format!(
+                " {} ",
+                flat.split_whitespace().collect::<Vec<_>>().join(" ")
+            )
+        };
+        if !extra.is_empty() && !words(&label).contains(&words(extra)) {
+            label.push_str(" · ");
+            label.push_str(extra);
+        }
+    }
+    DrumKitEntry {
+        name: name.to_string(),
+        label,
+        style,
+        camelot,
+    }
+}
+
+#[derive(Default)]
+struct State {
+    /// Mods from the GitHub collection index (name, style).
+    index: Vec<(String, Option<String>)>,
+    /// Mods installed locally (Mods folder + downloaded), by INFO name.
+    local: Vec<String>,
+}
+
+fn state() -> &'static RwLock<State> {
+    static STATE: OnceLock<RwLock<State>> = OnceLock::new();
+    STATE.get_or_init(|| RwLock::new(State::default()))
+}
+
+/// The catalog now: Standard, then every known mod once (the index's
+/// style wins), sorted by name like the Mods menu. The current kit of a
+/// song whose mod is unknown to the catalog is added by the caller
+/// ([`catalog_with`]) so the bar always shows what plays.
+pub fn catalog() -> Vec<DrumKitEntry> {
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    catalog_from(&s.index, &s.local, &[])
+}
+
+/// [`catalog`] plus `extra` names (the machines' current kits) when the
+/// catalog does not know them yet.
+pub fn catalog_with(extra: &[&str]) -> Vec<DrumKitEntry> {
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    catalog_from(&s.index, &s.local, extra)
+}
+
+fn catalog_from(
+    index: &[(String, Option<String>)],
+    local: &[String],
+    extra: &[&str],
+) -> Vec<DrumKitEntry> {
+    let mut mods: Vec<(String, Option<String>)> = Vec::new();
+    let mut push = |name: &str, style: Option<String>| {
+        if name.is_empty() || name.eq_ignore_ascii_case(STANDARD) {
+            return;
+        }
+        match mods.iter_mut().find(|(n, _)| n.eq_ignore_ascii_case(name)) {
+            Some((_, s)) => {
+                if s.is_none() {
+                    *s = style;
+                }
+            }
+            None => mods.push((name.to_string(), style)),
+        }
+    };
+    for (name, style) in index {
+        push(name, style.clone());
+    }
+    for name in local {
+        push(name, None);
+    }
+    for name in extra {
+        push(name, None);
+    }
+    // the standard mods list even before the index lands, so the bar is
+    // never just Standard on a fresh install
+    for name in STANDARD_MODS {
+        push(name, None);
+    }
+    mods.sort_by(|a, b| crate::menu::mod_name_order(&a.0, &b.0));
+    let mut out = vec![entry(STANDARD, None)];
+    out.extend(mods.into_iter().map(|(n, s)| entry(&n, s)));
+    out
+}
+
+/// The GitHub collection index landed: its recrypted mods join the
+/// catalog (only a recrypted mod plays, docs/rbm.md 12.4). Called by
+/// `mod_download` when the index is ready; the kits index itself is
+/// not touched (the 707 library's index is a different file, owned by
+/// its own front).
+pub fn publish_index(index: &crate::collection::Index) {
+    let mods: Vec<(String, Option<String>)> = index
+        .mods
+        .iter()
+        .filter(|m| m.recrypted)
+        .filter_map(|m| m.name.clone().map(|n| (n, m.style.clone())))
+        .collect();
+    let mut s = state().write().unwrap_or_else(|e| e.into_inner());
+    s.index = mods;
+}
+
+/// The locally installed mods (the Mods menu's list, refreshed by
+/// `App::refresh_mods`): their INFO names join the catalog.
+pub fn publish_local(names: Vec<String>) {
+    let mut s = state().write().unwrap_or_else(|e| e.into_inner());
+    s.local = names;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn camelot_only_when_the_name_carries_it() {
+        assert_eq!(camelot_of("Hard Techno 8A Kit").as_deref(), Some("8A"));
+        assert_eq!(camelot_of("DnB-12b").as_deref(), Some("12B"));
+        assert_eq!(camelot_of("Pitch Black Edition 2.0"), None);
+        assert_eq!(camelot_of("13A"), None);
+        assert_eq!(camelot_of("08A"), None);
+        assert_eq!(camelot_of("A"), None);
+    }
+
+    #[test]
+    fn catalog_is_standard_first_deduped_and_labelled() {
+        let index = vec![
+            (
+                "Hard Techno 8A".to_string(),
+                Some("Hard Techno".to_string()),
+            ),
+            ("Trancer".to_string(), Some("Trance".to_string())),
+        ];
+        let local = vec!["trancer".to_string(), "Meu Mod".to_string()];
+        let cat = catalog_from(&index, &local, &["Kit da Música"]);
+        assert_eq!(cat[0].name, STANDARD);
+        let names: Vec<&str> = cat.iter().map(|e| e.name.as_str()).collect();
+        assert!(names.contains(&"Meu Mod") && names.contains(&"Kit da Música"));
+        assert_eq!(names.iter().filter(|n| **n == "Trancer").count(), 1);
+        let ht = cat.iter().find(|e| e.name == "Hard Techno 8A").unwrap();
+        assert_eq!(ht.camelot.as_deref(), Some("8A"));
+        assert_eq!(ht.label, "Hard Techno 8A");
+        let tr = cat.iter().find(|e| e.name == "Trancer").unwrap();
+        assert_eq!(tr.label, "Trancer · Trance");
+    }
+}

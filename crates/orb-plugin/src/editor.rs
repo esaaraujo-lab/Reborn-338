@@ -1594,14 +1594,19 @@ impl EditorEmbed {
     /// A file holding the instance's mod: the one the editor chose, else a copy of the state's
     /// bytes in the temporary folder (the 808's mod window and Mods > Info read the file).
     fn kit_file(&self) -> Option<(String, PathBuf)> {
+        Self::kit_file_of(&self.params.kit())
+    }
+
+    fn kit_file_of(kit: &Kit) -> Option<(String, PathBuf)> {
         let Kit::Mod {
             name,
             sha256,
             bytes,
-        } = self.params.kit()
+        } = kit
         else {
             return None;
         };
+        let (name, sha256, bytes) = (name.clone(), sha256.clone(), bytes.clone());
         if let Some(p) = mod_files().get(&sha256).filter(|p| p.is_file()) {
             return Some((name, p.clone()));
         }
@@ -1688,6 +1693,7 @@ impl Embed for EditorEmbed {
         SongView {
             song: self.params.song(),
             kit: self.kit_file(),
+            kits: self.params.kits().map(|k| Self::kit_file_of(&k)),
             patterns,
             snapshot,
         }
@@ -1798,6 +1804,26 @@ impl Embed for EditorEmbed {
         let sha = instance::sha256_hex(&bytes);
         self.params.set_mod(Some(bytes))?;
         mod_files().insert(sha, path.to_path_buf());
+        Ok(())
+    }
+
+    fn set_drum_kits(&mut self, files: [Option<&std::path::Path>; 2]) -> Result<(), String> {
+        let mut bytes: [Option<Vec<u8>>; 2] = [None, None];
+        for (m, file) in files.iter().enumerate() {
+            if let Some(path) = file {
+                bytes[m] = Some(
+                    std::fs::read(path)
+                        .map_err(|e| format!("{}: cannot read: {e}", path.display()))?,
+                );
+            }
+        }
+        let [b808, b909] = bytes;
+        self.params.set_drum_kits(b808, b909)?;
+        for file in files.into_iter().flatten() {
+            if let Ok(b) = std::fs::read(file) {
+                mod_files().insert(instance::sha256_hex(&b), file.to_path_buf());
+            }
+        }
         Ok(())
     }
 

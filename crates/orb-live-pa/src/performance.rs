@@ -56,6 +56,10 @@ pub struct Instance {
     song: Option<Song>,
     source: Option<rbs::Song>,
     samples: Option<Arc<SampleSet>>,
+    /// Each machine's kit samples + name (Elton, 14/12), so a kit-bar
+    /// change on one machine recomposes with the other's half kept.
+    kit_samples: [Option<Arc<SampleSet>>; 2],
+    pub kit_names: [String; 2],
     pub loaded_generation: u32,
 }
 
@@ -71,6 +75,11 @@ impl Instance {
             song: None,
             source: None,
             samples: None,
+            kit_samples: [None, None],
+            kit_names: [
+                orb_cli::mods::STANDARD.to_string(),
+                orb_cli::mods::STANDARD.to_string(),
+            ],
             loaded_generation: 0,
         }
     }
@@ -107,6 +116,29 @@ impl Instance {
         title: String,
         catalog_path: Option<String>,
     ) -> Result<Option<String>, String> {
+        let kit_names = orb_ui::document::kit_names_of(&source);
+        self.load_kits(
+            song,
+            source,
+            samples,
+            title,
+            catalog_path,
+            kit_names,
+            [None, None],
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn load_kits(
+        &mut self,
+        song: Song,
+        source: rbs::Song,
+        samples: Option<Arc<SampleSet>>,
+        title: String,
+        catalog_path: Option<String>,
+        kit_names: [String; 2],
+        kit_samples: [Option<Arc<SampleSet>>; 2],
+    ) -> Result<Option<String>, String> {
         let Some(l) = self.link.as_mut() else {
             return Err("o áudio da performance não está ligado".into());
         };
@@ -130,6 +162,10 @@ impl Instance {
         self.song = Some(song);
         self.source = Some(source);
         self.samples = samples;
+        self.kit_names = kit_names.clone();
+        self.panel.drum_kit = kit_names;
+        self.panel.drum_kit_list = None;
+        self.kit_samples = kit_samples;
         Ok((!studio_load.skipped.is_empty()).then(|| {
             format!(
                 "707: samples ignorados ({})",
@@ -516,6 +552,32 @@ impl PerfMode {
         self.last_tempo = [0, 0];
     }
 
+    /// A kit-bar choice landed (downloaded by the app): that machine
+    /// takes the kit's half, the other keeps its own; patterns, mix
+    /// and effects untouched. `samples` is the chosen kit's whole set.
+    pub fn apply_drum_kit(
+        &mut self,
+        id: InstanceId,
+        machine: usize,
+        name: String,
+        samples: Arc<SampleSet>,
+    ) {
+        let inst = self.instance(id);
+        inst.kit_samples[machine] = Some(samples);
+        inst.kit_names[machine] = name.clone();
+        inst.panel.drum_kit[machine] = name;
+        let composed = match (&inst.kit_samples[0], &inst.kit_samples[1]) {
+            (Some(a), Some(b)) => Arc::new(SampleSet::composed(a, b)),
+            (Some(a), None) => a.clone(),
+            (None, Some(b)) => b.clone(),
+            (None, None) => return,
+        };
+        inst.samples = Some(composed.clone());
+        if let Some(link) = &mut inst.link {
+            link.set_mod(composed, &mut inst.panel);
+        }
+    }
+
     /// Load a catalog song into one instance and re-lock the sync.
     pub fn load_instance(
         &mut self,
@@ -531,12 +593,14 @@ impl PerfMode {
         let loaded_state = InstanceState::loaded(id, &loaded.song, title.clone());
         let gain = self.state.instance(id).gain;
         let warning = loaded.warning.clone();
-        let studio_warning = self.instance(id).load(
+        let studio_warning = self.instance(id).load_kits(
             loaded.song,
             loaded.source,
             loaded.samples,
             title,
             catalog_path.clone(),
+            loaded.kit_names,
+            loaded.kit_samples,
         )?;
         let mut state = loaded_state;
         state.gain = gain;
@@ -1168,7 +1232,7 @@ impl PerfMode {
             if let Some(l) = inst.link.as_mut() {
                 l.sync(&mut inst.panel);
             }
-            let (edits, loads, auditions, kits) = studio_frame_events(&mut inst.panel);
+            let (edits, loads, auditions, kits, drum_kits) = studio_frame_events(&mut inst.panel);
             for (lane, step) in auditions {
                 inst.send_extension(Command::StudioAudition {
                     lane: lane as u8,
@@ -1186,6 +1250,11 @@ impl PerfMode {
             }
             for kit in kits {
                 kit_loads.push((id, kit));
+            }
+            for (machine, name) in drum_kits {
+                // the app owns the catalog/download; it applies the
+                // kit back through `apply_drum_kit`
+                statuses.push(format!("drumkit:{}:{machine}:{name}", id.index()));
             }
         }
         for (id, kit) in kit_loads {
@@ -1620,11 +1689,14 @@ mod tests {
     fn loaded(bytes: &[u8]) -> LoadedSong {
         let source = rbs::Song::parse(bytes).expect("diag song parses");
         let song = orb_engine::load::convert(&source).expect("diag song converts");
+        let kit_names = orb_ui::document::kit_names_of(&source);
         LoadedSong {
             source,
             song,
             samples: Some(builtin_samples()),
             warning: None,
+            kit_names,
+            kit_samples: [Some(builtin_samples()), Some(builtin_samples())],
         }
     }
 

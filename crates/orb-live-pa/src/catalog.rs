@@ -188,6 +188,11 @@ pub struct LoadedSong {
     pub song: Song,
     pub samples: Option<Arc<SampleSet>>,
     pub warning: Option<String>,
+    /// The per-machine kit names the song carries (RKIT, else GLOB).
+    pub kit_names: [String; 2],
+    /// Each machine's kit samples (its half source), for a later
+    /// kit-bar change on one machine only.
+    pub kit_samples: [Option<Arc<SampleSet>>; 2],
 }
 
 /// Load a catalog song with its kit: the `.rbs` downloads and parses; the
@@ -206,79 +211,118 @@ pub async fn load_catalog_song(
         .map_err(|e| format!("{}: a música não pôde ser lida ({e})", song.path))?;
     let engine_song = orb_engine::load::convert(&rbs).map_err(|e| format!("{}: {e}", song.path))?;
     let builtin = rbm::standard::builtin_samples();
-    let mod_name = engine_song.mod_name.clone();
-    if mod_name == orb_cli::mods::STANDARD {
-        return Ok(LoadedSong {
-            source: rbs.clone(),
-            song: engine_song,
-            samples: Some(builtin),
-            warning: None,
-        });
+    // the song's own assignment manda (Elton, 14/12): RKIT per
+    // machine, else the GLOB mod on both; a missing kit falls back
+    // to Standard on that machine with a warning, never inheriting
+    // the previous song's kit
+    let kit_names = orb_ui::document::kit_names_of(&rbs);
+    let mut halves: [Option<Arc<SampleSet>>; 2] = [None, None];
+    let mut warnings: Vec<String> = Vec::new();
+    for m in 0..2 {
+        if m == 1 && kit_names[1] == kit_names[0] {
+            halves[1] = halves[0].clone();
+            continue;
+        }
+        let (samples, warning) = load_mod_kit(catalog, &kit_names[m], cache_dir, &builtin).await;
+        halves[m] = Some(samples);
+        if let Some(w) = warning {
+            warnings.push(w);
+        }
     }
-    let Some(m) = catalog.mod_for(&mod_name) else {
-        return Ok(LoadedSong {
-            source: rbs.clone(),
-            song: engine_song,
-            samples: Some(builtin),
-            warning: Some(format!(
-                "O mod \"{mod_name}\" não está no catálogo; toca o kit Standard."
-            )),
-        });
-    };
-    let cache = cache_dir.join(m.path.replace('/', "_"));
-    let samples = match download_bytes_retry(&m.url).await {
-        Ok(bytes) => {
-            // the web player has no filesystem: the mod loads from the
-            // downloaded bytes, never from a cache file. The cache
-            // write failed on every web load ("cannot cache the mod
-            // (operation not supported on this platform)") and the `?`
-            // failed the whole song — so no song with a mod ever
-            // loaded on the web, and the instance stayed empty.
-            #[cfg(target_arch = "wasm32")]
-            let loaded = {
-                let _ = cache;
-                orb_cli::render::load_mod_bytes(bytes, &builtin, &m.path)
-            };
-            #[cfg(not(target_arch = "wasm32"))]
-            let loaded = {
-                std::fs::create_dir_all(cache_dir)
-                    .and_then(|()| std::fs::write(&cache, &bytes))
-                    .map_err(|e| {
-                        format!("{}: não consegui guardar o mod em cache ({e})", m.path)
-                    })?;
-                orb_cli::render::load_mod(&cache, &builtin)
-            };
-            match loaded {
-                Ok(s) => Some(Arc::new(s)),
-                Err(orb_cli::Fail(_, m)) => {
-                    return Ok(LoadedSong {
-                        source: rbs.clone(),
-                        song: engine_song,
-                        samples: Some(builtin),
-                        warning: Some(format!(
-                            "O mod \"{mod_name}\" falhou ao carregar ({m}); toca o kit Standard."
-                        )),
-                    });
-                }
-            }
+    let samples = match (&halves[0], &halves[1]) {
+        (Some(a), Some(b)) if kit_names[0] != kit_names[1] => {
+            Some(Arc::new(SampleSet::composed(a, b)))
         }
-        Err(e) => {
-            return Ok(LoadedSong {
-                source: rbs.clone(),
-                song: engine_song,
-                samples: Some(builtin),
-                warning: Some(format!(
-                    "O mod \"{mod_name}\" falhou ao baixar ({e}); toca o kit Standard."
-                )),
-            });
-        }
+        (Some(a), _) => Some(a.clone()),
+        _ => Some(builtin),
     };
     Ok(LoadedSong {
         source: rbs.clone(),
         song: engine_song,
         samples,
-        warning: None,
+        warning: (!warnings.is_empty()).then(|| warnings.join(" ")),
+        kit_names,
+        kit_samples: halves,
     })
+}
+
+/// One machine's kit by name: Standard, or the catalog mod downloaded
+/// (cached on disk native) and loaded; any failure is the Standard
+/// kit plus a warning (the cause on screen, never a dead song).
+pub async fn load_mod_kit(
+    catalog: &Catalog,
+    mod_name: &str,
+    cache_dir: &Path,
+    builtin: &Arc<SampleSet>,
+) -> (Arc<SampleSet>, Option<String>) {
+    if mod_name == orb_cli::mods::STANDARD {
+        return (builtin.clone(), None);
+    }
+    let Some(m) = catalog.mod_for(mod_name) else {
+        return (
+            builtin.clone(),
+            Some(format!(
+                "O mod \"{mod_name}\" não está no catálogo; toca o kit Standard."
+            )),
+        );
+    };
+    let cache = cache_dir.join(m.path.replace('/', "_"));
+    match download_bytes_retry(&m.url).await {
+        Ok(bytes) => {
+            #[cfg(target_arch = "wasm32")]
+            let loaded = {
+                let _ = cache;
+                orb_cli::render::load_mod_bytes(bytes, builtin, &m.path)
+            };
+            #[cfg(not(target_arch = "wasm32"))]
+            let loaded = {
+                // cache offline: a downloaded mod is reused from disk
+                if let Ok(cached) = std::fs::read(&cache)
+                    && cached == bytes
+                {
+                    orb_cli::render::load_mod(&cache, builtin)
+                } else {
+                    match std::fs::create_dir_all(cache_dir)
+                        .and_then(|()| std::fs::write(&cache, &bytes))
+                    {
+                        Ok(()) => orb_cli::render::load_mod(&cache, builtin),
+                        Err(e) => {
+                            return (
+                                builtin.clone(),
+                                Some(format!(
+                                    "O mod \"{mod_name}\" não pôde ser guardado no cache ({e}); toca o kit Standard."
+                                )),
+                            );
+                        }
+                    }
+                }
+            };
+            match loaded {
+                Ok(s) => (Arc::new(s), None),
+                Err(orb_cli::Fail(_, e)) => (
+                    builtin.clone(),
+                    Some(format!(
+                        "O mod \"{mod_name}\" falhou ao carregar ({e}); toca o kit Standard."
+                    )),
+                ),
+            }
+        }
+        Err(e) => {
+            // offline: the cached mod, when there is one
+            #[cfg(not(target_arch = "wasm32"))]
+            if cache.is_file()
+                && let Ok(s) = orb_cli::render::load_mod(&cache, builtin)
+            {
+                return (Arc::new(s), None);
+            }
+            (
+                builtin.clone(),
+                Some(format!(
+                    "O mod \"{mod_name}\" falhou ao baixar ({e}); toca o kit Standard."
+                )),
+            )
+        }
+    }
 }
 
 /// Download bytes, retried once: the failure is usually transient (the

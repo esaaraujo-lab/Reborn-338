@@ -43,6 +43,14 @@ pub struct Document {
     pub mod_name: String,
     /// The kit that plays.
     pub kit: Kit,
+    /// The kit each fixed drum machine plays (Elton, 14/12): index 0
+    /// the 808, 1 the 909, by INFO name ("Standard ReBirth" for the
+    /// built-in kit). The song's `RKIT` chunk carries them; the GLOB
+    /// mod name (`mod_name`) references one mod for stock ReBirth.
+    pub kit_names: [String; 2],
+    /// The resolved kit file per machine (Standard when the named mod
+    /// is missing and the built-in kit plays that machine).
+    pub kits: [Kit; 2],
 }
 
 impl Document {
@@ -55,6 +63,8 @@ impl Document {
             modified: false,
             mod_name: STANDARD.into(),
             kit: Kit::Standard,
+            kit_names: [STANDARD.into(), STANDARD.into()],
+            kits: [Kit::Standard, Kit::Standard],
         }
     }
 
@@ -249,6 +259,42 @@ pub fn rkit_for_mod(mod_name: &str) -> Option<rbs::Rkit> {
     })
 }
 
+/// The `RKIT` chunk of a per-machine kit assignment: `None` when both
+/// machines play the built-in kit (no new chunk, the old song stays
+/// byte-identical); a divergent assignment writes both references.
+pub fn rkit_of(kit_names: &[String; 2]) -> Option<rbs::Rkit> {
+    if kit_names.iter().all(|n| n == STANDARD) {
+        return None;
+    }
+    let of = |n: &String| {
+        if n == STANDARD {
+            rbs::KitRef::Standard
+        } else {
+            rbs::KitRef::Mod { name: n.clone() }
+        }
+    };
+    Some(rbs::Rkit {
+        tr808: of(&kit_names[0]),
+        tr909: of(&kit_names[1]),
+    })
+}
+
+/// The kit names a song loads with: its `RKIT` chunk per machine when
+/// present, else its GLOB mod on both machines (an old song), else
+/// Standard. The song's own assignment always wins — nothing is
+/// inherited from the previously open song.
+pub fn kit_names_of(source: &rbs::Song) -> [String; 2] {
+    let name = |r: &rbs::KitRef| match r {
+        rbs::KitRef::Standard => STANDARD.to_string(),
+        rbs::KitRef::Mod { name } => name.clone(),
+        rbs::KitRef::User { dir } => dir.clone(),
+    };
+    match &source.rkit {
+        Some(rkit) => [name(&rkit.tr808), name(&rkit.tr909)],
+        None => [source.glob.mod_name.clone(), source.glob.mod_name.clone()],
+    }
+}
+
 /// The `RGEN` chunk of the GENERATE menu's settings: `None` when nothing is set, so a
 /// song without a GENERATE choice writes no new chunk.
 pub fn rgen_of(state: &crate::rgen::GenState) -> Option<rbs::Rgen> {
@@ -377,6 +423,55 @@ pub fn compose(
     rgen: Option<rbs::Rgen>,
     smpl: Option<rbs::Smpl>,
     bcsh: Option<rbs::Bcsh>,
+) -> rbs::Song {
+    compose_inner(
+        base, panel, link, mod_name, modules, dedicated, rgen, smpl, bcsh, None,
+    )
+}
+
+/// [`compose`] with the session's per-machine kit assignment written
+/// as the `RKIT` chunk exactly (Elton, 14/12): the kit bars' choice
+/// persists, divergent machines included; both Standard writes no
+/// chunk. The GLOB mod name still references a mod for stock ReBirth.
+#[allow(clippy::too_many_arguments)]
+pub fn compose_rkit(
+    base: &rbs::Song,
+    panel: &Panel,
+    link: &Link,
+    mod_name: &str,
+    modules: &[orb_engine::rack::ModuleSpec],
+    dedicated: &[(crate::rack_layout::Owner, rbs::DedicatedFx)],
+    rgen: Option<rbs::Rgen>,
+    smpl: Option<rbs::Smpl>,
+    bcsh: Option<rbs::Bcsh>,
+    kit_names: &[String; 2],
+) -> rbs::Song {
+    compose_inner(
+        base,
+        panel,
+        link,
+        mod_name,
+        modules,
+        dedicated,
+        rgen,
+        smpl,
+        bcsh,
+        Some(rkit_of(kit_names)),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn compose_inner(
+    base: &rbs::Song,
+    panel: &Panel,
+    link: &Link,
+    mod_name: &str,
+    modules: &[orb_engine::rack::ModuleSpec],
+    dedicated: &[(crate::rack_layout::Owner, rbs::DedicatedFx)],
+    rgen: Option<rbs::Rgen>,
+    smpl: Option<rbs::Smpl>,
+    bcsh: Option<rbs::Bcsh>,
+    rkit: Option<Option<rbs::Rkit>>,
 ) -> rbs::Song {
     let mut s = base.clone();
     // What the load made of the file's bytes, for a file of the current version: a controller
@@ -553,10 +648,10 @@ pub fn compose(
     // The Master Rack's bitcrusher settings ride in the `BCSH` chunk; a unit off
     // with its defaults writes no chunk.
     s.bcsh = bcsh;
-    s.rkit = if mod_name == base.glob.mod_name {
-        base.rkit.clone()
-    } else {
-        rkit_for_mod(mod_name)
+    s.rkit = match rkit {
+        Some(rkit) => rkit,
+        None if mod_name == base.glob.mod_name => base.rkit.clone(),
+        None => rkit_for_mod(mod_name),
     };
     s
 }

@@ -258,6 +258,7 @@ impl Embed for LiveOut {
         SongView {
             song: None,
             kit: None,
+            kits: [None, None],
             patterns: [
                 vec![0; 32 * 98],
                 vec![0; 32 * 98],

@@ -197,7 +197,13 @@ fn module_section(id: u32, modules: &[orb_engine::rack::ModuleSpec]) -> Option<S
 
 /// One frame of Studio panel events: (edited, lane loads, auditions,
 /// kit choices). The app sends the settings box when edited.
-pub type StudioFrameEvents = (bool, Vec<usize>, Vec<(usize, usize)>, Vec<String>);
+pub type StudioFrameEvents = (
+    bool,
+    Vec<usize>,
+    Vec<(usize, usize)>,
+    Vec<String>,
+    Vec<(usize, String)>,
+);
 
 /// One frame of Studio panel events: the 707's song events apply bar by
 /// bar, and the panel's Studio events drain into [`StudioFrameEvents`].
@@ -212,6 +218,7 @@ pub fn studio_frame_events(panel: &mut Panel) -> StudioFrameEvents {
     let mut loads: Vec<usize> = Vec::new();
     let mut auditions: Vec<(usize, usize)> = Vec::new();
     let mut kits: Vec<String> = Vec::new();
+    let mut drum_kits: Vec<(usize, String)> = Vec::new();
     let mut rest = Vec::new();
     for e in panel.events.drain(..) {
         match e {
@@ -219,11 +226,12 @@ pub fn studio_frame_events(panel: &mut Panel) -> StudioFrameEvents {
             Event::Studio(StudioUiEvent::Load { lane }) => loads.push(lane),
             Event::Studio(StudioUiEvent::Audition { lane, step }) => auditions.push((lane, step)),
             Event::Studio(StudioUiEvent::Kit { name }) => kits.push(name),
+            Event::DrumKit { machine, name } => drum_kits.push((machine, name)),
             e => rest.push(e),
         }
     }
     panel.events = rest;
-    (edits, loads, auditions, kits)
+    (edits, loads, auditions, kits, drum_kits)
 }
 
 /// Apply one live effect to an instance's panel, queueing engine commands.

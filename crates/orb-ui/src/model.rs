@@ -57,6 +57,12 @@ pub enum Event {
     /// The 3-M4T1C sampler's panel changed (not a message of the original's): the app
     /// drives the player's studio commands from its own state.
     Studio(StudioUiEvent),
+    /// A fixed drum machine's kit bar chose a kit (Elton, 14/12): machine
+    /// 0 is the 808, 1 the 909; `name` is the mod's INFO name, or
+    /// "Standard ReBirth". The app resolves/downloads the mod and plays
+    /// its half on that machine only; patterns, mix and effects are
+    /// untouched.
+    DrumKit { machine: usize, name: String },
 }
 
 /// What the 3-M4T1C row did (the fork's own instrument).
@@ -498,6 +504,15 @@ pub struct Panel {
     pub sampler_kit_list_scroll: usize,
     /// The kit list drag's sub-row remainder, in skin units (UI only).
     pub sampler_kit_list_drag: f32,
+    /// The 808/909 kit bars' kit names (Elton, 14/12): the mod each
+    /// machine plays, "Standard ReBirth" for the built-in kit. The
+    /// song's `RKIT` chunk (or its GLOB mod) sets them on load; a
+    /// choice persists there on save. Index 0 is the 808, 1 the 909.
+    pub drum_kit: [String; 2],
+    /// Which machine's kit list overlay is open (UI only).
+    pub drum_kit_list: Option<usize>,
+    pub drum_kit_list_scroll: usize,
+    pub drum_kit_list_drag: f32,
     /// The row's own PCF's pattern step (1..=25), the S·PCF plate's display.
     pub s3m_pcf_pattern: u8,
     /// The row's own delay's length in sixteenth steps (1..=16), the S·DLY plate's display.
@@ -937,6 +952,13 @@ impl Panel {
             sampler_kit_list: false,
             sampler_kit_list_scroll: 0,
             sampler_kit_list_drag: 0.0,
+            drum_kit: [
+                orb_cli::mods::STANDARD.to_string(),
+                orb_cli::mods::STANDARD.to_string(),
+            ],
+            drum_kit_list: None,
+            drum_kit_list_scroll: 0,
+            drum_kit_list_drag: 0.0,
             s3m_pcf_pattern: 25,
             s3m_delay_steps: 3,
             meters: HashMap::new(),
@@ -2191,6 +2213,34 @@ impl Panel {
             // FLIP (the ORB-338X fork's): the toggle flips, and the engine hears
             // it — though this engine has no FLIP parameter, so it sends no message.
             "tr808" | "tr909" if name == "flip" => self.flip(id),
+            // The 808/909 kit bars (Elton, 14/12), like the 707's:
+            // prev/next cycle the mod catalog, list opens the overlay.
+            "tr808" | "tr909" if name.starts_with("kit_") => {
+                let machine = usize::from(sec == "tr909");
+                match name {
+                    "kit_prev" => self.step_drum_kit(machine, -1),
+                    "kit_next" => self.step_drum_kit(machine, 1),
+                    "kit_list" => {
+                        if self.drum_kit_list == Some(machine) {
+                            self.drum_kit_list = None;
+                        } else {
+                            self.drum_kit_list = Some(machine);
+                            self.sampler_kit_list = false;
+                            let catalog = crate::drum_kits::catalog_with(&[
+                                &self.drum_kit[0],
+                                &self.drum_kit[1],
+                            ]);
+                            let cur = catalog
+                                .iter()
+                                .position(|k| k.name == self.drum_kit[machine])
+                                .unwrap_or(0);
+                            self.drum_kit_list_scroll = cur.saturating_sub(2);
+                            self.drum_kit_list_drag = 0.0;
+                        }
+                    }
+                    _ => {}
+                }
+            }
             // A FLIP face's effects lamp (the ORB-338X fork's): the lamp flips;
             // every step goes by it, but the engine has no per-step lamp, so
             // nothing is sent.
@@ -2499,6 +2549,32 @@ impl Panel {
         let n = catalog.len() as i32;
         let next = catalog[(((cur + d) % n + n) % n) as usize].name.clone();
         self.choose_sampler_kit(&next);
+    }
+
+    /// Choose a kit for a fixed drum machine (0 the 808, 1 the 909)
+    /// from the catalog: the app applies it through the DrumKit event.
+    /// Only the name changes here; no pattern, knob, mix or effect
+    /// state is touched (the preservation gate).
+    pub fn choose_drum_kit(&mut self, machine: usize, name: &str) {
+        self.drum_kit_list = None;
+        if self.drum_kit[machine] != name {
+            self.drum_kit[machine] = name.to_string();
+            self.emit(Event::DrumKit {
+                machine,
+                name: name.to_string(),
+            });
+        }
+    }
+
+    fn step_drum_kit(&mut self, machine: usize, d: i32) {
+        let catalog = crate::drum_kits::catalog_with(&[&self.drum_kit[0], &self.drum_kit[1]]);
+        let cur = catalog
+            .iter()
+            .position(|k| k.name == self.drum_kit[machine])
+            .unwrap_or(0) as i32;
+        let n = catalog.len() as i32;
+        let next = catalog[(((cur + d) % n + n) % n) as usize].name.clone();
+        self.choose_drum_kit(machine, &next);
     }
 
     fn step_sampler_pattern(&mut self, d: i32) {

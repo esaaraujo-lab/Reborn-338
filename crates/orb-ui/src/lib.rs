@@ -28,6 +28,7 @@ pub mod crash;
 pub mod default_kit;
 pub mod document;
 pub mod drum_editor;
+pub mod drum_kits;
 pub mod editor_frame;
 pub mod embed;
 pub mod error_banner;

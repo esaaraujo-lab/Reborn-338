@@ -1059,6 +1059,8 @@ impl Link {
                 )]
             }
             Event::Studio(_) => vec![],
+            // a kit choice changes samples, not the song: no message
+            Event::DrumKit { .. } => vec![],
             Event::Clear303 { synth, pattern } => {
                 let (_, plen, _) = layout(*synth);
                 let at = plen * *pattern as usize;

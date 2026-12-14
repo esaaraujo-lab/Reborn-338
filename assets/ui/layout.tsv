@@ -893,3 +893,11 @@ tr909.led_CH	tr909	mark	led909_on	435.1	585.8	5	5	slot=8 lit=led909_lit litsel=l
 tr909.led_OH	tr909	mark	led909_on	470.8	585.8	5	5	slot=9 lit=led909_lit litsel=led909_lit
 tr909.led_CC	tr909	mark	led909_on	486.5	585.8	5	5	slot=10 lit=led909_lit litsel=led909_lit
 tr909.led_RC	tr909	mark	led909_on	522.2	585.8	5	5	slot=11 lit=led909_lit litsel=led909_lit
+tr808.kit_prev	tr808	trigger	btn707_prev_rest	414	396	12	14
+tr808.kit_name	tr808	lcd	-	428	396	72	14
+tr808.kit_next	tr808	trigger	btn707_next_rest	502	396	12	14
+tr808.kit_list	tr808	trigger	btn707_list_rest	516	396	18	14
+tr909.kit_prev	tr909	trigger	btn707_prev_rest	414	511	12	14
+tr909.kit_name	tr909	lcd	-	428	511	72	14
+tr909.kit_next	tr909	trigger	btn707_next_rest	502	511	12	14
+tr909.kit_list	tr909	trigger	btn707_list_rest	516	511	18	14

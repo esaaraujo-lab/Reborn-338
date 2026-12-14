@@ -73,6 +73,8 @@ struct Args {
     audio: bool,
     /// `--kit-list`: start with the 707 kit list open (screenshots).
     kit_list: bool,
+    /// `--kit-list-808`/`--kit-list-909`: that row's kit list open.
+    drum_kit_list: Option<usize>,
     /// `--707-page N`: start on the 707's page N (0 ORG, 1 PANEL 1,
     /// 2 PANEL 2; screenshots).
     page707: Option<u8>,
@@ -116,6 +118,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
         controller_window: false,
         audio: false,
         kit_list: false,
+        drum_kit_list: None,
         page707: None,
         play: false,
         size: [PANEL_W, PANEL_H],
@@ -136,6 +139,8 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
             "--info" => r.info = true,
             "--audio" => r.audio = true,
             "--kit-list" => r.kit_list = true,
+            "--kit-list-808" => r.drum_kit_list = Some(0),
+            "--kit-list-909" => r.drum_kit_list = Some(1),
             "--707-page" => {
                 r.page707 = Some(match args.next().as_deref() {
                     Some("0") => 0,
@@ -243,6 +248,7 @@ fn main() -> eframe::Result {
         controller_window,
         audio,
         kit_list,
+        drum_kit_list,
         page707,
         play,
         size,
@@ -394,6 +400,9 @@ fn main() -> eframe::Result {
             }
             if kit_list {
                 app.panel.sampler_kit_list = true;
+            }
+            if let Some(machine) = drum_kit_list {
+                app.panel.drum_kit_list = Some(machine);
             }
             if let Some(page) = page707 {
                 app.panel.sampler_page = page;

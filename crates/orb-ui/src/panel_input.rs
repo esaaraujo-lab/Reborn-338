@@ -37,16 +37,64 @@ fn id_name(id: DeckId) -> &'static str {
 /// frame's other controls take nothing. Returns true when the input was
 /// consumed. Geometry shared with the paint (`kit_list_window`).
 pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Panel) -> bool {
+    // the 808/909 kit list (Elton, 14/12) shares the 707's overlay input
+    if let Some(machine) = panel.drum_kit_list {
+        let catalog = crate::drum_kits::catalog_with(&[&panel.drum_kit[0], &panel.drum_kit[1]]);
+        let names: Vec<String> = catalog.into_iter().map(|e| e.name).collect();
+        return kit_rows_click(
+            ui,
+            view,
+            layout,
+            panel,
+            &names,
+            ["tr808.kit_name", "tr909.kit_name"][machine],
+            true,
+            machine,
+        );
+    }
     if !panel.sampler_kit_list {
         return false;
     }
     let catalog = crate::kit_library::catalog();
+    let names: Vec<String> = catalog.into_iter().map(|e| e.name).collect();
+    kit_rows_click(
+        ui,
+        view,
+        layout,
+        panel,
+        &names,
+        "ondamoler.kit_name",
+        false,
+        0,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn kit_rows_click(
+    ui: &mut Ui,
+    view: &View,
+    layout: &Layout,
+    panel: &mut Panel,
+    catalog: &[String],
+    anchor: &str,
+    drum: bool,
+    machine: usize,
+) -> bool {
+    let scroll = if drum {
+        panel.drum_kit_list_scroll
+    } else {
+        panel.sampler_kit_list_scroll
+    };
     let Some((x, y, w, item_h, first, visible)) =
-        crate::skin::svg::kit_list_window(layout, catalog.len(), panel.sampler_kit_list_scroll)
+        crate::skin::svg::kit_list_window_at(layout, catalog.len(), scroll, anchor)
     else {
         return false;
     };
-    panel.sampler_kit_list_scroll = first;
+    if drum {
+        panel.drum_kit_list_scroll = first;
+    } else {
+        panel.sampler_kit_list_scroll = first;
+    }
     let rect = view.rect(x, y, w, item_h * visible as f32);
     // the wheel over the list scrolls it (rows, not pixels)
     let wheel = ui.input(|i| {
@@ -63,7 +111,7 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
         } else {
             rows
         };
-        scroll_kit_list(panel, catalog.len(), visible, -rows);
+        scroll_kit_rows(panel, catalog.len(), visible, -rows, drum);
         return true;
     }
     let r = ui.interact(
@@ -73,11 +121,16 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
     );
     if r.dragged() {
         // a touch drag scrolls by whole rows, the remainder kept
-        panel.sampler_kit_list_drag -= r.drag_delta().y / view.scale.max(0.1);
-        let rows = (panel.sampler_kit_list_drag / item_h).trunc() as i32;
+        let drag = if drum {
+            &mut panel.drum_kit_list_drag
+        } else {
+            &mut panel.sampler_kit_list_drag
+        };
+        *drag -= r.drag_delta().y / view.scale.max(0.1);
+        let rows = (*drag / item_h).trunc() as i32;
         if rows != 0 {
-            panel.sampler_kit_list_drag -= rows as f32 * item_h;
-            scroll_kit_list(panel, catalog.len(), visible, rows);
+            *drag -= rows as f32 * item_h;
+            scroll_kit_rows(panel, catalog.len(), visible, rows, drum);
         }
         return true;
     }
@@ -85,13 +138,17 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
         if let Some(pos) = r.interact_pointer_pos() {
             let p = view.to_panel(pos);
             let i = first + ((p.y - y) / item_h).floor().max(0.0) as usize;
-            if let Some(entry) = catalog.get(i) {
-                let name = entry.name.clone();
-                panel.choose_sampler_kit(&name);
+            if let Some(name) = catalog.get(i) {
+                let name = name.clone();
+                if drum {
+                    panel.choose_drum_kit(machine, &name);
+                } else {
+                    panel.choose_sampler_kit(&name);
+                }
                 return true;
             }
         }
-        panel.sampler_kit_list = false;
+        close_kit_rows(panel, drum);
         return true;
     }
     // a press elsewhere closes the list and takes nothing else this
@@ -109,17 +166,29 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
     let pressed_outside =
         press.is_some_and(|p| !rect.contains(p) && ui.ctx().layer_id_at(p) == Some(ui.layer_id()));
     if pressed_outside {
-        panel.sampler_kit_list = false;
+        close_kit_rows(panel, drum);
         return true;
     }
     false
 }
 
+fn close_kit_rows(panel: &mut Panel, drum: bool) {
+    if drum {
+        panel.drum_kit_list = None;
+    } else {
+        panel.sampler_kit_list = false;
+    }
+}
+
 /// Scroll the kit list by `rows` (positive: down the catalog), clamped.
-fn scroll_kit_list(panel: &mut Panel, total: usize, visible: usize, rows: i32) {
+fn scroll_kit_rows(panel: &mut Panel, total: usize, visible: usize, rows: i32, drum: bool) {
     let max = total.saturating_sub(visible) as i32;
-    panel.sampler_kit_list_scroll =
-        (panel.sampler_kit_list_scroll as i32 + rows).clamp(0, max.max(0)) as usize;
+    let scroll = if drum {
+        &mut panel.drum_kit_list_scroll
+    } else {
+        &mut panel.sampler_kit_list_scroll
+    };
+    *scroll = (*scroll as i32 + rows).clamp(0, max.max(0)) as usize;
 }
 
 pub fn deck_panel_input(
