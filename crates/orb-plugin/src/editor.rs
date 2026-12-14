@@ -1244,20 +1244,29 @@ impl PluginPort {
         }
     }
 
-    /// A Studio settings box from the panel: the Studio parameters
-    /// whose value changed since the last box are set through the
-    /// host (the preview set while the preview runs). The box itself
-    /// is not forwarded: it would replace the settings whole and
-    /// erase the host's automated values the panel does not show.
-    /// Step and pattern edits of the sampler are not parameters and
-    /// stay panel-side, as before.
+    /// A Studio settings box from the panel: the Studio and mastering
+    /// parameters whose value changed since the last box are set
+    /// through the host (the preview set while the preview runs), so a
+    /// Master window edit is recorded and saved like any other control.
+    /// The box itself is not forwarded: it would replace the settings
+    /// whole and erase the host's automated values the panel does not
+    /// show. Step and pattern edits of the sampler are not parameters
+    /// and stay panel-side, as before.
     fn studio_box(&mut self, settings: Box<orb_engine::studio::Settings>) {
         if let Some(last) = &self.last_studio {
             for (i, s) in SPECS.iter().enumerate() {
-                let Target::Studio(p) = s.target else {
-                    continue;
+                let (was, now) = match s.target {
+                    Target::Studio(p) => (p.get(last), p.get(&settings)),
+                    target => match (
+                        instance::mastering_byte(last, target),
+                        instance::mastering_byte(&settings, target),
+                    ) {
+                        (Some(was), Some(now)) => {
+                            (params::value_of(s, was), params::value_of(s, now))
+                        }
+                        _ => continue,
+                    },
                 };
-                let (was, now) = (p.get(last), p.get(&settings));
                 if was != now {
                     if self.params.previewing() {
                         let _ = self.params.set_preview_value(i, now);

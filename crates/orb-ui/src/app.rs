@@ -220,6 +220,17 @@ pub struct App {
     /// them back through [`crate::document::compose`] (`BCSH` chunk). Off by
     /// default, so an old song loads and sounds as before.
     pub bitcrush: orb_engine::bitcrush::BitcrushSettings,
+    /// The mastering suite's settings of the session: the master bus, the
+    /// machine strips and the voice strips. The settings box carries them to
+    /// the engine; the save writes them back through
+    /// [`crate::document::compose`] (`MBUS`/`MSTR`/`VSTR` chunks). All off by
+    /// default, so an old song loads and sounds as before.
+    pub master_bus: orb_engine::mastering::MasterBusSettings,
+    pub machine_strips: orb_engine::mastering::MachineStripSettings,
+    pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    /// The online library preset the master bus came from (saved in the
+    /// MBUS chunk's name); empty otherwise.
+    pub master_preset_name: String,
     /// The 303 whose GENERATE menu is open (the ORB-338X clone's RNDM button).
     /// None: no menu open.
     pub generate_open: Option<usize>,
@@ -428,6 +439,10 @@ pub struct App {
     /// exists.
     pub(crate) master_open: bool,
     pub(crate) master_serial: u32,
+    /// O download de preset online em andamento (token da biblioteca) e
+    /// o último erro dele, mostrado na janela Master em PT.
+    pub(crate) preset_download: Option<u64>,
+    pub(crate) preset_error: Option<String>,
     /// The same for the Help > Keyboard Shortcuts window (`App::key_help_ui`).
     pub(crate) key_help_open: bool,
     pub(crate) key_help_serial: u32,
@@ -565,6 +580,10 @@ impl App {
             doc: Document::new(),
             modules: Vec::new(),
             bitcrush: Default::default(),
+            master_bus: Default::default(),
+            machine_strips: Default::default(),
+            voice_strips: Default::default(),
+            master_preset_name: String::new(),
             generate_open: None,
             #[cfg(feature = "rack-modular")]
             rack_layout: Vec::new(),
@@ -671,6 +690,8 @@ impl App {
             key_help_serial: 0,
             master_open: false,
             master_serial: 0,
+            preset_download: None,
+            preset_error: None,
             plugin_usage_open: false,
             plugin_usage_serial: 0,
             routing_open: false,
@@ -1427,6 +1448,7 @@ impl App {
         // frame of a real window (standalone, web, plugin editor)
         if self.menu && !self.kit_library_off {
             crate::kit_library::ensure_index();
+            crate::preset_library::ensure_index();
             if !self.kit_index_error_shown
                 && crate::kit_library::index_error().is_some()
                 && !crate::kit_library::catalog()
@@ -1882,6 +1904,10 @@ impl App {
         crate::studio::StudioState {
             modules: self.modules.clone(),
             bitcrush: self.bitcrush,
+            master_bus: self.master_bus,
+            machine_strips: self.machine_strips,
+            voice_strips: self.voice_strips,
+            master_preset_name: self.master_preset_name.clone(),
             #[cfg(feature = "rack-modular")]
             dedicated_fx: self.dedicated_fx.clone(),
             #[cfg(not(feature = "rack-modular"))]

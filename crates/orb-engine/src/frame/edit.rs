@@ -144,6 +144,71 @@ impl Engine {
         }
     }
 
+    /// One master-bus parameter of the mastering suite (the VST3 host's
+    /// `Command::MasterBus`): param 0..46 as in
+    /// [`crate::mastering::MASTER_BUS_PARAMS`] — 0 the enable switch, 1 the
+    /// preset (a whole preset at once), 2..45 the blocks' knobs. Applied to
+    /// the frame's settings (a switch-on resets the bus), so the DAW can
+    /// automate the bus without a whole Settings box. The Studio's box is
+    /// kept in sync, so a later StudioSettings does not clobber the host's
+    /// change (the DedicatedFx pattern). Out of range, nothing.
+    pub fn master_bus_param(&mut self, param: u8, value: u8) {
+        if let Some(studio) = self.frame.studio.as_mut() {
+            crate::mastering::set_master_bus_param(&mut studio.settings.master_bus, param, value);
+        }
+        let mut s = self.frame.master_bus_settings;
+        crate::mastering::set_master_bus_param(&mut s, param, value);
+        self.frame.set_master_bus(s);
+    }
+
+    /// One machine-strip parameter of the mastering suite (the VST3 host's
+    /// `Command::MachineStrip`): machine 0..4 (303-1, 303-2,
+    /// 808, 909, sampler), param 0..13 as in
+    /// [`crate::mastering::MACHINE_STRIP_PARAMS`]. The sampler's strip lives
+    /// in the Studio, so its param is applied there; the frame's four are
+    /// applied to the frame's settings. Out of range, nothing.
+    pub fn machine_strip_param(&mut self, machine: u8, param: u8, value: u8) {
+        if machine > 4 {
+            return;
+        }
+        if let Some(studio) = self.frame.studio.as_mut() {
+            crate::mastering::set_machine_strip_param(
+                &mut studio.settings.machine_strips.strips[machine as usize],
+                param,
+                value,
+            );
+        }
+        if machine < 4 {
+            let mut s = self.frame.machine_strip_settings;
+            crate::mastering::set_machine_strip_param(
+                &mut s.strips[machine as usize],
+                param,
+                value,
+            );
+            self.frame.set_machine_strips(s);
+        }
+    }
+
+    /// One voice-strip parameter of the mastering suite (the VST3 host's
+    /// `Command::VoiceStrip`): voice 0..7 (BD/SD/CP/OH-CH
+    /// of the 808, then of the 909), param 0..7 as in
+    /// [`crate::mastering::VOICE_STRIP_PARAMS`]. Out of range, nothing.
+    pub fn voice_strip_param(&mut self, voice: u8, param: u8, value: u8) {
+        if voice > 7 {
+            return;
+        }
+        if let Some(studio) = self.frame.studio.as_mut() {
+            crate::mastering::set_voice_strip_param(
+                &mut studio.settings.voice_strips.strips[voice as usize],
+                param,
+                value,
+            );
+        }
+        let mut s = self.frame.voice_strip_settings;
+        crate::mastering::set_voice_strip_param(&mut s.strips[voice as usize], param, value);
+        self.frame.set_voice_strips(s);
+    }
+
     /// Mixer msg 147 `{c, k, v}` (0x100159DB, sender `sub_413206`): field 0 channel c's live
     /// enabled byte (0x10015A1F, the mute, no record hook); fields 1..4 its level, pan, delay send
     /// and dist switch (`+0x41..+0x44 + 6c`: slot 11's controller `5 + 6c + k`, then the record

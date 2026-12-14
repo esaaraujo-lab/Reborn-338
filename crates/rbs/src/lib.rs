@@ -1452,6 +1452,467 @@ impl Bcsh {
     }
 }
 
+/// One channel strip's settings in the fork's `MSTR`/`VSTR` chunks (the
+/// mastering suite): the strip's settings as plain values. Body per strip:
+/// `u8` enabled (0/1), `u8` eq_bypass, `u8` comp_bypass, `u8` sat_bypass,
+/// then 13 `f32` little-endian in the struct's field order: eq_hpf_hz,
+/// eq_peak1_freq_hz, eq_peak1_gain_db, eq_peak2_freq_hz,
+/// eq_peak2_gain_db, eq_shelf_gain_db, eq_lpf_hz, comp_threshold_db,
+/// comp_ratio, comp_attack_ms, comp_release_ms, sat_drive_db, sat_mix.
+/// 56 bytes per strip.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StripChunk {
+    pub enabled: bool,
+    pub eq_bypass: bool,
+    pub comp_bypass: bool,
+    pub sat_bypass: bool,
+    pub eq_hpf_hz: f32,
+    pub eq_peak1_freq_hz: f32,
+    pub eq_peak1_gain_db: f32,
+    pub eq_peak2_freq_hz: f32,
+    pub eq_peak2_gain_db: f32,
+    pub eq_shelf_gain_db: f32,
+    pub eq_lpf_hz: f32,
+    pub comp_threshold_db: f32,
+    pub comp_ratio: f32,
+    pub comp_attack_ms: f32,
+    pub comp_release_ms: f32,
+    pub sat_drive_db: f32,
+    pub sat_mix: f32,
+}
+
+impl StripChunk {
+    /// The body length of one strip.
+    pub const SIZE: usize = 56;
+
+    fn parse(body: &[u8]) -> Result<Self, Error> {
+        if body.len() != Self::SIZE {
+            return err(
+                "STRIP",
+                0,
+                format!("strip is {} bytes, want {}", body.len(), Self::SIZE),
+            );
+        }
+        let f = |off: usize| f32::from_le_bytes(body[off..off + 4].try_into().unwrap());
+        Ok(StripChunk {
+            enabled: body[0] != 0,
+            eq_bypass: body[1] != 0,
+            comp_bypass: body[2] != 0,
+            sat_bypass: body[3] != 0,
+            eq_hpf_hz: f(4),
+            eq_peak1_freq_hz: f(8),
+            eq_peak1_gain_db: f(12),
+            eq_peak2_freq_hz: f(16),
+            eq_peak2_gain_db: f(20),
+            eq_shelf_gain_db: f(24),
+            eq_lpf_hz: f(28),
+            comp_threshold_db: f(32),
+            comp_ratio: f(36),
+            comp_attack_ms: f(40),
+            comp_release_ms: f(44),
+            sat_drive_db: f(48),
+            sat_mix: f(52),
+        })
+    }
+
+    fn build(&self) -> Vec<u8> {
+        let mut out = Vec::with_capacity(Self::SIZE);
+        out.push(u8::from(self.enabled));
+        out.push(u8::from(self.eq_bypass));
+        out.push(u8::from(self.comp_bypass));
+        out.push(u8::from(self.sat_bypass));
+        for v in [
+            self.eq_hpf_hz,
+            self.eq_peak1_freq_hz,
+            self.eq_peak1_gain_db,
+            self.eq_peak2_freq_hz,
+            self.eq_peak2_gain_db,
+            self.eq_shelf_gain_db,
+            self.eq_lpf_hz,
+            self.comp_threshold_db,
+            self.comp_ratio,
+            self.comp_attack_ms,
+            self.comp_release_ms,
+            self.sat_drive_db,
+            self.sat_mix,
+        ] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        out
+    }
+}
+
+/// The master bus's settings in the fork's `MBUS` chunk (the mastering
+/// suite): the bus's settings as plain values. Body: `u16` version = 1
+/// (2 when a library preset's name rides at the end, Elton 14/12),
+/// `u8` enabled (0/1), `u8` preset (0 none, 1 HardTechno, 2 Techno,
+/// 3 DrumAndBass, 4 House, 5 Acid, 6 Hardstyle, 7 Trance, 8 Psytrance,
+/// 9 Electro, 10 Dubstep, 11 MinimalDeep, 12 MelodicTechno, 13 LiquidDnb,
+/// 14 Neurofunk), `u8` eq_bypass, `u8` glue_bypass, `u8` mb_bypass, `u8`
+/// sat_bypass, `u8` clip_bypass, `u8` img_bypass, `u8` lim_target (0 club,
+/// 1 streaming), `u8` lim_true_peak, `u8` lim_bypass, then 35 `f32`
+/// little-endian in the struct's field order: eq_hpf_hz, eq_peak_freq_hz,
+/// eq_peak_gain_db, eq_peak2_freq_hz, eq_peak2_gain_db, eq_shelf_freq_hz,
+/// eq_shelf_gain_db, glue_threshold_db, glue_ratio, glue_attack_ms,
+/// glue_release_ms, glue_makeup_db, mb_xover_low_hz, mb_xover_high_hz,
+/// mb_threshold_db[0..3], mb_ratio[0..3], mb_gain_db[0..3], mb_attack_ms,
+/// mb_release_ms, sat_drive_db, sat_mix, clip_drive_db, clip_knee_db,
+/// img_mono_hz, img_width, lim_ceiling_club_db, lim_ceiling_stream_db,
+/// lim_release_ms, lim_input_db. 153 bytes. Version 2 appends `u8`
+/// name_len + the preset's UTF-8 name (the online library's preset the
+/// values came from; the values in the chunk are what sounds — the name
+/// is only shown, never looked up). Absent, the bus is off with its
+/// defaults, as a song without one loads. A parse failure (a bad version, an
+/// unknown preset or target, trailing bytes) does not fail the song:
+/// `Song::parse` keeps the chunk as an [`Unknown`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mbus {
+    pub enabled: bool,
+    pub preset: u8,
+    pub eq_bypass: bool,
+    pub glue_bypass: bool,
+    pub mb_bypass: bool,
+    pub sat_bypass: bool,
+    pub clip_bypass: bool,
+    pub img_bypass: bool,
+    pub lim_target: u8,
+    pub lim_true_peak: bool,
+    pub lim_bypass: bool,
+    pub eq_hpf_hz: f32,
+    pub eq_peak_freq_hz: f32,
+    pub eq_peak_gain_db: f32,
+    pub eq_peak2_freq_hz: f32,
+    pub eq_peak2_gain_db: f32,
+    pub eq_shelf_freq_hz: f32,
+    pub eq_shelf_gain_db: f32,
+    pub glue_threshold_db: f32,
+    pub glue_ratio: f32,
+    pub glue_attack_ms: f32,
+    pub glue_release_ms: f32,
+    pub glue_makeup_db: f32,
+    pub mb_xover_low_hz: f32,
+    pub mb_xover_high_hz: f32,
+    pub mb_threshold_db: [f32; 3],
+    pub mb_ratio: [f32; 3],
+    pub mb_gain_db: [f32; 3],
+    pub mb_attack_ms: f32,
+    pub mb_release_ms: f32,
+    pub sat_drive_db: f32,
+    pub sat_mix: f32,
+    pub clip_drive_db: f32,
+    pub clip_knee_db: f32,
+    pub img_mono_hz: f32,
+    pub img_width: f32,
+    pub lim_ceiling_club_db: f32,
+    pub lim_ceiling_stream_db: f32,
+    pub lim_release_ms: f32,
+    pub lim_input_db: f32,
+    /// The library preset's name (version 2); empty for version 1 and
+    /// for a hand-built chain.
+    pub name: String,
+}
+
+impl Mbus {
+    /// The version written when no preset name rides in the chunk.
+    pub const VERSION: u16 = 1;
+    /// The version written with a preset name appended.
+    pub const VERSION_NAMED: u16 = 2;
+    /// The body length of version 1 (version 2 adds the name).
+    pub const SIZE: usize = 153;
+    /// The longest preset name version 2 carries, in bytes. A longer name
+    /// is an error at build (in Portuguese, the mastering UI's language)
+    /// and an unparsable chunk at parse (kept as [`Unknown`], byte for
+    /// byte) — never silently dropped from the chunk.
+    pub const MAX_NAME_BYTES: usize = 64;
+
+    fn parse(c: &RawChunk) -> Result<Self, Error> {
+        let body = c.body;
+        if body.len() < Self::SIZE {
+            return err(
+                "MBUS",
+                c.start - 8,
+                format!("chunk is {} bytes, want {}", body.len(), Self::SIZE),
+            );
+        }
+        let version = u16::from_le_bytes(body[..2].try_into().unwrap());
+        let name = match version {
+            Self::VERSION => {
+                if body.len() != Self::SIZE {
+                    return err("MBUS", c.start - 8, "trailing bytes");
+                }
+                String::new()
+            }
+            Self::VERSION_NAMED => {
+                let len = *body.get(Self::SIZE).ok_or_else(|| Error {
+                    chunk: "MBUS".into(),
+                    offset: c.start - 8,
+                    msg: "missing preset name".into(),
+                })? as usize;
+                let bytes = body
+                    .get(Self::SIZE + 1..Self::SIZE + 1 + len)
+                    .filter(|_| body.len() == Self::SIZE + 1 + len)
+                    .ok_or_else(|| Error {
+                        chunk: "MBUS".into(),
+                        offset: c.start - 8,
+                        msg: "bad preset name length".into(),
+                    })?;
+                if len > Self::MAX_NAME_BYTES {
+                    return err(
+                        "MBUS",
+                        c.start - 8,
+                        format!(
+                            "nome do preset com {len} bytes passa do limite de \
+                             {} bytes do chunk MBUS",
+                            Self::MAX_NAME_BYTES
+                        ),
+                    );
+                }
+                String::from_utf8(bytes.to_vec()).map_err(|_| Error {
+                    chunk: "MBUS".into(),
+                    offset: c.start - 8,
+                    msg: "preset name is not UTF-8".into(),
+                })?
+            }
+            _ => return err("MBUS", c.start - 8, "unsupported version"),
+        };
+        if body[3] > 14 {
+            return err("MBUS", c.start - 8, format!("unknown preset {}", body[3]));
+        }
+        if body[10] > 1 {
+            return err(
+                "MBUS",
+                c.start - 8,
+                format!("unknown lim target {}", body[10]),
+            );
+        }
+        let f = |off: usize| f32::from_le_bytes(body[off..off + 4].try_into().unwrap());
+        Ok(Mbus {
+            enabled: body[2] != 0,
+            preset: body[3],
+            eq_bypass: body[4] != 0,
+            glue_bypass: body[5] != 0,
+            mb_bypass: body[6] != 0,
+            sat_bypass: body[7] != 0,
+            clip_bypass: body[8] != 0,
+            img_bypass: body[9] != 0,
+            lim_target: body[10],
+            lim_true_peak: body[11] != 0,
+            lim_bypass: body[12] != 0,
+            eq_hpf_hz: f(13),
+            eq_peak_freq_hz: f(17),
+            eq_peak_gain_db: f(21),
+            eq_peak2_freq_hz: f(25),
+            eq_peak2_gain_db: f(29),
+            eq_shelf_freq_hz: f(33),
+            eq_shelf_gain_db: f(37),
+            glue_threshold_db: f(41),
+            glue_ratio: f(45),
+            glue_attack_ms: f(49),
+            glue_release_ms: f(53),
+            glue_makeup_db: f(57),
+            mb_xover_low_hz: f(61),
+            mb_xover_high_hz: f(65),
+            mb_threshold_db: [f(69), f(73), f(77)],
+            mb_ratio: [f(81), f(85), f(89)],
+            mb_gain_db: [f(93), f(97), f(101)],
+            mb_attack_ms: f(105),
+            mb_release_ms: f(109),
+            sat_drive_db: f(113),
+            sat_mix: f(117),
+            clip_drive_db: f(121),
+            clip_knee_db: f(125),
+            img_mono_hz: f(129),
+            img_width: f(133),
+            lim_ceiling_club_db: f(137),
+            lim_ceiling_stream_db: f(141),
+            lim_release_ms: f(145),
+            lim_input_db: f(149),
+            name,
+        })
+    }
+
+    fn build(&self) -> Result<Vec<u8>, Error> {
+        let name = self.name.trim();
+        if name.len() > Self::MAX_NAME_BYTES {
+            return err(
+                "MBUS",
+                0,
+                format!(
+                    "nome do preset \"{name}\" com {} bytes passa do limite de \
+                     {} bytes do chunk MBUS; encurte o nome",
+                    name.len(),
+                    Self::MAX_NAME_BYTES
+                ),
+            );
+        }
+        let named = !name.is_empty();
+        let mut out = Vec::with_capacity(Self::SIZE + 1 + name.len());
+        let version = if named {
+            Self::VERSION_NAMED
+        } else {
+            Self::VERSION
+        };
+        out.extend_from_slice(&version.to_le_bytes());
+        out.push(u8::from(self.enabled));
+        out.push(self.preset);
+        out.push(u8::from(self.eq_bypass));
+        out.push(u8::from(self.glue_bypass));
+        out.push(u8::from(self.mb_bypass));
+        out.push(u8::from(self.sat_bypass));
+        out.push(u8::from(self.clip_bypass));
+        out.push(u8::from(self.img_bypass));
+        out.push(self.lim_target);
+        out.push(u8::from(self.lim_true_peak));
+        out.push(u8::from(self.lim_bypass));
+        for v in [
+            self.eq_hpf_hz,
+            self.eq_peak_freq_hz,
+            self.eq_peak_gain_db,
+            self.eq_peak2_freq_hz,
+            self.eq_peak2_gain_db,
+            self.eq_shelf_freq_hz,
+            self.eq_shelf_gain_db,
+            self.glue_threshold_db,
+            self.glue_ratio,
+            self.glue_attack_ms,
+            self.glue_release_ms,
+            self.glue_makeup_db,
+            self.mb_xover_low_hz,
+            self.mb_xover_high_hz,
+        ] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in self
+            .mb_threshold_db
+            .iter()
+            .chain(self.mb_ratio.iter())
+            .chain(self.mb_gain_db.iter())
+        {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in [
+            self.mb_attack_ms,
+            self.mb_release_ms,
+            self.sat_drive_db,
+            self.sat_mix,
+            self.clip_drive_db,
+            self.clip_knee_db,
+            self.img_mono_hz,
+            self.img_width,
+            self.lim_ceiling_club_db,
+            self.lim_ceiling_stream_db,
+            self.lim_release_ms,
+            self.lim_input_db,
+        ] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        if named {
+            out.push(name.len() as u8);
+            out.extend_from_slice(name.as_bytes());
+        }
+        Ok(out)
+    }
+}
+
+/// The machine strips' settings in the fork's `MSTR` chunk (the mastering
+/// suite): five [`StripChunk`]s, one per machine (303-1, 303-2, 808, 909,
+/// sampler). Body: `u16` version = 1, then the five strips. 282 bytes.
+/// Absent, the strips are off with their defaults. A parse failure does not
+/// fail the song: `Song::parse` keeps the chunk as an [`Unknown`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mstr {
+    pub strips: [StripChunk; 5],
+}
+
+impl Mstr {
+    /// The only version written and read so far.
+    pub const VERSION: u16 = 1;
+    /// The body length of version 1.
+    pub const SIZE: usize = 282;
+
+    fn parse(c: &RawChunk) -> Result<Self, Error> {
+        let body = c.body;
+        if body.len() != Self::SIZE {
+            return err(
+                "MSTR",
+                c.start - 8,
+                format!("chunk is {} bytes, want {}", body.len(), Self::SIZE),
+            );
+        }
+        if u16::from_le_bytes(body[..2].try_into().unwrap()) != Self::VERSION {
+            return err("MSTR", c.start - 8, "unsupported version");
+        }
+        let mut strips = Vec::with_capacity(5);
+        for i in 0..5 {
+            strips.push(StripChunk::parse(
+                &body[2 + i * StripChunk::SIZE..2 + (i + 1) * StripChunk::SIZE],
+            )?);
+        }
+        Ok(Mstr {
+            strips: strips.try_into().unwrap(),
+        })
+    }
+
+    fn build(&self) -> Result<Vec<u8>, Error> {
+        let mut out = Vec::with_capacity(Self::SIZE);
+        out.extend_from_slice(&Self::VERSION.to_le_bytes());
+        for s in &self.strips {
+            out.extend_from_slice(&s.build());
+        }
+        Ok(out)
+    }
+}
+
+/// The voice strips' settings in the fork's `VSTR` chunk (the mastering
+/// suite): eight [`StripChunk`]s, one per voice (BD/SD/CP/OH-CH of the 808,
+/// then of the 909). Body: `u16` version = 1, then the eight strips.
+/// 450 bytes. Absent, the strips are off with their defaults. A parse
+/// failure does not fail the song: `Song::parse` keeps the chunk as an
+/// [`Unknown`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Vstr {
+    pub strips: [StripChunk; 8],
+}
+
+impl Vstr {
+    /// The only version written and read so far.
+    pub const VERSION: u16 = 1;
+    /// The body length of version 1.
+    pub const SIZE: usize = 450;
+
+    fn parse(c: &RawChunk) -> Result<Self, Error> {
+        let body = c.body;
+        if body.len() != Self::SIZE {
+            return err(
+                "VSTR",
+                c.start - 8,
+                format!("chunk is {} bytes, want {}", body.len(), Self::SIZE),
+            );
+        }
+        if u16::from_le_bytes(body[..2].try_into().unwrap()) != Self::VERSION {
+            return err("VSTR", c.start - 8, "unsupported version");
+        }
+        let mut strips = Vec::with_capacity(8);
+        for i in 0..8 {
+            strips.push(StripChunk::parse(
+                &body[2 + i * StripChunk::SIZE..2 + (i + 1) * StripChunk::SIZE],
+            )?);
+        }
+        Ok(Vstr {
+            strips: strips.try_into().unwrap(),
+        })
+    }
+
+    fn build(&self) -> Result<Vec<u8>, Error> {
+        let mut out = Vec::with_capacity(Self::SIZE);
+        out.extend_from_slice(&Self::VERSION.to_le_bytes());
+        for s in &self.strips {
+            out.extend_from_slice(&s.build());
+        }
+        Ok(out)
+    }
+}
+
 /// The 3-M4T1C's patterns in the `SMPL` chunk: 32 patterns of 194 bytes.
 pub const SMPL_PATTERNS_LEN: usize = 32 * 194;
 /// The 3-M4T1C's parameters in the `SMPL` chunk: the 909's 33 parameter bytes.
@@ -2065,6 +2526,15 @@ pub struct Song {
     /// The fork's `BCSH` chunk when present: the Master Rack's bitcrusher
     /// settings.
     pub bcsh: Option<Bcsh>,
+    /// The fork's `MBUS` chunk when present: the mastering suite's master
+    /// bus settings.
+    pub mbus: Option<Mbus>,
+    /// The fork's `MSTR` chunk when present: the mastering suite's machine
+    /// strips' settings.
+    pub mstr: Option<Mstr>,
+    /// The fork's `VSTR` chunk when present: the mastering suite's voice
+    /// strips' settings.
+    pub vstr: Option<Vstr>,
     pub unknown: Vec<Unknown>,
 }
 
@@ -2169,6 +2639,9 @@ impl Song {
             rgen: None,
             smpl: None,
             bcsh: None,
+            mbus: None,
+            mstr: None,
+            vstr: None,
             unknown: Vec::new(),
         }
     }
@@ -2189,6 +2662,7 @@ impl Song {
         let (mut head, mut glob, mut usri, mut devl, mut trkl) = (None, None, None, None, None);
         let (mut rkit, mut rack, mut rfxd, mut rgen, mut smpl) = (None, None, None, None, None);
         let mut bcsh = None;
+        let (mut mbus, mut mstr, mut vstr) = (None, None, None);
         let mut unknown = Vec::new();
         for (index, c) in items.iter().enumerate() {
             let dup = || err(&tag_str(&c.tag), c.start - 8, "duplicate chunk");
@@ -2214,6 +2688,9 @@ impl Song {
                 b"RGEN" if rgen.is_some() => dup()?,
                 b"SMPL" if smpl.is_some() => dup()?,
                 b"BCSH" if bcsh.is_some() => dup()?,
+                b"MBUS" if mbus.is_some() => dup()?,
+                b"MSTR" if mstr.is_some() => dup()?,
+                b"VSTR" if vstr.is_some() => dup()?,
                 b"RKIT" => match Rkit::parse(c) {
                     Ok(r) => rkit = Some(r),
                     Err(_) => keep_unknown(&mut unknown),
@@ -2236,6 +2713,18 @@ impl Song {
                 },
                 b"BCSH" => match Bcsh::parse(c) {
                     Ok(r) => bcsh = Some(r),
+                    Err(_) => keep_unknown(&mut unknown),
+                },
+                b"MBUS" => match Mbus::parse(c) {
+                    Ok(r) => mbus = Some(r),
+                    Err(_) => keep_unknown(&mut unknown),
+                },
+                b"MSTR" => match Mstr::parse(c) {
+                    Ok(r) => mstr = Some(r),
+                    Err(_) => keep_unknown(&mut unknown),
+                },
+                b"VSTR" => match Vstr::parse(c) {
+                    Ok(r) => vstr = Some(r),
                     Err(_) => keep_unknown(&mut unknown),
                 },
                 _ if is_cat(c, b"DEVL") && devl.is_some() => dup()?,
@@ -2306,6 +2795,9 @@ impl Song {
             rgen,
             smpl,
             bcsh,
+            mbus,
+            mstr,
+            vstr,
             unknown,
         })
     }
@@ -2372,6 +2864,15 @@ impl Song {
         }
         if let Some(bcsh) = &self.bcsh {
             items.push(chunk(b"BCSH", &bcsh.build()?));
+        }
+        if let Some(mbus) = &self.mbus {
+            items.push(chunk(b"MBUS", &mbus.build()?));
+        }
+        if let Some(mstr) = &self.mstr {
+            items.push(chunk(b"MSTR", &mstr.build()?));
+        }
+        if let Some(vstr) = &self.vstr {
+            items.push(chunk(b"VSTR", &vstr.build()?));
         }
         Ok(cat(container.tag(), &items))
     }
@@ -3103,6 +3604,132 @@ mod tests {
         let back = Song::parse(&bad).unwrap();
         assert_eq!(back.bcsh, None);
         assert_eq!(back.write().unwrap(), bad);
+    }
+
+    #[test]
+    fn mastering_chunks_round_trip_and_a_bad_preset_is_kept_as_unknown() {
+        let mut song = Song::empty();
+        song.mbus = Some(Mbus {
+            enabled: true,
+            preset: 1,
+            eq_bypass: false,
+            glue_bypass: true,
+            mb_bypass: false,
+            sat_bypass: false,
+            clip_bypass: false,
+            img_bypass: false,
+            lim_target: 0,
+            lim_true_peak: true,
+            lim_bypass: false,
+            eq_hpf_hz: 30.0,
+            eq_peak_freq_hz: 275.0,
+            eq_peak_gain_db: -3.0,
+            eq_peak2_freq_hz: 8000.0,
+            eq_peak2_gain_db: 0.5,
+            eq_shelf_freq_hz: 12000.0,
+            eq_shelf_gain_db: 1.0,
+            glue_threshold_db: -18.0,
+            glue_ratio: 2.0,
+            glue_attack_ms: 30.0,
+            glue_release_ms: 250.0,
+            glue_makeup_db: 2.0,
+            mb_xover_low_hz: 120.0,
+            mb_xover_high_hz: 2000.0,
+            mb_threshold_db: [-24.0, -21.0, -18.0],
+            mb_ratio: [2.0; 3],
+            mb_gain_db: [0.0; 3],
+            mb_attack_ms: 10.0,
+            mb_release_ms: 100.0,
+            sat_drive_db: 2.5,
+            sat_mix: 0.85,
+            clip_drive_db: 3.0,
+            clip_knee_db: 6.0,
+            img_mono_hz: 120.0,
+            img_width: 1.05,
+            lim_ceiling_club_db: -0.3,
+            lim_ceiling_stream_db: -1.0,
+            lim_release_ms: 100.0,
+            lim_input_db: 0.0,
+            name: "Teste Online 01".into(),
+        });
+        let strip = || StripChunk {
+            enabled: true,
+            eq_bypass: false,
+            comp_bypass: false,
+            sat_bypass: true,
+            eq_hpf_hz: 28.0,
+            eq_peak1_freq_hz: 55.0,
+            eq_peak1_gain_db: 2.5,
+            eq_peak2_freq_hz: 325.0,
+            eq_peak2_gain_db: -3.5,
+            eq_shelf_gain_db: 0.5,
+            eq_lpf_hz: 0.0,
+            comp_threshold_db: -12.0,
+            comp_ratio: 4.0,
+            comp_attack_ms: 20.0,
+            comp_release_ms: 75.0,
+            sat_drive_db: 1.5,
+            sat_mix: 0.5,
+        };
+        song.mstr = Some(Mstr {
+            strips: [strip(), strip(), strip(), strip(), strip()],
+        });
+        song.vstr = Some(Vstr {
+            strips: [
+                strip(),
+                strip(),
+                strip(),
+                strip(),
+                strip(),
+                strip(),
+                strip(),
+                strip(),
+            ],
+        });
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.mbus, song.mbus);
+        assert_eq!(back.mstr, song.mstr);
+        assert_eq!(back.vstr, song.vstr);
+        assert_eq!(back.write().unwrap(), bytes);
+        // a bad preset: the loader keeps the chunk as unknown, and the save
+        // writes it back unchanged
+        let mut bad = bytes.clone();
+        let at = bad
+            .windows(4)
+            .position(|w| w == b"MBUS")
+            .expect("an MBUS chunk")
+            + 8
+            + 3;
+        bad[at] = 99;
+        let back = Song::parse(&bad).unwrap();
+        assert_eq!(back.mbus, None);
+        assert_eq!(back.write().unwrap(), bad);
+        // a duplicate MSTR chunk is an error
+        let mut it: Vec<Vec<u8>> = items(&silent()).into_iter().map(|(_, b)| b).collect();
+        let mstr = song.mstr.as_ref().unwrap();
+        it.push(chunk(b"MSTR", &mstr.build().unwrap()));
+        it.push(chunk(b"MSTR", &mstr.build().unwrap()));
+        assert!(Song::parse(&assemble(&it)).is_err());
+        // a preset name past the 64-byte limit: building errors in
+        // Portuguese (never a silent drop of the name), and a chunk
+        // carrying one is kept as unknown, byte for byte
+        let mut long = song.clone();
+        long.mbus.as_mut().unwrap().name = "a".repeat(Mbus::MAX_NAME_BYTES + 1);
+        let err = long.write().unwrap_err();
+        assert!(err.msg.contains("passa do limite de 64 bytes"), "{err}");
+        let mut body = song.mbus.as_ref().unwrap().build().unwrap();
+        // the name length byte, then the name: stretch both past the limit
+        let name_at = Mbus::SIZE;
+        body[name_at] = (Mbus::MAX_NAME_BYTES + 1) as u8;
+        body.truncate(name_at + 1);
+        body.extend(std::iter::repeat_n(b'a', Mbus::MAX_NAME_BYTES + 1));
+        let mut it: Vec<Vec<u8>> = items(&silent()).into_iter().map(|(_, b)| b).collect();
+        it.push(chunk(b"MBUS", &body));
+        let odd = assemble(&it);
+        let back = Song::parse(&odd).unwrap();
+        assert_eq!(back.mbus, None);
+        assert_eq!(back.write().unwrap(), odd);
     }
 
     #[test]

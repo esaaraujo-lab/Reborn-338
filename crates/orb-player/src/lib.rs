@@ -366,6 +366,21 @@ pub enum Command {
     /// Mixer msg 147 `{c, k, v}` ([`Engine::mixer_channel`]): channel c's field k, 0 enabled,
     /// 1 level, 2 pan, 3 delay send, 4 dist, 5 reverb send (Reborn extension).
     MixerChannel { channel: u8, field: u8, value: u8 },
+    /// One master-bus parameter of the mastering suite (the VST3 host's
+    /// [`Command`] for the bus): param 0..46 as in
+    /// [`orb_engine::mastering::MASTER_BUS_PARAMS`] — 0 the enable switch,
+    /// 1 the preset (a whole preset at once), 2..45 the blocks' knobs. The
+    /// frame applies it to its settings (a switch-on resets the bus), so the
+    /// DAW can automate the bus without a whole Settings box.
+    MasterBus { param: u8, value: u8 },
+    /// One machine-strip parameter (the VST3 host's [`Command`] for a machine
+    /// strip): machine 0..4 (303-1, 303-2, 808, 909, sampler), param 0..13 as
+    /// in [`orb_engine::mastering::MACHINE_STRIP_PARAMS`].
+    MachineStrip { machine: u8, param: u8, value: u8 },
+    /// One voice-strip parameter (the VST3 host's [`Command`] for a voice
+    /// strip): voice 0..7 (BD/SD/CP/OH-CH of the 808, then of the 909),
+    /// param 0..7 as in [`orb_engine::mastering::VOICE_STRIP_PARAMS`].
+    VoiceStrip { voice: u8, param: u8, value: u8 },
     /// A pattern's shuffle flag (field 0) or length (1) ([`Engine::pattern_field`]: 303 sub 42,
     /// 808 59, 909 76).
     PatternField {
@@ -712,6 +727,10 @@ pub struct Snapshot {
     /// The per-channel peak-meter readings of the last block (best-of-three
     /// P0-8): 303-1, 303-2, 808, 909.
     pub channel_peak: [orb_engine::studio::meter::Reading; 4],
+    /// The master bus's LUFS meter readings (D-MST-5): momentary, short-term,
+    /// integrated, LRA, true peak, correlation, glue and limiter GR. All
+    /// silent (−inf/0) when the bus is off or has not run.
+    pub lufs: orb_engine::mastering::MasterMeter,
     /// The sampler's playing bar (0..32) and sixteenth (0..16), 0, 0 when stopped.
     pub sampler_bar: u8,
     pub sampler_step: u8,
@@ -1285,6 +1304,17 @@ impl Audio {
                 field,
                 value,
             } => self.target().mixer_channel(channel, field, value),
+            Command::MasterBus { param, value } => self.target().master_bus_param(param, value),
+            Command::MachineStrip {
+                machine,
+                param,
+                value,
+            } => self.target().machine_strip_param(machine, param, value),
+            Command::VoiceStrip {
+                voice,
+                param,
+                value,
+            } => self.target().voice_strip_param(voice, param, value),
             Command::PatternField {
                 device,
                 pattern,
@@ -1569,6 +1599,7 @@ impl Audio {
         s.crush_peak = f.crush_peak();
         s.master_peak = f.master_meter();
         s.channel_peak = f.channel_meter();
+        s.lufs = f.mastering_meter();
         s.sampler_bar = f.state.sampler_bar;
         s.sampler_step = f.state.sampler_step;
         for (p, d) in s.patterns.iter_mut().zip(&f.devices.channels) {

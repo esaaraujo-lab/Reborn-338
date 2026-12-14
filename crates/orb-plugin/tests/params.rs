@@ -110,7 +110,8 @@ fn the_mode_is_a_host_parameter_appended_after_the_released_123() {
     let p = OrbParams::new();
     assert!(p.param("g1").is_none());
     assert!(!p.ids().iter().any(|i| i == "g1"));
-    assert_eq!(COUNT, 250);
+    assert!(!include_str!("param_ids.txt").contains("g1\t"));
+    assert_eq!(COUNT, 417);
     assert_eq!(SPECS[123].target, Target::Mode);
     assert_eq!(p.ids()[123], "mode");
     assert_eq!(p.param("mode").unwrap().value(), 0, "Song by default");
@@ -119,9 +120,12 @@ fn the_mode_is_a_host_parameter_appended_after_the_released_123() {
         64,
         "the shuffle keeps its id"
     );
-    // the Studio parameters follow, sampler first, reverb last
+    // the Studio parameters follow, sampler first, reverb last of them;
+    // the mastering suite is appended after all 250 (D-MST-8)
     assert_eq!(p.ids()[124], "707p");
-    assert_eq!(p.ids()[COUNT - 1], "rv5");
+    assert_eq!(p.ids()[249], "rv5");
+    assert_eq!(p.ids()[250], "mb0");
+    assert_eq!(p.ids()[COUNT - 1], "vs7p6");
 }
 
 /// The defaults are the new song's values (`docs/song_load.md` section 4.9): a new instance's

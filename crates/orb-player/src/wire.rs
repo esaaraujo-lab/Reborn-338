@@ -376,6 +376,9 @@ mod c {
     pub const LIVE_CONTROL: u8 = 40;
     pub const STUDIO_PARAM: u8 = 41;
     pub const LIVE_HIT: u8 = 42;
+    pub const MASTER_BUS: u8 = 43;
+    pub const MACHINE_STRIP: u8 = 44;
+    pub const VOICE_STRIP: u8 = 45;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -743,6 +746,31 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
             }
             w.u8((*value).clamp(0, 127) as u8);
         }
+        Command::MasterBus { param, value } => {
+            w.u8(c::MASTER_BUS);
+            w.u8(*param);
+            w.u8(*value);
+        }
+        Command::MachineStrip {
+            machine,
+            param,
+            value,
+        } => {
+            w.u8(c::MACHINE_STRIP);
+            w.u8(*machine);
+            w.u8(*param);
+            w.u8(*value);
+        }
+        Command::VoiceStrip {
+            voice,
+            param,
+            value,
+        } => {
+            w.u8(c::VOICE_STRIP);
+            w.u8(*voice);
+            w.u8(*param);
+            w.u8(*value);
+        }
         // The module's notes as (frame, on, channel, note, velocity) per note: only
         // NoteOn/NoteOff travel, any other message is skipped (the frame is clamped
         // to the 64-frame block).
@@ -952,6 +980,20 @@ fn read_command(r: &mut Rd) -> R<Command> {
                 value: i32::from(r.u8()?),
             }
         }
+        c::MASTER_BUS => Command::MasterBus {
+            param: r.u8()?,
+            value: r.u8()?,
+        },
+        c::MACHINE_STRIP => Command::MachineStrip {
+            machine: r.u8()?,
+            param: r.u8()?,
+            value: r.u8()?,
+        },
+        c::VOICE_STRIP => Command::VoiceStrip {
+            voice: r.u8()?,
+            param: r.u8()?,
+            value: r.u8()?,
+        },
         c::MODULE_MIDI => {
             let module = r.u32()?;
             let count = r.u16()?;
@@ -1260,6 +1302,17 @@ fn write_snapshot(w: &mut W, s: &Snapshot) {
     for m in &s.channel_peak {
         write_reading(w, m);
     }
+    // The master bus's LUFS meter readings (D-MST-5), in the same order as
+    // the struct's fields.
+    let l = &s.lufs;
+    w.f64(l.momentary);
+    w.f64(l.short_term);
+    w.f64(l.integrated);
+    w.f64(l.lra);
+    w.f64(l.true_peak_db);
+    w.f64(l.correlation);
+    w.f64(l.glue_gr_db);
+    w.f64(l.limiter_gr_db);
     for p in &s.patterns {
         match p {
             None => w.u8(0),
@@ -1319,6 +1372,16 @@ fn read_snapshot(r: &mut Rd) -> R<Snapshot> {
     for m in &mut s.channel_peak {
         *m = read_reading(r)?;
     }
+    s.lufs = orb_engine::mastering::MasterMeter {
+        momentary: r.f64()?,
+        short_term: r.f64()?,
+        integrated: r.f64()?,
+        lra: r.f64()?,
+        true_peak_db: r.f64()?,
+        correlation: r.f64()?,
+        glue_gr_db: r.f64()?,
+        limiter_gr_db: r.f64()?,
+    };
     for p in &mut s.patterns {
         *p = match r.u8()? {
             0 => None,
@@ -1600,6 +1663,17 @@ mod tests {
                 bytes: [9; 12],
             },
             Command::PreviewStop,
+            Command::MasterBus { param: 1, value: 3 },
+            Command::MachineStrip {
+                machine: 2,
+                param: 5,
+                value: 64,
+            },
+            Command::VoiceStrip {
+                voice: 4,
+                param: 2,
+                value: 90,
+            },
         ];
         for c in all {
             let mut a = W::default();
@@ -1826,6 +1900,16 @@ mod tests {
                 reading(0.125, 0.5, false),
                 reading(2.0, 2.0, true),
             ],
+            lufs: orb_engine::mastering::MasterMeter {
+                momentary: -6.5,
+                short_term: -7.0,
+                integrated: -8.25,
+                lra: 3.5,
+                true_peak_db: -0.3,
+                correlation: 0.85,
+                glue_gr_db: -2.0,
+                limiter_gr_db: -1.5,
+            },
             patterns: [None, Some(0), Some(31), Some(7)],
             gate_closed: [true, false, true, false],
             faulted_calls: 2,
