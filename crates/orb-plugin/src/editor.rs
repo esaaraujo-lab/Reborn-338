@@ -92,7 +92,7 @@ pub const FOLLOW_FRAMES: u64 = 8192;
 
 /// How the host may resize the editor (VST3 `IPlugView::canResize`; the CLAP format, dropped in
 /// task-278, had `gui.can_resize` and `gui.get_resize_hints`) and for baseview's window: both ways,
-/// to any size of at least `MIN_WINDOW_W` x `MIN_WINDOW_H` (536 x 485, the standalone window's
+/// to any size of at least `MIN_WINDOW_W` x `MIN_WINDOW_H` (536 x 580, the standalone window's
 /// minimum, task-297), with no aspect ratio. The editor takes any size the host gives
 /// ([`adjust_logical`]) and letterboxes the panel in it (task-234, the user's decision of
 /// 2026-11-17; `docs/plugin.md` section 10). A single uses a shorter minimum (its
@@ -123,7 +123,7 @@ pub fn adjust_logical_min(new: (f64, f64), min_h: f64) -> (f64, f64) {
 }
 
 /// The size (logical points) the editor takes for a size `new` the host proposes: the host's
-/// size itself, at least the minimum of [`resize_hint`] (536 x 485), with no maximum.
+/// size itself, at least the minimum of [`resize_hint`] (536 x 580), with no maximum.
 pub fn adjust_logical(new: (f64, f64)) -> (f64, f64) {
     adjust_logical_min(new, MIN_WINDOW_H as f64)
 }
@@ -2403,7 +2403,7 @@ mod tests {
         let s = OrbEditor::new(Arc::new(OrbParams::new_single(Kind::Tr808)));
         assert_eq!(min_h(s.hint()), 201.0);
         let r = OrbEditor::new(Arc::new(OrbParams::new()));
-        assert_eq!(min_h(r.hint()), 485.0);
+        assert_eq!(min_h(r.hint()), 580.0);
     }
 
     /// The single's minimum height lets its window through, where the rack's minimum
@@ -2412,6 +2412,6 @@ mod tests {
     fn adjust_logical_min_lets_a_single_window_through() {
         assert_eq!(adjust_logical_min((636.0, 201.0), 201.0), (636.0, 201.0));
         assert_eq!(adjust_logical_min((636.0, 100.0), 201.0), (636.0, 201.0));
-        assert_eq!(adjust_logical((636.0, 201.0)), (636.0, 485.0));
+        assert_eq!(adjust_logical((636.0, 201.0)), (636.0, 580.0));
     }
 }

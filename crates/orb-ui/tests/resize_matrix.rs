@@ -27,7 +27,7 @@ use std::sync::Arc;
 use eframe::egui::{self, Pos2, RawInput, Rect, Vec2};
 use orb_engine::tables::Tables;
 use orb_ui::app::{App, PANEL_MARGIN, View, rack_areas};
-use orb_ui::embed::{Embed, MARGIN_X, SongView, window_height};
+use orb_ui::embed::{Embed, SongView, window_height};
 use orb_ui::link::Link;
 use orb_ui::settings::Settings;
 use orb_ui::skin::Skin;

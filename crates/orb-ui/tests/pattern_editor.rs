@@ -944,8 +944,11 @@ fn the_edit_menus_pattern_commands_follow_the_focused_editor() {
             mine,
             "row {r}: another device's pattern refused"
         );
-        let status = h.app.status.clone().unwrap();
-        assert!(status.contains("holds a"), "{status}");
+        // the refusal is an error: it goes to the floating banner, not the status
+        assert!(
+            h.app.error_open(),
+            "another device's pattern refused in the banner"
+        );
         let empty = link::emptied_pattern(r, &mine);
         h.app
             .clipboard

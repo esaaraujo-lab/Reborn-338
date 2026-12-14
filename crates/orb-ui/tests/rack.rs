@@ -177,7 +177,7 @@ fn adding_a_dedicated_rack_adds_its_band() {
     h.app.command(Cmd::ToggleDedicatedFx(Owner::Module(1)));
     h.frame(vec![]);
     assert_eq!(h.panel_height(), PANEL_H + 230.0);
-    assert!(h.layout_has("fx_tb303_3.label"));
+    assert!(h.layout_has("fx_tb303_3.fxindex"));
     assert!(h.layout_has("fx_tb303_3.fxindex"));
     assert!(h.layout_has("fx_tb303_3_pcf.freq"));
     assert!(h.layout_has("fx_tb303_3_delay.feedback"));
@@ -201,7 +201,7 @@ fn removing_a_dedicated_rack_removes_its_band() {
     h.frame(vec![]);
     assert_eq!(h.panel_height(), PANEL_H + 115.0);
     assert!(!h.layout_has("fx_tb303_3_pcf.freq"));
-    assert!(!h.layout_has("fx_tb303_3.label"));
+    assert!(!h.layout_has("fx_tb303_3.fxindex"));
 }
 
 #[test]
@@ -210,7 +210,7 @@ fn a_dedicated_rack_on_a_fixed_row_adds_a_band_below_it() {
     h.app.command(Cmd::ToggleDedicatedFx(Owner::Fixed(2)));
     h.frame(vec![]);
     assert_eq!(h.panel_height(), PANEL_H + 115.0);
-    assert!(h.layout_has("fx_tr808.label"));
+    assert!(h.layout_has("fx_tr808.fxindex"));
     assert!(h.layout_has("fx_tr808_pcf.freq"));
     assert!(h.layout_has("fx_tr808_comp.ratio"));
     // the rack reaches the settings box: one spec, the 808's owner

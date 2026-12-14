@@ -121,7 +121,7 @@ impl App {
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(screen.center())
-            // the plugin's smallest window (536 x 485) holds it; a smaller host area scrolls
+            // the plugin's smallest window (536 x 580) holds it; a smaller host area scrolls
             .max_height((screen.height() - 40.0).max(120.0))
             .show(ctx, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {

@@ -167,6 +167,9 @@
                 },
                 "dist": {
                   "$ref": "#/$defs/bool8"
+                },
+                "reverb_send": {
+                  "$ref": "#/$defs/byte"
                 }
               },
               "additionalProperties": false
@@ -188,6 +191,9 @@
                 },
                 "dist": {
                   "$ref": "#/$defs/bool8"
+                },
+                "reverb_send": {
+                  "$ref": "#/$defs/byte"
                 }
               },
               "additionalProperties": false
@@ -209,6 +215,9 @@
                 },
                 "dist": {
                   "$ref": "#/$defs/bool8"
+                },
+                "reverb_send": {
+                  "$ref": "#/$defs/byte"
                 }
               },
               "additionalProperties": false
@@ -230,6 +239,9 @@
                 },
                 "dist": {
                   "$ref": "#/$defs/bool8"
+                },
+                "reverb_send": {
+                  "$ref": "#/$defs/byte"
                 }
               },
               "additionalProperties": false
@@ -742,6 +754,11 @@
                   }
                 ]
               },
+              "303-1.reverb_send": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127
+              },
               "303-2.level": {
                 "type": "integer",
                 "minimum": 0,
@@ -768,6 +785,11 @@
                     "maximum": 1
                   }
                 ]
+              },
+              "303-2.reverb_send": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127
               },
               "808.level": {
                 "type": "integer",
@@ -796,6 +818,11 @@
                   }
                 ]
               },
+              "808.reverb_send": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127
+              },
               "909.level": {
                 "type": "integer",
                 "minimum": 0,
@@ -822,6 +849,11 @@
                     "maximum": 1
                   }
                 ]
+              },
+              "909.reverb_send": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127
               }
             },
             "additionalProperties": false,

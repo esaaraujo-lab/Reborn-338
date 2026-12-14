@@ -135,9 +135,10 @@ impl Harness {
     }
 
     /// A module band's menu, opened by a right-click on its free right margin
-    /// (a band is found by its y alone, so any x in the rack does).
+    /// (a band is found by its y alone; x 520 is right of the 303's GENERATE
+    /// trigger, on no control).
     fn open_band_menu(&mut self, y: f32) {
-        self.secondary_click_at(Pos2::new(490.0, y));
+        self.secondary_click_at(Pos2::new(520.0, y));
         self.frame(vec![]);
     }
 

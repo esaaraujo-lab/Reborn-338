@@ -223,7 +223,7 @@ jobs:
       - run: python3 tools/design_qc.py
       - run: python3 -m unittest tools/design_qc_test.py
       - name: Install the ALSA and X11 headers and xvfb (screenshots)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev xvfb
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev libxkbcommon-x11-0 xvfb
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: design-qc

@@ -398,12 +398,13 @@ const EFFECTS: [(&str, &[(&str, Kind)]); 4] = [
     ),
 ];
 
-const CHANNEL_KEYS: [(&str, Kind); 5] = [
+const CHANNEL_KEYS: [(&str, Kind); 6] = [
     ("enabled", Kind::Bool),
     ("level", Kind::Knob),
     ("pan", Kind::Knob),
     ("delay_send", Kind::Knob),
     ("dist", Kind::Bool),
+    ("reverb_send", Kind::Knob),
 ];
 
 /// The controllers of song track `t` (an index into [`TRACKS`]): (controller id, name, kind).
@@ -1116,7 +1117,14 @@ pub fn song_to_json(song: &Song) -> Result<String, JsonError> {
     ));
     o.push_str("    \"channels\": {\n");
     for (c, ch) in mx.channels.iter().enumerate() {
-        let vals = [ch.enabled, ch.level, ch.pan, ch.delay_send, ch.dist];
+        let vals = [
+            ch.enabled,
+            ch.level,
+            ch.pan,
+            ch.delay_send,
+            ch.dist,
+            ch.reverb_send,
+        ];
         let pairs: Vec<String> = CHANNEL_KEYS
             .iter()
             .zip(vals)
@@ -1371,6 +1379,7 @@ pub fn song_from_json(text: &str, base: &Song) -> Result<Song, JsonError> {
                     &mut ch.pan,
                     &mut ch.delay_send,
                     &mut ch.dist,
+                    &mut ch.reverb_send,
                 ];
                 for ((k, kind), slot) in CHANNEL_KEYS.iter().zip(slots) {
                     if let Some(x) = o.get(*k) {

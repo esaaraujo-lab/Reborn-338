@@ -66,7 +66,7 @@ key may be left out.
 Values. A knob is a whole number, normally 0 to 127 (a document also takes 128 to 255, as a
 file may hold them; orb clamps such a value to 127 at its table lookup -- the 303's resonance
 everywhere, through `live_value`, where ReBirth scales it unclamped outside the filter-row
-lookups; docs/original_bugs.md OB-29). Write 0 to 127. A switch is written by its name
+lookups). Write 0 to 127. A switch is written by its name
 (true, "saw", "A3"); a value no name stands for is written as its number in the same
 place. Text holds Latin-1 characters only.
 
@@ -125,6 +125,7 @@ A channel:
     pan          0 left, 64 center, 127 right.
     delay_send   How much of the channel goes to the delay, 0 to 127.
     dist         true: the distortion is on this channel.
+    reverb_send  How much of the channel goes to the reverb, 0 to 127.
 
 
 2.5 "effects"
@@ -234,7 +235,7 @@ A pattern:
               orb reads zeros, where ReBirth reads its run-time state). A pattern of
               length 0 faults the render (`Fault::PatternZeroLength`), as ReBirth's
               divide by zero does, and repeats on every later block
-              (docs/original_bugs.md OB-27; adaptado de OpenRB-338 ca7e3b1, pingw33n,
+              (adaptado de OpenRB-338 ca7e3b1, pingw33n,
               GPL-3.0).
     shuffle   true: the global shuffle swings this pattern (left out: false).
     steps     A 303's 16 steps (section 4).
@@ -323,7 +324,8 @@ the controls that change there and their new values:
   write them at the start of a bar ("5.1"). Every knob and switch can change at any position.
   A track takes knobs 0 to 127, patterns "A1" to "D8" and switches by their names.
 - The "mixer" track takes "comp" and "pcf" (where they sit, section 2.4), and for each
-  channel "303-1.level", "303-1.pan", "303-1.delay_send" and "303-1.dist", the same with
+  channel "303-1.level", "303-1.pan", "303-1.delay_send", "303-1.dist" and
+  "303-1.reverb_send", the same with
   "303-2", "808" and "909". The master level and the channels' "enabled" cannot change in a
   song.
 - The effect tracks take the controls of section 2.5 ("steps" 1 to 32 on "delay").

@@ -36,7 +36,7 @@ fn a_missing_saved_device_opens_system_default_with_a_note() {
     // the note comes first, whatever the machine has
     assert!(
         matches!(events.first(), Some(Event::Note(n)) if n.contains("Gone DAC")
-            && n.contains("System default")),
+            && n.contains("padrão do sistema")),
         "{events:?}"
     );
     // the request now runs on System default, with the rate and the buffer kept; the saved
@@ -97,7 +97,7 @@ fn a_refused_request_gives_the_defaults_with_an_error_and_the_engine_back() {
                 errs[0]
             );
         } else {
-            assert!(errs[0].contains("runs without sound"), "{}", errs[0]);
+            assert!(errs[0].contains("roda sem som"), "{}", errs[0]);
         }
         // the request now is the default one, and says what it fell back to
         assert_eq!(c.request(), &Request::default());
@@ -121,6 +121,6 @@ fn the_default_request_refused_is_one_error_and_no_fallback_loop() {
         assert!(errors(&events).is_empty(), "{events:?}");
     } else {
         assert_eq!(errors(&events).len(), 1, "{events:?}");
-        assert!(errors(&events)[0].contains("runs without sound"));
+        assert!(errors(&events)[0].contains("roda sem som"));
     }
 }

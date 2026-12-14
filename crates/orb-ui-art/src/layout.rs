@@ -2141,7 +2141,6 @@ mod tests {
             "bg_pattern_707",
             "bg_ondamoler_707",
             "bg_mixs3m_707",
-            "knob_707o",
             "knob_707",
             "step707_0",
             "pat707_1_on",
@@ -2200,14 +2199,13 @@ mod tests {
         sections.sort_unstable();
         sections.dedup();
         let rows: Vec<usize> = sections.iter().filter_map(|s| row_of_section(s)).collect();
-        // the five rows, each with its pattern and focus sections, the two 303s (each
-        // with its MIX column), the 808, the 909 and the sampler's row with its
-        // pattern column, its MIX column, its old mixer strip and its own FX plates
+        // the five rows, each with its pattern and focus sections and its MIX
+        // column; the 808 and the 909 also have their flip (kit) sections
         assert_eq!(rows.iter().filter(|r| **r == 0).count(), 4);
         assert_eq!(rows.iter().filter(|r| **r == 1).count(), 4);
-        assert_eq!(rows.iter().filter(|r| **r == 2).count(), 3);
-        assert_eq!(rows.iter().filter(|r| **r == 3).count(), 3);
-        assert_eq!(rows.iter().filter(|r| **r == 4).count(), 7);
+        assert_eq!(rows.iter().filter(|r| **r == 2).count(), 5);
+        assert_eq!(rows.iter().filter(|r| **r == 3).count(), 5);
+        assert_eq!(rows.iter().filter(|r| **r == 4).count(), 4);
         // the header: the wood (two 370 tiles per rail), the transport, the wordmark
         // and the top strip
         for s in [

@@ -93,7 +93,7 @@ effects = {
     "dist": params(["enabled","amount","shape"], {"enabled": B}),
     "comp": params(["enabled","amount","threshold"], {"enabled": B}),
 }
-channel = obj({"enabled": B, "level": K, "pan": K, "delay_send": K, "dist": B})
+channel = obj({"enabled": B, "level": K, "pan": K, "delay_send": K, "dist": B, "reverb_send": K})
 # the song tracks: the values the engine accepts
 TB = anyof({"type": "boolean"}, byte(0, 1)); TK = byte(0, 127)
 TP = anyof({"type": "string", "pattern": "^[A-D][1-8]$"}, byte(0, 31))
@@ -104,7 +104,7 @@ def track(controls):
 def tparams(nms, special): return {n: special.get(n, TK) for n in nms}
 mixer_ctl = {"comp": tnames("off","master","303-1","303-2","808","909"), "pcf": tnames("off","303-1","303-2","808","909")}
 for d in DEV:
-    mixer_ctl.update({d + ".level": TK, d + ".pan": TK, d + ".delay_send": TK, d + ".dist": TB})
+    mixer_ctl.update({d + ".level": TK, d + ".pan": TK, d + ".delay_send": TK, d + ".dist": TB, d + ".reverb_send": TK})
 t303 = tparams(["enabled","pattern","tune","cutoff","resonance","env_mod","decay","accent","waveform"], {"enabled": TB, "pattern": TP, "waveform": tnames("saw","square")})
 tracks = {
     "mixer": track(mixer_ctl), "303-1": track(t303), "303-2": track(t303),
