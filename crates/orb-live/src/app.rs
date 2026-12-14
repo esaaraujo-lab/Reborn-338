@@ -122,6 +122,28 @@ fn initial_zoom() -> f32 {
     }
 }
 
+fn initial_top_more() -> bool {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        std::env::var_os("LIVE_PA_TOP_MORE").is_some()
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        false
+    }
+}
+
+/// Short sync state of the one-line top strip (never color alone).
+pub fn sync_state_label(locked: bool, both_playing: bool) -> &'static str {
+    if locked {
+        "Sync travada"
+    } else if both_playing {
+        "Sync corrigindo"
+    } else {
+        "Sync auto"
+    }
+}
+
 /// The full display name of a catalog song: its title, else the file name
 /// without extension — never empty, never just the BPM (the old web list
 /// showed duplicated nameless rows, Elton 11/12 23:29).
@@ -177,6 +199,9 @@ pub struct LiveApp {
     #[cfg(not(target_arch = "wasm32"))]
     recordings_dir: PathBuf,
     show_midi: bool,
+    /// Top strip drawer: the common controls that do not fit the one
+    /// thin line (ratio, zoom, full status) — collapsed by default.
+    show_top_more: bool,
     search: [String; 2],
     style_filter: [Option<String>; 2],
     open_dialog: [bool; 2],
@@ -285,6 +310,7 @@ impl LiveApp {
             #[cfg(not(target_arch = "wasm32"))]
             recordings_dir: base.join("recordings"),
             show_midi: false,
+            show_top_more: initial_top_more(),
             search: [String::new(), String::new()],
             style_filter: [None, None],
             open_dialog: [false, false],
@@ -601,33 +627,48 @@ impl LiveApp {
         }
     }
 
-    /// Phone common strip: one thin neutral line — tempo, sync, master,
-    /// Rec, MIDI — without duplicating the panel's transport/BPM/volume
-    /// (design review P1). Status on its own wrapped line below.
-    fn common_bar_phone(&mut self, ui: &mut Ui) {
+    /// Phone common strip: ONE thin neutral line — master tempo,
+    /// master instance, sync, Rec, MIDI and the drawer toggle — without
+    /// duplicating the panel's transport/BPM/volume (design review P1,
+    /// queue item 2). Everything else (tempo slider/TAP, master gain,
+    /// zoom, full status) lives in the collapsible drawer below.
+    fn common_bar_phone(&mut self, ui: &mut Ui, now: f64) {
         ui.spacing_mut().interact_size.y = PHONE_TARGET;
-        ui.spacing_mut().slider_width = 110.0;
+        ui.spacing_mut().item_spacing.x = 4.0;
+        ui.spacing_mut().button_padding = egui::vec2(4.0, 4.0);
         ui.horizontal(|ui| {
             let bpm = self.perf.master_tempo_milli() as f32 / 1000.0;
             ui.label(
                 RichText::new(format!("{bpm:.0} BPM"))
-                    .size(20.0)
+                    .size(16.0)
                     .strong()
                     .color(egui::Color32::from_rgb(0x2b, 0x24, 0x1a)),
             );
-            ui.label(format!("Mestre {}", self.perf.master().name()));
-            let locked = self.perf.state.phase_locked();
-            ui.label(if locked {
-                "Sync travada"
-            } else if self.perf.state.a.playing && self.perf.state.b.playing {
-                "Sync corrigindo"
-            } else {
-                "Sync auto"
-            });
+            ui.label(RichText::new(format!("Mestre {}", self.perf.master().name())).size(13.0));
+            ui.label(
+                RichText::new(sync_state_label(
+                    self.perf.state.phase_locked(),
+                    self.perf.state.a.playing && self.perf.state.b.playing,
+                ))
+                .size(13.0),
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
                     .add_sized(
-                        [64.0, PHONE_TARGET],
+                        [48.0, PHONE_TARGET],
+                        egui::Button::selectable(
+                            self.show_top_more,
+                            if self.show_top_more { "▾" } else { "▸" },
+                        ),
+                    )
+                    .on_hover_text("Mais controles comuns")
+                    .clicked()
+                {
+                    self.show_top_more = !self.show_top_more;
+                }
+                if ui
+                    .add_sized(
+                        [52.0, PHONE_TARGET],
                         egui::Button::selectable(self.show_midi, "MIDI"),
                     )
                     .clicked()
@@ -637,7 +678,7 @@ impl LiveApp {
                 #[cfg(not(target_arch = "wasm32"))]
                 if ui
                     .add_sized(
-                        [64.0, PHONE_TARGET],
+                        [52.0, PHONE_TARGET],
                         egui::Button::new(if self.rec.is_some() {
                             "■ Rec"
                         } else {
@@ -650,26 +691,80 @@ impl LiveApp {
                 }
             });
         });
-        ui.horizontal(|ui| {
-            let mut master_gain = self.perf.state.master_gain;
-            ui.label("Master");
-            if ui
-                .add(egui::Slider::new(&mut master_gain, 0.0..=1.0).show_value(false))
-                .changed()
-            {
-                self.perf.state.master_gain = master_gain;
-            }
-            ui.label(format!("{:.0}%", master_gain * 100.0));
-            if self.zoom > 1.0 {
-                ui.label(format!("{:.0}%", self.zoom * 100.0));
+        if self.show_top_more {
+            self.top_drawer(ui, now, true);
+        }
+    }
+
+    /// Collapsible drawer under the one-line top strip: the common
+    /// controls that are not on the line. Same controls on desktop and
+    /// phone (parity); on the phone the tempo/master sliders move here
+    /// so the line itself stays one line at 390 px.
+    fn top_drawer(&mut self, ui: &mut Ui, now: f64, phone: bool) {
+        ui.separator();
+        if phone {
+            ui.spacing_mut().slider_width = 130.0;
+            ui.horizontal(|ui| {
+                let mut bpm = self.perf.master_tempo_milli() as f32 / 1000.0;
+                let clock = self.perf.rig.clock_following();
+                ui.add_enabled_ui(!clock && bpm > 0.0, |ui| {
+                    if ui
+                        .add(egui::Slider::new(&mut bpm, 40.0..=240.0).text("BPM master"))
+                        .changed()
+                    {
+                        self.perf.set_master_tempo((bpm * 1000.0).round() as u32);
+                    }
+                });
                 if ui
-                    .add_sized([96.0, PHONE_TARGET], egui::Button::new("Enquadrar"))
+                    .add_sized([56.0, PHONE_TARGET], egui::Button::new("TAP"))
                     .clicked()
                 {
-                    self.zoom = 1.0;
+                    let now_ms = (now * 1000.0) as u64;
+                    if let Some(tapped) = self.tap.tap(now_ms) {
+                        self.perf.set_master_tempo(tapped);
+                        self.status = Some(format!("TAP {:.1} BPM", tapped as f32 / 1000.0));
+                    }
                 }
+            });
+            ui.horizontal(|ui| {
+                let mut master_gain = self.perf.state.master_gain;
+                ui.label("Master");
+                if ui
+                    .add(egui::Slider::new(&mut master_gain, 0.0..=1.0).show_value(false))
+                    .changed()
+                {
+                    self.perf.state.master_gain = master_gain;
+                }
+                ui.label(format!("{:.0}%", master_gain * 100.0));
+            });
+        }
+        ui.horizontal_wrapped(|ui| {
+            if self.perf.rig.clock_following() {
+                ui.label(
+                    RichText::new(format!(
+                        "Clock externo {:.1} BPM",
+                        self.perf.rig.clock_tempo() as f32 / 1000.0
+                    ))
+                    .strong(),
+                );
+            }
+            ui.label(format!("Razão {:.1}×", self.perf.state.ratio));
+            ui.separator();
+            ui.label("Zoom:");
+            if ui.button("−").clicked() {
+                self.zoom = clamp_zoom(self.zoom / 1.25);
+            }
+            ui.label(format!("{:.0}%", self.zoom * 100.0));
+            if ui.button("+").clicked() {
+                self.zoom = clamp_zoom(self.zoom * 1.25);
+            }
+            if self.zoom > 1.0 && ui.button("Enquadrar").clicked() {
+                self.zoom = 1.0;
             }
         });
+        if let Some(status) = &self.status {
+            ui.add(egui::Label::new(RichText::new(status.clone()).size(12.0)).wrap());
+        }
         #[cfg(target_arch = "wasm32")]
         ui.label("Web: sem MIDI/Rec no navegador — app nativo tem.");
     }
@@ -735,12 +830,20 @@ impl LiveApp {
         });
     }
 
+    /// Desktop common strip: ONE thin neutral line — title, master
+    /// A/B, master tempo + TAP, sync, master gain,
+    /// Rec, MIDI/Learn and the drawer toggle. No Play/Stop/volume here:
+    /// transport and per-instance volume live in each panel, never
+    /// duplicated in the chrome (design review P1, queue item 2). The
+    /// rest (ratio, zoom, full status) is in the collapsible drawer.
     fn common_bar(&mut self, ui: &mut Ui, now: f64) {
-        ui.horizontal_wrapped(|ui| {
-            ui.heading("Live PA");
+        let width = ui.available_width();
+        ui.spacing_mut().item_spacing.x = 6.0;
+        ui.spacing_mut().slider_width = if width < 1050.0 { 72.0 } else { 110.0 };
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Live PA").size(16.0).strong());
             ui.separator();
             let master = self.perf.master();
-            ui.label(format!("Mestre {}", master.name()));
             for id in [InstanceId::A, InstanceId::B] {
                 if selectable(ui, master == id, format!("Mestre {}", id.name())).clicked()
                     && master != id
@@ -750,6 +853,7 @@ impl LiveApp {
                     self.persist();
                 }
             }
+            ui.separator();
             let mut bpm = self.perf.master_tempo_milli() as f32 / 1000.0;
             let clock = self.perf.rig.clock_following();
             ui.add_enabled_ui(!clock && bpm > 0.0, |ui| {
@@ -771,24 +875,12 @@ impl LiveApp {
                     self.status = Some(format!("TAP {:.1} BPM", tapped as f32 / 1000.0));
                 }
             }
-            if clock {
-                ui.label(
-                    RichText::new(format!(
-                        "Clock externo {:.1} BPM",
-                        self.perf.rig.clock_tempo() as f32 / 1000.0
-                    ))
-                    .strong(),
-                );
-            }
-            let locked = self.perf.state.phase_locked();
-            ui.label(if locked {
-                "Sync: fase travada"
-            } else if self.perf.state.a.playing && self.perf.state.b.playing {
-                "Sync: corrigindo fase"
-            } else {
-                "Sync: automático ao tocar"
-            });
-            ui.label(format!("Razão {:.1}×", self.perf.state.ratio));
+            ui.separator();
+            ui.label(sync_state_label(
+                self.perf.state.phase_locked(),
+                self.perf.state.a.playing && self.perf.state.b.playing,
+            ));
+            ui.separator();
             let mut master_gain = self.perf.state.master_gain;
             if ui
                 .add(
@@ -800,42 +892,48 @@ impl LiveApp {
             {
                 self.perf.state.master_gain = master_gain;
             }
-            #[cfg(not(target_arch = "wasm32"))]
-            {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
-                    .button(if self.rec.is_some() {
-                        "■ Rec"
-                    } else {
-                        "● Rec"
-                    })
+                    .selectable_label(
+                        self.show_top_more,
+                        if self.show_top_more {
+                            "▾ Menos"
+                        } else {
+                            "▸ Mais"
+                        },
+                    )
                     .clicked()
                 {
-                    self.toggle_rec();
+                    self.show_top_more = !self.show_top_more;
                 }
-                if let Some(rec) = &self.rec {
-                    let s = rec.elapsed().as_secs();
-                    ui.label(format!("REC {:02}:{:02}", s / 60, s % 60));
+                if ui
+                    .selectable_label(self.show_midi, "MIDI / Learn")
+                    .clicked()
+                {
+                    self.show_midi = !self.show_midi;
                 }
-            }
-            ui.separator();
-            ui.label("Zoom:");
-            if ui.button("−").clicked() {
-                self.zoom = clamp_zoom(self.zoom / 1.25);
-            }
-            ui.label(format!("{:.0}%", self.zoom * 100.0));
-            if ui.button("+").clicked() {
-                self.zoom = clamp_zoom(self.zoom * 1.25);
-            }
-            if self.zoom > 1.0 && ui.button("Enquadrar").clicked() {
-                self.zoom = 1.0;
-            }
-            if selectable(ui, self.show_midi, "MIDI / Learn").clicked() {
-                self.show_midi = !self.show_midi;
-            }
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    if let Some(rec) = &self.rec {
+                        let secs = rec.elapsed().as_secs();
+                        ui.label(format!("REC {:02}:{:02}", secs / 60, secs % 60));
+                    }
+                    if ui
+                        .button(if self.rec.is_some() {
+                            "■ Rec"
+                        } else {
+                            "● Rec"
+                        })
+                        .clicked()
+                    {
+                        self.toggle_rec();
+                    }
+                }
+            });
         });
-        #[cfg(target_arch = "wasm32")]
-        ui.label("Web: sem Web MIDI e sem Rec no navegador — MIDI/Learn/Rec são do app nativo.");
-    }
+        if self.show_top_more {
+            self.top_drawer(ui, now, false);
+        }    }
 
     fn column(&mut self, ui: &mut Ui, id: InstanceId, now: f64) {
         let idx = id.index();
@@ -1866,7 +1964,7 @@ impl eframe::App for LiveApp {
             )
             .show(ui, |ui| {
                 if self.phone {
-                    self.common_bar_phone(ui);
+                    self.common_bar_phone(ui, now);
                 } else {
                     self.common_bar(ui, now);
                 }
@@ -2030,6 +2128,13 @@ mod tests {
         assert_eq!(clamp_zoom(0.5), 1.0);
         assert_eq!(clamp_zoom(2.0), 2.0);
         assert_eq!(clamp_zoom(9.0), 4.0);
+    }
+
+    #[test]
+    fn top_strip_sync_label_is_one_short_line() {
+        assert_eq!(sync_state_label(true, true), "Sync travada");
+        assert_eq!(sync_state_label(false, true), "Sync corrigindo");
+        assert_eq!(sync_state_label(false, false), "Sync auto");
     }
 
     #[test]
