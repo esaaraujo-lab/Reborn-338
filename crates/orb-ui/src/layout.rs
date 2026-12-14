@@ -66,7 +66,7 @@ mod tests {
         // (8 each, mixer1-4), and the sampler row (88: pattern_s3m 17,
         // ondamoler 58 — no wave screen, plus the 707's 4 sequencer knobs —
         // mixs3m 13). The rack is fixed: no `+` button.
-        assert_eq!(c.len(), 800);
+        assert_eq!(c.len(), 808);
         assert!(c.iter().all(|c| c.w > 0.0 && c.h > 0.0));
         let play = c.iter().find(|c| c.id == "transport.play").unwrap();
         assert_eq!((play.x, play.y, play.w, play.h), (112.0, 21.0, 32.0, 25.0));

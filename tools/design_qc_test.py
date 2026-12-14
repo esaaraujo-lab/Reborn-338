@@ -122,7 +122,7 @@ class DesignQc(unittest.TestCase):
         # (slots 3..7) + 909 legend 12 + names 12 (open=1) = 41.
         # wind/chanled/sololed/stepled são clicáveis apesar da cara de
         # indicador: 4 + 5 + 44 + 32 = 85. A contagem por kind inteira fica
-        # travada (662): todo kind contado tem braço de input em
+        # travada (668): todo kind contado tem braço de input em
         # controller.rs (knob/lfoknob/slider/fader/repeat/wind/chanled/
         # ccompkey/sololed/lfomode/stepled/switch/toggle/radio/trigger/
         # grid/hswitch/vswitch) mais as células de select.
@@ -130,20 +130,20 @@ class DesignQc(unittest.TestCase):
                     "hswitch": 2, "knob": 189, "lfoknob": 20, "lfomode": 10,
                     "radio": 9, "repeat": 20, "select": 41, "slider": 12,
                     "sololed": 44, "stepled": 32, "switch": 1, "toggle": 136,
-                    "trigger": 52, "vswitch": 7, "wind": 4}
+                    "trigger": 58, "vswitch": 7, "wind": 4}
         self.assertTrue(esperado.keys().isdisjoint(design_qc.INDICATOR_KINDS))
         report, failures = design_qc.check(design_qc.ROOT)
         self.assertEqual(failures, [])
         por_kind = report["alvos"]["por_kind"]
         self.assertEqual(por_kind, esperado)
         self.assertNotIn("steps", por_kind)
-        self.assertEqual(report["alvos"]["interativos"], 662)
+        self.assertEqual(report["alvos"]["interativos"], 668)
         self.assertEqual(sum(por_kind.values()),
                          report["alvos"]["interativos"])
         self.assertEqual([t["abaixo_de_24pt"] for t in report["tamanhos"]],
-                         [662, 645, 364])
+                         [668, 651, 368])
         self.assertEqual([t["total"] for t in report["tamanhos"]],
-                         [662, 662, 662])
+                         [668, 668, 668])
 
     def run_gate(self, *args):
         script = os.path.join(design_qc.ROOT, "tools", "design_qc.py")

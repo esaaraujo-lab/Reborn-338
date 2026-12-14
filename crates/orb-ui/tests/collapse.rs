@@ -72,8 +72,11 @@ impl Harness {
     /// The center of a control of the skin showing now (the runtime layout, so
     /// it follows the `+` button when the rack grows and the bars when it shrinks).
     fn skin_center(&self, id: &str) -> Pos2 {
+        // panel coords to window coords through the margined fit the app uses
         let r = self.app.skin_control_rect(id).unwrap();
-        r.center()
+        let size = self.app.skin_size();
+        let view = View::fit_size_margined(Rect::from_min_size(Pos2::ZERO, size), 1.0, size);
+        view.rect(r.min.x, r.min.y, r.width(), r.height()).center()
     }
 
     /// A point in the fixed row `row`'s free right margin: inside its focus

@@ -111,6 +111,22 @@ impl Builder<'_> {
         self.push(id, kind, part, x, y, Extra::Plain);
     }
 
+    /// A part drawn at a given size (the 808/909 kit bar's buttons: the
+    /// 707's parts at 14 high, the drum rows' top strip).
+    fn part_rect(
+        &mut self,
+        id: &str,
+        kind: &'static str,
+        part: &str,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+    ) {
+        self.rect(id, kind, x, y, w, h);
+        self.layout.ctls.last_mut().unwrap().part = part.to_string();
+    }
+
     /// A control of a given size with no part of its own (the 707's LCD
     /// text and ORG sliders, painted by the skin from the panel state).
     fn rect(&mut self, id: &str, kind: &'static str, x: f32, y: f32, w: f32, h: f32) {
@@ -795,6 +811,40 @@ fn tr808(b: &mut Builder) {
             STEP_Y_808,
         );
     }
+    kit_bar(b);
+}
+
+/// The drum kit bar (Elton 14/12): KIT prev/name/next/list at the row's
+/// top right, the 707's parts at 14 high. The same in the 808 and the 909.
+fn kit_bar(b: &mut Builder) {
+    b.part_rect(
+        "kit_prev",
+        "trigger",
+        "btn707_prev_rest",
+        324.0,
+        1.0,
+        12.0,
+        14.0,
+    );
+    b.rect("kit_name", "lcd", 338.0, 1.0, 72.0, 14.0);
+    b.part_rect(
+        "kit_next",
+        "trigger",
+        "btn707_next_rest",
+        412.0,
+        1.0,
+        12.0,
+        14.0,
+    );
+    b.part_rect(
+        "kit_list",
+        "trigger",
+        "btn707_list_rest",
+        426.0,
+        1.0,
+        18.0,
+        14.0,
+    );
 }
 
 /// The 808's FLIP face (the ORB-338X fork's): its own section over the 808's, which
@@ -888,6 +938,7 @@ fn tr909(b: &mut Builder) {
             STEP_Y_909,
         );
     }
+    kit_bar(b);
 }
 
 /// The 909's FLIP face (the ORB-338X fork's), as the 808's: KIT in the AC column,
@@ -1705,6 +1756,9 @@ fn swap_909(cols: &mut Vec<String>) {
             "toggle_shuffle_off",
             "arrow_inc_rest",
             "arrow_dec_rest",
+            "btn707_prev_rest",
+            "btn707_next_rest",
+            "btn707_list_rest",
             "knob_22",
             "fader_track",
             "knob_small",
@@ -1846,6 +1900,9 @@ fn swap_808(cols: &mut Vec<String>) {
                 "toggle_shuffle_off",
                 "arrow_inc_rest",
                 "arrow_dec_rest",
+                "btn707_prev_rest",
+                "btn707_next_rest",
+                "btn707_list_rest",
                 "bg_mix808_808",
                 "knob_808_red",
                 "knob_808_white",
