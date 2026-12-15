@@ -85,12 +85,45 @@ pub struct OrbPlugin {
     out_events: Vec<live_out::OutEvent>,
 }
 
+/// Builds the parameters on a thread with a large stack. `OrbParams`
+/// (417 host parameters plus the main-thread document) is built by value,
+/// and at low opt-levels its construction frames overflow the 1 MB
+/// main-thread stack of Windows hosts and validators, which crash inside
+/// createInstance before any of our code can report it (the CI validators
+/// died at [Scan Editor Classes] on every bundle). A 16 MB stack makes
+/// construction safe at any opt-level; if the thread cannot spawn, fall
+/// back to building inline rather than failing the instance.
+fn params_on_big_stack(kind: Option<crate::single::Kind>) -> Arc<OrbParams> {
+    let build = move || {
+        Arc::new(match kind {
+            Some(kind) => OrbParams::new_single(kind),
+            None => OrbParams::new(),
+        })
+    };
+    match std::thread::Builder::new()
+        .name("reborn-params".into())
+        .stack_size(16 << 20)
+        .spawn(build)
+    {
+        Ok(handle) => handle.join().unwrap_or_else(|_| {
+            Arc::new(match kind {
+                Some(kind) => OrbParams::new_single(kind),
+                None => OrbParams::new(),
+            })
+        }),
+        Err(_) => Arc::new(match kind {
+            Some(kind) => OrbParams::new_single(kind),
+            None => OrbParams::new(),
+        }),
+    }
+}
+
 impl Default for OrbPlugin {
     fn default() -> Self {
         // the earliest point of ours inside the host's createInstance (task-304)
         plugin_log::created();
         OrbPlugin {
-            params: Arc::new(OrbParams::new()),
+            params: params_on_big_stack(None),
             core: None,
             faulted: false,
             events: Vec::with_capacity(MAX_EVENTS),
@@ -169,7 +202,7 @@ impl OrbPlugin {
         // the earliest point of ours inside the host's createInstance (task-304)
         plugin_log::created();
         OrbPlugin {
-            params: Arc::new(OrbParams::new_single(kind)),
+            params: params_on_big_stack(Some(kind)),
             core: None,
             faulted: false,
             events: Vec::with_capacity(MAX_EVENTS),

@@ -5630,3 +5630,20 @@ e Live PA (por instancia). Antes: nosso 303 nao tocava ao clicar (so escrevia);
 ORB tocava. Testes: audition 3/3, synth303_step_editor, check
 orb-live-pa, clippy orb-ui+orb-live-pa limpo, fmt nightly. Manual PT
 atualizado na mesma fase; manual EN do Open entra no sync.
+
+Skin ORB 303 removida (15/12/2026, branch remove-orb-303, ordem do
+Elton 08:26): Theme::Orb303, item do menu View, ?skin=orb-303 e
+skin::svg::orb_303() fora dos dois repos; ficam Classic, Classic
+Modern, Modern, Grafite premium e Creme premium. Setting salvo
+theme="orb-303" cai no padrao Modern (from_name None). A tabela
+assets/ui/orb-303.tsv fica por enquanto: o Creme premium ainda
+desenha nela (frente bege movendo o creme pro rack Moderno inteiro;
+quando ela entrar, a tabela sai junto). Manuais PT/EN e docs/skins.md
+atualizados na mesma fase.
+Ajuste do Elton 08:29: sem tema ORB avulso, mas a face 303 ORB fica
+na Classica Moderna (tabela classic-modern com as fileiras do fork,
+bg_tb303_orb na placa classica, mesma cor de fundo) e na Modern
+(geometria do fork escalada 366->518, bg_tb303_orb_303 na placa
+creme, identidade de cores Modern). Tabela orb-303.tsv apagada;
+Creme premium desenha na classic-modern ate a frente bege mover o
+creme pro rack Moderno inteiro.

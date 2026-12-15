@@ -401,13 +401,17 @@ The View menu's radio items (`settings::Theme`, stored as `theme`, taken by
 the web page's `?skin=` too) are Classic (`classic.tsv` + `assets/ui-classic`,
 624 x 546, no 707 row), Classic Modern (`classic-modern.tsv` + this set, five
 rows, the 707 last below the 909), Modern (`layout.tsv` + this set, the 707
-last) and ORB 303 (`orb-303.tsv` + this set). A fork's theme whose parts
+last). A fork's theme whose parts
 mostly match a base set is the base set with the fork's differing parts laid
 over it (`art::PartSet::overlay`, the overlay's own URIs) plus its table;
 a fork whose geometry differs throughout needs its own part set embedded by
 `crates/orb-ui/build.rs`, as `assets/ui-classic` is.
 
-`orb-303.tsv` is the classic-modern table with the tb303 rows replaced by the
+The classic-modern table's tb303 rows are the ORB-338X fork's (no
+standalone ORB theme since Elton removed it on 15/12/2026; the ORB
+303 face lives in Classic Modern and, scaled wide on the Modern
+cream plate as `bg_tb303_orb_303`, in Modern): the classic table
+with the tb303 rows replaced by the
 ORB-338X fork's (lovkov-ops/ORB-338X, UI by Minikod, GPL-3.0: its `assets/ui/layout.tsv`
 places, our ids — the fork's duplicate `tb303_N.accent` trigger is our
 `accent_flag` — and our part names and `span` params), so the five-row order

@@ -20,12 +20,14 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
 - RBR 707: sampler por lane (single = Reborn 3-M4T1C).
 - Skins: Clássico (original, sem fileira 707); Clássico Modern e Moderno com
   303-1, 303-2, 808, 909 e 707 por último, abaixo do 909, FX/Mixer à direita.
-  A 707 é idêntica nas duas skins modernas, steps criam beats.
-- Temas (View): ORB 303 (face do fork ORB-338X/Minikod sobre nossa placa),
-  Grafite premium (grafite escovado, prata quente, âmbar) no rack Moderno
-  inteiro; Creme premium (marfim quente, bronze, vinho) ajusta só as duas
-  fileiras 303, o resto do rack não muda; mesma geometria, 707 por último; na web,
-  `?skin=orb-303`, `?skin=grafite-premium` ou `?skin=creme-premium`.
+  A 707 é idêntica nas duas skins modernas, steps criam beats. As fileiras
+  303 são a face ORB (fork ORB-338X/Minikod): na Clássica Modern sobre a
+  placa clássica, mesma cor de fundo; na Moderno larga, mantendo as cores
+  da identidade Modern. Não há tema ORB avulso.
+- Temas (View): Grafite premium (grafite escovado, prata quente, âmbar) e
+  Creme premium (bege quente inteiro, bronze, vinho), os dois no rack
+  Moderno inteiro; mesma geometria, 707 por último; na web,
+  `?skin=grafite-premium` ou `?skin=creme-premium`.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 
@@ -71,7 +73,14 @@ O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
 (KIT 808/KIT 909, nome largo), sem cobrir knobs nem labels; Pattern, MIX e
 efeitos descem alinhados com a máquina em todas as skins e apps.
 A lista só oferece mods que carregam (recifrados); uma variante não
-recifrada do mesmo nome nunca entra no lugar da recifrada.
+recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
+mesmo kit de novo tenta de novo (retry se a carga/download falhou).
+**Kit tratado por voz:** todos os mods foram extraídos e medidos slot a
+slot; o índice `drum-kits/index.json` do repositório de samples traz
+ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
+masterizado por voz (processado em memória; arquivo original intacto,
+303 fora). Índice novo chega sozinho; offline vale o cache e, sem
+índice, o kit cru toca com o status dizendo.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.

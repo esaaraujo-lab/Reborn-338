@@ -121,10 +121,9 @@ impl PartSet {
     }
 
     /// This set with parts recolored by `map` (name, rgb) -> rgb:
-    /// `only` names the parts (Creme premium adjusts the 303 rows
-    /// alone, Elton 15/12/2026), or `None` recolors every plate
-    /// part (`bg_`/`logo_`/`fg_`/`wood_`: Grafite premium over the
-    /// whole Modern rack, Elton 15/12/2026). Every other part
+    /// `only` names the parts, or `None` recolors every plate
+    /// part (`bg_`/`logo_`/`fg_`/`wood_`: Grafite and Creme premium
+    /// over the whole Modern rack, Elton 15/12/2026). Every other part
     /// keeps its art byte for byte; saturated accents are the
     /// map's to keep. Own URIs (`set`), leaked like `from_svgs`:
     /// made once per theme.

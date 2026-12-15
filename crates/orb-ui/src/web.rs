@@ -1263,7 +1263,7 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
         Err(v) => {
             web_sys::console::warn_1(
                 &format!(
-                    "OpenRB-338: ?skin={v}: not a skin (classic, classic-modern, modern, orb-303, grafite-premium, creme-premium), ignored"
+                    "OpenRB-338: ?skin={v}: not a skin (classic, classic-modern, modern, grafite-premium, creme-premium), ignored"
                 )
                 .into(),
             );
@@ -1272,7 +1272,7 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
             // Modern below; the box dismisses itself, no click needed
             let skin_error = format!(
                 "?skin={v} não é uma skin. Use ?skin=modern, ?skin=classic, \
-                 ?skin=classic-modern, ?skin=orb-303, ?skin=grafite-premium ou ?skin=creme-premium. Carregando a Modern."
+                 ?skin=classic-modern, ?skin=grafite-premium ou ?skin=creme-premium. Carregando a Modern."
             );
             show_error_banner(&skin_error);
             if let Some(w) = window() {
@@ -1679,7 +1679,20 @@ impl crate::app::App {
             Picked::LinkMod(path) => self.web_link_mod(&path),
             Picked::Popstate(link, n) => self.web_popstate(link, n),
             Picked::Command(cmd) => self.command(cmd),
-            Picked::DrumKit(machine, name) => self.apply_drum_kit(machine, &name),
+            Picked::DrumKit(machine, name) => {
+                self.apply_drum_kit(machine, &name);
+                // escolher a outra máquina cancelava este download
+                // (fetch único): agora a que esperava busca em seguida
+                let other = 1 - machine;
+                let other_name = self.doc.kit_names[other].clone();
+                if self.doc.kit_names[machine] == name
+                    && matches!(self.doc.kits[machine], orb_cli::mods::Kit::Mod(_))
+                    && other_name != orb_cli::mods::STANDARD
+                    && self.doc.kits[other] == orb_cli::mods::Kit::Standard
+                {
+                    self.apply_drum_kit(other, &other_name);
+                }
+            }
             Picked::Status(s) => self.status = Some(s),
             Picked::Collection(r) => self.web_collection_read(r),
             Picked::Mod(path) => match crate::browser::ModStatus::of(&path) {

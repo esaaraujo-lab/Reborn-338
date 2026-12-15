@@ -481,8 +481,8 @@ pub struct App {
     /// not the kit's bitmaps). During a fade out of a classic theme it is the source skin
     /// until the fade ends.
     classic: Option<Arc<crate::skin::svg::SvgSkin>>,
-    /// The Grafite premium skin is on (startup/switch applied it).
-    grafite_on: bool,
+    /// A premium Modern-rack skin (Grafite/Creme) is on (startup/switch applied it).
+    premium_on: bool,
     /// What the info window drew last (`App::info_shown`).
     pub(crate) info_shown: Option<crate::info::SongInfo>,
     pub(crate) events_seen: usize,
@@ -580,6 +580,9 @@ pub struct App {
     pub(crate) kit_restore_tried: String,
     /// The kit index's failure was already told on the status line.
     pub(crate) kit_index_error_shown: bool,
+    /// geração do índice de kits tratados já reaplicada (15/12)
+    pub(crate) drum_kit_mastering_gen: u64,
+    pub(crate) drum_kit_index_error_shown: bool,
     /// No background kit index (embedding and tests).
     pub(crate) kit_library_off: bool,
 }
@@ -727,7 +730,7 @@ impl App {
             controller_ui: Default::default(),
             to_front: Vec::new(),
             classic: None,
-            grafite_on: false,
+            premium_on: false,
             info_shown: None,
             events_seen: 0,
             allow_close: false,
@@ -772,6 +775,8 @@ impl App {
             kit_pending: None,
             kit_restore_tried: String::new(),
             kit_index_error_shown: false,
+            drum_kit_mastering_gen: 0,
+            drum_kit_index_error_shown: false,
             kit_library_off: false,
         }
     }
@@ -1074,10 +1079,10 @@ impl App {
         let rows = crate::layout::rows();
         let layout =
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
-        let parts = if self.theme() == crate::settings::Theme::GrafitePremium {
-            crate::skin::svg::grafite_parts()
-        } else {
-            crate::art::PartSet::embedded().clone()
+        let parts = match self.theme() {
+            crate::settings::Theme::GrafitePremium => crate::skin::svg::grafite_parts(),
+            crate::settings::Theme::CremePremium => crate::skin::svg::creme_parts(),
+            _ => crate::art::PartSet::embedded().clone(),
         };
         if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(layout.rows, parts) {
             self.panel.ensure_controls(&skin.layout().controls);
@@ -1318,11 +1323,15 @@ impl App {
         // to the modern one is over (`show`)
         if theme == crate::settings::Theme::Modern {
             self.skin = crate::skin::svg::modern();
-            self.grafite_on = false;
+            self.premium_on = false;
         }
         if theme == crate::settings::Theme::GrafitePremium {
             self.skin = crate::skin::svg::grafite_premium();
-            self.grafite_on = true;
+            self.premium_on = true;
+        }
+        if theme == crate::settings::Theme::CremePremium {
+            self.skin = crate::skin::svg::creme_premium();
+            self.premium_on = true;
         }
         self.apply_theme();
         // the theme switch drops the runtime skin: the next frame rebuilds it from
@@ -1378,22 +1387,27 @@ impl App {
         let want = match self.theme() {
             crate::settings::Theme::Classic => crate::skin::svg::classic(),
             crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
-            crate::settings::Theme::Orb303 => crate::skin::svg::orb_303(),
-            crate::settings::Theme::CremePremium => crate::skin::svg::creme_premium(),
-            // Grafite is the Modern rack whole: like Modern, its skin
-            // is set by `set_theme`/startup here, and the modular
-            // rebuild draws with its parts; no classic overlay.
-            crate::settings::Theme::GrafitePremium => {
-                if !self.grafite_on {
-                    self.skin = crate::skin::svg::grafite_premium();
-                    self.grafite_on = true;
+            // Grafite and Creme are the Modern rack whole: like
+            // Modern, their skin is set by `set_theme`/startup here,
+            // and the modular rebuild draws with their parts; no
+            // classic overlay.
+            theme @ (crate::settings::Theme::GrafitePremium
+            | crate::settings::Theme::CremePremium) => {
+                if !self.premium_on {
+                    self.skin = match theme {
+                        crate::settings::Theme::GrafitePremium => {
+                            crate::skin::svg::grafite_premium()
+                        }
+                        _ => crate::skin::svg::creme_premium(),
+                    };
+                    self.premium_on = true;
                     self.classic = None;
                 }
                 return;
             }
             crate::settings::Theme::Modern => return,
         };
-        self.grafite_on = false;
+        self.premium_on = false;
         self.skin = want.clone();
         self.classic = Some(want);
     }
@@ -1596,6 +1610,36 @@ impl App {
         if self.menu && !self.kit_library_off {
             crate::kit_library::ensure_index();
             crate::preset_library::ensure_index();
+            crate::drum_kit_mastering::ensure_index();
+            // índice de kits tratados pousou: reaplica o kit atual já
+            // masterizado por voz (o cru tocava enquanto baixava)
+            let generation = crate::drum_kit_mastering::generation();
+            if generation != self.drum_kit_mastering_gen {
+                self.drum_kit_mastering_gen = generation;
+                // reaplica mesmo se o índice novo removeu o kit (volta
+                // ao cru) e atualiza o status da máquina nomeada
+                let changed = self
+                    .doc
+                    .kit_names
+                    .iter()
+                    .zip(self.doc.kits.iter())
+                    .position(|(n, k)| {
+                        n != orb_cli::mods::STANDARD && matches!(k, orb_cli::mods::Kit::Mod(_))
+                    });
+                if generation > 0
+                    && let Some(machine) = changed
+                {
+                    let kits = self.doc.kits.clone();
+                    let names = self.doc.kit_names.clone();
+                    self.apply_drum_kits(kits, names, Some(machine));
+                }
+            }
+            if crate::drum_kit_mastering::index_error().is_some()
+                && !self.drum_kit_index_error_shown
+            {
+                self.drum_kit_index_error_shown = true;
+                self.fail("Índice de kits tratados indisponível (sem rede?) — kit cru toca");
+            }
             if !self.kit_index_error_shown
                 && crate::kit_library::index_error().is_some()
                 && !crate::kit_library::catalog()

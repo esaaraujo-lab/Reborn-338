@@ -1,0 +1,447 @@
+//! Kits 808/909 masterizados por voz (Elton, 15/12): todos os mods da
+//! coleção foram extraídos e medidos slot a slot (peak/RMS/crest/
+//! centroid/sub/DC); o tratamento de cada voz — ganho, passa-altas e
+//! drive de soft-clip — vive num índice no GitHub
+//! (`drum-kits/index.json` do `reborn-338-samples`, gerado por
+//! `tools/drum-kits-mastered/build_index.py`). O seletor de kit carrega
+//! o kit TRATADO: os samples do mod são processados em memória ao
+//! carregar, o arquivo original nunca é tocado, e as 303 ficam fora
+//! (só slots 808/909; o sample de startup fica como está). Índice novo no
+//! repositório chega a todo app sem mudar o programa; offline vale o
+//! cache, e sem índice o kit cru toca (declarado no status).
+
+use std::collections::HashMap;
+use std::sync::{Arc, OnceLock, RwLock};
+
+use orb_engine::samples::{COUNT, FIRST_ID, NAMES_808, NAMES_909, Sample, SampleSet};
+
+pub const INDEX_URL: &str =
+    "https://raw.githubusercontent.com/esaaraujo-lab/reborn-338-samples/main/drum-kits/index.json";
+
+/// O tratamento de uma voz: `[gain_db, hpf_hz, drive]`.
+pub type VoiceTreatment = [f32; 3];
+
+#[derive(Clone, Default)]
+struct KitTreatment {
+    slots: [HashMap<String, VoiceTreatment>; 2],
+}
+
+#[derive(Default)]
+struct State {
+    kits: HashMap<String, KitTreatment>,
+    started: bool,
+    generation: u64,
+    error: Option<String>,
+}
+
+fn state() -> &'static RwLock<State> {
+    static STATE: OnceLock<RwLock<State>> = OnceLock::new();
+    STATE.get_or_init(|| RwLock::new(State::default()))
+}
+
+fn key(name: &str) -> String {
+    name.to_ascii_lowercase()
+}
+
+/// Quantos kits tratados o índice conhece agora.
+pub fn known() -> usize {
+    state().read().unwrap_or_else(|e| e.into_inner()).kits.len()
+}
+
+/// A geração do índice: muda quando um índice novo pousa, para o frame
+/// reaplicar o kit atual já tratado.
+pub fn generation() -> u64 {
+    state().read().unwrap_or_else(|e| e.into_inner()).generation
+}
+
+pub fn index_error() -> Option<String> {
+    state()
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .error
+        .clone()
+}
+
+/// Se o mod `name` tem tratamento no índice.
+pub fn has(name: &str) -> bool {
+    state()
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .kits
+        .contains_key(&key(name))
+}
+
+/// Se a máquina (0 = 808, 1 = 909) tem voz tratada neste mod: 51
+/// kits só têm 808, e escolher um deles na 909 toca cru.
+pub fn has_machine(name: &str, machine: usize) -> bool {
+    state()
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .kits
+        .get(&key(name))
+        .is_some_and(|t| !t.slots[machine].is_empty())
+}
+
+fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
+    let v: serde_json::Value =
+        serde_json::from_str(text).map_err(|e| format!("índice de kits tratados: {e}"))?;
+    if v.get("format").and_then(|f| f.as_str()) != Some("reborn-drum-kit-mastering-index") {
+        return Err("índice de kits tratados: formato desconhecido".into());
+    }
+    let mut out = HashMap::new();
+    for kit in v
+        .get("kits")
+        .and_then(|k| k.as_array())
+        .into_iter()
+        .flatten()
+    {
+        let Some(name) = kit.get("name").and_then(|n| n.as_str()) else {
+            continue;
+        };
+        let mut t = KitTreatment::default();
+        for (machine, mkey) in [(0usize, "808"), (1usize, "909")] {
+            let Some(slots) = kit
+                .get("slots")
+                .and_then(|s| s.get(mkey))
+                .and_then(|s| s.as_object())
+            else {
+                continue;
+            };
+            for (slot, params) in slots {
+                let Some(a) = params.as_array() else { continue };
+                let get = |i: usize| {
+                    a.get(i)
+                        .and_then(|x| x.as_f64())
+                        .filter(|x| x.is_finite())
+                        .unwrap_or(0.0) as f32
+                };
+                t.slots[machine].insert(
+                    slot.to_ascii_lowercase(),
+                    [
+                        get(0).clamp(-18.0, 18.0),
+                        get(1).clamp(0.0, 800.0),
+                        get(2).clamp(0.0, 1.0),
+                    ],
+                );
+            }
+        }
+        if !t.slots[0].is_empty() || !t.slots[1].is_empty() {
+            out.insert(key(name), t);
+        }
+    }
+    if out.is_empty() {
+        return Err("índice de kits tratados: nenhum kit".into());
+    }
+    Ok(out)
+}
+
+fn publish(kits: HashMap<String, KitTreatment>) {
+    let mut s = state().write().unwrap_or_else(|e| e.into_inner());
+    s.generation += 1;
+    s.kits = kits;
+    s.error = None;
+}
+
+fn publish_error(e: String) {
+    let mut s = state().write().unwrap_or_else(|e| e.into_inner());
+    if s.kits.is_empty() {
+        s.error = Some(e);
+    }
+}
+
+/// Inicia o download do índice em segundo plano, uma vez por processo
+/// (cache primeiro). Chamado no primeiro frame, como os kits 707.
+pub fn ensure_index() {
+    #[cfg(not(target_arch = "wasm32"))]
+    if std::env::var("ORB_DRUM_KIT_MASTERING").is_ok_and(|v| v == "off") {
+        return;
+    }
+    let start = {
+        let mut s = state().write().unwrap_or_else(|e| e.into_inner());
+        if s.started {
+            false
+        } else {
+            s.started = true;
+            true
+        }
+    };
+    if !start {
+        return;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    native::load_index();
+    #[cfg(target_arch = "wasm32")]
+    web::load_index();
+}
+
+/// Para testes: publica um índice em memória.
+pub fn publish_for_test(text: &str) -> Result<(), String> {
+    publish(parse_index(text)?);
+    Ok(())
+}
+
+/// Trata uma voz: DC fora, passa-altas de um polo, ganho e soft-clip
+/// (tanh) com teto -0,3 dBFS. Determinístico, sem alocação além da
+/// saída; `drive` 0 e ganho 0 com HPF 0 devolvem o áudio quase igual
+/// (só o DC sai).
+fn treat_audio(audio: &[i16], [gain_db, hpf_hz, drive]: VoiceTreatment) -> Vec<i16> {
+    if audio.is_empty() {
+        return Vec::new();
+    }
+    let dc = audio.iter().map(|&s| f64::from(s)).sum::<f64>() / audio.len() as f64;
+    let gain = 10f64.powf(f64::from(gain_db) / 20.0);
+    // um polo passa-altas a 44,1 kHz (a taxa dos samples do mod)
+    let alpha = if hpf_hz > 0.0 {
+        let rc = 1.0 / (2.0 * std::f64::consts::PI * f64::from(hpf_hz));
+        let dt = 1.0 / 44_100.0;
+        rc / (rc + dt)
+    } else {
+        0.0
+    };
+    let ceiling = 10f64.powf(-0.3 / 20.0) * 32_767.0;
+    let drive = f64::from(drive);
+    let mut prev_x = 0.0f64;
+    let mut prev_y = 0.0f64;
+    audio
+        .iter()
+        .map(|&s| {
+            let x = f64::from(s) - dc;
+            let y = if hpf_hz > 0.0 {
+                let y = alpha * (prev_y + x - prev_x);
+                prev_x = x;
+                prev_y = y;
+                y
+            } else {
+                x
+            };
+            let mut v = y * gain;
+            if drive > 0.0 {
+                // soft-clip: empurra o corpo, segura o pico no teto
+                let k = 1.0 + drive * 3.0;
+                v = ceiling * (k * v / ceiling).tanh() / k.tanh().max(0.2);
+            }
+            v.clamp(-ceiling, ceiling).round() as i16
+        })
+        .collect()
+}
+
+/// O kit tratado de uma máquina: os slots dela processados voz a voz,
+/// o resto compartilhado como estava (a outra máquina e o startup não
+/// são tocados aqui). Sem tratamento no índice, devolve o conjunto
+/// como veio.
+pub fn treated(samples: &Arc<SampleSet>, mod_name: &str, machine: usize) -> Arc<SampleSet> {
+    let treatment = {
+        let s = state().read().unwrap_or_else(|e| e.into_inner());
+        s.kits.get(&key(mod_name)).cloned()
+    };
+    let Some(t) = treatment else {
+        return samples.clone();
+    };
+    let names: &[&str] = if machine == 0 { &NAMES_808 } else { &NAMES_909 };
+    let first = if machine == 0 {
+        FIRST_ID
+    } else {
+        FIRST_ID + 25
+    };
+    let mut out: Vec<Arc<Sample>> = (0..COUNT)
+        .map(|i| samples.shared(FIRST_ID + i as u16))
+        .collect();
+    for (i, name) in names.iter().enumerate() {
+        if let Some(params) = t.slots[machine].get(&name.to_ascii_lowercase()) {
+            let id = first + i as u16;
+            let audio = samples.get(id).audio();
+            out[(id - FIRST_ID) as usize] =
+                Arc::new(Sample::from_audio(&treat_audio(audio, *params)));
+        }
+    }
+    Arc::new(SampleSet::from_shared(out))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod native {
+    use std::path::PathBuf;
+    use std::time::Duration;
+
+    use super::*;
+
+    fn cache_file() -> PathBuf {
+        if let Ok(dir) = std::env::var("ORB_DRUM_KIT_CACHE_DIR")
+            && !dir.is_empty()
+        {
+            return PathBuf::from(dir).join("index.json");
+        }
+        let base = std::env::var_os("XDG_CACHE_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
+            .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
+            .or_else(|| std::env::var_os("APPDATA").map(PathBuf::from))
+            .unwrap_or_else(|| PathBuf::from("."));
+        base.join("reborn-338").join("drum-kits").join("index.json")
+    }
+
+    pub fn load_index() {
+        let url = std::env::var("ORB_DRUM_KIT_INDEX_URL")
+            .ok()
+            .filter(|u| !u.is_empty())
+            .unwrap_or_else(|| INDEX_URL.to_string());
+        let spawned = std::thread::Builder::new()
+            .name("drum-kit-mastering-index".into())
+            .spawn(move || {
+                let cache = cache_file();
+                if let Ok(text) = std::fs::read_to_string(&cache)
+                    && let Ok(kits) = parse_index(&text)
+                {
+                    publish(kits);
+                }
+                let agent: ureq::Agent = ureq::Agent::config_builder()
+                    .timeout_global(Some(Duration::from_secs(60)))
+                    .build()
+                    .into();
+                let fetched = agent
+                    .get(&url)
+                    .call()
+                    .map_err(|e| format!("GET {url}: {e}"))
+                    .and_then(|mut r| {
+                        r.body_mut()
+                            .read_to_vec()
+                            .map_err(|e| format!("GET {url}: {e}"))
+                    })
+                    .and_then(|bytes| {
+                        let text = String::from_utf8(bytes.clone())
+                            .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
+                        parse_index(&text).map(|kits| (bytes, kits))
+                    });
+                match fetched {
+                    Ok((bytes, kits)) => {
+                        if let Some(dir) = cache.parent() {
+                            let _ = std::fs::create_dir_all(dir);
+                        }
+                        let tmp = cache.with_extension(format!("part-{}", std::process::id()));
+                        if std::fs::write(&tmp, &bytes).is_ok() {
+                            let _ = std::fs::rename(&tmp, &cache);
+                        }
+                        publish(kits);
+                    }
+                    Err(e) => publish_error(e),
+                }
+            });
+        if spawned.is_err() {
+            publish_error("não consegui iniciar o download do índice de kits tratados".into());
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+mod web {
+    use super::*;
+
+    const INDEX_KEY: &str = "/OpenRB-338/drum-kit-mastering-index.json";
+
+    fn storage_get(key: &str) -> Option<String> {
+        web_sys::window()?
+            .local_storage()
+            .ok()??
+            .get_item(key)
+            .ok()?
+    }
+
+    fn storage_set(key: &str, value: &str) {
+        if let Some(Ok(Some(storage))) = web_sys::window().map(|w| w.local_storage()) {
+            let _ = storage.set_item(key, value);
+        }
+    }
+
+    pub fn load_index() {
+        if let Some(text) = storage_get(INDEX_KEY)
+            && let Ok(kits) = parse_index(&text)
+        {
+            publish(kits);
+        }
+        wasm_bindgen_futures::spawn_local(async move {
+            let fetched = async {
+                let w = web_sys::window().ok_or("sem janela do navegador")?;
+                let init = web_sys::RequestInit::new();
+                init.set_cache(web_sys::RequestCache::NoCache);
+                let resp = wasm_bindgen_futures::JsFuture::from(
+                    w.fetch_with_str_and_init(INDEX_URL, &init),
+                )
+                .await
+                .map_err(|e| format!("GET {INDEX_URL}: {e:?}"))?;
+                let resp: web_sys::Response =
+                    wasm_bindgen::JsCast::dyn_into(resp).map_err(|_| "não é uma resposta")?;
+                if !resp.ok() {
+                    return Err(format!("GET {INDEX_URL}: HTTP {}", resp.status()));
+                }
+                let buf = wasm_bindgen_futures::JsFuture::from(
+                    resp.array_buffer().map_err(|e| format!("{e:?}"))?,
+                )
+                .await
+                .map_err(|e| format!("{e:?}"))?;
+                let bytes = js_sys::Uint8Array::new(&buf).to_vec();
+                let text = String::from_utf8(bytes)
+                    .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
+                parse_index(&text).map(|kits| (text, kits))
+            }
+            .await;
+            match fetched {
+                Ok((text, kits)) => {
+                    storage_set(INDEX_KEY, &text);
+                    publish(kits);
+                }
+                Err(e) => publish_error(e),
+            }
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn set_with(slot_audio: &[i16]) -> Arc<SampleSet> {
+        let samples = (0..COUNT)
+            .map(|i| {
+                if i == 0 {
+                    Sample::from_audio(slot_audio)
+                } else {
+                    Sample::from_audio(&[100; 16])
+                }
+            })
+            .collect();
+        Arc::new(SampleSet::from_samples(samples))
+    }
+
+    #[test]
+    fn treatment_gains_clips_and_leaves_other_slots() {
+        // BD quieto com DC: ganho +12 dB, teto segurado, DC fora
+        let audio: Vec<i16> = (0..4410)
+            .map(|i| 500 + ((i as f64 * 0.1).sin() * 4000.0) as i16)
+            .collect();
+        let out = treat_audio(&audio, [12.0, 25.0, 0.3]);
+        let peak = out.iter().map(|s| s.unsigned_abs()).max().unwrap();
+        assert!(peak > 12_000, "ganho aplicado: peak {peak}");
+        assert!(peak <= 31_650, "teto -0,3 dB: peak {peak}");
+        let mean: f64 = out.iter().map(|&s| f64::from(s)).sum::<f64>() / out.len() as f64;
+        assert!(mean.abs() < 50.0, "DC fora: média {mean}");
+    }
+
+    #[test]
+    fn index_parses_and_treated_only_touches_its_machine() {
+        let text = r#"{"format":"reborn-drum-kit-mastering-index","version":1,"kits":[
+            {"name":"Anomaly 2.0","slots":{"808":{"BD":[6.0,25.0,0.2]},
+             "909":{"bd1":[-3.0,30.0,0.0]}}}
+        ]}"#;
+        publish_for_test(text).unwrap();
+        assert!(has("anomaly 2.0"));
+        let set = set_with(&[1000; 100]);
+        let t808 = treated(&set, "Anomaly 2.0", 0);
+        assert_ne!(t808.get(FIRST_ID).audio(), set.get(FIRST_ID).audio());
+        // slot da 909 intacto no tratamento da 808, e vice-versa
+        assert_eq!(
+            t808.get(FIRST_ID + 25).audio(),
+            set.get(FIRST_ID + 25).audio()
+        );
+        let raw = treated(&set, "Mod Sem Índice", 0);
+        assert!(Arc::ptr_eq(&raw, &set));
+    }
+}

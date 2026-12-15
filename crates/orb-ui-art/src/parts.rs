@@ -2180,6 +2180,25 @@ pub const RNDM_H_303: f32 = 15.0;
 pub const RNDM_X_303: f32 = 392.2;
 pub const EDIT_LABEL_X_303: f32 = 345.2;
 
+/// The ORB 303 face in the Modern skin (Elton, 15/12/2026: no
+/// standalone ORB theme; the ORB 303 rows live in Classic Modern on
+/// the Classic plate and in Modern keeping the Modern identity
+/// colors): the fork's 366 geometry scaled to the Modern 518 plate
+/// (x * 518/366, control sizes and every y unchanged).
+pub const ORB_KNOB_X_303: [f32; 6] = [27.5, 112.5, 197.4, 282.3, 367.2, 452.1];
+pub const ORB_TUNE_X_303: f32 = 41.0;
+pub const ORB_WAVE_X_303: f32 = 29.0;
+pub const ORB_SUB_X_303: f32 = 62.3;
+pub const ORB_LFO_DX_303: f32 = 26.9;
+pub const ORB_LEFT_X_303: f32 = 41.0;
+pub const ORB_KEY_X_303: [f32; 8] = [94.8, 124.5, 154.2, 183.9, 213.6, 243.3, 273.0, 302.7];
+pub const ORB_BLACK_303: [(f32, u8); 5] =
+    [(114.6, 1), (144.4, 3), (203.8, 6), (233.5, 8), (263.2, 10)];
+pub const ORB_FLAGS_303: [f32; 5] = [355.9, 387.0, 418.1, 449.2, 480.3];
+pub const ORB_STEP_LED_X_303: f32 = 348.9;
+pub const ORB_STEP_LED_PITCH_303: f32 = 12.7;
+pub const ORB_RNDM_X_303: f32 = 461.0;
+
 /// The left and top of step `i`'s LED (0..=15).
 pub fn step_led_303(i: usize) -> (f32, f32) {
     (
@@ -2514,11 +2533,17 @@ fn tb303_bg(out: &mut Vec<Part>) {
     out.push(Part::new("bg_tb303_narrow_303", 366.0, 115.0, |s| {
         tb303_face(s, &TB303_NARROW_GEOM, Tb303Plate::Classic);
     }));
-    // the ORB-338X fork's 303 face on our Classic plate (the ORB 303
-    // theme, `assets/ui/orb-303.tsv`): the fork's geometry and labels,
-    // our plate under them instead of the fork's flat silver rect
+    // the ORB-338X fork's 303 face on our Classic plate (the Classic
+    // Modern rows): the fork's geometry and labels, our plate under
+    // them instead of the fork's flat silver rect, the same
+    // background color as the Classic Modern plate
     out.push(Part::new("bg_tb303_orb", 366.0, 115.0, |s| {
-        tb303_orb_face(s);
+        tb303_orb_face(s, 366.0, Tb303Plate::Classic);
+    }));
+    // the same ORB 303 face wide, on the Modern cream plate: the
+    // Modern rows keep the Modern identity colors
+    out.push(Part::new("bg_tb303_orb_303", 518.0, 115.0, |s| {
+        tb303_orb_face(s, 518.0, Tb303Plate::Cream);
     }));
 }
 
@@ -2528,13 +2553,23 @@ fn tb303_bg(out: &mut Vec<Part>) {
 /// paper 46..242 and the flags 249..347) drawn on our Classic plate —
 /// the silver-white gradient with the 707's grain and the plate edges
 /// (`Tb303Plate::Classic`) in place of the fork's flat `#c9cbd1` rect.
-/// The controls' places are the fork's (`assets/ui/orb-303.tsv` takes
-/// its tb303 rows), so the labels and the key band line up with them.
-fn tb303_orb_face(s: &mut Svg) {
-    plate(s, 0.0, 0.0, 366.0, 115.0, "url(#g303light)");
-    grain(s, (0.0, 0.0, 366.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
-    plate_edges(s, 0.0, 0.0, 366.0, 115.0);
-    for (sx, sy) in [(8.0, 8.0), (358.0, 8.0), (8.0, 107.0), (358.0, 107.0)] {
+/// The controls' places are the fork's (the classic-modern table
+/// takes its tb303 rows; the Modern table takes them scaled by
+/// 518/366), so the labels and the key band line up with them.
+/// `w` is the plate width (366 Classic Modern, 518 Modern); every
+/// x scales by w/366, the y and the text sizes never change. The
+/// plate keeps the host skin's background color: the Classic
+/// silver-white gradient, or the Modern cream.
+fn tb303_orb_face(s: &mut Svg, w: f32, plate_kind: Tb303Plate) {
+    let k = w / 366.0;
+    let x = |v: f32| v * k;
+    match plate_kind {
+        Tb303Plate::Cream => plate(s, 0.0, 0.0, w, 115.0, "#D8D9D3"),
+        _ => plate(s, 0.0, 0.0, w, 115.0, "url(#g303light)"),
+    }
+    grain(s, (0.0, 0.0, w, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+    plate_edges(s, 0.0, 0.0, w, 115.0);
+    for (sx, sy) in [(8.0, 8.0), (w - 8.0, 8.0), (8.0, 107.0), (w - 8.0, 107.0)] {
         circle(s, sx, sy, 2.2, "#0e0f11", "");
         circle(
             s,
@@ -2549,7 +2584,7 @@ fn tb303_orb_face(s: &mut Svg) {
     let bold = ink.w(700).ls(0.15);
     // the six large knobs' centers: TUNE over the pitch/clear column
     // (29), then CUTOFF..ACCENT 60 apart (the fork's knob_x_303)
-    let knob_cx = [29.0, 89.0, 149.0, 209.0, 269.0, 329.0];
+    let knob_cx = [29.0, 89.0, 149.0, 209.0, 269.0, 329.0].map(x);
     for (k, name) in ["TUNE", "CUTOFF", "RESO", "ENV MOD", "DECAY", "ACCENT"]
         .into_iter()
         .enumerate()
@@ -2559,33 +2594,33 @@ fn tb303_orb_face(s: &mut Svg) {
     // the waveform switch under TUNE, and each large knob's LFO row:
     // RATE and AMT over their knobs, SYN/WF over the mode button
     text(s, knob_cx[0], 38.8, "WAVEFORM", 4.5, ink.ls(0.15), "");
-    text(s, 49.0, 38.8, "SUB", 4.5, ink.ls(0.15), "");
+    text(s, x(49.0), 38.8, "SUB", 4.5, ink.ls(0.15), "");
     for &cx in &knob_cx[1..6] {
-        text(s, cx - 19.0, 38.8, "RATE", 4.5, ink.ls(0.15), "");
-        text(s, cx - 6.0, 38.8, "SYN", 4.5, ink.ls(0.15), "");
-        text(s, cx + 6.0, 38.8, "WF", 4.5, ink.ls(0.15), "");
-        text(s, cx + 19.0, 38.8, "AMT", 4.5, ink.ls(0.15), "");
+        text(s, cx - x(19.0), 38.8, "RATE", 4.5, ink.ls(0.15), "");
+        text(s, cx - x(6.0), 38.8, "SYN", 4.5, ink.ls(0.15), "");
+        text(s, cx + x(6.0), 38.8, "WF", 4.5, ink.ls(0.15), "");
+        text(s, cx + x(19.0), 38.8, "AMT", 4.5, ink.ls(0.15), "");
     }
     // the key band: one black frame; the pitch/clear and the flags
     // blocks black above and light below; the keys on light paper with
     // lines between the white keys, the black keys in black slots,
     // every key named under it (the fork's BAND_303 geometry)
-    let (bx, by, bw, bh) = (12.0, 54.0, 342.0, 58.0);
+    let (bx, by, bw, bh) = (x(12.0), 54.0, x(342.0), 58.0);
     rect(s, bx, by, bw, bh, 4.0, "#1b1c1e", "");
     let bottom = by + bh - 1.0;
     rect(
         s,
-        46.0,
+        x(46.0),
         by + 1.0,
-        242.0 - 46.0,
+        x(242.0 - 46.0),
         bh - 2.0,
         0.0,
         "#e4e5e9",
         "",
     );
     for (x0, x1, split, left) in [
-        (bx + 1.0, 45.0, 88.0, true),
-        (243.0, bx + bw - 1.0, 80.0, false),
+        (bx + 1.0, x(45.0), 88.0, true),
+        (x(243.0), bx + bw - 1.0, 80.0, false),
     ] {
         rect(s, x0, split, x1 - x0, bottom - split, 3.0, "#e4e5e9", "");
         rect(s, x0, split, x1 - x0, 4.0, 0.0, "#e4e5e9", "");
@@ -2593,44 +2628,52 @@ fn tb303_orb_face(s: &mut Svg) {
         rect(s, sq, split, 4.0, bottom - split, 0.0, "#e4e5e9", "");
     }
     for k in 0..9 {
-        let x = 60.0 + 21.0 * k as f32;
-        line(s, x, by + 1.0, x, 103.75, "#727274", 0.7, "");
+        let lx = x(60.0 + 21.0 * k as f32);
+        line(s, lx, by + 1.0, lx, 103.75, "#727274", 0.7, "");
     }
     for i in [0usize, 1, 3, 4, 5] {
-        let cx = 60.0 + 21.0 * (i + 1) as f32;
-        rect(s, cx - 6.75, by, 13.5, 81.75 - by, 2.0, "#1b1c1e", "");
+        let cx = x(60.0 + 21.0 * (i + 1) as f32);
+        rect(s, cx - x(6.75), by, x(13.5), 81.75 - by, 2.0, "#1b1c1e", "");
     }
     let note = St::plain(INK_303).ls(0.1);
     for (k, name) in ["C", "D", "E", "F", "G", "A", "B", "C"]
         .into_iter()
         .enumerate()
     {
-        text(s, 70.5 + 21.0 * k as f32, 109.2, name, 4.5, note, "");
+        text(s, x(70.5 + 21.0 * k as f32), 109.2, name, 4.5, note, "");
     }
     for (i, name) in [(0usize, "C#"), (1, "D#"), (3, "F#"), (4, "G#"), (5, "A#")] {
-        text(s, 60.0 + 21.0 * (i + 1) as f32, 109.2, name, 4.5, note, "");
+        text(
+            s,
+            x(60.0 + 21.0 * (i + 1) as f32),
+            109.2,
+            name,
+            4.5,
+            note,
+            "",
+        );
     }
     // "EDIT STEP" over the step LEDs, PITCH over the pitch key (light
     // on the black block), CLEAR on the light lower half
     let light_bold = St::plain(LIGHT_303).w(700).ls(0.15);
     text(
         s,
-        245.875 + 3.5 * 9.0 + 4.0,
+        x(245.875 + 3.5 * 9.0 + 4.0),
         59.2,
         "EDIT STEP",
         5.0,
         light_bold,
         "",
     );
-    text(s, 29.0, 59.2, "PITCH", 5.0, light_bold, "");
-    text(s, 29.0, 92.9, "CLEAR", 5.0, ink.ls(0.15), "");
+    text(s, x(29.0), 59.2, "PITCH", 5.0, light_bold, "");
+    text(s, x(29.0), 92.9, "CLEAR", 5.0, ink.ls(0.15), "");
     for (k, name) in ["DOWN", "UP", "ACCENT", "SLIDE", "NOTE"]
         .into_iter()
         .enumerate()
     {
         text(
             s,
-            254.0 + 22.0 * k as f32,
+            x(254.0 + 22.0 * k as f32),
             109.2,
             name,
             4.5,

@@ -817,27 +817,14 @@ fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     assert_eq!(Settings::load_from(&file).theme, Theme::ClassicModern);
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(text.contains("theme = \"classic-modern\""), "{text}");
-    // the ORB 303 theme: the classic-modern size (707 last), saved as orb-303
-    h.app.command(Cmd::SetTheme(Theme::Orb303));
-    h.frame(vec![]);
-    assert_eq!(h.app.theme(), Theme::Orb303);
-    assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, 661.0));
-    assert!(
-        h.app
-            .skin()
-            .layout()
-            .control("ondamoler.bd_level")
-            .is_some()
-    );
-    assert_eq!(Settings::load_from(&file).theme, Theme::Orb303);
-    let text = std::fs::read_to_string(&file).unwrap();
-    assert!(text.contains("theme = \"orb-303\""), "{text}");
-    // the premium themes: C grafite is the Modern rack whole
-    // (modern size), D creme adjusts the 303 rows of the orb-303
-    // table (classic-modern size); both saved by name
+    // the removed ORB 303 skin (Elton, 15/12/2026): a saved
+    // orb-303 setting falls back to the default Modern
+    assert_eq!(Theme::from_name("orb-303"), None);
+    // the premium themes: C grafite and D creme are the Modern
+    // rack whole (modern size, creme beige whole); both saved by name
     for (theme, name, height) in [
         (Theme::GrafitePremium, "grafite-premium", PANEL_H),
-        (Theme::CremePremium, "creme-premium", 661.0),
+        (Theme::CremePremium, "creme-premium", PANEL_H),
     ] {
         h.app.command(Cmd::SetTheme(theme));
         h.frame(vec![]);

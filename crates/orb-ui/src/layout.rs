@@ -106,9 +106,9 @@ mod tests {
         assert_eq!(at("pattern1.pattern1"), "pat303_1_on");
         assert_eq!(at("pattern1.bankA"), "bank303_A_on");
         assert_eq!(at("pattern1.steps"), "lcd303_0..9,lcd303_blank");
-        assert_eq!(at("tb303_1.bg"), "bg_tb303_303");
+        assert_eq!(at("tb303_1.bg"), "bg_tb303_orb_303");
         assert_eq!(at("tb303_1.tune"), "knob_303");
-        assert_eq!(at("tb303_2.bg"), "bg_tb303_303");
+        assert_eq!(at("tb303_2.bg"), "bg_tb303_orb_303");
         assert_eq!(at("mix303_1.bg"), "bg_mix303_303");
         assert_eq!(at("mix303_1.dist_label"), "mixlbl303_dist");
         assert_eq!(at("mix303_2.bg"), "bg_mix303_303");

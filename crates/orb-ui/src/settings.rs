@@ -161,23 +161,19 @@ pub enum Theme {
     /// the 707 lives in the other skins and the Live PA rack).
     Classic,
     /// The classic layout with our skin (`skin::svg::classic_modern`): the
-    /// five-row classic-modern table (`assets/ui/classic-modern.tsv` — the
-    /// classic table plus a 707 row last, below the 909: 303-1, 303-2, 808, 909, 707) drawn with
-    /// the modern part set, so the panel keeps the classic's places and wears
-    /// our look.
+    /// five-row classic-modern table (`assets/ui/classic-modern.tsv`:
+    /// 303-1, 303-2, 808, 909, 707 last below the 909) drawn with the
+    /// modern part set; the 303 rows are the ORB-338X fork's face on
+    /// our Classic plate, the same background color as the plate
+    /// (Elton, 15/12/2026).
     ClassicModern,
-    /// The ORB-338X fork's 303 face on our Classic plate
-    /// (`skin::svg::orb_303`): the classic-modern table with the fork's
-    /// tb303 rows (its geometry and labels on our plate), five rows
-    /// with the 707 last, below the 909, as in Classic Modern.
-    Orb303,
     /// Grafite premium (Elton, 15/12/2026, proposta C): the Modern
     /// rack whole recolored brushed graphite,
     /// warm silver and lit amber (`skin::svg::grafite_premium`).
     GrafitePremium,
-    /// Creme premium (Elton, 15/12/2026, proposta D): the ORB 303
-    /// table with only the 303 rows recolored warm ivory, bronze
-    /// and contained wine (`skin::svg::creme_premium`).
+    /// Creme premium (Elton, 15/12/2026, proposta D): the Modern
+    /// rack whole recolored warm beige, bronze and contained wine
+    /// (`skin::svg::creme_premium`).
     CremePremium,
 }
 
@@ -188,7 +184,6 @@ impl Theme {
             Theme::Modern => "modern",
             Theme::Classic => "classic",
             Theme::ClassicModern => "classic-modern",
-            Theme::Orb303 => "orb-303",
             Theme::GrafitePremium => "grafite-premium",
             Theme::CremePremium => "creme-premium",
         }
@@ -199,7 +194,6 @@ impl Theme {
             "modern" => Some(Theme::Modern),
             "classic" => Some(Theme::Classic),
             "classic-modern" => Some(Theme::ClassicModern),
-            "orb-303" => Some(Theme::Orb303),
             "grafite-premium" => Some(Theme::GrafitePremium),
             "creme-premium" => Some(Theme::CremePremium),
             _ => None,
@@ -211,10 +205,7 @@ impl Theme {
     pub fn is_classic(self) -> bool {
         matches!(
             self,
-            Theme::Classic
-                | Theme::ClassicModern
-                | Theme::Orb303
-                | Theme::CremePremium
+            Theme::Classic | Theme::ClassicModern
         )
     }
 
