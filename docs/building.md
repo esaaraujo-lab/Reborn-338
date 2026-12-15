@@ -847,7 +847,10 @@ git push origin v2026.1028.1930
      from `releases/latest/download/desktop-update.json`, the desktop counterpart of
      `android/update.json` but generated, never committed);
      a missing or foreign file fails the job, so a release never ships without a package;
-  3. `scripts/changelog.sh` writes the release body;
+  3. `scripts/changelog.sh` writes the release body: the build description in Portuguese
+     and English (every asset, install, the unsigned-app warnings, and the Android APK's
+     separate apk-latest home -- the native APK is not a tag-release asset: its signing
+     key and build live in the APK front), then the grouped commit list;
   4. creates a draft release with `gh release create --draft --verify-tag`, titled
      `OpenRB-338 <version>`, with the 13 files, `SHA256SUMS.txt` and `desktop-update.json` attached (15 assets).
 - It never publishes. The release is a draft that only the user can see: read the body and the

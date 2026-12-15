@@ -9,6 +9,15 @@
 # plus the five VST3 bundles in a VST3 folder; the macOS .tar.gz stay per architecture). The plugin .pkg installer is gone, removed 2026-12-08 (deprecated and
 # buggy). The Linux plugin tarball is the Linux release asset next to them.
 #
+# Trigger: pushing a tag v<YYYY.MMDD.HHMM> builds every desktop asset (macOS universal
+# .dmg, Windows setup.exe x64+arm64, Linux AppImage x86_64+aarch64, archives and plugin
+# tarballs, SHA256SUMS.txt, desktop-update.json) and creates the DRAFT release with
+# PT+EN build notes (scripts/changelog.sh); publishing stays manual. The Android native
+# APK is deliberately not built here: its build/signing (same key as its auto-update)
+# lives in the APK front and publishes apk-latest/reborn-338-native.apk, which the
+# release notes link. Including it here needs that front merged plus its keystore as a
+# secret.
+#
 # A pull request is built from its head commit (refs/pull/N/head, a fork's too), never
 # released, when the user adds the label `build-release` to it, or by hand with the `pr` input
 # (Actions > release > Run workflow), which also works for a PR GitHub runs no pull_request

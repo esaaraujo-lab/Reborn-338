@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Prints the changelog of a release as Markdown (task-113): the commits between the previous
+# Prints the release notes as Markdown (task-113): first the build description in
+# Portuguese and English (what each asset is, how to install, the unsigned-app warnings,
+# and where the Android APK lives -- it is NOT a release asset here: the native APK is
+# built and signed by its own front, same signing key for its auto-update, and published
+# as apk-latest/reborn-338-native.apk; android/update.json points there), then the commits
+# between the previous
 # release tag and this one, grouped by the area prefix of their subject, without the backlog:
 # commits, each with the task ids of its `Task:` lines. It is the body of the draft release
 # (release.yml) and runs locally for a preview:
@@ -112,7 +117,23 @@ BEGIN {
     listed++
 }
 END {
-    printf "The plugin is a VST 3 instrument. The CLAP format was dropped: the Windows installer and the macOS plugin installer delete the OpenRB-338.clap of an earlier release, and with the .dmg or an archive you delete it by hand (docs/plugin.md section 7). A project saved with the CLAP plugin needs the plugin replaced by its VST3 by hand in the host.\n\n"
+    printf "## Português\n\n"
+    printf "Reborn 338 %s — build de release (tag %s). Todos os apps numa release só:\n\n", new, new
+    printf "- **macOS (Intel e Apple silicon)**: \140OpenRB-338-*-universal-apple-darwin.dmg\140 — um DMG universal com OpenRB-338.app, Live PA.app, o CLI orb/orb-play dentro do app e os 5 plugins VST3 na pasta VST3. Arraste os apps para Aplicativos e copie os .vst3 para ~/Library/Audio/Plug-Ins/VST3.\n"
+    printf "- **Windows (x64 e arm64)**: \140OpenRB-338-*-setup.exe\140 — instalador completo (app, Live PA, orb e os 5 VST3 opcionais).\n"
+    printf "- **Linux (x86_64 e aarch64)**: \140OpenRB-338-*.AppImage\140 (app), tarballs com os binários e tarball só dos plugins VST3.\n"
+    printf "- **Android**: o APK nativo não entra nesta release — ele é buildado e assinado pela frente do APK (mesma chave de assinatura do auto-update) e publicado em https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk\n"
+    printf "- \140SHA256SUMS.txt\140 confere todos os arquivos; \140desktop-update.json\140 é o manifesto de atualização desktop.\n\n"
+    printf "Os apps desktop não são assinados com certificado (macOS: assinatura ad-hoc, sem notarização; Windows: sem assinatura), então o sistema avisa na primeira abertura: no macOS use o \140Allow OpenRB-338.command\140 do DMG ou Ajustes > Privacidade e Segurança > Abrir Mesmo Assim; no Windows, Mais informações > Executar mesmo assim. O plugin é um instrumento VST3 (o CLAP foi removido: apague um OpenRB-338.clap de release antiga à mão e troque o plugin no projeto da DAW).\n\n"
+    printf "## English\n\n"
+    printf "Reborn 338 %s — release build (tag %s). Every app in one release:\n\n", new, new
+    printf "- **macOS (Intel and Apple silicon)**: \140OpenRB-338-*-universal-apple-darwin.dmg\140 — one universal DMG with OpenRB-338.app, Live PA.app, the orb/orb-play CLI inside the app and the five VST3 plugins in the VST3 folder. Drag the apps onto Applications and copy the .vst3 bundles to ~/Library/Audio/Plug-Ins/VST3.\n"
+    printf "- **Windows (x64 and arm64)**: \140OpenRB-338-*-setup.exe\140 — the complete installer (app, Live PA, orb and the five optional VST3 plugins).\n"
+    printf "- **Linux (x86_64 and aarch64)**: \140OpenRB-338-*.AppImage\140 (the app), binary tarballs and a plugins-only VST3 tarball.\n"
+    printf "- **Android**: the native APK is not part of this release — it is built and signed by the APK front (same signing key as its auto-update) and published at https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk\n"
+    printf "- \140SHA256SUMS.txt\140 checks every file; \140desktop-update.json\140 is the desktop update manifest.\n\n"
+    printf "The desktop apps carry no certificate signature (macOS: ad hoc only, no notarization; Windows: unsigned), so the system warns on first open: on macOS use the \140Allow OpenRB-338.command\140 in the DMG or Settings > Privacy & Security > Open Anyway; on Windows, More info > Run anyway. The plugin is a VST 3 instrument. The CLAP format was dropped: delete an OpenRB-338.clap of an earlier release by hand and replace the plugin in your DAW project.\n\n"
+    printf "## Changes / Mudanças\n\n"
     printf "Changes %s up to %s: %d commits, %d listed (backlog commits are left out).\n",
         from, new, total, listed
     for (k = 1; k <= n; k++) {
