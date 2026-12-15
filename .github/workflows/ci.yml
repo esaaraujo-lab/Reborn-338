@@ -194,8 +194,14 @@ jobs:
       # all five bundles; Linux/macOS 8 MB stacks pass). Params are now
       # built on a big-stack thread, but activate/process still overflow
       # at opt-level 0. The Windows suite builds at opt-level 1 with many
-      # codegen units: opt-level 2 OOMs rustc on the windows runner.
-      - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
+      # codegen units, orb-engine pinned opt-level 0 (its rustc OOMs even
+      # at opt-level 1; whole-suite opt-level 2 OOMs too).
+      - run: |
+          cat >> .cargo/config.toml <<'EOF'
+          [profile.release.package.orb-engine]
+          opt-level = 0
+          EOF
+          scripts/bundle-plugin-suite.sh --release --features orb-ui/app
         if: runner.os == 'Windows'
         shell: bash
         env:
