@@ -787,6 +787,69 @@ pub fn orb_303() -> Arc<SvgSkin> {
     .clone()
 }
 
+/// Luminance and saturation spread of an rgb, for the premium maps.
+fn lum_sat([r, g, b]: [u8; 3]) -> (f32, u8) {
+    let lum = (0.2126 * r as f32 + 0.7152 * g as f32 + 0.0722 * b as f32) / 255.0;
+    (lum, r.max(g).max(b) - r.min(g).min(b))
+}
+
+/// Grafite premium (proposta C): brushed graphite plate, warm silver
+/// labels, lit amber accents. The base art is a light plate with dark
+/// labels, so low-saturation colors invert onto a graphite scale
+/// (light plate -> dark graphite, dark label -> warm silver);
+/// saturated accents stay. Wood rails go graphite too.
+fn grafite_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
+    let (lum, spread) = lum_sat(rgb);
+    if name.starts_with("wood_") {
+        // rails: dark graphite scale, no inversion, browns included
+        let v = 22.0 + lum * 90.0;
+        return [v as u8, (v * 1.01) as u8, (v * 1.07) as u8];
+    }
+    if spread > 42 {
+        return rgb;
+    }
+    let v = 20.0 + (1.0 - lum).powf(1.25) * 212.0;
+    [v as u8, (v * 1.01) as u8, (v * 1.07) as u8]
+}
+
+/// Creme premium (proposta D): warm ivory plate, bronze ink,
+/// contained wine accents. Low-saturation colors keep their
+/// luminance on a warm scale (light plate -> ivory, dark label ->
+/// bronze-brown); saturated accents stay, wood rails keep the wood.
+fn creme_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
+    let (lum, spread) = lum_sat(rgb);
+    if spread > 42 || name.starts_with("wood_") {
+        return rgb;
+    }
+    [
+        (62.0 + lum * 198.0).min(255.0) as u8,
+        (46.0 + lum * 196.0).min(255.0) as u8,
+        (32.0 + lum * 190.0).min(255.0) as u8,
+    ]
+}
+
+/// The Grafite premium theme: the orb-303 table on graphite plate.
+pub fn grafite_premium() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let parts = Arc::new(PartSet::embedded().recolored("grafite-premium", grafite_map));
+        let skin = SvgSkin::new(ORB_303_TSV, parts);
+        Arc::new(skin.expect("the Grafite premium theme's orb-303.tsv"))
+    })
+    .clone()
+}
+
+/// The Creme premium theme: the orb-303 table on warm ivory plate.
+pub fn creme_premium() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let parts = Arc::new(PartSet::embedded().recolored("creme-premium", creme_map));
+        let skin = SvgSkin::new(ORB_303_TSV, parts);
+        Arc::new(skin.expect("the Creme premium theme's orb-303.tsv"))
+    })
+    .clone()
+}
+
 pub fn classic_modern() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
@@ -799,6 +862,35 @@ pub fn classic_modern() -> Arc<SvgSkin> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The premium maps land on the approved mockups: base plate is
+    /// light (#d8d9d3) with dark labels (#1a1a1a); Grafite (C) turns
+    /// it dark graphite with silver labels, Creme (D) warm ivory
+    /// with bronze labels. Accents stay.
+    #[test]
+    fn the_premium_maps_match_the_mockups() {
+        let plate = [0xd8, 0xd9, 0xd3];
+        let label = [0x1a, 0x1a, 0x1a];
+        let g_plate = grafite_map("bg_tb303_orb", plate);
+        let g_label = grafite_map("bg_tb303_orb", label);
+        assert!(g_plate[0] < 70, "grafite plate dark: {g_plate:?}");
+        assert!(g_label[0] > 180, "grafite label silver: {g_label:?}");
+        let c_plate = creme_map("bg_tb303_orb", plate);
+        let c_label = creme_map("bg_tb303_orb", label);
+        assert!(
+            c_plate[0] > 215 && c_plate[0] > c_plate[2],
+            "creme plate ivory: {c_plate:?}"
+        );
+        assert!(
+            c_label[0] < 110 && c_label[0] > c_label[2],
+            "creme label bronze: {c_label:?}"
+        );
+        assert_eq!(grafite_map("bg_x", [0xf0, 0x73, 0x2a]), [0xf0, 0x73, 0x2a]);
+        assert_eq!(
+            creme_map("wood_left", [0x8a, 0x5a, 0x33]),
+            [0x8a, 0x5a, 0x33]
+        );
+    }
 
     /// Every part a table names is in its skin's set.
     fn table_names_only_parts_of_its_set(skin: &SvgSkin, table: &str) {

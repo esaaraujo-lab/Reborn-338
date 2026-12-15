@@ -171,6 +171,14 @@ pub enum Theme {
     /// tb303 rows (its geometry and labels on our plate), five rows
     /// with the 707 last, below the 909, as in Classic Modern.
     Orb303,
+    /// Grafite premium (Elton, 15/12/2026, proposta C): the ORB 303
+    /// table with its background parts recolored brushed graphite,
+    /// warm silver and lit amber (`skin::svg::grafite_premium`).
+    GrafitePremium,
+    /// Creme premium (Elton, 15/12/2026, proposta D): the ORB 303
+    /// table with its background parts recolored warm ivory, bronze
+    /// and contained wine (`skin::svg::creme_premium`).
+    CremePremium,
 }
 
 impl Theme {
@@ -181,6 +189,8 @@ impl Theme {
             Theme::Classic => "classic",
             Theme::ClassicModern => "classic-modern",
             Theme::Orb303 => "orb-303",
+            Theme::GrafitePremium => "grafite-premium",
+            Theme::CremePremium => "creme-premium",
         }
     }
 
@@ -190,6 +200,8 @@ impl Theme {
             "classic" => Some(Theme::Classic),
             "classic-modern" => Some(Theme::ClassicModern),
             "orb-303" => Some(Theme::Orb303),
+            "grafite-premium" => Some(Theme::GrafitePremium),
+            "creme-premium" => Some(Theme::CremePremium),
             _ => None,
         }
     }
@@ -197,7 +209,14 @@ impl Theme {
     /// Whether the theme is one of the classic family's (the classic layout): the fixed
     /// rack, no collapse, no module bands (the modern skin alone is modular).
     pub fn is_classic(self) -> bool {
-        matches!(self, Theme::Classic | Theme::ClassicModern | Theme::Orb303)
+        matches!(
+            self,
+            Theme::Classic
+                | Theme::ClassicModern
+                | Theme::Orb303
+                | Theme::GrafitePremium
+                | Theme::CremePremium
+        )
     }
 
     /// The skin the page's query asks for (`?skin=classic`, `?skin=classic-modern` or

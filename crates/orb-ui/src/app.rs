@@ -1248,6 +1248,8 @@ impl App {
             crate::settings::Theme::Classic => crate::skin::svg::classic(),
             crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
             crate::settings::Theme::Orb303 => crate::skin::svg::orb_303(),
+            crate::settings::Theme::GrafitePremium => crate::skin::svg::grafite_premium(),
+            crate::settings::Theme::CremePremium => crate::skin::svg::creme_premium(),
             crate::settings::Theme::Modern => return,
         };
         self.skin = want.clone();

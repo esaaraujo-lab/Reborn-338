@@ -120,6 +120,62 @@ impl PartSet {
         PartSet { parts }
     }
 
+    /// This set with the background, logo, caption and rail parts recolored by `map`
+    /// (name, rgb) -> rgb: a premium theme is the same geometry and
+    /// controls on a recolored plate, so only the backgrounds change
+    /// and knobs, steps, keys and LEDs keep their art. Saturated
+    /// accents are the map's to keep. Own URIs (`set`), leaked like
+    /// `from_svgs`: made once per theme.
+    pub fn recolored(&self, set: &str, map: fn(&str, [u8; 3]) -> [u8; 3]) -> PartSet {
+        let parts = self
+            .parts
+            .iter()
+            .map(|part| {
+                if !(part.name.starts_with("bg_")
+                    || part.name.starts_with("logo_")
+                    || part.name.starts_with("fg_")
+                    || part.name.starts_with("wood_"))
+                {
+                    return *part;
+                }
+                let text = String::from_utf8_lossy(part.svg);
+                let mut out = String::with_capacity(text.len());
+                let bytes = text.as_bytes();
+                let mut i = 0;
+                while i < bytes.len() {
+                    if bytes[i] == b'#'
+                        && i + 7 <= bytes.len()
+                        && bytes[i + 1..i + 7].iter().all(|b| b.is_ascii_hexdigit())
+                    {
+                        let hex = &text[i + 1..i + 7];
+                        let rgb = [
+                            u8::from_str_radix(&hex[0..2], 16).unwrap_or(0),
+                            u8::from_str_radix(&hex[2..4], 16).unwrap_or(0),
+                            u8::from_str_radix(&hex[4..6], 16).unwrap_or(0),
+                        ];
+                        let [r, g, b] = map(part.name, rgb);
+                        out.push_str(&format!("#{r:02x}{g:02x}{b:02x}"));
+                        i += 7;
+                    } else {
+                        out.push(bytes[i] as char);
+                        i += 1;
+                    }
+                }
+                Part {
+                    name: part.name,
+                    uri: Box::leak(
+                        format!("bytes://orb-ui-{set}/{}.svg", part.name).into_boxed_str(),
+                    ),
+                    svg: Box::leak(out.into_bytes().into_boxed_slice()),
+                    bleed: part.bleed,
+                    w: part.w,
+                    h: part.h,
+                }
+            })
+            .collect();
+        PartSet { parts }
+    }
+
     /// The part called `name`.
     pub fn part(&self, name: &str) -> Option<Part> {
         let i = self.parts.binary_search_by(|p| p.name.cmp(name)).ok()?;

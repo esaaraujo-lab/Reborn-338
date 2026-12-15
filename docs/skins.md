@@ -73,13 +73,18 @@ definitions — reference material, not used by the generator.
 
 # Selectable themes
 
-View > Classic / Classic Modern / Modern / ORB 303 (`settings::Theme`,
+View > Classic / Classic Modern / Modern / ORB 303 / Grafite premium / Creme premium (`settings::Theme`,
 stored as `theme`, the web page's `?skin=` takes the same names): a theme is
 a layout table plus a part set drawn by the generic SVG renderer, so a new
 theme is a table and parts, not renderer code. The ORB 303 theme is the
 ORB-338X fork's 303 face (its geometry and labels) on our Classic plate,
 inside the Classic Modern five-row rack (707 last, below the 909); the
-Classic keeps its original identity with no 707 row. A fork theme reuses a
+Classic keeps its original identity with no 707 row. Grafite premium
+(proposal C, Elton 15/12/2026: brushed graphite, warm silver, lit amber)
+and Creme premium (proposal D: warm ivory, bronze, contained wine) are
+the ORB 303 table with only the background parts recolored at run time
+(`art::PartSet::recolored`): same geometry and controls, saturated
+accents kept, stored as `grafite-premium` / `creme-premium`. A fork theme reuses a
 base part set with the fork's differing parts overlaid
 (`art::PartSet::overlay`) when the geometry mostly matches, or embeds its
 own set through `crates/orb-ui/build.rs` when it does not. The standalone

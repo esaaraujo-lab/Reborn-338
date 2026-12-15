@@ -17,6 +17,10 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
 - Skins: Clássico (original, sem fileira 707); Clássico Modern e Moderno com
   303-1, 303-2, 808, 909 e 707 por último, abaixo do 909, FX/Mixer à direita.
   A 707 é idêntica nas duas skins modernas, steps criam beats.
+- Temas (View): ORB 303 (face do fork ORB-338X/Minikod sobre nossa placa),
+  Grafite premium (grafite escovado, prata quente, âmbar) e Creme premium
+  (marfim quente, bronze, vinho) — mesma geometria, 707 por último; na web,
+  `?skin=orb-303`, `?skin=grafite-premium` ou `?skin=creme-premium`.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 
