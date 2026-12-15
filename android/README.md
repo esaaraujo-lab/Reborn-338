@@ -150,3 +150,11 @@ KazMace/afterbirth-km41 (GPL-3.0, Kaz Mace); visual "Very modern"
 discussion #26 do OpenRB-338 (AndresOliver) e da interface vetorial
 do ORB-338X de lovkov-ops (GPL-3.0) — recriado na nossa skin Modern,
 sem copiar arte/logo de nenhum dos dois.
+
+Diferença declarada de pattern: o "Very modern"/ORB-338X usa coluna
+PATTERN à esquerda (1-8 + bancos A-D + shuffle/steps) e EDIT STEP à
+direita do piano, sem 707 e sem coluna MIX/FX nossa. O tema mobile
+respeita/adapta esse layout visual (moldura, cores, enquadramento
+landscape) SEM trocar nosso pattern/steps: mantemos nossas linhas
+303/303/808/909/707, steps clicáveis, kit bar e MIX/FX à direita —
+pattern da música nunca deforma por tema.
