@@ -558,15 +558,22 @@ impl crate::app::App {
         let mut open = true;
         let mut download: Option<Vec<String>> = None;
         let mut cancelled = false;
+        let screen = ctx.content_rect();
         egui::Window::new("Baixar músicas por estilo")
             .open(&mut open).collapsible(false).resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
-            .fixed_pos(ctx.content_rect().center())
+            .fixed_pos(screen.center())
+            .constrain(true)
+            .max_width((screen.width() - 16.0).max(200.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             .show(ctx, |ui| {
                 let Some(dialog) = &mut self.mod_downloads.song_dialog else { return };
-                ui.label("Baixa as músicas .rbs dos estilos marcados para a pasta Songs.                           Já baixadas não baixam de novo; depois funciona offline.");
+                ui.set_max_width((screen.width() - 40.0).clamp(200.0, 520.0));
+                ui.label("Baixa as músicas .rbs dos estilos marcados para a pasta Songs. Já baixadas não baixam de novo; depois funciona offline.");
                 if dialog.styles.is_empty() { ui.label("A biblioteca não tem estilos ainda."); }
-                egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .max_height((screen.height() - 220.0).clamp(80.0, 300.0))
+                    .show(ui, |ui| {
                     for (i, (style, n)) in dialog.styles.iter().enumerate() {
                         ui.checkbox(&mut dialog.checked[i], format!("{style} ({n})"));
                     }

@@ -3298,6 +3298,7 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         self.controller_ui(&ctx);
         self.mod_info_ui(&ctx);
+        crate::update::update_ui(&ctx);
         #[cfg(target_arch = "wasm32")]
         self.web_download_ui(&ctx);
         #[cfg(target_arch = "wasm32")]

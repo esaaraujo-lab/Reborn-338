@@ -15,7 +15,7 @@ on:
       - ".github/workflows/apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -37,8 +37,20 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: apk-native
+      - name: Assinatura fixa (mesma chave sempre)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          test -n "$KS" || { echo "secret ANDROID_KEYSTORE_B64 ausente"; exit 1; }
+          printf %s "$KS" | base64 -d > android/debug.keystore
       - name: Build native APK
         run: sh android/build-native-apk.sh
+      - name: Publicar apk-latest (auto-update)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --prerelease --title "Reborn 338 APK (auto-update)" --notes "APK nativo mais novo; o app baixa daqui na atualizacao automatica."
+          gh release upload apk-latest android/app/build/outputs/apk/native/reborn-338-native.apk --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: reborn-338-apk-nativo

@@ -23,6 +23,8 @@ export CXX_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android$API-clang++"
 export AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar"
 export CARGO_INCREMENTAL=0
 
+read VERSION_CODE VERSION_NAME < android/version.txt
+export REBORN_VERSION_CODE="$VERSION_CODE"
 cargo build --locked --release -p orb-android --target aarch64-linux-android
 
 OUT=android/app/build/outputs/apk/native
@@ -35,7 +37,7 @@ cp target/aarch64-linux-android/release/liborb_android.so "$WORK/lib/arm64-v8a/"
 "$BT/aapt2" compile --dir android/app/src/main/res -o "$WORK/compiled.zip"
 "$BT/aapt2" link -I "$ANDROID_HOME/platforms/android-34/android.jar" \
     --manifest android/native/AndroidManifest.xml \
-    --version-code 6 --version-name 2.0.1 \
+    --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
     --min-sdk-version $API --target-sdk-version 34 \
     -o "$WORK/app.unaligned.apk" "$WORK/compiled.zip" --auto-add-overlay
 python3 -c "
@@ -45,9 +47,9 @@ z.write('$WORK/lib/arm64-v8a/liborb_android.so', 'lib/arm64-v8a/liborb_android.s
 z.close()
 "
 "$BT/zipalign" -f 4 "$WORK/app.unaligned.apk" "$WORK/app.aligned.apk"
-[ -f android/debug.keystore ] || "$JAVA_HOME/bin/keytool" -genkeypair \
-    -keystore android/debug.keystore -storepass android -keypass android \
-    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Reborn 338" -noprompt
+# Assinatura SEMPRE a mesma (Elton 15/12): nunca gerar keystore novo,
+# senao o APK nao instala por cima. CI injeta do secret ANDROID_KEYSTORE_B64.
+[ -f android/debug.keystore ] || { echo "android/debug.keystore ausente: assinatura fixa obrigatoria" >&2; exit 1; }
 "$BT/apksigner" sign --ks android/debug.keystore --ks-pass pass:android \
     --key-pass pass:android --out "$OUT/reborn-338-native.apk" "$WORK/app.aligned.apk"
 "$BT/apksigner" verify "$OUT/reborn-338-native.apk"

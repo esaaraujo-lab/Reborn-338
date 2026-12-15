@@ -62,6 +62,46 @@ fn open_storage_grant() {
     });
 }
 
+/// Opens a URL in the browser (APK auto-update download; the system
+/// installer then confirms and installs over, same signing key).
+fn open_url(url: &str) {
+    use std::sync::atomic::Ordering;
+    let vm_ptr = VM_PTR.load(Ordering::SeqCst);
+    let activity_ptr = ACTIVITY_PTR.load(Ordering::SeqCst);
+    if vm_ptr == 0 || activity_ptr == 0 {
+        return;
+    }
+    // SAFETY: pointers come from the live AndroidApp in android_main.
+    let vm = unsafe { jni::vm::JavaVM::from_raw(vm_ptr as *mut jni::sys::JavaVM) };
+    let _ = vm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        let activity =
+            unsafe { jni::objects::JObject::from_raw(env, activity_ptr as jni::sys::jobject) };
+        let uri_class = env.find_class(jni::jni_str!("android/net/Uri"))?;
+        let url = env.new_string(url)?;
+        let uri = env.call_static_method(
+            &uri_class,
+            jni::jni_str!("parse"),
+            jni::jni_sig!("(Ljava/lang/String;)Landroid/net/Uri;"),
+            &[jni::JValue::Object(&url)],
+        )?;
+        let uri = uri.l()?;
+        let action = env.new_string("android.intent.action.VIEW")?;
+        let intent_class = env.find_class(jni::jni_str!("android/content/Intent"))?;
+        let intent = env.new_object(
+            &intent_class,
+            jni::jni_sig!("(Ljava/lang/String;Landroid/net/Uri;)V"),
+            &[jni::JValue::Object(&action), jni::JValue::Object(&uri)],
+        )?;
+        env.call_method(
+            &activity,
+            jni::jni_str!("startActivity"),
+            jni::jni_sig!("(Landroid/content/Intent;)V"),
+            &[jni::JValue::Object(&intent)],
+        )?;
+        Ok(())
+    });
+}
+
 /// Publishes the device language (`Locale.getDefault().toLanguageTag()`)
 /// as ORB_UI_LANGUAGE, so localized dialogs follow the phone (PT/EN,
 /// others EN — Elton 15/12). Failure leaves the English fallback.
@@ -124,6 +164,7 @@ fn android_main(android_app: AndroidApp) {
         std::sync::atomic::Ordering::SeqCst,
     );
     orb_ui::browser::set_android_grant_hook(open_storage_grant);
+    orb_ui::update::set_open_url_hook(open_url);
     publish_device_language();
     let home = set_folders(&android_app);
     let songs_dir = home.as_ref().map(|h| h.join("Songs"));

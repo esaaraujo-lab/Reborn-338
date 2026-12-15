@@ -142,7 +142,10 @@ pub(crate) fn show_window(
         .id(id)
         .open(&mut open)
         .collapsible(false)
-        .resizable(false);
+        .resizable(false)
+        .constrain(true)
+        .max_width((ctx.content_rect().width() - 16.0).max(200.0))
+        .max_height((ctx.content_rect().height() - 16.0).max(200.0));
     if p.place > 0 {
         p.place -= 1;
         // (`current_pos` sets the first frame's place only: a window moved by its title bar
