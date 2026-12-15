@@ -140,7 +140,7 @@ mesmo painel/player do standalone, landscape fullscreen com cutout.
 Build: `sh android/build-native-apk.sh` (NDK + target
 `aarch64-linux-android`) ou GitHub Actions workflow `apk` (artefato
 `reborn-338-apk-nativo`). Pacote `lab.esaaraujo.reborn338`, versionCode
-5 — instala por cima do híbrido e o substitui. minSdk 26, arm64.
+5 — instala por cima do híbrido e o substitui. minSdk 29 (Android 10+, libamidi), arm64.
 O híbrido WebView acima fica como referência histórica.
 
 Créditos do desenho mobile: entrada NativeActivity, pastas externas
