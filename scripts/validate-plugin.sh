@@ -164,8 +164,9 @@ for vst3_bundle in "${vst3_bundles[@]}"; do
         args=()
         [ "$extensive" = 1 ] && args=(-e)
         # ${args[@]+...}: bash 3.2 (macOS) errors on an empty array under set -u
-        if ! "$validator" ${args[@]+"${args[@]}"} "$vst3_bundle"; then
-            echo "validators: Steinberg validator FAILED on $vst3_bundle" >&2
+        rc=0; "$validator" ${args[@]+"${args[@]}"} "$vst3_bundle" || rc=$?
+        if [ $rc -ne 0 ]; then
+            echo "validators: Steinberg validator FAILED (exit $rc) on $vst3_bundle" >&2
             status=1; failed+=("steinberg: $vst3_bundle")
         fi
     fi
@@ -174,9 +175,11 @@ for vst3_bundle in "${vst3_bundles[@]}"; do
         run_pv=("$pv" --strictness-level "$strictness" --skip-gui-tests --validate "$vst3_bundle")
         if [ "$os" = linux ] && [ -z "${DISPLAY:-}" ]; then
             need xvfb-run
-            xvfb-run -a "${run_pv[@]}" || { status=1; failed+=("pluginval: $vst3_bundle"); }
+            rc=0; xvfb-run -a "${run_pv[@]}" || rc=$?
+            [ $rc -eq 0 ] || { echo "validators: pluginval FAILED (exit $rc) on $vst3_bundle" >&2; status=1; failed+=("pluginval: $vst3_bundle"); }
         else
-            "${run_pv[@]}" || { status=1; failed+=("pluginval: $vst3_bundle"); }
+            rc=0; "${run_pv[@]}" || rc=$?
+            [ $rc -eq 0 ] || { echo "validators: pluginval FAILED (exit $rc) on $vst3_bundle" >&2; status=1; failed+=("pluginval: $vst3_bundle"); }
         fi
     fi
 done
