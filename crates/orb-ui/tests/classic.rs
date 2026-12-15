@@ -832,15 +832,17 @@ fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     assert_eq!(Settings::load_from(&file).theme, Theme::Orb303);
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(text.contains("theme = \"orb-303\""), "{text}");
-    // the premium themes (C grafite, D creme): same size, saved by name
-    for (theme, name) in [
-        (Theme::GrafitePremium, "grafite-premium"),
-        (Theme::CremePremium, "creme-premium"),
+    // the premium themes: C grafite is the Modern rack whole
+    // (modern size), D creme adjusts the 303 rows of the orb-303
+    // table (classic-modern size); both saved by name
+    for (theme, name, height) in [
+        (Theme::GrafitePremium, "grafite-premium", PANEL_H),
+        (Theme::CremePremium, "creme-premium", 625.0),
     ] {
         h.app.command(Cmd::SetTheme(theme));
         h.frame(vec![]);
         assert_eq!(h.app.theme(), theme);
-        assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, 625.0));
+        assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, height));
         assert_eq!(Settings::load_from(&file).theme, theme);
         let text = std::fs::read_to_string(&file).unwrap();
         assert!(text.contains(&format!("theme = \"{name}\"")), "{text}");

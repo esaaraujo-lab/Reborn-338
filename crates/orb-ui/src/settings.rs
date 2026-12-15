@@ -171,12 +171,12 @@ pub enum Theme {
     /// tb303 rows (its geometry and labels on our plate), five rows
     /// with the 707 last, below the 909, as in Classic Modern.
     Orb303,
-    /// Grafite premium (Elton, 15/12/2026, proposta C): the ORB 303
-    /// table with its background parts recolored brushed graphite,
+    /// Grafite premium (Elton, 15/12/2026, proposta C): the Modern
+    /// rack whole recolored brushed graphite,
     /// warm silver and lit amber (`skin::svg::grafite_premium`).
     GrafitePremium,
     /// Creme premium (Elton, 15/12/2026, proposta D): the ORB 303
-    /// table with its background parts recolored warm ivory, bronze
+    /// table with only the 303 rows recolored warm ivory, bronze
     /// and contained wine (`skin::svg::creme_premium`).
     CremePremium,
 }
@@ -214,7 +214,6 @@ impl Theme {
             Theme::Classic
                 | Theme::ClassicModern
                 | Theme::Orb303
-                | Theme::GrafitePremium
                 | Theme::CremePremium
         )
     }

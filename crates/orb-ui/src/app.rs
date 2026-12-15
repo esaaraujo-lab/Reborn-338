@@ -467,6 +467,8 @@ pub struct App {
     /// not the kit's bitmaps). During a fade out of a classic theme it is the source skin
     /// until the fade ends.
     classic: Option<Arc<crate::skin::svg::SvgSkin>>,
+    /// The Grafite premium skin is on (startup/switch applied it).
+    grafite_on: bool,
     /// What the info window drew last (`App::info_shown`).
     pub(crate) info_shown: Option<crate::info::SongInfo>,
     pub(crate) events_seen: usize,
@@ -704,6 +706,7 @@ impl App {
             controller_ui: Default::default(),
             to_front: Vec::new(),
             classic: None,
+            grafite_on: false,
             info_shown: None,
             events_seen: 0,
             allow_close: false,
@@ -1050,10 +1053,12 @@ impl App {
         let rows = crate::layout::rows();
         let layout =
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
-        if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(
-            layout.rows,
-            crate::art::PartSet::embedded().clone(),
-        ) {
+        let parts = if self.theme() == crate::settings::Theme::GrafitePremium {
+            crate::skin::svg::grafite_parts()
+        } else {
+            crate::art::PartSet::embedded().clone()
+        };
+        if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(layout.rows, parts) {
             self.panel.ensure_controls(&skin.layout().controls);
             self.skin = Arc::new(skin);
             self.rack_layout = self.modules.clone();
@@ -1192,6 +1197,11 @@ impl App {
         // to the modern one is over (`show`)
         if theme == crate::settings::Theme::Modern {
             self.skin = crate::skin::svg::modern();
+            self.grafite_on = false;
+        }
+        if theme == crate::settings::Theme::GrafitePremium {
+            self.skin = crate::skin::svg::grafite_premium();
+            self.grafite_on = true;
         }
         self.apply_theme();
         // the theme switch drops the runtime skin: the next frame rebuilds it from
@@ -1248,10 +1258,21 @@ impl App {
             crate::settings::Theme::Classic => crate::skin::svg::classic(),
             crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
             crate::settings::Theme::Orb303 => crate::skin::svg::orb_303(),
-            crate::settings::Theme::GrafitePremium => crate::skin::svg::grafite_premium(),
             crate::settings::Theme::CremePremium => crate::skin::svg::creme_premium(),
+            // Grafite is the Modern rack whole: like Modern, its skin
+            // is set by `set_theme`/startup here, and the modular
+            // rebuild draws with its parts; no classic overlay.
+            crate::settings::Theme::GrafitePremium => {
+                if !self.grafite_on {
+                    self.skin = crate::skin::svg::grafite_premium();
+                    self.grafite_on = true;
+                    self.classic = None;
+                }
+                return;
+            }
             crate::settings::Theme::Modern => return,
         };
+        self.grafite_on = false;
         self.skin = want.clone();
         self.classic = Some(want);
     }

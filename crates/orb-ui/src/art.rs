@@ -120,22 +120,29 @@ impl PartSet {
         PartSet { parts }
     }
 
-    /// This set with the background, logo, caption and rail parts recolored by `map`
-    /// (name, rgb) -> rgb: a premium theme is the same geometry and
-    /// controls on a recolored plate, so only the backgrounds change
-    /// and knobs, steps, keys and LEDs keep their art. Saturated
-    /// accents are the map's to keep. Own URIs (`set`), leaked like
-    /// `from_svgs`: made once per theme.
-    pub fn recolored(&self, set: &str, map: fn(&str, [u8; 3]) -> [u8; 3]) -> PartSet {
+    /// This set with parts recolored by `map` (name, rgb) -> rgb:
+    /// `only` names the parts (Creme premium adjusts the 303 rows
+    /// alone, Elton 15/12/2026), or `None` recolors every plate
+    /// part (`bg_`/`logo_`/`fg_`/`wood_`: Grafite premium over the
+    /// whole Modern rack, Elton 15/12/2026). Every other part
+    /// keeps its art byte for byte; saturated accents are the
+    /// map's to keep. Own URIs (`set`), leaked like `from_svgs`:
+    /// made once per theme.
+    pub fn recolored(
+        &self,
+        set: &str,
+        only: Option<&[&str]>,
+        map: fn(&str, [u8; 3]) -> [u8; 3],
+    ) -> PartSet {
         let parts = self
             .parts
             .iter()
             .map(|part| {
-                if !(part.name.starts_with("bg_")
+                let plate = part.name.starts_with("bg_")
                     || part.name.starts_with("logo_")
                     || part.name.starts_with("fg_")
-                    || part.name.starts_with("wood_"))
-                {
+                    || part.name.starts_with("wood_");
+                if !only.map_or(plate, |only| only.contains(&part.name)) {
                     return *part;
                 }
                 let text = String::from_utf8_lossy(part.svg);
@@ -174,6 +181,11 @@ impl PartSet {
             })
             .collect();
         PartSet { parts }
+    }
+
+    /// Every part of the set, sorted by name.
+    pub fn parts(&self) -> &[Part] {
+        &self.parts
     }
 
     /// The part called `name`.

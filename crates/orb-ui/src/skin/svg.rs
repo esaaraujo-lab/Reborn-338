@@ -797,7 +797,8 @@ fn lum_sat([r, g, b]: [u8; 3]) -> (f32, u8) {
 /// labels, lit amber accents. The base art is a light plate with dark
 /// labels, so low-saturation colors invert onto a graphite scale
 /// (light plate -> dark graphite, dark label -> warm silver);
-/// saturated accents stay. Wood rails go graphite too.
+/// saturated accents stay; wood rails go graphite too. It wears
+/// the whole Modern rack (Elton, 15/12/2026).
 fn grafite_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
     let (lum, spread) = lum_sat(rgb);
     if name.starts_with("wood_") {
@@ -815,10 +816,10 @@ fn grafite_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
 /// Creme premium (proposta D): warm ivory plate, bronze ink,
 /// contained wine accents. Low-saturation colors keep their
 /// luminance on a warm scale (light plate -> ivory, dark label ->
-/// bronze-brown); saturated accents stay, wood rails keep the wood.
-fn creme_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
+/// bronze-brown); saturated accents stay. Only the 303 rows wear it.
+fn creme_map(_name: &str, rgb: [u8; 3]) -> [u8; 3] {
     let (lum, spread) = lum_sat(rgb);
-    if spread > 42 || name.starts_with("wood_") {
+    if spread > 42 {
         return rgb;
     }
     [
@@ -828,22 +829,39 @@ fn creme_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
     ]
 }
 
-/// The Grafite premium theme: the orb-303 table on graphite plate.
+/// The parts Creme premium recolors: the two 303 rows' faces
+/// (machine face and its pattern column). Nothing else in the
+/// rack changes (Elton, 15/12/2026).
+const CREME_303_PARTS: &[&str] = &["bg_tb303_orb", "bg_pattern_303"];
+
+/// Grafite premium's part set: every plate part of the Modern
+/// rack recolored (the modular rack rebuild draws with it too).
+pub fn grafite_parts() -> Arc<PartSet> {
+    static PARTS: OnceLock<Arc<PartSet>> = OnceLock::new();
+    PARTS
+        .get_or_init(|| {
+            Arc::new(PartSet::embedded().recolored("grafite-premium", None, grafite_map))
+        })
+        .clone()
+}
+
+/// The Grafite premium theme: the Modern rack whole in graphite.
 pub fn grafite_premium() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
-        let parts = Arc::new(PartSet::embedded().recolored("grafite-premium", grafite_map));
-        let skin = SvgSkin::new(ORB_303_TSV, parts);
-        Arc::new(skin.expect("the Grafite premium theme's orb-303.tsv"))
+        let skin = SvgSkin::new(crate::layout::LAYOUT_TSV, grafite_parts());
+        Arc::new(skin.expect("the Grafite premium theme's layout.tsv"))
     })
     .clone()
 }
 
-/// The Creme premium theme: the orb-303 table on warm ivory plate.
+/// The Creme premium theme: orb-303 table, 303 rows warm ivory.
 pub fn creme_premium() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
-        let parts = Arc::new(PartSet::embedded().recolored("creme-premium", creme_map));
+        let parts = Arc::new(
+            PartSet::embedded().recolored("creme-premium", Some(CREME_303_PARTS), creme_map),
+        );
         let skin = SvgSkin::new(ORB_303_TSV, parts);
         Arc::new(skin.expect("the Creme premium theme's orb-303.tsv"))
     })
@@ -886,10 +904,30 @@ mod tests {
             "creme label bronze: {c_label:?}"
         );
         assert_eq!(grafite_map("bg_x", [0xf0, 0x73, 0x2a]), [0xf0, 0x73, 0x2a]);
-        assert_eq!(
-            creme_map("wood_left", [0x8a, 0x5a, 0x33]),
-            [0x8a, 0x5a, 0x33]
-        );
+    }
+
+    /// Creme recolors the 303 rows only (every other part is the
+    /// embedded art, byte for byte); Grafite recolors every plate
+    /// part of the Modern rack and nothing else.
+    #[test]
+    fn premium_themes_keep_their_scope() {
+        for part in PartSet::embedded().parts() {
+            let creme = creme_premium().parts().part(part.name).unwrap();
+            if CREME_303_PARTS.contains(&part.name) {
+                assert_ne!(creme.svg, part.svg, "creme {} recolored", part.name);
+            } else {
+                assert_eq!(creme.svg, part.svg, "creme {} untouched", part.name);
+            }
+            let grafite = grafite_premium().parts().part(part.name).unwrap();
+            let plate = ["bg_", "logo_", "fg_", "wood_"]
+                .iter()
+                .any(|p| part.name.starts_with(p));
+            if plate {
+                assert_ne!(grafite.svg, part.svg, "grafite {} recolored", part.name);
+            } else {
+                assert_eq!(grafite.svg, part.svg, "grafite {} untouched", part.name);
+            }
+        }
     }
 
     /// Every part a table names is in its skin's set.
