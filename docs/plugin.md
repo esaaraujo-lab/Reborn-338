@@ -162,7 +162,7 @@ state (section 5), not parameters.
   automation of a stepped parameter, "303-2 Cutoff", as a staircase and would not draw a
   ramp; REAPER and Ableton do not, which is why no test had caught it). Until task-275 every
   parameter was a nice-plug `IntParam`, which gives VST3 a `stepCount` of `max - min`.
-  - **Continuous** (177): every value over 0..127 (`params::Spec::continuous`: `Kind::Value`,
+  - **Continuous** (297): every value over 0..127 (`params::Spec::continuous`: `Kind::Value`,
     0..=127): the shuffle, the master level, the four channels' level, pan, delay send and
     reverb send, the
     303s' tune, cutoff, resonance, env mod, decay and accent, the 808's and 909's knobs and
@@ -172,7 +172,7 @@ state (section 5), not parameters.
     and sends, the FX racks' amounts, the bitcrusher's rate, mix and level, the reverb's
     return, predelay, cuts and width). Each is a nice-plug `FloatParam`, linear over 0..127, with
     no step size: VST3 `stepCount` 0.
-  - **Stepped** (73), `IntParam`s as before: the switches (`Kind::Switch`: the devices' and
+  - **Stepped** (120), `IntParam`s as before: the switches (`Kind::Switch`: the devices' and
     channels' on, the 303s' waveform, the 808's voice switches, the delay's sixteenths, the
     distortion switches of the channels, the sampler bus's and FX plates' switches;
     `Kind::PcfMode`), the patterns 0..31, the delay steps

@@ -936,6 +936,7 @@ mod tests {
             if app.panel.transport.playing {
                 break;
             }
+            std::thread::sleep(std::time::Duration::from_millis(5));
         }
         assert!(app.panel.transport.playing, "the next song plays");
     }
@@ -1066,6 +1067,7 @@ mod tests {
             if app.panel.transport.playing {
                 break;
             }
+            std::thread::sleep(std::time::Duration::from_millis(5));
         }
         assert!(app.panel.transport.playing, "the next song plays");
     }
