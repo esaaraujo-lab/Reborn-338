@@ -939,7 +939,10 @@ impl Browser {
             .backdrop_color(Color32::from_black_alpha(170));
         let first = std::mem::take(&mut self.first_frame);
         let resp = modal.show(ctx, |ui| {
+            // fixed width both ways: a wide row (the style filter) must
+            // not widen the modal and shift it left off-center (15/12)
             ui.set_width(width);
+            ui.set_max_width(width);
             style(ui);
             ui.label(
                 RichText::new(self.mode.title())
@@ -1071,6 +1074,7 @@ impl Browser {
             ),
         };
         let r = egui::ComboBox::from_label("Style")
+            .width((ui.available_width() - 56.0).max(120.0))
             .selected_text(label)
             .show_ui(ui, |ui| {
                 selectable_value_row(ui, &mut filter, None, format!("All ({total})"));

@@ -216,7 +216,7 @@ impl App {
             .collapsible(false)
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(screen.center())
+            .fixed_pos(screen.center())
             .constrain(true)
             .max_width((screen.width() - 2.0 * DIALOG_MARGIN).clamp(200.0, 620.0))
             .max_height((screen.height() - 2.0 * DIALOG_MARGIN).max(200.0))

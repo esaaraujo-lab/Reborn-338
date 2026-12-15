@@ -368,6 +368,32 @@ fn file_of<'a>(
 }
 
 /// `path` with every byte but the unreserved characters and `/` percent-encoded.
+/// The URLs to download `url` from, in order: the jsDelivr CDN first
+/// (Elton, 16:11 15/12 — downloads sometimes failed on raw GitHub and
+/// worked on the next try), the raw GitHub URL as fallback. A URL that
+/// is not a raw GitHub one (the Pages index, a local test server) is
+/// its own only entry. The bytes are checked against the index either
+/// way, so the CDN can never serve a wrong file unnoticed.
+pub fn download_urls(url: &str) -> Vec<String> {
+    let Some(rest) = url.strip_prefix("https://raw.githubusercontent.com/") else {
+        return vec![url.to_string()];
+    };
+    // owner/repo/ref/path... -> cdn.jsdelivr.net/gh/owner/repo@ref/path...
+    let mut parts = rest.splitn(4, '/');
+    let (Some(owner), Some(repo), Some(r#ref), Some(path)) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return vec![url.to_string()];
+    };
+    if owner.is_empty() || repo.is_empty() || r#ref.is_empty() || path.is_empty() {
+        return vec![url.to_string()];
+    }
+    vec![
+        format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{ref}/{path}"),
+        url.to_string(),
+    ]
+}
+
 pub fn encode_path(path: &str) -> String {
     let mut out = String::with_capacity(path.len());
     for &b in path.as_bytes() {
@@ -952,6 +978,37 @@ impl CacheLru {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn download_urls_put_jsdelivr_first_and_raw_as_fallback() {
+        assert_eq!(
+            download_urls(
+                "https://raw.githubusercontent.com/esaaraujo-lab/rb-mods/20cc7ec/mods/INFERNALIZER.rbm"
+            ),
+            vec![
+                "https://cdn.jsdelivr.net/gh/esaaraujo-lab/rb-mods@20cc7ec/mods/INFERNALIZER.rbm"
+                    .to_string(),
+                "https://raw.githubusercontent.com/esaaraujo-lab/rb-mods/20cc7ec/mods/INFERNALIZER.rbm"
+                    .to_string(),
+            ]
+        );
+        // a branch ref and a nested path (the samples indices)
+        assert_eq!(
+            download_urls(
+                "https://raw.githubusercontent.com/esaaraujo-lab/reborn-338-samples/main/kits/index.json"
+            )[0],
+            "https://cdn.jsdelivr.net/gh/esaaraujo-lab/reborn-338-samples@main/kits/index.json"
+        );
+        // not raw GitHub: unchanged, one entry
+        assert_eq!(
+            download_urls("https://esaaraujo-lab.github.io/Reborn-338/web/index.json"),
+            vec!["https://esaaraujo-lab.github.io/Reborn-338/web/index.json".to_string()]
+        );
+        assert_eq!(
+            download_urls("http://127.0.0.1:9/x.rbm"),
+            vec!["http://127.0.0.1:9/x.rbm".to_string()]
+        );
+    }
 
     #[test]
     fn use_collection_is_checked_for_the_collection_only() {

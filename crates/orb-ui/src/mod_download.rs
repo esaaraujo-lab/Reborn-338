@@ -338,7 +338,7 @@ impl crate::app::App {
             .collapsible(false)
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.content_rect().center())
+            .fixed_pos(ctx.content_rect().center())
             .constrain(true)
             .max_width((ctx.content_rect().width() - 16.0).max(200.0))
             .max_height((ctx.content_rect().height() - 16.0).max(200.0))
@@ -561,7 +561,7 @@ impl crate::app::App {
         egui::Window::new("Baixar músicas por estilo")
             .open(&mut open).collapsible(false).resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.content_rect().center())
+            .fixed_pos(ctx.content_rect().center())
             .show(ctx, |ui| {
                 let Some(dialog) = &mut self.mod_downloads.song_dialog else { return };
                 ui.label("Baixa as músicas .rbs dos estilos marcados para a pasta Songs.                           Já baixadas não baixam de novo; depois funciona offline.");

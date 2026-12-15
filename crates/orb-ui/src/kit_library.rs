@@ -546,17 +546,29 @@ mod native {
     }
 
     fn get(url: &str) -> Result<Vec<u8>, String> {
+        // Retried like the collection download (radio::fetch): a transient
+        // network error must not lose the index or a lane (15/12).
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(60)))
             .build()
             .into();
-        let mut resp = agent
-            .get(url)
-            .call()
-            .map_err(|e| format!("GET {url}: {e}"))?;
-        resp.body_mut()
-            .read_to_vec()
-            .map_err(|e| format!("GET {url}: {e}"))
+        let mut last = String::new();
+        // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+        for (i, url) in crate::collection::download_urls(url).iter().enumerate() {
+            for attempt in 0..2 {
+                if i + attempt > 0 {
+                    std::thread::sleep(Duration::from_millis(400 * (i + attempt) as u64));
+                }
+                match agent.get(url.as_str()).call() {
+                    Ok(mut resp) => match resp.body_mut().read_to_vec() {
+                        Ok(bytes) => return Ok(bytes),
+                        Err(e) => last = format!("GET {url}: {e}"),
+                    },
+                    Err(e) => last = format!("GET {url}: {e}"),
+                }
+            }
+        }
+        Err(last)
     }
 
     /// The index: the cached copy lists at once, the fresh download
@@ -700,20 +712,59 @@ mod web {
     }
 
     async fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
+        // Retried like the collection download (web.rs fetch_file): a
+        // transient "network error" must not lose the index or a lane
+        // (INFERNALIZER.rbm, 15/12). A 4xx is not retried.
         let w = window().ok_or("sem janela do navegador")?;
-        let init = web_sys::RequestInit::new();
-        init.set_cache(web_sys::RequestCache::NoCache);
-        let resp = wasm_bindgen_futures::JsFuture::from(w.fetch_with_str_and_init(url, &init))
-            .await
-            .map_err(|e| format!("GET {url}: {}", js_text(e)))?;
-        let resp: web_sys::Response = resp.dyn_into().map_err(|_| "não é uma resposta")?;
-        if !resp.ok() {
-            return Err(format!("GET {url}: HTTP {}", resp.status()));
+        // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+        let urls = crate::collection::download_urls(url);
+        let mut last = String::new();
+        for attempt in 0..4 {
+            let url = &urls[(attempt / 2).min(urls.len() - 1)];
+            if attempt > 0 {
+                let p = js_sys::Promise::new(&mut |res, _| {
+                    let _ = w
+                        .set_timeout_with_callback_and_timeout_and_arguments_0(&res, 400 * attempt as i32);
+                });
+                let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+            }
+            let init = web_sys::RequestInit::new();
+            init.set_cache(web_sys::RequestCache::NoCache);
+            let resp =
+                match wasm_bindgen_futures::JsFuture::from(w.fetch_with_str_and_init(url, &init))
+                    .await
+                {
+                    Ok(r) => r,
+                    Err(e) => {
+                        last = format!("GET {url}: {}", js_text(e));
+                        continue;
+                    }
+                };
+            let resp: web_sys::Response = match resp.dyn_into() {
+                Ok(r) => r,
+                Err(_) => return Err("não é uma resposta".into()),
+            };
+            if !resp.ok() {
+                let status = resp.status();
+                if status == 429 || status >= 500 {
+                    last = format!("GET {url}: HTTP {status}");
+                    continue;
+                }
+                last = format!("GET {url}: HTTP {status}");
+                if urls.len() == 1 {
+                    return Err(last);
+                }
+                continue;
+            }
+            match resp.array_buffer() {
+                Ok(p) => match wasm_bindgen_futures::JsFuture::from(p).await {
+                    Ok(buf) => return Ok(js_sys::Uint8Array::new(&buf).to_vec()),
+                    Err(e) => last = js_text(e),
+                },
+                Err(e) => last = js_text(e),
+            }
         }
-        let buf = wasm_bindgen_futures::JsFuture::from(resp.array_buffer().map_err(js_text)?)
-            .await
-            .map_err(js_text)?;
-        Ok(js_sys::Uint8Array::new(&buf).to_vec())
+        Err(last)
     }
 
     fn storage_get(key: &str) -> Option<String> {

@@ -414,7 +414,7 @@ impl App {
             .collapsible(false)
             .resizable(true)
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.content_rect().center())
+            .fixed_pos(ctx.content_rect().center())
             .constrain(true)
             .max_width((ctx.content_rect().width() - 16.0).max(200.0))
             .max_height((ctx.content_rect().height() - 16.0).max(200.0))
