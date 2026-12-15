@@ -1763,7 +1763,7 @@ impl App {
     }
 
     /// The native LOAD: the file dialog, then the decode worker.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
     fn studio_load_native(&mut self, lane: usize) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter(
