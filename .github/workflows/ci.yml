@@ -185,8 +185,9 @@ jobs:
       - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
         shell: bash
         env:
-          CARGO_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "1"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
       - run: scripts/validate-plugin.sh
         shell: bash
 
