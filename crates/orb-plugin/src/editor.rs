@@ -1644,11 +1644,16 @@ impl EditorEmbed {
             return;
         };
         let mut close = false;
+        let screen = ui.ctx().content_rect();
         egui::Window::new("Reborn 338 — as outras instâncias")
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .constrain(true)
+            .max_width((screen.width() - 16.0).max(200.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             .show(ui.ctx(), |ui| {
+                ui.set_max_width((screen.width() - 40.0).clamp(200.0, 520.0));
                 ui.label(hint);
                 if ui.button("Ok").clicked() {
                     close = true;
@@ -1876,11 +1881,16 @@ impl Embed for EditorEmbed {
         };
         let mut load: Option<crate::single::Single> = None;
         let mut cancel = false;
+        let screen = ui.ctx().content_rect();
         egui::Window::new(format!("Qual {} carregar?", kind.name()))
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .constrain(true)
+            .max_width((screen.width() - 16.0).max(200.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             .show(ui.ctx(), |ui| {
+                ui.set_max_width((screen.width() - 40.0).clamp(200.0, 520.0));
                 ui.label(format!(
                     "A música tem {} {} — escolha qual carregar neste plugin:",
                     instances.len(),

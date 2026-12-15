@@ -127,7 +127,9 @@ impl App {
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .fixed_pos(screen.center())
+            .constrain(true)
             .max_width(screen.width() - 2.0 * DIALOG_MARGIN)
+            .max_height(screen.height() - 2.0 * DIALOG_MARGIN)
             .show(ctx, |ui| {
                 egui::ScrollArea::vertical()
                     .auto_shrink([true, true])

@@ -3057,7 +3057,7 @@ impl App {
             .frame(frame)
             .backdrop_color(Color32::from_black_alpha(170))
             .show(ctx, |ui| {
-                ui.set_width(320.0);
+                ui.set_width((ctx.content_rect().width() - 48.0).clamp(220.0, 320.0));
                 ui.label(
                     RichText::new("Initialize Song from Pattern Mode")
                         .color(INK)

@@ -102,7 +102,7 @@ standalone/Live reconhecem e baixam o mapa (SHA-256, cache offline); no plugin
 a seleção é manual (VST3 não revela o dispositivo) e o mapa vai embutido no
 estado. Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
 
-Downloads da coleção (música, mod, kit, preset, índice) vão pelo CDN
+Downloads da coleção (música, mod, kit, preset) vão pelo CDN
 jsDelivr primeiro, com o raw do GitHub de reserva, duas tentativas em cada
 com pausa curta quando a rede falha no meio ("network error"): um mod grande
 como o INFERNALIZER.rbm (5,4 MB) não se perde por uma falha transitória, e o
@@ -172,7 +172,17 @@ chega com o índice da coleção mesmo com os mods padrão já instalados,
 e o status diz "Carregando kit…" até o som trocar. O diálogo de
 alterações não salvas segue o idioma do aparelho: **Salvar /
 Descartar / Cancelar** em português, **Save / Discard / Cancel** em
-inglês e em qualquer outro idioma.
+inglês e em qualquer outro idioma. Todas as janelas secundárias
+(coleção, Masterização, MIDI, baixar por estilo, editores, plugin)
+ficam centradas e contidas na tela, em pé ou deitado, com ou sem
+filtro de estilo: conteúdo largo quebra de linha, nunca empurra a
+janela para fora cortando nomes.
+**Auto-update:** ao abrir, o APK confere `android/update.json`
+(jsDelivr, raw de reserva); havendo versão nova, mostra
+"Atualização disponível" e o botão baixa o APK mais novo
+(release `apk-latest`) e instala por cima. A assinatura é sempre a
+mesma chave (secret no CI, nunca gerada de novo), então atualiza
+sem desinstalar e sem perder músicas nem ajustes.
 
 
 ## Biblioteca RBS por estilos

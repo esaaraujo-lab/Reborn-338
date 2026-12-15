@@ -1972,6 +1972,9 @@ impl eframe::App for LiveApp {
                         .inner_margin(egui::Margin::symmetric(10, 5))
                         .corner_radius(11.0)
                         .show(ui, |ui| {
+                            ui.set_max_width(
+                                (ui.ctx().content_rect().width() - 44.0).clamp(160.0, 640.0),
+                            );
                             ui.label(
                                 RichText::new(status)
                                     .size(12.0)

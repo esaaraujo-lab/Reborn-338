@@ -740,7 +740,12 @@ impl crate::app::App {
             .pivot(egui::Align2::CENTER_CENTER)
             .fixed_pos(screen.center())
             .fixed_size([width, height])
+            .max_width(width)
+            .max_height(height)
             .show(ctx, |ui| {
+                // content capped at the window width: a long row must
+                // wrap, never widen the window off-screen (Elton 18:04)
+                ui.set_max_width(width - 24.0);
                 ui.label("Buscar:");
                 ui.add(
                     egui::TextEdit::singleline(&mut self.radio.browser_search)
@@ -761,11 +766,8 @@ impl crate::app::App {
                             );
                         }
                     });
-                ui.horizontal(|ui| {
-                    ui.label(format!(
-                        "{} músicas — toque baixa só a faixa e o mod dela",
-                        rows.len()
-                    ));
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(format!("{} músicas", rows.len()));
                     if (!self.radio.browser_search.is_empty() || self.radio.browser_style.is_some())
                         && ui.button("Limpar").clicked()
                     {
