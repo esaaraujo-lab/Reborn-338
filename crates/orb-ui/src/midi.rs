@@ -158,6 +158,15 @@ impl MidiRuntime {
         }
         self.last_rescan = Some(Instant::now());
         let listed = MidiInputPort::list();
+        // Android has no virtual MIDI ports: never create one there
+        // (Elton's phone test, 15/12) — real USB/BT ports only, and
+        // no error banner when none is plugged in.
+        #[cfg(target_os = "android")]
+        let wanted: Vec<String> = match &self.chosen_input {
+            Some(name) if listed.contains(name) => vec![name.clone()],
+            _ => listed,
+        };
+        #[cfg(not(target_os = "android"))]
         let wanted: Vec<String> = match &self.chosen_input {
             Some(name) if listed.contains(name) => vec![name.clone()],
             Some(_) => vec![VIRTUAL_IN.to_string()],
@@ -227,6 +236,9 @@ impl MidiRuntime {
         self.rig.set_clock_enabled(s.sync_to_clock);
         self.send_clock = s.send_clock;
         match (s.send_clock, self.output.is_some()) {
+            // Android: clock out only to a named real port, never virtual.
+            #[cfg(target_os = "android")]
+            (true, false) if s.output_port.is_none() => {}
             (true, false) => match MidiOutputPort::open(s.output_port.as_deref(), VIRTUAL_OUT) {
                 Ok(p) => self.output = Some(p),
                 Err(e) => self.report(format!("Saída MIDI: {e}")),

@@ -17,7 +17,7 @@
             android:name="android.app.NativeActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|density"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="sensor"
             android:windowLayoutInDisplayCutoutMode="shortEdges">
             <meta-data
                 android:name="android.app.lib_name"
