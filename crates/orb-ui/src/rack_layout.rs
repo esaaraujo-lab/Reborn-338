@@ -581,9 +581,7 @@ fn clone_section(
 ) {
     let src: Vec<&Ctl> = base
         .iter()
-        .filter(|c| {
-            c.section == source && kinds.contains(&c.kind.as_str())
-        })
+        .filter(|c| c.section == source && kinds.contains(&c.kind.as_str()))
         .collect();
     let Some(top) = src.iter().map(|c| c.y).reduce(f32::min) else {
         return;

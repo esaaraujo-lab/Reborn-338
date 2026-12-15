@@ -869,7 +869,6 @@ fn creme_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
     ]
 }
 
-
 /// Grafite premium's part set: every plate part of the Modern
 /// rack recolored (the modular rack rebuild draws with it too).
 pub fn grafite_parts() -> Arc<PartSet> {
@@ -896,9 +895,7 @@ pub fn grafite_premium() -> Arc<SvgSkin> {
 pub fn creme_parts() -> Arc<PartSet> {
     static PARTS: OnceLock<Arc<PartSet>> = OnceLock::new();
     PARTS
-        .get_or_init(|| {
-            Arc::new(PartSet::embedded().recolored("creme-premium", None, creme_map))
-        })
+        .get_or_init(|| Arc::new(PartSet::embedded().recolored("creme-premium", None, creme_map)))
         .clone()
 }
 
