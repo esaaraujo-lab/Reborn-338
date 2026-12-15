@@ -191,17 +191,22 @@ jobs:
           CARGO_PROFILE_RELEASE_OPT_LEVEL: "0"
       # Windows: opt-level 0 stack frames overflow the 1 MB main-thread
       # stack when the validators scan editor classes (instant crash on
-      # all five bundles; Linux/macOS 8 MB stacks pass). Build the suite
-      # at opt-level 2, keeping only orb-engine (the rustc OOM crate) at
-      # opt-level 0 via the per-package profile override.
+      # all five bundles; Linux/macOS 8 MB stacks pass). Params are now
+      # built on a big-stack thread, and the plugin/UI/player packages
+      # build at opt-level 2 for the editor path; everything else (the
+      # rustc OOM crates included) stays opt-level 0, since a whole-suite
+      # opt-level 2 build OOMs the windows runner.
       - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
         if: runner.os == 'Windows'
         shell: bash
         env:
           CARGO_BUILD_JOBS: "1"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-          CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
-          CARGO_PROFILE_RELEASE_PACKAGE_ORB_ENGINE_OPT_LEVEL: "0"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "0"
+          CARGO_PROFILE_RELEASE_PACKAGE_ORB_PLUGIN_OPT_LEVEL: "2"
+          CARGO_PROFILE_RELEASE_PACKAGE_ORB_PLUGIN_SINGLE_OPT_LEVEL: "2"
+          CARGO_PROFILE_RELEASE_PACKAGE_ORB_UI_OPT_LEVEL: "2"
+          CARGO_PROFILE_RELEASE_PACKAGE_ORB_PLAYER_OPT_LEVEL: "2"
       - run: scripts/validate-plugin.sh
         shell: bash
 
