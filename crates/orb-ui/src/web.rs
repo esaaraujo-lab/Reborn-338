@@ -1689,6 +1689,8 @@ impl crate::app::App {
                     && matches!(self.doc.kits[machine], orb_cli::mods::Kit::Mod(_))
                     && other_name != orb_cli::mods::STANDARD
                     && self.doc.kits[other] == orb_cli::mods::Kit::Standard
+                    && crate::web::collection_mod_path(&other_name)
+                        .is_some_and(|p| orb_cli::fs::is_lazy(&p))
                 {
                     self.apply_drum_kit(other, &other_name);
                 }

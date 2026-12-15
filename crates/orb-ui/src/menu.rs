@@ -702,6 +702,19 @@ impl App {
         if let Some(dir) = self.mod_opts().mod_dir()? {
             let pref = self.settings.preferred_mod(mod_name);
             if let Some(p) = mods::find_preferring(&dir, mod_name, pref)? {
+                if mods::playable(&p) {
+                    return Ok(Some(p));
+                }
+                // variante não jogável fora da lista escaneada também
+                // não sombreia a cópia baixada jogável (15/12)
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(rdir) = crate::mod_download::reborn_mods_dir()
+                    && orb_cli::fs::is_dir(&rdir)
+                    && let Some(rp) = mods::find_preferring(&rdir, mod_name, pref)?
+                    && mods::playable(&rp)
+                {
+                    return Ok(Some(rp));
+                }
                 return Ok(Some(p));
             }
         }
@@ -1897,6 +1910,9 @@ impl App {
             && orb_cli::fs::is_lazy(&path)
         {
             self.panel.drum_kit[machine] = name.to_string();
+            // a intenção fica no documento: se a outra máquina pousar
+            // primeiro, ela encadeia esta escolha (fetch único)
+            self.doc.kit_names[machine] = name.to_string();
             self.web_load_then(path, crate::web::Picked::DrumKit(machine, name.to_string()));
             return;
         }

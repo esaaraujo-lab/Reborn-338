@@ -75,8 +75,9 @@ efeitos descem alinhados com a máquina em todas as skins e apps.
 A lista só oferece mods que carregam (recifrados); uma variante não
 recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
 mesmo kit de novo tenta de novo (retry se a carga/download falhou).
-**Kit tratado por voz:** todos os mods foram extraídos e medidos slot a
-slot; o índice `drum-kits/index.json` do repositório de samples traz
+**Kit tratado por voz:** os mods jogáveis foram extraídos e medidos slot a
+slot (763 kits de 845 mods; 81 não jogáveis fora); o índice
+`drum-kits/index.json` do repositório de samples traz
 ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
 masterizado por voz (processado em memória; arquivo original intacto,
 303 fora). Índice novo chega sozinho; offline vale o cache e, sem
