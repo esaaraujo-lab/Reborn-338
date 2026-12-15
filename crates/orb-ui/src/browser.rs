@@ -43,6 +43,22 @@ use crate::settings::{self, Settings};
 use crate::shortcuts;
 use crate::value_format::{selectable, selectable_row, selectable_value_row};
 
+/// Android: opens the system screen that grants access to the shared folders
+/// (Downloads/Documents). The native app registers it; the browser only shows
+/// the button. Scoped storage keeps `Android/data` of other apps unreadable
+/// even then, so navigation never relies on it.
+static ANDROID_GRANT: std::sync::Mutex<Option<fn()>> = std::sync::Mutex::new(None);
+
+pub fn set_android_grant_hook(f: fn()) {
+    if let Ok(mut g) = ANDROID_GRANT.lock() {
+        *g = Some(f);
+    }
+}
+
+/// The shared-storage root on Android, where Downloads/Documents live.
+#[cfg(target_os = "android")]
+const ANDROID_SHARED: &str = "/storage/emulated/0";
+
 // The art's palette (crates/orb-ui-art/src/svg.rs `pal`); the colors the windows share are in
 // `crate::palette`.
 const SLATE: Color32 = Color32::from_rgb(0x3b, 0x46, 0x56);
@@ -466,8 +482,15 @@ impl Browser {
     }
 
     fn read_entries(&self, dir: &Path) -> Result<Vec<Entry>, String> {
-        let rd = orb_cli::fs::read_dir(dir)
-            .map_err(|e| format!("{}: cannot open: {e}", dir.display()))?;
+        let rd = orb_cli::fs::read_dir(dir).map_err(|e| {
+            if e.kind() == std::io::ErrorKind::PermissionDenied {
+                #[cfg(target_os = "android")]
+                return "Sem acesso a esta pasta. Use Songs/Mods, ou toque em \"Permitir acesso às pastas\" e conceda o acesso para navegar em Downloads/Documents.".to_string();
+                #[cfg(not(target_os = "android"))]
+                return format!("{}: sem permissão de leitura.", dir.display());
+            }
+            format!("{}: cannot open: {e}", dir.display())
+        })?;
         let exts = self.extensions();
         let mut out = Vec::new();
         for path in rd {
@@ -514,6 +537,15 @@ impl Browser {
     pub fn up(&mut self) {
         let Some(parent) = self.dir.parent().map(Path::to_path_buf) else {
             return;
+        };
+        // Android: the app folder lives under Android/data, whose parent the
+        // system never lets any app list. Up from there goes to the shared
+        // root (Downloads/Documents) instead of a raw permission error.
+        #[cfg(target_os = "android")]
+        let parent = if parent.ends_with("Android/data") || parent.ends_with("Android/obb") {
+            PathBuf::from(ANDROID_SHARED)
+        } else {
+            parent
         };
         let left = self
             .dir
@@ -1069,12 +1101,20 @@ impl Browser {
                 .unwrap_or_else(settings::documents_dir);
             places.push(("Songs".into(), songs));
             places.push(("Mods".into(), mods));
-            // the web page has no documents folder of its own: it is the songs folder there
-            if !cfg!(target_arch = "wasm32") {
-                places.push(("Documents".into(), settings::documents_dir()));
+            #[cfg(target_os = "android")]
+            {
+                // Shared folders the user actually downloads to; Home/Documents
+                // of the private app folder only confused navigation.
+                let shared = PathBuf::from(ANDROID_SHARED);
+                places.push(("Downloads".into(), shared.join("Download")));
+                places.push(("Documents".into(), shared.join("Documents")));
             }
-            if let Some(h) = settings::home_dir() {
-                places.push(("Home".into(), h));
+            #[cfg(not(target_os = "android"))]
+            {
+                places.push(("Documents".into(), settings::documents_dir()));
+                if let Some(h) = settings::home_dir() {
+                    places.push(("Home".into(), h));
+                }
             }
             ui.label(RichText::new("Places").color(INK_DIM));
             for (label, p) in places {
@@ -1116,6 +1156,20 @@ impl Browser {
             if b.clicked() {
                 settings.set_mods_dir(Some(self.dir.clone()));
                 self.save_settings(settings);
+            }
+            #[cfg(target_os = "android")]
+            {
+                ui.add_space(6.0);
+                let b = ui.button("Permitir acesso às pastas");
+                self.hits
+                    .push(("button:Permitir acesso às pastas".into(), b.rect));
+                if b.clicked() {
+                    if let Ok(g) = ANDROID_GRANT.lock() {
+                        if let Some(f) = *g {
+                            f();
+                        }
+                    }
+                }
             }
         }
     }

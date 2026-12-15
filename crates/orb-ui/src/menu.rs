@@ -305,9 +305,7 @@ impl ModEntry {
         let pick = self
             .variants
             .iter()
-            .find(|v| {
-                Some(v.file_name().as_str()) == preferred && mods::playable(&v.path)
-            })
+            .find(|v| Some(v.file_name().as_str()) == preferred && mods::playable(&v.path))
             .or_else(|| self.variants.iter().find(|v| mods::playable(&v.path)))
             .or(self.variants.first());
         if let Some(v) = pick {
@@ -676,8 +674,7 @@ impl App {
             let pick = paths
                 .iter()
                 .find(|p| {
-                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
-                        && mods::playable(p)
+                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)) && mods::playable(p)
                 })
                 .or_else(|| paths.iter().find(|p| mods::playable(p)))
                 .or(paths.first());
@@ -3099,7 +3096,8 @@ impl App {
             {
                 *cmd = Some(Cmd::OpenCollection);
             }
-            if !plugin && cfg!(not(target_arch = "wasm32"))
+            if !plugin
+                && cfg!(not(target_arch = "wasm32"))
                 && item(ui, "Baixar músicas por estilo...", None)
             {
                 *cmd = Some(Cmd::DownloadSongsByStyle);

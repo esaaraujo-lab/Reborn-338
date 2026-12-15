@@ -202,9 +202,7 @@ pub fn playable(path: &Path) -> bool {
     crate::fs::read(path)
         .ok()
         .and_then(|b| Rbm::parse(b).ok())
-        .is_some_and(|r| {
-            rbm::KeyTable::embedded(&r).is_some_and(|t| r.slots_covered(&t))
-        })
+        .is_some_and(|r| rbm::KeyTable::embedded(&r).is_some_and(|t| r.slots_covered(&t)))
 }
 
 /// Whether a mod's INFO name `info` is the name `want` a song gives: equal ignoring ASCII case

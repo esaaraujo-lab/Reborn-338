@@ -232,8 +232,7 @@ pub async fn load_catalog_song(
             };
             continue;
         }
-        let (samples, warning) =
-            load_mod_kit(catalog, &kit_names[m], m, cache_dir, &builtin).await;
+        let (samples, warning) = load_mod_kit(catalog, &kit_names[m], m, cache_dir, &builtin).await;
         halves[m] = Some(samples);
         if let Some(w) = warning {
             warnings.push(w);

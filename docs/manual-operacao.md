@@ -131,6 +131,12 @@ Build no GitHub Actions (workflow `apk`, artefato
 `reborn-338-apk-nativo`) ou local com `sh android/build-native-apk.sh`
 (ver `android/README.md`). Instalação por sideload, permitindo
 "apps desconhecidos"; instala por cima do APK híbrido antigo.
+No seletor de arquivos, Places traz Songs/Mods (pastas do app) e
+Downloads/Documents (pastas compartilhadas). Na primeira vez, toque em
+"Permitir acesso às pastas" e conceda o acesso na tela do sistema para
+navegar em Downloads/Documents; sem a concessão o seletor avisa em
+português, sem erro cru. Subir da pasta do app vai direto à raiz
+compartilhada — `Android/data` não é listável por nenhum app.
 
 
 ## Biblioteca RBS por estilos

@@ -9,8 +9,8 @@
 //! A pick never repeats the song playing, and a song opened by hand (or a new song)
 //! stops the radio. The current song's title and mod are in the status line.
 
-use std::path::{Path, PathBuf};
 use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant, SystemTime};
@@ -44,28 +44,34 @@ pub(crate) fn index_cache_path() -> Option<PathBuf> {
 pub(crate) fn cached_index() -> Option<Index> {
     let text = std::fs::read_to_string(index_cache_path()?).ok()?;
     let index = Index::parse(&text).ok()?;
-    std::thread::Builder::new().name("index-refresh".into()).spawn(|| {
-        if let Ok(bytes) = fetch(INDEX_URL) {
-            if let Ok(t) = String::from_utf8(bytes) {
-                if Index::parse(&t).is_ok() {
-                    if let Some(c) = index_cache_path() {
-                        if let Some(d) = c.parent() { let _ = std::fs::create_dir_all(d); }
-                        let _ = std::fs::write(c, t);
+    std::thread::Builder::new()
+        .name("index-refresh".into())
+        .spawn(|| {
+            if let Ok(bytes) = fetch(INDEX_URL) {
+                if let Ok(t) = String::from_utf8(bytes) {
+                    if Index::parse(&t).is_ok() {
+                        if let Some(c) = index_cache_path() {
+                            if let Some(d) = c.parent() {
+                                let _ = std::fs::create_dir_all(d);
+                            }
+                            let _ = std::fs::write(c, t);
+                        }
                     }
                 }
             }
-        }
-    }).ok();
+        })
+        .ok();
     Some(index)
 }
 
 pub(crate) fn fetch_and_cache_index() -> Result<Index, String> {
     let bytes = fetch(INDEX_URL)?;
-    let text = String::from_utf8(bytes)
-        .map_err(|e| format!("o índice não é UTF-8: {e}"))?;
+    let text = String::from_utf8(bytes).map_err(|e| format!("o índice não é UTF-8: {e}"))?;
     let index = Index::parse(&text)?;
     if let Some(c) = index_cache_path() {
-        if let Some(d) = c.parent() { let _ = std::fs::create_dir_all(d); }
+        if let Some(d) = c.parent() {
+            let _ = std::fs::create_dir_all(d);
+        }
         let _ = std::fs::write(c, &text);
     }
     Ok(index)
@@ -585,7 +591,9 @@ impl crate::app::App {
     /// the GitHub library from the cached index; only the clicked song and
     /// its mod download.
     pub fn open_collection(&mut self) {
-        if self.is_plugin() { return; }
+        if self.is_plugin() {
+            return;
+        }
         if matches!(self.radio.index, IndexState::Ready(_)) {
             self.radio.browser_open = true;
         } else {
@@ -595,8 +603,12 @@ impl crate::app::App {
     }
 
     pub(crate) fn collection_browser_ui(&mut self, ctx: &egui::Context) {
-        if !self.radio.browser_open { return; }
-        let IndexState::Ready(index) = &self.radio.index else { return };
+        if !self.radio.browser_open {
+            return;
+        }
+        let IndexState::Ready(index) = &self.radio.index else {
+            return;
+        };
         let index = Arc::clone(index);
         // rows rebuilt only when search/style/index change: filtering and
         // lowercasing 11k songs every frame is UI-thread work for nothing
@@ -606,18 +618,36 @@ impl crate::app::App {
             self.radio.index_gen,
             index.songs.len(),
         );
-        if self.radio.browser_cache.as_ref().is_none_or(|c| c.key != key) {
+        if self
+            .radio
+            .browser_cache
+            .as_ref()
+            .is_none_or(|c| c.key != key)
+        {
             let query = key.0.to_lowercase();
-            let rows: Vec<(String, String, String)> = index.songs.iter()
+            let rows: Vec<(String, String, String)> = index
+                .songs
+                .iter()
                 .filter(|s| s.error.is_none())
-                .filter(|s| key.1.as_ref()
-                    .is_none_or(|st| s.style.as_deref() == Some(st.as_str())))
-                .filter(|s| query.is_empty()
-                    || s.file.path.to_lowercase().contains(&query)
-                    || s.title.as_deref().is_some_and(|t| t.to_lowercase().contains(&query)))
-                .map(|s| (s.file.path.clone(),
-                          s.title.clone().unwrap_or_else(|| s.file.name().into()),
-                          s.style.clone().unwrap_or_default()))
+                .filter(|s| {
+                    key.1
+                        .as_ref()
+                        .is_none_or(|st| s.style.as_deref() == Some(st.as_str()))
+                })
+                .filter(|s| {
+                    query.is_empty()
+                        || s.file.path.to_lowercase().contains(&query)
+                        || s.title
+                            .as_deref()
+                            .is_some_and(|t| t.to_lowercase().contains(&query))
+                })
+                .map(|s| {
+                    (
+                        s.file.path.clone(),
+                        s.title.clone().unwrap_or_else(|| s.file.name().into()),
+                        s.style.clone().unwrap_or_default(),
+                    )
+                })
                 .collect();
             self.radio.browser_cache = Some(BrowserCache {
                 styles: index.song_style_counts(),
@@ -631,7 +661,8 @@ impl crate::app::App {
         let mut open = true;
         let mut chosen: Option<String> = None;
         egui::Window::new("Open from Collection")
-            .open(&mut open).collapsible(false)
+            .open(&mut open)
+            .collapsible(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(ctx.content_rect().center())
             .default_size([560.0, 520.0])
@@ -644,24 +675,38 @@ impl crate::app::App {
                         .show_ui(ui, |ui| {
                             ui.selectable_value(&mut self.radio.browser_style, None, "Todos");
                             for (style, n) in &styles {
-                                ui.selectable_value(&mut self.radio.browser_style,
-                                    Some(style.clone()), format!("{style} ({n})"));
+                                ui.selectable_value(
+                                    &mut self.radio.browser_style,
+                                    Some(style.clone()),
+                                    format!("{style} ({n})"),
+                                );
                             }
                         });
                 });
-                ui.label(format!("{} músicas — clique baixa só a faixa e o mod dela", rows.len()));
+                ui.label(format!(
+                    "{} músicas — clique baixa só a faixa e o mod dela",
+                    rows.len()
+                ));
                 egui::ScrollArea::vertical().max_height(420.0).show_rows(
-                    ui, 22.0, rows.len(), |ui, range| {
+                    ui,
+                    22.0,
+                    rows.len(),
+                    |ui, range| {
                         for i in range {
                             let (path, title, style) = &rows[i];
-                            if ui.selectable_label(false,
-                                format!("{title}  ·  {style}  ·  {path}")).clicked() {
+                            if ui
+                                .selectable_label(false, format!("{title}  ·  {style}  ·  {path}"))
+                                .clicked()
+                            {
                                 chosen = Some(path.clone());
                             }
                         }
-                    });
+                    },
+                );
             });
-        if !open { self.radio.browser_open = false; }
+        if !open {
+            self.radio.browser_open = false;
+        }
         if let Some(path) = chosen {
             self.radio.browser_open = false;
             self.open_collection_song(&path);
@@ -674,12 +719,16 @@ impl crate::app::App {
             return;
         }
         let picked = {
-            let IndexState::Ready(index) = &self.radio.index else { return };
-            let Some(song) = index.songs.iter().find(|s| s.file.path == path).cloned()
-                else { return };
+            let IndexState::Ready(index) = &self.radio.index else {
+                return;
+            };
+            let Some(song) = index.songs.iter().find(|s| s.file.path == path).cloned() else {
+                return;
+            };
             let mod_file = match song.mod_name.as_deref() {
-                Some(name) if name != rbm::standard::NAME =>
-                    index.default_mod(&song).map(|m| m.file.clone()),
+                Some(name) if name != rbm::standard::NAME => {
+                    index.default_mod(&song).map(|m| m.file.clone())
+                }
                 _ => None,
             };
             (song, mod_file)
@@ -1032,14 +1081,16 @@ mod tests {
         }
         // without the local name and without variants nothing opens
         index.songs.retain(|s| s.file.path != "songs/variant.rbs");
-        assert!(pick_song(
-            &index,
-            collection::Style::Techno,
-            None,
-            0.5,
-            &HashSet::new()
-        )
-        .is_none());
+        assert!(
+            pick_song(
+                &index,
+                collection::Style::Techno,
+                None,
+                0.5,
+                &HashSet::new()
+            )
+            .is_none()
+        );
     }
 
     /// The pick respects the style filter (task-340): the filter reads the
@@ -1142,7 +1193,10 @@ mod tests {
         // index was never fetched)
         app.radio.style = collection::Style::AcidTechno;
         let styles = index.radio_styles();
-        app.radio.tx.send(Msg::Index(0, Ok((Arc::new(index), styles)))).unwrap();
+        app.radio
+            .tx
+            .send(Msg::Index(0, Ok((Arc::new(index), styles))))
+            .unwrap();
         app.radio_frame();
         assert_eq!(app.radio.style, collection::Style::All);
         assert_eq!(

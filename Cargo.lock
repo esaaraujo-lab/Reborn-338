@@ -3677,6 +3677,7 @@ name = "orb-android"
 version = "0.1.0"
 dependencies = [
  "eframe",
+ "jni",
  "orb-engine",
  "orb-player",
  "orb-ui",

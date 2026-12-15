@@ -203,10 +203,7 @@ impl Theme {
     /// Whether the theme is one of the classic family's (the classic layout): the fixed
     /// rack, no collapse, no module bands (the modern skin alone is modular).
     pub fn is_classic(self) -> bool {
-        matches!(
-            self,
-            Theme::Classic | Theme::ClassicModern
-        )
+        matches!(self, Theme::Classic | Theme::ClassicModern)
     }
 
     /// The skin the page's query asks for (`?skin=classic`, `?skin=classic-modern` or

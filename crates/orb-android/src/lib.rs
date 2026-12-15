@@ -17,6 +17,51 @@ use orb_ui::model::Panel;
 use orb_ui::settings::Settings;
 use winit::platform::android::activity::AndroidApp;
 
+/// VM/activity pointers for the file browser's grant button (set once in
+/// android_main, before the UI thread can click anything).
+static VM_PTR: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static ACTIVITY_PTR: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Opens Settings > all-files access for this app, so the picker can list
+/// Downloads/Documents. No result needed: the user grants and comes back.
+fn open_storage_grant() {
+    use std::sync::atomic::Ordering;
+    let vm_ptr = VM_PTR.load(Ordering::SeqCst);
+    let activity_ptr = ACTIVITY_PTR.load(Ordering::SeqCst);
+    if vm_ptr == 0 || activity_ptr == 0 {
+        return;
+    }
+    // SAFETY: pointers come from the live AndroidApp in android_main.
+    let vm = unsafe { jni::vm::JavaVM::from_raw(vm_ptr as *mut jni::sys::JavaVM) };
+    let _ = vm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        let activity =
+            unsafe { jni::objects::JObject::from_raw(env, activity_ptr as jni::sys::jobject) };
+        let uri_class = env.find_class(jni::jni_str!("android/net/Uri"))?;
+        let pkg = env.new_string("package:lab.esaaraujo.reborn338")?;
+        let uri = env.call_static_method(
+            &uri_class,
+            jni::jni_str!("parse"),
+            jni::jni_sig!("(Ljava/lang/String;)Landroid/net/Uri;"),
+            &[jni::JValue::Object(&pkg)],
+        )?;
+        let uri = uri.l()?;
+        let action = env.new_string("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION")?;
+        let intent_class = env.find_class(jni::jni_str!("android/content/Intent"))?;
+        let intent = env.new_object(
+            &intent_class,
+            jni::jni_sig!("(Ljava/lang/String;Landroid/net/Uri;)V"),
+            &[jni::JValue::Object(&action), jni::JValue::Object(&uri)],
+        )?;
+        env.call_method(
+            &activity,
+            jni::jni_str!("startActivity"),
+            jni::jni_sig!("(Landroid/content/Intent;)V"),
+            &[jni::JValue::Object(&intent)],
+        )?;
+        Ok(())
+    });
+}
+
 fn set_folders(app: &AndroidApp) -> Option<PathBuf> {
     let data = app.internal_data_path()?;
     let home = app.external_data_path().unwrap_or_else(|| data.clone());
@@ -33,6 +78,15 @@ fn set_folders(app: &AndroidApp) -> Option<PathBuf> {
 
 #[unsafe(no_mangle)]
 fn android_main(android_app: AndroidApp) {
+    VM_PTR.store(
+        android_app.vm_as_ptr() as usize,
+        std::sync::atomic::Ordering::SeqCst,
+    );
+    ACTIVITY_PTR.store(
+        android_app.activity_as_ptr() as usize,
+        std::sync::atomic::Ordering::SeqCst,
+    );
+    orb_ui::browser::set_android_grant_hook(open_storage_grant);
     let home = set_folders(&android_app);
     let songs_dir = home.as_ref().map(|h| h.join("Songs"));
     let mods_dir = home.as_ref().map(|h| h.join("Mods"));
