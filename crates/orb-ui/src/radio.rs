@@ -929,7 +929,7 @@ mod tests {
             "B opened: {:?}",
             app.radio.current.as_ref().map(|c| &c.path)
         );
-        for _ in 0..10 {
+        for _ in 0..200 {
             calls(&mut audio, 2);
             app.link.as_mut().unwrap().sync(&mut app.panel);
             app.radio_frame();
@@ -1059,7 +1059,7 @@ mod tests {
             "B opened: {:?}",
             app.radio.current.as_ref().map(|c| &c.path)
         );
-        for _ in 0..10 {
+        for _ in 0..200 {
             calls(&mut audio, 2);
             app.link.as_mut().unwrap().sync(&mut app.panel);
             app.radio_frame();
