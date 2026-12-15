@@ -188,7 +188,14 @@ fn collapse_a_fixed_row_hides_its_controls_and_expands_back() {
         Some(h.app.panel.fader("mixer1.level"))
     );
     // the rows below moved up by one bar's worth (115 - 24)
-    assert_eq!(h.skin_center("tb303_2.cutoff").y, below.y - 91.0);
+    assert_eq!(
+        h.app
+            .skin_control_rect("tb303_2.cutoff")
+            .unwrap()
+            .center()
+            .y,
+        below.y - 91.0
+    );
     // a click where the knob was reaches nothing of the collapsed row: the
     // click lands on the row below's knob, and a click does not drag it
     h.click_at(Harness::center("tb303_1.cutoff"));
