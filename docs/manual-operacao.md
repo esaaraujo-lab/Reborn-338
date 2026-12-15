@@ -24,9 +24,9 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   303 são a face ORB (fork ORB-338X/Minikod): na Clássica Modern sobre a
   placa clássica, mesma cor de fundo; na Moderno larga, mantendo as cores
   da identidade Modern. Não há tema ORB avulso.
-- Temas (View): Grafite premium (grafite escovado, prata quente, âmbar) no rack Moderno
-  inteiro; Creme premium (marfim quente, bronze, vinho) ajusta só as duas
-  fileiras 303, o resto do rack não muda; mesma geometria, 707 por último; na web,
+- Temas (View): Grafite premium (grafite escovado, prata quente, âmbar) e
+  Creme premium (bege quente inteiro, bronze, vinho), os dois no rack
+  Moderno inteiro; mesma geometria, 707 por último; na web,
   `?skin=grafite-premium` ou `?skin=creme-premium`.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.

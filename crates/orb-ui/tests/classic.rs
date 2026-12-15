@@ -820,12 +820,11 @@ fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     // the removed ORB 303 skin (Elton, 15/12/2026): a saved
     // orb-303 setting falls back to the default Modern
     assert_eq!(Theme::from_name("orb-303"), None);
-    // the premium themes: C grafite is the Modern rack whole
-    // (modern size), D creme adjusts the 303 rows of the orb-303
-    // table (classic-modern size); both saved by name
+    // the premium themes: C grafite and D creme are the Modern
+    // rack whole (modern size, creme beige whole); both saved by name
     for (theme, name, height) in [
         (Theme::GrafitePremium, "grafite-premium", PANEL_H),
-        (Theme::CremePremium, "creme-premium", 661.0),
+        (Theme::CremePremium, "creme-premium", PANEL_H),
     ] {
         h.app.command(Cmd::SetTheme(theme));
         h.frame(vec![]);

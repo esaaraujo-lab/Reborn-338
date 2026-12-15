@@ -83,10 +83,9 @@ Modern on the Classic plate (same background color) and in Modern
 scaled to the wide plate keeping the Modern identity colors. Grafite premium
 (proposal C, Elton 15/12/2026: brushed graphite, warm silver, lit amber)
 and Creme premium (proposal D: warm ivory, bronze, contained wine) are
-recolored at run time (`art::PartSet::recolored`): Grafite over the whole
-Modern rack (modular rebuild included), Creme on the classic-modern table
-adjusting only the two 303 rows' faces (the rest of the rack does not
-change); same geometry and controls, saturated
+recolored at run time (`art::PartSet::recolored`): both over the whole
+Modern rack (modular rebuild included; Creme beige whole, rails
+included, Elton 15/12/2026); same geometry and controls, saturated
 accents kept, stored as `grafite-premium` / `creme-premium`. A fork theme reuses a
 base part set with the fork's differing parts overlaid
 (`art::PartSet::overlay`) when the geometry mostly matches, or embeds its

@@ -171,9 +171,9 @@ pub enum Theme {
     /// rack whole recolored brushed graphite,
     /// warm silver and lit amber (`skin::svg::grafite_premium`).
     GrafitePremium,
-    /// Creme premium (Elton, 15/12/2026, proposta D): the classic-modern
-    /// table with only the 303 rows recolored warm ivory, bronze
-    /// and contained wine (`skin::svg::creme_premium`).
+    /// Creme premium (Elton, 15/12/2026, proposta D): the Modern
+    /// rack whole recolored warm beige, bronze and contained wine
+    /// (`skin::svg::creme_premium`).
     CremePremium,
 }
 
@@ -205,9 +205,7 @@ impl Theme {
     pub fn is_classic(self) -> bool {
         matches!(
             self,
-            Theme::Classic
-                | Theme::ClassicModern
-                | Theme::CremePremium
+            Theme::Classic | Theme::ClassicModern
         )
     }
 
