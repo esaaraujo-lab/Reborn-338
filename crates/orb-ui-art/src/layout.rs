@@ -113,6 +113,7 @@ impl Builder<'_> {
 
     /// A part drawn at a given size (the 808/909 kit bar's buttons: the
     /// 707's parts at 14 high, the drum rows' top strip).
+    #[allow(clippy::too_many_arguments)]
     fn part_rect(
         &mut self,
         id: &str,

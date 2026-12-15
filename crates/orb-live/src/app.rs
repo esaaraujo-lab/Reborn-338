@@ -933,7 +933,8 @@ impl LiveApp {
         });
         if self.show_top_more {
             self.top_drawer(ui, now, false);
-        }    }
+        }
+    }
 
     fn column(&mut self, ui: &mut Ui, id: InstanceId, now: f64) {
         let idx = id.index();

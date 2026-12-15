@@ -37,6 +37,6 @@ run() {
     echo "design-qc-shots: $OUT/$name.png ($size)"
 }
 # --size é o tamanho do painel em pontos; a janela soma a barra de menu (22).
-run menor 536x463
+run menor 536x558
 run medio 624x740
 run maior 1248x1480
