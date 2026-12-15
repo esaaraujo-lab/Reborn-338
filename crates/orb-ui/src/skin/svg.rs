@@ -65,7 +65,7 @@ impl SvgSkin {
         Ok(Self {
             layout: Layout::from_rows(&rows)?,
             parts,
-            under: of(&["bg", "logo"]),
+            under: of(&["bg", "logo", "kitstrip"]),
             focus: of(&["focus"]),
             over: of(&["fg"]),
             marks: of(&["mark"]),
@@ -335,6 +335,37 @@ impl SvgSkin {
         }
     }
 
+    /// A drum row's own kit strip (Elton 15/12): the plate across
+    /// Pattern, machine and MIX/FX, labeled at the Pattern column,
+    /// so the selector covers no knob or label of the skin.
+    fn paint_kit_strip(&self, ui: &Ui, view: &View, c: &Ctl) {
+        let r = view.rect(c.x, c.y, c.w, c.h);
+        let painter = ui.painter().with_clip_rect(r);
+        painter.rect_filled(r, 2.0 * view.scale, Color32::from_rgb(0x3a, 0x3f, 0x3d));
+        painter.rect_stroke(
+            r,
+            2.0 * view.scale,
+            egui::Stroke::new(view.scale.max(0.5), Color32::from_rgb(0x1a, 0x1a, 0x1a)),
+            egui::StrokeKind::Inside,
+        );
+        let label = match c.section.as_str() {
+            s if s.starts_with("tr808") => "KIT 808",
+            s if s.starts_with("tr909") => "KIT 909",
+            _ => "KIT",
+        };
+        let galley = painter.layout(
+            label.to_string(),
+            egui::FontId::proportional(9.0 * view.scale),
+            Color32::from_rgb(0xe8, 0xe6, 0xda),
+            f32::INFINITY,
+        );
+        let pos = egui::pos2(
+            r.left() + 8.0 * view.scale,
+            r.center().y - galley.size().y / 2.0,
+        );
+        painter.galley(pos, galley, Color32::WHITE);
+    }
+
     /// The 707 kit bar's LCD: dynamic text (kit, pattern, bank, sample)
     /// on the dark LCD the background art frames. Green on near-black,
     /// like the approved mockup; contrast measured in the design skill.
@@ -342,8 +373,8 @@ impl SvgSkin {
         let panel = f.panel;
         let text = match c.name() {
             "kit_name" => match c.section.as_str() {
-                "tr808" => panel.drum_kit[0].clone(),
-                "tr909" => panel.drum_kit[1].clone(),
+                s if s.starts_with("tr808") => panel.drum_kit[0].clone(),
+                s if s.starts_with("tr909") => panel.drum_kit[1].clone(),
                 _ => panel.sampler_kit_name().to_string(),
             },
             "ptn_name" => format!("Pattern {}", panel.sampler_pattern + 1),
@@ -643,6 +674,10 @@ impl Skin for SvgSkin {
     /// state), the static art over them, the step keys and the selection marks.
     fn paint(&self, ui: &mut Ui, view: &View, f: &Frame) {
         for r in &self.under {
+            if r.kind == "kitstrip" {
+                self.paint_kit_strip(ui, view, r);
+                continue;
+            }
             if r.kind == "logo" {
                 let rect = view.rect(r.x, r.y, r.w, r.h);
                 crate::logo_anim::paint_logo_in(ui, &self.parts, &r.part, rect, f.logo_t);
@@ -734,14 +769,14 @@ pub fn kit_list_window_at(
 }
 
 /// The classic skin's layout table: `assets/ui/classic.tsv` (the upstream
-/// panel's table, 624 x 510, no sampler row — the Classic's original
+/// panel's table, 624 x 546, no sampler row — the Classic's original
 /// identity, Elton 12/12 20:54; the 707 lives in the Modern and
 /// Classic Modern rows and in the Live PA's compact strip).
 pub const CLASSIC_TSV: &str = include_str!("../../../../assets/ui/classic.tsv");
 
 /// The classic-modern skin's layout table: `assets/ui/classic-modern.tsv`
 /// (the classic table with a 707 row last, below the 909, five rows:
-/// 303-1, 303-2, 808, 909, 707; the panel is 625 high, the FX column one
+/// 303-1, 303-2, 808, 909, 707; the panel is 661 high, the FX column one
 /// module per row).
 pub const CLASSIC_MODERN_TSV: &str = include_str!("../../../../assets/ui/classic-modern.tsv");
 
@@ -770,6 +805,104 @@ pub fn classic() -> Arc<SvgSkin> {
 /// panel keeps the classic's places and wears our look, with the 707 row in
 /// the 707's look. The modern set carries the classic-modern table's every
 /// part (the wood rails whole) for this skin.
+/// The ORB 303 theme's layout table: `assets/ui/orb-303.tsv` (the
+/// classic-modern table with the ORB-338X fork's tb303 rows: its
+/// controls' places, the `bg_tb303_orb` face on our Classic plate;
+/// five rows, the 707 last, below the 909).
+pub const ORB_303_TSV: &str = include_str!("../../../../assets/ui/orb-303.tsv");
+
+/// The ORB 303 theme: the orb-303 table drawn with the modern part
+/// set (the fork's 303 face is a part of it, `bg_tb303_orb`).
+pub fn orb_303() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let skin = SvgSkin::new(ORB_303_TSV, PartSet::embedded().clone());
+        Arc::new(skin.expect("the ORB 303 theme's orb-303.tsv"))
+    })
+    .clone()
+}
+
+/// Luminance and saturation spread of an rgb, for the premium maps.
+fn lum_sat([r, g, b]: [u8; 3]) -> (f32, u8) {
+    let lum = (0.2126 * r as f32 + 0.7152 * g as f32 + 0.0722 * b as f32) / 255.0;
+    (lum, r.max(g).max(b) - r.min(g).min(b))
+}
+
+/// Grafite premium (proposta C): brushed graphite plate, warm silver
+/// labels, lit amber accents. The base art is a light plate with dark
+/// labels, so low-saturation colors invert onto a graphite scale
+/// (light plate -> dark graphite, dark label -> warm silver);
+/// saturated accents stay; wood rails go graphite too. It wears
+/// the whole Modern rack (Elton, 15/12/2026).
+fn grafite_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
+    let (lum, spread) = lum_sat(rgb);
+    if name.starts_with("wood_") {
+        // rails: dark graphite scale, no inversion, browns included
+        let v = 22.0 + lum * 90.0;
+        return [v as u8, (v * 1.01) as u8, (v * 1.07) as u8];
+    }
+    if spread > 42 {
+        return rgb;
+    }
+    let v = 20.0 + (1.0 - lum).powf(1.25) * 212.0;
+    [v as u8, (v * 1.01) as u8, (v * 1.07) as u8]
+}
+
+/// Creme premium (proposta D): warm ivory plate, bronze ink,
+/// contained wine accents. Low-saturation colors keep their
+/// luminance on a warm scale (light plate -> ivory, dark label ->
+/// bronze-brown); saturated accents stay. Only the 303 rows wear it.
+fn creme_map(_name: &str, rgb: [u8; 3]) -> [u8; 3] {
+    let (lum, spread) = lum_sat(rgb);
+    if spread > 42 {
+        return rgb;
+    }
+    [
+        (62.0 + lum * 198.0).min(255.0) as u8,
+        (46.0 + lum * 196.0).min(255.0) as u8,
+        (32.0 + lum * 190.0).min(255.0) as u8,
+    ]
+}
+
+/// The parts Creme premium recolors: the two 303 rows' faces
+/// (machine face and its pattern column). Nothing else in the
+/// rack changes (Elton, 15/12/2026).
+const CREME_303_PARTS: &[&str] = &["bg_tb303_orb", "bg_pattern_303"];
+
+/// Grafite premium's part set: every plate part of the Modern
+/// rack recolored (the modular rack rebuild draws with it too).
+pub fn grafite_parts() -> Arc<PartSet> {
+    static PARTS: OnceLock<Arc<PartSet>> = OnceLock::new();
+    PARTS
+        .get_or_init(|| {
+            Arc::new(PartSet::embedded().recolored("grafite-premium", None, grafite_map))
+        })
+        .clone()
+}
+
+/// The Grafite premium theme: the Modern rack whole in graphite.
+pub fn grafite_premium() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let skin = SvgSkin::new(crate::layout::LAYOUT_TSV, grafite_parts());
+        Arc::new(skin.expect("the Grafite premium theme's layout.tsv"))
+    })
+    .clone()
+}
+
+/// The Creme premium theme: orb-303 table, 303 rows warm ivory.
+pub fn creme_premium() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let parts = Arc::new(
+            PartSet::embedded().recolored("creme-premium", Some(CREME_303_PARTS), creme_map),
+        );
+        let skin = SvgSkin::new(ORB_303_TSV, parts);
+        Arc::new(skin.expect("the Creme premium theme's orb-303.tsv"))
+    })
+    .clone()
+}
+
 pub fn classic_modern() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
@@ -782,6 +915,55 @@ pub fn classic_modern() -> Arc<SvgSkin> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The premium maps land on the approved mockups: base plate is
+    /// light (#d8d9d3) with dark labels (#1a1a1a); Grafite (C) turns
+    /// it dark graphite with silver labels, Creme (D) warm ivory
+    /// with bronze labels. Accents stay.
+    #[test]
+    fn the_premium_maps_match_the_mockups() {
+        let plate = [0xd8, 0xd9, 0xd3];
+        let label = [0x1a, 0x1a, 0x1a];
+        let g_plate = grafite_map("bg_tb303_orb", plate);
+        let g_label = grafite_map("bg_tb303_orb", label);
+        assert!(g_plate[0] < 70, "grafite plate dark: {g_plate:?}");
+        assert!(g_label[0] > 180, "grafite label silver: {g_label:?}");
+        let c_plate = creme_map("bg_tb303_orb", plate);
+        let c_label = creme_map("bg_tb303_orb", label);
+        assert!(
+            c_plate[0] > 215 && c_plate[0] > c_plate[2],
+            "creme plate ivory: {c_plate:?}"
+        );
+        assert!(
+            c_label[0] < 110 && c_label[0] > c_label[2],
+            "creme label bronze: {c_label:?}"
+        );
+        assert_eq!(grafite_map("bg_x", [0xf0, 0x73, 0x2a]), [0xf0, 0x73, 0x2a]);
+    }
+
+    /// Creme recolors the 303 rows only (every other part is the
+    /// embedded art, byte for byte); Grafite recolors every plate
+    /// part of the Modern rack and nothing else.
+    #[test]
+    fn premium_themes_keep_their_scope() {
+        for part in PartSet::embedded().parts() {
+            let creme = creme_premium().parts().part(part.name).unwrap();
+            if CREME_303_PARTS.contains(&part.name) {
+                assert_ne!(creme.svg, part.svg, "creme {} recolored", part.name);
+            } else {
+                assert_eq!(creme.svg, part.svg, "creme {} untouched", part.name);
+            }
+            let grafite = grafite_premium().parts().part(part.name).unwrap();
+            let plate = ["bg_", "logo_", "fg_", "wood_"]
+                .iter()
+                .any(|p| part.name.starts_with(p));
+            if plate {
+                assert_ne!(grafite.svg, part.svg, "grafite {} recolored", part.name);
+            } else {
+                assert_eq!(grafite.svg, part.svg, "grafite {} untouched", part.name);
+            }
+        }
+    }
 
     /// Every part a table names is in its skin's set.
     fn table_names_only_parts_of_its_set(skin: &SvgSkin, table: &str) {
@@ -834,6 +1016,54 @@ mod tests {
         table_names_only_parts_of_its_set(&classic_modern(), CLASSIC_MODERN_TSV);
     }
 
+    /// Every part the ORB 303 table names is in the embedded set, and
+    /// the row order holds: the Classic has no 707 row, the ORB 303
+    /// theme (like Classic Modern and Modern) keeps the 707 last,
+    /// below the 909.
+    #[test]
+    fn the_orb_303_table_names_only_parts_of_its_set_and_keeps_the_707_last() {
+        table_names_only_parts_of_its_set(&orb_303(), ORB_303_TSV);
+        let rows_y = |table: &str| -> Vec<(String, f32)> {
+            table::parse(table)
+                .unwrap()
+                .iter()
+                .filter(|r| r.kind == "bg")
+                .filter(|r| {
+                    ["tb303_1", "tb303_2", "tr808", "tr909", "ondamoler"]
+                        .contains(&r.section.as_str())
+                })
+                .map(|r| (r.section.clone(), r.y))
+                .collect()
+        };
+        assert_eq!(
+            rows_y(CLASSIC_TSV),
+            [
+                ("tb303_1".into(), 50.0),
+                ("tb303_2".into(), 165.0),
+                ("tr808".into(), 298.0),
+                ("tr909".into(), 431.0),
+            ]
+        );
+        for table in [CLASSIC_MODERN_TSV, ORB_303_TSV] {
+            assert_eq!(
+                rows_y(table),
+                [
+                    ("tb303_1".into(), 50.0),
+                    ("tb303_2".into(), 165.0),
+                    ("tr808".into(), 298.0),
+                    ("tr909".into(), 431.0),
+                    ("ondamoler".into(), 546.0),
+                ]
+            );
+        }
+        // the ORB 303 rows wear the fork's face on our plate
+        let rows = table::parse(ORB_303_TSV).unwrap();
+        for id in ["tb303_1.bg", "tb303_2.bg"] {
+            let r = rows.iter().find(|r| r.id == id).unwrap();
+            assert_eq!(r.part, "bg_tb303_orb");
+        }
+    }
+
     /// Every part the modern table names is in the embedded set, and its
     /// sampler row is the 707's, its 909 row the 909's and its 303 rows the
     /// 303's: the same controls in the same places, the RBR parts.
@@ -851,15 +1081,15 @@ mod tests {
         };
         assert_eq!(
             at("ondamoler.bd_level"),
-            Some(("-".to_string(), 142.0, 679.0)) // the ORG slider, skin-painted
+            Some(("-".to_string(), 142.0, 715.0)) // the ORG slider, skin-painted
         );
         assert_eq!(
             at("pattern_s3m.pattern1"),
-            Some(("pat707_1_on".to_string(), 20.3, 648.6))
+            Some(("pat707_1_on".to_string(), 20.3, 684.6))
         );
         assert_eq!(
             at("pattern_s3m.steps"),
-            Some(("lcd707_0..9,lcd707_blank".to_string(), 52.0, 720.0))
+            Some(("lcd707_0..9,lcd707_blank".to_string(), 52.0, 756.0))
         );
     }
 
@@ -880,15 +1110,15 @@ mod tests {
         };
         assert_eq!(
             at("tr909.bd_level"),
-            Some(("knob_909o".to_string(), 151.2, 538.0))
+            Some(("knob_909o".to_string(), 151.2, 574.0))
         );
         assert_eq!(
             at("pattern4.pattern1"),
-            Some(("pat909_1_off".to_string(), 20.3, 533.6))
+            Some(("pat909_1_off".to_string(), 20.3, 569.6))
         );
         assert_eq!(
             at("pattern4.steps"),
-            Some(("lcd909_0..9,lcd909_blank".to_string(), 52.0, 605.0))
+            Some(("lcd909_0..9,lcd909_blank".to_string(), 52.0, 641.0))
         );
     }
 
@@ -933,16 +1163,16 @@ mod tests {
         let skin = modern();
         assert!(skin.focused_skin(5).is_none());
         let f808 = skin.focused_skin(2).expect("the 808 focuses");
-        assert_eq!(f808.layout().size, egui::vec2(592.0, 115.0));
+        assert_eq!(f808.layout().size, egui::vec2(592.0, 133.0));
         assert!(f808.layout().logo.is_none());
         let at = |id: &str| f808.layout().control(id).map(|c| (c.x, c.y, c.w, c.h));
         assert_eq!(
             at("tr808.bd_level"),
-            Some((143.2 - 16.0, 404.0 - 395.0, 13.0, 13.0))
+            Some((143.2 - 16.0, 422.0 - 395.0, 13.0, 13.0))
         );
         assert_eq!(
             at("tr808.step1"),
-            Some((101.6 - 16.0, 485.2 - 395.0, 20.8, 19.0))
+            Some((101.6 - 16.0, 503.2 - 395.0, 20.8, 19.0))
         );
         assert_eq!(at("transport.play"), None);
         assert_eq!(at("tb303_1.tune"), None);
@@ -952,24 +1182,58 @@ mod tests {
                 .find(|r| r.part == part)
                 .map(|r| (r.x, r.y, r.w, r.h))
         };
-        assert_eq!(bg("bg_tr808_808"), Some((90.0 - 16.0, 0.0, 518.0, 115.0)));
+        assert_eq!(bg("bg_tr808_808"), Some((90.0 - 16.0, 18.0, 518.0, 115.0)));
         assert_eq!(bg("wood_left_1"), None);
         assert_eq!(bg("wood_left_2"), None);
         // the row's focus area is the whole focused panel, and it still names row 2
         let l = f808.layout();
         assert_eq!(l.row_at(egui::pos2(100.0, 50.0)), Some(2));
-        assert_eq!(l.row_at(egui::pos2(100.0, 115.0)), None);
+        assert_eq!(l.row_at(egui::pos2(100.0, 133.0)), None);
         let f3m = skin.focused_skin(4).expect("the sampler focuses");
         assert_eq!(f3m.layout().size, egui::vec2(592.0, 115.0));
         assert_eq!(
             f3m.layout()
                 .control("ondamoler.load")
                 .map(|c| (c.x, c.y, c.w, c.h)),
-            Some((470.0 - 16.0, 629.0 - 625.0, 64.0, 16.0))
+            Some((470.0 - 16.0, 665.0 - 661.0, 64.0, 16.0))
         );
         // the trait path focuses the same skin
         assert!(skin.focused(2).is_some());
         assert!(skin.focused(5).is_none());
+    }
+
+    /// The drum kit selector's own strip (Elton 15/12): in every
+    /// skin the strip sits above the machine's plate, the selector
+    /// inside it, and the Pattern column top aligns the plate top —
+    /// the selector covers no knob or label.
+    #[test]
+    fn the_kit_selector_has_its_own_strip() {
+        for table in [crate::layout::LAYOUT_TSV, CLASSIC_TSV, CLASSIC_MODERN_TSV, ORB_303_TSV] {
+            let rows = table::parse(table).unwrap();
+            let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap();
+            for (machine, pattern) in [("tr808", "pattern3"), ("tr909", "pattern4")] {
+                let strip = at(&format!("{machine}.kit_strip"));
+                let plate = at(&format!("{machine}.bg"));
+                assert_eq!(strip.kind, "kitstrip");
+                assert_eq!(strip.y + strip.h, plate.y, "{machine} strip above plate");
+                assert_eq!(
+                    at(&format!("{pattern}.bg")).y,
+                    plate.y,
+                    "{machine} pattern aligns"
+                );
+                for name in ["kit_prev", "kit_name", "kit_next", "kit_list"] {
+                    let c = at(&format!("{machine}.{name}"));
+                    assert!(
+                        c.y >= strip.y && c.y + c.h <= strip.y + strip.h,
+                        "{machine}.{name} in strip"
+                    );
+                    assert!(
+                        c.x >= strip.x && c.x + c.w <= strip.x + strip.w,
+                        "{machine}.{name} in strip x"
+                    );
+                }
+            }
+        }
     }
 
     /// The single-machine plugin's skin: the compact transport strip (the
@@ -981,7 +1245,8 @@ mod tests {
         assert!(skin.single_skin(5).is_none());
         for row in 0..=4 {
             let s = skin.single_skin(row).expect("the row singles");
-            assert_eq!(s.layout().size, egui::vec2(592.0, 167.0), "row {row}");
+            let h = if row == 2 || row == 3 { 185.0 } else { 167.0 };
+            assert_eq!(s.layout().size, egui::vec2(592.0, h), "row {row}");
             let at = |id: &str| s.layout().control(id).map(|c| (c.x, c.y));
             // the strip's live controls, on the plate (x rebased from 16)
             assert!(at("transport.play").is_some(), "row {row}");
@@ -1009,7 +1274,7 @@ mod tests {
         }
         let s808 = skin.single_skin(2).unwrap();
         let bd = s808.layout().control("tr808.bd_level").unwrap();
-        assert_eq!((bd.x, bd.y), (143.2 - 16.0, 404.0 - 395.0 + 52.0));
+        assert_eq!((bd.x, bd.y), (143.2 - 16.0, 422.0 - 395.0 + 52.0));
         assert!(s808.layout().control("tb303_1.tune").is_none());
         // the trait path singles the same skin
         assert!(skin.single(2).is_some());

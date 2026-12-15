@@ -12,11 +12,20 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
 
 ## 2. Máquinas e skins
 - RBR 303-1/303-2: sequencer com accent/slide, cutoff/resonance/env-mod/decay/accent.
+  Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
+  ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
+  mode só com a música parada. Vale em standalone, web, plugin e Live PA,
+  com os knobs como estão; o pattern só muda na nota que o clique escreve.
 - RBR 808/909: sequencer 16 steps, nível/pan por voz, accent, shuffle.
 - RBR 707: sampler por lane (single = Reborn 3-M4T1C).
 - Skins: Clássico (original, sem fileira 707); Clássico Modern e Moderno com
   303-1, 303-2, 808, 909 e 707 por último, abaixo do 909, FX/Mixer à direita.
   A 707 é idêntica nas duas skins modernas, steps criam beats.
+- Temas (View): ORB 303 (face do fork ORB-338X/Minikod sobre nossa placa),
+  Grafite premium (grafite escovado, prata quente, âmbar) no rack Moderno
+  inteiro; Creme premium (marfim quente, bronze, vinho) ajusta só as duas
+  fileiras 303, o resto do rack não muda; mesma geometria, 707 por último; na web,
+  `?skin=orb-303`, `?skin=grafite-premium` ou `?skin=creme-premium`.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 
@@ -58,6 +67,11 @@ tune/decay/flam, PANEL 2 last step/scale/shuffle, ALT = sample alternativo
 (BD2/SD2/RS2/CP2) no step. 808/909 têm o mesmo sistema com kits dos mods:
 salvar carrega o kit do mod salvo; abrir outra `.rbs` carrega pelo mod dela ou
 Standard com aviso; trocar kit nunca deforma patterns, mix e efeitos.
+O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
+(KIT 808/KIT 909, nome largo), sem cobrir knobs nem labels; Pattern, MIX e
+efeitos descem alinhados com a máquina em todas as skins e apps.
+A lista só oferece mods que carregam (recifrados); uma variante não
+recifrada do mesmo nome nunca entra no lugar da recifrada.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.

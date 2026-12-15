@@ -190,6 +190,23 @@ pub fn scan(dir: &Path) -> Result<Vec<(PathBuf, Option<String>)>, Fail> {
         .collect())
 }
 
+/// Whether the mod file `path` can play: recrypted, its embedded key
+/// table covering its slots (`load_mod_rbm`'s test). A lazy file (the
+/// web collection, not read yet) is unknown here and counts playable;
+/// the web resolves a kit through the collection index's recrypted
+/// entry instead.
+pub fn playable(path: &Path) -> bool {
+    if crate::fs::is_lazy(path) {
+        return true;
+    }
+    crate::fs::read(path)
+        .ok()
+        .and_then(|b| Rbm::parse(b).ok())
+        .is_some_and(|r| {
+            rbm::KeyTable::embedded(&r).is_some_and(|t| r.slots_covered(&t))
+        })
+}
+
 /// Whether a mod's INFO name `info` is the name `want` a song gives: equal ignoring ASCII case
 /// only (a non-ASCII letter compares exactly). The original compares exactly (`strcmp`); the
 /// task-145 decision is this deliberate difference.
@@ -218,7 +235,15 @@ pub fn find_preferring(
         .map(|(p, _)| p)
         .collect();
     let pref = preferred.and_then(|f| found.iter().find(|p| p.file_name().is_some_and(|n| n == f)));
-    Ok(pref.or(found.first()).cloned())
+    // a playable (recrypted) variant wins over a non-recrypted file of
+    // the same INFO name: the kit bars list the name once, and choosing
+    // it must load (Elton, 15/12: kit dos mods não carregava)
+    let first_playable = found.iter().find(|p| playable(p));
+    Ok(pref
+        .filter(|p| playable(p))
+        .or(first_playable)
+        .or(found.first())
+        .cloned())
 }
 
 /// The kit of a song whose GLOB names `mod_name`. `label` names the song in messages.

@@ -303,7 +303,10 @@ impl ModEntry {
         let pick = self
             .variants
             .iter()
-            .find(|v| Some(v.file_name().as_str()) == preferred)
+            .find(|v| {
+                Some(v.file_name().as_str()) == preferred && mods::playable(&v.path)
+            })
+            .or_else(|| self.variants.iter().find(|v| mods::playable(&v.path)))
             .or(self.variants.first());
         if let Some(v) = pick {
             self.path = v.path.clone();
@@ -560,7 +563,27 @@ impl App {
         self.mod_list = Some(self.list_mods());
         // the 808/909 kit bars list the installed mods too (Elton, 14/12)
         if let Some(Ok(list)) = &self.mod_list {
-            crate::drum_kits::publish_local(list.iter().map(|e| e.name.clone()).collect());
+            // only playable mods are kits: a non-recrypted file listed
+            // on the bar would not load when chosen (Elton, 15/12).
+            // On the web the collection folder's lazy files are all
+            // "playable" here, so the index's recrypted set is the
+            // catalog instead (`web_collection_read` publishes it).
+            #[cfg(target_arch = "wasm32")]
+            let collection = self.settings.mods_dir.as_deref()
+                == Some(std::path::Path::new(crate::web::COLLECTION_MODS));
+            #[cfg(not(target_arch = "wasm32"))]
+            let collection = false;
+            if !collection {
+                crate::drum_kits::publish_local(
+                    list.iter()
+                        .filter(|e| {
+                            mods::playable(&e.path)
+                                || e.variants.iter().any(|v| mods::playable(&v.path))
+                        })
+                        .map(|e| e.name.clone())
+                        .collect(),
+                );
+            }
         }
         self.demo_cache = None;
         self.splash = None;
@@ -632,6 +655,34 @@ impl App {
     /// The one rule of the UI: a song open, and the Mods menu's entries
     /// ([`ModEntry::resolve`]) use it.
     pub fn resolve_mod_file(&self, mod_name: &str) -> Result<Option<PathBuf>, orb_cli::Fail> {
+        // the web collection: the index's recrypted file, never a
+        // non-recrypted variant of the same name (Elton, 15/12)
+        #[cfg(target_arch = "wasm32")]
+        if self.settings.mods_dir.as_deref()
+            == Some(std::path::Path::new(crate::web::COLLECTION_MODS))
+            && let Some(p) = crate::web::collection_mod_path(mod_name)
+        {
+            return Ok(Some(p));
+        }
+        // the scanned list first: choosing a kit must not rescan (and
+        // re-read) the whole Mods folder (845 files took ~90 s)
+        if let Some(Ok(list)) = &self.mod_list
+            && let Some(e) = list.iter().find(|e| mods::names_match(&e.name, mod_name))
+        {
+            let pref = self.settings.preferred_mod(mod_name);
+            let paths = e.paths();
+            let pick = paths
+                .iter()
+                .find(|p| {
+                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
+                        && mods::playable(p)
+                })
+                .or_else(|| paths.iter().find(|p| mods::playable(p)))
+                .or(paths.first());
+            if let Some(p) = pick {
+                return Ok(Some(p.clone()));
+            }
+        }
         if let Some(dir) = self.mod_opts().mod_dir()? {
             let pref = self.settings.preferred_mod(mod_name);
             if let Some(p) = mods::find_preferring(&dir, mod_name, pref)? {
@@ -660,8 +711,10 @@ impl App {
             return Kit::Standard;
         }
         match self.resolve_mod_file(mod_name) {
-            Ok(Some(p)) => Kit::Mod(p),
-            Ok(None) => {
+            // a file that cannot play (not recrypted) is as absent:
+            // the download brings the recrypted one (Elton, 15/12)
+            Ok(Some(p)) if mods::playable(&p) => Kit::Mod(p),
+            Ok(Some(_)) | Ok(None) => {
                 // the mod is not installed: the standalone app downloads it in the
                 // background; the web page and the plugin have no downloads
                 #[cfg(not(target_arch = "wasm32"))]
@@ -926,6 +979,13 @@ impl App {
             self.dedicated_fx = studio.dedicated_fx;
         }
         self.bitcrush = studio.bitcrush;
+        // the mastering suite comes with the song too (its MBUS/MSTR/VSTR
+        // chunks): a song without them loads every strip and the bus off
+        // with their defaults (the original sound)
+        self.master_bus = studio.master_bus;
+        self.machine_strips = studio.machine_strips;
+        self.voice_strips = studio.voice_strips;
+        self.master_preset_name = studio.master_preset_name.clone();
         let skipped = studio_load.skipped;
         for (lane, wave) in studio_load.waves {
             self.studio_sample_done(lane, wave);
@@ -1199,6 +1259,9 @@ impl App {
             document::smpl_of(&self.panel),
             document::bcsh_of(&self.bitcrush),
             &self.doc.kit_names,
+            document::mbus_of(&self.master_bus, &self.master_preset_name),
+            document::mstr_of(&self.machine_strips),
+            document::vstr_of(&self.voice_strips),
         );
         // the `.rbsx`'s OGEN chunk: only an `.rbsx` carries it (its GENERATE settings
         // and the lines the Reborn does not own yet); an `.rbs`/`.rbse` keeps the
@@ -1762,7 +1825,8 @@ impl App {
         // the web page: a collection mod is a lazy file, read first
         #[cfg(target_arch = "wasm32")]
         if name != STANDARD
-            && let Ok(Some(path)) = self.resolve_mod_file(name)
+            && let Some(path) = crate::web::collection_mod_path(name)
+                .or_else(|| self.resolve_mod_file(name).ok().flatten())
             && orb_cli::fs::is_lazy(&path)
         {
             self.panel.drum_kit[machine] = name.to_string();
@@ -3077,6 +3141,9 @@ impl App {
                     ("Classic", Theme::Classic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
+                    ("ORB 303", Theme::Orb303),
+                    ("Grafite premium", Theme::GrafitePremium),
+                    ("Creme premium", Theme::CremePremium),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));

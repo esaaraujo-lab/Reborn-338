@@ -7,7 +7,7 @@ pub use crate::skin::Ctl;
 
 /// The original panel's size: the modern skin's units, and the aspect every skin keeps.
 pub const PANEL_W: f32 = 624.0;
-pub const PANEL_H: f32 = 740.0;
+pub const PANEL_H: f32 = 776.0;
 
 /// The space the app's windows and dialogs keep between their frame and the window's edge.
 pub const DIALOG_MARGIN: f32 = 12.0;
@@ -41,8 +41,8 @@ pub fn controls() -> Vec<Ctl> {
 
 /// The origins of the drum machine sections in the modern skin (panel pixels), for the tests'
 /// pointer math (the table's `tr808.bg` and `tr909.bg`).
-pub const TR808_ORIGIN: (f32, f32) = (90.0, 395.0);
-pub const TR909_ORIGIN: (f32, f32) = (90.0, 510.0);
+pub const TR808_ORIGIN: (f32, f32) = (90.0, 413.0);
+pub const TR909_ORIGIN: (f32, f32) = (90.0, 546.0);
 
 #[cfg(test)]
 mod tests {
@@ -188,7 +188,15 @@ mod tests {
             .iter()
             .filter(|r| r.kind == "bg" || r.kind == "logo")
             .map(|r| {
-                assert_eq!((r.w, r.h), size(&r.part), "{}", r.id);
+                // the wood cheeks stretch over the kit strips' height
+                let want = if r.section.starts_with("wood") {
+                    (16.0, 388.0)
+                } else if r.section == "panel_bg" {
+                    (624.0, PANEL_H)
+                } else {
+                    size(&r.part)
+                };
+                assert_eq!((r.w, r.h), want, "{}", r.id);
                 (r.part.clone(), r.x, r.y)
             })
             .collect();
@@ -218,7 +226,7 @@ mod tests {
             // the machines' bars sit in the desk left of their plates (the 4 px gap
             // between the pattern column and the panel); the sampler's row has a
             // pattern column too, so its bar sits there like theirs
-            .map(|r| (86.0, 165.0 + 115.0 * r as f32, 4.0, 115.0))
+            .map(|r| (86.0, crate::skin::row_content_top(r), 4.0, 115.0))
             .collect();
         assert_eq!(bars, want);
         // the drum machines' origins are their backgrounds'
@@ -236,11 +244,11 @@ mod tests {
         assert_eq!(at(100.0, 175.0), Some(0));
         assert_eq!(at(100.0, 279.9), Some(0));
         assert_eq!(at(100.0, 280.0), Some(1));
-        assert_eq!(at(100.0, 624.0), Some(3));
+        assert_eq!(at(100.0, 660.0), Some(3));
         // the 3-M4T1C row is the fifth, then the panel ends
-        assert_eq!(at(100.0, 625.0), Some(4));
-        assert_eq!(at(100.0, 739.9), Some(4));
-        assert_eq!(at(100.0, 740.0), None);
+        assert_eq!(at(100.0, 661.0), Some(4));
+        assert_eq!(at(100.0, 775.9), Some(4));
+        assert_eq!(at(100.0, 776.0), None);
         assert_eq!(at(10.0, 175.0), None);
         assert_eq!(at(525.9, 175.0), Some(0));
         assert_eq!(at(526.0, 175.0), None);

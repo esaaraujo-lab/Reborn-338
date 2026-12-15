@@ -17,7 +17,28 @@ use crate::parts::{
 use crate::svg::{Part, Svg, defs_for, n};
 
 pub const PANEL_W: f32 = 624.0;
-pub const PANEL_H: f32 = 740.0;
+pub const PANEL_H: f32 = 776.0;
+
+/// The drum rows' own kit strip (Elton 15/12): 18 px above each drum
+/// machine's plate, the selector's own band — it covers no knob or
+/// label, and the Pattern and MIX columns shift with the machine.
+pub const KIT_STRIP_H: f32 = 18.0;
+
+/// A fixed row's content top: the 808 and 909 contents sit below
+/// their kit strip, the 707 below both strips.
+pub fn row_content_top(r: usize) -> f32 {
+    [165.0, 280.0, 413.0, 546.0, 661.0][r]
+}
+
+/// A fixed row's band top (the kit strip's top on the drum rows).
+pub fn row_band_top(r: usize) -> f32 {
+    [165.0, 280.0, 395.0, 528.0, 661.0][r]
+}
+
+/// A fixed row's band height: a drum row carries its kit strip.
+pub fn row_band_h(r: usize) -> f32 {
+    if r == 2 || r == 3 { 133.0 } else { 115.0 }
+}
 
 /// How a control is composed from parts.
 pub enum Extra {
@@ -286,9 +307,9 @@ pub fn layout(parts: &[Part]) -> Layout {
     // the modern panel's background, first so it paints behind every section
     b.section("panel_bg", "bg_panel", 0.0, 0.0);
     b.section("wood_left_1", "wood_left_1", 0.0, 0.0);
-    b.section("wood_left_2", "wood_left_2", 0.0, 370.0);
+    b.section("wood_left_2", "wood_left_2", 0.0, 388.0);
     b.section("wood_right_1", "wood_right_1", 608.0, 0.0);
-    b.section("wood_right_2", "wood_right_2", 608.0, 370.0);
+    b.section("wood_right_2", "wood_right_2", 608.0, 388.0);
     transport(&mut b);
     // the top effects strip (the Master rack): master, mixer channels 1..4, the four
     // effects; the rows follow below it, shifted down one band (115 px)
@@ -356,7 +377,7 @@ fn pattern(b: &mut Builder, r: usize) {
 /// their first extra pattern bar, and which `Panel::press` rejects for that
 /// reason).
 fn pattern_named(b: &mut Builder, r: usize, section: &str) {
-    let oy = 165.0 + 115.0 * r as f32;
+    let oy = row_content_top(r);
     b.section(section, &format!("bg_pattern_{}", r + 1), 16.0, oy);
     let on = if r == 1 { "off" } else { "on" };
     b.part("on", "toggle", &format!("power_pat_{on}"), 5.0, 4.0);
@@ -671,13 +692,13 @@ fn mix303(b: &mut Builder, r: usize) {
 /// already live in the top FX rack). The light face, like the 303s' and the
 /// 909's: the mixer follows the 707's color standard in every row.
 fn mix808(b: &mut Builder) {
-    mix_column(b, "mix808", "bg_mix808_808", 395.0, 8, 0.0, 0.0, false);
+    mix_column(b, "mix808", "bg_mix808_808", 413.0, 8, 0.0, 0.0, false);
 }
 
 /// The 909 row's MIX column (the ORB-338X mixer's channel 4, meter 3 like the
 /// ORB's mixer4; no slot engaged by default).
 fn mix909(b: &mut Builder) {
-    mix_column(b, "mix909", "bg_mix909", 510.0, 3, 0.0, 0.0, true);
+    mix_column(b, "mix909", "bg_mix909", 546.0, 3, 0.0, 0.0, true);
 }
 
 fn mixs3m(b: &mut Builder) {
@@ -687,7 +708,7 @@ fn mixs3m(b: &mut Builder) {
     // faces, so the second effects' knobs and their alternates stay out — and
     // no DELAY or PCF at all (the sampler has neither: the 909's pattern,
     // Elton 05/12 13:39).
-    b.section("mixs3m", "bg_mixs3m", 538.0, 625.0);
+    b.section("mixs3m", "bg_mixs3m", 538.0, 661.0);
     // The header: the green LED (green while the channel sounds; a click mutes the
     // channel), the amber SOLO LED, MIX and the meter.
     b.part("activity", "chanled", "power_14x14_off", 4.0, 3.0);
@@ -757,7 +778,7 @@ pub const STEP_DX_808: f32 = 26.9;
 pub const STEP_Y_808: f32 = 90.2;
 
 fn tr808(b: &mut Builder) {
-    b.section("tr808", "bg_tr808", 90.0, 395.0);
+    b.section("tr808", "bg_tr808", 90.0, 413.0);
     let level = [
         0.62, 0.78, 0.66, 0.7, 0.7, 0.7, 0.72, 0.68, 0.64, 0.7, 0.66, 0.7,
     ];
@@ -815,25 +836,35 @@ fn tr808(b: &mut Builder) {
     kit_bar(b);
 }
 
-/// The drum kit bar (Elton 14/12): KIT prev/name/next/list at the row's
-/// top right, the 707's parts at 14 high. The same in the 808 and the 909.
+/// The drum kit strip (Elton 14/12, own band 15/12): the plate across
+/// Pattern, machine and MIX, KIT prev/name/next/list at its right,
+/// the 707's parts at 14 high — above the machine's plate, covering
+/// no knob or label. The same in the 808 and the 909.
 fn kit_bar(b: &mut Builder) {
+    b.rect(
+        "kit_strip",
+        "kitstrip",
+        -74.0,
+        -KIT_STRIP_H,
+        592.0,
+        KIT_STRIP_H,
+    );
     b.part_rect(
         "kit_prev",
         "trigger",
         "btn707_prev_rest",
-        324.0,
-        1.0,
+        320.0,
+        -16.0,
         12.0,
         14.0,
     );
-    b.rect("kit_name", "lcd", 338.0, 1.0, 72.0, 14.0);
+    b.rect("kit_name", "lcd", 334.0, -16.0, 140.0, 14.0);
     b.part_rect(
         "kit_next",
         "trigger",
         "btn707_next_rest",
-        412.0,
-        1.0,
+        476.0,
+        -16.0,
         12.0,
         14.0,
     );
@@ -841,8 +872,8 @@ fn kit_bar(b: &mut Builder) {
         "kit_list",
         "trigger",
         "btn707_list_rest",
-        426.0,
-        1.0,
+        490.0,
+        -16.0,
         18.0,
         14.0,
     );
@@ -853,7 +884,7 @@ fn kit_bar(b: &mut Builder) {
 /// in the AC column, a PAN knob and four effects lamps in every sound's column
 /// (pan`k`, fx`k`_`i`: the sound's index, the effects slot).
 fn tr808_flip(b: &mut Builder) {
-    b.section("tr808f", "bg_tr808_flip", 90.0, 395.0);
+    b.section("tr808f", "bg_tr808_flip", 90.0, 413.0);
     b.part("kit", "kit", "sel_22x14", 11.9, 1.0);
     for c in 1..12 {
         let x = 17.1 + 36.1 * c as f32;
@@ -878,7 +909,7 @@ pub const FLAM_909: (f32, f32) = (9.3, 92.6);
 /// singles), the pair 9 + 9 wide around each center — the FLIP face's PAN knobs
 /// and FX lamps sit on the same centers (`parts::FLIP_X_909`).
 fn tr909(b: &mut Builder) {
-    b.section("tr909", "bg_tr909", 90.0, 510.0);
+    b.section("tr909", "bg_tr909", 90.0, 546.0);
     let r1 = [
         0.5, 0.74, 0.5, 0.66, 0.5, 0.66, 0.5, 0.66, 0.5, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66,
     ];
@@ -945,7 +976,7 @@ fn tr909(b: &mut Builder) {
 /// The 909's FLIP face (the ORB-338X fork's), as the 808's: KIT in the AC column,
 /// a PAN knob and four effects lamps in the middle of every sound's group.
 fn tr909_flip(b: &mut Builder) {
-    b.section("tr909f", "bg_tr909_flip", 90.0, 510.0);
+    b.section("tr909f", "bg_tr909_flip", 90.0, 546.0);
     b.part("kit", "kit", "sel_22x14", 4.9, 2.0);
     for g in 1..12 {
         let x = FLIP_X_909[g - 1];
@@ -1029,7 +1060,7 @@ fn ondamoler(b: &mut Builder) {
     // page + ALT toggles and the step keys — inside the rack in the old
     // row's place, PATTERN and MIX columns untouched. Useful width 448
     // (the MIX column covers the plate's last 70 px).
-    b.section("ondamoler", "bg_ondamoler_707", 90.0, 625.0);
+    b.section("ondamoler", "bg_ondamoler_707", 90.0, 661.0);
     // the kit bar: KIT prev/name/next/list, PTN, BANCO, LOAD SAMPLE
     b.part("kit_prev", "trigger", "btn707_prev_rest", 24.0, 4.0);
     b.rect("kit_name", "lcd", 38.0, 4.0, 78.0, 16.0);
@@ -1318,6 +1349,14 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
             .unwrap_or_else(|| panic!("no section {sec}"));
         let (part, x, y) = &l.backgrounds[i];
         let (w, h) = size(part);
+        // the wood cheeks stretch over the kit strips' added height
+        let h = if sec.starts_with("wood") {
+            388.0
+        } else if sec == "panel_bg" {
+            PANEL_H
+        } else {
+            h
+        };
         if sec == "logo" {
             row("logo", "transport", "logo", part, (*x, *y, w, h), "");
         } else {
@@ -1331,7 +1370,7 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
         }
     }
     let (fw, fh) = size("focus_off");
-    let (ax, ay, aw, ah) = ROW_AREA;
+    let (ax, _ay, aw, _ah) = ROW_AREA;
     for r in 0..4 {
         let i = l
             .sections
@@ -1349,7 +1388,7 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
             (x, y, fw, fh),
             &p,
         );
-        let rect = (ax, ay + ah * r as f32, aw, ah);
+        let rect = (ax, row_band_top(r), aw, row_band_h(r));
         row(
             &format!("{sec}.row"),
             &sec,
@@ -1381,7 +1420,7 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
         "ondamoler",
         "row",
         "-",
-        (ax, ay + ah * 4.0, aw, ah),
+        (ax, row_band_top(4), aw, row_band_h(4)),
         "row=4",
     );
     // the 3-M4T1C's step strip, the hit area of its step keys' row: 16 cells of
@@ -1393,7 +1432,7 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
         "-",
         (
             90.0 + STEP_X0_S3M,
-            625.0 + STEP_Y_S3M,
+            661.0 + STEP_Y_S3M,
             16.0 * STEP_DX_S3M,
             16.8,
         ),
@@ -1415,7 +1454,7 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
         row(&format!("{sec}.fg"), sec, "fg", part, (*x, *y, w, h), "");
     }
     // the drum machines: their step strips, instrument hit areas and selection marks
-    let (o8, o9) = ((90.0, 395.0), (90.0, 510.0));
+    let (o8, o9) = ((90.0, 413.0), (90.0, 546.0));
     let at = |o: (f32, f32), (x, y, w, h): (f32, f32, f32, f32)| (o.0 + x, o.1 + y, w, h);
     row(
         "tr808.strip",
@@ -2007,7 +2046,7 @@ fn swap_transport(cols: &mut Vec<String>) {
     }
 }
 
-/// The whole panel as one SVG (the demo state), 624 x 740 panel pixels.
+/// The whole panel as one SVG (the demo state), 624 x 776 panel pixels.
 pub fn compose(parts: &[Part], l: &Layout) -> String {
     let by: HashMap<&str, &Part> = parts.iter().map(|p| (p.name.as_str(), p)).collect();
     let get = |name: &str| {
@@ -2033,7 +2072,9 @@ pub fn compose(parts: &[Part], l: &Layout) -> String {
             Extra::Plain => {
                 // `area` is the click area, not a part; the 707's `lcd`
                 // and `slider` are painted by the skin, no part either
-                if c.kind != "area" && c.kind != "lcd" && c.kind != "slider" {
+                if c.kind == "kitstrip" {
+                    s.rect(c.x, c.y, c.w, c.h, 0.0, "#3a3f3d");
+                } else if c.kind != "area" && c.kind != "lcd" && c.kind != "slider" {
                     s.g_at(c.x, c.y).raw(&get(&c.part).body).end_g();
                 }
             }

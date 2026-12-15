@@ -13,6 +13,14 @@ use crate::rack_layout::Owner;
 pub struct StudioState {
     pub modules: Vec<orb_engine::rack::ModuleSpec>,
     pub bitcrush: orb_engine::bitcrush::BitcrushSettings,
+    /// The mastering suite (MBUS/MSTR/VSTR chunks): all off by default,
+    /// so a song without them loads and sounds as before.
+    pub master_bus: orb_engine::mastering::MasterBusSettings,
+    pub machine_strips: orb_engine::mastering::MachineStripSettings,
+    pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    /// The online library preset the master bus came from (the MBUS
+    /// chunk's name); empty for an embedded preset or a hand-built chain.
+    pub master_preset_name: String,
     pub dedicated_fx: HashSet<Owner>,
 }
 
@@ -39,6 +47,14 @@ impl StudioState {
             }
         }
         self.bitcrush = crate::document::bitcrush_of(source.bcsh.as_ref());
+        self.master_bus = crate::document::master_bus_of(source.mbus.as_ref());
+        self.machine_strips = crate::document::machine_strips_of(source.mstr.as_ref());
+        self.voice_strips = crate::document::voice_strips_of(source.vstr.as_ref());
+        self.master_preset_name = source
+            .mbus
+            .as_ref()
+            .map(|c| c.name.clone())
+            .unwrap_or_default();
         let mut skipped = Vec::new();
         match &source.smpl {
             Some(smpl) => skipped.extend(panel.apply_smpl(smpl)),
@@ -103,6 +119,9 @@ impl StudioState {
             lanes: std::array::from_fn(|_| Lane::default()),
             modules: self.modules.clone(),
             bitcrush: self.bitcrush,
+            master_bus: self.master_bus,
+            machine_strips: self.machine_strips,
+            voice_strips: self.voice_strips,
             #[cfg(feature = "rack-modular")]
             dedicated: self.dedicated_specs(panel),
             ..orb_engine::studio::Settings::default()
@@ -196,13 +215,15 @@ fn module_section(id: u32, modules: &[orb_engine::rack::ModuleSpec]) -> Option<S
 }
 
 /// One frame of Studio panel events: (edited, lane loads, auditions,
-/// kit choices). The app sends the settings box when edited.
+/// kit choices, drum-kit choices, a 303 piano key to hear). The app sends
+/// the settings box when edited.
 pub type StudioFrameEvents = (
     bool,
     Vec<usize>,
     Vec<(usize, usize)>,
     Vec<String>,
     Vec<(usize, String)>,
+    Option<(usize, u8, usize, bool)>,
 );
 
 /// One frame of Studio panel events: the 707's song events apply bar by
@@ -231,7 +252,8 @@ pub fn studio_frame_events(panel: &mut Panel) -> StudioFrameEvents {
         }
     }
     panel.events = rest;
-    (edits, loads, auditions, kits, drum_kits)
+    let audition303 = panel.audition303.take();
+    (edits, loads, auditions, kits, drum_kits, audition303)
 }
 
 /// Apply one live effect to an instance's panel, queueing engine commands.

@@ -14,7 +14,7 @@ use orb_ui::model::Panel;
 use orb_ui::skin::Skin;
 
 /// A tall window: the panel is 624 wide, the window 1315 high (twice the
-/// modern panel's 740, less the transport and the top strip).
+/// modern panel's 776, less the transport and the top strip).
 const TALL: Vec2 = Vec2::new(624.0, 1315.0);
 
 /// A tall phone window: 390 x 844, about 19.5:9.
@@ -107,20 +107,20 @@ fn center(skin: &dyn Skin, id: &str) -> Pos2 {
 }
 
 /// A tall window keeps the modern panel's proportions: the fit is uniform
-/// (the 624 x 740 panel centered with the desk margin around it and the
+/// (the 624 x 776 panel centered with the desk margin around it and the
 /// desk above and below) and the 909's first step toggles at its base
 /// place.
 #[test]
 fn a_tall_window_keeps_the_modern_panel() {
     let modern = orb_ui::skin::svg::modern();
     let size = modern.layout().size;
-    assert_eq!(size, Vec2::new(624.0, 740.0));
+    assert_eq!(size, Vec2::new(624.0, 776.0));
     let view = View::fit_size_margined(Rect::from_min_size(Pos2::ZERO, TALL), 1.0, size);
     // the width binds inside the desk margin: (624 - 16) / 624
     assert!((view.scale - 608.0 / 624.0).abs() < 1e-6);
     assert_eq!(view.origin.x, 8.0);
     // centered, snapped to whole pixels
-    assert!((view.origin.y - (1315.0 - 740.0 * view.scale) / 2.0).abs() <= 0.5);
+    assert!((view.origin.y - (1315.0 - 776.0 * view.scale) / 2.0).abs() <= 0.5);
     let mut h = Harness::new(None, TALL);
     let base = center(&*modern, "tr909.step1");
     let other = center(&*modern, "tr808.step1");
@@ -150,7 +150,7 @@ fn a_tall_phone_window_fits_the_panel_uniformly() {
     assert!((view.scale - 374.0 / 624.0).abs() < 1e-6);
     assert_eq!(view.origin.x, 8.0);
     // centered, snapped to whole pixels
-    assert!((view.origin.y - (844.0 - 740.0 * view.scale) / 2.0).abs() <= 0.5);
+    assert!((view.origin.y - (844.0 - 776.0 * view.scale) / 2.0).abs() <= 0.5);
     let mut h = Harness::new(None, PHONE);
     let base = center(&*modern, "tr909.step1");
     assert_eq!(step909(&h), 0);

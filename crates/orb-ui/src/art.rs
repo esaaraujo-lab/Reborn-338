@@ -102,6 +102,92 @@ impl PartSet {
         Ok(PartSet { parts })
     }
 
+    /// This set with `over`'s parts laid over it: a part `over` names
+    /// replaces this set's part of the same name, the rest stay. A
+    /// fork's theme is a base set plus the fork's differing parts (its
+    /// own URIs, so no texture collides with the base's), not a second
+    /// copy of the whole set; the table that names the parts is the
+    /// theme's own (`skin::svg`).
+    pub fn overlay(&self, over: &PartSet) -> PartSet {
+        let mut parts: Vec<Part> = self
+            .parts
+            .iter()
+            .copied()
+            .filter(|p| over.part(p.name).is_none())
+            .collect();
+        parts.extend(over.parts.iter().copied());
+        parts.sort_by(|a, b| a.name.cmp(b.name));
+        PartSet { parts }
+    }
+
+    /// This set with parts recolored by `map` (name, rgb) -> rgb:
+    /// `only` names the parts (Creme premium adjusts the 303 rows
+    /// alone, Elton 15/12/2026), or `None` recolors every plate
+    /// part (`bg_`/`logo_`/`fg_`/`wood_`: Grafite premium over the
+    /// whole Modern rack, Elton 15/12/2026). Every other part
+    /// keeps its art byte for byte; saturated accents are the
+    /// map's to keep. Own URIs (`set`), leaked like `from_svgs`:
+    /// made once per theme.
+    pub fn recolored(
+        &self,
+        set: &str,
+        only: Option<&[&str]>,
+        map: fn(&str, [u8; 3]) -> [u8; 3],
+    ) -> PartSet {
+        let parts = self
+            .parts
+            .iter()
+            .map(|part| {
+                let plate = part.name.starts_with("bg_")
+                    || part.name.starts_with("logo_")
+                    || part.name.starts_with("fg_")
+                    || part.name.starts_with("wood_");
+                if !only.map_or(plate, |only| only.contains(&part.name)) {
+                    return *part;
+                }
+                let text = String::from_utf8_lossy(part.svg);
+                let mut out = String::with_capacity(text.len());
+                let bytes = text.as_bytes();
+                let mut i = 0;
+                while i < bytes.len() {
+                    if bytes[i] == b'#'
+                        && i + 7 <= bytes.len()
+                        && bytes[i + 1..i + 7].iter().all(|b| b.is_ascii_hexdigit())
+                    {
+                        let hex = &text[i + 1..i + 7];
+                        let rgb = [
+                            u8::from_str_radix(&hex[0..2], 16).unwrap_or(0),
+                            u8::from_str_radix(&hex[2..4], 16).unwrap_or(0),
+                            u8::from_str_radix(&hex[4..6], 16).unwrap_or(0),
+                        ];
+                        let [r, g, b] = map(part.name, rgb);
+                        out.push_str(&format!("#{r:02x}{g:02x}{b:02x}"));
+                        i += 7;
+                    } else {
+                        out.push(bytes[i] as char);
+                        i += 1;
+                    }
+                }
+                Part {
+                    name: part.name,
+                    uri: Box::leak(
+                        format!("bytes://orb-ui-{set}/{}.svg", part.name).into_boxed_str(),
+                    ),
+                    svg: Box::leak(out.into_bytes().into_boxed_slice()),
+                    bleed: part.bleed,
+                    w: part.w,
+                    h: part.h,
+                }
+            })
+            .collect();
+        PartSet { parts }
+    }
+
+    /// Every part of the set, sorted by name.
+    pub fn parts(&self) -> &[Part] {
+        &self.parts
+    }
+
     /// The part called `name`.
     pub fn part(&self, name: &str) -> Option<Part> {
         let i = self.parts.binary_search_by(|p| p.name.cmp(name)).ok()?;
@@ -360,6 +446,30 @@ mod tests {
                 g.name
             );
         }
+    }
+
+    /// An overlay replaces the parts it names and keeps the rest: a
+    /// fork theme's set over a base set.
+    #[test]
+    fn an_overlay_replaces_only_the_parts_it_names() {
+        let over = PartSet::from_svgs(
+            "fork-test",
+            vec![(
+                "bg_tb303".to_string(),
+                br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366 115"></svg>"#.to_vec(),
+            )],
+        )
+        .unwrap();
+        let set = PartSet::embedded().overlay(&over);
+        let replaced = set.part("bg_tb303").unwrap();
+        assert_eq!(replaced.uri, "bytes://orb-ui-fork-test/bg_tb303.svg");
+        assert_eq!((replaced.w, replaced.h), (366.0, 115.0));
+        // a part the overlay does not name is the base's own
+        assert_eq!(
+            set.part("bg_tb303_303").unwrap().uri,
+            PartSet::embedded().part("bg_tb303_303").unwrap().uri
+        );
+        assert_eq!(set.all().count(), PartSet::embedded().all().count());
     }
 
     /// The classic set is `assets/ui-classic`: every file there (but the

@@ -1,5 +1,5 @@
 //! The classic skin (the skins rename, memory/skin-topo-plano.md): the upstream OpenRB-338's
-//! modern panel, Reborn-branded — 624 x 510, no 3-M4T1C sampler row, no horizontal effects
+//! modern panel, Reborn-branded — 624 x 546, no 3-M4T1C sampler row, no horizontal effects
 //! strip — drawn from the SVG set `assets/ui-classic` (`skin::svg::classic`), driven by the
 //! one controller.
 //! - It has every control of the modern skin but the sampler row's (the fork's additions, which the
@@ -146,13 +146,13 @@ fn the_classic_skin_has_the_modern_controls() {
     assert_eq!(m, k);
 }
 
-/// The classic panel is 624 x 510 with no sampler row: its size, no sampler control, and
+/// The classic panel is 624 x 546 with no sampler row: its size, no sampler control, and
 /// four focus rows (the modern panel has a fifth, the sampler's row 4).
 #[test]
 fn the_classic_panel_is_624_by_510_with_no_sampler_row() {
     let classic = orb_ui::skin::svg::classic();
     let l = classic.layout();
-    assert_eq!(l.size, Vec2::new(624.0, 510.0));
+    assert_eq!(l.size, Vec2::new(624.0, 546.0));
     assert!(l.controls.iter().all(|c| !c.id.starts_with("pattern_s3m.")
         && !c.id.starts_with("ondamoler.")
         && !c.id.starts_with("mixs3m.")));
@@ -237,7 +237,7 @@ fn original_909(x: i32, y: i32) -> Option<usize> {
 fn the_classic_hit_areas_are_the_originals() {
     let skin = orb_ui::skin::svg::classic();
     let l = skin.layout();
-    for (section, ox, oy) in [("tr808", 90, 280), ("tr909", 90, 395)] {
+    for (section, ox, oy) in [("tr808", 90, 298), ("tr909", 90, 431)] {
         let strip = l.strips.iter().find(|s| s.section == section).unwrap();
         for y in -30..145 {
             for x in -30..396 {
@@ -276,7 +276,7 @@ fn the_classic_hit_areas_are_the_originals() {
     }
     let cs = &l.controls;
     for r in 0..4 {
-        let oy = 50.0 + 115.0 * r as f32;
+        let oy = [50.0, 165.0, 298.0, 431.0][r]; // kit strips shift drum rows
         let mut rects = Vec::new();
         for n in 1..=8 {
             let col = (n - 1) % 4;
@@ -351,12 +351,12 @@ fn the_classic_hit_areas_are_the_originals() {
         ("pattern2.bankC", "grid", (51.5, 230.6, 14.6, 14.6)),
         ("tb303_2.key1", "trigger", (152.8, 227.6, 8.4, 15.4)),
         ("tb303_1.step", "trigger", (414.6, 140.0, 25.4, 17.0)),
-        ("tr808.slot7_switch", "vswitch", (259.0, 335.0, 11.0, 17.0)),
-        ("tr909.flam_button", "toggle", (97.6, 487.6, 14.8, 14.8)),
-        ("mixer3.comp", "radio", (498.0, 335.0, 24.0, 11.0)),
+        ("tr808.slot7_switch", "vswitch", (259.0, 353.0, 11.0, 17.0)),
+        ("tr909.flam_button", "toggle", (97.6, 523.6, 14.8, 14.8)),
+        ("mixer3.comp", "radio", (498.0, 353.0, 24.0, 11.0)),
         ("master.comp", "radio", (568.0, 131.0, 24.0, 11.0)),
         ("pcf.mode", "vswitch", (575.0, 169.0, 9.0, 18.0)),
-        ("delay.steps_down", "repeat", (555.0, 290.0, 11.0, 9.0)),
+        ("delay.steps_down", "repeat", (555.0, 308.0, 11.0, 9.0)),
     ] {
         let c = ctl(cs, id, kind);
         assert_eq!((c.x, c.y, c.w, c.h), r, "{id}");
@@ -365,7 +365,7 @@ fn the_classic_hit_areas_are_the_originals() {
     assert_eq!((logo.x, logo.y, logo.w, logo.h), (474.0, 1.0, 134.0, 48.0));
 }
 
-/// The app headless, the panel at 1:1 in a 624 x 740 window (no menu bar).
+/// The app headless, the panel at 1:1 in a 624 x 776 window (no menu bar).
 struct Harness {
     ctx: egui::Context,
     app: App,
@@ -453,9 +453,9 @@ impl Harness {
     }
 }
 
-/// Whether the harness shows the classic skin (its panel is 510 high, the modern's 740).
+/// Whether the harness shows the classic skin (its panel is 546 high, the modern's 776).
 fn classic_on(h: &Harness) -> bool {
-    h.app.skin().layout().size == Vec2::new(PANEL_W, 510.0)
+    h.app.skin().layout().size == Vec2::new(PANEL_W, 546.0)
 }
 
 /// The panel's state, in a form two panels can be compared by (the model's maps print in no
@@ -738,7 +738,7 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
 }
 
 /// The classic-modern skin: the five-row classic-modern table (303-1, 303-2,
-/// 808, 909, 707 — 624 x 625, the 707 last below the 909, the 707 row in the 707's look) drawn with
+/// 808, 909, 707 — 624 x 661, the 707 last below the 909, the 707 row in the 707's look) drawn with
 /// the modern part set. The 303 rows use the RBR 303's control ids (the VST
 /// standard, like Modern: the sub-oscillator, the LFO knobs, the step LEDs,
 /// `generate`), not the classic's step editor (`edit_step`, `back`, `step`,
@@ -749,8 +749,8 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
 fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     let classic = orb_ui::skin::svg::classic();
     let modern = orb_ui::skin::svg::classic_modern();
-    assert_eq!(modern.layout().size, Vec2::new(624.0, 625.0));
-    assert_eq!(classic.layout().size, Vec2::new(624.0, 510.0));
+    assert_eq!(modern.layout().size, Vec2::new(624.0, 661.0));
+    assert_eq!(classic.layout().size, Vec2::new(624.0, 546.0));
     let ids = |s: &dyn Skin| {
         let mut v: Vec<String> = s.layout().controls.iter().map(|c| c.id.clone()).collect();
         v.sort();
@@ -813,10 +813,40 @@ fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     h.app.command(Cmd::SetTheme(Theme::ClassicModern));
     h.frame(vec![]);
     assert_eq!(h.app.theme(), Theme::ClassicModern);
-    assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, 625.0));
+    assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, 661.0));
     assert_eq!(Settings::load_from(&file).theme, Theme::ClassicModern);
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(text.contains("theme = \"classic-modern\""), "{text}");
+    // the ORB 303 theme: the classic-modern size (707 last), saved as orb-303
+    h.app.command(Cmd::SetTheme(Theme::Orb303));
+    h.frame(vec![]);
+    assert_eq!(h.app.theme(), Theme::Orb303);
+    assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, 661.0));
+    assert!(
+        h.app
+            .skin()
+            .layout()
+            .control("ondamoler.bd_level")
+            .is_some()
+    );
+    assert_eq!(Settings::load_from(&file).theme, Theme::Orb303);
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.contains("theme = \"orb-303\""), "{text}");
+    // the premium themes: C grafite is the Modern rack whole
+    // (modern size), D creme adjusts the 303 rows of the orb-303
+    // table (classic-modern size); both saved by name
+    for (theme, name, height) in [
+        (Theme::GrafitePremium, "grafite-premium", PANEL_H),
+        (Theme::CremePremium, "creme-premium", 661.0),
+    ] {
+        h.app.command(Cmd::SetTheme(theme));
+        h.frame(vec![]);
+        assert_eq!(h.app.theme(), theme);
+        assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, height));
+        assert_eq!(Settings::load_from(&file).theme, theme);
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(text.contains(&format!("theme = \"{name}\"")), "{text}");
+    }
     // back to Modern: the modern skin alone again
     h.app.command(Cmd::SetTheme(Theme::Modern));
     h.frame(vec![]);

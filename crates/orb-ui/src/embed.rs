@@ -1218,10 +1218,10 @@ mod tests {
         // the bar and the margins (2 x 16 across, none above and below) do not scale
         let (m, g) = (MENU_H, 2.0 * MARGIN_X);
         assert_eq!(MARGIN_Y, 0.0);
-        assert_eq!(window_height(624.0 + g), 740.0 + m);
+        assert_eq!(window_height(624.0 + g), 776.0 + m);
         assert_eq!(
-            corner_size(Vec2::new(624.0 + g, 740.0 + m)),
-            Vec2::new(624.0 + g, 740.0 + m)
+            corner_size(Vec2::new(624.0 + g, 776.0 + m)),
+            Vec2::new(624.0 + g, 776.0 + m)
         );
         // the larger scale wins
         assert_eq!(
@@ -1240,9 +1240,9 @@ mod tests {
         // an odd width: the panel's height rounded, the bar added
         assert_eq!(
             window_height(700.0),
-            ((700.0 - g) * 740.0 / 624.0).round() + m
+            ((700.0 - g) * 776.0 / 624.0).round() + m
         );
-        // round(1216 x 740 / 624) + 22
+        // round(1216 x 776 / 624) + 22
         assert_eq!(window_height(1248.0), 1464.0);
         // the exact fit: the panel fills the area within the margins, no band
         for w in [344.0, 656.0, 701.0, 1280.0] {

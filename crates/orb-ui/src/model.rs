@@ -526,6 +526,13 @@ pub struct Panel {
     pub vintage: bool,
     /// What the engine must hear, drained by the caller.
     pub events: Vec<Event>,
+    /// A 303 piano key pressed this frame (Elton, 15/12; the ORB-338X fork's
+    /// `audition.rs`, lovkov-ops/Minikod, GPL-3.0): the synth, the pattern, the
+    /// edit step the note was written to, and whether it is heard at any time
+    /// (out of pitch mode) or only while the song is stopped (pitch mode).
+    /// Drained by the app, which renders the note as a preview; the pattern
+    /// itself is only what the key press already wrote.
+    pub audition303: Option<(usize, u8, usize, bool)>,
     /// The knob or fader being dragged (set by the window): the engine's value does not move it.
     pub held: Option<String>,
     knobs: HashMap<String, i32>,
@@ -965,6 +972,7 @@ impl Panel {
             gr_byte: 0,
             vintage: false,
             events: Vec::new(),
+            audition303: None,
             held: None,
             knobs: HashMap::new(),
             faders: HashMap::new(),
@@ -2215,8 +2223,11 @@ impl Panel {
             "tr808" | "tr909" if name == "flip" => self.flip(id),
             // The 808/909 kit bars (Elton, 14/12), like the 707's:
             // prev/next cycle the mod catalog, list opens the overlay.
-            "tr808" | "tr909" if name.starts_with("kit_") => {
-                let machine = usize::from(sec == "tr909");
+            s if (s.starts_with("tr808") || s.starts_with("tr909"))
+                && name.starts_with("kit_") =>
+            {
+                // an extra module band shares its machine's kit
+                let machine = usize::from(sec.starts_with("tr909"));
                 match name {
                     "kit_prev" => self.step_drum_kit(machine, -1),
                     "kit_next" => self.step_drum_kit(machine, 1),
@@ -2605,6 +2616,11 @@ impl Panel {
             s.patterns[pattern as usize][edit].note = note;
             s.flash_until = now + NOTE_FLASH;
             sent = Some((0, note));
+            // the key is heard (Elton, 15/12): out of pitch mode at any time,
+            // in pitch mode only while the song is stopped, as the ORB-338X
+            // fork does; the app renders the preview, the pattern is untouched
+            // beyond the note this press writes
+            self.audition303 = Some((k, pattern, edit, !s.pitch_mode));
             if s.pitch_mode {
                 s.move_edit(1);
             }
@@ -4391,12 +4407,16 @@ mod tests {
         p.press("tb303_1.key7", 0.0);
         assert_eq!(p.synth[0].step(0).note, 7);
         assert_eq!(p.synth[0].edit, 0);
+        // The key is heard at any time out of pitch mode (Elton, 15/12).
+        assert_eq!(p.audition303, Some((0, 0, 0, true)));
         // Pitch mode: on resets to step 1, a key advances.
         p.synth[0].edit = 5;
         p.press("tb303_1.pitch_button", 0.0);
         assert_eq!(p.synth[0].edit, 0);
         p.press("tb303_1.key4", 1.0);
         assert_eq!((p.synth[0].patterns[0][0].note, p.synth[0].edit), (4, 1));
+        // In pitch mode the key is heard only while stopped.
+        assert_eq!(p.audition303, Some((0, 0, 0, false)));
         // The lit note flashes in pitch mode.
         assert!(p.synth[0].flash_until > 1.0);
         // Flags flip, rest flips, Clear empties.

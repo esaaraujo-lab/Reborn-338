@@ -105,6 +105,17 @@ pub struct Settings {
     /// settings JSON round-trips byte-identical.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub sampler_kit: String,
+    /// The mastering suite (`reborn-masterizacao`): the master bus (the
+    /// runtime carrier of the `MBUS` chunk), the machine strips (the carrier
+    /// of `MSTR`) and the voice strips (the carrier of `VSTR`). All off by
+    /// default, so an old song renders byte-identically. The last fields,
+    /// after `bitcrush`.
+    #[serde(default)]
+    pub master_bus: crate::mastering::MasterBusSettings,
+    #[serde(default)]
+    pub machine_strips: crate::mastering::MachineStripSettings,
+    #[serde(default)]
+    pub voice_strips: crate::mastering::VoiceStripSettings,
 }
 
 impl Default for Settings {
@@ -129,6 +140,9 @@ impl Default for Settings {
             dedicated: Vec::with_capacity(12),
             bitcrush: crate::bitcrush::BitcrushSettings::default(),
             sampler_kit: String::new(),
+            master_bus: crate::mastering::MasterBusSettings::default(),
+            machine_strips: crate::mastering::MachineStripSettings::default(),
+            voice_strips: crate::mastering::VoiceStripSettings::default(),
         }
     }
 }
@@ -171,6 +185,9 @@ impl Settings {
             spec.settings.sanitize();
         }
         self.bitcrush.sanitize();
+        self.master_bus.sanitize();
+        self.machine_strips.sanitize();
+        self.voice_strips.sanitize();
         fn finite(v: f64, lo: f64, hi: f64) -> f64 {
             if v.is_finite() { v.clamp(lo, hi) } else { lo }
         }
@@ -233,6 +250,11 @@ pub struct Studio {
     /// The last prepare's `ticks_per_frame`: the row's own delay reads the tempo at its
     /// route (the steps' length).
     last_ticks_per_frame: f64,
+    /// The sampler's machine strip (the mastering suite, machine 4): its DSP
+    /// state, and whether it was on at the last prepare (a switch-on resets
+    /// it, so no stale audio leaks). Off by default.
+    sampler_strip: crate::mastering::ChannelStrip,
+    sampler_strip_on: bool,
 }
 
 impl Studio {
@@ -259,6 +281,8 @@ impl Studio {
             wet_remaining: 0,
             ducker: crate::sidechain::Ducker::default(),
             last_ticks_per_frame: 0.0,
+            sampler_strip: crate::mastering::ChannelStrip::default(),
+            sampler_strip_on: false,
         }
     }
 
@@ -373,6 +397,19 @@ impl Studio {
             &mut self.sampler_bus.dry,
             &mut self.sampler_bus.reverb,
         );
+        // The sampler's machine strip (the mastering suite, machine 4): after
+        // the render, before the route (its own inserts) — the strip works on
+        // the dry bus, like the frame channels' strips work on their bus. Off
+        // by default, so an old song renders byte-identically.
+        let s = self.settings.machine_strips.strips[4];
+        if s.enabled && !self.sampler_strip_on {
+            self.sampler_strip.reset(&s);
+        }
+        self.sampler_strip_on = s.enabled;
+        if s.enabled {
+            let [l, r] = &mut self.sampler_bus.dry;
+            self.sampler_strip.process_stereo(&s, l, r);
+        }
     }
 
     pub fn route_sampler(&mut self, effects: Option<Effects<'_>>, delay: &mut crate::frame::Block) {

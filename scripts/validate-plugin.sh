@@ -102,7 +102,7 @@ need() { command -v "$1" >/dev/null || { echo "validators: $1 not found, the gat
 # --- pluginval: pinned asset, checksum checked on every run ----------------
 pv=
 if [ "$only" != steinberg ]; then
-    need curl; need unzip
+    need curl
     pv_dir=$cache/pluginval-1.0.4-$os
     if [ ! -e "$pv_dir/$pv_asset" ]; then
         mkdir -p "$pv_dir"
@@ -113,7 +113,15 @@ if [ "$only" != steinberg ]; then
         echo "validators: checksum mismatch for $pv_asset (delete $pv_dir and re-run)" >&2
         exit 1
     }
-    [ -e "$pv_dir/$pv_rel" ] || unzip -q -o "$pv_dir/$pv_asset" -d "$pv_dir"
+    if [ ! -e "$pv_dir/$pv_rel" ]; then
+        # unzip is absent on the windows runner's Git Bash; python3 is not
+        if command -v unzip >/dev/null; then
+            unzip -q -o "$pv_dir/$pv_asset" -d "$pv_dir"
+        else
+            need python3
+            python3 -m zipfile -e "$pv_dir/$pv_asset" "$pv_dir"
+        fi
+    fi
     pv=$pv_dir/$pv_rel
     chmod +x "$pv" 2>/dev/null || true
 fi

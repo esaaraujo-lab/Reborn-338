@@ -12,6 +12,7 @@ pub mod app;
 pub mod art;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio_window;
+pub mod audition;
 pub mod autosave;
 pub mod backdrop;
 pub mod behavior;
@@ -56,6 +57,7 @@ pub mod pattern_editor;
 pub mod pattern_json;
 pub mod plugin_usage;
 pub mod portable;
+pub mod preset_library;
 /// The modular rack's runtime layout (Module 5, Passo 1). Ungated on purpose:
 /// `document.rs` needs `rack_layout::Owner` for the dedicated-FX chunks in both
 /// configurations; every caller that builds bands or menus stays behind

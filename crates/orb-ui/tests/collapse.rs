@@ -170,7 +170,7 @@ impl Harness {
 #[test]
 fn collapse_a_fixed_row_hides_its_controls_and_expands_back() {
     let mut h = Harness::new();
-    assert_eq!(h.height(), 740.0);
+    assert_eq!(h.height(), 776.0);
     let cutoff = h.app.panel.knob("tb303_1.cutoff");
     let cutoff2 = h.app.panel.knob("tb303_2.cutoff");
     let below = Harness::center("tb303_2.cutoff");
@@ -206,7 +206,7 @@ fn collapse_a_fixed_row_hides_its_controls_and_expands_back() {
     // the bar's button expands it back
     h.click_at(h.skin_center("tb303_1.collapse"));
     h.frame(vec![]);
-    assert_eq!(h.height(), 740.0);
+    assert_eq!(h.height(), 776.0);
     assert!(h.app.skin_control_rect("tb303_1.cutoff").is_some());
 
     // and so does the menu's Expand, from the bar's own menu
@@ -215,7 +215,7 @@ fn collapse_a_fixed_row_hides_its_controls_and_expands_back() {
     assert_eq!(h.height(), 649.0);
     h.open_fixed_menu(0);
     h.click_menu_item("Expand");
-    assert_eq!(h.height(), 740.0);
+    assert_eq!(h.height(), 776.0);
     assert!(h.app.skin_control_rect("tb303_1.cutoff").is_some());
 }
 
@@ -283,7 +283,7 @@ fn collapse_is_session_only_and_survives_a_theme_switch() {
     assert!(!h.app.doc.modified);
 
     h.set_theme(Theme::Classic);
-    assert_eq!(h.height(), 510.0);
+    assert_eq!(h.height(), 546.0);
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_none());
 
     h.set_theme(Theme::Modern);
@@ -292,7 +292,7 @@ fn collapse_is_session_only_and_survives_a_theme_switch() {
 
     h.app.command(Cmd::New);
     h.frame(vec![]);
-    assert_eq!(h.height(), 740.0);
+    assert_eq!(h.height(), 776.0);
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_none());
 }
 
@@ -303,7 +303,7 @@ fn the_classic_skin_has_no_collapse() {
     h.set_theme(Theme::Classic);
     h.open_fixed_menu(0);
     h.click_menu_item("Collapse");
-    assert_eq!(h.height(), 510.0);
+    assert_eq!(h.height(), 546.0);
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_none());
     assert!(h.app.skin_control_rect("tb303_1.cutoff").is_some());
 }

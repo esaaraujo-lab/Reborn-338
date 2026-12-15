@@ -1312,6 +1312,15 @@ fn studio_of_doc(
             }
             settings.dedicated = dedicated_specs(&song);
             settings.bitcrush = orb_ui::document::bitcrush_of(song.bcsh.as_ref());
+            // the mastering suite's chunks (MBUS/MSTR/VSTR): the box is
+            // their carrier into the frame (sync_studio_fx), so a song
+            // saved with mastering sounds with it in the plugin too; the
+            // host parameters are synced from these values at a load
+            // (studio_values) and laid back over them at an activation
+            // or a restore (overlay_studio), so automation wins there
+            settings.master_bus = orb_ui::document::master_bus_of(song.mbus.as_ref());
+            settings.machine_strips = orb_ui::document::machine_strips_of(song.mstr.as_ref());
+            settings.voice_strips = orb_ui::document::voice_strips_of(song.vstr.as_ref());
             // The Studio convolver's sends: the song's mixer reverb sends, 0..1.
             for (c, ch) in song.mixer.channels.iter().enumerate() {
                 settings.sends[c] = ch.reverb_send as f64 / 127.0;
@@ -1345,23 +1354,91 @@ pub fn values_of(e: &Engine) -> [i32; COUNT] {
     v
 }
 
-/// Lays the Studio parameters of `values` over `settings` (a value the
-/// settings already read as changes nothing).
+/// A mastering parameter's byte in `settings` (the master bus, a machine
+/// strip, a voice strip), or `None` for a parameter that is not one.
+pub fn mastering_byte(
+    settings: &orb_engine::studio::Settings,
+    target: params::Target,
+) -> Option<u8> {
+    use orb_engine::mastering::{
+        machine_strip_param_byte, master_bus_param_byte, voice_strip_param_byte,
+    };
+    Some(match target {
+        params::Target::MasterBus(p) => master_bus_param_byte(&settings.master_bus, p),
+        params::Target::MachineStrip(m, p) => {
+            machine_strip_param_byte(&settings.machine_strips.strips[m as usize], p)
+        }
+        params::Target::VoiceStrip(v, p) => {
+            voice_strip_param_byte(&settings.voice_strips.strips[v as usize], p)
+        }
+        _ => return None,
+    })
+}
+
+/// Lays one mastering parameter's host value `v` over `settings`. A value
+/// the settings already read as changes nothing, so the chunk's exact
+/// floats survive a load's round trip through the host bytes. The preset
+/// parameter applies its whole chain (the macro the host automation
+/// plays), but the enable switch keeps the host's own value: at a
+/// restore every parameter's saved value is the state, and the knob
+/// parameters after the preset in [`SPECS`] order then lay the saved
+/// chain back over the preset's.
+fn overlay_mastering(settings: &mut orb_engine::studio::Settings, s: &Spec, v: i32) -> bool {
+    use orb_engine::mastering::{
+        set_machine_strip_param, set_master_bus_param, set_voice_strip_param,
+    };
+    let Some(byte) = mastering_byte(settings, s.target) else {
+        return false;
+    };
+    if params::value_of(s, byte) == v {
+        return true;
+    }
+    let value = v.clamp(s.min as i32, s.max as i32) as u8;
+    match s.target {
+        params::Target::MasterBus(1) => {
+            let enabled = settings.master_bus.enabled;
+            set_master_bus_param(&mut settings.master_bus, 1, value);
+            settings.master_bus.enabled = enabled;
+        }
+        params::Target::MasterBus(p) => set_master_bus_param(&mut settings.master_bus, p, value),
+        params::Target::MachineStrip(m, p) => {
+            set_machine_strip_param(&mut settings.machine_strips.strips[m as usize], p, value)
+        }
+        params::Target::VoiceStrip(vv, p) => {
+            set_voice_strip_param(&mut settings.voice_strips.strips[vv as usize], p, value)
+        }
+        _ => unreachable!("mastering_byte answered"),
+    }
+    true
+}
+
+/// Lays the Studio and mastering parameters of `values` over `settings`
+/// (a value the settings already read as changes nothing): at an
+/// activation or a state restore the host's saved/automated values win
+/// over the song chunk's, for the mastering suite as for the sampler,
+/// the racks and the bitcrusher.
 fn overlay_studio(settings: &mut orb_engine::studio::Settings, values: &[i32; COUNT]) {
     for (s, &v) in SPECS.iter().zip(values) {
         if let params::Target::Studio(p) = s.target {
             p.set(settings, v);
+        } else {
+            overlay_mastering(settings, s, v);
         }
     }
 }
 
-/// The Studio parameters' values in `settings`, written into `values`:
-/// a loaded song's own sampler, racks and bitcrusher (the engine of a
-/// load holds no Studio yet, so [`values_of`] cannot read them).
+/// The Studio and mastering parameters' values in `settings`, written
+/// into `values`: a loaded song's own sampler, racks, bitcrusher and
+/// mastering suite (the engine of a load holds no Studio yet, so
+/// [`values_of`] cannot read them). At a load the caller sets the host
+/// parameters to these, so the host and the saved state follow the
+/// chunk.
 fn studio_values(settings: &orb_engine::studio::Settings, values: &mut [i32; COUNT]) {
     for (s, x) in SPECS.iter().zip(values.iter_mut()) {
         if let params::Target::Studio(p) = s.target {
             *x = p.get(settings);
+        } else if let Some(byte) = mastering_byte(settings, s.target) {
+            *x = params::value_of(s, byte);
         }
     }
 }
@@ -1417,6 +1494,38 @@ fn apply_to(e: &mut Engine, c: Command) {
                 e.frame.set_bitcrush(bitcrush);
             }
         }
+        // the mastering suite: applied to the frame (and the Studio box
+        // in sync, as the player's arms do), so an activation or a
+        // restore reapplies the host's mastering values to the engine
+        // being built, not only to the settings box that follows it.
+        // The preset macro keeps the enable switch's host value, as
+        // overlay_mastering does: the saved values are the state.
+        Command::MasterBus { param: 1, value } => {
+            let enabled = e.frame.master_bus_settings.enabled;
+            let studio_enabled = e
+                .frame
+                .studio
+                .as_ref()
+                .map(|studio| studio.settings.master_bus.enabled);
+            e.master_bus_param(1, value);
+            let mut settings = e.frame.master_bus_settings;
+            settings.enabled = enabled;
+            e.frame.set_master_bus(settings);
+            if let (Some(studio), Some(enabled)) = (e.frame.studio.as_mut(), studio_enabled) {
+                studio.settings.master_bus.enabled = enabled;
+            }
+        }
+        Command::MasterBus { param, value } => e.master_bus_param(param, value),
+        Command::MachineStrip {
+            machine,
+            param,
+            value,
+        } => e.machine_strip_param(machine, param, value),
+        Command::VoiceStrip {
+            voice,
+            param,
+            value,
+        } => e.voice_strip_param(voice, param, value),
         _ => {}
     }
 }
@@ -1670,7 +1779,7 @@ impl Main {
     /// kit's waves for a new song). The Studio parameters' current `values` are laid over
     /// the document's settings first: the box replaces the settings whole, so without the
     /// overlay an activation or a state restore would lose the host's automated sampler,
-    /// FX, bitcrusher and reverb values (a value the settings already read as changes
+    /// FX, bitcrusher, reverb and mastering values (a value the settings already read as changes
     /// nothing, and no dedicated rack appears for a default). Nothing when the instance
     /// has no player yet — activation sends them. A full queue drops the rest: the engine
     /// keeps its old Studio.
@@ -1911,7 +2020,7 @@ impl OrbParams {
         self.main().doc.song = Some(bytes);
     }
 
-    /// The parameters of a single-machine plugin (suite plan §2): the same 123 parameters,
+    /// The parameters of a single-machine plugin (suite plan §2): the same 417 parameters,
     /// but the song loads filtered to `kind` (its other machines emptied, their mixer
     /// channels muted; the file bytes are preserved).
     pub fn new_single(kind: crate::single::Kind) -> Self {
@@ -2538,9 +2647,12 @@ impl OrbParams {
         }
         let (e, doc) = m.build_song(song)?;
         let mut values = values_of(&e);
-        // the song's own Studio values (its sampler, dedicated racks
-        // and bitcrusher) and its mode: the engine of a load holds no
-        // Studio yet, so values_of read the defaults for them
+        // the song's own Studio values (its sampler, dedicated racks,
+        // bitcrusher and mastering suite, from its chunks) and its
+        // mode: the engine of a load holds no Studio yet, so values_of
+        // read the defaults for them; the caller sets the host
+        // parameters to the returned values, syncing the host from
+        // the chunk
         if let (Some(settings), _) = studio_of_doc(&doc, m.kind) {
             studio_values(&settings, &mut values);
         }

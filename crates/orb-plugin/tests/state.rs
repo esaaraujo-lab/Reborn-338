@@ -10,7 +10,7 @@ use nice_plug::prelude::Params;
 use orb_engine::song::Device;
 use orb_player::Command;
 use orb_plugin::core::HostTransport;
-use orb_plugin::instance::{Kit, OrbParams};
+use orb_plugin::instance::{Kit, Mode, OrbParams};
 
 const FRAMES: usize = 80_000;
 
@@ -308,4 +308,75 @@ fn a_restored_instance_never_plays_the_logo_animation() {
             .values()
             .any(|j| j.contains("intro") || j.contains("restored"))
     );
+}
+
+/// A song carrying the mastering suite's chunks (MBUS/MSTR/VSTR), as the
+/// standalone saves it: a preset master bus with an online name, an 808
+/// machine strip and an 808 BD voice strip, both on.
+fn mastering_song() -> Vec<u8> {
+    use orb_engine::mastering::{
+        ChannelStripSettings, MachineStripSettings, MasterBusSettings, MasterPreset,
+        VoiceStripSettings,
+    };
+    let mut song = rbs::Song::parse(&song_bytes("full_mix")).unwrap();
+    let bus = MasterBusSettings::preset(MasterPreset::HardTechno);
+    song.mbus = orb_ui::document::mbus_of(&bus, "Teste Online 01");
+    let strip = ChannelStripSettings {
+        enabled: true,
+        eq_hpf_hz: 200.0,
+        sat_drive_db: 3.0,
+        sat_mix: 0.5,
+        ..ChannelStripSettings::default()
+    };
+    let mut machines = MachineStripSettings::default();
+    machines.strips[2] = strip;
+    song.mstr = orb_ui::document::mstr_of(&machines);
+    let mut voices = VoiceStripSettings::default();
+    voices.strips[0] = strip;
+    song.vstr = orb_ui::document::vstr_of(&voices);
+    song.write().unwrap()
+}
+
+/// The mastering suite in the plugin: loading a song syncs the host
+/// parameters from its MBUS/MSTR/VSTR chunks, and the mastering state
+/// (chunk values plus the host's later tweaks, as automation leaves
+/// them) survives a reactivation and a state restore, sounding the
+/// same — it is not lost to the defaults.
+#[test]
+fn mastering_survives_load_reactivation_and_restore() {
+    let p = OrbParams::new();
+    let values = p.load_song(mastering_song()).unwrap();
+    for (id, v) in &values {
+        set(&p, id, *v);
+    }
+    p.set_mode(Mode::Latch);
+    // the host followed the chunk: bus on with its preset, the 808
+    // machine strip and the 808 BD voice strip on
+    let value = |id: &str| p.param(id).unwrap().value();
+    assert_eq!(value("mb0"), 1, "master bus on from the chunk");
+    assert_eq!(value("mb1"), 1, "the Hard Techno preset from the chunk");
+    assert_eq!(value("ms2p0"), 1, "808 machine strip on from the chunk");
+    assert_eq!(value("vs0p0"), 1, "808 BD voice strip on from the chunk");
+    // the chunk's mastering is audible against the same song without it
+    let plain = with_song("full_mix");
+    assert_ne!(
+        host(&p, &mut activate(&p, 44_100), FRAMES, 512, &[]),
+        host(&plain, &mut activate(&plain, 44_100), FRAMES, 512, &[]),
+        "the chunk's mastering sounds"
+    );
+    // host tweaks on top of the chunk (automation's resting values)
+    set(&p, "mb2", 90);
+    set(&p, "mb30", 100);
+    set(&p, "vs0p5", 80);
+    let want = host(&p, &mut activate(&p, 44_100), FRAMES, 512, &[]);
+    // reactivation reapplies the host values to the rebuilt engine
+    let again = host(&p, &mut activate(&p, 44_100), FRAMES, 512, &[]);
+    assert_eq!(again, want, "reactivation keeps the mastering");
+    // a state restore into a fresh instance, then activation
+    let saved = save(&p);
+    let q = OrbParams::new();
+    restore(&q, &saved);
+    assert_eq!(q.values(), p.values(), "the mastering parameters restore");
+    let got = host(&q, &mut activate(&q, 44_100), FRAMES, 512, &[]);
+    assert_eq!(got, want, "restore keeps the mastering");
 }

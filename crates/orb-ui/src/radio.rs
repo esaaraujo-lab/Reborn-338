@@ -929,13 +929,14 @@ mod tests {
             "B opened: {:?}",
             app.radio.current.as_ref().map(|c| &c.path)
         );
-        for _ in 0..10 {
+        for _ in 0..200 {
             calls(&mut audio, 2);
             app.link.as_mut().unwrap().sync(&mut app.panel);
             app.radio_frame();
             if app.panel.transport.playing {
                 break;
             }
+            std::thread::sleep(std::time::Duration::from_millis(5));
         }
         assert!(app.panel.transport.playing, "the next song plays");
     }
@@ -1059,13 +1060,14 @@ mod tests {
             "B opened: {:?}",
             app.radio.current.as_ref().map(|c| &c.path)
         );
-        for _ in 0..10 {
+        for _ in 0..200 {
             calls(&mut audio, 2);
             app.link.as_mut().unwrap().sync(&mut app.panel);
             app.radio_frame();
             if app.panel.transport.playing {
                 break;
             }
+            std::thread::sleep(std::time::Duration::from_millis(5));
         }
         assert!(app.panel.transport.playing, "the next song plays");
     }

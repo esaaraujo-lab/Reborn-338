@@ -136,7 +136,7 @@ fn the_exact_fit_never_cuts_at_any_size() {
     }
 }
 
-/// The Classic keeps its original identity (624 x 510, no 707 row, no
+/// The Classic keeps its original identity (624 x 546, no 707 row, no
 /// sampler control); the Classic Modern's declared compact strip carries
 /// the same 707 controls as the Modern's wide row, on the narrow plate
 /// inside the rack.
@@ -145,7 +145,7 @@ fn the_classic_has_no_707_and_the_compact_strip_keeps_the_controls() {
     let modern = orb_ui::skin::svg::modern();
     let classic = orb_ui::skin::svg::classic();
     let classic_modern = orb_ui::skin::svg::classic_modern();
-    assert_eq!(classic.layout().size, Vec2::new(624.0, 510.0));
+    assert_eq!(classic.layout().size, Vec2::new(624.0, 546.0));
     assert!(
         classic
             .layout()

@@ -54,6 +54,83 @@ fn rate_text(rate_hz: f64) -> String {
     hz(rate_hz)
 }
 
+/// A LUFS reading as the Master window shows it: "-inf" before any block
+/// has run, one decimal otherwise.
+fn lufs_text(v: f64) -> String {
+    if v == f64::NEG_INFINITY {
+        "-inf".to_string()
+    } else {
+        format!("{v:.1}")
+    }
+}
+
+/// One channel strip's controls (the mastering suite's machine and voice
+/// strips): EQ, compressor and saturator, each with its bypass. The labels
+/// are built before the slider borrows the setting mutably.
+fn strip_ui(ui: &mut egui::Ui, s: &mut orb_engine::mastering::ChannelStripSettings) {
+    ui.checkbox(&mut s.enabled, "Ligado");
+    ui.label("EQ");
+    let hpf = format!("Passa-altas HPF ({:.0} Hz)", s.eq_hpf_hz);
+    ui.add(
+        egui::Slider::new(&mut s.eq_hpf_hz, 0.0..=500.0)
+            .logarithmic(true)
+            .text(hpf),
+    );
+    let f1 = format!("Pico 1: frequência ({:.0} Hz)", s.eq_peak1_freq_hz);
+    ui.add(
+        egui::Slider::new(&mut s.eq_peak1_freq_hz, 40.0..=8000.0)
+            .logarithmic(true)
+            .text(f1),
+    );
+    let g1 = format!("Pico 1: ganho ({:.1} dB)", s.eq_peak1_gain_db);
+    ui.add(egui::Slider::new(&mut s.eq_peak1_gain_db, -12.0..=12.0).text(g1));
+    let f2 = format!("Pico 2: frequência ({:.0} Hz)", s.eq_peak2_freq_hz);
+    ui.add(
+        egui::Slider::new(&mut s.eq_peak2_freq_hz, 40.0..=8000.0)
+            .logarithmic(true)
+            .text(f2),
+    );
+    let g2 = format!("Pico 2: ganho ({:.1} dB)", s.eq_peak2_gain_db);
+    ui.add(egui::Slider::new(&mut s.eq_peak2_gain_db, -12.0..=12.0).text(g2));
+    let sh = format!("Prateleira de agudos: ganho ({:.1} dB)", s.eq_shelf_gain_db);
+    ui.add(egui::Slider::new(&mut s.eq_shelf_gain_db, -12.0..=12.0).text(sh));
+    let lpf = format!("Passa-baixas LPF ({:.0} Hz)", s.eq_lpf_hz);
+    ui.add(
+        egui::Slider::new(&mut s.eq_lpf_hz, 0.0..=20000.0)
+            .logarithmic(true)
+            .text(lpf),
+    );
+    ui.checkbox(&mut s.eq_bypass, "Ignorar EQ");
+    ui.label("Compressor");
+    let th = format!("Limiar ({:.1} dB)", s.comp_threshold_db);
+    ui.add(egui::Slider::new(&mut s.comp_threshold_db, -60.0..=0.0).text(th));
+    let ra = format!("Razão ({:.1}:1)", s.comp_ratio);
+    ui.add(
+        egui::Slider::new(&mut s.comp_ratio, 1.0..=20.0)
+            .logarithmic(true)
+            .text(ra),
+    );
+    let at = format!("Ataque ({:.1} ms)", s.comp_attack_ms);
+    ui.add(
+        egui::Slider::new(&mut s.comp_attack_ms, 0.1..=100.0)
+            .logarithmic(true)
+            .text(at),
+    );
+    let re = format!("Liberação ({:.0} ms)", s.comp_release_ms);
+    ui.add(
+        egui::Slider::new(&mut s.comp_release_ms, 10.0..=1000.0)
+            .logarithmic(true)
+            .text(re),
+    );
+    ui.checkbox(&mut s.comp_bypass, "Ignorar compressor");
+    ui.label("Saturador");
+    let dr = format!("Intensidade ({:.1} dB)", s.sat_drive_db);
+    ui.add(egui::Slider::new(&mut s.sat_drive_db, 0.0..=12.0).text(dr));
+    let mx = format!("Mistura ({:.0}%)", s.sat_mix * 100.0);
+    ui.add(egui::Slider::new(&mut s.sat_mix, 0.0..=1.0).text(mx));
+    ui.checkbox(&mut s.sat_bypass, "Ignorar saturador");
+}
+
 /// How many of the crush display's LEDs the peak lights: 8 segments over
 /// -48 dB to 0 dB.
 fn crush_lit(peak: f32) -> usize {
@@ -95,11 +172,40 @@ impl App {
             self.master_open = false;
             return;
         }
+        crate::preset_library::ensure_index();
+        if let Some(token) = self.preset_download
+            && let Some(result) = crate::preset_library::poll_preset(token)
+        {
+            self.preset_download = None;
+            match result {
+                Ok(got) => {
+                    // o preset online aplica os valores; o nome grava no
+                    // chunk MBUS v2 e a música soa sem rede depois
+                    self.master_bus = got.master_bus;
+                    self.master_bus.preset = orb_engine::mastering::MasterPreset::None;
+                    if let Some(ms) = got.machine_strips {
+                        self.machine_strips = ms;
+                    }
+                    if let Some(vs) = got.voice_strips {
+                        self.voice_strips = vs;
+                    }
+                    self.master_preset_name = got.name;
+                    self.preset_error = None;
+                    self.doc.modified = true;
+                    self.studio_start();
+                }
+                Err(e) => self.preset_error = Some(e),
+            }
+        }
         let mut open = true;
         let mut bc = self.bitcrush;
+        let mut mb = self.master_bus;
+        let mut ms = self.machine_strips;
+        let mut vs = self.voice_strips;
         let snapshot = self.link.as_mut().map(|link| link.player().snapshot());
         let crush_peak = snapshot.map(|s| s.crush_peak).unwrap_or(0.0);
         let meters = snapshot.map(|s| (s.master_peak, s.channel_peak));
+        let lufs = snapshot.map(|s| s.lufs);
         let screen = ctx.content_rect();
         egui::Window::new("Master")
             .id(master_window_id(self.master_serial))
@@ -213,6 +319,276 @@ impl App {
                                 }
                             });
                         }
+                        // Master Bus (the mastering suite, D-MST-1..7)
+                        ui.heading("Barramento de masterização");
+                        ui.checkbox(&mut mb.enabled, "Ligado");
+                        // the preset selector: a choice applies the whole
+                        // preset chain at once
+                        let mut preset = mb.preset;
+                        let mut remote_choice: Option<String> = None;
+                        let shown = if !self.master_preset_name.is_empty() {
+                            self.master_preset_name.clone()
+                        } else if preset == orb_engine::mastering::MasterPreset::None {
+                            "Nenhuma".to_string()
+                        } else {
+                            preset.name().to_string()
+                        };
+                        // a biblioteca online: preset novo no GitHub entra
+                        // sozinho, sem mexer no app; um remoto com nome de
+                        // embutido substitui o embutido (override), que
+                        // some da lista
+                        let remote = crate::preset_library::remote_presets();
+                        ui.horizontal(|ui| {
+                            ui.label("Predefinição");
+                            egui::ComboBox::from_id_salt("master_preset")
+                                .selected_text(shown)
+                                .show_ui(ui, |ui| {
+                                    ui.selectable_value(
+                                        &mut preset,
+                                        orb_engine::mastering::MasterPreset::None,
+                                        "Nenhuma",
+                                    );
+                                    for p in crate::preset_library::visible_embedded(&remote) {
+                                        ui.selectable_value(&mut preset, p, p.name());
+                                    }
+                                    if !remote.is_empty() {
+                                        ui.separator();
+                                        ui.label("Na internet (GitHub)");
+                                        for r in &remote {
+                                            if ui.selectable_label(false, &r.name).clicked() {
+                                                remote_choice = Some(r.name.clone());
+                                            }
+                                        }
+                                    }
+                                });
+                        });
+                        if self.preset_download.is_some() {
+                            ui.label("Baixando predefinição…");
+                        }
+                        if let Some(e) = &self.preset_error {
+                            ui.label(format!("Predefinição online: {e}"));
+                        }
+                        if remote.is_empty()
+                            && let Some(e) = crate::preset_library::index_error()
+                        {
+                            ui.label(format!("Biblioteca online indisponível: {e}"));
+                        }
+                        if let Some(name) = remote_choice {
+                            self.preset_error = None;
+                            self.preset_download = crate::preset_library::request_preset(&name);
+                            if self.preset_download.is_none() {
+                                self.preset_error = Some(format!("{name} não está mais no índice"));
+                            }
+                        }
+                        if preset != mb.preset {
+                            mb = orb_engine::mastering::MasterBusSettings::preset(preset);
+                            self.master_preset_name.clear();
+                        }
+                        ui.label("EQ");
+                        let hpf = format!("Passa-altas HPF ({:.0} Hz)", mb.eq_hpf_hz);
+                        ui.add(
+                            egui::Slider::new(&mut mb.eq_hpf_hz, 0.0..=500.0)
+                                .logarithmic(true)
+                                .text(hpf),
+                        );
+                        let f1 = format!("Pico 1: frequência ({:.0} Hz)", mb.eq_peak_freq_hz);
+                        ui.add(
+                            egui::Slider::new(&mut mb.eq_peak_freq_hz, 40.0..=8000.0)
+                                .logarithmic(true)
+                                .text(f1),
+                        );
+                        let g1 = format!("Pico 1: ganho ({:.1} dB)", mb.eq_peak_gain_db);
+                        ui.add(egui::Slider::new(&mut mb.eq_peak_gain_db, -12.0..=12.0).text(g1));
+                        let f2 = format!("Pico 2: frequência ({:.0} Hz)", mb.eq_peak2_freq_hz);
+                        ui.add(
+                            egui::Slider::new(&mut mb.eq_peak2_freq_hz, 40.0..=8000.0)
+                                .logarithmic(true)
+                                .text(f2),
+                        );
+                        let g2 = format!("Pico 2: ganho ({:.1} dB)", mb.eq_peak2_gain_db);
+                        ui.add(egui::Slider::new(&mut mb.eq_peak2_gain_db, -12.0..=12.0).text(g2));
+                        let sf = format!(
+                            "Prateleira de agudos: frequência ({:.0} Hz)",
+                            mb.eq_shelf_freq_hz
+                        );
+                        ui.add(
+                            egui::Slider::new(&mut mb.eq_shelf_freq_hz, 8000.0..=16000.0)
+                                .logarithmic(true)
+                                .text(sf),
+                        );
+                        let sg = format!(
+                            "Prateleira de agudos: ganho ({:.1} dB)",
+                            mb.eq_shelf_gain_db
+                        );
+                        ui.add(egui::Slider::new(&mut mb.eq_shelf_gain_db, -12.0..=12.0).text(sg));
+                        ui.checkbox(&mut mb.eq_bypass, "Ignorar EQ");
+                        ui.label("Cola (compressor de barramento)");
+                        let th = format!("Limiar ({:.1} dB)", mb.glue_threshold_db);
+                        ui.add(egui::Slider::new(&mut mb.glue_threshold_db, -60.0..=0.0).text(th));
+                        let ra = format!("Razão ({:.1}:1)", mb.glue_ratio);
+                        ui.add(
+                            egui::Slider::new(&mut mb.glue_ratio, 1.0..=10.0)
+                                .logarithmic(true)
+                                .text(ra),
+                        );
+                        let at = format!("Ataque ({:.1} ms)", mb.glue_attack_ms);
+                        ui.add(
+                            egui::Slider::new(&mut mb.glue_attack_ms, 0.1..=100.0)
+                                .logarithmic(true)
+                                .text(at),
+                        );
+                        let re = format!("Liberação ({:.0} ms)", mb.glue_release_ms);
+                        ui.add(
+                            egui::Slider::new(&mut mb.glue_release_ms, 10.0..=1000.0)
+                                .logarithmic(true)
+                                .text(re),
+                        );
+                        let mk = format!("Compensação ({:.1} dB)", mb.glue_makeup_db);
+                        ui.add(egui::Slider::new(&mut mb.glue_makeup_db, 0.0..=12.0).text(mk));
+                        ui.checkbox(&mut mb.glue_bypass, "Ignorar cola");
+                        ui.label("Multibanda");
+                        let xl = format!("Corte dos graves ({:.0} Hz)", mb.mb_xover_low_hz);
+                        ui.add(
+                            egui::Slider::new(&mut mb.mb_xover_low_hz, 40.0..=800.0)
+                                .logarithmic(true)
+                                .text(xl),
+                        );
+                        let xh = format!("Corte dos agudos ({:.0} Hz)", mb.mb_xover_high_hz);
+                        ui.add(
+                            egui::Slider::new(&mut mb.mb_xover_high_hz, 800.0..=12000.0)
+                                .logarithmic(true)
+                                .text(xh),
+                        );
+                        for (band, name) in ["Graves", "Médios", "Agudos"].iter().enumerate() {
+                            let t = format!("{name}: limiar ({:.1} dB)", mb.mb_threshold_db[band]);
+                            ui.add(
+                                egui::Slider::new(&mut mb.mb_threshold_db[band], -60.0..=0.0)
+                                    .text(t),
+                            );
+                            let r = format!("{name}: razão ({:.1}:1)", mb.mb_ratio[band]);
+                            ui.add(
+                                egui::Slider::new(&mut mb.mb_ratio[band], 1.0..=10.0)
+                                    .logarithmic(true)
+                                    .text(r),
+                            );
+                            let g = format!("{name}: ganho ({:.1} dB)", mb.mb_gain_db[band]);
+                            ui.add(
+                                egui::Slider::new(&mut mb.mb_gain_db[band], -12.0..=12.0).text(g),
+                            );
+                        }
+                        let at = format!("Ataque ({:.1} ms)", mb.mb_attack_ms);
+                        ui.add(
+                            egui::Slider::new(&mut mb.mb_attack_ms, 0.1..=100.0)
+                                .logarithmic(true)
+                                .text(at),
+                        );
+                        let re = format!("Liberação ({:.0} ms)", mb.mb_release_ms);
+                        ui.add(
+                            egui::Slider::new(&mut mb.mb_release_ms, 10.0..=1000.0)
+                                .logarithmic(true)
+                                .text(re),
+                        );
+                        ui.checkbox(&mut mb.mb_bypass, "Ignorar multibanda");
+                        ui.label("Saturador");
+                        let dr = format!("Intensidade ({:.1} dB)", mb.sat_drive_db);
+                        ui.add(egui::Slider::new(&mut mb.sat_drive_db, 0.0..=12.0).text(dr));
+                        let mx = format!("Mistura ({:.0}%)", mb.sat_mix * 100.0);
+                        ui.add(egui::Slider::new(&mut mb.sat_mix, 0.0..=1.0).text(mx));
+                        ui.checkbox(&mut mb.sat_bypass, "Ignorar saturador");
+                        ui.label("Ceifador (clipper)");
+                        let dr = format!("Intensidade ({:.1} dB)", mb.clip_drive_db);
+                        ui.add(egui::Slider::new(&mut mb.clip_drive_db, 0.0..=12.0).text(dr));
+                        let kn = format!("Joelho ({:.1} dB)", mb.clip_knee_db);
+                        ui.add(egui::Slider::new(&mut mb.clip_knee_db, 0.0..=6.0).text(kn));
+                        ui.checkbox(&mut mb.clip_bypass, "Ignorar ceifador");
+                        ui.label("Imagem estéreo");
+                        let mo = format!("Mono abaixo de ({:.0} Hz)", mb.img_mono_hz);
+                        ui.add(
+                            egui::Slider::new(&mut mb.img_mono_hz, 20.0..=500.0)
+                                .logarithmic(true)
+                                .text(mo),
+                        );
+                        let wd = format!("Largura ({:.2})", mb.img_width);
+                        ui.add(egui::Slider::new(&mut mb.img_width, 0.0..=2.0).text(wd));
+                        ui.checkbox(&mut mb.img_bypass, "Ignorar imagem estéreo");
+                        ui.label("Limitador");
+                        let cc = format!("Teto clube ({:.1} dBTP)", mb.lim_ceiling_club_db);
+                        ui.add(
+                            egui::Slider::new(&mut mb.lim_ceiling_club_db, -12.0..=0.0).text(cc),
+                        );
+                        let cs = format!("Teto streaming ({:.1} dBTP)", mb.lim_ceiling_stream_db);
+                        ui.add(
+                            egui::Slider::new(&mut mb.lim_ceiling_stream_db, -12.0..=0.0).text(cs),
+                        );
+                        ui.horizontal(|ui| {
+                            ui.label("Destino");
+                            ui.radio_value(
+                                &mut mb.lim_target,
+                                orb_engine::mastering::LimTarget::Club,
+                                "Clube",
+                            );
+                            ui.radio_value(
+                                &mut mb.lim_target,
+                                orb_engine::mastering::LimTarget::Streaming,
+                                "Streaming",
+                            );
+                        });
+                        let re = format!("Liberação ({:.0} ms)", mb.lim_release_ms);
+                        ui.add(
+                            egui::Slider::new(&mut mb.lim_release_ms, 10.0..=500.0)
+                                .logarithmic(true)
+                                .text(re),
+                        );
+                        let inp = format!("Entrada ({:.1} dB)", mb.lim_input_db);
+                        ui.add(egui::Slider::new(&mut mb.lim_input_db, 0.0..=24.0).text(inp));
+                        ui.checkbox(&mut mb.lim_true_peak, "Pico verdadeiro (true peak)");
+                        ui.checkbox(&mut mb.lim_bypass, "Ignorar limitador");
+                        // the LUFS meter (D-MST-5): what is heard, post-limiter
+                        ui.heading("Volume percebido (loudness)");
+                        if let Some(l) = lufs {
+                            ui.label(format!("Momentâneo: {} LUFS", lufs_text(l.momentary)));
+                            ui.label(format!("Curto prazo: {} LUFS", lufs_text(l.short_term)));
+                            ui.label(format!("Integrado: {} LUFS", lufs_text(l.integrated)));
+                            ui.label(format!("LRA: {:.1} LU", l.lra));
+                            ui.label(format!(
+                                "Pico verdadeiro: {} dBTP",
+                                lufs_text(l.true_peak_db)
+                            ));
+                            ui.label(format!("Correlação: {:.2}", l.correlation));
+                            ui.label(format!("Redução da cola: {:.1} dB", l.glue_gr_db));
+                            ui.label(format!("Redução do limitador: {:.1} dB", l.limiter_gr_db));
+                        } else {
+                            ui.label("Momentâneo: -inf LUFS");
+                        }
+                        // Machine strips (the mastering suite, phase 1)
+                        ui.heading("Canais das máquinas");
+                        for (m, name) in ["303-1", "303-2", "808", "909", "707 (amostrador)"]
+                            .iter()
+                            .enumerate()
+                        {
+                            ui.collapsing(*name, |ui| {
+                                strip_ui(ui, &mut ms.strips[m]);
+                            });
+                        }
+                        // Voice strips (the mastering suite, phase 2, D-MST-3)
+                        ui.heading("Canais das vozes");
+                        for (v, name) in [
+                            "808 BD",
+                            "808 SD",
+                            "808 CP",
+                            "808 chimbais",
+                            "909 BD",
+                            "909 SD",
+                            "909 CP",
+                            "909 chimbais",
+                        ]
+                        .iter()
+                        .enumerate()
+                        {
+                            ui.collapsing(*name, |ui| {
+                                strip_ui(ui, &mut vs.strips[v]);
+                            });
+                        }
                         // the LEDs move while the window is open
                         ctx.request_repaint_after(REPAINT_EVERY);
                     });
@@ -223,6 +599,16 @@ impl App {
         if bc != self.bitcrush {
             bc.sanitize();
             self.bitcrush = bc;
+            self.doc.modified = true;
+            self.studio_start();
+        }
+        if mb != self.master_bus || ms != self.machine_strips || vs != self.voice_strips {
+            mb.sanitize();
+            ms.sanitize();
+            vs.sanitize();
+            self.master_bus = mb;
+            self.machine_strips = ms;
+            self.voice_strips = vs;
             self.doc.modified = true;
             self.studio_start();
         }

@@ -41,6 +41,21 @@ pub enum Target {
     /// fixed machine's dedicated FX rack, the Master Rack's
     /// bitcrusher, the convolution reverb ([`StudioParam`]).
     Studio(StudioParam),
+    /// Master bus parameter `p` of the mastering suite (D-MST-8): 0..46 as in
+    /// [`orb_engine::mastering::MASTER_BUS_PARAMS`] — 0 the enable switch, 1
+    /// the preset, 2..45 the blocks' knobs. Its command is
+    /// [`Command::MasterBus`].
+    MasterBus(u8),
+    /// Machine strip parameter `p` of machine `m` (0..4: 303-1, 303-2, 808,
+    /// 909, sampler), 0..13 as in
+    /// [`orb_engine::mastering::MACHINE_STRIP_PARAMS`]. Its command is
+    /// [`Command::MachineStrip`].
+    MachineStrip(u8, u8),
+    /// Voice strip parameter `p` of voice `v` (0..7: BD/SD/CP/OH-CH of the
+    /// 808, then of the 909), 0..7 as in
+    /// [`orb_engine::mastering::VOICE_STRIP_PARAMS`]. Its command is
+    /// [`Command::VoiceStrip`].
+    VoiceStrip(u8, u8),
 }
 
 /// How a parameter's value relates to the engine's byte.
@@ -89,10 +104,11 @@ pub fn round(s: &Spec, x: f32) -> i32 {
 /// The number of parameters: the 123 of the released build, then the
 /// mode and the 126 Studio parameters appended after them (the
 /// sampler/707, its bus and own inserts, the four dedicated FX racks,
-/// the bitcrusher, the reverb). The mode was a parameter until
-/// task-217 (`g1`, orb's Play/Stop) and is one again under a new id,
-/// so automation can change it; `g1` stays unused.
-pub const COUNT: usize = 250;
+/// the bitcrusher, the reverb), then the mastering suite's 167
+/// (D-MST-8): the master bus's 46, the machine strips' 13 per machine
+/// (5 machines) and the voice strips' 7 per voice (8 voices). Appended
+/// only, so no earlier id moved.
+pub const COUNT: usize = 417;
 
 const fn value(target: Target, min: u8, max: u8, default: u8) -> Spec {
     Spec {
@@ -205,6 +221,50 @@ const fn fx(owner: u8, knob: u8) -> Spec {
         7 => value(t, 0, 127, 64),
         8 => value(t, 0, 16, 0),
         _ => value(t, 0, 127, 0),
+    }
+}
+
+/// The master bus parameters' defaults (D-MST-8): the bytes of the engine's
+/// default settings (`orb_engine::mastering::master_bus_param_byte`), the
+/// switches as 0/1 (the host's positions) rather than the engine's 0/127.
+/// The test `the_defaults_are_the_new_songs_values` guards them.
+const MASTER_BUS_DEFAULTS: [u8; 46] = [
+    0, 0, 0, 48, 64, 103, 64, 74, 64, 0, 102, 38, 92, 89, 0, 0, 47, 43, 102, 102, 102, 38, 38, 38,
+    64, 64, 64, 110, 102, 0, 0, 0, 0, 0, 64, 0, 71, 64, 0, 124, 116, 0, 75, 0, 1, 0,
+];
+
+/// The machine strip parameters' defaults (D-MST-8): the bytes of the
+/// engine's default strip settings
+/// (`orb_engine::mastering::machine_strip_param_byte`), the switches as 0/1.
+/// The same for all five machines.
+const MACHINE_STRIP_DEFAULTS: [u8; 13] = [0, 0, 48, 64, 103, 64, 64, 0, 102, 59, 0, 0, 0];
+
+/// The voice strip parameters' defaults (D-MST-8): the bytes of the engine's
+/// default strip settings (`orb_engine::mastering::voice_strip_param_byte`),
+/// the switches as 0/1. The same for all eight voices.
+const VOICE_STRIP_DEFAULTS: [u8; 7] = [0, 0, 48, 64, 102, 0, 0];
+
+/// A mastering suite parameter's spec (D-MST-8): the kind and range of its
+/// curve, with the default above. The switches are 0/1; the preset 0..14;
+/// the knobs 0..127 (the HPF's byte 0 is off).
+const fn mastering_spec(target: Target) -> Spec {
+    match target {
+        Target::MasterBus(p) => match p {
+            0 | 9 | 15 | 29 | 32 | 35 | 38 | 41 | 44 | 45 => {
+                switch(target, MASTER_BUS_DEFAULTS[p as usize])
+            }
+            1 => value(target, 0, 14, MASTER_BUS_DEFAULTS[p as usize]),
+            _ => value(target, 0, 127, MASTER_BUS_DEFAULTS[p as usize]),
+        },
+        Target::MachineStrip(_, p) => match p {
+            0 | 7 | 10 | 12 => switch(target, MACHINE_STRIP_DEFAULTS[p as usize]),
+            _ => value(target, 0, 127, MACHINE_STRIP_DEFAULTS[p as usize]),
+        },
+        Target::VoiceStrip(_, p) => match p {
+            0 | 6 => switch(target, VOICE_STRIP_DEFAULTS[p as usize]),
+            _ => value(target, 0, 127, VOICE_STRIP_DEFAULTS[p as usize]),
+        },
+        _ => value(target, 0, 127, 0),
     }
 }
 
@@ -347,6 +407,35 @@ const fn build() -> [Spec; COUNT] {
         i += 1;
         f += 1;
     }
+    // the mastering suite (D-MST-8): the master bus's 46, the machine strips'
+    // 13 per machine (5 machines) and the voice strips' 7 per voice (8 voices),
+    // in the order `orb_engine::mastering` lists their parameters
+    let mut p = 0;
+    while p < orb_engine::mastering::MASTER_BUS_PARAMS {
+        s[i] = mastering_spec(Target::MasterBus(p as u8));
+        i += 1;
+        p += 1;
+    }
+    let mut m = 0;
+    while m < 5 {
+        let mut p = 0;
+        while p < orb_engine::mastering::MACHINE_STRIP_PARAMS {
+            s[i] = mastering_spec(Target::MachineStrip(m as u8, p as u8));
+            i += 1;
+            p += 1;
+        }
+        m += 1;
+    }
+    let mut v = 0;
+    while v < 8 {
+        let mut p = 0;
+        while p < orb_engine::mastering::VOICE_STRIP_PARAMS {
+            s[i] = mastering_spec(Target::VoiceStrip(v as u8, p as u8));
+            i += 1;
+            p += 1;
+        }
+        v += 1;
+    }
     assert!(i == COUNT);
     s
 }
@@ -379,6 +468,11 @@ pub fn id(t: Target) -> String {
             StudioParam::Bitcrush(f) => format!("bc{f}"),
             StudioParam::Reverb(f) => format!("rv{f}"),
         },
+        // the mastering suite (D-MST-8): the parameter numbers are the ids,
+        // so a host's saved automation keeps working
+        Target::MasterBus(p) => format!("mb{p}"),
+        Target::MachineStrip(m, p) => format!("ms{m}p{p}"),
+        Target::VoiceStrip(v, p) => format!("vs{v}p{p}"),
     }
 }
 
@@ -402,6 +496,24 @@ pub fn group(t: Target) -> &'static str {
             StudioParam::Bitcrush(_) => "Master Rack",
             StudioParam::Reverb(_) => "Reverb",
         },
+        Target::MasterBus(_) => "Master Bus",
+        Target::MachineStrip(m, _) => [
+            "303-1 Strip",
+            "303-2 Strip",
+            "808 Strip",
+            "909 Strip",
+            "Sampler Strip",
+        ][m as usize],
+        Target::VoiceStrip(v, _) => [
+            "808 BD Strip",
+            "808 SD Strip",
+            "808 CP Strip",
+            "808 Hats Strip",
+            "909 BD Strip",
+            "909 SD Strip",
+            "909 CP Strip",
+            "909 Hats Strip",
+        ][v as usize],
     }
 }
 
@@ -515,6 +627,111 @@ const FX_KNOBS: [&str; 16] = [
     "Compressor Threshold",
 ];
 
+/// The master bus parameters' names, in parameter order (D-MST-8).
+const MASTER_BUS_NAMES: [&str; 46] = [
+    "On",
+    "Preset",
+    "HPF",
+    "Peak Freq",
+    "Peak Gain",
+    "Peak 2 Freq",
+    "Peak 2 Gain",
+    "Shelf Freq",
+    "Shelf Gain",
+    "EQ Bypass",
+    "Glue Threshold",
+    "Glue Ratio",
+    "Glue Attack",
+    "Glue Release",
+    "Glue Makeup",
+    "Glue Bypass",
+    "MB Low Xover",
+    "MB High Xover",
+    "MB Low Threshold",
+    "MB Mid Threshold",
+    "MB High Threshold",
+    "MB Low Ratio",
+    "MB Mid Ratio",
+    "MB High Ratio",
+    "MB Low Gain",
+    "MB Mid Gain",
+    "MB High Gain",
+    "MB Attack",
+    "MB Release",
+    "MB Bypass",
+    "Sat Drive",
+    "Sat Mix",
+    "Sat Bypass",
+    "Clip Drive",
+    "Clip Knee",
+    "Clip Bypass",
+    "Mono Below",
+    "Width",
+    "Imager Bypass",
+    "Ceiling Club",
+    "Ceiling Streaming",
+    "Target",
+    "Limiter Release",
+    "Limiter Input",
+    "True Peak",
+    "Limiter Bypass",
+];
+
+/// The machine strip parameters' names, in parameter order (D-MST-8).
+const MACHINE_STRIP_NAMES: [&str; 13] = [
+    "On",
+    "HPF",
+    "Peak 1 Freq",
+    "Peak 1 Gain",
+    "Peak 2 Freq",
+    "Peak 2 Gain",
+    "Shelf Gain",
+    "EQ Bypass",
+    "Comp Threshold",
+    "Comp Ratio",
+    "Comp Bypass",
+    "Sat Drive",
+    "Sat Bypass",
+];
+
+/// The voice strip parameters' names, in parameter order (D-MST-8).
+const VOICE_STRIP_NAMES: [&str; 7] = [
+    "On",
+    "HPF",
+    "Peak Freq",
+    "Peak Gain",
+    "Comp Threshold",
+    "Sat Drive",
+    "Bypass",
+];
+
+/// The machines a machine strip belongs to, in machine order.
+const MACHINE_NAMES: [&str; 5] = ["303-1", "303-2", "808", "909", "Sampler"];
+
+/// The voices a voice strip belongs to, in voice order.
+const VOICE_NAMES: [&str; 8] = [
+    "808 BD", "808 SD", "808 CP", "808 Hats", "909 BD", "909 SD", "909 CP", "909 Hats",
+];
+
+/// The master bus presets' names, in preset order (0 none).
+const PRESET_NAMES: [&str; 15] = [
+    "None",
+    "Hard Techno",
+    "Techno",
+    "Drum and Bass",
+    "House",
+    "Acid",
+    "Hardstyle",
+    "Trance",
+    "Psytrance",
+    "Electro",
+    "Dubstep",
+    "Minimal Deep",
+    "Melodic Techno",
+    "Liquid DnB",
+    "Neurofunk",
+];
+
 /// The parameter's name, with its device: "303-1 Cutoff".
 pub fn name(t: Target) -> String {
     let ctrl = |d: Device, c: u8| -> &'static str {
@@ -595,6 +812,15 @@ pub fn name(t: Target) -> String {
                 ["On", "Return", "Predelay", "Low Cut", "High Cut", "Width"][f as usize]
             ),
         },
+        Target::MasterBus(p) => format!("Master Bus {}", MASTER_BUS_NAMES[p as usize]),
+        Target::MachineStrip(m, p) => format!(
+            "{} Strip {}",
+            MACHINE_NAMES[m as usize], MACHINE_STRIP_NAMES[p as usize]
+        ),
+        Target::VoiceStrip(v, p) => format!(
+            "{} Strip {}",
+            VOICE_NAMES[v as usize], VOICE_STRIP_NAMES[p as usize]
+        ),
     }
 }
 
@@ -603,6 +829,14 @@ pub fn name(t: Target) -> String {
 pub fn display(s: &Spec, v: i32) -> String {
     let two = |off: &str, on: &str| if v != 0 { on.into() } else { off.into() };
     match s.target {
+        // the master bus's preset by name (0 none, 1..14 the styles)
+        Target::MasterBus(1) => PRESET_NAMES
+            .get(v as usize)
+            .copied()
+            .unwrap_or("None")
+            .into(),
+        // the master bus's loudness target (D-MST-6)
+        Target::MasterBus(41) => two("Club", "Streaming"),
         Target::CompId => match v {
             0 => "Off".into(),
             1 => "Master".into(),
@@ -687,6 +921,32 @@ pub fn engine_byte(e: &Engine, t: Target) -> Option<u8> {
             };
             v.clamp(0, 127) as u8
         }
+        // the mastering suite (D-MST-8): the frame's settings are live; the
+        // sampler's strip lives in the Studio, and without one it is at its
+        // defaults (off)
+        Target::MasterBus(p) => {
+            orb_engine::mastering::master_bus_param_byte(&e.frame.master_bus_settings, p)
+        }
+        Target::MachineStrip(m, p) => {
+            if m < 4 {
+                orb_engine::mastering::machine_strip_param_byte(
+                    &e.frame.machine_strip_settings.strips[m as usize],
+                    p,
+                )
+            } else {
+                let s = e
+                    .frame
+                    .studio
+                    .as_ref()
+                    .map(|st| st.settings.machine_strips.strips[4])
+                    .unwrap_or_default();
+                orb_engine::mastering::machine_strip_param_byte(&s, p)
+            }
+        }
+        Target::VoiceStrip(v, p) => orb_engine::mastering::voice_strip_param_byte(
+            &e.frame.voice_strip_settings.strips[v as usize],
+            p,
+        ),
     })
 }
 
@@ -724,6 +984,17 @@ pub fn of_command(c: &Command) -> Option<(usize, i32)> {
             ctrl,
             value,
         } => (Target::Ctrl(device, ctrl), value),
+        Command::MasterBus { param, value } => (Target::MasterBus(param), value),
+        Command::MachineStrip {
+            machine,
+            param,
+            value,
+        } => (Target::MachineStrip(machine, param), value),
+        Command::VoiceStrip {
+            voice,
+            param,
+            value,
+        } => (Target::VoiceStrip(voice, param), value),
         _ => return None,
     };
     let i = SPECS.iter().position(|s| s.target == target)?;
@@ -753,6 +1024,17 @@ pub fn command(s: &Spec, v: i32) -> Option<Command> {
         Target::Studio(param) => Command::StudioParam {
             param,
             value: i32::from(value),
+        },
+        Target::MasterBus(param) => Command::MasterBus { param, value },
+        Target::MachineStrip(machine, param) => Command::MachineStrip {
+            machine,
+            param,
+            value,
+        },
+        Target::VoiceStrip(voice, param) => Command::VoiceStrip {
+            voice,
+            param,
+            value,
         },
     })
 }

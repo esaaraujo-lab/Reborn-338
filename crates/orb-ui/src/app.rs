@@ -4,8 +4,8 @@
 //!
 //! Rendering follows decision task-040: every part is an `egui::Image` of its SVG, rasterized as
 //! egui_extras' SVG loader does it (usvg + resvg) at the displayed size in physical pixels; a
-//! scale change gives a new, crisp raster. The panel keeps its aspect ratio (624 x 740: the
-//! original's 624 x 510 plus the fork's 3-M4T1C row and the top effects strip); the
+//! scale change gives a new, crisp raster. The panel keeps its aspect ratio (624 x 776: the
+//! original's 624 x 546 plus the fork's 3-M4T1C row and the top effects strip); the
 //! space around it is the desk of `backdrop` (task-179), on a taller window above
 //! and below the panel: the panel is never stretched to fill the height, so the
 //! instruments keep their proportions at any window shape (the mobile fit).
@@ -220,6 +220,17 @@ pub struct App {
     /// them back through [`crate::document::compose`] (`BCSH` chunk). Off by
     /// default, so an old song loads and sounds as before.
     pub bitcrush: orb_engine::bitcrush::BitcrushSettings,
+    /// The mastering suite's settings of the session: the master bus, the
+    /// machine strips and the voice strips. The settings box carries them to
+    /// the engine; the save writes them back through
+    /// [`crate::document::compose`] (`MBUS`/`MSTR`/`VSTR` chunks). All off by
+    /// default, so an old song loads and sounds as before.
+    pub master_bus: orb_engine::mastering::MasterBusSettings,
+    pub machine_strips: orb_engine::mastering::MachineStripSettings,
+    pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    /// The online library preset the master bus came from (saved in the
+    /// MBUS chunk's name); empty otherwise.
+    pub master_preset_name: String,
     /// The 303 whose GENERATE menu is open (the ORB-338X clone's RNDM button).
     /// None: no menu open.
     pub generate_open: Option<usize>,
@@ -442,6 +453,10 @@ pub struct App {
     /// exists.
     pub(crate) master_open: bool,
     pub(crate) master_serial: u32,
+    /// O download de preset online em andamento (token da biblioteca) e
+    /// o último erro dele, mostrado na janela Master em PT.
+    pub(crate) preset_download: Option<u64>,
+    pub(crate) preset_error: Option<String>,
     /// The same for the Help > Keyboard Shortcuts window (`App::key_help_ui`).
     pub(crate) key_help_open: bool,
     pub(crate) key_help_serial: u32,
@@ -466,6 +481,8 @@ pub struct App {
     /// not the kit's bitmaps). During a fade out of a classic theme it is the source skin
     /// until the fade ends.
     classic: Option<Arc<crate::skin::svg::SvgSkin>>,
+    /// The Grafite premium skin is on (startup/switch applied it).
+    grafite_on: bool,
     /// What the info window drew last (`App::info_shown`).
     pub(crate) info_shown: Option<crate::info::SongInfo>,
     pub(crate) events_seen: usize,
@@ -579,6 +596,10 @@ impl App {
             doc: Document::new(),
             modules: Vec::new(),
             bitcrush: Default::default(),
+            master_bus: Default::default(),
+            machine_strips: Default::default(),
+            voice_strips: Default::default(),
+            master_preset_name: String::new(),
             generate_open: None,
             #[cfg(feature = "rack-modular")]
             rack_layout: Vec::new(),
@@ -692,6 +713,8 @@ impl App {
             key_help_serial: 0,
             master_open: false,
             master_serial: 0,
+            preset_download: None,
+            preset_error: None,
             plugin_usage_open: false,
             plugin_usage_serial: 0,
             routing_open: false,
@@ -704,6 +727,7 @@ impl App {
             controller_ui: Default::default(),
             to_front: Vec::new(),
             classic: None,
+            grafite_on: false,
             info_shown: None,
             events_seen: 0,
             allow_close: false,
@@ -1050,10 +1074,12 @@ impl App {
         let rows = crate::layout::rows();
         let layout =
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
-        if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(
-            layout.rows,
-            crate::art::PartSet::embedded().clone(),
-        ) {
+        let parts = if self.theme() == crate::settings::Theme::GrafitePremium {
+            crate::skin::svg::grafite_parts()
+        } else {
+            crate::art::PartSet::embedded().clone()
+        };
+        if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(layout.rows, parts) {
             self.panel.ensure_controls(&skin.layout().controls);
             self.skin = Arc::new(skin);
             self.rack_layout = self.modules.clone();
@@ -1292,6 +1318,11 @@ impl App {
         // to the modern one is over (`show`)
         if theme == crate::settings::Theme::Modern {
             self.skin = crate::skin::svg::modern();
+            self.grafite_on = false;
+        }
+        if theme == crate::settings::Theme::GrafitePremium {
+            self.skin = crate::skin::svg::grafite_premium();
+            self.grafite_on = true;
         }
         self.apply_theme();
         // the theme switch drops the runtime skin: the next frame rebuilds it from
@@ -1347,8 +1378,22 @@ impl App {
         let want = match self.theme() {
             crate::settings::Theme::Classic => crate::skin::svg::classic(),
             crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
+            crate::settings::Theme::Orb303 => crate::skin::svg::orb_303(),
+            crate::settings::Theme::CremePremium => crate::skin::svg::creme_premium(),
+            // Grafite is the Modern rack whole: like Modern, its skin
+            // is set by `set_theme`/startup here, and the modular
+            // rebuild draws with its parts; no classic overlay.
+            crate::settings::Theme::GrafitePremium => {
+                if !self.grafite_on {
+                    self.skin = crate::skin::svg::grafite_premium();
+                    self.grafite_on = true;
+                    self.classic = None;
+                }
+                return;
+            }
             crate::settings::Theme::Modern => return,
         };
+        self.grafite_on = false;
         self.skin = want.clone();
         self.classic = Some(want);
     }
@@ -1522,12 +1567,14 @@ impl App {
     /// The 3-M4T1C frame: drains the row's events back from the link, polls the decode
     /// worker, and sends the settings box when the row's state changed.
     pub fn studio_frame(&mut self) {
+        // a 303 piano key pressed last frame is heard (audition.rs)
+        self.audition_303();
         // Song mode: the 707 follows its recorded song events bar by bar. When
         // the transport enters a bar it has not applied yet, the bar's pattern
         // and knob values take over (the panel's Edit re-sends the settings
         // box below). A bar applies once; the user's edits at a fixed bar are
         // not overridden until the bar changes.
-        let (edits, loads, auditions, kits, drum_kits) =
+        let (edits, loads, auditions, kits, drum_kits, _) =
             crate::studio::studio_frame_events(&mut self.panel);
         let settings = edits.then(|| self.sampler_settings());
         if let Some(link) = &mut self.link {
@@ -1548,6 +1595,7 @@ impl App {
         // frame of a real window (standalone, web, plugin editor)
         if self.menu && !self.kit_library_off {
             crate::kit_library::ensure_index();
+            crate::preset_library::ensure_index();
             if !self.kit_index_error_shown
                 && crate::kit_library::index_error().is_some()
                 && !crate::kit_library::catalog()
@@ -2009,6 +2057,10 @@ impl App {
         crate::studio::StudioState {
             modules: self.modules.clone(),
             bitcrush: self.bitcrush,
+            master_bus: self.master_bus,
+            machine_strips: self.machine_strips,
+            voice_strips: self.voice_strips,
+            master_preset_name: self.master_preset_name.clone(),
             #[cfg(feature = "rack-modular")]
             dedicated_fx: self.dedicated_fx.clone(),
             #[cfg(not(feature = "rack-modular"))]
