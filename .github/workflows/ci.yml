@@ -179,8 +179,13 @@ jobs:
         with:
           path: target/validators
           key: validators-${{ runner.os }}-${{ hashFiles('scripts/validate-plugin.sh', 'scripts/validator/CMakeLists.txt') }}
+      # CARGO_BUILD_JOBS=2: the windows runner OOMs in rustc/LLVM
+      # (STATUS_ILLEGAL_INSTRUCTION after "Allocation failed") building
+      # orb-engine at opt-level 3 with default parallelism.
       - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
         shell: bash
+        env:
+          CARGO_BUILD_JOBS: "2"
       - run: scripts/validate-plugin.sh
         shell: bash
 
