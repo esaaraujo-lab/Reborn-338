@@ -297,20 +297,33 @@ mod native {
                     .timeout_global(Some(Duration::from_secs(60)))
                     .build()
                     .into();
-                let fetched = agent
-                    .get(&url)
-                    .call()
-                    .map_err(|e| format!("GET {url}: {e}"))
-                    .and_then(|mut r| {
-                        r.body_mut()
-                            .read_to_vec()
-                            .map_err(|e| format!("GET {url}: {e}"))
-                    })
-                    .and_then(|bytes| {
-                        let text = String::from_utf8(bytes.clone())
-                            .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
-                        parse_index(&text).map(|kits| (bytes, kits))
-                    });
+                // retried like the collection download (radio::fetch)
+                let mut fetched = Err(format!("GET {url}: sem tentativa"));
+                // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+                let urls = crate::collection::download_urls(&url);
+                for attempt in 0..4 {
+                    let url = &urls[(attempt / 2).min(urls.len() - 1)];
+                    if attempt > 0 {
+                        std::thread::sleep(std::time::Duration::from_millis(400 * attempt as u64));
+                    }
+                    fetched = agent
+                        .get(url.as_str())
+                        .call()
+                        .map_err(|e| format!("GET {url}: {e}"))
+                        .and_then(|mut r| {
+                            r.body_mut()
+                                .read_to_vec()
+                                .map_err(|e| format!("GET {url}: {e}"))
+                        });
+                    if fetched.is_ok() {
+                        break;
+                    }
+                }
+                let fetched = fetched.and_then(|bytes| {
+                    let text = String::from_utf8(bytes.clone())
+                        .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
+                    parse_index(&text).map(|kits| (bytes, kits))
+                });
                 match fetched {
                     Ok((bytes, kits)) => {
                         if let Some(dir) = cache.parent() {
@@ -358,31 +371,52 @@ mod web {
             publish(kits);
         }
         wasm_bindgen_futures::spawn_local(async move {
-            let fetched = async {
-                let w = web_sys::window().ok_or("sem janela do navegador")?;
-                let init = web_sys::RequestInit::new();
-                init.set_cache(web_sys::RequestCache::NoCache);
-                let resp = wasm_bindgen_futures::JsFuture::from(
-                    w.fetch_with_str_and_init(INDEX_URL, &init),
-                )
-                .await
-                .map_err(|e| format!("GET {INDEX_URL}: {e:?}"))?;
-                let resp: web_sys::Response =
-                    wasm_bindgen::JsCast::dyn_into(resp).map_err(|_| "não é uma resposta")?;
-                if !resp.ok() {
-                    return Err(format!("GET {INDEX_URL}: HTTP {}", resp.status()));
+            // retried like the collection download (web.rs fetch_file)
+            let mut fetched = Err("sem tentativa".to_string());
+            // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+            let urls = crate::collection::download_urls(INDEX_URL);
+            for attempt in 0..4 {
+                let url = urls[(attempt / 2).min(urls.len() - 1)].clone();
+                if attempt > 0 {
+                    if let Some(w) = web_sys::window() {
+                        let p = js_sys::Promise::new(&mut |res, _| {
+                            let _ = w.set_timeout_with_callback_and_timeout_and_arguments_0(
+                                &res,
+                                400 * attempt as i32,
+                            );
+                        });
+                        let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+                    }
                 }
-                let buf = wasm_bindgen_futures::JsFuture::from(
-                    resp.array_buffer().map_err(|e| format!("{e:?}"))?,
-                )
-                .await
-                .map_err(|e| format!("{e:?}"))?;
-                let bytes = js_sys::Uint8Array::new(&buf).to_vec();
-                let text = String::from_utf8(bytes)
-                    .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
-                parse_index(&text).map(|kits| (text, kits))
+                fetched = async {
+                    let w = web_sys::window().ok_or("sem janela do navegador")?;
+                    let init = web_sys::RequestInit::new();
+                    init.set_cache(web_sys::RequestCache::NoCache);
+                    let resp = wasm_bindgen_futures::JsFuture::from(
+                        w.fetch_with_str_and_init(&url, &init),
+                    )
+                    .await
+                    .map_err(|e| format!("GET {url}: {e:?}"))?;
+                    let resp: web_sys::Response =
+                        wasm_bindgen::JsCast::dyn_into(resp).map_err(|_| "não é uma resposta")?;
+                    if !resp.ok() {
+                        return Err(format!("GET {url}: HTTP {}", resp.status()));
+                    }
+                    let buf = wasm_bindgen_futures::JsFuture::from(
+                        resp.array_buffer().map_err(|e| format!("{e:?}"))?,
+                    )
+                    .await
+                    .map_err(|e| format!("{e:?}"))?;
+                    let bytes = js_sys::Uint8Array::new(&buf).to_vec();
+                    let text = String::from_utf8(bytes)
+                        .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
+                    parse_index(&text).map(|kits| (text, kits))
+                }
+                .await;
+                if fetched.is_ok() {
+                    break;
+                }
             }
-            .await;
             match fetched {
                 Ok((text, kits)) => {
                     storage_set(INDEX_KEY, &text);

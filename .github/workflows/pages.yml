@@ -18,6 +18,11 @@
 name: pages
 
 on:
+  # Every main push deploys: the parity lot of 15/12 reached main but the
+  # site kept serving the morning build (old "Master" menu) because nobody
+  # dispatched Pages by hand. Concurrency below keeps only the newest.
+  push:
+    branches: [main]
   release:
     types: [published]
   workflow_dispatch:
@@ -37,7 +42,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:

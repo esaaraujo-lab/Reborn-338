@@ -102,6 +102,19 @@ standalone/Live reconhecem e baixam o mapa (SHA-256, cache offline); no plugin
 a seleção é manual (VST3 não revela o dispositivo) e o mapa vai embutido no
 estado. Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
 
+Downloads da coleção (música, mod, kit, preset, índice) vão pelo CDN
+jsDelivr primeiro, com o raw do GitHub de reserva, duas tentativas em cada
+com pausa curta quando a rede falha no meio ("network error"): um mod grande
+como o INFERNALIZER.rbm (5,4 MB) não se perde por uma falha transitória, e o
+erro só aparece depois de todas as tentativas. Os bytes sempre conferem com
+o hash do índice, venham de onde vierem. Se der 404 em tudo, a coleção mudou
+e recarregar a página resolve.
+
+**Regra de ouro — paridade em tudo, todos, no que couber** (Elton,
+15/12/2026): toda função, correção e janela igual em standalone, web,
+Live PA, plugins VST3 e APK Android onde couber; correção numa é correção
+em todas na mesma fase, com manual atualizado.
+
 ## 7. Masterização
 Onde: **Options > Masterização (Master)...** — janela centrada, presets
 no topo em "Preset de masterização" (Barramento de masterização).

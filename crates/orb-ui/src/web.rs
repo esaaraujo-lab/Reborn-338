@@ -795,6 +795,17 @@ async fn breathe() {
     .expect("setTimeout future");
 }
 
+/// A pause between download attempts (the retry of [`fetch_file`]).
+async fn sleep_ms(ms: i32) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let p = js_sys::Promise::new(&mut |res, _rej| {
+        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(&res, ms);
+    });
+    let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+}
+
 /// Where the bytes of a lazy file (`orb_cli::fs::insert_lazy`) come from.
 #[derive(Clone, Debug)]
 enum Source {
@@ -1978,21 +1989,49 @@ fn load_index() {
             // the index changes with a deploy: asked again, the server answers 304 when it
             // did not
             init.set_cache(web_sys::RequestCache::NoCache);
-            let resp =
-                wasm_bindgen_futures::JsFuture::from(w.fetch_with_str_and_init(INDEX_URL, &init))
-                    .await
-                    .map_err(|e| format!("não consegui baixar {INDEX_URL}: {}", js_text(e)))?;
-            let resp: web_sys::Response = resp.dyn_into().map_err(|_| "não é uma resposta")?;
-            // Leitura de arquivo local (APK offline embute index.json) responde
-            // status 0: fetch só rejeita em falha, então 0 é leitura boa.
-            if !resp.ok() && resp.status() != 0 {
-                return Err(format!("{INDEX_URL}: HTTP {}", resp.status()));
-            }
-            let text = wasm_bindgen_futures::JsFuture::from(resp.text().map_err(js_text)?)
+            // retried like the file download: one transient "network
+            // error" must not leave the page without the collection
+            let mut text = String::new();
+            let mut last = String::new();
+            for attempt in 0..3 {
+                if attempt > 0 {
+                    sleep_ms(400 * attempt as i32).await;
+                }
+                let resp = match wasm_bindgen_futures::JsFuture::from(
+                    w.fetch_with_str_and_init(INDEX_URL, &init),
+                )
                 .await
-                .map_err(js_text)?
-                .as_string()
-                .unwrap_or_default();
+                {
+                    Ok(r) => r,
+                    Err(e) => {
+                        last = format!("não consegui baixar {INDEX_URL}: {}", js_text(e));
+                        continue;
+                    }
+                };
+                let resp: web_sys::Response = resp.dyn_into().map_err(|_| "não é uma resposta")?;
+                if !resp.ok() && resp.status() != 0 {
+                    let status = resp.status();
+                    if status == 429 || status >= 500 {
+                        last = format!("{INDEX_URL}: HTTP {status}");
+                        continue;
+                    }
+                    return Err(format!("{INDEX_URL}: HTTP {status}"));
+                }
+                match resp.text() {
+                    Ok(p) => match wasm_bindgen_futures::JsFuture::from(p).await {
+                        Ok(t) => {
+                            text = t.as_string().unwrap_or_default();
+                            last.clear();
+                            break;
+                        }
+                        Err(e) => last = js_text(e),
+                    },
+                    Err(e) => last = js_text(e),
+                }
+            }
+            if !last.is_empty() {
+                return Err(last);
+            }
             let index =
                 crate::collection::Index::parse(&text).map_err(|e| format!("{INDEX_URL}: {e}"))?;
             let n = enter_index(&index);
@@ -2106,14 +2145,6 @@ async fn fetch_file(file: &crate::collection::File, serial: u64) -> Result<Vec<u
         .url()
         .ok_or_else(|| format!("{name}: o índice da coleção não tem commit para baixar"))?;
     let w = window().ok_or("no window")?;
-    let ctrl = web_sys::AbortController::new().map_err(js_text)?;
-    DOWNLOAD.with_borrow_mut(|d| {
-        if let Some(d) = d.as_mut().filter(|d| d.serial == serial) {
-            d.abort = Some(ctrl.clone());
-        }
-    });
-    let init = web_sys::RequestInit::new();
-    init.set_signal(Some(&ctrl.signal()));
     let failed = |e: JsValue| {
         let offline = !w.navigator().on_line();
         format!(
@@ -2126,53 +2157,131 @@ async fn fetch_file(file: &crate::collection::File, serial: u64) -> Result<Vec<u
             js_text(e)
         )
     };
-    let resp = wasm_bindgen_futures::JsFuture::from(w.fetch_with_str_and_init(&url, &init))
-        .await
-        .map_err(failed)?;
-    let resp: web_sys::Response = resp.dyn_into().map_err(|_| "não é uma resposta")?;
-    if !resp.ok() {
-        return Err(match resp.status() {
-            404 => format!(
-                "{name}: o servidor não tem esse arquivo (HTTP 404). A coleção pode ter \
-                 mudado desde que esta página foi gerada: recarregue a página."
-            ),
-            s => format!(
-                "{name}: o servidor respondeu HTTP {s} {}",
-                resp.status_text()
-            ),
+    // A transient failure is retried twice with a short pause: the
+    // INFERNALIZER.rbm download (5.4 MB, 15/12) died once with "network
+    // error" while its URL, CORS and hash were all fine, and one attempt
+    // turned that blip into a lost mod. A 4xx and a cancel are not retried.
+    // jsDelivr CDN first, raw GitHub as fallback (Elton, 15/12 16:11):
+    // two attempts on each, the error only after all of them
+    let urls = crate::collection::download_urls(&url);
+    let mut last = String::new();
+    let mut bytes = Vec::new();
+    let mut downloaded = false;
+    for attempt in 0..4 {
+        let url = &urls[(attempt / 2).min(urls.len() - 1)];
+        if attempt > 0 {
+            if !current(serial) {
+                return Err(format!("{name}: cancelled"));
+            }
+            progress(serial, 0);
+            sleep_ms(400 * attempt as i32).await;
+        }
+        let ctrl = web_sys::AbortController::new().map_err(js_text)?;
+        DOWNLOAD.with_borrow_mut(|d| {
+            if let Some(d) = d.as_mut().filter(|d| d.serial == serial) {
+                d.abort = Some(ctrl.clone());
+            }
         });
-    }
-    let mut bytes = Vec::with_capacity(file.size.unwrap_or(0) as usize);
-    match resp.body() {
-        Some(body) => {
-            let reader: web_sys::ReadableStreamDefaultReader = body.get_reader().unchecked_into();
-            loop {
-                let chunk = wasm_bindgen_futures::JsFuture::from(reader.read())
-                    .await
-                    .map_err(failed)?;
-                let done = js_sys::Reflect::get(&chunk, &"done".into())
-                    .ok()
-                    .is_some_and(|d| d.is_truthy());
-                if done {
-                    break;
-                }
-                if let Ok(v) = js_sys::Reflect::get(&chunk, &"value".into()) {
-                    bytes.extend(js_sys::Uint8Array::new(&v).to_vec());
-                }
+        let init = web_sys::RequestInit::new();
+        init.set_signal(Some(&ctrl.signal()));
+        let resp = match wasm_bindgen_futures::JsFuture::from(w.fetch_with_str_and_init(url, &init))
+            .await
+        {
+            Ok(r) => r,
+            Err(e) => {
                 if !current(serial) {
                     return Err(format!("{name}: cancelled"));
                 }
-                progress(serial, bytes.len() as u64);
+                last = failed(e);
+                continue;
             }
+        };
+        let resp: web_sys::Response = match resp.dyn_into() {
+            Ok(r) => r,
+            Err(_) => return Err("não é uma resposta".into()),
+        };
+        if !resp.ok() {
+            let status = resp.status();
+            if status == 429 || status >= 500 {
+                last = format!(
+                    "{name}: o servidor respondeu HTTP {status} {}",
+                    resp.status_text()
+                );
+                continue;
+            }
+            // a 4xx on the CDN still tries the raw fallback; the error
+            // (with the reload hint on 404) shows only after every attempt
+            last = match status {
+                404 => format!(
+                    "{name}: o servidor não tem esse arquivo (HTTP 404). A coleção pode ter \
+                     mudado desde que esta página foi gerada: recarregue a página."
+                ),
+                s => format!(
+                    "{name}: o servidor respondeu HTTP {s} {}",
+                    resp.status_text()
+                ),
+            };
+            if urls.len() == 1 {
+                return Err(last);
+            }
+            continue;
         }
-        None => {
-            let buf = wasm_bindgen_futures::JsFuture::from(resp.array_buffer().map_err(js_text)?)
-                .await
-                .map_err(failed)?;
-            bytes = js_sys::Uint8Array::new(&buf).to_vec();
+        bytes = Vec::with_capacity(file.size.unwrap_or(0) as usize);
+        let mut cut = None;
+        match resp.body() {
+            Some(body) => {
+                let reader: web_sys::ReadableStreamDefaultReader =
+                    body.get_reader().unchecked_into();
+                loop {
+                    let chunk = match wasm_bindgen_futures::JsFuture::from(reader.read()).await {
+                        Ok(c) => c,
+                        Err(e) => {
+                            cut = Some(failed(e));
+                            break;
+                        }
+                    };
+                    let done = js_sys::Reflect::get(&chunk, &"done".into())
+                        .ok()
+                        .is_some_and(|d| d.is_truthy());
+                    if done {
+                        break;
+                    }
+                    if let Ok(v) = js_sys::Reflect::get(&chunk, &"value".into()) {
+                        bytes.extend(js_sys::Uint8Array::new(&v).to_vec());
+                    }
+                    if !current(serial) {
+                        return Err(format!("{name}: cancelled"));
+                    }
+                    progress(serial, bytes.len() as u64);
+                }
+            }
+            None => match resp.array_buffer() {
+                Ok(p) => match wasm_bindgen_futures::JsFuture::from(p).await {
+                    Ok(buf) => bytes = js_sys::Uint8Array::new(&buf).to_vec(),
+                    Err(e) => cut = Some(failed(e)),
+                },
+                Err(e) => cut = Some(js_text(e)),
+            },
+        }
+        if let Some(e) = cut {
+            if !current(serial) {
+                return Err(format!("{name}: cancelled"));
+            }
+            last = e;
+            continue;
+        }
+        // a body cut short without an error fails the check: retried too
+        match file.check(&bytes) {
+            Ok(()) => {
+                downloaded = true;
+                break;
+            }
+            Err(e) => last = e,
         }
     }
-    file.check(&bytes)?;
+    if !downloaded {
+        return Err(last);
+    }
     COUNTS.set({
         let (h, f, c) = COUNTS.get();
         (h, f + 1, c)
@@ -2543,7 +2652,7 @@ impl crate::app::App {
     }
 
     /// Options > Radio Mode: turning it on opens a random song as File > Open Random from
-    /// Collection does (the unsaved-changes prompt first; a Cancel leaves radio mode off) and
+    /// Collection does (changes ignored, no save prompt; Elton, 15/12) and
     /// plays it; turning it off only stops the picking.
     pub fn web_toggle_radio(&mut self) {
         let r = &mut self.web_radio;
@@ -2606,8 +2715,8 @@ impl crate::app::App {
     }
 
     /// The menu bar's skip button ("Next song"): the next random song now, as a loop-end switch
-    /// picks it, except that a modified song asks the unsaved-changes prompt first (a Cancel
-    /// keeps the song and radio mode).
+    /// picks it. Changes are ignored, never a save prompt (Elton, 15/12): the radio
+    /// always moves on, at the loop end, on skip and on turn-on alike.
     pub fn web_radio_next(&mut self) {
         if !self.web_radio.on {
             return;
@@ -2620,7 +2729,7 @@ impl crate::app::App {
     }
 
     /// Each frame: plays the song radio mode opened, and at the loop end of the song playing
-    /// opens the next random one, unless the song is modified (then it says so and keeps it).
+    /// opens the next random one, changes ignored (Elton, 15/12).
     fn web_radio_frame(&mut self) {
         let now = js_sys::Date::now();
         let serial = self.doc_serial;
@@ -3237,7 +3346,7 @@ impl crate::app::App {
             .resizable(false)
             .constrain(true)
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(screen.center())
+            .fixed_pos(screen.center())
             .max_width((screen.width() - 16.0).max(200.0))
             .max_height((screen.height() - 16.0).max(200.0))
             .show(ctx, |ui| {

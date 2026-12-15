@@ -342,13 +342,24 @@ pub async fn load_mod_kit(
     }
 }
 
-/// Download bytes, retried once: the failure is usually transient (the
-/// DarkStar.rbm error was intermittent while its URL worked).
+/// Download bytes, retried twice: the failure is usually transient (the
+/// DarkStar.rbm and INFERNALIZER.rbm errors were intermittent while their
+/// URLs worked). The same three attempts as the main app's downloads.
 pub async fn download_bytes_retry(url: &str) -> Result<Vec<u8>, String> {
-    match download_bytes(url).await {
-        Ok(b) => Ok(b),
-        Err(_) => download_bytes(url).await,
+    // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+    let urls = orb_ui::collection::download_urls(url);
+    let mut last = String::new();
+    for attempt in 0..4 {
+        #[cfg(not(target_arch = "wasm32"))]
+        if attempt > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(400 * attempt as u64));
+        }
+        match download_bytes(&urls[(attempt / 2).min(urls.len() - 1)]).await {
+            Ok(b) => return Ok(b),
+            Err(e) => last = e,
+        }
     }
+    Err(last)
 }
 
 /// Run an async load on a worker thread (native): the native futures

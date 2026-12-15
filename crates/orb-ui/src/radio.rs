@@ -143,20 +143,45 @@ fn prune(dir: &Path, cap: u64) {
 
 /// The bytes of `url` (a GET with a timeout); an HTTP status that is not 2xx is an
 /// error naming it. (`pub(crate)`: the mod downloads fetch the same way.)
+/// A transient failure (network error, 429, 5xx, a body cut short) is retried
+/// twice with a short pause: a 5 MB mod (INFERNALIZER.rbm, 15/12) failed once
+/// with "network error" while its URL, CORS and hash were all fine, and one
+/// attempt turned that blip into a lost download. A 4xx is not retried.
 pub(crate) fn fetch(url: &str) -> Result<Vec<u8>, String> {
     let config = ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(10)))
         .timeout_global(Some(FETCH_TIMEOUT))
         .build();
     let agent = ureq::Agent::new_with_config(config);
-    let res = agent.get(url).call().map_err(|e| format!("{url}: {e}"))?;
-    let status = res.status();
-    if !(200..300).contains(&status.as_u16()) {
-        return Err(format!("{url}: HTTP {status}"));
+    // jsDelivr CDN first, raw GitHub as fallback (Elton, 15/12 16:11);
+    // two attempts on each, the error only after all of them
+    let urls = collection::download_urls(url);
+    let mut last = String::new();
+    for (i, url) in urls.iter().enumerate() {
+        for attempt in 0..2 {
+            if i + attempt > 0 {
+                std::thread::sleep(Duration::from_millis(400 * (i + attempt) as u64));
+            }
+            match agent.get(url.as_str()).call() {
+                Ok(res) => {
+                    let status = res.status().as_u16();
+                    if (200..300).contains(&status) {
+                        match res.into_body().read_to_vec() {
+                            Ok(bytes) => return Ok(bytes),
+                            Err(e) => last = format!("{url}: {e}"),
+                        }
+                    } else {
+                        last = format!("{url}: HTTP {status}");
+                        if status != 429 && status < 500 {
+                            break; // a 4xx here: try the fallback URL
+                        }
+                    }
+                }
+                Err(e) => last = format!("{url}: {e}"),
+            }
+        }
     }
-    res.into_body()
-        .read_to_vec()
-        .map_err(|e| format!("{url}: {e}"))
+    Err(last)
 }
 
 /// A collection file's bytes: from the disk cache when the index checks them, else
@@ -488,8 +513,8 @@ fn fetch_pick(
 
 impl crate::app::App {
     /// Options > Radio Mode: turning it on opens a random song of the collection and
-    /// plays it; turning it off only stops the picking. A modified song keeps radio
-    /// mode off (save it first, or discard the changes).
+    /// plays it; turning it off only stops the picking. Changes are ignored,
+    /// never a save prompt (Elton, 15/12).
     pub fn toggle_radio(&mut self) {
         if self.radio.on {
             self.radio_stop();
@@ -542,7 +567,7 @@ impl crate::app::App {
     }
 
     /// The menu bar's skip button ("Next song"): the next random song now, as a
-    /// loop-end switch picks it. A modified song is kept, as at a loop end.
+    /// loop-end switch picks it, changes ignored (Elton, 15/12).
     pub fn radio_next(&mut self) {
         if !self.radio.on {
             return;
@@ -828,8 +853,8 @@ impl crate::app::App {
     }
 
     /// Each frame: the radio's downloads land, the song radio mode opened plays, and
-    /// at the loop end of the song playing the next random one opens, unless the song
-    /// is modified (then it says so and keeps it). The web's `web_radio_frame`
+    /// at the loop end of the song playing the next random one opens, changes
+    /// ignored (Elton, 15/12). The web's `web_radio_frame`
     /// (task-338), without the page's address and prompt.
     /// True while a radio download (index or pick) is in flight: the frame
     /// keeps repainting so the progress moves and the answer lands even

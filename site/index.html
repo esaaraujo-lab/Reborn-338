@@ -91,11 +91,23 @@
     <li><b>The RBR 707:</b> a fifth machine, a standard drum machine with its own patterns
       and mixer column in the Modern and Classic Modern layouts — below the 909 in both. Its sampler lanes take your own
       samples with LOAD, so a kit can be rebuilt lane by lane. A built-in library of
-      144 kits — techno, hard techno and drum &amp; bass, labeled with style, Camelot code
+      240 kits — techno, hard techno and drum &amp; bass, labeled with style, Camelot code
       and root note — downloads on first use and switches from the kit list on the panel.</li>
     <li><b>Three skins:</b> Classic (the upstream panel, without a 707 row or a horizontal
-      effects strip), Classic Modern (303-1, 303-2, 808, 909, 707) and Modern (the 707
-      below the 909), switchable in View and in the web app.</li>
+      effects strip), Classic Modern (303-1, 303-2, 808, 909, 707, with the ORB-338X 303
+      face) and Modern — cream/beige by default, Graphite as the alternative theme, the
+      707 below the 909 — switchable in View and in the web app.</li>
+    <li><b>808/909 kits from every mod, mastered per voice:</b> 763 kits extracted from the
+      mod collection, each voice treated on its own (gain, high-pass, soft drive, ceiling),
+      switchable per machine from the KIT strip, in every app; the original mod stays
+      untouched and the status says mastered or raw.</li>
+    <li><b>Mastering presets:</b> 38 presets by style, calibrated by measuring the whole
+      collection, under Options &gt; Mastering (Master) — the chosen preset is saved inside
+      the <code>.rbs</code>, so the song carries its mastered sound.</li>
+    <li><b>Parity everywhere it fits:</b> the same functions, fixes and centered windows in
+      the standalone, the web app, Live PA, the VST3 plugins and the Android app; downloads
+      go through a CDN with a GitHub fallback and retries, so a network blip does not lose
+      a song or a mod.</li>
     <li><b>MIDI, standalone:</b> play the machines from a MIDI keyboard or pads, with MIDI
       Learn, follow an external clock as a slave or send one as master, and drive the whole
       panel with ReBirth's Standard MIDI Mapping.</li>
@@ -157,7 +169,7 @@
       <a class="zoom" href="img/skin-classic-modern-full.webp"><img src="img/skin-classic-modern.webp" width="800" height="804"
         loading="lazy" alt="The Classic Modern skin: five rows — 303-1, 303-2, 808, 909 and the RBR 707 last, below the 909 — with effects and Mixer on the right"></a>
       <p>The Classic layout with our own instruments and skin: five rows (303-1, 303-2, 808,
-        909, 707), effects and Mixer on the right, and modern cream-gray patterns and
+        909, 707), effects and Mixer on the right, and modern ORB-338X 303 face and
         effects.</p>
       <p><a class="button" href="web/?skin=classic-modern">Try Classic Modern</a></p>
     </div>
@@ -165,8 +177,8 @@
       <h3>Modern</h3>
       <a class="zoom" href="img/skin-modern-full.webp"><img src="img/skin-modern.webp" width="1184" height="1406"
         loading="lazy" alt="The Modern skin: one unified RBR interface, transport and effects on top, two 303s, 808, 909 and the RBR 707 below them"></a>
-      <p>One unified RBR interface across all machines, with the same cream-gray patterns
-        and effects.</p>
+      <p>One unified RBR interface across all machines, cream/beige by default —
+        Graphite is the alternative theme — with the wide ORB-338X 303 face.</p>
       <p><a class="button" href="web/?skin=modern">Try Modern</a></p>
     </div>
   </div>
@@ -174,7 +186,7 @@
     <a class="zoom" href="img/kits-707-full.webp">
       <img src="img/kits-707.webp" width="800" height="950" loading="lazy"
            alt="The RBR 707 kit list open over the Modern panel: kits labeled by style, Camelot code and root note — Techno, Hard Techno, Schranz and Drum and Bass"></a>
-    <figcaption>The RBR 707 kit library — 144 kits by style, Camelot code and root note</figcaption>
+    <figcaption>The RBR 707 kit library — 240 kits by style, Camelot code and root note</figcaption>
   </figure>
 </section>
 
@@ -192,6 +204,13 @@
     recording.</p>
   <p><a class="button" id="live-link" href="live/" target="_blank" rel="noopener"><img class="bi" src="img/icon-fenix.png" width="26" height="26" alt=""><span class="bl">
     <span class="bt">Open Live PA</span></span></a></p>
+</section>
+
+<section id="manual" class="plate">
+  <h2 class="hdr pat">Manual</h2>
+  <p>The complete operation manual — standalone, Live PA, plugins, kits, mastering,
+    radio and downloads — updated with every release of new functions.</p>
+  <p><a class="button" href="https://github.com/esaaraujo-lab/Reborn-338/blob/main/docs/manual-operacao.md">Read the manual</a></p>
 </section>
 
 <section id="download" class="plate">
