@@ -44,86 +44,86 @@ pattern1.shuffle	pattern1	toggle	toggle_shuffle_off	20.5	144.7	15	15
 pattern1.steps	pattern1	display	lcd303_0..9,lcd303_blank	52	145	19	16
 pattern1.steps_up	pattern1	repeat	arrow_inc_rest	72	144	11	9
 pattern1.steps_down	pattern1	repeat	arrow_dec_rest	72	153	11	9
-tb303_1.bg	tb303_1	bg	bg_tb303_narrow_303	90	50	366	115
-tb303_1.wave	tb303_1	hswitch	switch_wave_1	164.2	90.5	24	11
-tb303_1.sub	tb303_1	knob	knob_lfo	184.3	90	12	12	span=62
-tb303_1.tune	tb303_1	knob	knob_303	162.7	59	27	27	span=62
-tb303_1.cutoff	tb303_1	knob	knob_303	202.3	59	27	27	span=62
-tb303_1.reso	tb303_1	knob	knob_303	241.8	59	27	27	span=62
-tb303_1.envmod	tb303_1	knob	knob_303	281.4	59	27	27	span=62
-tb303_1.decay	tb303_1	knob	knob_303	321	59	27	27	span=62
-tb303_1.accent	tb303_1	knob	knob_303	360.5	59	27	27	span=62
-tb303_1.cutoff_lfo	tb303_1	lfoknob	knob_lfo	196.3	90	12	12	span=62
-tb303_1.cutoff_amt	tb303_1	lfoknob	knob_lfo	223.2	90	12	12	span=62
-tb303_1.cutoff_lfo_mode	tb303_1	lfomode	lfo_mode_00	203.8	90.5	24	11
-tb303_1.reso_lfo	tb303_1	lfoknob	knob_lfo	235.9	90	12	12	span=62
-tb303_1.reso_amt	tb303_1	lfoknob	knob_lfo	262.8	90	12	12	span=62
-tb303_1.reso_lfo_mode	tb303_1	lfomode	lfo_mode_00	243.3	90.5	24	11
-tb303_1.envmod_lfo	tb303_1	lfoknob	knob_lfo	275.5	90	12	12	span=62
-tb303_1.envmod_amt	tb303_1	lfoknob	knob_lfo	302.3	90	12	12	span=62
-tb303_1.envmod_lfo_mode	tb303_1	lfomode	lfo_mode_00	282.9	90.5	24	11
-tb303_1.decay_lfo	tb303_1	lfoknob	knob_lfo	315	90	12	12	span=62
-tb303_1.decay_amt	tb303_1	lfoknob	knob_lfo	341.9	90	12	12	span=62
-tb303_1.decay_lfo_mode	tb303_1	lfomode	lfo_mode_00	322.5	90.5	24	11
-tb303_1.accent_lfo	tb303_1	lfoknob	knob_lfo	354.6	90	12	12	span=62
-tb303_1.accent_amt	tb303_1	lfoknob	knob_lfo	381.5	90	12	12	span=62
-tb303_1.accent_lfo_mode	tb303_1	lfomode	lfo_mode_00	362	90.5	24	11
-tb303_1.stepled1	tb303_1	stepled	stepled_on	337.4	111	8	8
-tb303_1.stepled2	tb303_1	stepled	stepled_on	346.6	111	8	8
-tb303_1.stepled3	tb303_1	stepled	stepled_on	355.9	111	8	8
-tb303_1.stepled4	tb303_1	stepled	stepled_on	365.1	111	8	8
-tb303_1.stepled5	tb303_1	stepled	stepled_on	374.4	111	8	8
-tb303_1.stepled6	tb303_1	stepled	stepled_on	383.6	111	8	8
-tb303_1.stepled7	tb303_1	stepled	stepled_on	392.9	111	8	8
-tb303_1.stepled8	tb303_1	stepled	stepled_on	402.1	111	8	8
-tb303_1.stepled9	tb303_1	stepled	stepled_on	337.4	120	8	8
-tb303_1.stepled10	tb303_1	stepled	stepled_on	346.6	120	8	8
-tb303_1.stepled11	tb303_1	stepled	stepled_on	355.9	120	8	8
-tb303_1.stepled12	tb303_1	stepled	stepled_on	365.1	120	8	8
-tb303_1.stepled13	tb303_1	stepled	stepled_on	374.4	120	8	8
-tb303_1.stepled14	tb303_1	stepled	stepled_on	383.6	120	8	8
-tb303_1.stepled15	tb303_1	stepled	stepled_on	392.9	120	8	8
-tb303_1.stepled16	tb303_1	stepled	stepled_on	402.1	120	8	8
-tb303_1.generate	tb303_1	trigger	btn_rndm_rest	411.9	112	29	15
-tb303_1.pitch_led	tb303_1	led	led_8_off	111.4	112.8	8	8
-tb303_1.pitch_button	tb303_1	trigger	btn_pitch_rest	104.4	122	22	12
-tb303_1.clear	tb303_1	trigger	btn_clear_rest	104.4	145	22	12
-tb303_1.key0	tb303_1	trigger	key_white_rest	154.1	140	10	15
-tb303_1.key0_led	tb303_1	led	led_8_on	155.1	130.8	8	8
-tb303_1.key2	tb303_1	trigger	key_white_rest	175.6	140	10	15
-tb303_1.key2_led	tb303_1	led	led_8_off	176.6	130.8	8	8
-tb303_1.key4	tb303_1	trigger	key_white_rest	197.0	140	10	15
-tb303_1.key4_led	tb303_1	led	led_8_off	198.0	130.8	8	8
+tb303_1.bg	tb303_1	bg	bg_tb303_orb	90	50	366	115
+tb303_1.wave	tb303_1	hswitch	switch_wave_1	107	90.5	24	11
+tb303_1.sub	tb303_1	knob	knob_lfo	133	90	12	12	span=62
+tb303_1.tune	tb303_1	knob	knob_303	105.5	59.05	27	27	span=62
+tb303_1.cutoff	tb303_1	knob	knob_303	165.5	59.05	27	27	span=62
+tb303_1.reso	tb303_1	knob	knob_303	225.5	59.05	27	27	span=62
+tb303_1.envmod	tb303_1	knob	knob_303	285.5	59.05	27	27	span=62
+tb303_1.decay	tb303_1	knob	knob_303	345.5	59.05	27	27	span=62
+tb303_1.accent	tb303_1	knob	knob_303	405.5	59.05	27	27	span=62
+tb303_1.cutoff_lfo	tb303_1	lfoknob	knob_lfo	154	90	12	12	span=62
+tb303_1.cutoff_amt	tb303_1	lfoknob	knob_lfo	192	90	12	12	span=62
+tb303_1.cutoff_lfo_mode	tb303_1	lfomode	lfo_mode_00	167.5	90.5	23	11
+tb303_1.reso_lfo	tb303_1	lfoknob	knob_lfo	214	90	12	12	span=62
+tb303_1.reso_amt	tb303_1	lfoknob	knob_lfo	252	90	12	12	span=62
+tb303_1.reso_lfo_mode	tb303_1	lfomode	lfo_mode_00	227.5	90.5	23	11
+tb303_1.envmod_lfo	tb303_1	lfoknob	knob_lfo	274	90	12	12	span=62
+tb303_1.envmod_amt	tb303_1	lfoknob	knob_lfo	312	90	12	12	span=62
+tb303_1.envmod_lfo_mode	tb303_1	lfomode	lfo_mode_00	287.5	90.5	23	11
+tb303_1.decay_lfo	tb303_1	lfoknob	knob_lfo	334	90	12	12	span=62
+tb303_1.decay_amt	tb303_1	lfoknob	knob_lfo	372	90	12	12	span=62
+tb303_1.decay_lfo_mode	tb303_1	lfomode	lfo_mode_00	347.5	90.5	23	11
+tb303_1.accent_lfo	tb303_1	lfoknob	knob_lfo	394	90	12	12	span=62
+tb303_1.accent_amt	tb303_1	lfoknob	knob_lfo	432	90	12	12	span=62
+tb303_1.accent_lfo_mode	tb303_1	lfomode	lfo_mode_00	407.5	90.5	23	11
+tb303_1.stepled1	tb303_1	stepled	stepled_on	336.5	111	8	8
+tb303_1.stepled2	tb303_1	stepled	stepled_on	345.5	111	8	8
+tb303_1.stepled3	tb303_1	stepled	stepled_on	354.5	111	8	8
+tb303_1.stepled4	tb303_1	stepled	stepled_on	363.5	111	8	8
+tb303_1.stepled5	tb303_1	stepled	stepled_on	372.5	111	8	8
+tb303_1.stepled6	tb303_1	stepled	stepled_on	381.5	111	8	8
+tb303_1.stepled7	tb303_1	stepled	stepled_on	390.5	111	8	8
+tb303_1.stepled8	tb303_1	stepled	stepled_on	399.5	111	8	8
+tb303_1.stepled9	tb303_1	stepled	stepled_on	336.5	120	8	8
+tb303_1.stepled10	tb303_1	stepled	stepled_on	345.5	120	8	8
+tb303_1.stepled11	tb303_1	stepled	stepled_on	354.5	120	8	8
+tb303_1.stepled12	tb303_1	stepled	stepled_on	363.5	120	8	8
+tb303_1.stepled13	tb303_1	stepled	stepled_on	372.5	120	8	8
+tb303_1.stepled14	tb303_1	stepled	stepled_on	381.5	120	8	8
+tb303_1.stepled15	tb303_1	stepled	stepled_on	390.5	120	8	8
+tb303_1.stepled16	tb303_1	stepled	stepled_on	399.5	120	8	8
+tb303_1.generate	tb303_1	trigger	btn_rndm_rest	411.5	112	29	15
+tb303_1.pitch_led	tb303_1	led	led_8_off	115	113	8	8
+tb303_1.pitch_button	tb303_1	trigger	btn_pitch_rest	107.5	122	23	12
+tb303_1.clear	tb303_1	trigger	btn_clear_rest	107.5	145	23	12
+tb303_1.key0	tb303_1	trigger	key_white_rest	155.5	140	10	15
+tb303_1.key0_led	tb303_1	led	led_8_on	156.5	131	8	8
+tb303_1.key2	tb303_1	trigger	key_white_rest	176.5	140	10	15
+tb303_1.key2_led	tb303_1	led	led_8_off	177.5	131	8	8
+tb303_1.key4	tb303_1	trigger	key_white_rest	197.5	140	10	15
+tb303_1.key4_led	tb303_1	led	led_8_off	198.5	131	8	8
 tb303_1.key5	tb303_1	trigger	key_white_rest	218.5	140	10	15
-tb303_1.key5_led	tb303_1	led	led_8_off	219.5	130.8	8	8
-tb303_1.key7	tb303_1	trigger	key_white_rest	240.0	140	10	15
-tb303_1.key7_led	tb303_1	led	led_8_off	241.0	130.8	8	8
-tb303_1.key9	tb303_1	trigger	key_white_rest	261.4	140	10	15
-tb303_1.key9_led	tb303_1	led	led_8_off	262.4	130.8	8	8
-tb303_1.key11	tb303_1	trigger	key_white_rest	282.9	140	10	15
-tb303_1.key11_led	tb303_1	led	led_8_off	283.9	130.8	8	8
-tb303_1.key12	tb303_1	trigger	key_white_rest	304.3	140	10	15
-tb303_1.key12_led	tb303_1	led	led_8_off	305.3	130.8	8	8
-tb303_1.key1	tb303_1	trigger	key_black_rest	164.0	115	10	15
-tb303_1.key1_led	tb303_1	led	led_8_off	165.0	105.8	8	8
-tb303_1.key3	tb303_1	trigger	key_black_rest	185.5	115	10	15
-tb303_1.key3_led	tb303_1	led	led_8_off	186.5	105.8	8	8
-tb303_1.key6	tb303_1	trigger	key_black_rest	228.4	115	10	15
-tb303_1.key6_led	tb303_1	led	led_8_off	229.4	105.8	8	8
-tb303_1.key8	tb303_1	trigger	key_black_rest	249.9	115	10	15
-tb303_1.key8_led	tb303_1	led	led_8_off	250.9	105.8	8	8
-tb303_1.key10	tb303_1	trigger	key_black_rest	271.3	115	10	15
-tb303_1.key10_led	tb303_1	led	led_8_off	272.3	105.8	8	8
-tb303_1.down	tb303_1	trigger	btn_flag_rest	340.7	140	10	15
-tb303_1.down_led	tb303_1	led	led_8_off	341.7	130.8	8	8
-tb303_1.up	tb303_1	trigger	btn_flag_rest	363.0	140	10	15
-tb303_1.up_led	tb303_1	led	led_8_off	364.0	130.8	8	8
-tb303_1.accent_flag	tb303_1	trigger	btn_flag_rest	385.3	140	10	15
-tb303_1.accent_led	tb303_1	led	led_8_on	386.3	130.8	8	8
-tb303_1.slide	tb303_1	trigger	btn_flag_rest	407.6	140	10	15
-tb303_1.slide_led	tb303_1	led	led_8_off	408.6	130.8	8	8
-tb303_1.note_pause	tb303_1	trigger	btn_flag_rest	429.9	140	10	15
-tb303_1.note_led	tb303_1	led	led_8_on	430.9	130.8	8	8
+tb303_1.key5_led	tb303_1	led	led_8_off	219.5	131	8	8
+tb303_1.key7	tb303_1	trigger	key_white_rest	239.5	140	10	15
+tb303_1.key7_led	tb303_1	led	led_8_off	240.5	131	8	8
+tb303_1.key9	tb303_1	trigger	key_white_rest	260.5	140	10	15
+tb303_1.key9_led	tb303_1	led	led_8_off	261.5	131	8	8
+tb303_1.key11	tb303_1	trigger	key_white_rest	281.5	140	10	15
+tb303_1.key11_led	tb303_1	led	led_8_off	282.5	131	8	8
+tb303_1.key12	tb303_1	trigger	key_white_rest	302.5	140	10	15
+tb303_1.key12_led	tb303_1	led	led_8_off	303.5	131	8	8
+tb303_1.key1	tb303_1	trigger	key_black_rest	166	115	10	15
+tb303_1.key1_led	tb303_1	led	led_8_off	167	106	8	8
+tb303_1.key3	tb303_1	trigger	key_black_rest	187	115	10	15
+tb303_1.key3_led	tb303_1	led	led_8_off	188	106	8	8
+tb303_1.key6	tb303_1	trigger	key_black_rest	229	115	10	15
+tb303_1.key6_led	tb303_1	led	led_8_off	230	106	8	8
+tb303_1.key8	tb303_1	trigger	key_black_rest	250	115	10	15
+tb303_1.key8_led	tb303_1	led	led_8_off	251	106	8	8
+tb303_1.key10	tb303_1	trigger	key_black_rest	271	115	10	15
+tb303_1.key10_led	tb303_1	led	led_8_off	272	106	8	8
+tb303_1.down	tb303_1	trigger	btn_flag_rest	340	140	10	15
+tb303_1.down_led	tb303_1	led	led_8_off	341	131	8	8
+tb303_1.up	tb303_1	trigger	btn_flag_rest	362	140	10	15
+tb303_1.up_led	tb303_1	led	led_8_off	363	131	8	8
+tb303_1.accent_flag	tb303_1	trigger	btn_flag_rest	384	140	10	15
+tb303_1.accent_led	tb303_1	led	led_8_on	385	131	8	8
+tb303_1.slide	tb303_1	trigger	btn_flag_rest	406	140	10	15
+tb303_1.slide_led	tb303_1	led	led_8_off	407	131	8	8
+tb303_1.note_pause	tb303_1	trigger	btn_flag_rest	428	140	10	15
+tb303_1.note_led	tb303_1	led	led_8_on	429	131	8	8
 mixer1.bg	mixer1	bg	bg_mixer_wide_1	456	50	70	115
 mixer1.mute	mixer1	toggle	power_mix_on	459	54	17	14
 mixer1.meter	mixer1	meter	meter_14x14_2	507	54	14	14	map=0,1,1,1,2,2,2,3,3,4,4
@@ -153,86 +153,86 @@ pattern2.shuffle	pattern2	toggle	toggle_shuffle_on	20.5	259.7	15	15
 pattern2.steps	pattern2	display	lcd303_0..9,lcd303_blank	52	260	19	16
 pattern2.steps_up	pattern2	repeat	arrow_inc_rest	72	259	11	9
 pattern2.steps_down	pattern2	repeat	arrow_dec_rest	72	268	11	9
-tb303_2.bg	tb303_2	bg	bg_tb303_narrow_303	90	165	366	115
-tb303_2.wave	tb303_2	hswitch	switch_wave_0	164.2	205.5	24	11
-tb303_2.sub	tb303_2	knob	knob_lfo	184.3	205	12	12	span=62
-tb303_2.tune	tb303_2	knob	knob_303	162.7	174	27	27	span=62
-tb303_2.cutoff	tb303_2	knob	knob_303	202.3	174	27	27	span=62
-tb303_2.reso	tb303_2	knob	knob_303	241.8	174	27	27	span=62
-tb303_2.envmod	tb303_2	knob	knob_303	281.4	174	27	27	span=62
-tb303_2.decay	tb303_2	knob	knob_303	321	174	27	27	span=62
-tb303_2.accent	tb303_2	knob	knob_303	360.5	174	27	27	span=62
-tb303_2.cutoff_lfo	tb303_2	lfoknob	knob_lfo	196.3	205	12	12	span=62
-tb303_2.cutoff_amt	tb303_2	lfoknob	knob_lfo	223.2	205	12	12	span=62
-tb303_2.cutoff_lfo_mode	tb303_2	lfomode	lfo_mode_00	203.8	205.5	24	11
-tb303_2.reso_lfo	tb303_2	lfoknob	knob_lfo	235.9	205	12	12	span=62
-tb303_2.reso_amt	tb303_2	lfoknob	knob_lfo	262.8	205	12	12	span=62
-tb303_2.reso_lfo_mode	tb303_2	lfomode	lfo_mode_00	243.3	205.5	24	11
-tb303_2.envmod_lfo	tb303_2	lfoknob	knob_lfo	275.5	205	12	12	span=62
-tb303_2.envmod_amt	tb303_2	lfoknob	knob_lfo	302.3	205	12	12	span=62
-tb303_2.envmod_lfo_mode	tb303_2	lfomode	lfo_mode_00	282.9	205.5	24	11
-tb303_2.decay_lfo	tb303_2	lfoknob	knob_lfo	315	205	12	12	span=62
-tb303_2.decay_amt	tb303_2	lfoknob	knob_lfo	341.9	205	12	12	span=62
-tb303_2.decay_lfo_mode	tb303_2	lfomode	lfo_mode_00	322.5	205.5	24	11
-tb303_2.accent_lfo	tb303_2	lfoknob	knob_lfo	354.6	205	12	12	span=62
-tb303_2.accent_amt	tb303_2	lfoknob	knob_lfo	381.5	205	12	12	span=62
-tb303_2.accent_lfo_mode	tb303_2	lfomode	lfo_mode_00	362	205.5	24	11
-tb303_2.stepled1	tb303_2	stepled	stepled_on	337.4	226	8	8
-tb303_2.stepled2	tb303_2	stepled	stepled_on	346.6	226	8	8
-tb303_2.stepled3	tb303_2	stepled	stepled_on	355.9	226	8	8
-tb303_2.stepled4	tb303_2	stepled	stepled_on	365.1	226	8	8
-tb303_2.stepled5	tb303_2	stepled	stepled_on	374.4	226	8	8
-tb303_2.stepled6	tb303_2	stepled	stepled_on	383.6	226	8	8
-tb303_2.stepled7	tb303_2	stepled	stepled_on	392.9	226	8	8
-tb303_2.stepled8	tb303_2	stepled	stepled_on	402.1	226	8	8
-tb303_2.stepled9	tb303_2	stepled	stepled_on	337.4	235	8	8
-tb303_2.stepled10	tb303_2	stepled	stepled_on	346.6	235	8	8
-tb303_2.stepled11	tb303_2	stepled	stepled_on	355.9	235	8	8
-tb303_2.stepled12	tb303_2	stepled	stepled_on	365.1	235	8	8
-tb303_2.stepled13	tb303_2	stepled	stepled_on	374.4	235	8	8
-tb303_2.stepled14	tb303_2	stepled	stepled_on	383.6	235	8	8
-tb303_2.stepled15	tb303_2	stepled	stepled_on	392.9	235	8	8
-tb303_2.stepled16	tb303_2	stepled	stepled_on	402.1	235	8	8
-tb303_2.generate	tb303_2	trigger	btn_rndm_rest	411.9	227	29	15
-tb303_2.pitch_led	tb303_2	led	led_8_off	111.4	227.8	8	8
-tb303_2.pitch_button	tb303_2	trigger	btn_pitch_rest	104.4	237	22	12
-tb303_2.clear	tb303_2	trigger	btn_clear_rest	104.4	260	22	12
-tb303_2.key0	tb303_2	trigger	key_white_rest	154.1	255	10	15
-tb303_2.key0_led	tb303_2	led	led_8_on	155.1	245.8	8	8
-tb303_2.key2	tb303_2	trigger	key_white_rest	175.6	255	10	15
-tb303_2.key2_led	tb303_2	led	led_8_off	176.6	245.8	8	8
-tb303_2.key4	tb303_2	trigger	key_white_rest	197.0	255	10	15
-tb303_2.key4_led	tb303_2	led	led_8_off	198.0	245.8	8	8
+tb303_2.bg	tb303_2	bg	bg_tb303_orb	90	165	366	115
+tb303_2.wave	tb303_2	hswitch	switch_wave_0	107	205.5	24	11
+tb303_2.sub	tb303_2	knob	knob_lfo	133	205	12	12	span=62
+tb303_2.tune	tb303_2	knob	knob_303	105.5	174.05	27	27	span=62
+tb303_2.cutoff	tb303_2	knob	knob_303	165.5	174.05	27	27	span=62
+tb303_2.reso	tb303_2	knob	knob_303	225.5	174.05	27	27	span=62
+tb303_2.envmod	tb303_2	knob	knob_303	285.5	174.05	27	27	span=62
+tb303_2.decay	tb303_2	knob	knob_303	345.5	174.05	27	27	span=62
+tb303_2.accent	tb303_2	knob	knob_303	405.5	174.05	27	27	span=62
+tb303_2.cutoff_lfo	tb303_2	lfoknob	knob_lfo	154	205	12	12	span=62
+tb303_2.cutoff_amt	tb303_2	lfoknob	knob_lfo	192	205	12	12	span=62
+tb303_2.cutoff_lfo_mode	tb303_2	lfomode	lfo_mode_00	167.5	205.5	23	11
+tb303_2.reso_lfo	tb303_2	lfoknob	knob_lfo	214	205	12	12	span=62
+tb303_2.reso_amt	tb303_2	lfoknob	knob_lfo	252	205	12	12	span=62
+tb303_2.reso_lfo_mode	tb303_2	lfomode	lfo_mode_00	227.5	205.5	23	11
+tb303_2.envmod_lfo	tb303_2	lfoknob	knob_lfo	274	205	12	12	span=62
+tb303_2.envmod_amt	tb303_2	lfoknob	knob_lfo	312	205	12	12	span=62
+tb303_2.envmod_lfo_mode	tb303_2	lfomode	lfo_mode_00	287.5	205.5	23	11
+tb303_2.decay_lfo	tb303_2	lfoknob	knob_lfo	334	205	12	12	span=62
+tb303_2.decay_amt	tb303_2	lfoknob	knob_lfo	372	205	12	12	span=62
+tb303_2.decay_lfo_mode	tb303_2	lfomode	lfo_mode_00	347.5	205.5	23	11
+tb303_2.accent_lfo	tb303_2	lfoknob	knob_lfo	394	205	12	12	span=62
+tb303_2.accent_amt	tb303_2	lfoknob	knob_lfo	432	205	12	12	span=62
+tb303_2.accent_lfo_mode	tb303_2	lfomode	lfo_mode_00	407.5	205.5	23	11
+tb303_2.stepled1	tb303_2	stepled	stepled_on	336.5	226	8	8
+tb303_2.stepled2	tb303_2	stepled	stepled_on	345.5	226	8	8
+tb303_2.stepled3	tb303_2	stepled	stepled_on	354.5	226	8	8
+tb303_2.stepled4	tb303_2	stepled	stepled_on	363.5	226	8	8
+tb303_2.stepled5	tb303_2	stepled	stepled_on	372.5	226	8	8
+tb303_2.stepled6	tb303_2	stepled	stepled_on	381.5	226	8	8
+tb303_2.stepled7	tb303_2	stepled	stepled_on	390.5	226	8	8
+tb303_2.stepled8	tb303_2	stepled	stepled_on	399.5	226	8	8
+tb303_2.stepled9	tb303_2	stepled	stepled_on	336.5	235	8	8
+tb303_2.stepled10	tb303_2	stepled	stepled_on	345.5	235	8	8
+tb303_2.stepled11	tb303_2	stepled	stepled_on	354.5	235	8	8
+tb303_2.stepled12	tb303_2	stepled	stepled_on	363.5	235	8	8
+tb303_2.stepled13	tb303_2	stepled	stepled_on	372.5	235	8	8
+tb303_2.stepled14	tb303_2	stepled	stepled_on	381.5	235	8	8
+tb303_2.stepled15	tb303_2	stepled	stepled_on	390.5	235	8	8
+tb303_2.stepled16	tb303_2	stepled	stepled_on	399.5	235	8	8
+tb303_2.generate	tb303_2	trigger	btn_rndm_rest	411.5	227	29	15
+tb303_2.pitch_led	tb303_2	led	led_8_off	115	228	8	8
+tb303_2.pitch_button	tb303_2	trigger	btn_pitch_rest	107.5	237	23	12
+tb303_2.clear	tb303_2	trigger	btn_clear_rest	107.5	260	23	12
+tb303_2.key0	tb303_2	trigger	key_white_rest	155.5	255	10	15
+tb303_2.key0_led	tb303_2	led	led_8_on	156.5	246	8	8
+tb303_2.key2	tb303_2	trigger	key_white_rest	176.5	255	10	15
+tb303_2.key2_led	tb303_2	led	led_8_off	177.5	246	8	8
+tb303_2.key4	tb303_2	trigger	key_white_rest	197.5	255	10	15
+tb303_2.key4_led	tb303_2	led	led_8_off	198.5	246	8	8
 tb303_2.key5	tb303_2	trigger	key_white_rest	218.5	255	10	15
-tb303_2.key5_led	tb303_2	led	led_8_off	219.5	245.8	8	8
-tb303_2.key7	tb303_2	trigger	key_white_rest	240.0	255	10	15
-tb303_2.key7_led	tb303_2	led	led_8_off	241.0	245.8	8	8
-tb303_2.key9	tb303_2	trigger	key_white_rest	261.4	255	10	15
-tb303_2.key9_led	tb303_2	led	led_8_off	262.4	245.8	8	8
-tb303_2.key11	tb303_2	trigger	key_white_rest	282.9	255	10	15
-tb303_2.key11_led	tb303_2	led	led_8_off	283.9	245.8	8	8
-tb303_2.key12	tb303_2	trigger	key_white_rest	304.3	255	10	15
-tb303_2.key12_led	tb303_2	led	led_8_off	305.3	245.8	8	8
-tb303_2.key1	tb303_2	trigger	key_black_rest	164.0	230	10	15
-tb303_2.key1_led	tb303_2	led	led_8_off	165.0	220.8	8	8
-tb303_2.key3	tb303_2	trigger	key_black_rest	185.5	230	10	15
-tb303_2.key3_led	tb303_2	led	led_8_off	186.5	220.8	8	8
-tb303_2.key6	tb303_2	trigger	key_black_rest	228.4	230	10	15
-tb303_2.key6_led	tb303_2	led	led_8_off	229.4	220.8	8	8
-tb303_2.key8	tb303_2	trigger	key_black_rest	249.9	230	10	15
-tb303_2.key8_led	tb303_2	led	led_8_off	250.9	220.8	8	8
-tb303_2.key10	tb303_2	trigger	key_black_rest	271.3	230	10	15
-tb303_2.key10_led	tb303_2	led	led_8_off	272.3	220.8	8	8
-tb303_2.down	tb303_2	trigger	btn_flag_rest	340.7	255	10	15
-tb303_2.down_led	tb303_2	led	led_8_off	341.7	245.8	8	8
-tb303_2.up	tb303_2	trigger	btn_flag_rest	363.0	255	10	15
-tb303_2.up_led	tb303_2	led	led_8_off	364.0	245.8	8	8
-tb303_2.accent_flag	tb303_2	trigger	btn_flag_rest	385.3	255	10	15
-tb303_2.accent_led	tb303_2	led	led_8_on	386.3	245.8	8	8
-tb303_2.slide	tb303_2	trigger	btn_flag_rest	407.6	255	10	15
-tb303_2.slide_led	tb303_2	led	led_8_off	408.6	245.8	8	8
-tb303_2.note_pause	tb303_2	trigger	btn_flag_rest	429.9	255	10	15
-tb303_2.note_led	tb303_2	led	led_8_on	430.9	245.8	8	8
+tb303_2.key5_led	tb303_2	led	led_8_off	219.5	246	8	8
+tb303_2.key7	tb303_2	trigger	key_white_rest	239.5	255	10	15
+tb303_2.key7_led	tb303_2	led	led_8_off	240.5	246	8	8
+tb303_2.key9	tb303_2	trigger	key_white_rest	260.5	255	10	15
+tb303_2.key9_led	tb303_2	led	led_8_off	261.5	246	8	8
+tb303_2.key11	tb303_2	trigger	key_white_rest	281.5	255	10	15
+tb303_2.key11_led	tb303_2	led	led_8_off	282.5	246	8	8
+tb303_2.key12	tb303_2	trigger	key_white_rest	302.5	255	10	15
+tb303_2.key12_led	tb303_2	led	led_8_off	303.5	246	8	8
+tb303_2.key1	tb303_2	trigger	key_black_rest	166	230	10	15
+tb303_2.key1_led	tb303_2	led	led_8_off	167	221	8	8
+tb303_2.key3	tb303_2	trigger	key_black_rest	187	230	10	15
+tb303_2.key3_led	tb303_2	led	led_8_off	188	221	8	8
+tb303_2.key6	tb303_2	trigger	key_black_rest	229	230	10	15
+tb303_2.key6_led	tb303_2	led	led_8_off	230	221	8	8
+tb303_2.key8	tb303_2	trigger	key_black_rest	250	230	10	15
+tb303_2.key8_led	tb303_2	led	led_8_off	251	221	8	8
+tb303_2.key10	tb303_2	trigger	key_black_rest	271	230	10	15
+tb303_2.key10_led	tb303_2	led	led_8_off	272	221	8	8
+tb303_2.down	tb303_2	trigger	btn_flag_rest	340	255	10	15
+tb303_2.down_led	tb303_2	led	led_8_off	341	246	8	8
+tb303_2.up	tb303_2	trigger	btn_flag_rest	362	255	10	15
+tb303_2.up_led	tb303_2	led	led_8_off	363	246	8	8
+tb303_2.accent_flag	tb303_2	trigger	btn_flag_rest	384	255	10	15
+tb303_2.accent_led	tb303_2	led	led_8_on	385	246	8	8
+tb303_2.slide	tb303_2	trigger	btn_flag_rest	406	255	10	15
+tb303_2.slide_led	tb303_2	led	led_8_off	407	246	8	8
+tb303_2.note_pause	tb303_2	trigger	btn_flag_rest	428	255	10	15
+tb303_2.note_led	tb303_2	led	led_8_on	429	246	8	8
 mixer2.bg	mixer2	bg	bg_mixer_wide_2	456	165	70	115
 mixer2.mute	mixer2	toggle	power_mix_on	459	169	17	14
 mixer2.meter	mixer2	meter	meter_14x14_2	507	169	14	14	map=0,1,1,1,2,2,2,3,3,4,4

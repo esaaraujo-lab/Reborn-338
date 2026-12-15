@@ -1263,7 +1263,7 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
         Err(v) => {
             web_sys::console::warn_1(
                 &format!(
-                    "OpenRB-338: ?skin={v}: not a skin (classic, classic-modern, modern, orb-303, grafite-premium, creme-premium), ignored"
+                    "OpenRB-338: ?skin={v}: not a skin (classic, classic-modern, modern, grafite-premium, creme-premium), ignored"
                 )
                 .into(),
             );
@@ -1272,7 +1272,7 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
             // Modern below; the box dismisses itself, no click needed
             let skin_error = format!(
                 "?skin={v} não é uma skin. Use ?skin=modern, ?skin=classic, \
-                 ?skin=classic-modern, ?skin=orb-303, ?skin=grafite-premium ou ?skin=creme-premium. Carregando a Modern."
+                 ?skin=classic-modern, ?skin=grafite-premium ou ?skin=creme-premium. Carregando a Modern."
             );
             show_error_banner(&skin_error);
             if let Some(w) = window() {

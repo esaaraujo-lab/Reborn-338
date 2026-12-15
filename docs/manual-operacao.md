@@ -20,12 +20,14 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
 - RBR 707: sampler por lane (single = Reborn 3-M4T1C).
 - Skins: Clássico (original, sem fileira 707); Clássico Modern e Moderno com
   303-1, 303-2, 808, 909 e 707 por último, abaixo do 909, FX/Mixer à direita.
-  A 707 é idêntica nas duas skins modernas, steps criam beats.
-- Temas (View): ORB 303 (face do fork ORB-338X/Minikod sobre nossa placa),
-  Grafite premium (grafite escovado, prata quente, âmbar) no rack Moderno
+  A 707 é idêntica nas duas skins modernas, steps criam beats. As fileiras
+  303 são a face ORB (fork ORB-338X/Minikod): na Clássica Modern sobre a
+  placa clássica, mesma cor de fundo; na Moderno larga, mantendo as cores
+  da identidade Modern. Não há tema ORB avulso.
+- Temas (View): Grafite premium (grafite escovado, prata quente, âmbar) no rack Moderno
   inteiro; Creme premium (marfim quente, bronze, vinho) ajusta só as duas
   fileiras 303, o resto do rack não muda; mesma geometria, 707 por último; na web,
-  `?skin=orb-303`, `?skin=grafite-premium` ou `?skin=creme-premium`.
+  `?skin=grafite-premium` ou `?skin=creme-premium`.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 

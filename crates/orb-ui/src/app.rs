@@ -1257,7 +1257,6 @@ impl App {
         let want = match self.theme() {
             crate::settings::Theme::Classic => crate::skin::svg::classic(),
             crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
-            crate::settings::Theme::Orb303 => crate::skin::svg::orb_303(),
             crate::settings::Theme::CremePremium => crate::skin::svg::creme_premium(),
             // Grafite is the Modern rack whole: like Modern, its skin
             // is set by `set_theme`/startup here, and the modular

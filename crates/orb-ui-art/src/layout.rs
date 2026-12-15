@@ -7,12 +7,14 @@
 use std::collections::HashMap;
 
 use crate::parts::{
-    BANK_Y, BLACK_303, CLEAR_Y_303, FG_PCF, FG_TR808, FLAGS_303, FLIP_X_909, GR_COLORS,
-    KEY_ROWS_303, KEY_X, KEY_X_303, KEY_Y, KEYCAP, KNOB_SWEEP, KNOB_X_303, KNOBS, KNOBS_909,
-    LEFT_X_303, LEGEND_808, LFO_DX_303, LFO_KNOB_CY_303, LFO_MODE_W, LFO_MODE_Y_303, LOGO_X,
-    LOGO_Y, NAMES_808, NAMES_909, PILL_W_303, PITCH_LED_Y_303, PITCH_Y_303, RNDM_X_303, SEAM,
-    STEP_LED_Y_303, UPPER_808, UPPER_CHIP_808, WAVE_X_303, WAVE_Y_303, WHITE_303, chip_909,
-    led_909, step_led_303,
+    BANK_Y, CLEAR_Y_303, FG_PCF, FG_TR808, FLIP_X_909, GR_COLORS, KEY_ROWS_303, KEY_X, KEY_Y,
+    KEYCAP, KNOB_SWEEP, KNOBS, KNOBS_909, LEGEND_808, LFO_KNOB_CY_303, LFO_MODE_W,
+    LFO_MODE_Y_303, LOGO_X, LOGO_Y, NAMES_808, NAMES_909, ORB_BLACK_303, ORB_FLAGS_303,
+    ORB_KEY_X_303, ORB_KNOB_X_303, ORB_LEFT_X_303, ORB_LFO_DX_303, ORB_RNDM_X_303,
+    ORB_STEP_LED_PITCH_303, ORB_STEP_LED_X_303, ORB_SUB_X_303, ORB_WAVE_X_303, PILL_W_303,
+    PITCH_LED_Y_303, PITCH_Y_303, SEAM, STEP_LED_Y_303, UPPER_808, UPPER_CHIP_808, WAVE_Y_303,
+    WHITE_303, chip_909,
+    led_909,
 };
 use crate::svg::{Part, Svg, defs_for, n};
 
@@ -435,7 +437,7 @@ fn tb303(b: &mut Builder, r: usize) {
         } else {
             "switch_wave_0"
         },
-        WAVE_X_303,
+        ORB_WAVE_X_303,
         WAVE_Y_303,
     );
     // The sub-oscillator's level: the LFO rows' small knob right of the waveform,
@@ -443,7 +445,7 @@ fn tb303(b: &mut Builder, r: usize) {
     b.knob(
         "sub",
         KNOB_LFO,
-        WAVE_X_303 + LFO_MODE_W + 2.0,
+        ORB_SUB_X_303,
         WAVE_Y_303 - 0.5,
         0.0,
     );
@@ -454,7 +456,7 @@ fn tb303(b: &mut Builder, r: usize) {
         .into_iter()
         .enumerate()
     {
-        b.knob(name, KNOB_303, KNOB_X_303[k], 9.0, vals[k]);
+        b.knob(name, KNOB_303, ORB_KNOB_X_303[k], 9.0, vals[k]);
     }
     // Each large knob's LFO: the RATE knob up left of it, under its label, the AMOUNT
     // knob down right of it, and the mode buttons under it.
@@ -463,12 +465,12 @@ fn tb303(b: &mut Builder, r: usize) {
         .into_iter()
         .enumerate()
     {
-        let cx = KNOB_X_303[k + 1] + KNOBS[KNOB_303].w / 2.0;
+        let cx = ORB_KNOB_X_303[k + 1] + KNOBS[KNOB_303].w / 2.0;
         b.knob_of(
             "lfoknob",
             &format!("{name}_lfo"),
             KNOB_LFO,
-            cx - LFO_DX_303 - half,
+            cx - ORB_LFO_DX_303 - half,
             LFO_KNOB_CY_303 - half,
             0.5,
         );
@@ -476,7 +478,7 @@ fn tb303(b: &mut Builder, r: usize) {
             "lfoknob",
             &format!("{name}_amt"),
             KNOB_LFO,
-            cx + LFO_DX_303 - half,
+            cx + ORB_LFO_DX_303 - half,
             LFO_KNOB_CY_303 - half,
             0.0,
         );
@@ -491,14 +493,17 @@ fn tb303(b: &mut Builder, r: usize) {
     // The step LEDs (instead of the edit step display and its arrows): a click
     // chooses the edit step; and the GENERATE menu's button, RNDM, right of them.
     for i in 0..16 {
-        let (x, y) = step_led_303(i);
+        let (x, y) = (
+            ORB_STEP_LED_X_303 + ORB_STEP_LED_PITCH_303 * (i % 8) as f32,
+            STEP_LED_Y_303 + 9.0 * (i / 8) as f32,
+        );
         b.part(&format!("stepled{}", i + 1), "stepled", "stepled_on", x, y);
     }
     b.part(
         "generate",
         "trigger",
         "btn_rndm_rest",
-        RNDM_X_303,
+        ORB_RNDM_X_303,
         STEP_LED_Y_303 + 1.0,
     );
     // Pitch mode and clear, centered in the band's left block.
@@ -506,27 +511,27 @@ fn tb303(b: &mut Builder, r: usize) {
         "pitch_led",
         "led",
         "led_8_off",
-        LEFT_X_303 - 4.0,
+        ORB_LEFT_X_303 - 4.0,
         PITCH_LED_Y_303,
     );
     b.part(
         "pitch_button",
         "trigger",
         "btn_pitch_rest",
-        LEFT_X_303 - PILL_W_303 / 2.0,
+        ORB_LEFT_X_303 - PILL_W_303 / 2.0,
         PITCH_Y_303,
     );
     b.part(
         "clear",
         "trigger",
         "btn_clear_rest",
-        LEFT_X_303 - PILL_W_303 / 2.0,
+        ORB_LEFT_X_303 - PILL_W_303 / 2.0,
         CLEAR_Y_303,
     );
     // The keys, in the rows of `KEY_ROWS_303`: each LED above its key.
     let [black_led_y, black_y, white_led_y, white_y] = KEY_ROWS_303;
     for (i, note) in WHITE_303.into_iter().enumerate() {
-        let x = KEY_X_303[i];
+        let x = ORB_KEY_X_303[i];
         b.part(
             &format!("key{note}"),
             "trigger",
@@ -537,7 +542,7 @@ fn tb303(b: &mut Builder, r: usize) {
         let led = if note == 0 { "led_8_on" } else { "led_8_off" };
         b.part(&format!("key{note}_led"), "led", led, x + 1.0, white_led_y);
     }
-    for (cx, note) in BLACK_303 {
+    for (cx, note) in ORB_BLACK_303 {
         // the part is whole pixels wide, the key centered in it
         let x = cx - 5.0;
         b.part(
@@ -558,7 +563,7 @@ fn tb303(b: &mut Builder, r: usize) {
     // The flags and note/rest (its LED lit = note) in one row, LEDs like the keys'.
     // The flag button is `accent_flag`: the accent knob already owns `tb303_N.accent`
     // (the engine's controller 7), so the two cannot share the id.
-    for (x, (name, led, lit)) in FLAGS_303.into_iter().zip([
+    for (x, (name, led, lit)) in ORB_FLAGS_303.into_iter().zip([
         ("down", "down_led", false),
         ("up", "up_led", false),
         ("accent_flag", "accent_led", true),
@@ -1841,7 +1846,7 @@ fn swap_303(cols: &mut Vec<String>) {
         ("pattern1.bg", "bg_pattern_1") | ("pattern2.bg", "bg_pattern_2") => {
             set(cols, "bg_pattern_303", "")
         }
-        ("tb303_1.bg", "bg_tb303") | ("tb303_2.bg", "bg_tb303") => set(cols, "bg_tb303_303", ""),
+        ("tb303_1.bg", "bg_tb303") | ("tb303_2.bg", "bg_tb303") => set(cols, "bg_tb303_orb_303", ""),
         ("mix303_1.bg", "bg_mix303") | ("mix303_2.bg", "bg_mix303") => {
             set(cols, "bg_mix303_303", "")
         }
@@ -1856,8 +1861,9 @@ fn swap_303(cols: &mut Vec<String>) {
             set(cols, &format!("mixlbl303_{rest}"), &params);
         }
         // the 303's body keeps its knobs, LFO, wave switch, step LEDs, piano keys
-        // and their LEDs, the RNDM / pitch / clear pills; its plate is the cream
-        // one now (the repoint above), not the industrial one. The pattern plates'
+        // and their LEDs, the RNDM / pitch / clear pills; its face is the ORB
+        // 303 face on the Modern cream plate (the repoint above), keeping the
+        // Modern identity colors. The pattern plates'
         // power and shuffle toggles and arrows, the MIX columns' LEDs, meter, pan
         // knob, fader, small knobs and C key
         _ if [
@@ -2257,7 +2263,7 @@ mod tests {
             "lcd909_0..9,lcd909_blank",
             "mixlbl909_dist",
             "bg_pattern_303",
-            "bg_tb303_303",
+            "bg_tb303_orb_303",
             "bg_mix303_303",
             "pat303_1_on",
             "bank303_A_on",
@@ -2282,9 +2288,9 @@ mod tests {
         ] {
             assert!(unified.contains(part), "{part} in the unified table");
         }
-        // the 303's body is the unified table's too: the cream plate, the same
-        // six big knobs, the same piano
-        for part in ["bg_tb303_303", "knob_303", "key_white_rest"] {
+        // the 303's body is the unified table's too: the ORB face on the
+        // Modern cream plate, the same six big knobs, the same piano
+        for part in ["bg_tb303_orb_303", "knob_303", "key_white_rest"] {
             assert!(unified.contains(part), "{part} in the unified table");
         }
     }

@@ -3141,7 +3141,6 @@ impl App {
                     ("Classic", Theme::Classic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
-                    ("ORB 303", Theme::Orb303),
                     ("Grafite premium", Theme::GrafitePremium),
                     ("Creme premium", Theme::CremePremium),
                 ] {
