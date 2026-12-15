@@ -158,3 +158,8 @@ respeita/adapta esse layout visual (moldura, cores, enquadramento
 landscape) SEM trocar nosso pattern/steps: mantemos nossas linhas
 303/303/808/909/707, steps clicáveis, kit bar e MIX/FX à direita —
 pattern da música nunca deforma por tema.
+
+Correção 23:20: nosso 303 foi copiado do ORB (OpenRB-338); o 303 do
+"Very modern" é levemente diferente (piano/EDIT STEP e coluna PATTERN
+em outra disposição). Tema mobile usa NOSSO 303 ORB como base — só
+moldura/cores/enquadramento vêm da referência, diferença declarada.
