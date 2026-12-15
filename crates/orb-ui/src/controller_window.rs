@@ -980,7 +980,7 @@ impl App {
                 }
             }
             Action::Import => {
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("Mapa de controladora", &["json"])
                     .pick_file()

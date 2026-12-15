@@ -208,7 +208,7 @@ pub fn box_text(message: &str, location: Option<&str>, log: &Result<PathBuf, Str
 /// `ORB_UI_NO_CRASH_DIALOG` turns the box off (tests, no desktop).
 pub fn fatal_box(title: &str, text: &str) {
     eprintln!("{title}: {text}");
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
     if !no_dialog() {
         let _ = rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
@@ -330,7 +330,7 @@ fn handle(version: &str, info: &PanicHookInfo) {
             "OpenRB-338: the crash log could not be saved: {e}"
         )),
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
     if !no_dialog() {
         let _ = rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)

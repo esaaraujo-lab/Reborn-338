@@ -245,6 +245,7 @@ fn ports_ui(
                             .filter(|b| b.source == name)
                             .cloned()
                             .collect();
+                        #[cfg(not(target_os = "android"))]
                         if let Some(path) = rfd::FileDialog::new()
                             .add_filter("Mapa MIDI do Reborn", &["rebornmap"])
                             .set_file_name(format!("{name}.rebornmap"))
@@ -259,6 +260,7 @@ fn ports_ui(
                 });
             });
         }
+        #[cfg(not(target_os = "android"))]
         if ui.button("Importar mapa…").clicked()
             && let Some(path) = rfd::FileDialog::new()
                 .add_filter("Mapa MIDI do Reborn", &["rebornmap"])
