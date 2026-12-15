@@ -110,6 +110,11 @@ erro só aparece depois de todas as tentativas. Os bytes sempre conferem com
 o hash do índice, venham de onde vierem. Se der 404 em tudo, a coleção mudou
 e recarregar a página resolve.
 
+**Regra de ouro — paridade em tudo, todos, no que couber** (Elton,
+15/12/2026): toda função, correção e janela igual em standalone, web,
+Live PA, plugins VST3 e APK Android onde couber; correção numa é correção
+em todas na mesma fase, com manual atualizado.
+
 ## 7. Masterização
 Onde: **Options > Masterização (Master)...** — janela centrada, presets
 no topo em "Preset de masterização" (Barramento de masterização).
