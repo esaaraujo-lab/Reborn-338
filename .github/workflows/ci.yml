@@ -183,11 +183,25 @@ jobs:
       # (STATUS_ILLEGAL_INSTRUCTION after "Allocation failed") building
       # orb-engine at opt-level 3 with default parallelism.
       - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
+        if: runner.os != 'Windows'
         shell: bash
         env:
           CARGO_BUILD_JOBS: "1"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
           CARGO_PROFILE_RELEASE_OPT_LEVEL: "0"
+      # Windows: opt-level 0 stack frames overflow the 1 MB main-thread
+      # stack when the validators scan editor classes (instant crash on
+      # all five bundles; Linux/macOS 8 MB stacks pass). Build the suite
+      # at opt-level 2, keeping only orb-engine (the rustc OOM crate) at
+      # opt-level 0 via the per-package profile override.
+      - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "1"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
+          CARGO_PROFILE_RELEASE_PACKAGE_ORB_ENGINE_OPT_LEVEL: "0"
       - run: scripts/validate-plugin.sh
         shell: bash
 
