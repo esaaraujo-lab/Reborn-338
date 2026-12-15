@@ -495,13 +495,7 @@ impl crate::app::App {
             self.radio_stop();
             return;
         }
-        if self.asks_to_save() {
-            self.fail(
-                "Modo Rádio não pôde começar: a música foi modificada. Salve ou descarte \
-                 as mudanças primeiro.",
-            );
-            return;
-        }
+        // radio ignores unsaved changes and always moves on (Elton, 15/12)
         self.radio.on = true;
         self.radio.prev = None;
         self.radio.loops = None;
@@ -551,13 +545,6 @@ impl crate::app::App {
     /// loop-end switch picks it. A modified song is kept, as at a loop end.
     pub fn radio_next(&mut self) {
         if !self.radio.on {
-            return;
-        }
-        if self.asks_to_save() {
-            self.fail(
-                "Modo Rádio manteve esta música: ela foi modificada. Salve, ou desligue e \
-                 ligue o Modo Rádio, para a próxima",
-            );
             return;
         }
         self.radio_pick();
@@ -1011,14 +998,8 @@ impl crate::app::App {
         {
             return;
         }
-        if self.asks_to_save() {
-            self.fail(
-                "Modo Rádio manteve esta música: ela foi modificada. Salve, ou desligue e \
-                 ligue o Modo Rádio, para a próxima",
-            );
-        } else {
-            self.radio_pick();
-        }
+        // always the next song, changes ignored (Elton, 15/12)
+        self.radio_pick();
     }
 
     /// Adopts a downloaded radio song: its mod is the downloaded file in the cache

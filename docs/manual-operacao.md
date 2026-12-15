@@ -24,10 +24,11 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   303 são a face ORB (fork ORB-338X/Minikod): na Clássica Modern sobre a
   placa clássica, mesma cor de fundo; na Moderno larga, mantendo as cores
   da identidade Modern. Não há tema ORB avulso.
-- Temas (View): Grafite premium (grafite escovado, prata quente, âmbar) e
-  Creme premium (bege quente inteiro, bronze, vinho), os dois no rack
-  Moderno inteiro; mesma geometria, 707 por último; na web,
-  `?skin=grafite-premium` ou `?skin=creme-premium`.
+- Temas (View): Moderno é o creme (bege quente inteiro, bronze, vinho)
+  padrão; Grafite premium (grafite escovado, prata quente, âmbar) é a
+  alternativa, os dois no rack inteiro; mesma geometria, 707 por
+  último; na web, `?skin=modern` ou `?skin=grafite-premium`
+  (`creme-premium` antigo cai no Moderno).
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 
@@ -38,6 +39,10 @@ original. Mods `.rbm` trocam samples e arte por música. Catálogo: 11.508 músi
 845 mods, rádio por estilo; mod que falha cai pra Standard e continua tocando.
 
 ## 4. Apps
+**Paridade (regra, Elton 15/12/2026):** toda função/correção vale, no
+que couber, em standalone, web, Live PA, plugin e APK — mesma lista,
+mesmo carregamento, mesmo rótulo; exceção só declarada (ex. web sem
+MIDI, plugin sem Save).
 ### Standalone (macOS/Windows/Linux)
 Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
 MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
@@ -81,7 +86,10 @@ slot (763 kits de 845 mods; 81 não jogáveis fora); o índice
 ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
 masterizado por voz (processado em memória; arquivo original intacto,
 303 fora). Índice novo chega sozinho; offline vale o cache e, sem
-índice, o kit cru toca com o status dizendo.
+índice, o kit cru toca com o status dizendo. Vale igual em todas as
+versões — standalone, web, Live PA, plugin e APK: catálogo completo
+carrega na abertura, kit ausente baixa em segundo plano e a carga
+masterizada nunca trava a tela.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.
@@ -95,6 +103,8 @@ a seleção é manual (VST3 não revela o dispositivo) e o mapa vai embutido no
 estado. Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
 
 ## 7. Masterização
+Onde: **Options > Masterização (Master)...** — janela centrada, presets
+no topo em "Preset de masterização" (Barramento de masterização).
 **38 presets por estilo** calibrados medindo músicas/mods/kits: cadeia completa
 (EQ → glue → multibanda → saturação → clip → imager → limiter true-peak), ganho
 de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streaming,

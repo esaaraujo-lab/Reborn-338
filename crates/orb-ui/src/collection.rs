@@ -590,25 +590,17 @@ impl Index {
     pub fn song_style_counts(&self) -> Vec<(String, usize)> {
         let mut out: Vec<(String, usize)> = Vec::new();
         for s in &self.songs {
-            if s.error.is_some() {
-                continue;
-            }
+            if s.error.is_some() { continue; }
             let Some(style) = &s.style else { continue };
-            if let Some((_, n)) = out.iter_mut().find(|(x, _)| x == style) {
-                *n += 1;
-            } else {
-                out.push((style.clone(), 1));
-            }
+            if let Some((_, n)) = out.iter_mut().find(|(x, _)| x == style) { *n += 1; }
+            else { out.push((style.clone(), 1)); }
         }
         out
     }
 
     /// Its readable songs of `style`, in index order.
     pub fn songs_of_style(&self, style: &str) -> Vec<&Song> {
-        self.songs
-            .iter()
-            .filter(|s| s.error.is_none() && s.style.as_deref() == Some(style))
-            .collect()
+        self.songs.iter().filter(|s| s.error.is_none() && s.style.as_deref() == Some(style)).collect()
     }
 
     /// Whether the radio must not reach `song`: Elton's own collection (his order of

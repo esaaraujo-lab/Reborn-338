@@ -305,7 +305,9 @@ impl ModEntry {
         let pick = self
             .variants
             .iter()
-            .find(|v| Some(v.file_name().as_str()) == preferred && mods::playable(&v.path))
+            .find(|v| {
+                Some(v.file_name().as_str()) == preferred && mods::playable(&v.path)
+            })
             .or_else(|| self.variants.iter().find(|v| mods::playable(&v.path)))
             .or(self.variants.first());
         if let Some(v) = pick {
@@ -701,7 +703,6 @@ impl App {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    #[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
     fn start_mods_refresh(&mut self, reported: bool, before: Vec<PathBuf>) -> bool {
         let settings = self.settings.clone();
         let (tx, rx) = std::sync::mpsc::channel();
@@ -868,7 +869,8 @@ impl App {
             let pick = paths
                 .iter()
                 .find(|p| {
-                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)) && mods::playable(p)
+                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
+                        && mods::playable(p)
                 })
                 .or_else(|| paths.iter().find(|p| mods::playable(p)))
                 .or(paths.first());
@@ -2008,7 +2010,7 @@ impl App {
         if kit == self.doc.kit && name == self.doc.mod_name {
             return;
         }
-        #[cfg(target_os = "android")]
+        #[cfg(not(target_arch = "wasm32"))]
         if !self.is_plugin()
             && self.apply_drum_kits_async(
                 [kit.clone(), kit.clone()],
@@ -2121,8 +2123,8 @@ impl App {
             self.web_load_then(path, crate::web::Picked::DrumKit(machine, name.to_string()));
             return;
         }
-        #[cfg(target_os = "android")]
-        if !self.is_plugin() {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
             let mut kits = self.doc.kits.clone();
             kits[machine] = Kit::Standard;
             let mut names = self.doc.kit_names.clone();
@@ -2219,17 +2221,18 @@ impl App {
         }
     }
 
-    /// Android: the same assignment, resolved/composed/mastered off the
-    /// UI thread. Desktop/web/plugin keep the synchronous path.
+    /// Native (standalone, Live PA, plugin editor, Android): the same
+    /// assignment, resolved/composed/mastered off the UI thread, so
+    /// choosing a mod kit never freezes the window (Elton, 15/12).
+    /// The web keeps its lazy-fetch queue.
     pub(crate) fn apply_drum_kits_maybe_async(
         &mut self,
         kits: [Kit; 2],
         names: [String; 2],
         changed: Option<usize>,
     ) {
-        #[cfg(target_os = "android")]
-        if !self.is_plugin()
-            && self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None)
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None)
         {
             return;
         }
@@ -2237,7 +2240,6 @@ impl App {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    #[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
     fn apply_drum_kits_async(
         &mut self,
         kits: [Kit; 2],
@@ -3569,8 +3571,7 @@ impl App {
             {
                 *cmd = Some(Cmd::OpenCollection);
             }
-            if !plugin
-                && cfg!(not(target_arch = "wasm32"))
+            if !plugin && cfg!(not(target_arch = "wasm32"))
                 && item(ui, "Baixar músicas por estilo...", None)
             {
                 *cmd = Some(Cmd::DownloadSongsByStyle);
@@ -3707,7 +3708,6 @@ impl App {
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
                     ("Grafite premium", Theme::GrafitePremium),
-                    ("Creme premium", Theme::CremePremium),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));
@@ -3864,7 +3864,14 @@ impl App {
             // instead (task-300) — and the Master window too: its master is the plugin's
             // output (best-of-three P0-7/P0-8)
             if plugin {
-                if item(ui, "Master...", None) {
+                if item(
+                    ui,
+                    match crate::locale::device_language() {
+                        crate::locale::Language::Portuguese => "Masterização (Master)...",
+                        crate::locale::Language::English => "Mastering (Master)...",
+                    },
+                    None,
+                ) {
                     *cmd = Some(Cmd::Master);
                 }
                 if let Some(settings) = self.embed().and_then(|e| e.live_midi()) {
@@ -3895,7 +3902,14 @@ impl App {
             // the Master Rack's window: the bitcrusher and the peak meters (best-of-three
             // P0-7/P0-8). Every app has it, the plugin's editor too: its master is the
             // plugin's output.
-            if item(ui, "Master...", None) {
+            if item(
+                    ui,
+                    match crate::locale::device_language() {
+                        crate::locale::Language::Portuguese => "Masterização (Master)...",
+                        crate::locale::Language::English => "Mastering (Master)...",
+                    },
+                    None,
+                ) {
                 *cmd = Some(Cmd::Master);
             }
             // MIDI (the standalone app only, task-188/184): three live toggles. The port and

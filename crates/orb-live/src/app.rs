@@ -1311,8 +1311,15 @@ impl LiveApp {
         }
         let mut open = true;
         let mut picked: Option<CatalogSong> = None;
+        let screen = ctx.content_rect();
         egui::Window::new(format!("Abrir da coleção — Instância {}", id.name()))
             .open(&mut open)
+            .collapsible(false)
+            .constrain(true)
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(screen.center())
+            .max_width((screen.width() - 16.0).clamp(200.0, 560.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             .default_width(460.0)
             .show(ctx, |ui| {
                 if let Some(err) = &self.catalog_error {
@@ -1575,8 +1582,15 @@ impl LiveApp {
         };
         let mut open = true;
         let mut action = "";
+        let screen = ctx.content_rect();
         egui::Window::new(format!("Gerar mapa automático — {}", generator.source))
             .open(&mut open)
+            .collapsible(false)
+            .constrain(true)
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(screen.center())
+            .max_width((screen.width() - 16.0).max(200.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             .show(ctx, |ui| {
                 ui.label(format!(
                     "Passo {} de {} · {} controles capturados",

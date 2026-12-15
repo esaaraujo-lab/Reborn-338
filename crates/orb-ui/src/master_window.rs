@@ -207,15 +207,21 @@ impl App {
         let meters = snapshot.map(|s| (s.master_peak, s.channel_peak));
         let lufs = snapshot.map(|s| s.lufs);
         let screen = ctx.content_rect();
-        egui::Window::new("Master")
+        egui::Window::new(match crate::locale::device_language() {
+                crate::locale::Language::Portuguese => "Masterização (Master)",
+                crate::locale::Language::English => "Mastering (Master)",
+            })
             .id(master_window_id(self.master_serial))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(screen.center())
-            .max_width(screen.width() - 2.0 * DIALOG_MARGIN)
+            .constrain(true)
+            .max_width((screen.width() - 2.0 * DIALOG_MARGIN).clamp(200.0, 620.0))
+            .max_height((screen.height() - 2.0 * DIALOG_MARGIN).max(200.0))
             .show(ctx, |ui| {
+                ui.set_max_width((screen.width() - 2.0 * DIALOG_MARGIN - 24.0).clamp(176.0, 596.0));
                 egui::ScrollArea::vertical()
                     .auto_shrink([true, true])
                     .max_height((screen.height() - 2.0 * DIALOG_MARGIN - 50.0).max(60.0))
@@ -339,7 +345,10 @@ impl App {
                         // some da lista
                         let remote = crate::preset_library::remote_presets();
                         ui.horizontal(|ui| {
-                            ui.label("Predefinição");
+                            ui.label(match crate::locale::device_language() {
+                                crate::locale::Language::Portuguese => "Preset de masterização",
+                                crate::locale::Language::English => "Mastering preset",
+                            });
                             egui::ComboBox::from_id_salt("master_preset")
                                 .selected_text(shown)
                                 .show_ui(ui, |ui| {

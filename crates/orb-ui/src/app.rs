@@ -389,20 +389,6 @@ pub struct App {
     /// Whether the window draws the menu bar (the window of OpenRB-338 does; the headless tests
     /// of the panel at 1:1 do not).
     pub menu: bool,
-    /// Touch pan/zoom of the whole panel (Android native): pinch 1x-4x,
-    /// two-finger drag, double-tap the background back to the framed panel.
-    /// Design after KazMace/afterbirth-km41 (GPL-3.0), adapted to our skins.
-    pub pan_zoom: bool,
-    pub(crate) pan: Vec2,
-    pub(crate) zoom: Option<f32>,
-    /// The focused row's own pan/zoom on touch, so entering focus does
-    /// not disturb the rack's framing (and vice versa).
-    pub(crate) focus_pan: Vec2,
-    pub(crate) focus_zoom: Option<f32>,
-    /// Last orientation the touch view framed: rotating the phone
-    /// re-frames to cover instead of keeping the other orientation's zoom.
-    pub(crate) pan_zoom_landscape: Option<bool>,
-    pub(crate) pinching: bool,
     pub(crate) prompt: Option<Then>,
     /// The question of Edit > Initialize Song from Pattern Mode is open
     /// ([`App::init_song_ui`]).
@@ -701,13 +687,6 @@ impl App {
             edit_items: Vec::new(),
             key_mode: KeyMode::default(),
             menu: false,
-            pan_zoom: false,
-            pan: Vec2::ZERO,
-            zoom: None,
-            focus_pan: Vec2::ZERO,
-            focus_zoom: None,
-            pan_zoom_landscape: None,
-            pinching: false,
             prompt: None,
             confirm_init: false,
             prompt_rect: None,
@@ -1119,8 +1098,7 @@ impl App {
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
         let parts = match self.theme() {
             crate::settings::Theme::GrafitePremium => crate::skin::svg::grafite_parts(),
-            crate::settings::Theme::CremePremium => crate::skin::svg::creme_parts(),
-            _ => crate::art::PartSet::embedded().clone(),
+            _ => crate::skin::svg::creme_parts(),
         };
         if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(layout.rows, parts) {
             self.panel.ensure_controls(&skin.layout().controls);
@@ -1179,103 +1157,6 @@ impl App {
     /// left of their rack places (`embed::plugin_ui`).
     pub(crate) fn single_transport(&self) -> bool {
         self.focus_pinned && self.focus.is_some() && self.is_plugin()
-    }
-
-    /// Cover zoom for touch (Android): the multiple of the fit scale at
-    /// which the panel fills the whole area edge to edge, cropping only
-    /// the overflow axis. Same scale on both axes, so the panel never
-    /// deforms; the cropped part is reached by panning. This is how the
-    /// ReBirth iPhone app resolved a square rack on a tall/wide phone:
-    /// a scalable interface, double-tap a device to zoom in, pinch and
-    /// two-finger drag to move (Engadget/RA reviews of ReBirth 1.1 iOS).
-    fn cover_times(avail: Rect, size: Vec2, fit_scale: f32) -> f32 {
-        ((avail.width() / size.x).max(avail.height() / size.y) / fit_scale).max(1.0)
-    }
-
-    /// Pan (in panel units) that centers the crop window on the panel.
-    fn centered_pan(avail: Rect, size: Vec2, scale: f32) -> Vec2 {
-        ((size - avail.size() / scale) / 2.0).max(Vec2::ZERO)
-    }
-
-    /// The touch view (Android): opens covering the whole screen in
-    /// portrait and landscape alike (Elton's test 15/12: framing the
-    /// whole square rack left empty desk above/below in portrait and
-    /// on the sides in landscape). Pinch out to the whole rack, pinch
-    /// in further, drag the plate or two fingers to pan the crop,
-    /// double-tap the background toggles cover <-> whole rack.
-    /// Rotating the phone re-frames to cover. `focus` keeps its own
-    /// pan/zoom and never toggles on double-tap (that leaves focus).
-    /// After KazMace/afterbirth-km41's touch controls (GPL-3.0).
-    fn pan_zoom_view(
-        &mut self,
-        ui: &mut Ui,
-        avail: Rect,
-        ppp: f32,
-        size: Vec2,
-        focus: bool,
-        allow_double: bool,
-    ) -> View {
-        let fit = View::fit_size_margined(avail, ppp, size);
-        let cover = Self::cover_times(avail, size, fit.scale);
-        let zoom_max = (cover * 2.0).max(4.0);
-        let landscape = avail.width() > avail.height();
-        if self.pan_zoom_landscape != Some(landscape) {
-            self.pan_zoom_landscape = Some(landscape);
-            self.zoom = None;
-            self.focus_zoom = None;
-        }
-        let (pan, zoom) = if focus {
-            (&mut self.focus_pan, &mut self.focus_zoom)
-        } else {
-            (&mut self.pan, &mut self.zoom)
-        };
-        if zoom.is_none() {
-            // open covering the screen, crop centered on the panel
-            *zoom = Some(cover);
-            *pan = Self::centered_pan(avail, size, fit.scale * cover);
-        }
-        let bg = ui.interact(
-            avail,
-            egui::Id::unique(if focus { "focus_pan" } else { "panel_pan" }),
-            egui::Sense::click_and_drag(),
-        );
-        let (touch, any_touches) = ui.input(|i| (i.multi_touch(), i.any_touches()));
-        self.pinching = touch.is_some() || (self.pinching && any_touches);
-        let old = zoom.unwrap_or(cover);
-        let slack = |s: f32| ((avail.size() - size * s) / 2.0).max(Vec2::ZERO);
-        let old_scale = fit.scale * old;
-        let old_origin = avail.min + slack(old_scale) - *pan * old_scale;
-        let mut times = old;
-        let mut anchor = None;
-        if let Some(t) = &touch {
-            times = (old * t.zoom_delta).clamp(1.0, zoom_max);
-            anchor = Some(t.center_pos);
-        } else if allow_double && bg.double_clicked() {
-            times = if old > cover * 0.99 { 1.0 } else { cover };
-            anchor = bg.interact_pointer_pos();
-        }
-        if times != old {
-            *zoom = Some(times);
-        }
-        if times <= 1.0 {
-            *pan = Vec2::ZERO;
-            return fit;
-        }
-        let scale = fit.scale * times;
-        if let Some(a) = anchor {
-            let q = (a - old_origin) / old_scale;
-            *pan = (avail.min + slack(scale) - (a - q * scale)) / scale;
-        }
-        if let Some(t) = &touch {
-            *pan -= t.translation_delta / scale;
-        } else if bg.dragged() && !self.pinching {
-            *pan -= bg.drag_delta() / scale;
-        }
-        *pan = pan.clamp(Vec2::ZERO, (size - avail.size() / scale).max(Vec2::ZERO));
-        View {
-            origin: (avail.min + slack(scale) - *pan * scale).round_to_pixels(ppp),
-            scale,
-        }
     }
 
     /// The focus mode's double-click: in the rack, a double-click on a row's plate opens
@@ -1338,9 +1219,6 @@ impl App {
             && self.focus_skin(skin, r).is_some()
         {
             self.focus = Some(r);
-            // enter focus covering the screen again, not at the zoom
-            // the last focus visit ended with
-            self.focus_zoom = None;
         }
     }
 
@@ -1885,7 +1763,7 @@ impl App {
     }
 
     /// The native LOAD: the file dialog, then the decode worker.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
+    #[cfg(not(target_arch = "wasm32"))]
     fn studio_load_native(&mut self, lane: usize) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter(
@@ -2309,37 +2187,6 @@ mod frame_stats_tests {
             lines[0],
             "frame stats: 30.5 frames/s, 2.00 ms CPU per frame"
         );
-    }
-}
-
-#[cfg(test)]
-mod cover_tests {
-    use super::{App, Pos2, Rect, Vec2, View};
-
-    #[test]
-    fn cover_fills_portrait_and_landscape_without_deforming() {
-        // the square-ish Classic Modern rack on a tall and a wide phone:
-        // fit left empty desk in both (Elton's prints, 15/12)
-        let size = Vec2::new(624.0, 625.0);
-        for avail in [
-            Rect::from_min_size(Pos2::ZERO, Vec2::new(360.0, 780.0)),
-            Rect::from_min_size(Pos2::ZERO, Vec2::new(780.0, 360.0)),
-        ] {
-            let fit = View::fit_size_margined(avail, 2.0, size);
-            let cover = App::cover_times(avail, size, fit.scale);
-            let scale = fit.scale * cover;
-            // one scale both axes: fills the short axis exactly and
-            // overflows only the long one, which panning reaches
-            assert!(
-                (size.x * scale - avail.width()).abs() < 1.0
-                    || (size.y * scale - avail.height()).abs() < 1.0
-            );
-            assert!(size.x * scale >= avail.width() - 1.0);
-            assert!(size.y * scale >= avail.height() - 1.0);
-            let pan = App::centered_pan(avail, size, scale);
-            let max = (size - avail.size() / scale).max(Vec2::ZERO);
-            assert!(pan.x >= 0.0 && pan.x <= max.x && pan.y >= 0.0 && pan.y <= max.y);
-        }
     }
 }
 
@@ -2901,23 +2748,9 @@ impl App {
         self.midi_out_status_refresh();
         // the panel takes the window below the menu bar; status and
         // banner float over it and reserve nothing (`rack_areas`)
-        // Android focus (Elton 15/12): landscape + focused instrument
-        // fills the screen, no top menu over it. Back (button/gesture,
-        // delivered as Escape/BrowserBack) or double-tap leaves focus.
-        let content = ui.ctx().content_rect();
-        if self.pan_zoom
-            && self.focus.is_some()
-            && ui.input(|i| {
-                i.key_pressed(egui::Key::Escape) || i.key_pressed(egui::Key::BrowserBack)
-            })
-        {
-            self.focus = None;
-        }
-        let focus_full =
-            self.pan_zoom && self.focus.is_some() && content.width() > content.height();
         let (avail, area) = rack_areas(
-            content,
-            self.menu && !focus_full,
+            ui.ctx().content_rect(),
+            self.menu,
             self.is_plugin(),
             self.status.is_some(),
             self.error_open(),
@@ -2948,12 +2781,8 @@ impl App {
         // the rack keeps the desk margin around the panel ([`PANEL_MARGIN`]),
         // so no row touches the window's edge; the plugin's area already
         // carries the host window's margins (`embed::panel_area`)
-        let was_focus = self.focus.is_some();
         let view = if self.is_plugin() {
             View::fit_size(area, ppp, layout.size)
-        } else if self.pan_zoom && !was_focus {
-            // touch: cover the whole screen, crop panned (no deform)
-            self.pan_zoom_view(ui, area, ppp, layout.size, false, true)
         } else {
             View::fit_size_margined(area, ppp, layout.size)
         };
@@ -2981,35 +2810,18 @@ impl App {
                     // filling the area edge to edge and cutting its right column;
                     // a single-machine plugin keeps only [`SINGLE_MARGIN`], its
                     // window being sized for exactly that desk
-                    if focus_full {
-                        // instrument covers the whole landscape screen,
-                        // nothing over it; the cropped sides are reached
-                        // by dragging/pinching, never by deforming
-                        self.pan_zoom_view(ui, area, ppp, layout.size, true, false)
-                    } else {
-                        View::fit_size(
-                            area.shrink(if self.single_transport() {
-                                SINGLE_MARGIN
-                            } else {
-                                FOCUS_MARGIN
-                            }),
-                            ppp,
-                            layout.size,
-                        )
-                    },
+                    View::fit_size(
+                        area.shrink(if self.single_transport() {
+                            SINGLE_MARGIN
+                        } else {
+                            FOCUS_MARGIN
+                        }),
+                        ppp,
+                        layout.size,
+                    ),
                 )
             }
-            None => {
-                // focus just closed by double-tap/back: back to the
-                // rack's cover framing this same frame (the double-tap
-                // that closed focus must not also toggle the zoom)
-                let view = if self.pan_zoom && was_focus && !self.is_plugin() {
-                    self.pan_zoom_view(ui, area, ppp, layout.size, false, false)
-                } else {
-                    view
-                };
-                (skin.clone(), layout, view)
-            }
+            None => (skin.clone(), layout, view),
         };
         let now = ui.input(|i| i.time);
         self.track_resize(ui.ctx(), view.scale * ppp, now);
@@ -3170,7 +2982,7 @@ impl App {
         // bar, never over the module (the module is centered; the button sits in the
         // desk above it). Not while the focus is pinned on a single-machine
         // plugin's row: there is no rack to go back to.
-        if self.focus.is_some() && !self.focus_pinned && !focus_full {
+        if self.focus.is_some() && !self.focus_pinned {
             let rect =
                 Rect::from_min_size(avail.min + Vec2::new(12.0, 12.0), Vec2::new(96.0, 28.0));
             self.focus_back = Some(rect);
@@ -3274,7 +3086,7 @@ impl App {
         let ctx = ui.ctx().clone();
         // o banner de erro: não-modal, não bloqueia nada fora dele
         self.error_banner_ui(&ctx);
-        if self.menu && !focus_full {
+        if self.menu {
             self.menu_bar(ui);
         }
         self.browse(&ctx);

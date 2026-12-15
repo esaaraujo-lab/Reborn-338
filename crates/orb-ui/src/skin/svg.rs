@@ -780,11 +780,13 @@ pub const CLASSIC_TSV: &str = include_str!("../../../../assets/ui/classic.tsv");
 /// 661 high, the FX column one module per row).
 pub const CLASSIC_MODERN_TSV: &str = include_str!("../../../../assets/ui/classic-modern.tsv");
 
-/// The modern skin: `assets/ui/layout.tsv` and the embedded parts.
+/// The modern skin: `assets/ui/layout.tsv` in the cream/beige
+/// whole-rack finish (Elton, 15/12/2026: Modern IS the cream;
+/// Grafite premium is the alternative, no separate Creme theme).
 pub fn modern() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
-        let skin = SvgSkin::new(crate::layout::LAYOUT_TSV, PartSet::embedded().clone());
+        let skin = SvgSkin::new(crate::layout::LAYOUT_TSV, creme_parts());
         Arc::new(skin.expect("the modern skin's layout.tsv"))
     })
     .clone()
@@ -828,6 +830,12 @@ fn grafite_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
         return [v as u8, (v * 1.01) as u8, (v * 1.07) as u8];
     }
     if spread > 42 {
+        return rgb;
+    }
+    // near-black stays near-black: display frames/faces (#0a0a0a,
+    // #1c0505) inverted to light made tempo/bar/loop illegible on
+    // graphite (Elton, 15/12/2026); labels (#1a1a1a) still invert
+    if lum < 0.06 {
         return rgb;
     }
     let v = 20.0 + (1.0 - lum).powf(1.25) * 212.0;

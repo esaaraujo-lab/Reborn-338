@@ -2486,7 +2486,7 @@ impl crate::app::App {
     pub fn web_open_random(&mut self) -> bool {
         match self.web_random_pick() {
             Some(p) => {
-                self.web_open_song(&p);
+                self.web_fetch_and_open(&p);
                 true
             }
             None => false,
@@ -2615,7 +2615,7 @@ impl crate::app::App {
         if let Some(p) = self.web_random_pick() {
             self.web_radio.picked = Some((self.doc_serial, js_sys::Date::now()));
             self.web_radio.play_due = true;
-            self.web_open_song(&p);
+            self.web_fetch_and_open(&p);
         }
     }
 
@@ -2695,16 +2695,12 @@ impl crate::app::App {
         {
             return;
         }
-        if self.asks_to_save() {
-            self.fail(
-                "Modo Rádio manteve esta música: ela foi modificada. Salve, ou desligue e \
-                 ligue o Modo Rádio, para a próxima",
-            );
-        } else if let Some(p) = self.web_random_pick() {
+        // always the next song, changes ignored (Elton, 15/12)
+        if let Some(p) = self.web_random_pick() {
             let r = &mut self.web_radio;
             r.picked = Some((serial, now));
             r.play_due = true;
-            self.web_open_song(&p);
+            self.web_fetch_and_open(&p);
         }
     }
 
@@ -3234,9 +3230,16 @@ impl crate::app::App {
         }
         let mut open = true;
         let mut act: Option<bool> = None; // true=direct, false=contribution
+        let screen = ctx.content_rect();
         egui::Window::new("Salvar no GitHub")
             .open(&mut open)
+            .collapsible(false)
             .resizable(false)
+            .constrain(true)
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(screen.center())
+            .max_width((screen.width() - 16.0).max(200.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             .show(ctx, |ui| {
                 ui.label("Token pessoal: no seu repo, fine-grained (Contents). Para contribuir via PR em repo público, classic com public_repo (limitação do GitHub). Só vai para api.github.com.");
                 ui.horizontal(|ui| { ui.label("Token:"); ui.add(egui::TextEdit::singleline(&mut self.github_form.token).password(true)); });

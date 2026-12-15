@@ -8,11 +8,13 @@ use std::collections::HashMap;
 
 use crate::parts::{
     BANK_Y, CLEAR_Y_303, FG_PCF, FG_TR808, FLIP_X_909, GR_COLORS, KEY_ROWS_303, KEY_X, KEY_Y,
-    KEYCAP, KNOB_SWEEP, KNOBS, KNOBS_909, LEGEND_808, LFO_KNOB_CY_303, LFO_MODE_W, LFO_MODE_Y_303,
-    LOGO_X, LOGO_Y, NAMES_808, NAMES_909, ORB_BLACK_303, ORB_FLAGS_303, ORB_KEY_X_303,
-    ORB_KNOB_X_303, ORB_LEFT_X_303, ORB_LFO_DX_303, ORB_RNDM_X_303, ORB_STEP_LED_PITCH_303,
-    ORB_STEP_LED_X_303, ORB_SUB_X_303, ORB_WAVE_X_303, PILL_W_303, PITCH_LED_Y_303, PITCH_Y_303,
-    SEAM, STEP_LED_Y_303, UPPER_808, UPPER_CHIP_808, WAVE_Y_303, WHITE_303, chip_909, led_909,
+    KEYCAP, KNOB_SWEEP, KNOBS, KNOBS_909, LEGEND_808, LFO_KNOB_CY_303, LFO_MODE_W,
+    LFO_MODE_Y_303, LOGO_X, LOGO_Y, NAMES_808, NAMES_909, ORB_BLACK_303, ORB_FLAGS_303,
+    ORB_KEY_X_303, ORB_KNOB_X_303, ORB_LEFT_X_303, ORB_LFO_DX_303, ORB_RNDM_X_303,
+    ORB_STEP_LED_PITCH_303, ORB_STEP_LED_X_303, ORB_SUB_X_303, ORB_WAVE_X_303, PILL_W_303,
+    PITCH_LED_Y_303, PITCH_Y_303, SEAM, STEP_LED_Y_303, UPPER_808, UPPER_CHIP_808, WAVE_Y_303,
+    WHITE_303, chip_909,
+    led_909,
 };
 use crate::svg::{Part, Svg, defs_for, n};
 
@@ -440,7 +442,13 @@ fn tb303(b: &mut Builder, r: usize) {
     );
     // The sub-oscillator's level: the LFO rows' small knob right of the waveform,
     // level with it
-    b.knob("sub", KNOB_LFO, ORB_SUB_X_303, WAVE_Y_303 - 0.5, 0.0);
+    b.knob(
+        "sub",
+        KNOB_LFO,
+        ORB_SUB_X_303,
+        WAVE_Y_303 - 0.5,
+        0.0,
+    );
     // TUNE over the waveform in its column; the other five spread along the paper
     let tune = if first { 0.42 } else { 0.5 };
     let vals = [tune, 0.35, 0.6, 0.45, 0.4, 0.55];
@@ -1839,7 +1847,9 @@ fn swap_303(cols: &mut Vec<String>) {
             set(cols, "bg_pattern_303", "")
         }
         ("tb303_1.bg", "bg_tb303") | ("tb303_2.bg", "bg_tb303") => {
-            set(cols, "bg_tb303_orb_303", "")
+            set(cols, "bg_tb303_orb_303", "");
+            // the ORB face ends at the MIX column (x=538), not under it
+            cols[6] = "448".to_string();
         }
         ("mix303_1.bg", "bg_mix303") | ("mix303_2.bg", "bg_mix303") => {
             set(cols, "bg_mix303_303", "")
@@ -2199,7 +2209,11 @@ mod tests {
             };
             if let Some(set) = set {
                 assert_eq!(mc[..3], vc[..3], "{m} vs {v}");
-                assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
+                if mc[0].starts_with("tb303") && mc[0].ends_with(".bg") {
+                    assert_eq!(vc[6], "448", "{m} vs {v}");
+                } else {
+                    assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
+                }
                 if mc[3] != vc[3] {
                     swapped[set] += 1;
                 }
@@ -2329,5 +2343,22 @@ mod tests {
         assert_eq!(ROW_TOP, 165.0);
         assert_eq!(ROW_COUNT, 5);
         assert_eq!(ROW_H, 115.0);
+    }
+    /// Anti-overflow gate (Elton, 15/12/2026, 303 buttons over the
+    /// FX/Mixer column): no 303 control crosses into the MIX column
+    /// (x=538) and nothing leaves the panel.
+    #[test]
+    fn no_control_overflows_its_column_or_the_panel() {
+        let parts = crate::parts::all_parts();
+        let l = layout(&parts);
+        for line in tsv_unified(&parts, &l).lines().skip(1) {
+            let c: Vec<&str> = line.split('\t').collect();
+            if c.len() < 8 { continue; }
+            let (x, w): (f32, f32) = (c[4].parse().unwrap(), c[6].parse().unwrap());
+            assert!(x >= 0.0 && x + w <= 624.5, "{} ends at {}", c[0], x + w);
+            if c[1].starts_with("tb303") {
+                assert!(x + w <= 538.5, "{} crosses MIX column: ends {}", c[0], x + w);
+            }
+        }
     }
 }
