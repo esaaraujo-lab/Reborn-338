@@ -598,10 +598,17 @@ impl crate::app::App {
     /// (the built-in kit when the song names it, or the Mods folder's when the song
     /// has no mod in the collection). The status line says what is playing.
     fn adopt_radio(&mut self, ready: ReadySong) {
-        let Ok(opened) = crate::session::open_bytes(&ready.song, &ready.path) else {
-            self.radio.picked = None;
-            self.radio.play_due = false;
-            return;
+        let opened = match crate::session::open_bytes(&ready.song, &ready.path) {
+            Ok(opened) => opened,
+            Err(e) => {
+                // never silent: the message says what was received
+                // (`session::describe_received`); the next loop end picks
+                // another song
+                self.fail(e);
+                self.radio.picked = None;
+                self.radio.play_due = false;
+                return;
+            }
         };
         let title = opened.source.usri.window_title.clone();
         let title = if title.is_empty() {

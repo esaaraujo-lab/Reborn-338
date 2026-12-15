@@ -633,7 +633,7 @@ fn input(kind: Pick) -> Result<web_sys::HtmlInputElement, String> {
         .set_property("display", "none")
         .map_err(js_text)?;
     match kind {
-        Pick::Song => input.set_accept(".rbs"),
+        Pick::Song => input.set_accept(".rbs,.rbse"),
         Pick::Mod => input.set_accept(".rbm"),
         Pick::ModsFolder => {
             input.set_multiple(true);
@@ -648,13 +648,21 @@ fn input(kind: Pick) -> Result<web_sys::HtmlInputElement, String> {
             return;
         };
         let files: Vec<web_sys::File> = (0..files.length()).filter_map(|i| files.get(i)).collect();
-        // the same file picked again must fire `change` again
-        target.set_value("");
         if files.is_empty() {
+            // the same file picked again must fire `change` again
+            target.set_value("");
             return;
         }
+        // The input is cleared only after the read: clearing it first can
+        // invalidate the picked file's handle on Android Chrome (a
+        // content-provider backed file), and the read then lands empty —
+        // a valid song refused as "not RB40/RBSE at offset 0" (Elton,
+        // 14/12: Terracotta.rbs with the radio on).
+        let target = target.clone();
         wasm_bindgen_futures::spawn_local(async move {
-            picked(read_picked(kind, files).await.unwrap_or_else(Picked::Error));
+            let r = read_picked(kind, files).await;
+            target.set_value("");
+            picked(r.unwrap_or_else(Picked::Error));
         });
     });
     input.set_onchange(Some(on_change.as_ref().unchecked_ref()));
@@ -672,6 +680,28 @@ async fn bytes_of(f: &web_sys::File) -> Result<Vec<u8>, String> {
         .await
         .map_err(|e| format!("{}: não consegui ler: {}", f.name(), js_text(e)))?;
     Ok(js_sys::Uint8Array::new(&buf).to_vec())
+}
+
+/// The bytes of a picked file, checked against the size the browser
+/// reported for it: a short or empty read (an invalidated handle, a file
+/// that changed under the picker) is retried once, and a read that still
+/// disagrees is an error naming both sizes — never bytes that later fail
+/// as an invalid song/mod/sample (Terracotta.rbs, 14/12).
+async fn bytes_of_checked(f: &web_sys::File) -> Result<Vec<u8>, String> {
+    let want = f.size() as usize;
+    let mut bytes = bytes_of(f).await?;
+    if bytes.len() != want {
+        bytes = bytes_of(f).await?;
+    }
+    if bytes.len() != want {
+        return Err(format!(
+            "{}: li {} bytes, mas o navegador diz que o arquivo tem {want}; \
+             tente abrir de novo",
+            f.name(),
+            bytes.len()
+        ));
+    }
+    Ok(bytes)
 }
 
 /// The engine's rate: whatever the browser decoded at is resampled to it.
@@ -824,7 +854,15 @@ async fn read_picked(kind: Pick, files: Vec<web_sys::File>) -> Result<Picked, St
         Pick::Song | Pick::Mod => {
             let f = &files[0];
             let path = Path::new(SONGS_DIR).join(safe_name(&f.name()));
-            orb_cli::fs::write(&path, &bytes_of(f).await?).map_err(|e| e.to_string())?;
+            let bytes = bytes_of_checked(f).await?;
+            // a song is validated before it lands in the memory file
+            // system: bad bytes never overwrite a good file of the same
+            // name, and the error names what was received
+            // (`session::describe_received`)
+            if kind == Pick::Song {
+                crate::session::open_bytes(&bytes, &path.display().to_string())?;
+            }
+            orb_cli::fs::write(&path, &bytes).map_err(|e| e.to_string())?;
             Ok(if kind == Pick::Song {
                 Picked::Song(path)
             } else {
@@ -834,7 +872,7 @@ async fn read_picked(kind: Pick, files: Vec<web_sys::File>) -> Result<Picked, St
         Pick::Sample => {
             let f = &files[0];
             let path = Path::new(SAMPLES_DIR).join(safe_name(&f.name()));
-            orb_cli::fs::write(&path, &bytes_of(f).await?).map_err(|e| e.to_string())?;
+            orb_cli::fs::write(&path, &bytes_of_checked(f).await?).map_err(|e| e.to_string())?;
             Ok(Picked::Sample(path))
         }
         Pick::ModsFolder => {
@@ -1611,7 +1649,7 @@ impl crate::app::App {
         };
         self.status = Some(format!("Reading {} ...", file_name(&path)));
         wasm_bindgen_futures::spawn_local(async move {
-            let read = bytes_of(&f).await.and_then(|b| {
+            let read = bytes_of_checked(&f).await.and_then(|b| {
                 orb_cli::fs::write(&path, &b).map_err(|e| format!("{}: {e}", path.display()))
             });
             match read {
@@ -1733,9 +1771,14 @@ impl crate::app::App {
         match ext.as_deref() {
             Some("rbs" | "rbse") => {
                 let path = Path::new(SONGS_DIR).join(safe_name(name));
-                match orb_cli::fs::write(&path, bytes) {
-                    Ok(()) => self.web_open_song(&path),
-                    Err(e) => self.fail(format!("{name}: {e}")),
+                // validated before it lands, as a picked song is
+                // (`read_picked`): bad bytes never overwrite a good file
+                match crate::session::open_bytes(bytes, &path.display().to_string()) {
+                    Ok(_) => match orb_cli::fs::write(&path, bytes) {
+                        Ok(()) => self.web_open_song(&path),
+                        Err(e) => self.fail(format!("{name}: {e}")),
+                    },
+                    Err(e) => self.fail(e),
                 }
             }
             Some("wav" | "aiff" | "aif" | "aifc" | "mp3" | "flac" | "ogg" | "oga") => {

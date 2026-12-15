@@ -28,6 +28,39 @@ pub fn open_song(path: &Path) -> Result<Opened, String> {
     open_bytes(&data, &path.display().to_string())
 }
 
+/// What the loader actually received, for the error message: a valid song
+/// refused as "not RB40/RBSE at offset 0" (Elton, 14/12: Terracotta.rbs in
+/// the web radio) means the bytes were not the file's — empty, an HTML error
+/// page, a truncated read — and the message must say which, with the size
+/// and the first bytes, instead of blaming the song.
+pub fn describe_received(data: &[u8]) -> String {
+    if data.is_empty() {
+        return "recebi 0 bytes (arquivo vazio ou a leitura do navegador \
+                falhou; tente abrir de novo)"
+            .into();
+    }
+    let head: String = data
+        .iter()
+        .take(12)
+        .map(|b| {
+            if b.is_ascii_graphic() || *b == b' ' {
+                *b as char
+            } else {
+                '.'
+            }
+        })
+        .collect();
+    let lower = head.to_ascii_lowercase();
+    if lower.starts_with("<!doctype") || lower.starts_with("<html") {
+        return format!(
+            "recebi {} bytes começando com {head:?}: parece uma página HTML \
+             (erro de download), não a música; tente de novo",
+            data.len()
+        );
+    }
+    format!("recebi {} bytes começando com {head:?}", data.len())
+}
+
 /// Reads and converts the bytes of a song; `label` names the file in the errors.
 pub fn open_bytes(data: &[u8], label: &str) -> Result<Opened, String> {
     if rbs::rb1x::is_1x(data) {
@@ -44,8 +77,12 @@ pub fn open_bytes(data: &[u8], label: &str) -> Result<Opened, String> {
             file: data.to_vec(),
         });
     }
-    let source = rbs::Song::parse(data)
-        .map_err(|e| format!("{label}: não é uma música .rbs válida: {e}"))?;
+    let source = rbs::Song::parse(data).map_err(|e| {
+        format!(
+            "{label}: não é uma música .rbs válida ({}): {e}",
+            describe_received(data)
+        )
+    })?;
     let engine = orb_engine::load::convert(&source)
         .map_err(|e| format!("{label}: não consegui carregar a música: {e:?}"))?;
     Ok(Opened {
@@ -209,4 +246,24 @@ pub fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
             let _ = orb_cli::fs::remove_file(&tmp);
             format!("{}: não consegui escrever: {e}", path.display())
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_refused_song_says_what_was_received() {
+        // the Terracotta case (14/12): a valid file refused at offset 0 in
+        // the web — the bytes were not the file's, and the message says so
+        let e = open_bytes(&[], "/Songs/Terracotta.rbs").err().unwrap();
+        assert!(e.contains("recebi 0 bytes"), "{e}");
+        let e = open_bytes(b"<!DOCTYPE html><html>404", "x.rbs")
+            .err()
+            .unwrap();
+        assert!(e.contains("página HTML"), "{e}");
+        let e = open_bytes(b"junkjunkjunk", "x.rbs").err().unwrap();
+        assert!(e.contains("recebi 12 bytes"), "{e}");
+        assert!(e.contains("não é uma música .rbs válida"), "{e}");
+    }
 }
