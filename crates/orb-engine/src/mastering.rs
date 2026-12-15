@@ -3617,6 +3617,7 @@ mod tests {
 
     /// A small FNV-1a over the output bytes: the golden for the suite (the
     /// hash is recorded here after the first run, and guards regressions).
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     fn fnv(data: &[f64]) -> u64 {
         let mut h = 0xcbf29ce484222325u64;
         for &x in data {
