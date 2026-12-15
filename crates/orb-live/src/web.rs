@@ -14,7 +14,7 @@
 use wasm_bindgen::prelude::*;
 
 use crate::app::LiveApp;
-use orb_player::dj::DjMix;
+use orb_player::live_mix::LiveMix;
 
 /// Start the Live PA app in `canvas`, with the worklet's wasm module at
 /// `worklet_url` for the audio.
@@ -59,11 +59,11 @@ pub async fn start_live(
     });
     output.set_stop_on_hidden(ios);
     // The performance mix at a fixed center, both instances audible:
-    // `DjMix::default()` is the DJ start (xfade 0, instance B silent).
+    // `LiveMix::default()` is the Live start (xfade 0, instance B silent).
     output
-        .dj_enter(&DjMix {
+        .live_enter(&LiveMix {
             xfade: 0.5,
-            ..DjMix::default()
+            ..LiveMix::default()
         })
         .map_err(|e| JsValue::from_str(&format!("saída de áudio: {e:?}")))?;
     let transport_a = Box::new(output.transport()) as Box<dyn orb_player::remote::Transport>;

@@ -38,7 +38,7 @@ use web_sys::{
 };
 
 use crate::RATE;
-use crate::dj::DjMix;
+use crate::live_mix::LiveMix;
 use crate::recovery::{Action, CtxState, Recovery, TICK_MS};
 use crate::remote::Transport;
 
@@ -90,15 +90,15 @@ struct Inner {
     id: u32,
     ctx: AudioContext,
     node: AudioWorkletNode,
-    /// DJ LIVE (P3): the second deck's node, its mailbox and its listener.
+    /// DJ LIVE (P3): the second instance's node, its mailbox and its listener.
     /// `None` outside DJ mode; dropped with the context on a rebuild, so
     /// the owner re-enters DJ after [`WebOutput::poll_recovery`].
     node_b: Option<AudioWorkletNode>,
     node_b_id: Option<u32>,
     _on_message_b: Option<Closure<dyn FnMut(MessageEvent)>>,
-    /// The per-deck gains (P3): each deck feeds the destination through
+    /// The per-instance gains (P3): each deck feeds the destination through
     /// its own, so the crossfader lives in the graph, not in the worklets.
-    /// Deck A always runs through `gain_a` (1.0 outside DJ mode); deck B
+    /// Deck A always runs through `gain_a` (1.0 outside DJ mode); instance B
     /// starts silent at 0.0.
     gain_a: GainNode,
     gain_b: GainNode,
@@ -751,11 +751,11 @@ impl WebOutput {
         WebTransport { id: self.inner.id }
     }
 
-    /// DJ LIVE enter (P3): the second deck's node on the same context — no
-    /// second `add_module`, no second context — with the per-deck gains
-    /// from the mix. The deck B player connects through
+    /// DJ LIVE enter (P3): the second instance's node on the same context — no
+    /// second `add_module`, no second context — with the per-instance gains
+    /// from the mix. The instance B player connects through
     /// [`WebOutput::dj_transport`]. A second enter only re-applies the mix.
-    pub fn dj_enter(&mut self, mix: &DjMix) -> Result<(), JsValue> {
+    pub fn live_enter(&mut self, mix: &LiveMix) -> Result<(), JsValue> {
         if self.inner.node_b.is_some() {
             self.dj_set_gains(mix);
             return Ok(());
@@ -770,15 +770,15 @@ impl WebOutput {
         Ok(())
     }
 
-    /// The DJ mix's per-deck gains on the graph (P3): the same numbers the
-    /// native callback applies per sample ([`DjMix::deck_gains`]).
-    pub fn dj_set_gains(&self, mix: &DjMix) {
+    /// The Live mix's per-instance gains on the graph (P3): the same numbers the
+    /// native callback applies per sample ([`LiveMix::deck_gains`]).
+    pub fn dj_set_gains(&self, mix: &LiveMix) {
         let (ga, gb) = mix.deck_gains();
         self.inner.gain_a.gain().set_value(ga);
         self.inner.gain_b.gain().set_value(gb);
     }
 
-    /// The transport of a player to the DJ second deck's worklet (P3):
+    /// The transport of a player to the DJ second instance's worklet (P3):
     /// `None` outside DJ mode.
     pub fn dj_transport(&self) -> Option<WebTransport> {
         self.inner.node_b_id.map(|id| WebTransport { id })
@@ -792,7 +792,7 @@ impl WebOutput {
     }
 
     /// DJ LIVE exit (P3): the second node, its port and its mailbox go,
-    /// and deck A is full again (gain 1.0) with deck B silent.
+    /// and instance A is full again (gain 1.0) with instance B silent.
     pub fn dj_exit(&mut self) {
         if let Some(node_b) = self.inner.node_b.take() {
             let _ = node_b.disconnect();

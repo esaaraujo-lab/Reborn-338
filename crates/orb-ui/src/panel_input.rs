@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use egui::{Pos2, Response, Sense, Ui};
 
-use orb_player::dj::DeckId;
+use orb_player::live_mix::SideId;
 
 use crate::app::View;
 use crate::behavior;
@@ -25,10 +25,10 @@ use crate::model::Panel;
 use crate::skin::{Ctl, Layout};
 
 /// The A/B slot's name, for the egui id salt.
-fn id_name(id: DeckId) -> &'static str {
+fn id_name(id: SideId) -> &'static str {
     match id {
-        DeckId::A => "A",
-        DeckId::B => "B",
+        SideId::A => "A",
+        SideId::B => "B",
     }
 }
 
@@ -216,7 +216,7 @@ pub fn deck_panel_input(
     layout: &Layout,
     panel: &mut Panel,
     mut link: Option<&mut Link>,
-    id: DeckId,
+    id: SideId,
 ) -> Vec<bool> {
     if kit_list_click(ui, view, layout, panel) {
         return vec![false; layout.controls.len()];
@@ -418,7 +418,7 @@ fn deck_repeat(ui: &Ui, p: Placed, r: &Response, panel: &mut Panel) {
 /// The step strips of the two drum machines and the 3-M4T1C: press sets
 /// the step to the opposite (808) or the cycled value (909, sampler) and
 /// a drag paints every crossed step with that value.
-fn deck_strips(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Panel, deck: DeckId) {
+fn deck_strips(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Panel, deck: SideId) {
     for (n, s) in layout.strips.iter().enumerate() {
         let is808 = s.section == "tr808";
         let is_sampler = s.section == "ondamoler";
@@ -483,7 +483,7 @@ fn deck_instrument_selection(
     view: &View,
     layout: &Layout,
     panel: &mut Panel,
-    deck: DeckId,
+    deck: SideId,
 ) {
     for (n, a) in layout.selects.iter().enumerate() {
         let rect = view.rect(a.x, a.y, a.w, a.h);
@@ -544,7 +544,7 @@ fn deck_focus_tap(
 struct Placed<'a> {
     c: &'a Ctl,
     n: usize,
-    deck: DeckId,
+    deck: SideId,
 }
 
 /// A drag's state, kept in egui's temp data between frames.

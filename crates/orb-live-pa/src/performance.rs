@@ -9,7 +9,7 @@
 //! There is no DJ surface: no Auto
 //! Mix, cue, EQ, pitch/nudge/scratch, playlist or waveform. The mix is
 //! the two instance volumes and the master gain at a fixed center; the
-//! internal `DjMix` plumbing stays with EQ flat and cue off until
+//! internal `LiveMix` plumbing stays with EQ flat and cue off until
 //! D-LIVE-4 extracts it.
 //!
 //! MIDI is the shared `orb_player::live::LiveRig` — the same core the
@@ -26,10 +26,10 @@ use orb_engine::samples::SampleSet;
 use orb_engine::song::{Song, TICKS_PER_BAR};
 #[cfg(not(target_arch = "wasm32"))]
 use orb_player::Audio;
-use orb_player::dj::DjMix;
+use orb_player::live_mix::LiveMix;
 use orb_player::live::{LedInputs, LiveContext, LiveEffect, LiveRig, compute_leds};
 #[cfg(not(target_arch = "wasm32"))]
-use orb_player::output::DjSlot;
+use orb_player::output::LiveSlot;
 use orb_player::{Command, Snapshot};
 use orb_ui::app::{View, flush_part_textures};
 use orb_ui::embed::Lit;
@@ -183,8 +183,8 @@ impl Instance {
         // were cut at exact-fit heights)
         let view = View::fit_size_margined(rect, ppp, layout.size);
         let deck_id = match self.id {
-            InstanceId::A => orb_player::dj::DeckId::A,
-            InstanceId::B => orb_player::dj::DeckId::B,
+            InstanceId::A => orb_player::live_mix::SideId::A,
+            InstanceId::B => orb_player::live_mix::SideId::B,
         };
         let pressed = deck_panel_input(
             ui,
@@ -223,7 +223,7 @@ impl PerfAudio {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn new(audio_a: Audio, audio_b: Audio) -> Result<Self, String> {
         let stream = orb_player::output::start(audio_a).map_err(|e| format!("áudio: {e}"))?;
-        stream.dj_slot().give(audio_b);
+        stream.live_slot().give(audio_b);
         Ok(Self {
             stream: Some(stream),
         })
@@ -279,7 +279,7 @@ impl PerfAudio {
     #[cfg(target_arch = "wasm32")]
     pub fn rebuilt_transports(
         &mut self,
-        mix: &DjMix,
+        mix: &LiveMix,
     ) -> Result<
         (
             Box<dyn orb_player::remote::Transport>,
@@ -291,7 +291,7 @@ impl PerfAudio {
             .output
             .as_mut()
             .ok_or("o áudio da performance não está ligado")?;
-        o.dj_enter(mix).map_err(|e| format!("áudio: {e:?}"))?;
+        o.live_enter(mix).map_err(|e| format!("áudio: {e:?}"))?;
         let a = Box::new(o.transport()) as Box<dyn orb_player::remote::Transport>;
         let b = o
             .dj_transport()
@@ -300,12 +300,12 @@ impl PerfAudio {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn slot(&self) -> Option<Arc<DjSlot>> {
-        self.stream.as_ref().map(|s| s.dj_slot())
+    pub fn slot(&self) -> Option<Arc<LiveSlot>> {
+        self.stream.as_ref().map(|s| s.live_slot())
     }
 
     #[cfg(target_arch = "wasm32")]
-    pub fn set_gains(&mut self, mix: &DjMix) {
+    pub fn set_gains(&mut self, mix: &LiveMix) {
         if let Some(o) = self.output.as_mut() {
             o.dj_set_gains(mix);
         }
@@ -441,14 +441,14 @@ impl PerfMode {
     /// DJ default `xfade: 0.0` would silence instance B), EQ flat,
     /// cue off. The one mix the native callback, the web gain graph
     /// and a rebuilt web output all take.
-    pub fn live_mix(&self) -> DjMix {
-        DjMix {
+    pub fn live_mix(&self) -> LiveMix {
+        LiveMix {
             xfade: 0.5,
             gain_a: self.state.a.gain,
             gain_b: self.state.b.gain,
             master: self.state.master_gain,
             split_cue: false,
-            cue_deck: None,
+            cue_side: None,
             eq_a: [1.0; 3],
             eq_b: [1.0; 3],
         }

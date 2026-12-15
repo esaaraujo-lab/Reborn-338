@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::thread::JoinHandle;
 
 use orb_player::RATE;
-use orb_player::output::{DjSlot, RecordTap};
+use orb_player::output::{LiveSlot, RecordTap};
 
 /// The ring's capacity in f32 samples (about 6 s of stereo at 44.1 kHz):
 /// deep enough that a scheduling hiccup of the writer never drops a
@@ -223,7 +223,7 @@ impl Recorder {
     /// the writer thread starts, and the tap goes to the slot (the
     /// callback takes it on the next block). The caller stops any running
     /// take first — a take already on the slot refuses the start.
-    pub fn start(dir: &Path, slot: &DjSlot) -> Result<Self, String> {
+    pub fn start(dir: &Path, slot: &LiveSlot) -> Result<Self, String> {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         let path = dir.join(format!("live-pa-rec-{:03}.wav", next_number(dir)));
         let wav = WavWriter::create(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -338,7 +338,7 @@ mod tests {
     #[test]
     fn recorder_writes_no_cue_file() {
         let dir = test_dir("nocue");
-        let slot = DjSlot::new();
+        let slot = LiveSlot::new();
         let rec = Recorder::start(&dir, &slot).expect("start");
         let mut tap = slot.take_record_tap().expect("the tap");
         assert!(tap.push(&[0.0; 200]));
@@ -352,7 +352,7 @@ mod tests {
     #[test]
     fn recorder_writes_what_the_tap_pushed() {
         let dir = test_dir("recorder");
-        let slot = DjSlot::new();
+        let slot = LiveSlot::new();
         let rec = Recorder::start(&dir, &slot).expect("start");
         // the callback's side, by hand: take the tap and push 100 frames
         let mut tap = slot.take_record_tap().expect("the tap");

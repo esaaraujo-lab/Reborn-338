@@ -66,7 +66,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::Serialize;
 
 use orb_engine::song::Device;
-use orb_player::dj::DjControl;
+use orb_player::live_mix::LiveControl;
 use orb_player::midi::{LearnedMap, LearnedTarget};
 
 use crate::portable::FILE_NAME;
@@ -359,7 +359,7 @@ impl LearnedSettings {
             // "{cc}:dj:{control}:knob|button".
             if second == "dj" {
                 let (Some(control), Some(kind)) =
-                    (parts.next().and_then(DjControl::from_name), parts.next())
+                    (parts.next().and_then(LiveControl::from_name), parts.next())
                 else {
                     continue;
                 };
@@ -569,18 +569,18 @@ impl MidiSettings {
                     LearnKind::Button,
                 ),
                 LearnedTarget::Dj(control) => {
-                    use orb_player::dj::{DeckId, DjControl};
+                    use orb_player::live_mix::{SideId, LiveControl};
                     match control {
-                        DjControl::Play(_) => {
+                        LiveControl::Play(_) => {
                             (LearnTarget::PlayToggle { instance: 0 }, LearnKind::Button)
                         }
-                        DjControl::Gain(_) => {
+                        LiveControl::Gain(_) => {
                             (LearnTarget::InstanceGain { instance: 0 }, LearnKind::Knob)
                         }
-                        DjControl::Master | DjControl::Xfade => {
+                        LiveControl::Master | LiveControl::Xfade => {
                             (LearnTarget::MasterGain, LearnKind::Knob)
                         }
-                        DjControl::Pitch(DeckId::A) => (LearnTarget::MasterTempo, LearnKind::Knob),
+                        LiveControl::Pitch(SideId::A) => (LearnTarget::MasterTempo, LearnKind::Knob),
                         _ => continue,
                     }
                 }

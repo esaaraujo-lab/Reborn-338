@@ -19,7 +19,7 @@ use std::time::Instant;
 
 use crate::devices;
 pub use crate::devices::Request;
-use crate::dj::{DjMix, SharedDjMix};
+use crate::live_mix::{LiveMix, SharedLiveMix};
 use crate::eq::Eq3;
 use crate::resample::Resample;
 use crate::{Audio, RATE};
@@ -52,8 +52,8 @@ pub struct Stream {
     stream: cpal::Stream,
     /// The engine, handed back by the callback when the stream is dropped ([`Stream::stop`]).
     recover: rtrb::Consumer<Audio>,
-    /// The DJ handoff (P3): the second deck's engine and the live mix.
-    dj_slot: Arc<DjSlot>,
+    /// The DJ handoff (P3): the second instance's engine and the live mix.
+    live_slot: Arc<LiveSlot>,
     /// The driver (cpal host) the stream runs on, e.g. `CoreAudio`.
     pub driver: String,
     /// The device's id ([`devices::device_id`]), the one [`Request::device`] names.
@@ -106,11 +106,11 @@ impl Stream {
         }
     }
 
-    /// The DJ handoff (P3): the second deck's engine and the live mix.
+    /// The DJ handoff (P3): the second instance's engine and the live mix.
     /// A new stream (a rebuilt device) brings a new slot — the caller
-    /// re-hands the deck over when the slot changes.
-    pub fn dj_slot(&self) -> Arc<DjSlot> {
-        self.dj_slot.clone()
+    /// re-hands the instance over when the slot changes.
+    pub fn live_slot(&self) -> Arc<LiveSlot> {
+        self.live_slot.clone()
     }
 
     /// What is in use, for the Audio Output window.
@@ -398,7 +398,7 @@ impl Health {
 /// The recording tap (Live PA Rec): the callback's end of a lock-free
 /// ring buffer carrying the mixed stereo frames (44.1 kHz, interleaved)
 /// to a writer thread. The UI creates it with the ring's producer, hands
-/// it to the callback through the [`DjSlot`], and stops it with the shared
+/// it to the callback through the [`LiveSlot`], and stops it with the shared
 /// flag — the callback reads the flag once per block and drops the tap,
 /// so the writer drains what is left and finishes the file. The push
 /// never blocks and never allocates: a full ring drops the rest of the
@@ -442,7 +442,7 @@ impl RecordTap {
 
 /// `last_log` before the first line.
 /// The DJ handoff between the UI thread and the audio callback (P3): the
-/// second deck's engine and the live mix. The callback never blocks on it —
+/// second instance's engine and the live mix. The callback never blocks on it —
 /// it swaps the slot's pointer once per block and reads the mix atomics, so
 /// a hand-over in flight delays a swap by one block at most. The UI side
 /// never waits either: it hands the engine over, asks for it back, and
@@ -450,8 +450,8 @@ impl RecordTap {
 /// The slot holds no lock: the engine travels as a boxed pointer swapped
 /// atomically, so the callback path stays free of locks (see
 /// `tests/no_alloc.rs`).
-pub struct DjSlot {
-    /// The deck B engine, handed to the callback on DJ enter, taken back
+pub struct LiveSlot {
+    /// The instance B engine, handed to the callback on DJ enter, taken back
     /// on exit (`take_back`): a null pointer means the slot is empty. The
     /// pointer is a `Box<Audio>`; the swap that takes it owns it, and
     /// `Drop` frees one left behind.
@@ -459,30 +459,30 @@ pub struct DjSlot {
     /// The UI asked for the engine back.
     take_back: AtomicBool,
     /// The live mix, written by the UI, read by the callback.
-    mix: SharedDjMix,
+    mix: SharedLiveMix,
     /// The recording tap, handed to the callback on Rec start (the
     /// callback takes it on the next block).
     record_tap: AtomicPtr<RecordTap>,
 }
 
-impl Default for DjSlot {
+impl Default for LiveSlot {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl DjSlot {
+impl LiveSlot {
     pub fn new() -> Self {
         Self {
             audio: AtomicPtr::new(std::ptr::null_mut()),
             take_back: AtomicBool::new(false),
-            mix: SharedDjMix::new(),
+            mix: SharedLiveMix::new(),
             record_tap: AtomicPtr::new(std::ptr::null_mut()),
         }
     }
 
     /// The UI's write: the mix the callback reads next.
-    pub fn set_mix(&self, mix: &DjMix) {
+    pub fn set_mix(&self, mix: &LiveMix) {
         self.mix.store(mix);
     }
 
@@ -511,7 +511,7 @@ impl DjSlot {
         }
     }
 
-    /// Hand the deck B engine to the callback (it takes it on the next
+    /// Hand the instance B engine to the callback (it takes it on the next
     /// block). A displaced engine comes back — the caller owns it then.
     pub fn give(&self, audio: Audio) -> Option<Audio> {
         let ptr = Box::into_raw(Box::new(audio));
@@ -526,7 +526,7 @@ impl DjSlot {
     }
 
     /// Ask the callback to return the engine (DJ exit): it lands back in
-    /// the slot on the next block, for [`DjSlot::collect`].
+    /// the slot on the next block, for [`LiveSlot::collect`].
     pub fn request_take_back(&self) {
         self.take_back.store(true, Ordering::Release);
     }
@@ -550,13 +550,13 @@ impl DjSlot {
 
     /// The callback's return: the engine goes back in the slot; an engine
     /// the UI handed over in the meantime comes back instead, for the
-    /// callback to adopt as the deck.
+    /// callback to adopt as the instance.
     pub fn put_back(&self, audio: Audio) -> Option<Audio> {
         self.give(audio)
     }
 }
 
-impl Drop for DjSlot {
+impl Drop for LiveSlot {
     fn drop(&mut self) {
         let ptr = *self.audio.get_mut();
         if !ptr.is_null() {
@@ -579,17 +579,17 @@ const NO_LOG: u64 = u64::MAX;
 /// stream's callback, usable without a device.
 pub struct Output {
     audio: Audio,
-    /// The DJ LIVE second deck (`None` outside DJ mode): rendered in the
-    /// same callback block as deck A and mixed by [`DjMix`], one stream,
+    /// The DJ LIVE second instance (`None` outside DJ mode): rendered in the
+    /// same callback block as instance A and mixed by [`LiveMix`], one stream,
     /// one clock, no drift between decks (spec §1.2).
     deck_b: Option<Audio>,
-    /// The DJ mix (crossfader, per-deck gains, master, split cue).
-    dj_mix: DjMix,
-    /// The DJ handoff to the UI thread (P3): the second deck's engine and
+    /// The Live mix (crossfader, per-instance gains, master, split cue).
+    live_mix: LiveMix,
+    /// The DJ handoff to the UI thread (P3): the second instance's engine and
     /// the live mix. The callback polls it once per block ([`Output::dj_poll`]).
-    dj: Arc<DjSlot>,
+    dj: Arc<LiveSlot>,
     /// The mix generation the callback last applied from the slot.
-    dj_mix_generation: u64,
+    live_mix_generation: u64,
     /// The recording tap (Live PA Rec), taken from the slot once per
     /// block; `None` while nothing records.
     record_tap: Option<Box<RecordTap>>,
@@ -599,7 +599,7 @@ pub struct Output {
     eq_b: Eq3,
     channels: usize,
     /// The device's rate in Hz (44.1 kHz when there is no resampler): the
-    /// second deck's resampler is built from it.
+    /// second instance's resampler is built from it.
     rate: u32,
     resampler: Option<Resample>,
     resampler_b: Option<Resample>,
@@ -637,9 +637,9 @@ impl Output {
         Output {
             audio,
             deck_b: None,
-            dj_mix: DjMix::default(),
-            dj: Arc::new(DjSlot::new()),
-            dj_mix_generation: 0,
+            live_mix: LiveMix::default(),
+            dj: Arc::new(LiveSlot::new()),
+            live_mix_generation: 0,
             record_tap: None,
             eq_a: Eq3::default(),
             eq_b: Eq3::default(),
@@ -653,20 +653,20 @@ impl Output {
         }
     }
 
-    /// The DJ handoff to the UI thread (P3): the second deck's engine and
+    /// The DJ handoff to the UI thread (P3): the second instance's engine and
     /// the live mix travel through it.
-    pub fn dj_slot(&self) -> Arc<DjSlot> {
+    pub fn live_slot(&self) -> Arc<LiveSlot> {
         self.dj.clone()
     }
 
     /// The DJ handoff, once per block (P3): the mix the UI wrote since the
-    /// last block, and the deck B engine either way. Never blocks: the slot
+    /// last block, and the instance B engine either way. Never blocks: the slot
     /// is swapped, not locked, so a hand-over in flight delays a swap by
     /// one block at most.
     fn dj_poll(&mut self) {
-        if let Some((mix, generation)) = self.dj.mix.read_if_new(self.dj_mix_generation) {
-            self.dj_mix = mix;
-            self.dj_mix_generation = generation;
+        if let Some((mix, generation)) = self.dj.mix.read_if_new(self.live_mix_generation) {
+            self.live_mix = mix;
+            self.live_mix_generation = generation;
         }
         if let Some(tap) = self.dj.take_record_tap() {
             self.record_tap = Some(tap);
@@ -685,10 +685,10 @@ impl Output {
         }
     }
 
-    /// The DJ LIVE second deck's engine (`None`: take it back out). The
-    /// caller builds the deck's [`Audio`] from its engine and hands it over;
-    /// the callback renders it next to deck A from the next block on. A
-    /// device that resamples gets a second resampler for the deck.
+    /// The DJ LIVE second instance's engine (`None`: take it back out). The
+    /// caller builds the instance's [`Audio`] from its engine and hands it over;
+    /// the callback renders it next to instance A from the next block on. A
+    /// device that resamples gets a second resampler for the instance.
     pub fn set_deck_b(&mut self, deck_b: Option<Audio>) {
         if deck_b.is_some() && self.resampler.is_some() {
             self.resampler_b = Resample::new(self.rate).ok();
@@ -698,21 +698,21 @@ impl Output {
         self.deck_b = deck_b;
     }
 
-    /// The DJ mix the callback applies while a second deck is set.
-    pub fn set_dj_mix(&mut self, mix: DjMix) {
-        self.dj_mix = mix;
+    /// The Live mix the callback applies while a second instance is set.
+    pub fn set_live_mix(&mut self, mix: LiveMix) {
+        self.live_mix = mix;
     }
 
     /// The callback: fills `data` (interleaved, the device's channels). A resampler error makes
     /// the rest of this callback silent and is counted ([`crate::Snapshot::output_errors`]).
-    /// With a second deck set ([`Output::set_deck_b`]), both decks render in the same block
-    /// and are mixed by [`DjMix`] before the write (spec §1.2); without one, the path is the
+    /// With a second instance set ([`Output::set_deck_b`]), both decks render in the same block
+    /// and are mixed by [`LiveMix`] before the write (spec §1.2); without one, the path is the
     /// rack's own, unchanged.
     pub fn fill<T: SizedSample + FromSample<f32>>(&mut self, data: &mut [T]) {
         let ch = self.channels;
         let silent = T::from_sample(0.0f32);
         let mut failed = false;
-        // DJ LIVE (P3): the second deck and the live mix from the UI thread.
+        // DJ LIVE (P3): the second instance and the live mix from the UI thread.
         self.dj_poll();
         for chunk in data.chunks_mut(ch * SCRATCH_FRAMES) {
             if failed {
@@ -732,11 +732,11 @@ impl Output {
                     }
                 }
             }
-            // the per-instance EQ (Live PA): deck A's render, before
+            // the per-instance EQ (Live PA): instance A's render, before
             // the mix — the gains ride in the mix, applied here so the
             // tap hears them too (`set_gains` is a no-op when flat or
             // unchanged, so this costs nothing on the flat path)
-            self.eq_a.set_gains(self.dj_mix.eq_a);
+            self.eq_a.set_gains(self.live_mix.eq_a);
             self.eq_a.process(s);
             let mut has_b = false;
             if let Some(deck_b) = self.deck_b.as_mut() {
@@ -752,27 +752,27 @@ impl Output {
                         }
                     }
                 }
-                self.eq_b.set_gains(self.dj_mix.eq_b);
+                self.eq_b.set_gains(self.live_mix.eq_b);
                 self.eq_b.process(sb);
                 has_b = true;
                 // the Rec tap hears the master mix, never the cue: a
                 // cue-less mix into the tap's scratch, before the
                 // device mix (which may split the cue to the right)
                 if self.record_tap.is_some() {
-                    let tap_mix = DjMix {
+                    let tap_mix = LiveMix {
                         split_cue: false,
-                        ..self.dj_mix
+                        ..self.live_mix
                     };
                     let tap_buf = &mut self.scratch_tap[..2 * frames];
                     tap_mix.mix_stereo(s, sb, tap_buf);
                 }
                 // Mix in place: each output sample reads only its own index of both decks.
-                let mix = self.dj_mix;
+                let mix = self.live_mix;
                 mix.mix_in_place(s, sb);
             }
             // Live PA Rec: the mixed stereo frames go to the tap (44.1
             // kHz, interleaved); with two decks the cue-less mix in
-            // `scratch_tap`, with one deck the deck itself — the same
+            // `scratch_tap`, with one deck the instance itself — the same
             // frames the device gets. A stop drops the tap and ends
             // the take.
             if let Some(tap) = self.record_tap.as_mut() {
@@ -1180,7 +1180,7 @@ pub fn open(audio: Audio, request: &Request) -> Result<Stream, Box<Refused>> {
             Err(e) => return Err(refuse(e, &mut Some(a))),
         };
         let out = Output::with(a, config.channels as usize, config.sample_rate, resampler);
-        let dj_slot = out.dj_slot();
+        let live_slot = out.live_slot();
         let config = StreamConfig {
             buffer_size,
             ..config
@@ -1213,7 +1213,7 @@ pub fn open(audio: Audio, request: &Request) -> Result<Stream, Box<Refused>> {
                 return Ok(Stream {
                     stream,
                     recover,
-                    dj_slot,
+                    live_slot,
                     driver,
                     device_id,
                     follows_default: request.device.is_none(),
@@ -1378,7 +1378,7 @@ mod tests {
 
     #[test]
     fn record_tap_travels_through_the_slot() {
-        let slot = DjSlot::new();
+        let slot = LiveSlot::new();
         assert!(slot.take_record_tap().is_none());
         let (p, _c) = rtrb::RingBuffer::new(8);
         let tap = Box::new(RecordTap::new(

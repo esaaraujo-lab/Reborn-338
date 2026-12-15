@@ -18,8 +18,8 @@ use std::time::{Duration, Instant};
 
 use crate::Audio;
 use crate::devices::{self, Request};
-use crate::dj::DjMix;
-use crate::output::{self, DjSlot, Error, Health, InUse, Stream};
+use crate::live_mix::LiveMix;
+use crate::output::{self, LiveSlot, Error, Health, InUse, Stream};
 
 /// How often the system default device is looked at.
 const WATCH_EVERY: Duration = Duration::from_secs(1);
@@ -46,9 +46,9 @@ pub struct Controller {
     checked: Instant,
     /// A stall was reported already: one error banner per stream.
     stall_reported: bool,
-    /// The DJ mix (P3): pushed to the live slot whenever it changes, and
+    /// The Live mix (P3): pushed to the live slot whenever it changes, and
     /// re-pushed when a rebuilt stream brings a new slot.
-    dj_mix: DjMix,
+    live_mix: LiveMix,
 }
 
 impl Controller {
@@ -60,36 +60,36 @@ impl Controller {
             request: request.clone(),
             checked: Instant::now(),
             stall_reported: false,
-            dj_mix: DjMix::default(),
+            live_mix: LiveMix::default(),
         };
         let events = c.open_chain(request);
         (c, events)
     }
 
     /// The DJ handoff of the running stream (P3): `None` with no stream.
-    /// A rebuilt stream brings a new slot — the caller re-hands the deck
+    /// A rebuilt stream brings a new slot — the caller re-hands the instance
     /// over when it changes.
-    pub fn dj_slot(&self) -> Option<Arc<DjSlot>> {
-        self.stream.as_ref().map(|s| s.dj_slot())
+    pub fn live_slot(&self) -> Option<Arc<LiveSlot>> {
+        self.stream.as_ref().map(|s| s.live_slot())
     }
 
-    /// The DJ mix the stream applies (P3): pushed to the live slot when it
+    /// The Live mix the stream applies (P3): pushed to the live slot when it
     /// changes; a rebuilt stream gets it again on the next call.
-    pub fn set_dj_mix(&mut self, mix: DjMix) {
-        if mix == self.dj_mix {
+    pub fn set_live_mix(&mut self, mix: LiveMix) {
+        if mix == self.live_mix {
             return;
         }
-        self.dj_mix = mix;
-        if let Some(slot) = self.dj_slot() {
+        self.live_mix = mix;
+        if let Some(slot) = self.live_slot() {
             slot.set_mix(&mix);
         }
     }
 
-    /// The DJ mix the stream applies now (P3): re-pushed to a rebuilt
+    /// The Live mix the stream applies now (P3): re-pushed to a rebuilt
     /// stream's new slot, so a device change does not drop the mix.
-    pub fn push_dj_mix(&mut self) {
-        if let Some(slot) = self.dj_slot() {
-            slot.set_mix(&self.dj_mix);
+    pub fn push_live_mix(&mut self) {
+        if let Some(slot) = self.live_slot() {
+            slot.set_mix(&self.live_mix);
         }
     }
 

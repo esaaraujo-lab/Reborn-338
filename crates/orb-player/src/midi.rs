@@ -37,7 +37,7 @@
 
 use orb_engine::song::Device;
 
-use crate::dj::DjControl;
+use crate::live_mix::LiveControl;
 use crate::{Command, Snapshot};
 
 /// The Reborn extension CCs of the dedicated FX racks (the D10 proposal,
@@ -352,9 +352,9 @@ pub enum LearnedTarget {
     Knob { device: Device, ctrl: u8 },
     /// A switch: a CC value 64 and up drives the controller to 1, else 0.
     Button { device: Device, ctrl: u8 },
-    /// A DJ control (DJ LIVE mode): the CC value 0..127 drives it, a button
+    /// A Live control (DJ LIVE mode): the CC value 0..127 drives it, a button
     /// acting on the press (value 64 and up for a CC-learned button).
-    Dj(DjControl),
+    Dj(LiveControl),
 }
 
 impl LearnedTarget {
@@ -562,11 +562,11 @@ pub enum Action {
     },
     /// The keyboard mode changes; no command.
     KeyMode(KeyMode),
-    /// A DJ LIVE control ([`DjControl`]): a knob's CC value 0..127, or a
+    /// A DJ LIVE control ([`LiveControl`]): a knob's CC value 0..127, or a
     /// button's press (127) / release (0). No command: the DJ state applies
     /// it to its own deck, not to the rack's engine.
     Dj {
-        control: DjControl,
+        control: LiveControl,
         value: u8,
     },
 }
@@ -2146,10 +2146,10 @@ pub struct MidiRouter {
     live: Vec<Timed<LiveNote>>,
     /// The learned map (D5/D6): the adaptive anchors and the CC bindings.
     learned: LearnedMap,
-    /// The DJ LIVE note map (note → DJ control) of the active controller,
+    /// The DJ LIVE note map (note → Live control) of the active controller,
     /// empty when DJ mode is off: a note on the mapping channel that matches
     /// becomes an [`Action::Dj`] instead of a live note or a mapping note.
-    dj_note_map: Vec<(u8, DjControl)>,
+    dj_note_map: Vec<(u8, LiveControl)>,
     /// What Learn is armed to bind, if the UI armed it.
     learn_armed: Option<LearnTarget>,
     /// The binding Learn just made, for the UI's "last learned" field.
@@ -2231,7 +2231,7 @@ impl MidiRouter {
     /// pairs; empty turns the DJ note diversion off). The caller (the app,
     /// on entering DJ mode) sets the map of the chosen controller and clears
     /// it on leaving, so the rack never sees a DJ button as a live note.
-    pub fn set_dj_note_map(&mut self, map: Vec<(u8, DjControl)>) {
+    pub fn set_dj_note_map(&mut self, map: Vec<(u8, LiveControl)>) {
         self.dj_note_map = map;
     }
 
@@ -2459,7 +2459,7 @@ impl MidiRouter {
         for a in self.learned_actions.drain(..) {
             match a.event.command() {
                 Some(c) => out.push(c),
-                // a view action (a learned DJ control): keep for the panel
+                // a view action (a learned Live control): keep for the panel
                 None => self.actions.push(a),
             }
         }
