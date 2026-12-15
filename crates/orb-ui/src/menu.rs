@@ -178,6 +178,8 @@ pub enum Cmd {
     /// dialog with the styles of the collection's recrypted mods, and the
     /// download of every recrypted mod of the checked styles. Standalone only.
     DownloadModsByStyle,
+    /// File > Baixar músicas por estilo...: RBS library by style, cached offline.
+    DownloadSongsByStyle,
     /// "Info" of the Mods menu: the current mod's splash and details (task-106).
     ModInfo,
     /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
@@ -2072,7 +2074,9 @@ impl App {
             #[cfg(target_arch = "wasm32")]
             Cmd::ChooseModsFolder => crate::web::pick(crate::web::Pick::ModsFolder),
             #[cfg(not(target_arch = "wasm32"))]
-            Cmd::ChooseModsFolder | Cmd::OpenCollection | Cmd::UseCollection => {}
+            Cmd::ChooseModsFolder | Cmd::UseCollection => {}
+            #[cfg(not(target_arch = "wasm32"))]
+            Cmd::OpenCollection => self.open_collection(),
             #[cfg(not(target_arch = "wasm32"))]
             Cmd::OpenRandom => {
                 self.open_random();
@@ -2107,6 +2111,10 @@ impl App {
             Cmd::ChooseVariant(p) => self.choose_variant(p),
             Cmd::DemoSong => self.demo_song(),
             Cmd::RefreshMods => self.refresh_mods_reported(),
+            Cmd::DownloadSongsByStyle => {
+                #[cfg(not(target_arch = "wasm32"))]
+                self.open_song_download_dialog();
+            }
             Cmd::DownloadModsByStyle => {
                 // the menu item is standalone only; on the web the command is
                 // never made, and here it does nothing
@@ -3001,7 +3009,7 @@ impl App {
                 *cmd = Some(Cmd::Open);
             }
             // the rb-songs collection (task-174)
-            if cfg!(target_arch = "wasm32")
+            if !plugin
                 && item(
                     ui,
                     "Open from Collection...",
@@ -3009,6 +3017,11 @@ impl App {
                 )
             {
                 *cmd = Some(Cmd::OpenCollection);
+            }
+            if !plugin && cfg!(not(target_arch = "wasm32"))
+                && item(ui, "Baixar músicas por estilo...", None)
+            {
+                *cmd = Some(Cmd::DownloadSongsByStyle);
             }
             if item(
                 ui,

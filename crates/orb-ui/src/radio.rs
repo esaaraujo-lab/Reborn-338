@@ -32,6 +32,43 @@ const FETCH_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// The downloads' folder, next to the settings file (`OpenRB-338/radio-cache` in
 /// the configuration folder, or next to `$ORB_UI_CONFIG`).
+pub(crate) fn index_cache_path() -> Option<PathBuf> {
+    crate::settings::default_file()
+        .and_then(|f| f.parent().map(|d| d.join("collection-index.json")))
+}
+
+/// Cached index (instant, offline) plus a background refresh that only
+/// rewrites the cache file. Returns None when there is no usable cache.
+pub(crate) fn cached_index() -> Option<Index> {
+    let text = std::fs::read_to_string(index_cache_path()?).ok()?;
+    let index = Index::parse(&text).ok()?;
+    std::thread::Builder::new().name("index-refresh".into()).spawn(|| {
+        if let Ok(bytes) = fetch(INDEX_URL) {
+            if let Ok(t) = String::from_utf8(bytes) {
+                if Index::parse(&t).is_ok() {
+                    if let Some(c) = index_cache_path() {
+                        if let Some(d) = c.parent() { let _ = std::fs::create_dir_all(d); }
+                        let _ = std::fs::write(c, t);
+                    }
+                }
+            }
+        }
+    }).ok();
+    Some(index)
+}
+
+pub(crate) fn fetch_and_cache_index() -> Result<Index, String> {
+    let bytes = fetch(INDEX_URL)?;
+    let text = String::from_utf8(bytes)
+        .map_err(|e| format!("o índice não é UTF-8: {e}"))?;
+    let index = Index::parse(&text)?;
+    if let Some(c) = index_cache_path() {
+        if let Some(d) = c.parent() { let _ = std::fs::create_dir_all(d); }
+        let _ = std::fs::write(c, &text);
+    }
+    Ok(index)
+}
+
 pub fn cache_dir() -> Option<PathBuf> {
     crate::settings::default_file().and_then(|f| f.parent().map(|d| d.join("radio-cache")))
 }
@@ -193,6 +230,10 @@ pub struct Radio {
     seen: u64,
     current: Option<Current>,
     rng: Rng,
+    pub(crate) browser_open: bool,
+    browser_pending: bool,
+    browser_search: String,
+    browser_style: Option<String>,
 }
 
 impl Default for Radio {
@@ -214,6 +255,10 @@ impl Default for Radio {
             seen: 0,
             current: None,
             rng: Rng::new(),
+            browser_open: false,
+            browser_pending: false,
+            browser_search: String::new(),
+            browser_style: None,
         }
     }
 }
@@ -225,10 +270,12 @@ fn fetch_index(tx: Sender<Msg>, epoch: u64) -> bool {
     std::thread::Builder::new()
         .name("radio-index".into())
         .spawn(move || {
-            let r = fetch(INDEX_URL).and_then(|b| {
-                let t = String::from_utf8(b).map_err(|e| format!("o índice não é UTF-8: {e}"))?;
-                Index::parse(&t)
-            });
+            // cache first: radio/list open instantly and offline; the
+            // network only refreshes the cache for next time
+            let r = match cached_index() {
+                Some(index) => Ok(index),
+                None => fetch_and_cache_index(),
+            };
             let _ = tx.send(Msg::Index(epoch, r));
         })
         .is_ok()
@@ -448,6 +495,100 @@ impl crate::app::App {
         true
     }
 
+    /// File > Open from Collection... (native/APK, like the webapp): list
+    /// the GitHub library from the cached index; only the clicked song and
+    /// its mod download.
+    pub fn open_collection(&mut self) {
+        if self.is_plugin() { return; }
+        if matches!(self.radio.index, IndexState::Ready(_)) {
+            self.radio.browser_open = true;
+        } else {
+            self.radio.browser_pending = true;
+            self.ensure_index();
+        }
+    }
+
+    pub(crate) fn collection_browser_ui(&mut self, ctx: &egui::Context) {
+        if !self.radio.browser_open { return; }
+        let IndexState::Ready(index) = &self.radio.index else { return };
+        let styles = index.song_style_counts();
+        let query = self.radio.browser_search.to_lowercase();
+        let rows: Vec<(String, String, String)> = index.songs.iter()
+            .filter(|s| s.error.is_none())
+            .filter(|s| self.radio.browser_style.as_ref()
+                .is_none_or(|st| s.style.as_deref() == Some(st.as_str())))
+            .filter(|s| query.is_empty()
+                || s.file.path.to_lowercase().contains(&query)
+                || s.title.as_deref().is_some_and(|t| t.to_lowercase().contains(&query)))
+            .map(|s| (s.file.path.clone(),
+                      s.title.clone().unwrap_or_else(|| s.file.name().into()),
+                      s.style.clone().unwrap_or_default()))
+            .collect();
+        let mut open = true;
+        let mut chosen: Option<String> = None;
+        egui::Window::new("Open from Collection")
+            .open(&mut open).collapsible(false)
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(ctx.content_rect().center())
+            .default_size([560.0, 520.0])
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label("Buscar:");
+                    ui.text_edit_singleline(&mut self.radio.browser_search);
+                    egui::ComboBox::from_label("Estilo")
+                        .selected_text(self.radio.browser_style.as_deref().unwrap_or("Todos"))
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut self.radio.browser_style, None, "Todos");
+                            for (style, n) in &styles {
+                                ui.selectable_value(&mut self.radio.browser_style,
+                                    Some(style.clone()), format!("{style} ({n})"));
+                            }
+                        });
+                });
+                ui.label(format!("{} músicas — clique baixa só a faixa e o mod dela", rows.len()));
+                egui::ScrollArea::vertical().max_height(420.0).show_rows(
+                    ui, 22.0, rows.len(), |ui, range| {
+                        for i in range {
+                            let (path, title, style) = &rows[i];
+                            if ui.selectable_label(false,
+                                format!("{title}  ·  {style}  ·  {path}")).clicked() {
+                                chosen = Some(path.clone());
+                            }
+                        }
+                    });
+            });
+        if !open { self.radio.browser_open = false; }
+        if let Some(path) = chosen {
+            self.radio.browser_open = false;
+            self.open_collection_song(&path);
+        }
+    }
+
+    fn open_collection_song(&mut self, path: &str) {
+        if self.asks_to_save() {
+            self.fail("Salve ou descarte as mudanças antes de abrir outra música.");
+            return;
+        }
+        let picked = {
+            let IndexState::Ready(index) = &self.radio.index else { return };
+            let Some(song) = index.songs.iter().find(|s| s.file.path == path).cloned()
+                else { return };
+            let mod_file = match song.mod_name.as_deref() {
+                Some(name) if name != rbm::standard::NAME =>
+                    index.default_mod(&song).map(|m| m.file.clone()),
+                _ => None,
+            };
+            (song, mod_file)
+        };
+        self.radio_stop_on_manual_open();
+        self.radio.pick += 1;
+        let pick = self.radio.pick;
+        self.status = Some(format!("Baixando {}…", picked.0.file.name()));
+        if !fetch_song(self.radio.tx.clone(), picked.0, picked.1, pick) {
+            self.fail("Não consegui iniciar o download da música.");
+        }
+    }
+
     /// Each frame: the radio's downloads land, the song radio mode opened plays, and
     /// at the loop end of the song playing the next random one opens, unless the song
     /// is modified (then it says so and keeps it). The web's `web_radio_frame`
@@ -479,6 +620,9 @@ impl crate::app::App {
                                 ));
                             }
                             self.radio.index = IndexState::Ready(index);
+                            if std::mem::take(&mut self.radio.browser_pending) {
+                                self.radio.browser_open = true;
+                            }
                             if self.radio.on {
                                 self.radio_pick();
                             }

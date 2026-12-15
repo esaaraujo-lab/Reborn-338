@@ -122,3 +122,10 @@ Build no GitHub Actions (workflow `apk`, artefato
 `reborn-338-apk-nativo`) ou local com `sh android/build-native-apk.sh`
 (ver `android/README.md`). Instalação por sideload, permitindo
 "apps desconhecidos"; instala por cima do APK híbrido antigo.
+
+
+## Biblioteca RBS por estilos
+
+File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo.
+
+File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez.

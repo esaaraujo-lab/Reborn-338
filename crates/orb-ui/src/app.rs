@@ -3129,6 +3129,7 @@ impl App {
         self.about_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.style_download_ui(&ctx);
+        self.collection_browser_ui(&ctx);
         self.key_help_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.audio_ui(&ctx);
