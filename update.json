@@ -1,0 +1,7 @@
+{
+ "version": "0.0.0",
+ "tag": "v0.0.0",
+ "notes_pt": "Sem release desktop publicada ainda: a fase de release roda scripts/update-manifest.sh v<versão> e commita este arquivo; até lá nenhum app pede atualização.",
+ "notes_en": "No desktop release published yet: the release phase runs scripts/update-manifest.sh v<version> and commits this file; until then no app prompts for an update.",
+ "platforms": {}
+}

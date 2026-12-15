@@ -39,6 +39,18 @@ original. Mods `.rbm` trocam samples e arte por música. Catálogo: 11.508 músi
 845 mods, rádio por estilo; mod que falha cai pra Standard e continua tocando.
 
 ## 4. Apps
+**Descrição da versão bilíngue (regra, Elton 15/12/2026):** toda versão nova
+de todo app (standalone, Live PA, web, plugin, APK) traz a descrição do que
+mudou em português E inglês — no Sobre/About (os dois textos), na gaveta do
+Live PA, no aviso de atualização (idioma do aparelho, `notes_pt`/`notes_en`
+do manifest) e no changelog da release (título, intro e seções bilíngues).
+Fonte única: `BUILD_NOTES_PT`/`BUILD_NOTES_EN` em `crates/orb-ui/src/about.rs`,
+atualizada na mesma fase que este manual. **Idioma do aparelho (regra,
+15/12):** português no aparelho → português; qualquer outro idioma → inglês,
+em standalone, Live PA, web, APK e editor do plugin VST3 — uma detecção só
+(`crates/orb-ui/src/locale.rs`: `navigator.language` na web,
+`ORB_UI_LANGUAGE` no APK, variáveis de locale no Linux, locale do sistema
+no Mac/Windows); o texto do idioma do aparelho vem primeiro no Sobre.
 **Paridade (regra, Elton 15/12/2026):** toda função/correção vale, no
 que couber, em standalone, web, Live PA, plugin e APK — mesma lista,
 mesmo carregamento, mesmo rótulo; exceção só declarada (ex. web sem
@@ -46,12 +58,28 @@ MIDI, plugin sem Save).
 ### Standalone (macOS/Windows/Linux)
 Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
 MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
+**Auto-update desktop:** ao abrir, confere `update.json` na raiz do repo
+(jsDelivr, raw de reserva, com retry); havendo versão mais nova que a do
+build (`AAAA.MMDD.HHMM`), mostra o aviso centrado "Atualização disponível"
+(PT/EN pelo idioma do aparelho) e o botão abre o download do instalador da
+plataforma — DMG no Mac, setup.exe no Windows, AppImage no Linux. Nada
+instala sozinho; músicas e ajustes ficam. A fase de release regenera o
+manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
+publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
+servida) e o plugin também não (quem atualiza é o host/standalone).
 ### Live PA
 Duas instâncias completas lado a lado (A/B), mesmo tempo/sync, tocar junto com
 os patterns. Faixa superior fina em uma linha com gaveta recolhível (tempo, sync,
 instância master, dispositivos), sem duplicar o painel. Sem modo DJ. No celular:
 foco numa instância, troca A/B grande, pinch/drag, double-tap foca instrumento.
-Web `/live/` toca as duas, sem MIDI.
+Web `/live/` toca as duas, sem MIDI. No painel MIDI, abaixo do scanner de
+dispositivos conectados, a **Biblioteca de controladoras** lista todos os
+mapas do índice no GitHub (205; jsDelivr primeiro, raw de reserva, retry e
+cache em disco para offline) com busca por nome/fabricante/modelo e, em cada
+linha, nome, nº de controles, confiança (verificado/comunidade/não
+verificado), licença e crédito — a mesma lista e o mesmo carregamento da
+janela Controladora do standalone. O auto-update desktop acima vale igual
+no Live PA.
 ### Web
 `/web/` com catálogo e rádio. Autosave no navegador (IndexedDB) restaura ao
 recarregar; link `?song=`/`?mod=` e rádio vencem a restauração sem apagar o

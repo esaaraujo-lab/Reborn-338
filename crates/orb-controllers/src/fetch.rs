@@ -15,13 +15,51 @@ use sha2::{Digest, Sha256};
 
 use crate::{ControllerMap, INDEX_URLS, Index, IndexEntry, MapError};
 
-fn get(url: &str) -> Result<Vec<u8>, MapError> {
-    let mut resp = ureq::get(url)
-        .call()
-        .map_err(|e| MapError(format!("GET {url}: {e}")))?;
-    resp.body_mut()
-        .read_to_vec()
-        .map_err(|e| MapError(format!("GET {url}: {e}")))
+/// The URLs to try for one repository file: the jsDelivr CDN mirror
+/// first, raw GitHub as fallback (Elton, 15/12 — the same order the
+/// radio/collection downloads use). A non-GitHub URL (the tests'
+/// local server) is tried as itself.
+fn mirror_urls(url: &str) -> Vec<String> {
+    if let Some(rest) = url.strip_prefix("https://raw.githubusercontent.com/")
+        && let Some((owner, rest)) = rest.split_once('/')
+        && let Some((repo, rest)) = rest.split_once('/')
+        && let Some((reference, path)) = rest.split_once('/')
+    {
+        return vec![
+            format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{reference}/{path}"),
+            url.to_string(),
+        ];
+    }
+    vec![url.to_string()]
+}
+
+/// GET with the mirror order above and two attempts on each URL;
+/// returns the URL that answered (maps resolve relative to it, so a
+/// jsDelivr index downloads its maps from jsDelivr too).
+fn get(url: &str) -> Result<(String, Vec<u8>), MapError> {
+    let config = ureq::Agent::config_builder()
+        .timeout_connect(Some(std::time::Duration::from_secs(10)))
+        .timeout_global(Some(std::time::Duration::from_secs(60)))
+        .build();
+    let agent = ureq::Agent::new_with_config(config);
+    let mut last = MapError(format!("GET {url}: no attempt"));
+    for (i, candidate) in mirror_urls(url).iter().enumerate() {
+        for attempt in 0..2 {
+            if i + attempt > 0 {
+                std::thread::sleep(std::time::Duration::from_millis(
+                    400 * (i + attempt) as u64,
+                ));
+            }
+            match agent.get(candidate.as_str()).call() {
+                Ok(mut resp) => match resp.body_mut().read_to_vec() {
+                    Ok(bytes) => return Ok((candidate.clone(), bytes)),
+                    Err(e) => last = MapError(format!("GET {candidate}: {e}")),
+                },
+                Err(e) => last = MapError(format!("GET {candidate}: {e}")),
+            }
+        }
+    }
+    Err(last)
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -51,16 +89,16 @@ impl Library {
         let cached = cache_dir.join("index.json");
         let mut last_err = None;
         for url in urls {
-            match get(url).and_then(|bytes| {
+            match get(url).and_then(|(answered, bytes)| {
                 let text = String::from_utf8(bytes.clone())
                     .map_err(|e| MapError(format!("index is not UTF-8: {e}")))?;
-                Index::from_json(&text).map(|index| (bytes, index))
+                Index::from_json(&text).map(|index| (answered, bytes, index))
             }) {
-                Ok((bytes, index)) => {
+                Ok((answered, bytes, index)) => {
                     // Best effort: a read-only cache must not block use.
                     let _ = std::fs::write(&cached, &bytes);
                     return Ok(Self {
-                        index_url: url.to_string(),
+                        index_url: answered,
                         cache_dir: cache_dir.to_path_buf(),
                         index,
                     });
@@ -95,7 +133,7 @@ impl Library {
             .map(|(dir, _)| dir)
             .unwrap_or_default();
         let url = format!("{base}/{}", entry.file);
-        let bytes = get(&url)?;
+        let (_, bytes) = get(&url)?;
         let hash = sha256_hex(&bytes);
         if hash != entry.sha256 {
             return Err(MapError(format!(
@@ -167,6 +205,37 @@ mod tests {
             }
         });
         format!("http://{addr}/controllers/index.json")
+    }
+
+    #[test]
+    fn mirror_urls_put_jsdelivr_first_and_raw_as_fallback() {
+        assert_eq!(
+            mirror_urls(
+                "https://raw.githubusercontent.com/esaaraujo-lab/Reborn-338/main/controllers/index.json"
+            ),
+            vec![
+                concat!(
+                    "https://cdn.jsdelivr.net/gh/esaaraujo-lab/",
+                    "Reborn-338@main/controllers/index.json"
+                )
+                .to_string(),
+                concat!(
+                    "https://raw.githubusercontent.com/esaaraujo-lab/",
+                    "Reborn-338/main/controllers/index.json"
+                )
+                .to_string(),
+            ]
+        );
+        // A map file under the index mirrors the same way.
+        assert_eq!(
+            mirror_urls("https://raw.githubusercontent.com/o/r/main/controllers/maps/x.json")[0],
+            "https://cdn.jsdelivr.net/gh/o/r@main/controllers/maps/x.json"
+        );
+        // Anything else (local test server) is tried as itself.
+        assert_eq!(
+            mirror_urls("http://127.0.0.1:1/index.json"),
+            vec!["http://127.0.0.1:1/index.json".to_string()]
+        );
     }
 
     #[test]

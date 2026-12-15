@@ -3111,8 +3111,12 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         self.controller_ui(&ctx);
         self.mod_info_ui(&ctx);
-        #[cfg(target_os = "android")]
-        crate::update::update_ui(&ctx);
+        // Self-update: Android APK + desktop standalone; never the
+        // plugin editor (the host owns updates there), never web.
+        #[cfg(not(target_arch = "wasm32"))]
+        if !self.is_plugin() {
+            crate::update::update_ui(&ctx);
+        }
         #[cfg(target_arch = "wasm32")]
         self.web_download_ui(&ctx);
         #[cfg(target_arch = "wasm32")]

@@ -230,6 +230,10 @@ pub struct LiveApp {
     test_source: Option<String>,
     #[cfg(not(target_arch = "wasm32"))]
     test_parser: orb_player::midi::Parser,
+    /// Biblioteca de controladoras (lista compartilhada com o
+    /// standalone, paridade 15/12): busca/nome/confiança/controles.
+    #[cfg(not(target_arch = "wasm32"))]
+    library: orb_ui::controller_library::LibraryList,
 }
 
 impl LiveApp {
@@ -331,6 +335,8 @@ impl LiveApp {
             test_source: None,
             #[cfg(not(target_arch = "wasm32"))]
             test_parser: orb_player::midi::Parser::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            library: orb_ui::controller_library::LibraryList::default(),
         }
     }
 
@@ -767,6 +773,26 @@ impl LiveApp {
         }
         #[cfg(target_arch = "wasm32")]
         ui.label("Web: sem MIDI/Rec no navegador — app nativo tem.");
+        // Sobre / About: version + the bilingual build description,
+        // the same text as the standalone About (paridade 15/12).
+        ui.label(
+            RichText::new(format!(
+                "Reborn 338 Live PA · Versão / Version {}",
+                orb_ui::about::VERSION
+            ))
+            .size(12.0)
+            .strong(),
+        );
+        let pt_first =
+            orb_ui::locale::device_language() == orb_ui::locale::Language::Portuguese;
+        let notes_order = if pt_first {
+            [orb_ui::about::BUILD_NOTES_PT, orb_ui::about::BUILD_NOTES_EN]
+        } else {
+            [orb_ui::about::BUILD_NOTES_EN, orb_ui::about::BUILD_NOTES_PT]
+        };
+        for notes in notes_order {
+            ui.add(egui::Label::new(RichText::new(notes).size(12.0)).wrap());
+        }
     }
 
     /// Large A/B switch of the phone layout: each half is a 56 px target
@@ -1520,6 +1546,14 @@ impl LiveApp {
         if ui.button("Importar mapa…").clicked() {
             self.import_map_file();
         }
+        ui.separator();
+        ui.heading("Biblioteca de controladoras");
+        ui.label(
+            "Todos os mapas do índice no GitHub (busca por nome, \
+             fabricante ou modelo). O mapa do dispositivo conectado \
+             é reconhecido pelo scanner acima.",
+        );
+        self.library.ui(ui);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -2112,6 +2146,8 @@ impl eframe::App for LiveApp {
         let ctx = ui.ctx().clone();
         #[cfg(not(target_arch = "wasm32"))]
         self.generator_window(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        orb_ui::update::update_ui(&ctx);
         self.open_collection_dialog(&ctx, InstanceId::A);
         self.open_collection_dialog(&ctx, InstanceId::B);
         // Linux screenshot hook for the test evidence.

@@ -33,9 +33,12 @@ use std::sync::mpsc::{Receiver, channel};
 
 use egui::{self, Align2, Context, FontId, Key, Modifiers, Sense, Stroke, Vec2};
 use orb_controllers::generate::{Generator, MapTest, Scanned, export, import, scan};
-use orb_controllers::{Confidence, ControllerMap, Index, IndexEntry, MidiMessage};
+use orb_controllers::{ControllerMap, Index, IndexEntry, MidiMessage};
 
 use crate::app::App;
+use crate::controller_library::{
+    confidence_label, entry_matches, entry_subtitle, library_counter,
+};
 
 pub const TITLE: &str = "Controladora";
 
@@ -92,47 +95,6 @@ fn contrast_ratio(a: egui::Color32, b: egui::Color32) -> f32 {
     (hi + 0.05) / (lo + 0.05)
 }
 
-/// Confidence in Portuguese, as shown on every row and detail.
-fn confidence_label(c: Confidence) -> &'static str {
-    match c {
-        Confidence::Verified => "verificado",
-        Confidence::Community => "comunidade",
-        Confidence::Unverified => "não verificado",
-    }
-}
-
-/// One library row's second line: controls, confidence, license
-/// and credit, visible without opening the map. The license comes
-/// before the credit: credits run long (203 of 205 over 55 chars),
-/// so the row's ellipsis must cut the credit's tail, never the
-/// license or the confidence. An older index (no credit/license
-/// fields) says so instead of inventing them.
-fn entry_subtitle(entry: &IndexEntry) -> String {
-    let mut parts = vec![
-        format!("{} controles", entry.controls),
-        confidence_label(entry.confidence).to_string(),
-    ];
-    if !entry.license.is_empty() {
-        parts.push(entry.license.clone());
-    }
-    if !entry.credit.is_empty() {
-        parts.push(format!("crédito: {}", entry.credit));
-    }
-    if entry.credit.is_empty() && entry.license.is_empty() {
-        parts.push("crédito/licença no arquivo do mapa".into());
-    }
-    parts.join(" · ")
-}
-
-/// The search matches name, id, manufacturer and model.
-fn entry_matches(entry: &IndexEntry, search: &str) -> bool {
-    search.is_empty()
-        || entry.name.to_lowercase().contains(search)
-        || entry.id.contains(search)
-        || entry.manufacturer.to_lowercase().contains(search)
-        || entry.model.to_lowercase().contains(search)
-}
-
 /// The ports to scan. The plugin has no device identity (VST3):
 /// it never enumerates ports, so it can never badge, pre-select
 /// or offer a device test — manual selection only.
@@ -172,18 +134,6 @@ fn device_for(plugin: bool, scanned: &[Scanned], id: &str) -> Option<Scanned> {
         .iter()
         .find(|s| s.map_id.as_deref() == Some(id))
         .cloned()
-}
-
-/// "X de Y mapas" — the library counter (with the shown cap named
-/// when the list is truncated).
-fn library_counter(found: usize, total: usize, shown: usize) -> String {
-    if shown < found {
-        format!("{found} de {total} mapas — mostrando {shown}, refine a busca")
-    } else if found == total {
-        format!("{total} mapas")
-    } else {
-        format!("{found} de {total} mapas")
-    }
 }
 
 /// Paint the dialog palette over whatever chrome the app uses.
@@ -776,7 +726,7 @@ impl App {
                 .iter()
                 .filter(|e| entry_matches(e, &search))
                 .collect();
-            let shown = found.len().min(40);
+            let shown = found.len().min(crate::controller_library::SHOWN_CAP);
             ui.label(
                 egui::RichText::new(library_counter(found.len(), index.maps.len(), shown))
                     .color(pal::MUTED),
@@ -795,7 +745,7 @@ impl App {
                 .id_salt("controller_library_rows")
                 .max_height(280.0)
                 .show(ui, |ui| {
-                    for entry in found.iter().take(40) {
+                    for entry in found.iter().take(crate::controller_library::SHOWN_CAP) {
                         let selection = Selection::Map(entry.id.clone());
                         let selected = current.as_ref() == Some(&selection);
                         let response = row(
@@ -1040,7 +990,7 @@ mod tests {
             file: "maps/behringer-bcd3000-reborn.json".into(),
             sha256: "0".repeat(64),
             controls: 42,
-            confidence: Confidence::Verified,
+            confidence: orb_controllers::Confidence::Verified,
             source_name: "manual".into(),
             license: "GPL-3.0-only".into(),
             credit: "Reborn 338".into(),

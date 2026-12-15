@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Prints the changelog of a release as Markdown (task-113): the commits between the previous
+# Prints the changelog of a release as Markdown (task-113), bilingual
+# PT + EN (Elton, 15/12): the title, the intro and the area headings
+# carry both languages; the entries are the commit subjects (English,
+# AGENTS.md). It lists the commits between the previous
 # release tag and this one, grouped by the area prefix of their subject, without the backlog:
 # commits, each with the task ids of its `Task:` lines. It is the body of the draft release
 # (release.yml) and runs locally for a preview:
@@ -71,6 +74,10 @@ git log --no-merges --format='%s%x1f%b%x1e' "$range" | LC_ALL=C awk -v from="$fr
 BEGIN {
     RS = "\036"; FS = "\037"
     n = split("engine player cli ui tools tests docs other", order, " ")
+    heading["engine"] = "engine (motor)"; heading["player"] = "player (tocador)"
+    heading["cli"] = "cli (linha de comando)"; heading["ui"] = "ui (interface)"
+    heading["tools"] = "tools (ferramentas)"; heading["tests"] = "tests (testes)"
+    heading["docs"] = "docs (documentação)"; heading["other"] = "other (outros)"
     for (k = 1; k < n; k++) known[order[k]] = 1
     total = 0; listed = 0
 }
@@ -112,13 +119,17 @@ BEGIN {
     listed++
 }
 END {
+    printf "## Reborn 338 — notas da versão / release notes\n\n"
+    printf "O plugin é um instrumento VST 3. O formato CLAP foi abandonado: o instalador do Windows e o instalador de plugins do macOS apagam o OpenRB-338.clap de uma versão anterior, e com o .dmg ou um arquivo você apaga à mão (docs/plugin.md seção 7). Um projeto salvo com o plugin CLAP precisa trocar o plugin pelo VST3 à mão no host.\n\n"
     printf "The plugin is a VST 3 instrument. The CLAP format was dropped: the Windows installer and the macOS plugin installer delete the OpenRB-338.clap of an earlier release, and with the .dmg or an archive you delete it by hand (docs/plugin.md section 7). A project saved with the CLAP plugin needs the plugin replaced by its VST3 by hand in the host.\n\n"
+    printf "Mudanças %s até %s: %d commits, %d listados (commits de backlog ficam fora).\n",
+        from, new, total, listed
     printf "Changes %s up to %s: %d commits, %d listed (backlog commits are left out).\n",
         from, new, total, listed
     for (k = 1; k <= n; k++) {
         a = order[k]
         if (!count[a]) continue
-        printf "\n### %s\n\n", a
+        printf "\n### %s\n\n", heading[a]
         for (j = 1; j <= count[a]; j++) print items[a, j]
     }
 }'
