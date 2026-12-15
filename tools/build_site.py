@@ -56,11 +56,19 @@ def assets(version):
     """Every download of the page. roles: app, plugin (the buttons), archive (plain packages)."""
     v = version
     out = []
-    # one universal .dmg for both Mac architectures (the .tar.gz below stay per arch)
-    out.append(asset("mac-universal-dmg", "mac", "universal", ["app", "plugin"],
-                     "macOS, Intel and Apple silicon (universal)",
-                     "standalone and plugins, .dmg",
-                     f"OpenRB-338-{v}-universal-apple-darwin.dmg"))
+    # one universal .dmg for both Mac architectures from 2026.1216 on
+    # (the .tar.gz below stay per arch); older releases carry per-arch .dmgs
+    if v >= "2026.1216":
+        out.append(asset("mac-universal-dmg", "mac", "universal", ["app", "plugin"],
+                         "macOS, Intel and Apple silicon (universal)",
+                         "standalone and plugins, .dmg",
+                         f"OpenRB-338-{v}-universal-apple-darwin.dmg"))
+    else:
+        for arch in ("arm64", "x64"):
+            out.append(asset(f"mac-{arch}-dmg", "mac", arch, ["app", "plugin"],
+                             f"macOS, {MAC_LABEL[arch]}",
+                             "standalone and plugins, .dmg",
+                             f"OpenRB-338-{v}-{MAC[arch]}.dmg"))
     for arch in ("x64", "arm64"):
         out.append(asset(f"windows-{arch}-setup", "windows", arch, ["app", "plugin"],
                          f"Windows, {ARCH_LABEL[arch]}", "standalone and plugins, .exe",
@@ -225,6 +233,7 @@ def panels(tag, items):
             ("linux", "Linux", ("x64", "arm64"), ARCH_LABEL)):
         if os_ == "mac":
             candidates = lambda arch: [("mac-universal-dmg", "Standalone and plugins (universal)"),
+                                       (f"mac-{arch}-dmg", "Standalone and plugins"),
                                        (f"mac-{arch}-tar", "Standalone")]
         elif os_ == "windows":
             candidates = lambda arch: [(f"windows-{arch}-setup", "Standalone and plugins"),
