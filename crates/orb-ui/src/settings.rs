@@ -195,7 +195,7 @@ impl Theme {
             "classic" => Some(Theme::Classic),
             "classic-modern" => Some(Theme::ClassicModern),
             "grafite-premium" => Some(Theme::GrafitePremium),
-            "creme-premium" => Some(Theme::CremePremium),
+            "creme-premium" => Some(Theme::Modern), // Modern is the cream now
             _ => None,
         }
     }

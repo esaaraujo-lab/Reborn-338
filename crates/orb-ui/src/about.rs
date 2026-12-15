@@ -165,6 +165,9 @@ impl App {
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(ctx.content_rect().center())
+            .constrain(true)
+            .max_width((ctx.content_rect().width() - 16.0).max(200.0))
+            .max_height((ctx.content_rect().height() - 16.0).max(200.0))
             // the default frame, like every other window (task-235): a zero inner margin
             // made the title bar flat and tight against the edge
             .show(ctx, |ui| {

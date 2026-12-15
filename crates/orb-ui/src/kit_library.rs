@@ -376,6 +376,9 @@ struct State {
     /// does not hold is then really absent, not still downloading.
     index_loaded: bool,
     index_error: Option<String>,
+    /// The built catalog, rebuilt only when the remote list changes:
+    /// rebuilding it per frame while the list is open froze the phone.
+    cached_catalog: Option<Arc<Vec<KitEntry>>>,
     next_token: u64,
     results: HashMap<u64, Result<KitDownload, String>>,
     /// The web's in-memory lane cache (SHA-256 -> bytes), for browsers
@@ -401,8 +404,15 @@ fn write_state<T>(f: impl FnOnce(&mut State) -> T) -> T {
 
 /// The kit bar's catalog now: embedded + remote (cached or downloaded) +
 /// "User".
-pub fn catalog() -> Vec<KitEntry> {
-    read_state(|s| catalog_with(&s.remote))
+pub fn catalog() -> Arc<Vec<KitEntry>> {
+    write_state(|s| {
+        if let Some(cached) = &s.cached_catalog {
+            return Arc::clone(cached);
+        }
+        let built = Arc::new(catalog_with(&s.remote));
+        s.cached_catalog = Some(Arc::clone(&built));
+        built
+    })
 }
 
 /// The remote kit of that name, if the index lists it.
@@ -461,6 +471,7 @@ pub fn ensure_index() {
 fn publish_index(remote: Vec<RemoteKit>) {
     write_state(|s| {
         s.remote = remote;
+        s.cached_catalog = None;
         s.index_error = None;
         s.index_loaded = true;
     });

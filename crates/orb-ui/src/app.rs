@@ -196,6 +196,20 @@ impl Shot {
 /// The last key element: whether the skin is the single's (with transport) or the focus mode's.
 type FocusCached = (Arc<dyn Skin>, usize, bool, Arc<dyn Skin>);
 
+/// A sample file read + decoded on a worker: (name, format, bytes, wave).
+#[cfg(not(target_arch = "wasm32"))]
+type SamplerFileRx = std::sync::mpsc::Receiver<
+    Result<
+        (
+            String,
+            String,
+            std::sync::Arc<Vec<u8>>,
+            orb_engine::studio::audio_file::Wave,
+        ),
+        String,
+    >,
+>;
+
 pub struct App {
     pub panel: Panel,
     /// The player the panel drives (task-045); without one the model's events pile up in
@@ -531,9 +545,13 @@ pub struct App {
         usize,
         std::sync::mpsc::Receiver<Result<orb_engine::studio::audio_file::Wave, String>>,
     )>,
-    /// The lane the web's LOAD pick is open for ([`crate::web::Pick::Sample`]).
-    #[cfg(target_arch = "wasm32")]
+    /// The lane a LOAD pick is open for (the web picker, or the Android
+    /// in-app sample browser).
     pub(crate) sampler_pick_lane: Option<usize>,
+    /// A chosen sample file being read + decoded off the UI thread
+    /// (Android LOAD picker; reading a big file never blocks a frame).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) sampler_file: Option<(usize, SamplerFileRx)>,
     /// The web's Studio settings box went again once the audio runs (the boot's send rides
     /// a transport whose port only connects at the first gesture, which drops it).
     #[cfg(target_arch = "wasm32")]
@@ -547,6 +565,17 @@ pub struct App {
     /// The mod downloads of the standalone app (the unified installers).
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) mod_downloads: crate::mod_download::ModDownloads,
+    /// Android: a drum-kit load resolving/composing/mastering off the UI
+    /// thread (menu.rs `DrumKitApply`); the frame adopts it when it lands.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) drum_kit_apply: Option<crate::menu::DrumKitApply>,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) drum_kit_apply_token: u64,
+    /// Android: the Mods-folder scan running off the UI thread.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) mods_refresh: Option<crate::menu::ModsRefresh>,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) mods_refresh_token: u64,
     #[cfg(target_arch = "wasm32")]
     pub(crate) web_target: Option<crate::document::SaveSlot<crate::web::SaveTarget>>,
     #[cfg(target_arch = "wasm32")]
@@ -649,8 +678,9 @@ impl App {
             editor_focus: None,
             sampler_import: None,
             sampler_decode: None,
-            #[cfg(target_arch = "wasm32")]
             sampler_pick_lane: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            sampler_file: None,
             #[cfg(target_arch = "wasm32")]
             studio_booted: false,
             drum_editors: Default::default(),
@@ -750,6 +780,14 @@ impl App {
             radio: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
             mod_downloads: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            drum_kit_apply: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            drum_kit_apply_token: 0,
+            #[cfg(not(target_arch = "wasm32"))]
+            mods_refresh: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            mods_refresh_token: 0,
             kit_applied,
             kit_pending: None,
             kit_restore_tried: String::new(),
@@ -1060,8 +1098,7 @@ impl App {
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
         let parts = match self.theme() {
             crate::settings::Theme::GrafitePremium => crate::skin::svg::grafite_parts(),
-            crate::settings::Theme::CremePremium => crate::skin::svg::creme_parts(),
-            _ => crate::art::PartSet::embedded().clone(),
+            _ => crate::skin::svg::creme_parts(),
         };
         if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(layout.rows, parts) {
             self.panel.ensure_controls(&skin.layout().controls);
@@ -1349,6 +1386,9 @@ impl App {
             Poll::Open => {}
             Poll::Cancelled => {
                 self.browser = None;
+                if mode == Mode::OpenSample {
+                    self.sampler_pick_lane = None;
+                }
                 // a Load mod/kit whose browser was cancelled chooses for nothing:
                 // a later ChooseMod must not inherit its target
                 #[cfg(feature = "rack-modular")]
@@ -1510,7 +1550,7 @@ impl App {
                 {
                     let kits = self.doc.kits.clone();
                     let names = self.doc.kit_names.clone();
-                    self.apply_drum_kits(kits, names, Some(machine));
+                    self.apply_drum_kits_maybe_async(kits, names, Some(machine));
                 }
             }
             if crate::drum_kit_mastering::index_error().is_some()
@@ -1638,6 +1678,11 @@ impl App {
     /// A lane's LOAD button: the file dialog, then the decode worker (the import's limits
     /// and decode run off the UI thread).
     pub(crate) fn studio_load(&mut self, lane: usize) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.sampler_file.is_some() {
+            self.fail("Um sample ainda está importando; tente de novo");
+            return;
+        }
         if self.sampler_decode.is_some() {
             self.fail("Um sample ainda está importando; tente de novo");
             return;
@@ -1652,6 +1697,71 @@ impl App {
         self.studio_load_native(lane);
     }
 
+    /// Android LOAD: the in-app browser (Songs/Mods/Downloads/Documents
+    /// + the storage grant), audio files only; the chosen file is read
+    /// and decoded off the UI thread (`studio_load_chosen`).
+    #[cfg(target_os = "android")]
+    fn studio_load_native(&mut self, lane: usize) {
+        self.sampler_pick_lane = Some(lane);
+        self.open_browser(Mode::OpenSample);
+        self.status = Some(format!("Escolha um sample para a lane {}...", lane + 1));
+    }
+
+    /// The sample browser's choice: read + decode on a worker, then the
+    /// wave lands on the lane the LOAD was pressed for.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn studio_load_chosen(&mut self, path: PathBuf) {
+        let Some(lane) = self.sampler_pick_lane.take() else {
+            self.fail("LOAD de sample: nenhuma lane esperando o arquivo");
+            return;
+        };
+        self.studio_load_path(lane, path);
+    }
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn studio_load_chosen(&mut self, _path: PathBuf) {
+        self.sampler_pick_lane = None;
+    }
+
+    /// Reads and decodes a sample file off the UI thread (64 MiB cap
+    /// before reading, so a huge file cannot stall or OOM the app).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn studio_load_path(&mut self, lane: usize, path: PathBuf) {
+        if self.sampler_decode.is_some() || self.sampler_file.is_some() {
+            self.fail("Um sample ainda está importando; tente de novo");
+            return;
+        }
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let format = path
+            .extension()
+            .map(|e| e.to_string_lossy().to_ascii_lowercase())
+            .unwrap_or_default();
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.sampler_file = Some((lane, rx));
+        self.status = Some(format!("Importando {name} para a lane {}...", lane + 1));
+        std::thread::Builder::new()
+            .name("sample-load".into())
+            .spawn(move || {
+                let result = (|| {
+                    let len = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+                    if len > 64 * 1024 * 1024 {
+                        return Err(format!(
+                            "{name}: arquivo grande demais para sample (limite 64 MiB)"
+                        ));
+                    }
+                    let bytes = std::fs::read(&path)
+                        .map_err(|e| format!("Não consegui ler {}: {e}", path.display()))?;
+                    let wave = orb_engine::studio::audio_file::Wave::decode(&bytes)
+                        .map_err(|e| format!("Não consegui importar o sample: {e}"))?;
+                    Ok((name, format, std::sync::Arc::new(bytes), wave))
+                })();
+                let _ = tx.send(result);
+            })
+            .ok();
+    }
+
     /// The native LOAD: the file dialog, then the decode worker.
     #[cfg(not(target_arch = "wasm32"))]
     fn studio_load_native(&mut self, lane: usize) {
@@ -1664,20 +1774,7 @@ impl App {
         else {
             return;
         };
-        match std::fs::read(&path) {
-            Ok(bytes) => {
-                let name = path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_default();
-                let format = path
-                    .extension()
-                    .map(|e| e.to_string_lossy().to_ascii_lowercase())
-                    .unwrap_or_default();
-                self.studio_load_bytes(lane, name, format, bytes);
-            }
-            Err(e) => self.fail(format!("Não consegui ler {}: {e}", path.display())),
-        }
+        self.studio_load_path(lane, path);
     }
 
     /// An audio file's bytes onto a lane (the LOAD dialog and drag-drop
@@ -1766,6 +1863,22 @@ impl App {
 
     /// The decode worker's answer: the wave goes to the player.
     fn studio_poll(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some((lane, rx)) = self.sampler_file.take() {
+            match rx.try_recv() {
+                Ok(Ok((name, format, bytes, wave))) => {
+                    self.sampler_import = Some((lane, name, format, bytes));
+                    self.studio_wave_done(lane, wave);
+                }
+                Ok(Err(e)) => self.fail(e),
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    self.sampler_file = Some((lane, rx));
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.fail("A importação do sample parou inesperadamente");
+                }
+            }
+        }
         let Some((lane, rx)) = self.sampler_decode.take() else {
             return;
         };
@@ -1842,6 +1955,11 @@ impl App {
         self.kit_applied = def.name.to_string();
         self.sampler_import = None;
         self.sampler_decode = None;
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.sampler_file = None;
+            self.sampler_pick_lane = None;
+        }
         for (lane, sample) in def.samples() {
             self.panel.sampler_samples[lane] = Some(sample);
         }
@@ -2980,6 +3098,8 @@ impl App {
         self.about_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.style_download_ui(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.collection_browser_ui(&ctx);
         self.key_help_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.audio_ui(&ctx);
@@ -3012,7 +3132,19 @@ impl App {
         // standard mods of the first opening, and the mod of a song whose mod is
         // not installed; nothing in the plugin
         #[cfg(not(target_arch = "wasm32"))]
-        self.mod_download_frame();
+        {
+            if self.mod_downloads_busy()
+                || self.drum_kit_apply.is_some()
+                || self.mods_refresh.is_some()
+                || self.sampler_file.is_some()
+                || self.sampler_decode.is_some()
+            {
+                ctx.request_repaint_after(Duration::from_millis(50));
+            }
+            self.drum_kit_apply_frame();
+            self.mods_refresh_frame();
+            self.mod_download_frame();
+        }
         self.shown += 1;
         if self.shown == 2 {
             // the first frame draws no part (`track_resize`): the second is the first complete

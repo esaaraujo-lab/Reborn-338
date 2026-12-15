@@ -269,6 +269,9 @@ impl App {
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(screen.center())
+            .constrain(true)
+            .max_width((screen.width() - 16.0).max(200.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             // inside the window with the dialogs' margin whatever the device names and the
             // "In use" rows need (task-297): the rest scrolls
             .max_width(screen.width() - 2.0 * DIALOG_MARGIN)

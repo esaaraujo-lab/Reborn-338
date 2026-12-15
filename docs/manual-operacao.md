@@ -24,10 +24,11 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   303 são a face ORB (fork ORB-338X/Minikod): na Clássica Modern sobre a
   placa clássica, mesma cor de fundo; na Moderno larga, mantendo as cores
   da identidade Modern. Não há tema ORB avulso.
-- Temas (View): Grafite premium (grafite escovado, prata quente, âmbar) e
-  Creme premium (bege quente inteiro, bronze, vinho), os dois no rack
-  Moderno inteiro; mesma geometria, 707 por último; na web,
-  `?skin=grafite-premium` ou `?skin=creme-premium`.
+- Temas (View): Moderno é o creme (bege quente inteiro, bronze, vinho)
+  padrão; Grafite premium (grafite escovado, prata quente, âmbar) é a
+  alternativa, os dois no rack inteiro; mesma geometria, 707 por
+  último; na web, `?skin=modern` ou `?skin=grafite-premium`
+  (`creme-premium` antigo cai no Moderno).
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 
@@ -38,6 +39,10 @@ original. Mods `.rbm` trocam samples e arte por música. Catálogo: 11.508 músi
 845 mods, rádio por estilo; mod que falha cai pra Standard e continua tocando.
 
 ## 4. Apps
+**Paridade (regra, Elton 15/12/2026):** toda função/correção vale, no
+que couber, em standalone, web, Live PA, plugin e APK — mesma lista,
+mesmo carregamento, mesmo rótulo; exceção só declarada (ex. web sem
+MIDI, plugin sem Save).
 ### Standalone (macOS/Windows/Linux)
 Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
 MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
@@ -81,7 +86,10 @@ slot (763 kits de 845 mods; 81 não jogáveis fora); o índice
 ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
 masterizado por voz (processado em memória; arquivo original intacto,
 303 fora). Índice novo chega sozinho; offline vale o cache e, sem
-índice, o kit cru toca com o status dizendo.
+índice, o kit cru toca com o status dizendo. Vale igual em todas as
+versões — standalone, web, Live PA, plugin e APK: catálogo completo
+carrega na abertura, kit ausente baixa em segundo plano e a carga
+masterizada nunca trava a tela.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.
@@ -95,6 +103,8 @@ a seleção é manual (VST3 não revela o dispositivo) e o mapa vai embutido no
 estado. Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
 
 ## 7. Masterização
+Onde: **Options > Masterização (Master)...** — janela centrada, presets
+no topo em "Preset de masterização" (Barramento de masterização).
 **38 presets por estilo** calibrados medindo músicas/mods/kits: cadeia completa
 (EQ → glue → multibanda → saturação → clip → imager → limiter true-peak), ganho
 de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streaming,
@@ -113,3 +123,47 @@ Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
 ## 10. Créditos
 OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). GPL-3.0-only.
 ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
+
+## APK Android nativo (mobile, tela cheia)
+
+APK nativo, sem WebView: motor Rust no celular (NativeActivity,
+áudio AAudio, MIDI AMidi USB/Bluetooth), mesmo painel do standalone,
+tela cheia imersiva com cutout nas duas orientações. O rack abre
+preenchendo a tela toda (vertical ou horizontal) sem deformar: mesma
+escala nos dois eixos, só o excedente é cortado e alcançado arrastando
+a placa ou com dois dedos; pinça abre até o rack inteiro ou aproxima
+mais, dois toques no fundo alternam tela cheia/rack inteiro, e girar
+o celular reenquadra. Dois toques num módulo abrem o foco: em
+horizontal o instrumento cobre a tela toda, sem menu por cima, com o
+mesmo arrastar/pinça; voltar (gesto ou botão) ou dois toques saem do
+foco. É o desenho do ReBirth de iPhone: interface escalável, dois
+toques no aparelho para aproximar, pinça e arrastar com dois dedos. Pacote `lab.esaaraujo.reborn338`, arm64, Android 10+ (MIDI nativo libamidi).
+Build no GitHub Actions (workflow `apk`, artefato
+`reborn-338-apk-nativo`) ou local com `sh android/build-native-apk.sh`
+(ver `android/README.md`). Instalação por sideload, permitindo
+"apps desconhecidos"; instala por cima do APK híbrido antigo.
+No seletor de arquivos, Places traz Songs/Mods (pastas do app) e
+Downloads/Documents (pastas compartilhadas). Na primeira vez, toque em
+"Permitir acesso às pastas" e conceda o acesso na tela do sistema para
+navegar em Downloads/Documents; sem a concessão o seletor avisa em
+português, sem erro cru. Subir da pasta do app vai direto à raiz
+compartilhada — `Android/data` não é listável por nenhum app.
+No celular em pé o seletor de arquivos põe os Places como botões acima
+da lista em largura total (nada cortado, com ou sem teclado). O **LOAD
+de sample da 707** abre esse mesmo seletor já em Downloads, só com
+arquivos de áudio (wav/aiff/mp3/flac/ogg); escolher lê e decodifica
+fora da tela e põe o sample na lane (limite 64 MiB por arquivo, erro
+claro se não decodificar). Trocar kit 808/909 no APK resolve, carrega
+e masteriza por voz fora da tela — o catálogo completo (763 kits)
+chega com o índice da coleção mesmo com os mods padrão já instalados,
+e o status diz "Carregando kit…" até o som trocar. O diálogo de
+alterações não salvas segue o idioma do aparelho: **Salvar /
+Descartar / Cancelar** em português, **Save / Discard / Cancel** em
+inglês e em qualquer outro idioma.
+
+
+## Biblioteca RBS por estilos
+
+File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo.
+
+File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. Em pé no celular a janela cabe na tela: busca em largura total, estilo logo abaixo, linhas com título e estilo/pasta, e o teclado virtual sobe sem cobrir a busca (a janela recentra acima dele). O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.

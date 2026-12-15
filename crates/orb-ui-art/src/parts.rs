@@ -2183,21 +2183,21 @@ pub const EDIT_LABEL_X_303: f32 = 345.2;
 /// The ORB 303 face in the Modern skin (Elton, 15/12/2026: no
 /// standalone ORB theme; the ORB 303 rows live in Classic Modern on
 /// the Classic plate and in Modern keeping the Modern identity
-/// colors): the fork's 366 geometry scaled to the Modern 518 plate
-/// (x * 518/366, control sizes and every y unchanged).
-pub const ORB_KNOB_X_303: [f32; 6] = [27.5, 112.5, 197.4, 282.3, 367.2, 452.1];
-pub const ORB_TUNE_X_303: f32 = 41.0;
-pub const ORB_WAVE_X_303: f32 = 29.0;
-pub const ORB_SUB_X_303: f32 = 62.3;
-pub const ORB_LFO_DX_303: f32 = 26.9;
-pub const ORB_LEFT_X_303: f32 = 41.0;
-pub const ORB_KEY_X_303: [f32; 8] = [94.8, 124.5, 154.2, 183.9, 213.6, 243.3, 273.0, 302.7];
+/// colors): the fork's 366 geometry scaled to the Modern 448 plate
+/// (x * 448/366; 518 ran under the MIX column at x=538, control sizes and every y unchanged).
+pub const ORB_KNOB_X_303: [f32; 6] = [23.8, 97.3, 170.7, 244.2, 317.6, 391.0];
+pub const ORB_TUNE_X_303: f32 = 35.5;
+pub const ORB_WAVE_X_303: f32 = 25.1;
+pub const ORB_SUB_X_303: f32 = 53.9;
+pub const ORB_LFO_DX_303: f32 = 23.3;
+pub const ORB_LEFT_X_303: f32 = 35.5;
+pub const ORB_KEY_X_303: [f32; 8] = [82.0, 107.7, 133.4, 159.0, 184.7, 210.4, 236.1, 261.8];
 pub const ORB_BLACK_303: [(f32, u8); 5] =
-    [(114.6, 1), (144.4, 3), (203.8, 6), (233.5, 8), (263.2, 10)];
-pub const ORB_FLAGS_303: [f32; 5] = [355.9, 387.0, 418.1, 449.2, 480.3];
-pub const ORB_STEP_LED_X_303: f32 = 348.9;
-pub const ORB_STEP_LED_PITCH_303: f32 = 12.7;
-pub const ORB_RNDM_X_303: f32 = 461.0;
+    [(99.1, 1), (124.9, 3), (176.3, 6), (201.9, 8), (227.6, 10)];
+pub const ORB_FLAGS_303: [f32; 5] = [307.8, 334.7, 361.6, 388.5, 415.4];
+pub const ORB_STEP_LED_X_303: f32 = 301.8;
+pub const ORB_STEP_LED_PITCH_303: f32 = 11.0;
+pub const ORB_RNDM_X_303: f32 = 398.7;
 
 /// The left and top of step `i`'s LED (0..=15).
 pub fn step_led_303(i: usize) -> (f32, f32) {
@@ -2221,7 +2221,7 @@ const ORANGE_303: &str = "#f08a24";
 /// to fill the panel (the 518 face squeezed into 366 left the keyboard at
 /// half width with narrow keys and a black void right of the flags).
 struct Tb303Geom {
-    /// the face's width (518 Modern, 366 Classic Modern)
+    /// the face's width (448 Modern, 366 Classic Modern)
     w: f32,
     /// the six big knobs' centers
     knob_cx: [f32; 6],
@@ -2542,8 +2542,8 @@ fn tb303_bg(out: &mut Vec<Part>) {
     }));
     // the same ORB 303 face wide, on the Modern cream plate: the
     // Modern rows keep the Modern identity colors
-    out.push(Part::new("bg_tb303_orb_303", 518.0, 115.0, |s| {
-        tb303_orb_face(s, 518.0, Tb303Plate::Cream);
+    out.push(Part::new("bg_tb303_orb_303", 448.0, 115.0, |s| {
+        tb303_orb_face(s, 448.0, Tb303Plate::Cream);
     }));
 }
 
@@ -2555,8 +2555,8 @@ fn tb303_bg(out: &mut Vec<Part>) {
 /// (`Tb303Plate::Classic`) in place of the fork's flat `#c9cbd1` rect.
 /// The controls' places are the fork's (the classic-modern table
 /// takes its tb303 rows; the Modern table takes them scaled by
-/// 518/366), so the labels and the key band line up with them.
-/// `w` is the plate width (366 Classic Modern, 518 Modern); every
+/// 448/366), so the labels and the key band line up with them.
+/// `w` is the plate width (366 Classic Modern, 448 Modern); every
 /// x scales by w/366, the y and the text sizes never change. The
 /// plate keeps the host skin's background color: the Classic
 /// silver-white gradient, or the Modern cream.

@@ -1846,7 +1846,11 @@ fn swap_303(cols: &mut Vec<String>) {
         ("pattern1.bg", "bg_pattern_1") | ("pattern2.bg", "bg_pattern_2") => {
             set(cols, "bg_pattern_303", "")
         }
-        ("tb303_1.bg", "bg_tb303") | ("tb303_2.bg", "bg_tb303") => set(cols, "bg_tb303_orb_303", ""),
+        ("tb303_1.bg", "bg_tb303") | ("tb303_2.bg", "bg_tb303") => {
+            set(cols, "bg_tb303_orb_303", "");
+            // the ORB face ends at the MIX column (x=538), not under it
+            cols[6] = "448".to_string();
+        }
         ("mix303_1.bg", "bg_mix303") | ("mix303_2.bg", "bg_mix303") => {
             set(cols, "bg_mix303_303", "")
         }
@@ -2205,7 +2209,11 @@ mod tests {
             };
             if let Some(set) = set {
                 assert_eq!(mc[..3], vc[..3], "{m} vs {v}");
-                assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
+                if mc[0].starts_with("tb303") && mc[0].ends_with(".bg") {
+                    assert_eq!(vc[6], "448", "{m} vs {v}");
+                } else {
+                    assert_eq!(mc[4..8], vc[4..8], "{m} vs {v}");
+                }
                 if mc[3] != vc[3] {
                     swapped[set] += 1;
                 }
@@ -2335,5 +2343,22 @@ mod tests {
         assert_eq!(ROW_TOP, 165.0);
         assert_eq!(ROW_COUNT, 5);
         assert_eq!(ROW_H, 115.0);
+    }
+    /// Anti-overflow gate (Elton, 15/12/2026, 303 buttons over the
+    /// FX/Mixer column): no 303 control crosses into the MIX column
+    /// (x=538) and nothing leaves the panel.
+    #[test]
+    fn no_control_overflows_its_column_or_the_panel() {
+        let parts = crate::parts::all_parts();
+        let l = layout(&parts);
+        for line in tsv_unified(&parts, &l).lines().skip(1) {
+            let c: Vec<&str> = line.split('\t').collect();
+            if c.len() < 8 { continue; }
+            let (x, w): (f32, f32) = (c[4].parse().unwrap(), c[6].parse().unwrap());
+            assert!(x >= 0.0 && x + w <= 624.5, "{} ends at {}", c[0], x + w);
+            if c[1].starts_with("tb303") {
+                assert!(x + w <= 538.5, "{} crosses MIX column: ends {}", c[0], x + w);
+            }
+        }
     }
 }

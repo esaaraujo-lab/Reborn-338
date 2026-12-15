@@ -41,6 +41,7 @@ pub mod keys;
 pub mod kit_library;
 pub mod layout;
 pub mod link;
+pub mod locale;
 pub mod logo_anim;
 pub mod master_window;
 pub mod menu;

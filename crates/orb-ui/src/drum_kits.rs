@@ -13,7 +13,8 @@
 //! catalog style) and a Camelot code carried in its name show in the
 //! list label; nothing is invented when the index has neither.
 
-use std::sync::{OnceLock, RwLock};
+use std::collections::HashMap;
+use std::sync::{Arc, OnceLock, RwLock};
 
 use orb_cli::mods::STANDARD;
 
@@ -105,6 +106,11 @@ struct State {
     index: Vec<(String, Option<String>)>,
     /// Mods installed locally (Mods folder + downloaded), by INFO name.
     local: Vec<String>,
+    /// Bumped by every publish; the built catalog is cached against it.
+    /// Rebuilding 763 entries (dedup + labels) on every frame while the
+    /// list is open froze the phone (Elton, 15/12).
+    generation: u64,
+    cached: Option<(u64, Arc<Vec<DrumKitEntry>>)>,
 }
 
 fn state() -> &'static RwLock<State> {
@@ -116,16 +122,38 @@ fn state() -> &'static RwLock<State> {
 /// style wins), sorted by name like the Mods menu. The current kit of a
 /// song whose mod is unknown to the catalog is added by the caller
 /// ([`catalog_with`]) so the bar always shows what plays.
-pub fn catalog() -> Vec<DrumKitEntry> {
-    let s = state().read().unwrap_or_else(|e| e.into_inner());
-    catalog_from(&s.index, &s.local, &[])
+pub fn catalog() -> Arc<Vec<DrumKitEntry>> {
+    let mut s = state().write().unwrap_or_else(|e| e.into_inner());
+    if let Some((generation, cached)) = &s.cached
+        && *generation == s.generation
+    {
+        return Arc::clone(cached);
+    }
+    let built = Arc::new(catalog_from(&s.index, &s.local, &[]));
+    s.cached = Some((s.generation, Arc::clone(&built)));
+    built
 }
 
 /// [`catalog`] plus `extra` names (the machines' current kits) when the
 /// catalog does not know them yet.
-pub fn catalog_with(extra: &[&str]) -> Vec<DrumKitEntry> {
-    let s = state().read().unwrap_or_else(|e| e.into_inner());
-    catalog_from(&s.index, &s.local, extra)
+pub fn catalog_with(extra: &[&str]) -> Arc<Vec<DrumKitEntry>> {
+    let base = catalog();
+    let missing: Vec<&str> = extra
+        .iter()
+        .copied()
+        .filter(|name| !name.is_empty() && !base.iter().any(|e| e.name.eq_ignore_ascii_case(name)))
+        .collect();
+    if missing.is_empty() {
+        return base;
+    }
+    let mut out = (*base).clone();
+    for name in missing {
+        if !out.iter().any(|e| e.name.eq_ignore_ascii_case(name)) {
+            out.push(entry(name, None));
+        }
+    }
+    out[1..].sort_by(|a, b| crate::menu::mod_name_order(&a.name, &b.name));
+    Arc::new(out)
 }
 
 fn catalog_from(
@@ -134,17 +162,21 @@ fn catalog_from(
     extra: &[&str],
 ) -> Vec<DrumKitEntry> {
     let mut mods: Vec<(String, Option<String>)> = Vec::new();
+    let mut seen: HashMap<String, usize> = HashMap::new();
     let mut push = |name: &str, style: Option<String>| {
         if name.is_empty() || name.eq_ignore_ascii_case(STANDARD) {
             return;
         }
-        match mods.iter_mut().find(|(n, _)| n.eq_ignore_ascii_case(name)) {
-            Some((_, s)) => {
-                if s.is_none() {
-                    *s = style;
+        match seen.get(&name.to_lowercase()) {
+            Some(&i) => {
+                if mods[i].1.is_none() {
+                    mods[i].1 = style;
                 }
             }
-            None => mods.push((name.to_string(), style)),
+            None => {
+                seen.insert(name.to_lowercase(), mods.len());
+                mods.push((name.to_string(), style));
+            }
         }
     };
     for (name, style) in index {
@@ -181,6 +213,8 @@ pub fn publish_index(index: &crate::collection::Index) {
         .collect();
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
     s.index = mods;
+    s.generation += 1;
+    s.cached = None;
 }
 
 /// The locally installed mods (the Mods menu's list, refreshed by
@@ -188,6 +222,8 @@ pub fn publish_index(index: &crate::collection::Index) {
 pub fn publish_local(names: Vec<String>) {
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
     s.local = names;
+    s.generation += 1;
+    s.cached = None;
 }
 
 #[cfg(test)]
@@ -202,6 +238,22 @@ mod tests {
         assert_eq!(camelot_of("13A"), None);
         assert_eq!(camelot_of("08A"), None);
         assert_eq!(camelot_of("A"), None);
+    }
+
+    #[test]
+    fn publish_local_after_catalog_appears_and_cache_is_reused() {
+        // regression (APK 15/12): a local mod published after the first
+        // catalog() never appeared, and the list rebuilt every frame
+        let first = catalog();
+        let again = catalog();
+        assert!(Arc::ptr_eq(&first, &again), "cached catalog reused");
+        publish_local(vec!["Mod Local Regressao 1512".to_string()]);
+        let after = catalog();
+        assert!(
+            after.iter().any(|e| e.name == "Mod Local Regressao 1512"),
+            "published local mod joins the catalog"
+        );
+        publish_local(Vec::new());
     }
 
     #[test]

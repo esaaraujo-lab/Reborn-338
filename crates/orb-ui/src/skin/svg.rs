@@ -458,9 +458,9 @@ impl SvgSkin {
         if let Some(machine) = f.panel.drum_kit_list {
             let catalog =
                 crate::drum_kits::catalog_with(&[&f.panel.drum_kit[0], &f.panel.drum_kit[1]]);
-            let rows: Vec<(String, String)> = catalog
+            let rows: Vec<(&str, &str)> = catalog
                 .iter()
-                .map(|e| (e.name.clone(), e.label.clone()))
+                .map(|e| (e.name.as_str(), e.label.as_str()))
                 .collect();
             self.paint_kit_rows(
                 ui,
@@ -476,9 +476,9 @@ impl SvgSkin {
             return;
         }
         let catalog = crate::kit_library::catalog();
-        let rows: Vec<(String, String)> = catalog
+        let rows: Vec<(&str, &str)> = catalog
             .iter()
-            .map(|e| (e.name.clone(), e.label.clone()))
+            .map(|e| (e.name.as_str(), e.label.as_str()))
             .collect();
         self.paint_kit_rows(
             ui,
@@ -494,7 +494,7 @@ impl SvgSkin {
         &self,
         ui: &Ui,
         view: &View,
-        catalog: &[(String, String)],
+        catalog: &[(&str, &str)],
         current_name: &str,
         anchor: &str,
         scroll: usize,
@@ -521,7 +521,7 @@ impl SvgSkin {
                 egui::StrokeKind::Inside,
             );
             let galley = painter.layout(
-                entry.1.clone(),
+                entry.1.to_string(),
                 egui::FontId::proportional(9.0 * view.scale),
                 if current {
                     Color32::WHITE
@@ -780,11 +780,13 @@ pub const CLASSIC_TSV: &str = include_str!("../../../../assets/ui/classic.tsv");
 /// 661 high, the FX column one module per row).
 pub const CLASSIC_MODERN_TSV: &str = include_str!("../../../../assets/ui/classic-modern.tsv");
 
-/// The modern skin: `assets/ui/layout.tsv` and the embedded parts.
+/// The modern skin: `assets/ui/layout.tsv` in the cream/beige
+/// whole-rack finish (Elton, 15/12/2026: Modern IS the cream;
+/// Grafite premium is the alternative, no separate Creme theme).
 pub fn modern() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
-        let skin = SvgSkin::new(crate::layout::LAYOUT_TSV, PartSet::embedded().clone());
+        let skin = SvgSkin::new(crate::layout::LAYOUT_TSV, creme_parts());
         Arc::new(skin.expect("the modern skin's layout.tsv"))
     })
     .clone()
@@ -808,7 +810,6 @@ pub fn classic() -> Arc<SvgSkin> {
 /// standalone ORB theme, the ORB 303 lives here and in Modern),
 /// the 707 row in the 707's look, last below the 909. The modern
 /// set carries the table's every part (the wood rails whole).
-
 /// Luminance and saturation spread of an rgb, for the premium maps.
 fn lum_sat([r, g, b]: [u8; 3]) -> (f32, u8) {
     let lum = (0.2126 * r as f32 + 0.7152 * g as f32 + 0.0722 * b as f32) / 255.0;
@@ -829,6 +830,12 @@ fn grafite_map(name: &str, rgb: [u8; 3]) -> [u8; 3] {
         return [v as u8, (v * 1.01) as u8, (v * 1.07) as u8];
     }
     if spread > 42 {
+        return rgb;
+    }
+    // near-black stays near-black: display frames/faces (#0a0a0a,
+    // #1c0505) inverted to light made tempo/bar/loop illegible on
+    // graphite (Elton, 15/12/2026); labels (#1a1a1a) still invert
+    if lum < 0.06 {
         return rgb;
     }
     let v = 20.0 + (1.0 - lum).powf(1.25) * 212.0;
@@ -1040,9 +1047,9 @@ mod tests {
                 ("tr909".into(), 431.0),
             ]
         );
-        for table in [CLASSIC_MODERN_TSV] {
+        {
             assert_eq!(
-                rows_y(table),
+                rows_y(CLASSIC_MODERN_TSV),
                 [
                     ("tb303_1".into(), 50.0),
                     ("tb303_2".into(), 165.0),

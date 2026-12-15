@@ -418,18 +418,132 @@ impl WebExport {
     }
 }
 
+/// Android drum-kit load in flight: resolving folders, reading/parsing the
+/// mod, composing both machines and mastering by voice all run on this
+/// worker, never on the UI thread (ANR, Elton 15/12). The frame adopts the
+/// ready samples; a stale token (a newer choice, another song) is dropped.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) struct DrumKitApply {
+    token: u64,
+    /// The assignment before this choice, restored if the load fails.
+    prev_names: [String; 2],
+    rx: Receiver<DrumKitApplyDone>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
+enum DrumKitApplyDone {
+    Ready {
+        token: u64,
+        doc_serial: u64,
+        kits: [Kit; 2],
+        names: [String; 2],
+        changed: Option<usize>,
+        whole_mod: Option<(String, String, String)>,
+        samples: Option<Arc<SampleSet>>,
+        missing: Vec<usize>,
+    },
+    Failed {
+        token: u64,
+        doc_serial: u64,
+        error: String,
+    },
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+type ModsRefreshResult = Result<(Vec<ModEntry>, Vec<String>), String>;
+
+/// Android Mods-folder scan in flight (the scan reads every mod's INFO;
+/// on the UI thread it froze the phone).
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) struct ModsRefresh {
+    token: u64,
+    reported: bool,
+    before: Vec<PathBuf>,
+    rx: Receiver<ModsRefreshResult>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
+fn resolve_kit_off_ui(
+    kit: &Kit,
+    name: &str,
+    mods_dir: Option<&Path>,
+    reborn_dir: Option<&Path>,
+    preferred: Option<&str>,
+) -> Kit {
+    if name == STANDARD {
+        return Kit::Standard;
+    }
+    if let Kit::Mod(path) = kit
+        && mods::playable(path)
+    {
+        return kit.clone();
+    }
+    for dir in [mods_dir, reborn_dir].into_iter().flatten() {
+        if orb_cli::fs::is_dir(dir)
+            && let Ok(Some(path)) = mods::find_preferring(dir, name, preferred)
+            && mods::playable(&path)
+        {
+            return Kit::Mod(path);
+        }
+    }
+    Kit::Standard
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
+fn kit_samples_off_ui(
+    kit: &Kit,
+    builtin: &Option<Arc<SampleSet>>,
+) -> Result<Option<Arc<SampleSet>>, String> {
+    match kit {
+        Kit::Standard => Ok(builtin.clone()),
+        Kit::Mod(path) => {
+            let builtin = builtin
+                .clone()
+                .unwrap_or_else(rbm::standard::builtin_samples);
+            load_mod(path, &builtin)
+                .map(|s| Some(Arc::new(s)))
+                .map_err(|orb_cli::Fail(_, m)| m)
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
+fn composed_samples_off_ui(
+    kits: &[Kit; 2],
+    names: &[String; 2],
+    builtin: &Option<Arc<SampleSet>>,
+) -> Result<Option<Arc<SampleSet>>, String> {
+    let treat = |samples: Option<Arc<SampleSet>>, machine: usize| {
+        samples.map(|s| App::treated_if_mod(&kits[machine], &s, &names[machine], machine))
+    };
+    if kits[0] == kits[1] {
+        let whole = kit_samples_off_ui(&kits[0], builtin)?;
+        return Ok(treat(treat(whole, 0), 1));
+    }
+    let a = treat(kit_samples_off_ui(&kits[0], builtin)?, 0);
+    let b = treat(kit_samples_off_ui(&kits[1], builtin)?, 1);
+    match (a, b) {
+        (Some(a), Some(b)) => Ok(Some(Arc::new(SampleSet::composed(&a, &b)))),
+        (a, b) => Ok(a.or(b)),
+    }
+}
+
 impl App {
     // ---- the Mods folder ----------------------------------------------------------------
 
     /// The options `mods::resolve` and the Mods menu look for mods with: the settings' Mods
     /// folder first, then `ORB_MOD_DIR` and the default places (`ModOpts::mod_dir`).
     pub fn mod_opts(&self) -> ModOpts {
+        Self::mod_opts_with(&self.settings)
+    }
+
+    fn mod_opts_with(settings: &crate::settings::Settings) -> ModOpts {
         ModOpts {
-            mod_dir: self
-                .settings
-                .mods_dir
-                .clone()
-                .filter(|d| orb_cli::fs::is_dir(d)),
+            mod_dir: settings.mods_dir.clone().filter(|d| orb_cli::fs::is_dir(d)),
             ..ModOpts::default()
         }
     }
@@ -442,9 +556,13 @@ impl App {
     /// merged after it, but only under the names the Mods folder does not have: an explicit
     /// mod beats a downloaded one.
     pub fn list_mods(&self) -> Result<Vec<ModEntry>, String> {
+        Self::list_mods_with(&self.settings)
+    }
+
+    fn list_mods_with(settings: &crate::settings::Settings) -> Result<Vec<ModEntry>, String> {
         let mut groups: Vec<(String, Vec<PathBuf>)> = Vec::new();
         // the Mods folder first
-        match self.mod_opts().mod_dir() {
+        match Self::mod_opts_with(settings).mod_dir() {
             Ok(Some(dir)) => {
                 let found = mods::scan(&dir).map_err(|orb_cli::Fail(_, m)| m)?;
                 for (path, name) in found {
@@ -499,7 +617,7 @@ impl App {
                     name,
                     variants,
                 };
-                e.resolve(self.settings.preferred_mod(&e.name));
+                e.resolve(settings.preferred_mod(&e.name));
                 e
             })
             .collect())
@@ -560,73 +678,148 @@ impl App {
     /// changes. The caches that depend on the folder's files go with it: the demo answer of
     /// the current mod and the splash picture of the mod window.
     pub fn refresh_mods(&mut self) {
-        self.mod_list = Some(self.list_mods());
-        // the 808/909 kit bars list the installed mods too (Elton, 14/12)
-        if let Some(Ok(list)) = &self.mod_list {
-            // only playable mods are kits: a non-recrypted file listed
-            // on the bar would not load when chosen (Elton, 15/12).
-            // On the web the collection folder's lazy files are all
-            // "playable" here, so the index's recrypted set is the
-            // catalog instead (`web_collection_read` publishes it).
-            #[cfg(target_arch = "wasm32")]
-            let collection = self.settings.mods_dir.as_deref()
-                == Some(std::path::Path::new(crate::web::COLLECTION_MODS));
-            #[cfg(not(target_arch = "wasm32"))]
-            let collection = false;
-            if !collection {
-                crate::drum_kits::publish_local(
-                    list.iter()
-                        .filter(|e| {
-                            mods::playable(&e.path)
-                                || e.variants.iter().any(|v| mods::playable(&v.path))
-                        })
-                        .map(|e| e.name.clone())
-                        .collect(),
-                );
+        #[cfg(target_os = "android")]
+        if self.start_mods_refresh(false, Vec::new()) {
+            return;
+        }
+        let result = self.list_mods().map(|list| {
+            let local = Self::local_kit_names(&list);
+            (list, local)
+        });
+        self.adopt_mods_refresh(result, false, Vec::new());
+    }
+
+    fn local_kit_names(list: &[ModEntry]) -> Vec<String> {
+        // only playable mods are kits: a non-recrypted file listed on
+        // the bar would not load when chosen (Elton, 15/12)
+        list.iter()
+            .filter(|e| {
+                mods::playable(&e.path) || e.variants.iter().any(|v| mods::playable(&v.path))
+            })
+            .map(|e| e.name.clone())
+            .collect()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn start_mods_refresh(&mut self, reported: bool, before: Vec<PathBuf>) -> bool {
+        let settings = self.settings.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let started = std::thread::Builder::new()
+            .name("mods-refresh".into())
+            .spawn(move || {
+                let result = Self::list_mods_with(&settings).map(|list| {
+                    let local = Self::local_kit_names(&list);
+                    (list, local)
+                });
+                let _ = tx.send(result);
+            })
+            .is_ok();
+        if started {
+            self.mods_refresh_token += 1;
+            self.mods_refresh = Some(ModsRefresh {
+                token: self.mods_refresh_token,
+                reported,
+                before,
+                rx,
+            });
+        }
+        started
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn mods_refresh_frame(&mut self) {
+        let Some(pending) = &self.mods_refresh else {
+            return;
+        };
+        match pending.rx.try_recv() {
+            Ok(result) => {
+                let pending = self.mods_refresh.take().unwrap();
+                if pending.token == self.mods_refresh_token {
+                    self.adopt_mods_refresh(result, pending.reported, pending.before);
+                }
             }
+            Err(TryRecvError::Empty) => {}
+            Err(TryRecvError::Disconnected) => {
+                self.mods_refresh = None;
+                self.fail("A leitura da pasta de mods parou inesperadamente.");
+            }
+        }
+    }
+
+    fn adopt_mods_refresh(
+        &mut self,
+        result: Result<(Vec<ModEntry>, Vec<String>), String>,
+        reported: bool,
+        before: Vec<PathBuf>,
+    ) {
+        match result {
+            Ok((list, local)) => {
+                // On the web the collection folder's lazy files are all
+                // "playable" here, so the index's recrypted set is the
+                // catalog instead (`web_collection_read` publishes it).
+                #[cfg(target_arch = "wasm32")]
+                let collection = self.settings.mods_dir.as_deref()
+                    == Some(std::path::Path::new(crate::web::COLLECTION_MODS));
+                #[cfg(not(target_arch = "wasm32"))]
+                let collection = false;
+                if !collection {
+                    crate::drum_kits::publish_local(local);
+                }
+                self.mod_list = Some(Ok(list));
+            }
+            Err(e) => self.mod_list = Some(Err(e)),
         }
         self.demo_cache = None;
         self.splash = None;
+        if reported {
+            match &self.mod_list {
+                Some(Ok(list)) => {
+                    let after: Vec<PathBuf> = list.iter().flat_map(ModEntry::paths).collect();
+                    let added = after.iter().filter(|p| !before.contains(p)).count();
+                    let removed = before.iter().filter(|p| !after.contains(p)).count();
+                    let folder = match self.mod_opts().mod_dir() {
+                        Ok(Some(d)) => format!(" in {}", d.display()),
+                        _ => String::new(),
+                    };
+                    let n = list.len();
+                    let s = if n == 1 { "" } else { "s" };
+                    self.status = Some(format!(
+                        "Mod list refreshed: {n} mod{s}{folder} (+{added}, -{removed})"
+                    ));
+                }
+                Some(Err(e)) => {
+                    let e = e.clone();
+                    self.status = None;
+                    self.fail(e);
+                }
+                None => {}
+            }
+        }
     }
 
     /// Mods > Refresh List: [`App::refresh_mods`], then the result on the status line, as the
     /// export reports its end: "Mod list refreshed: N mods in <folder> (+a, -b)" with what
     /// changed against the previous list (by file), or a read error of the folder in the
-    /// error banner. The scan is synchronous and fast, so there is no "in progress" line.
+    /// error banner. On Android the scan runs off the UI thread.
     pub fn refresh_mods_reported(&mut self) {
         self.action(|s| s.refresh_mods_reported_now());
     }
 
     fn refresh_mods_reported_now(&mut self) {
-        let paths = |l: &Option<Result<Vec<ModEntry>, String>>| -> Vec<PathBuf> {
-            match l {
-                Some(Ok(l)) => l.iter().flat_map(ModEntry::paths).collect(),
-                _ => Vec::new(),
-            }
+        let before: Vec<PathBuf> = match &self.mod_list {
+            Some(Ok(l)) => l.iter().flat_map(ModEntry::paths).collect(),
+            _ => Vec::new(),
         };
-        let before = paths(&self.mod_list);
-        self.refresh_mods();
-        match &self.mod_list {
-            Some(Ok(list)) => {
-                let after = paths(&self.mod_list);
-                let added = after.iter().filter(|p| !before.contains(p)).count();
-                let removed = before.iter().filter(|p| !after.contains(p)).count();
-                let folder = match self.mod_opts().mod_dir() {
-                    Ok(Some(d)) => format!(" in {}", d.display()),
-                    _ => String::new(),
-                };
-                let n = list.len();
-                let s = if n == 1 { "" } else { "s" };
-                self.status = Some(format!(
-                    "Mod list refreshed: {n} mod{s}{folder} (+{added}, -{removed})"
-                ));
-            }
-            Some(Err(e)) => {
-                self.status = None;
-                self.fail(e.clone());
-            }
-            None => {}
+        #[cfg(target_os = "android")]
+        if self.start_mods_refresh(true, before.clone()) {
+            self.status = Some("Atualizando a lista de mods…".into());
+            return;
         }
+        let result = self.list_mods().map(|list| {
+            let local = Self::local_kit_names(&list);
+            (list, local)
+        });
+        self.adopt_mods_refresh(result, true, before);
     }
 
     /// The Mods menu's list as last read by [`App::refresh_mods`]; None before the first read.
@@ -1815,6 +2008,17 @@ impl App {
         if kit == self.doc.kit && name == self.doc.mod_name {
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if !self.is_plugin()
+            && self.apply_drum_kits_async(
+                [kit.clone(), kit.clone()],
+                [name.clone(), name.clone()],
+                None,
+                Some(name.clone()),
+            )
+        {
+            return;
+        }
         let samples = match self.kit_samples(&kit) {
             // mod inteiro também carrega tratado por voz (15/12)
             Ok(s) => s.map(|s| {
@@ -1917,6 +2121,16 @@ impl App {
             self.web_load_then(path, crate::web::Picked::DrumKit(machine, name.to_string()));
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let mut kits = self.doc.kits.clone();
+            kits[machine] = Kit::Standard;
+            let mut names = self.doc.kit_names.clone();
+            names[machine] = name.to_string();
+            if self.apply_drum_kits_async(kits, names, Some(machine), None) {
+                return;
+            }
+        }
         let kit = self.kit_for(name);
         let mut kits = self.doc.kits.clone();
         kits[machine] = kit;
@@ -1944,6 +2158,16 @@ impl App {
                 return;
             }
         };
+        self.apply_drum_kits_with_samples(kits, names, changed, samples);
+    }
+
+    fn apply_drum_kits_with_samples(
+        &mut self,
+        kits: [Kit; 2],
+        names: [String; 2],
+        changed: Option<usize>,
+        samples: Option<Arc<SampleSet>>,
+    ) {
         if let Err(e) = self.embed_drum_kits(&kits) {
             self.fail(e);
             self.panel.drum_kit = self.doc.kit_names.clone();
@@ -1992,6 +2216,219 @@ impl App {
                     format!("Kit {} na {label}", names[machine])
                 },
             );
+        }
+    }
+
+    /// Native (standalone, Live PA, plugin editor, Android): the same
+    /// assignment, resolved/composed/mastered off the UI thread, so
+    /// choosing a mod kit never freezes the window (Elton, 15/12).
+    /// The web keeps its lazy-fetch queue.
+    pub(crate) fn apply_drum_kits_maybe_async(
+        &mut self,
+        kits: [Kit; 2],
+        names: [String; 2],
+        changed: Option<usize>,
+    ) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None)
+        {
+            return;
+        }
+        self.apply_drum_kits(kits, names, changed);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn apply_drum_kits_async(
+        &mut self,
+        kits: [Kit; 2],
+        names: [String; 2],
+        changed: Option<usize>,
+        whole_mod: Option<String>,
+    ) -> bool {
+        self.drum_kit_apply_token += 1;
+        let token = self.drum_kit_apply_token;
+        let doc_serial = self.doc_serial;
+        let mods_dir = self.settings.mods_dir.clone();
+        let reborn_dir = crate::mod_download::reborn_mods_dir();
+        let preferred = [
+            self.settings.preferred_mod(&names[0]).map(str::to_owned),
+            self.settings.preferred_mod(&names[1]).map(str::to_owned),
+        ];
+        let builtin = self.samples.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let worker_names = names.clone();
+        let started = std::thread::Builder::new()
+            .name("drum-kit-apply".into())
+            .spawn(move || {
+                let resolved = [
+                    resolve_kit_off_ui(
+                        &kits[0],
+                        &worker_names[0],
+                        mods_dir.as_deref(),
+                        reborn_dir.as_deref(),
+                        preferred[0].as_deref(),
+                    ),
+                    resolve_kit_off_ui(
+                        &kits[1],
+                        &worker_names[1],
+                        mods_dir.as_deref(),
+                        reborn_dir.as_deref(),
+                        preferred[1].as_deref(),
+                    ),
+                ];
+                let missing: Vec<usize> = (0..2)
+                    .filter(|&m| worker_names[m] != STANDARD && resolved[m] == Kit::Standard)
+                    .collect();
+                let whole = whole_mod.map(|name| {
+                    let (ftp, web) = match &resolved[0] {
+                        Kit::Mod(path) => session::mod_info(path)
+                            .map(|i| (i.ftp, i.web))
+                            .unwrap_or_default(),
+                        Kit::Standard => Default::default(),
+                    };
+                    (name, ftp, web)
+                });
+                let done = match composed_samples_off_ui(&resolved, &worker_names, &builtin) {
+                    Ok(samples) => DrumKitApplyDone::Ready {
+                        token,
+                        doc_serial,
+                        kits: resolved,
+                        names: worker_names,
+                        changed,
+                        whole_mod: whole,
+                        samples,
+                        missing,
+                    },
+                    Err(error) => DrumKitApplyDone::Failed {
+                        token,
+                        doc_serial,
+                        error,
+                    },
+                };
+                let _ = tx.send(done);
+            })
+            .is_ok();
+        if !started {
+            return false;
+        }
+        let prev_names = self.doc.kit_names.clone();
+        self.drum_kit_apply = Some(DrumKitApply {
+            token,
+            prev_names,
+            rx,
+        });
+        // the choice is the document's at once (a save during the load
+        // keeps it); only the samples wait for the worker
+        if self.doc.kit_names != names {
+            self.doc.modified = true;
+        }
+        self.doc.kit_names = names.clone();
+        self.panel.drum_kit = names.clone();
+        self.status = Some(match changed {
+            Some(machine) => format!(
+                "Carregando kit {} na {}…",
+                names[machine],
+                ["808", "909"][machine]
+            ),
+            None => format!("Carregando kit {}…", names[0]),
+        });
+        true
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn drum_kit_apply_frame(&mut self) {
+        let Some(pending) = &self.drum_kit_apply else {
+            return;
+        };
+        match pending.rx.try_recv() {
+            Ok(done) => {
+                let pending = self.drum_kit_apply.take().unwrap();
+                match done {
+                    DrumKitApplyDone::Ready {
+                        token,
+                        doc_serial,
+                        kits,
+                        names,
+                        changed,
+                        whole_mod,
+                        samples,
+                        missing,
+                    } => {
+                        if token != pending.token
+                            || token != self.drum_kit_apply_token
+                            || doc_serial != self.doc_serial
+                        {
+                            return;
+                        }
+                        if let Some((name, ftp, web)) = whole_mod {
+                            let kit_changed = self.doc.kit != kits[0];
+                            if let Some(link) = &mut self.link
+                                && let Some(samples) = samples
+                            {
+                                link.set_mod(samples, &mut self.panel);
+                            }
+                            if kit_changed && missing.is_empty() {
+                                self.mod_opened();
+                            }
+                            self.set_song_mod(kits[0].clone(), name.clone(), ftp, web);
+                            if name != STANDARD {
+                                let word = |t: bool| {
+                                    if t { "masterizado por voz" } else { "cru" }
+                                };
+                                self.status = Some(format!(
+                                    "Kit {name} {} na 808 e {} na 909",
+                                    word(crate::drum_kit_mastering::has_machine(&name, 0)),
+                                    word(crate::drum_kit_mastering::has_machine(&name, 1))
+                                ));
+                            }
+                        } else {
+                            self.apply_drum_kits_with_samples(
+                                kits,
+                                names.clone(),
+                                changed,
+                                samples,
+                            );
+                        }
+                        for machine in missing {
+                            let name = names[machine].clone();
+                            if self.download_mod(&name) {
+                                self.status = Some(format!(
+                                    "Baixando kit {name} para a {}…",
+                                    ["808", "909"][machine]
+                                ));
+                            } else {
+                                self.fail(format!(
+                                    "O mod \"{name}\" não foi achado nem está na coleção;                                      o kit embutido toca nessa máquina."
+                                ));
+                            }
+                        }
+                    }
+                    DrumKitApplyDone::Failed {
+                        token,
+                        doc_serial,
+                        error,
+                    } => {
+                        if token == pending.token
+                            && token == self.drum_kit_apply_token
+                            && doc_serial == self.doc_serial
+                        {
+                            self.doc.kit_names = pending.prev_names.clone();
+                            self.panel.drum_kit = pending.prev_names;
+                            self.fail(error);
+                        }
+                    }
+                }
+            }
+            Err(TryRecvError::Empty) => {}
+            Err(TryRecvError::Disconnected) => {
+                if let Some(pending) = self.drum_kit_apply.take()
+                    && pending.token == self.drum_kit_apply_token
+                {
+                    self.doc.kit_names = pending.prev_names.clone();
+                    self.panel.drum_kit = pending.prev_names;
+                }
+                self.fail("O carregamento do kit parou inesperadamente.");
+            }
         }
     }
 
@@ -2761,6 +3198,7 @@ impl App {
             Mode::ExportMidi => self.export_midi_to(&path),
             Mode::ExportStandardRbs => self.export_standard_rbs_to(&path),
             Mode::ChooseMod => self.choose_mod(path),
+            Mode::OpenSample => self.studio_load_chosen(path),
         }
     }
 
@@ -2828,7 +3266,7 @@ impl App {
     }
 
     /// The prompt's answer: Save saves (through Save As for a song with no file) and then does
-    /// the guarded action; Don't Save does it at once; Cancel drops it.
+    /// the guarded action; Discard does it at once; Cancel drops it.
     pub fn answer(&mut self, answer: Answer) {
         let Some(then) = self.prompt.take() else {
             return;
@@ -2876,40 +3314,58 @@ impl App {
         } else if key(Key::Escape) {
             answer = Some(Answer::Cancel);
         }
-        let what = match then {
-            Then::Open(_) | Then::Demo(_) => "before opening another song",
-            Then::New => "before starting a new song",
-            Then::Quit => "before closing",
+        // Elton 15/12: Salvar/Descartar/Cancelar in the device language
+        // (PT or EN; every other language falls back to EN).
+        let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
+        let what = match (then, pt) {
+            (Then::Open(_) | Then::Demo(_), true) => "antes de abrir outra música",
+            (Then::New, true) => "antes de começar uma música nova",
+            (Then::Quit, true) => "antes de fechar",
+            (Then::Open(_) | Then::Demo(_), false) => "before opening another song",
+            (Then::New, false) => "before starting a new song",
+            (Then::Quit, false) => "before closing",
+        };
+        let (title, body, save, discard, cancel) = if pt {
+            (
+                format!("Salvar alterações em {}?", self.doc.name()),
+                format!("A música tem alterações não salvas {what}."),
+                "Salvar",
+                "Descartar",
+                "Cancelar",
+            )
+        } else {
+            (
+                format!("Save changes to {}?", self.doc.name()),
+                format!("The song has unsaved changes {what}."),
+                "Save",
+                "Discard",
+                "Cancel",
+            )
         };
         let frame = Frame::new()
             .fill(SLATE_DARK)
             .stroke(Stroke::new(1.0, SLATE_LINE))
             .inner_margin(Margin::same(12))
             .corner_radius(3.0);
+        let prompt_width = (ctx.content_rect().width() - 32.0).clamp(240.0, 340.0);
         let modal = Modal::new(Id::unique("orb_unsaved"))
             .frame(frame)
             .backdrop_color(Color32::from_black_alpha(170))
             .show(ctx, |ui| {
-                ui.set_width(320.0);
-                ui.label(
-                    RichText::new(format!("Save changes to {}?", self.doc.name()))
-                        .color(INK)
-                        .strong()
-                        .size(15.0),
-                );
-                ui.label(
-                    RichText::new(format!("The song has unsaved changes {what}.")).color(INK_DIM),
-                );
+                ui.set_width(prompt_width);
+                ui.label(RichText::new(title).color(INK).strong().size(15.0));
+                ui.label(RichText::new(body).color(INK_DIM));
                 ui.add_space(8.0);
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui.button("Cancel").clicked() {
-                        answer = Some(Answer::Cancel);
+                // visual order: Salvar | Descartar | Cancelar (Save | Discard | Cancel)
+                ui.horizontal(|ui| {
+                    if ui.button(save).clicked() {
+                        answer = Some(Answer::Save);
                     }
-                    if ui.button("Don't Save").clicked() {
+                    if ui.button(discard).clicked() {
                         answer = Some(Answer::DontSave);
                     }
-                    if ui.button("Save").clicked() {
-                        answer = Some(Answer::Save);
+                    if ui.button(cancel).clicked() {
+                        answer = Some(Answer::Cancel);
                     }
                 });
             });
@@ -3239,7 +3695,6 @@ impl App {
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
                     ("Grafite premium", Theme::GrafitePremium),
-                    ("Creme premium", Theme::CremePremium),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));
@@ -3396,7 +3851,14 @@ impl App {
             // instead (task-300) — and the Master window too: its master is the plugin's
             // output (best-of-three P0-7/P0-8)
             if plugin {
-                if item(ui, "Master...", None) {
+                if item(
+                    ui,
+                    match crate::locale::device_language() {
+                        crate::locale::Language::Portuguese => "Masterização (Master)...",
+                        crate::locale::Language::English => "Mastering (Master)...",
+                    },
+                    None,
+                ) {
                     *cmd = Some(Cmd::Master);
                 }
                 if let Some(settings) = self.embed().and_then(|e| e.live_midi()) {
@@ -3427,7 +3889,14 @@ impl App {
             // the Master Rack's window: the bitcrusher and the peak meters (best-of-three
             // P0-7/P0-8). Every app has it, the plugin's editor too: its master is the
             // plugin's output.
-            if item(ui, "Master...", None) {
+            if item(
+                    ui,
+                    match crate::locale::device_language() {
+                        crate::locale::Language::Portuguese => "Masterização (Master)...",
+                        crate::locale::Language::English => "Mastering (Master)...",
+                    },
+                    None,
+                ) {
                 *cmd = Some(Cmd::Master);
             }
             // MIDI (the standalone app only, task-188/184): three live toggles. The port and

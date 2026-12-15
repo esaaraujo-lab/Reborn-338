@@ -87,6 +87,9 @@ pub enum Mode {
     ExportStandardRbs,
     /// An existing `.rbm` mod.
     ChooseMod,
+    /// An existing audio file for a 707 lane (Android's LOAD picker;
+    /// desktop keeps its native dialog, the web its file input).
+    OpenSample,
 }
 
 impl Mode {
@@ -98,12 +101,13 @@ impl Mode {
             Mode::ExportMidi => "Export MIDI",
             Mode::ExportStandardRbs => "Export standard .rbs",
             Mode::ChooseMod => "Choose mod",
+            Mode::OpenSample => "Load sample",
         }
     }
 
     fn button(self) -> &'static str {
         match self {
-            Mode::OpenSong | Mode::ChooseMod => "Open",
+            Mode::OpenSong | Mode::ChooseMod | Mode::OpenSample => "Open",
             Mode::SaveSong => "Save",
             Mode::Export | Mode::ExportMidi | Mode::ExportStandardRbs => "Export",
         }
@@ -265,6 +269,19 @@ impl Browser {
             .find(|d| orb_cli::fs::is_dir(d))
             .cloned()
             .unwrap_or_else(settings::documents_dir);
+        // A sample LOAD starts where samples are downloaded to, not in
+        // the songs folder (Android; the grant button is in the dialog).
+        #[cfg(target_os = "android")]
+        let dir = if mode == Mode::OpenSample {
+            let downloads = PathBuf::from(ANDROID_SHARED).join("Download");
+            if orb_cli::fs::is_dir(&downloads) {
+                downloads
+            } else {
+                dir
+            }
+        } else {
+            dir
+        };
         let mut b = Self {
             mode,
             dir: dir.clone(),
@@ -425,6 +442,7 @@ impl Browser {
             Mode::Export => vec![self.format.extension()],
             Mode::ExportMidi => vec!["mid", "midi"],
             Mode::ChooseMod => vec!["rbm"],
+            Mode::OpenSample => vec!["wav", "aiff", "aif", "aifc", "mp3", "flac", "ogg", "oga"],
         }
     }
 
@@ -755,6 +773,8 @@ impl Browser {
             settings.note_recent(dir);
             match self.mode {
                 Mode::ChooseMod => settings.set_last_mod_dir(Some(dir.to_path_buf())),
+                // a sample folder is not the songs folder
+                Mode::OpenSample => {}
                 _ => settings.set_last_song_dir(Some(dir.to_path_buf())),
             }
             if let Err(e) = settings.save() {
@@ -779,16 +799,24 @@ impl Browser {
         let mut poll = Poll::Open;
         let screen = ctx.content_rect();
         // the frame (10 points of margin and the stroke) is outside the width
-        let width = (screen.width() - 2.0 * DIALOG_MARGIN - 22.0).clamp(300.0, 620.0);
+        let width = (screen.width() - 2.0 * DIALOG_MARGIN - 22.0).clamp(240.0, 620.0);
+        // Portrait phone: the 130pt Places column would squeeze the list
+        // to a slit; Places become a chip row above a full-width list.
+        let narrow = width < 520.0;
         // the style filter row, when the dialog has one, takes its height from the list, so
         // the dialog never grows past the window
         let style_row_h = if self.show_style_row() { 26.0 } else { 0.0 };
-        let list_h = (screen.height() - 230.0 - style_row_h).clamp(80.0, 270.0);
+        let places_row_h = if narrow { 78.0 } else { 0.0 };
+        let list_h = (screen.height() - 230.0 - style_row_h - places_row_h).clamp(80.0, 270.0);
         // The row of the Places column and the list: the Places column's height with no recent
         // folder (PLACES_H) at least, as before the list filled the row (task-297); the
         // status lines the dialog shows (an error, the overwrite question) take their height
         // from it, so the dialog never grows past the window.
-        let body_h = (list_h.max(PLACES_H) - self.status_extra).max(MIN_BODY_H);
+        let body_h = if narrow {
+            (list_h - self.status_extra).max(MIN_BODY_H)
+        } else {
+            (list_h.max(PLACES_H) - self.status_extra).max(MIN_BODY_H)
+        };
 
         self.hits.clear();
         // Keys first, so the widgets do not take them.
@@ -894,16 +922,24 @@ impl Browser {
                 self.style_row(ui);
                 ui.add_space(4.0);
             }
-            ui.horizontal_top(|ui| {
-                self.sidebar(ui, settings, body_h);
-                ui.vertical(|ui| {
-                    // The Places column sets the row's height when it is taller than the list:
-                    // the list takes all of it, so no gap is left below the list.
-                    if self.draw_list(ui, body_h) {
-                        poll = self.activate(settings);
-                    }
+            if narrow {
+                self.places_row(ui, settings);
+                ui.add_space(4.0);
+                if self.draw_list(ui, body_h) {
+                    poll = self.activate(settings);
+                }
+            } else {
+                ui.horizontal_top(|ui| {
+                    self.sidebar(ui, settings, body_h);
+                    ui.vertical(|ui| {
+                        // The Places column sets the row's height when it is taller than the list:
+                        // the list takes all of it, so no gap is left below the list.
+                        if self.draw_list(ui, body_h) {
+                            poll = self.activate(settings);
+                        }
+                    });
                 });
-            });
+            }
             ui.add_space(4.0);
             if self.mode.writes() {
                 ui.horizontal(|ui| {
@@ -1018,6 +1054,79 @@ impl Browser {
         self.hits.push(("style:filter".into(), r.response.rect));
         if filter != self.style_filter {
             self.set_style_filter(filter);
+        }
+    }
+
+    /// Portrait layout: Places as a wrapping chip row (plus the Android
+    /// grant button), so the file list keeps the dialog's full width and
+    /// every button stays reachable with the keyboard up.
+    fn places_row(&mut self, ui: &mut Ui, settings: &mut Settings) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = settings;
+            let p = PathBuf::from(crate::web::COLLECTION_SONGS);
+            if orb_cli::fs::is_dir(&p) {
+                let r = selectable_row(ui, self.dir.starts_with(&p), "Song collection")
+                    .on_hover_text(p.display().to_string());
+                self.hits.push(("place:Song collection".into(), r.rect));
+                if r.clicked() {
+                    self.go(p);
+                }
+            }
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let mut places: Vec<(String, PathBuf)> = Vec::new();
+            places.push((
+                "Songs".into(),
+                settings
+                    .songs_dir
+                    .clone()
+                    .unwrap_or_else(settings::documents_dir),
+            ));
+            places.push((
+                "Mods".into(),
+                settings
+                    .mods_dir
+                    .clone()
+                    .unwrap_or_else(settings::documents_dir),
+            ));
+            #[cfg(target_os = "android")]
+            {
+                let shared = PathBuf::from(ANDROID_SHARED);
+                places.push(("Downloads".into(), shared.join("Download")));
+                places.push(("Documents".into(), shared.join("Documents")));
+            }
+            #[cfg(not(target_os = "android"))]
+            {
+                places.push(("Documents".into(), settings::documents_dir()));
+                if let Some(h) = settings::home_dir() {
+                    places.push(("Home".into(), h));
+                }
+            }
+            ui.horizontal_wrapped(|ui| {
+                for (label, p) in places {
+                    let r = ui
+                        .selectable_label(self.dir == p, label.as_str())
+                        .on_hover_text(p.display().to_string());
+                    self.hits.push((format!("place:{label}"), r.rect));
+                    if r.clicked() {
+                        self.go(p);
+                    }
+                }
+            });
+            #[cfg(target_os = "android")]
+            {
+                let b = ui.button("Permitir acesso às pastas");
+                self.hits
+                    .push(("button:Permitir acesso às pastas".into(), b.rect));
+                if b.clicked()
+                    && let Ok(g) = ANDROID_GRANT.lock()
+                    && let Some(f) = *g
+                {
+                    f();
+                }
+            }
         }
     }
 
@@ -1380,6 +1489,19 @@ pub(crate) fn human_size(n: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sample_mode_lists_audio_and_titles_the_picker() {
+        let dir = std::env::temp_dir();
+        let b = Browser::new(Mode::OpenSample, &Settings::default()).with_dir(&dir);
+        assert_eq!(b.mode.title(), "Load sample");
+        assert_eq!(b.mode.button(), "Open");
+        assert!(!b.mode.writes());
+        assert_eq!(
+            b.extensions(),
+            ["wav", "aiff", "aif", "aifc", "mp3", "flac", "ogg", "oga"]
+        );
+    }
 
     #[test]
     fn a_selected_row_label_reads_bold_in_its_own_color() {

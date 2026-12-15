@@ -40,7 +40,7 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
     // the 808/909 kit list (Elton, 14/12) shares the 707's overlay input
     if let Some(machine) = panel.drum_kit_list {
         let catalog = crate::drum_kits::catalog_with(&[&panel.drum_kit[0], &panel.drum_kit[1]]);
-        let names: Vec<String> = catalog.into_iter().map(|e| e.name).collect();
+        let names: Vec<&str> = catalog.iter().map(|e| e.name.as_str()).collect();
         return kit_rows_click(
             ui,
             view,
@@ -56,7 +56,7 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
         return false;
     }
     let catalog = crate::kit_library::catalog();
-    let names: Vec<String> = catalog.into_iter().map(|e| e.name).collect();
+    let names: Vec<&str> = catalog.iter().map(|e| e.name.as_str()).collect();
     kit_rows_click(
         ui,
         view,
@@ -75,7 +75,7 @@ fn kit_rows_click(
     view: &View,
     layout: &Layout,
     panel: &mut Panel,
-    catalog: &[String],
+    catalog: &[&str],
     anchor: &str,
     drum: bool,
     machine: usize,
@@ -119,6 +119,25 @@ fn kit_rows_click(
         egui::Id::unique(("kit_list", x as i32, y as i32)),
         Sense::click_and_drag(),
     );
+    // a phone tap often moves a few pixels: egui calls it a drag and
+    // clicked() never fires, so the kit choice did nothing (Elton,
+    // 15/12). A short drag that stops chooses the row under the finger.
+    if r.drag_stopped()
+        && r.drag_motion().length() < item_h * view.scale.max(0.1)
+        && let Some(pos) = r.interact_pointer_pos()
+    {
+        let p = view.to_panel(pos);
+        let i = first + ((p.y - y) / item_h).floor().max(0.0) as usize;
+        if let Some(name) = catalog.get(i) {
+            let name = (*name).to_string();
+            if drum {
+                panel.choose_drum_kit(machine, &name);
+            } else {
+                panel.choose_sampler_kit(&name);
+            }
+            return true;
+        }
+    }
     if r.dragged() {
         // a touch drag scrolls by whole rows, the remainder kept
         let drag = if drum {
@@ -139,7 +158,7 @@ fn kit_rows_click(
             let p = view.to_panel(pos);
             let i = first + ((p.y - y) / item_h).floor().max(0.0) as usize;
             if let Some(name) = catalog.get(i) {
-                let name = name.clone();
+                let name = (*name).to_string();
                 if drum {
                     panel.choose_drum_kit(machine, &name);
                 } else {

@@ -216,12 +216,10 @@ impl crate::app::App {
     }
 
     /// Each frame: the first-run check (once per session), and the mod
-    /// downloads' answers. Nothing in the plugin (it has no collection); the
-    /// web page has its own downloads.
+    /// downloads' answers. The plugin editor too: its 808/909 kit bars
+    /// list the same collection and load the same voice-mastered kits
+    /// (Elton, 15/12). The web page has its own downloads.
     pub(crate) fn mod_download_frame(&mut self) {
-        if self.is_plugin() {
-            return;
-        }
         if !self.mod_downloads.checked {
             self.mod_downloads.checked = true;
             self.ensure_standard_mods();
@@ -245,10 +243,15 @@ impl crate::app::App {
                                     "Os mods por estilo não puderam ser listados: {e}. Tente de \
                                      novo em Mods > Download Mods by Style…."
                                 ));
-                            } else {
+                            } else if !marker_path().is_some_and(|m| m.is_file()) {
                                 self.fail(format!(
                                     "Os mods padrão não puderam ser baixados: {e}. O kit embutido \
                                      toca; será tentado de novo na próxima abertura do app."
+                                ));
+                            } else {
+                                self.fail(format!(
+                                    "Catálogo de kits online indisponível: {e}. Os kits \
+                                     instalados continuam tocando."
                                 ));
                             }
                         }
@@ -286,6 +289,9 @@ impl crate::app::App {
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(ctx.content_rect().center())
+            .constrain(true)
+            .max_width((ctx.content_rect().width() - 16.0).max(200.0))
+            .max_height((ctx.content_rect().height() - 16.0).max(200.0))
             .show(ctx, |ui| {
                 let Some(dialog) = &mut self.mod_downloads.style_dialog else {
                     return;
@@ -335,10 +341,9 @@ impl crate::app::App {
     /// is not installed): true when the download started or is queued for the
     /// index, false when the mod is definitely not downloadable (the index is
     /// ready and has no mod of that name, or there is no Reborn folder). The
-    /// frame applies it when it lands, if the song still names it. Nothing in
-    /// the plugin.
+    /// frame applies it when it lands, if the song still names it.
     pub(crate) fn download_mod(&mut self, name: &str) -> bool {
-        if self.is_plugin() || self.mod_downloads.disabled {
+        if self.mod_downloads.disabled {
             return false;
         }
         if self.mod_downloads.song_mods.iter().any(|n| n == name)
@@ -480,24 +485,36 @@ impl crate::app::App {
     /// downloaded in the background. Nothing when there is no Reborn folder or
     /// the marker is already there.
     fn ensure_standard_mods(&mut self) {
-        if self.mod_downloads.disabled {
+        if self.mod_downloads.disabled || reborn_mods_dir().is_none() {
             return;
         }
-        if reborn_mods_dir().is_none() || marker_path().is_some_and(|m| m.is_file()) {
-            return;
-        }
+        // The index always loads at startup: it is also the 808/909 kit
+        // catalog. With the standard-mods marker present the old code
+        // never fetched it, so the APK listed only the ten standard
+        // mods and a chosen kit could sit waiting (Elton, 15/12).
         if matches!(self.mod_downloads.index, IndexState::Ready(_)) {
             self.start_pending_downloads();
         } else {
-            // The count format from the start, so the status does not change
-            // shape when the index lands (the logo animation test paints the
-            // panel twice and requires the same shapes).
-            self.status = Some(format!(
-                "Downloading the standard mods (0/{})…",
-                STANDARD_MODS.len()
-            ));
+            if !marker_path().is_some_and(|m| m.is_file()) {
+                // The count format from the start, so the status does not
+                // change shape when the index lands (the logo animation
+                // test paints the panel twice and requires the same shapes).
+                self.status = Some(format!(
+                    "Downloading the standard mods (0/{})…",
+                    STANDARD_MODS.len()
+                ));
+            }
             self.start_index_fetch();
         }
+    }
+
+    pub(crate) fn mod_downloads_busy(&self) -> bool {
+        matches!(self.mod_downloads.index, IndexState::Loading)
+            || !self.mod_downloads.song_mods.is_empty()
+            || !self.mod_downloads.song_mods_queued.is_empty()
+            || !self.mod_downloads.standard_pending.is_empty()
+            || !self.mod_downloads.style_pending.is_empty()
+            || !self.mod_downloads.song_pending.is_empty()
     }
 
     /// Starts the index fetch, unless one is already running or the index is
@@ -675,11 +692,17 @@ impl crate::app::App {
                         }
                     }
                     let names = self.doc.kit_names.clone();
-                    self.apply_drum_kits(kits, names, None);
-                    self.status = Some(format!("O kit \"{}\" foi baixado e já toca.", done.name));
+                    self.apply_drum_kits_maybe_async(kits, names, None);
+                    if self.drum_kit_apply.is_none() {
+                        self.status =
+                            Some(format!("O kit \"{}\" foi baixado e já toca.", done.name));
+                    }
                 } else if self.doc.mod_name == done.name {
                     self.use_kit(Kit::Mod(path.clone()));
-                    if self.doc.kit == Kit::Mod(path) {
+                    if self.drum_kit_apply.is_some() {
+                        // Android: loading off the UI thread; its frame
+                        // reports when the kit actually plays
+                    } else if self.doc.kit == Kit::Mod(path) {
                         self.status = Some(format!(
                             "The mod \"{}\" was downloaded and now plays.",
                             done.name

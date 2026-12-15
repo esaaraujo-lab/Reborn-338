@@ -48,6 +48,7 @@ impl Harness {
         egui_extras::install_image_loaders(&ctx);
         let mut app = App::new(Panel::new(), None);
         app.disable_mod_downloads();
+        app.disable_kit_library();
         app.menu = true;
         let mut h = Self {
             ctx,

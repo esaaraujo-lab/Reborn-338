@@ -415,6 +415,9 @@ impl App {
             .resizable(true)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(ctx.content_rect().center())
+            .constrain(true)
+            .max_width((ctx.content_rect().width() - 16.0).max(200.0))
+            .max_height((ctx.content_rect().height() - 16.0).max(200.0))
             .vscroll(true)
             // a small window: the info scrolls in a window that fits
             .max_size(ctx.content_rect().size() - egui::vec2(16.0, 16.0))

@@ -121,6 +121,9 @@ impl App {
             .resizable(false)
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(screen.center())
+            .constrain(true)
+            .max_width((screen.width() - 16.0).max(200.0))
+            .max_height((screen.height() - 16.0).max(200.0))
             // the plugin's smallest window (536 x 580) holds it; a smaller host area scrolls
             .max_height((screen.height() - 40.0).max(120.0))
             .show(ctx, |ui| {
