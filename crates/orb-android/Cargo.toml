@@ -14,5 +14,5 @@ orb-ui = { path = "../orb-ui" }
 orb-engine = { path = "../orb-engine" }
 orb-player = { path = "../orb-player", features = ["midi"] }
 rbm = { path = "../rbm" }
-eframe = { version = "0.37.0", features = ["glow", "android-native-activity"] }
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "android-native-activity", "default_fonts"] }
 winit = { version = "0.30", features = ["android-native-activity"] }

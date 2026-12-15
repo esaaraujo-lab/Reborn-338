@@ -131,3 +131,14 @@ Versões: build-tools 34.0.0, compileSdk/targetSdk 34, minSdk 24
   online + offline a cada push em `android/`/web ou dispatch manual.
   Sem release. O offline do CI vai sem `index.json` de coleção embutido
   (app abre e toca; coleção/kits pedem rede).
+
+## v2.0.0 (14/12/2026) — APK NATIVO (correção do dono)
+
+Nada de WebView: `crates/orb-android` é o motor Rust nativo —
+eframe/winit em `NativeActivity`, áudio cpal/AAudio, MIDI midir/AMidi,
+mesmo painel/player do standalone, landscape fullscreen com cutout.
+Build: `sh android/build-native-apk.sh` (NDK + target
+`aarch64-linux-android`) ou GitHub Actions workflow `apk` (artefato
+`reborn-338-apk-nativo`). Pacote `lab.esaaraujo.reborn338`, versionCode
+5 — instala por cima do híbrido e o substitui. minSdk 26, arm64.
+O híbrido WebView acima fica como referência histórica.
