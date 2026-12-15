@@ -63,6 +63,11 @@ tune/decay/flam, PANEL 2 last step/scale/shuffle, ALT = sample alternativo
 (BD2/SD2/RS2/CP2) no step. 808/909 têm o mesmo sistema com kits dos mods:
 salvar carrega o kit do mod salvo; abrir outra `.rbs` carrega pelo mod dela ou
 Standard com aviso; trocar kit nunca deforma patterns, mix e efeitos.
+O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
+(KIT 808/KIT 909, nome largo), sem cobrir knobs nem labels; Pattern, MIX e
+efeitos descem alinhados com a máquina em todas as skins e apps.
+A lista só oferece mods que carregam (recifrados); uma variante não
+recifrada do mesmo nome nunca entra no lugar da recifrada.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.

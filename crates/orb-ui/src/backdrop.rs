@@ -28,8 +28,8 @@ pub const TILE: f32 = 256.0;
 
 /// Paints the desk over `avail` (the window below the menu bar) and the panel's seam color
 /// under the panel of `view`, a skin `size` units wide and high (the unit is the
-/// layout's size, not the panel's 624 x 740, and the shadows are laid in the
-/// panel's 624 x 740 proportions around any skin).
+/// layout's size, not the panel's 624 x 776, and the shadows are laid in the
+/// panel's 624 x 776 proportions around any skin).
 pub fn paint(ui: &Ui, avail: Rect, view: &View, size: Vec2) {
     // the panel's rectangle on screen, in the skin's units
     let unit = view.rect(0.0, 0.0, size.x, size.y);

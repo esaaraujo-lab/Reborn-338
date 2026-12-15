@@ -210,3 +210,45 @@ fn kit_bar_cycles_and_lists_like_the_707() {
         }
     }
 }
+
+/// A real installed mod chosen on the bar loads its samples (Elton,
+/// 15/12: "escolheu kit dos mods e não funcionou") and persists:
+/// `ORB_THIRDPARTY_MODS_DIR` points at a folder of recrypted mods,
+/// `ORB_TEST_DRUM_KIT` names the mod (default "Anomaly 2.0").
+#[test]
+fn a_real_mod_kit_loads_and_persists() {
+    let Some(dir) = std::env::var_os("ORB_THIRDPARTY_MODS_DIR") else {
+        eprintln!("skipped: ORB_THIRDPARTY_MODS_DIR not set");
+        return;
+    };
+    let name = std::env::var("ORB_TEST_DRUM_KIT").unwrap_or_else(|_| "Anomaly 2.0".into());
+    let mut app = make_app();
+    app.settings.mods_dir = Some(PathBuf::from(dir));
+    open(&mut app, &shipped());
+    app.apply_drum_kit(0, &name);
+    assert_eq!(app.doc.kit_names[0], name, "status: {:?}", app.status);
+    assert!(
+        matches!(app.doc.kits[0], orb_cli::mods::Kit::Mod(_)),
+        "kit did not load: status {:?}",
+        app.status
+    );
+    assert!(
+        app.status
+            .as_deref()
+            .is_some_and(|s| s == format!("Kit {name} na 808")),
+        "status: {:?}",
+        app.status
+    );
+    let bytes = app.song_bytes().unwrap();
+    let saved = rbs::Song::parse(&bytes).unwrap();
+    assert_eq!(
+        saved.rkit.map(|r| r.tr808),
+        Some(rbs::KitRef::Mod { name: name.clone() })
+    );
+    // reopen: the same mod loads again from the song
+    let mut app2 = make_app();
+    app2.settings.mods_dir = app.settings.mods_dir.clone();
+    open(&mut app2, &bytes);
+    assert_eq!(app2.doc.kit_names[0], name);
+    assert!(matches!(app2.doc.kits[0], orb_cli::mods::Kit::Mod(_)));
+}

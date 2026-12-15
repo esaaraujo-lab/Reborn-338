@@ -1863,6 +1863,17 @@ impl crate::app::App {
 
 /// The mod collection's folder in memory: the Mods folder of a page load.
 pub const COLLECTION_MODS: &str = crate::collection::MODS_FOLDER;
+
+/// The collection's recrypted file for the mod `name`, as its lazy
+/// memory path: a kit choice resolves through this, never to a
+/// non-recrypted variant of the same INFO name (Elton, 15/12).
+pub fn collection_mod_path(name: &str) -> Option<PathBuf> {
+    INDEX.with_borrow(|i| {
+        i.as_ref()
+            .and_then(|index| index.find_mod(name))
+            .map(|m| m.file.mem_path())
+    })
+}
 /// The song collection's folder in memory: where File > Open from Collection... starts.
 pub const COLLECTION_SONGS: &str = crate::collection::SONGS_FOLDER;
 /// The index of the collections, next to the page (`scripts/build-web.sh --index`).
@@ -2290,6 +2301,13 @@ impl crate::app::App {
             }
         }
         if r.is_ok() && self.settings.mods_dir.as_deref() == Some(Path::new(COLLECTION_MODS)) {
+            // the 808/909 kit bars list the collection's recrypted
+            // mods (only those load when chosen, Elton 15/12)
+            INDEX.with_borrow(|i| {
+                if let Some(index) = i {
+                    crate::drum_kits::publish_index(index);
+                }
+            });
             self.refresh_mods();
         }
         // the autosave restore waits for the index: its mod downloads

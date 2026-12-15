@@ -1,6 +1,6 @@
 //! The modular rack's runtime layout (Module 5, Passo 1): the modern skin's rows plus
 //! one band per extra module, laid out by a Y cursor under the base panel (the base
-//! panel ends at 740; each module band is one row high, 115, like the fixed rows).
+//! panel ends at 776; each module band is one row high, 115, like the fixed rows).
 //!
 //! A band is a CLONE of a fixed row: the machine's section and its pattern bar, with
 //! the section and the ids retargeted and the rows shifted down by the cursor. The
@@ -69,7 +69,7 @@ pub struct FxBand {
 pub struct RackLayout {
     /// Every row of the skin, base rows first, then the bands in rack order.
     pub rows: Vec<Ctl>,
-    /// The panel's live height: the base 740 plus 115 per module band and per
+    /// The panel's live height: the base 776 plus 115 per module band and per
     /// dedicated FX band, minus 91 per collapsed row or band.
     pub height: f32,
     /// The module bands, in rack order.
@@ -161,7 +161,7 @@ pub fn build(
         } else {
             sections
         };
-        let orig_top = crate::skin::ROW_TOP + BAND_H * r as f32;
+        let orig_top = crate::skin::row_band_top(r);
         *top = cursor;
         if collapsed.contains(&Owner::Fixed(r)) {
             emit_bar(&mut rows, machine, kind, cursor, true);
@@ -189,7 +189,7 @@ pub fn build(
             c.y += shift;
             rows.push(c);
         }
-        cursor += BAND_H;
+        cursor += crate::skin::row_band_h(r);
         if dedicated.contains(&Owner::Fixed(r)) {
             emit_fx_band(
                 base,
@@ -270,6 +270,10 @@ pub fn build(
             cursor += COLLAPSED_H;
             continue;
         }
+        let band_h = match m.kind {
+            ModuleKind::Tr808 | ModuleKind::Tr909 => BAND_H + 18.0,
+            _ => BAND_H,
+        };
         clone_section(
             base,
             machine,
@@ -278,12 +282,13 @@ pub fn build(
             band_y,
             &mut rows,
         );
+        // the pattern column aligns with the plate, below the kit strip
         clone_section(
             base,
             pattern,
             &pattern_section,
             KEPT_PATTERN_KINDS,
-            band_y,
+            band_y + (band_h - BAND_H),
             &mut rows,
         );
         bands.push(Band {
@@ -291,9 +296,9 @@ pub fn build(
             kind: m.kind,
             section: section.clone(),
             y: band_y,
-            height: BAND_H,
+            height: band_h,
         });
-        cursor += BAND_H;
+        cursor += band_h;
         // the module's dedicated rack (Passo 5): its band below the band
         if dedicated.contains(&Owner::Module(m.id)) {
             emit_fx_band(
@@ -556,7 +561,7 @@ fn emit_fx_band(
 /// The control kinds a module band keeps from its source row.
 const KEPT_MACHINE_KINDS: &[&str] = &[
     "bg", "fg", "knob", "fader", "toggle", "hswitch", "vswitch", "radio", "trigger", "grid",
-    "display", "led", "meter", "area", "steps",
+    "display", "led", "meter", "area", "steps", "kitstrip", "lcd",
 ];
 
 /// The control kinds a module band keeps from its pattern bar: the background, the on
@@ -576,7 +581,9 @@ fn clone_section(
 ) {
     let src: Vec<&Ctl> = base
         .iter()
-        .filter(|c| c.section == source && kinds.contains(&c.kind.as_str()))
+        .filter(|c| {
+            c.section == source && kinds.contains(&c.kind.as_str())
+        })
         .collect();
     let Some(top) = src.iter().map(|c| c.y).reduce(f32::min) else {
         return;
@@ -632,14 +639,14 @@ mod tests {
         assert_eq!(l.bands[0].section, "tb303_3");
         assert_eq!(l.bands[0].y, PANEL_H);
         // the machine's knobs and the pattern bar's buttons, retargeted and shifted
-        // (the source band's top is 165, so the shift is 740 - 165; the clone's
+        // (the source band's top is 165, so the shift is 776 - 165; the clone's
         // cutoff knob is the second knob of the row, at x 254.5, y 174)
         let c = l
             .rows
             .iter()
             .find(|c| c.id == "tb303_3.cutoff")
             .expect("the module's cutoff knob");
-        assert_eq!((c.x, c.y), (254.5, 749.0));
+        assert_eq!((c.x, c.y), (254.5, 785.0));
         assert!(l.rows.iter().any(|c| c.id == "pattern5.pattern1"));
         // no focus area, no strip, no select, no mark, no mod window in the band
         assert!(!l.rows.iter().any(|c| c.section == "tb303_3"
@@ -684,7 +691,7 @@ mod tests {
         assert_eq!(l.height, PANEL_H + BAND_H);
         assert_eq!(l.fx_bands.len(), 1);
         assert_eq!(l.fx_bands[0].owner, Owner::Fixed(2));
-        assert_eq!((l.fx_bands[0].y, l.fx_bands[0].height), (510.0, BAND_H));
+        assert_eq!((l.fx_bands[0].y, l.fx_bands[0].height), (528.0, BAND_H));
         // the label plate and the owner's number, then the four plates cloned
         // from the top strip (the pcf plate lands at x 280, the comp ends at 608)
         let label = l
@@ -694,7 +701,7 @@ mod tests {
             .expect("the rack's label plate");
         assert_eq!(
             (label.x, label.y, label.w, label.h),
-            (16.0, 510.0, 264.0, 115.0)
+            (16.0, 528.0, 264.0, 115.0)
         );
         assert!(l.rows.iter().any(|c| c.id == "fx_tr808.fxindex"));
         let freq = l
@@ -702,13 +709,13 @@ mod tests {
             .iter()
             .find(|c| c.id == "fx_tr808_pcf.freq")
             .expect("the rack's pcf freq fader");
-        assert_eq!((freq.x, freq.y), (284.0, 560.0));
+        assert_eq!((freq.x, freq.y), (284.0, 578.0));
         let comp = l
             .rows
             .iter()
             .find(|c| c.id == "fx_tr808_comp.ratio")
             .expect("the rack's comp ratio knob");
-        assert_eq!((comp.x, comp.y), (536.0 + 2.0, 510.0 + 57.0));
+        assert_eq!((comp.x, comp.y), (536.0 + 2.0, 528.0 + 57.0));
         // 36 controls per rack (11 + 8 + 4 + 13: the pcf plate's foreground rides
         // with it) plus the 4 plate backgrounds, the label plate and the number display
         assert_eq!(
@@ -722,14 +729,14 @@ mod tests {
         assert!(
             !l.rows
                 .iter()
-                .any(|c| c.kind == "row" && c.y >= 510.0 && c.y < 625.0)
+                .any(|c| c.kind == "row" && c.y >= 528.0 && c.y < 643.0)
         );
         // the rows below moved down by one band
         assert!(
             l.rows
                 .iter()
                 .filter(|c| c.section == "tr909")
-                .all(|c| c.y >= 625.0)
+                .all(|c| c.y >= 643.0)
         );
     }
 
@@ -751,20 +758,20 @@ mod tests {
         let l = build(&base, &[], &HashSet::new(), &dedicated);
         assert_eq!(l.height, PANEL_H + BAND_H);
         assert_eq!(l.fx_bands.len(), 1);
-        assert_eq!((l.fx_bands[0].y, l.fx_bands[0].height), (740.0, BAND_H));
+        assert_eq!((l.fx_bands[0].y, l.fx_bands[0].height), (776.0, BAND_H));
         // DIST and COMP, cloned from the top strip (the sampler has no delay or PCF)
         let amount = l
             .rows
             .iter()
             .find(|c| c.id == "s3m_dist.amount")
             .expect("the sampler's dist amount knob");
-        assert_eq!((amount.x, amount.y), (292.0, 788.0));
+        assert_eq!((amount.x, amount.y), (292.0, 824.0));
         let ratio = l
             .rows
             .iter()
             .find(|c| c.id == "s3m_comp.ratio")
             .expect("the sampler's comp ratio knob");
-        assert_eq!((ratio.x, ratio.y), (374.0, 797.0));
+        assert_eq!((ratio.x, ratio.y), (374.0, 833.0));
         // no PCF or delay anywhere in the built rack
         assert!(
             !l.rows
@@ -786,12 +793,12 @@ mod tests {
         assert_eq!(l.height, PANEL_H + 2.0 * BAND_H);
         assert_eq!(l.fx_bands.len(), 1);
         assert_eq!(l.fx_bands[0].owner, Owner::Module(1));
-        assert_eq!((l.fx_bands[0].y, l.fx_bands[0].height), (855.0, BAND_H));
+        assert_eq!((l.fx_bands[0].y, l.fx_bands[0].height), (891.0, BAND_H));
         let freq = l
             .rows
             .iter()
             .find(|c| c.id == "fx_tb303_3_pcf.freq")
             .expect("the module rack's pcf freq fader");
-        assert_eq!((freq.x, freq.y), (284.0, 905.0));
+        assert_eq!((freq.x, freq.y), (284.0, 941.0));
     }
 }

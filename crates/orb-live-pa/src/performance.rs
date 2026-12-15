@@ -1728,10 +1728,10 @@ mod tests {
             perf.skin.layout().size,
             orb_ui::skin::svg::modern().layout().size
         );
-        // The Classic keeps its original identity: 624 x 510, no 707
+        // The Classic keeps its original identity: 624 x 546, no 707
         // row (Elton 12/12 20:54). The 707 is the compact strip under
         // the rack, with the Modern row's controls.
-        assert_eq!(perf.skin.layout().size, egui::vec2(624.0, 510.0));
+        assert_eq!(perf.skin.layout().size, egui::vec2(624.0, 546.0));
         assert!(perf.skin.layout().control("ondamoler.kit_name").is_none());
         assert!(
             perf.strip_skin

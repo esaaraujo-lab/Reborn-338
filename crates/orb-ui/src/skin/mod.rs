@@ -37,7 +37,7 @@ use crate::model::Panel;
 /// What a skin gives the controller: everything in the skin's units.
 #[derive(Clone, Debug, Default)]
 pub struct Layout {
-    /// The panel's size (624 x 740: the original's 624:510 plus the fork's 3-M4T1C row and
+    /// The panel's size (624 x 776: the original's 624:510 plus the fork's 3-M4T1C row and
     /// the top effects strip).
     pub size: Vec2,
     /// The controls, in the order they take input and are drawn.
@@ -109,6 +109,21 @@ impl Layout {
 /// in step.
 pub(crate) const ROW_TOP: f32 = 165.0;
 pub(crate) const ROW_H: f32 = 115.0;
+
+/// A fixed row's band top, content top and band height: the drum
+/// rows carry their own 18 px kit strip above the plate (Elton
+/// 15/12), Pattern and MIX shifting with the machine. The same
+/// numbers as `orb-ui-art`'s.
+pub(crate) fn row_band_top(r: usize) -> f32 {
+    [165.0, 280.0, 395.0, 528.0, 661.0][r]
+}
+#[cfg(test)]
+pub(crate) fn row_content_top(r: usize) -> f32 {
+    [165.0, 280.0, 413.0, 546.0, 661.0][r]
+}
+pub(crate) fn row_band_h(r: usize) -> f32 {
+    if r == 2 || r == 3 { 133.0 } else { ROW_H }
+}
 /// How many rows the panel has: only the rack-modular build and the layout
 /// test count them (the collapsed rows' search and the art generator's table).
 #[cfg(any(test, feature = "rack-modular"))]

@@ -65,7 +65,7 @@ impl SvgSkin {
         Ok(Self {
             layout: Layout::from_rows(&rows)?,
             parts,
-            under: of(&["bg", "logo"]),
+            under: of(&["bg", "logo", "kitstrip"]),
             focus: of(&["focus"]),
             over: of(&["fg"]),
             marks: of(&["mark"]),
@@ -335,6 +335,37 @@ impl SvgSkin {
         }
     }
 
+    /// A drum row's own kit strip (Elton 15/12): the plate across
+    /// Pattern, machine and MIX/FX, labeled at the Pattern column,
+    /// so the selector covers no knob or label of the skin.
+    fn paint_kit_strip(&self, ui: &Ui, view: &View, c: &Ctl) {
+        let r = view.rect(c.x, c.y, c.w, c.h);
+        let painter = ui.painter().with_clip_rect(r);
+        painter.rect_filled(r, 2.0 * view.scale, Color32::from_rgb(0x3a, 0x3f, 0x3d));
+        painter.rect_stroke(
+            r,
+            2.0 * view.scale,
+            egui::Stroke::new(view.scale.max(0.5), Color32::from_rgb(0x1a, 0x1a, 0x1a)),
+            egui::StrokeKind::Inside,
+        );
+        let label = match c.section.as_str() {
+            s if s.starts_with("tr808") => "KIT 808",
+            s if s.starts_with("tr909") => "KIT 909",
+            _ => "KIT",
+        };
+        let galley = painter.layout(
+            label.to_string(),
+            egui::FontId::proportional(9.0 * view.scale),
+            Color32::from_rgb(0xe8, 0xe6, 0xda),
+            f32::INFINITY,
+        );
+        let pos = egui::pos2(
+            r.left() + 8.0 * view.scale,
+            r.center().y - galley.size().y / 2.0,
+        );
+        painter.galley(pos, galley, Color32::WHITE);
+    }
+
     /// The 707 kit bar's LCD: dynamic text (kit, pattern, bank, sample)
     /// on the dark LCD the background art frames. Green on near-black,
     /// like the approved mockup; contrast measured in the design skill.
@@ -342,8 +373,8 @@ impl SvgSkin {
         let panel = f.panel;
         let text = match c.name() {
             "kit_name" => match c.section.as_str() {
-                "tr808" => panel.drum_kit[0].clone(),
-                "tr909" => panel.drum_kit[1].clone(),
+                s if s.starts_with("tr808") => panel.drum_kit[0].clone(),
+                s if s.starts_with("tr909") => panel.drum_kit[1].clone(),
                 _ => panel.sampler_kit_name().to_string(),
             },
             "ptn_name" => format!("Pattern {}", panel.sampler_pattern + 1),
@@ -643,6 +674,10 @@ impl Skin for SvgSkin {
     /// state), the static art over them, the step keys and the selection marks.
     fn paint(&self, ui: &mut Ui, view: &View, f: &Frame) {
         for r in &self.under {
+            if r.kind == "kitstrip" {
+                self.paint_kit_strip(ui, view, r);
+                continue;
+            }
             if r.kind == "logo" {
                 let rect = view.rect(r.x, r.y, r.w, r.h);
                 crate::logo_anim::paint_logo_in(ui, &self.parts, &r.part, rect, f.logo_t);
@@ -734,14 +769,14 @@ pub fn kit_list_window_at(
 }
 
 /// The classic skin's layout table: `assets/ui/classic.tsv` (the upstream
-/// panel's table, 624 x 510, no sampler row — the Classic's original
+/// panel's table, 624 x 546, no sampler row — the Classic's original
 /// identity, Elton 12/12 20:54; the 707 lives in the Modern and
 /// Classic Modern rows and in the Live PA's compact strip).
 pub const CLASSIC_TSV: &str = include_str!("../../../../assets/ui/classic.tsv");
 
 /// The classic-modern skin's layout table: `assets/ui/classic-modern.tsv`
 /// (the classic table with a 707 row last, below the 909, five rows:
-/// 303-1, 303-2, 808, 909, 707; the panel is 625 high, the FX column one
+/// 303-1, 303-2, 808, 909, 707; the panel is 661 high, the FX column one
 /// module per row).
 pub const CLASSIC_MODERN_TSV: &str = include_str!("../../../../assets/ui/classic-modern.tsv");
 
@@ -1005,8 +1040,8 @@ mod tests {
             [
                 ("tb303_1".into(), 50.0),
                 ("tb303_2".into(), 165.0),
-                ("tr808".into(), 280.0),
-                ("tr909".into(), 395.0),
+                ("tr808".into(), 298.0),
+                ("tr909".into(), 431.0),
             ]
         );
         for table in [CLASSIC_MODERN_TSV, ORB_303_TSV] {
@@ -1015,9 +1050,9 @@ mod tests {
                 [
                     ("tb303_1".into(), 50.0),
                     ("tb303_2".into(), 165.0),
-                    ("tr808".into(), 280.0),
-                    ("tr909".into(), 395.0),
-                    ("ondamoler".into(), 510.0),
+                    ("tr808".into(), 298.0),
+                    ("tr909".into(), 431.0),
+                    ("ondamoler".into(), 546.0),
                 ]
             );
         }
@@ -1046,15 +1081,15 @@ mod tests {
         };
         assert_eq!(
             at("ondamoler.bd_level"),
-            Some(("-".to_string(), 142.0, 679.0)) // the ORG slider, skin-painted
+            Some(("-".to_string(), 142.0, 715.0)) // the ORG slider, skin-painted
         );
         assert_eq!(
             at("pattern_s3m.pattern1"),
-            Some(("pat707_1_on".to_string(), 20.3, 648.6))
+            Some(("pat707_1_on".to_string(), 20.3, 684.6))
         );
         assert_eq!(
             at("pattern_s3m.steps"),
-            Some(("lcd707_0..9,lcd707_blank".to_string(), 52.0, 720.0))
+            Some(("lcd707_0..9,lcd707_blank".to_string(), 52.0, 756.0))
         );
     }
 
@@ -1075,15 +1110,15 @@ mod tests {
         };
         assert_eq!(
             at("tr909.bd_level"),
-            Some(("knob_909o".to_string(), 151.2, 538.0))
+            Some(("knob_909o".to_string(), 151.2, 574.0))
         );
         assert_eq!(
             at("pattern4.pattern1"),
-            Some(("pat909_1_off".to_string(), 20.3, 533.6))
+            Some(("pat909_1_off".to_string(), 20.3, 569.6))
         );
         assert_eq!(
             at("pattern4.steps"),
-            Some(("lcd909_0..9,lcd909_blank".to_string(), 52.0, 605.0))
+            Some(("lcd909_0..9,lcd909_blank".to_string(), 52.0, 641.0))
         );
     }
 
@@ -1128,16 +1163,16 @@ mod tests {
         let skin = modern();
         assert!(skin.focused_skin(5).is_none());
         let f808 = skin.focused_skin(2).expect("the 808 focuses");
-        assert_eq!(f808.layout().size, egui::vec2(592.0, 115.0));
+        assert_eq!(f808.layout().size, egui::vec2(592.0, 133.0));
         assert!(f808.layout().logo.is_none());
         let at = |id: &str| f808.layout().control(id).map(|c| (c.x, c.y, c.w, c.h));
         assert_eq!(
             at("tr808.bd_level"),
-            Some((143.2 - 16.0, 404.0 - 395.0, 13.0, 13.0))
+            Some((143.2 - 16.0, 422.0 - 395.0, 13.0, 13.0))
         );
         assert_eq!(
             at("tr808.step1"),
-            Some((101.6 - 16.0, 485.2 - 395.0, 20.8, 19.0))
+            Some((101.6 - 16.0, 503.2 - 395.0, 20.8, 19.0))
         );
         assert_eq!(at("transport.play"), None);
         assert_eq!(at("tb303_1.tune"), None);
@@ -1147,24 +1182,58 @@ mod tests {
                 .find(|r| r.part == part)
                 .map(|r| (r.x, r.y, r.w, r.h))
         };
-        assert_eq!(bg("bg_tr808_808"), Some((90.0 - 16.0, 0.0, 518.0, 115.0)));
+        assert_eq!(bg("bg_tr808_808"), Some((90.0 - 16.0, 18.0, 518.0, 115.0)));
         assert_eq!(bg("wood_left_1"), None);
         assert_eq!(bg("wood_left_2"), None);
         // the row's focus area is the whole focused panel, and it still names row 2
         let l = f808.layout();
         assert_eq!(l.row_at(egui::pos2(100.0, 50.0)), Some(2));
-        assert_eq!(l.row_at(egui::pos2(100.0, 115.0)), None);
+        assert_eq!(l.row_at(egui::pos2(100.0, 133.0)), None);
         let f3m = skin.focused_skin(4).expect("the sampler focuses");
         assert_eq!(f3m.layout().size, egui::vec2(592.0, 115.0));
         assert_eq!(
             f3m.layout()
                 .control("ondamoler.load")
                 .map(|c| (c.x, c.y, c.w, c.h)),
-            Some((470.0 - 16.0, 629.0 - 625.0, 64.0, 16.0))
+            Some((470.0 - 16.0, 665.0 - 661.0, 64.0, 16.0))
         );
         // the trait path focuses the same skin
         assert!(skin.focused(2).is_some());
         assert!(skin.focused(5).is_none());
+    }
+
+    /// The drum kit selector's own strip (Elton 15/12): in every
+    /// skin the strip sits above the machine's plate, the selector
+    /// inside it, and the Pattern column top aligns the plate top —
+    /// the selector covers no knob or label.
+    #[test]
+    fn the_kit_selector_has_its_own_strip() {
+        for table in [crate::layout::LAYOUT_TSV, CLASSIC_TSV, CLASSIC_MODERN_TSV, ORB_303_TSV] {
+            let rows = table::parse(table).unwrap();
+            let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap();
+            for (machine, pattern) in [("tr808", "pattern3"), ("tr909", "pattern4")] {
+                let strip = at(&format!("{machine}.kit_strip"));
+                let plate = at(&format!("{machine}.bg"));
+                assert_eq!(strip.kind, "kitstrip");
+                assert_eq!(strip.y + strip.h, plate.y, "{machine} strip above plate");
+                assert_eq!(
+                    at(&format!("{pattern}.bg")).y,
+                    plate.y,
+                    "{machine} pattern aligns"
+                );
+                for name in ["kit_prev", "kit_name", "kit_next", "kit_list"] {
+                    let c = at(&format!("{machine}.{name}"));
+                    assert!(
+                        c.y >= strip.y && c.y + c.h <= strip.y + strip.h,
+                        "{machine}.{name} in strip"
+                    );
+                    assert!(
+                        c.x >= strip.x && c.x + c.w <= strip.x + strip.w,
+                        "{machine}.{name} in strip x"
+                    );
+                }
+            }
+        }
     }
 
     /// The single-machine plugin's skin: the compact transport strip (the
@@ -1176,7 +1245,8 @@ mod tests {
         assert!(skin.single_skin(5).is_none());
         for row in 0..=4 {
             let s = skin.single_skin(row).expect("the row singles");
-            assert_eq!(s.layout().size, egui::vec2(592.0, 167.0), "row {row}");
+            let h = if row == 2 || row == 3 { 185.0 } else { 167.0 };
+            assert_eq!(s.layout().size, egui::vec2(592.0, h), "row {row}");
             let at = |id: &str| s.layout().control(id).map(|c| (c.x, c.y));
             // the strip's live controls, on the plate (x rebased from 16)
             assert!(at("transport.play").is_some(), "row {row}");
@@ -1204,7 +1274,7 @@ mod tests {
         }
         let s808 = skin.single_skin(2).unwrap();
         let bd = s808.layout().control("tr808.bd_level").unwrap();
-        assert_eq!((bd.x, bd.y), (143.2 - 16.0, 404.0 - 395.0 + 52.0));
+        assert_eq!((bd.x, bd.y), (143.2 - 16.0, 422.0 - 395.0 + 52.0));
         assert!(s808.layout().control("tb303_1.tune").is_none());
         // the trait path singles the same skin
         assert!(skin.single(2).is_some());

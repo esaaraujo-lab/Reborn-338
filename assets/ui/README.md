@@ -1,7 +1,7 @@
 # assets/ui: the panel's SVG art set
 
 The art of the bundled UI (milestone m-3): the song window ("the panel") of
-`docs/ui_spec.md`, 624 x 740 px, drawn as scalable SVG parts. The app (task-044) rasterizes them
+`docs/ui_spec.md`, 624 x 776 px, drawn as scalable SVG parts. The app (task-044) rasterizes them
 with resvg (the renderer of egui_extras' SVG loader) and places them with `layout.tsv`.
 
 **Everything here is generated.** `crates/orb-ui-art` builds every file from code. Do not edit an
@@ -66,8 +66,9 @@ the font files themselves are not shipped with the app. The wordmark keeps its o
 
 The panel is the approved mockup `site/img/tela-efeitos-topo-full.webp`, rebuilt as vector
 panels (the plan is `memory/skin-topo-plano.md`, the spec is `docs/ui_spec.md` section 19.1):
-624 x 740, the effects strip at the top (y 50..165) — MASTER 66 px, mixer channels 1..4
-reflowed to 44 px, PCF/DELAY/DIST/COMP at 82 px — then the five rows at y 165/280/395/510/625.
+624 x 776, the effects strip at the top (y 50..165) — MASTER 66 px, mixer channels 1..4
+reflowed to 44 px, PCF/DELAY/DIST/COMP at 82 px — then the five rows at y 165/280/395/528/661 (the drum rows carry an
+18 px `kitstrip` above the plate: KIT 808/KIT 909 selector, Pattern/MIX aligned).
 Theme colors: amber digits everywhere (`#ffb02e`); the 303 silver with dark orange titles,
 black knobs with orange pointers and green down/up/accent/slide buttons; the 808 black; the 909
 dark gray with amber pads; the sampler dark with a green wave; the strip dark with orange
@@ -95,7 +96,7 @@ value 1's orange.
   panel shows is the mod's splash, which the app paints.
 - `layout.tsv` is the modern skin's layout table (docs/ui_spec.md section 22): one line per
   control or piece of the skin (`id section kind part x y w h [params]`), the rectangle in
-  **panel pixels** (origin top-left of the 624 x 740 panel). For a control `kind` is the
+  **panel pixels** (origin top-left of the 624 x 776 panel). For a control `kind` is the
   spec's class and `part` is the part to draw (the default state), or the family name for a
   composed control (see below). See "The layout table" below for the other kinds and the
   parameters.
@@ -116,7 +117,7 @@ display wells and the frames of the arrow keys; no control. Place each at its se
 
 | Part | Size | Origin in the panel | Used for |
 |---|---|---|---|
-| `wood_left_1`, `wood_left_2`, `wood_right_1`, `wood_right_2` | 16 x 370 | (0, 0), (0, 370), (608, 0), (608, 370) | the side cheeks, in two tiles each (one 16 x 740 part would rasterize past egui's 2048 max texture side at 3x) |
+| `wood_left_1`, `wood_left_2`, `wood_right_1`, `wood_right_2` | 16 x 388 | (0, 0), (0, 388), (608, 0), (608, 388) | the side cheeks, in two tiles each (one 16 x 776 part would rasterize past egui's 2048 max texture side at 3x) |
 | `bg_transport` | 592 x 50 | (16, 0) | transport (with the dark Sync and MIDI LEDs; no logo) |
 | `logo` | 134 x 48 | (474, 1) | the wordmark, over `bg_transport`; the click area of the logo |
 | `logo_open`, `logo_rb338`, `logo_line_0` .. `logo_line_3`, `logo_sub` | 134 x 48 | (474, 1) | the pieces of `logo` |
@@ -298,7 +299,7 @@ separated, a header line; `params` (optional) is `key=value` pairs separated by 
 
 | Kind | What | Parameters |
 |---|---|---|
-| `panel` | the skin's size (its units; the aspect is 624:740) | |
+| `panel` | the skin's size (its units; the aspect is 624:776) | |
 | `bg` | a background, drawn first, in the table's order | `plugin=` the plugin's variant |
 | `rackadd` | the rack's `+` button (`rack.add`, 32 x 32 at the 909 row's free right margin; the runtime builder moves it to the last module band) | |
 | `logo` | the wordmark (drawn with the backgrounds; animated when the set has `<part>_open` and its other pieces) and the logo's click area | |
@@ -379,8 +380,8 @@ A row whose part the generator does not know fails loudly (`swap_707`, `swap_909
 ## The classic table
 
 `classic.tsv` is the classic skin's table (task-267, docs/ui_spec.md section 21): the
-upstream OpenRB-338's modern panel, Reborn-branded — 624 x 510, the four machine rows at
-y 50/165/280/395, the master, PCF, delay, distortion and compressor in a vertical column on
+upstream OpenRB-338's modern panel, Reborn-branded — 624 x 546, the four machine rows at
+y 50/165/298/431 (kit strips at y 280/413), the master, PCF, delay, distortion and compressor in a vertical column on
 the right, no horizontal effects strip, no sampler row. It is copied from the upstream's
 `assets/ui/layout.tsv`, not written by orb-ui-art; edits to `layout.tsv` do not touch it.
 Its parts live in `assets/ui-classic/` (the upstream's SVGs, the logo replaced by the
@@ -388,7 +389,7 @@ Reborn one).
 
 The classic-modern skin draws the same table with this set's parts
 (`skin::svg::classic_modern`): the table's every part is in the modern set — the wood rails
-whole (`wood_left`, `wood_right`, 16 x 510, alongside the modern panel's 370 px tiles), the
+whole (`wood_left`, `wood_right`, 16 x 661, alongside the modern panel's 388 px tiles), the
 mod-view frame and glass (`mod_view`, `mod_view_glass`), the knobs as `<part>_body` /
 `<part>_pointer`, the displays as generated segments.
 
@@ -398,7 +399,7 @@ A theme is one layout table drawn with one part set by the generic renderer
 (`skin::svg`): another theme is another table and part set, no renderer code.
 The View menu's radio items (`settings::Theme`, stored as `theme`, taken by
 the web page's `?skin=` too) are Classic (`classic.tsv` + `assets/ui-classic`,
-624 x 510, no 707 row), Classic Modern (`classic-modern.tsv` + this set, five
+624 x 546, no 707 row), Classic Modern (`classic-modern.tsv` + this set, five
 rows, the 707 last below the 909), Modern (`layout.tsv` + this set, the 707
 last) and ORB 303 (`orb-303.tsv` + this set). A fork's theme whose parts
 mostly match a base set is the base set with the fork's differing parts laid
@@ -424,9 +425,9 @@ orb-ui-art: the fork's 303 face geometry and labels on our Classic plate
   The row a section
   belongs to is `skin::row_of_section`, kept in step with `orb-ui-art`'s by the
   layout tests (`orb-ui-art` is a dev-dependency only, so the runtime code cannot
-  use it). The wood cheeks are two 370 tiles per rail (one 740 part would
+  use it). The wood cheeks are two 388 tiles per rail (one 776 part would
   rasterize past the limit at 3x); they grow split across the full height, each
-  tile scaled by `height / 740`, the grain laid in panel coordinates so the
+  tile scaled by `height / 776`, the grain laid in panel coordinates so the
   noise runs across the seam.
 - The focus mode: a double-click on a row's plate, off its controls, opens only
   that row, big (`Skin::focused`, `SvgSkin::focused_skin`): the row's sections

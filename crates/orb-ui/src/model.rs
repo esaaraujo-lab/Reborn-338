@@ -2215,8 +2215,11 @@ impl Panel {
             "tr808" | "tr909" if name == "flip" => self.flip(id),
             // The 808/909 kit bars (Elton, 14/12), like the 707's:
             // prev/next cycle the mod catalog, list opens the overlay.
-            "tr808" | "tr909" if name.starts_with("kit_") => {
-                let machine = usize::from(sec == "tr909");
+            s if (s.starts_with("tr808") || s.starts_with("tr909"))
+                && name.starts_with("kit_") =>
+            {
+                // an extra module band shares its machine's kit
+                let machine = usize::from(sec.starts_with("tr909"));
                 match name {
                     "kit_prev" => self.step_drum_kit(machine, -1),
                     "kit_next" => self.step_drum_kit(machine, 1),
