@@ -1134,6 +1134,32 @@ pub const TAP_909: usize = TAP_808 + crate::tr808::OUTPUTS.len();
 /// per drum output.
 pub const TAP_WIDTH: usize = TAP_909 + crate::tr909::OUTPUTS.len();
 
+/// A voice strip's application (the mastering suite, phase 2): (voice index,
+/// DSP instance, drum output) for BD, SD, CP, OH, CH. The hats strip appears
+/// twice (OH and CH) with one settings set — the 909's hats share one level
+/// control, and the pair is processed as one strip. The 808's outputs are BD
+/// 0, SD 1, CP 6, OH 8, CH 9; the 909's are BD 0, SD 1, CP 6, CH 7, OH 8.
+const VOICE_STRIP_MAP: [[(usize, usize, usize); 5]; 2] = [
+    [(0, 0, 0), (1, 1, 1), (2, 2, 6), (3, 3, 8), (3, 4, 9)],
+    [(4, 5, 0), (5, 6, 1), (6, 7, 6), (7, 8, 8), (7, 9, 7)],
+];
+
+/// The DSP instances a voice strip drives (the hats strip drives two: OH and
+/// CH, with shared settings).
+fn voice_strip_instances(voice: usize) -> &'static [usize] {
+    match voice {
+        0 => &[0],
+        1 => &[1],
+        2 => &[2],
+        3 => &[3, 4],
+        4 => &[5],
+        5 => &[6],
+        6 => &[7],
+        7 => &[8, 9],
+        _ => &[],
+    }
+}
+
 /// The taps of mixer channel c's own outputs (the 808's and the 909's; empty for the 303s).
 pub const fn drum_taps(c: usize) -> std::ops::Range<usize> {
     match c {
@@ -1249,6 +1275,20 @@ pub struct Frame {
     /// The bitcrusher's DSP state: the held samples, the hold phase, the high
     /// crush's crossover low-pass.
     bitcrush: crate::bitcrush::Bitcrusher,
+    /// The mastering suite (`reborn-masterizacao`): the master bus's settings
+    /// (the frame's carrier of the `MBUS` chunk) and its DSP state; the
+    /// machine strips' settings (the carrier of `MSTR`, one per frame
+    /// channel — the sampler's strip lives in the Studio) and their DSP
+    /// state; the voice strips' settings (the carrier of `VSTR`) and their
+    /// DSP state (ten instances for eight strips: the hats strip runs once
+    /// per hat, OH and CH, with shared settings). All off by default, so old
+    /// songs render byte-identically.
+    pub master_bus_settings: crate::mastering::MasterBusSettings,
+    master_bus: crate::mastering::MasterBus,
+    pub machine_strip_settings: crate::mastering::MachineStripSettings,
+    machine_strips: [crate::mastering::ChannelStrip; 4],
+    pub voice_strip_settings: crate::mastering::VoiceStripSettings,
+    voice_strips: [crate::mastering::ChannelStrip; 10],
     /// The Master Rack's peak meters (best-of-three P0-8): the per-sample
     /// peak/hold/clip meters the Master window shows. Display-only; they
     /// never change the audio.
@@ -1490,10 +1530,12 @@ impl Frame {
         dedicated.extend(validated(specs).cloned());
     }
 
-    /// The dedicated racks and the bitcrusher follow the Studio
-    /// settings box (the player's StudioSettings / StudioParam /
-    /// DedicatedFx arms): read from the box in place, no clone of
-    /// the list on the audio thread (task-409).
+    /// The dedicated racks, the bitcrusher and the mastering suite
+    /// follow the Studio settings box (the player's StudioSettings /
+    /// StudioParam / DedicatedFx arms): read from the box in place,
+    /// no clone of the list on the audio thread (task-409). The
+    /// mastering settings are all off by default, so a song without
+    /// their chunks renders byte-identically.
     pub fn sync_studio_fx(&mut self) {
         let Self {
             studio,
@@ -1502,14 +1544,29 @@ impl Frame {
             dedicated_pool,
             bitcrush_settings,
             bitcrush,
+            master_bus_settings,
+            master_bus,
+            machine_strip_settings,
+            machine_strips,
+            voice_strip_settings,
+            voice_strips,
             ..
         } = self;
-        let (specs, crush) = match studio.as_ref() {
+        let (specs, crush, bus, machines, voices) = match studio.as_ref() {
             Some(studio) => (
                 studio.settings.dedicated.as_slice(),
                 studio.settings.bitcrush,
+                studio.settings.master_bus,
+                studio.settings.machine_strips,
+                studio.settings.voice_strips,
             ),
-            None => (&[][..], Default::default()),
+            None => (
+                &[][..],
+                Default::default(),
+                Default::default(),
+                Default::default(),
+                Default::default(),
+            ),
         };
         Self::dedicated_into(dedicated, dedicated_state, dedicated_pool, specs);
         if *bitcrush_settings != crush {
@@ -1517,6 +1574,30 @@ impl Frame {
                 bitcrush.reset();
             }
             *bitcrush_settings = crush;
+        }
+        if *master_bus_settings != bus {
+            if bus.enabled && !master_bus_settings.enabled {
+                master_bus.reset(&bus);
+            }
+            *master_bus_settings = bus;
+        }
+        if *machine_strip_settings != machines {
+            for (i, s) in machines.strips.iter().enumerate().take(4) {
+                if s.enabled && !machine_strip_settings.strips[i].enabled {
+                    machine_strips[i].reset(s);
+                }
+            }
+            *machine_strip_settings = machines;
+        }
+        if *voice_strip_settings != voices {
+            for (i, s) in voices.strips.iter().enumerate() {
+                if s.enabled && !voice_strip_settings.strips[i].enabled {
+                    for inst in voice_strip_instances(i) {
+                        voice_strips[*inst].reset(s);
+                    }
+                }
+            }
+            *voice_strip_settings = voices;
         }
     }
 
@@ -1537,6 +1618,64 @@ impl Frame {
     /// LED display (0.0 when the unit is off or has not run).
     pub fn crush_peak(&self) -> f32 {
         self.bitcrush.peak()
+    }
+
+    /// Set the mastering suite's master bus settings (a no-op when they are
+    /// the ones already set). A bus switched on starts clean: its state is
+    /// reset, with no stale audio in it.
+    pub fn set_master_bus(&mut self, settings: crate::mastering::MasterBusSettings) {
+        if self.master_bus_settings == settings {
+            return;
+        }
+        if settings.enabled && !self.master_bus_settings.enabled {
+            self.master_bus.reset(&settings);
+        }
+        self.master_bus_settings = settings;
+    }
+
+    /// Set the machine strips' settings (a no-op when they are the ones
+    /// already set). A strip switched on starts clean.
+    pub fn set_machine_strips(&mut self, settings: crate::mastering::MachineStripSettings) {
+        if self.machine_strip_settings == settings {
+            return;
+        }
+        for (i, s) in settings.strips.iter().enumerate().take(4) {
+            if s.enabled && !self.machine_strip_settings.strips[i].enabled {
+                self.machine_strips[i].reset(s);
+            }
+        }
+        self.machine_strip_settings = settings;
+    }
+
+    /// Set the voice strips' settings (a no-op when they are the ones already
+    /// set). A strip switched on starts clean.
+    pub fn set_voice_strips(&mut self, settings: crate::mastering::VoiceStripSettings) {
+        if self.voice_strip_settings == settings {
+            return;
+        }
+        for (i, s) in settings.strips.iter().enumerate() {
+            if s.enabled && !self.voice_strip_settings.strips[i].enabled {
+                // The hats strip runs once per hat (OH and CH), with shared
+                // settings: both instances reset.
+                for inst in voice_strip_instances(i) {
+                    self.voice_strips[*inst].reset(s);
+                }
+            }
+        }
+        self.voice_strip_settings = settings;
+    }
+
+    /// The master bus's LUFS meter readings (D-MST-5): momentary, short-term,
+    /// integrated, LRA, true peak, correlation, glue and limiter GR.
+    pub fn mastering_meter(&self) -> crate::mastering::MasterMeter {
+        self.master_bus.meter()
+    }
+
+    /// The master bus's audio latency in samples (the limiter's lookahead
+    /// plus the true-peak detector's group delay, 0 when the bus or the
+    /// limiter is off).
+    pub fn mastering_latency(&self) -> usize {
+        self.master_bus.latency_samples(&self.master_bus_settings)
     }
 
     /// The Master Rack's peak-meter readings of the last block (best-of-three
@@ -1586,6 +1725,12 @@ impl Frame {
                 .collect(),
             bitcrush_settings: Default::default(),
             bitcrush: Default::default(),
+            master_bus_settings: Default::default(),
+            master_bus: Default::default(),
+            machine_strip_settings: Default::default(),
+            machine_strips: Default::default(),
+            voice_strip_settings: Default::default(),
+            voice_strips: Default::default(),
             master_meter: Default::default(),
             channel_meter: Default::default(),
             sidechain: crate::sidechain::Ducker::default(),
@@ -1771,7 +1916,21 @@ impl Frame {
             // task-300: the drum machine's own outputs, when they are tapped or some leave the
             // bus; else the export's render
             let to_bus = routing.to_bus(c);
-            let mut outs = if to_bus.is_empty() || (!copy && !to_bus.contains(&false)) {
+            // The voice strips (the mastering suite, phase 2): a drum channel
+            // with any voice strip on renders in split even without taps, so
+            // each voice lands in its own buffer before the strips. Off by
+            // default: the path below is unchanged.
+            let strips_on = (c == 2 || c == 3)
+                && self.voice_strip_settings.strips[(c - 2) * 4..(c - 2) * 4 + 4]
+                    .iter()
+                    .any(|s| s.enabled);
+            let mut outs = if strips_on {
+                let r = drum_taps(c);
+                Some(match taps.as_deref_mut() {
+                    Some(t) => &mut t[r],
+                    None => &mut self.scratch[r],
+                })
+            } else if to_bus.is_empty() || (!copy && !to_bus.contains(&false)) {
                 None
             } else {
                 let r = drum_taps(c);
@@ -1783,12 +1942,52 @@ impl Frame {
             match outs.as_deref_mut() {
                 None => self.devices.channels[c].process(bus, &ctx),
                 Some(o) => {
-                    let split = Split {
-                        outs: o,
-                        to_bus,
-                        copy,
-                    };
-                    self.devices.channels[c].process_split(bus, split, &ctx);
+                    if strips_on {
+                        // The bus renders exactly as the direct render does
+                        // (the voices in their order, an f32 rounding at
+                        // each term: render_split with copy), and each
+                        // output also lands in its own buffer for its
+                        // strip. A strip then contributes only its
+                        // DIFFERENCE from the dry output, added to the bus:
+                        // summing the grouped output buffers instead would
+                        // regroup the f32 terms ((v0+v2)+(v1+v3) for
+                        // ((v0+v1)+v2)+v3) and change the last bits even
+                        // with every block bypassed. With the difference, a
+                        // bypassed strip's difference is exactly zero and
+                        // the bus stays bit-identical to the suite being
+                        // off (the multi-voice corpus test in
+                        // mastering_identity.rs); an active strip's
+                        // difference is the processed voice, in output
+                        // order. An output routed out of the bus keeps its
+                        // strip on its tap and adds no difference.
+                        let split = Split {
+                            outs: o,
+                            to_bus,
+                            copy: true,
+                        };
+                        self.devices.channels[c].process_split(bus, split, &ctx);
+                        for &(voice, inst, out) in &VOICE_STRIP_MAP[c - 2] {
+                            let s = &self.voice_strip_settings.strips[voice];
+                            if s.enabled {
+                                let dry = o[out];
+                                self.voice_strips[inst].process_mono(s, &mut o[out]);
+                                if to_bus[out] {
+                                    for (b, (&wet, &dry)) in
+                                        bus.iter_mut().zip(o[out].iter().zip(dry.iter()))
+                                    {
+                                        *b = st(*b as f64 + (wet as f64 - dry as f64));
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        let split = Split {
+                            outs: o,
+                            to_bus,
+                            copy,
+                        };
+                        self.devices.channels[c].process_split(bus, split, &ctx);
+                    }
                 }
             }
             if self.devices.channels[c].gate().closed() {
@@ -1815,6 +2014,17 @@ impl Frame {
             // it for the PCF after it
             if let Some(w) = self.devices.channels[c].stack_word() {
                 self.stack_word = Some(w);
+            }
+            // The machine strip (the mastering suite, phase 1): after the device
+            // fills the bus, before the dedicated rack — the strip works on the
+            // summed machine bus, before the effects (the sampler's strip
+            // lives in the Studio, on its dry bus). Off by default, so old
+            // songs render byte-identically.
+            {
+                let s = self.machine_strip_settings.strips[c];
+                if s.enabled {
+                    self.machine_strips[c].process_mono(&s, bus);
+                }
             }
             // the channel's dedicated rack (Module 5, Passo 5): after the device fills
             // the bus, before the shared inserts — the rack belongs to this instrument
@@ -2031,6 +2241,13 @@ impl Frame {
         if self.bitcrush_settings.enabled {
             let settings = self.bitcrush_settings;
             self.bitcrush.process(&settings, l, r);
+        }
+        // The mastering suite's master bus: after the bitcrusher, before the
+        // meters, so the meters (and the LUFS meter) show what is heard. Off
+        // by default, so old songs render byte-identically.
+        if self.master_bus_settings.enabled {
+            let settings = self.master_bus_settings;
+            self.master_bus.process(&settings, l, r);
         }
         // The Master Rack's peak meters (best-of-three P0-8): per-sample,
         // after the master gain and the bitcrusher, so they show what is

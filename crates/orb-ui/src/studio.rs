@@ -13,6 +13,14 @@ use crate::rack_layout::Owner;
 pub struct StudioState {
     pub modules: Vec<orb_engine::rack::ModuleSpec>,
     pub bitcrush: orb_engine::bitcrush::BitcrushSettings,
+    /// The mastering suite (MBUS/MSTR/VSTR chunks): all off by default,
+    /// so a song without them loads and sounds as before.
+    pub master_bus: orb_engine::mastering::MasterBusSettings,
+    pub machine_strips: orb_engine::mastering::MachineStripSettings,
+    pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    /// The online library preset the master bus came from (the MBUS
+    /// chunk's name); empty for an embedded preset or a hand-built chain.
+    pub master_preset_name: String,
     pub dedicated_fx: HashSet<Owner>,
 }
 
@@ -39,6 +47,14 @@ impl StudioState {
             }
         }
         self.bitcrush = crate::document::bitcrush_of(source.bcsh.as_ref());
+        self.master_bus = crate::document::master_bus_of(source.mbus.as_ref());
+        self.machine_strips = crate::document::machine_strips_of(source.mstr.as_ref());
+        self.voice_strips = crate::document::voice_strips_of(source.vstr.as_ref());
+        self.master_preset_name = source
+            .mbus
+            .as_ref()
+            .map(|c| c.name.clone())
+            .unwrap_or_default();
         let mut skipped = Vec::new();
         match &source.smpl {
             Some(smpl) => skipped.extend(panel.apply_smpl(smpl)),
@@ -103,6 +119,9 @@ impl StudioState {
             lanes: std::array::from_fn(|_| Lane::default()),
             modules: self.modules.clone(),
             bitcrush: self.bitcrush,
+            master_bus: self.master_bus,
+            machine_strips: self.machine_strips,
+            voice_strips: self.voice_strips,
             #[cfg(feature = "rack-modular")]
             dedicated: self.dedicated_specs(panel),
             ..orb_engine::studio::Settings::default()

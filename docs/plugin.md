@@ -101,7 +101,7 @@ build that reported `0.1.0` loads unchanged (`tests/continuous.rs`).
 
 ## 3. Parameters
 
-One parameter per control the plugin's panel shows (250; continuous or stepped, below): every controller of
+One parameter per control the plugin's panel shows (417; continuous or stepped, below): every controller of
 the 303s (0..8 each: on/off, pattern, tune, cutoff, resonance, env mod, decay, accent,
 waveform), the 808 (0..28, the voice switches 11, 14, 17, 19, 21 included), the 909 (0..29),
 the delay (0..4), the distortion (0..2), the PCF (0..6) and the compressor (0..2); the mixer's
@@ -124,7 +124,17 @@ and a dedicated rack is created only when one of its values leaves its default, 
 nothing automated no rack appears and old songs render byte-identically. An edit of the
 sampler or an FX plate in the panel sets the parameters that changed through the host, like
 any other control (the panel's settings box is diffed, never forwarded whole, so it cannot
-erase automated values the panel does not show). Hidden in the plugin and not parameters: the
+erase automated values the panel does not show). Appended after the Studio parameters, the
+**mastering suite** (D-MST-8) adds 167: the master bus's 46 (the enable switch, the preset
+0..14, the EQ, glue, multiband, saturator, clipper, imager and limiter knobs, each block's
+bypass, and the two loudness ceilings), the machine strips' 13 per machine (303-1, 303-2,
+808, 909, sampler) and the voice strips' 7 per voice (BD/SD/CP/OH-CH of the 808, then of
+the 909). All off by default, so a song without the mastering chunks (MBUS/MSTR/VSTR)
+renders byte-identically. With the master bus on, its limiter adds 71 samples of latency
+(lookahead plus the true-peak detector); the plugin does not report it yet (the reported
+latency is fixed at activation), so a mastered bus plays 71 samples late against the
+host's compensation — a follow-up, declared here and in `mastering.rs`. Hidden in the
+plugin and not parameters: the
 pattern/song switch, the loop switch and range, Rewind, Record, the tempo buttons (task-185).
 Not a parameter either since task-217: orb's Play/Stop (the preview, section 4.2); the mode
 parameter `g1` of task-197 stays unused, and states saved with it are not migrated (the user,
@@ -2174,7 +2184,7 @@ orb-plugin-single --features 303`). Each single has its own name (Reborn 303, Re
 Reborn 909, Reborn 3-M4T1C) and its own VST3 class id (fresh GUIDs, never the rack's
 `EFAB08AF-B39D-4399-8A80-3DC1F84ED3D6`), and delegates to the rack's instance and process
 side (`OrbPlugin::new_single`, `activate_core`, `process_events`, `collect_events`): the
-same 119 parameters, the same engine, the same editor, the same I/O layouts (the other
+same 417 parameters, the same engine, the same editor, the same I/O layouts (the other
 machines' buses stay silent). The editor shows the full panel for now; the filtered
 single-row editor is Phase 1b.
 

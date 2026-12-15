@@ -926,6 +926,13 @@ impl App {
             self.dedicated_fx = studio.dedicated_fx;
         }
         self.bitcrush = studio.bitcrush;
+        // the mastering suite comes with the song too (its MBUS/MSTR/VSTR
+        // chunks): a song without them loads every strip and the bus off
+        // with their defaults (the original sound)
+        self.master_bus = studio.master_bus;
+        self.machine_strips = studio.machine_strips;
+        self.voice_strips = studio.voice_strips;
+        self.master_preset_name = studio.master_preset_name.clone();
         let skipped = studio_load.skipped;
         for (lane, wave) in studio_load.waves {
             self.studio_sample_done(lane, wave);
@@ -1199,6 +1206,9 @@ impl App {
             document::smpl_of(&self.panel),
             document::bcsh_of(&self.bitcrush),
             &self.doc.kit_names,
+            document::mbus_of(&self.master_bus, &self.master_preset_name),
+            document::mstr_of(&self.machine_strips),
+            document::vstr_of(&self.voice_strips),
         );
         // the `.rbsx`'s OGEN chunk: only an `.rbsx` carries it (its GENERATE settings
         // and the lines the Reborn does not own yet); an `.rbs`/`.rbse` keeps the

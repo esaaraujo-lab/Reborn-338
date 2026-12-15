@@ -526,6 +526,9 @@ fn saving_an_unedited_corpus_song_writes_the_engine_tracks() {
             None,
             None,
             None,
+            None,
+            None,
+            None,
         );
         let bytes = song.write().unwrap();
         let mut a = read_rbs(path);
@@ -629,6 +632,9 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         None,
         None,
         None,
+        None,
+        None,
+        None,
     );
     assert_eq!(song.rkit, base.rkit);
     let entries = &song.rack.as_ref().unwrap().entries;
@@ -656,6 +662,9 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         None,
         None,
         None,
+        None,
+        None,
+        None,
     );
     assert_eq!(
         song.rkit,
@@ -669,7 +678,20 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         })
     );
     // an empty module list writes no RACK chunk
-    let song = compose(&base, &panel, &link, &mod_name, &[], &[], None, None, None);
+    let song = compose(
+        &base,
+        &panel,
+        &link,
+        &mod_name,
+        &[],
+        &[],
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
     assert_eq!(song.rack, None);
     assert_eq!(song.rkit, base.rkit);
 }
@@ -711,7 +733,27 @@ fn standard_rbs_strips_every_fork_chunk_but_keeps_the_devices() {
         }),
         orb_ui::document::smpl_of(&panel),
         None,
+        orb_ui::document::mbus_of(
+            &orb_engine::mastering::MasterBusSettings {
+                enabled: true,
+                ..Default::default()
+            },
+            "Teste Online 01",
+        ),
+        orb_ui::document::mstr_of(&{
+            let mut s = orb_engine::mastering::MachineStripSettings::default();
+            s.strips[0].enabled = true;
+            s
+        }),
+        orb_ui::document::vstr_of(&{
+            let mut s = orb_engine::mastering::VoiceStripSettings::default();
+            s.strips[0].enabled = true;
+            s
+        }),
     );
+    assert!(song.mbus.is_some());
+    assert!(song.mstr.is_some());
+    assert!(song.vstr.is_some());
     assert!(song.rkit.is_some());
     assert!(song.rack.is_some());
     assert!(song.rgen.is_some());
@@ -722,6 +764,9 @@ fn standard_rbs_strips_every_fork_chunk_but_keeps_the_devices() {
     assert_eq!(plain.rfxd, None);
     assert_eq!(plain.rgen, None);
     assert_eq!(plain.smpl, None);
+    assert_eq!(plain.mbus, None);
+    assert_eq!(plain.mstr, None);
+    assert_eq!(plain.vstr, None);
     // the four devices, the mixer, the effects and the tracks are untouched
     assert_eq!(plain.tb303, song.tb303);
     assert_eq!(plain.tr808, song.tr808);
@@ -780,6 +825,9 @@ fn adopting_a_song_with_smpl_loads_its_patterns_and_samples() {
         &[],
         None,
         orb_ui::document::smpl_of(&panel),
+        None,
+        None,
+        None,
         None,
     );
     assert!(song.smpl.is_some());
