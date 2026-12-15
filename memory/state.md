@@ -5616,3 +5616,17 @@ no Moderno; 808/909 sobem uma fileira, coluna FX intacta).
 Defeito achado: faltava ondamoler.strip na tabela — os steps
 desenhavam mas nao criavam beats (sem hit area); strip
 adicionada cobrindo step1..step16. Classica sem 707 mantida.
+
+303 audition (15/12/2026, branch 303-audition, ordem do Elton 00:46):
+clicar numa tecla do piano do 303 toca a nota escrita, como no ORB-338X
+(lovkov-ops/Minikod, GPL-3.0, adaptado do audition.rs dele com credito).
+Fora do pitch mode a qualquer momento; no pitch mode so com a musica
+parada. Render de preview num motor separado a partir da musica como o
+painel mostra, outros canais mutados, preview mixado depois da musica:
+pattern so muda na nota que o clique escreve, step rest e ouvido como
+nota so no preview. Paridade: App (standalone/web/plugin; APK
+nativo compartilha o frame mas branch ainda nao mergeado, sem claim)
+e Live PA (por instancia). Antes: nosso 303 nao tocava ao clicar (so escrevia);
+ORB tocava. Testes: audition 3/3, synth303_step_editor, check
+orb-live-pa, clippy orb-ui+orb-live-pa limpo, fmt nightly. Manual PT
+atualizado na mesma fase; manual EN do Open entra no sync.

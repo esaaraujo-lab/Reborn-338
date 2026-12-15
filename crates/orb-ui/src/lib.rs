@@ -12,6 +12,7 @@ pub mod app;
 pub mod art;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio_window;
+pub mod audition;
 pub mod autosave;
 pub mod backdrop;
 pub mod behavior;

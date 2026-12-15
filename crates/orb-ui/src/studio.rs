@@ -215,13 +215,15 @@ fn module_section(id: u32, modules: &[orb_engine::rack::ModuleSpec]) -> Option<S
 }
 
 /// One frame of Studio panel events: (edited, lane loads, auditions,
-/// kit choices). The app sends the settings box when edited.
+/// kit choices, drum-kit choices, a 303 piano key to hear). The app sends
+/// the settings box when edited.
 pub type StudioFrameEvents = (
     bool,
     Vec<usize>,
     Vec<(usize, usize)>,
     Vec<String>,
     Vec<(usize, String)>,
+    Option<(usize, u8, usize, bool)>,
 );
 
 /// One frame of Studio panel events: the 707's song events apply bar by
@@ -250,7 +252,8 @@ pub fn studio_frame_events(panel: &mut Panel) -> StudioFrameEvents {
         }
     }
     panel.events = rest;
-    (edits, loads, auditions, kits, drum_kits)
+    let audition303 = panel.audition303.take();
+    (edits, loads, auditions, kits, drum_kits, audition303)
 }
 
 /// Apply one live effect to an instance's panel, queueing engine commands.

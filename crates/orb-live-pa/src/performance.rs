@@ -1233,7 +1233,43 @@ impl PerfMode {
             if let Some(l) = inst.link.as_mut() {
                 l.sync(&mut inst.panel);
             }
-            let (edits, loads, auditions, kits, drum_kits) = studio_frame_events(&mut inst.panel);
+            let (edits, loads, auditions, kits, drum_kits, audition303) =
+                studio_frame_events(&mut inst.panel);
+            // a 303 piano key is heard on this instance too (Elton, 15/12;
+            // audition.rs): the note renders as a preview from the song as
+            // the panel shows it, mixed after the instance's song, the
+            // pattern untouched beyond the note the press wrote
+            if let Some((synth, pattern, step, any_time)) = audition303
+                && (any_time || !inst.panel.transport.playing)
+            {
+                let note = inst.panel.synth[synth].patterns[pattern as usize][step];
+                let song = match (&inst.source, &inst.link) {
+                    (Some(source), Some(link)) => {
+                        let composed = orb_ui::document::compose(
+                            source,
+                            &inst.panel,
+                            link,
+                            &inst.kit_names[0],
+                            &[],
+                            &[],
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                        );
+                        orb_engine::load::convert(&composed).ok()
+                    }
+                    _ => inst.song.clone(),
+                };
+                if let (Some(song), Some(link)) = (song, &mut inst.link)
+                    && let Some(audio) =
+                        orb_ui::audition::preview_audio(&song, synth, pattern, note)
+                {
+                    link.preview(&audio);
+                }
+            }
             for (lane, step) in auditions {
                 inst.send_extension(Command::StudioAudition {
                     lane: lane as u8,

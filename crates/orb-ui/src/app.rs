@@ -1446,12 +1446,14 @@ impl App {
     /// The 3-M4T1C frame: drains the row's events back from the link, polls the decode
     /// worker, and sends the settings box when the row's state changed.
     pub fn studio_frame(&mut self) {
+        // a 303 piano key pressed last frame is heard (audition.rs)
+        self.audition_303();
         // Song mode: the 707 follows its recorded song events bar by bar. When
         // the transport enters a bar it has not applied yet, the bar's pattern
         // and knob values take over (the panel's Edit re-sends the settings
         // box below). A bar applies once; the user's edits at a fixed bar are
         // not overridden until the bar changes.
-        let (edits, loads, auditions, kits, drum_kits) =
+        let (edits, loads, auditions, kits, drum_kits, _) =
             crate::studio::studio_frame_events(&mut self.panel);
         let settings = edits.then(|| self.sampler_settings());
         if let Some(link) = &mut self.link {

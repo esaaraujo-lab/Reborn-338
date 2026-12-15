@@ -12,6 +12,10 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
 
 ## 2. Máquinas e skins
 - RBR 303-1/303-2: sequencer com accent/slide, cutoff/resonance/env-mod/decay/accent.
+  Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
+  ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
+  mode só com a música parada. Vale em standalone, web, plugin e Live PA,
+  com os knobs como estão; o pattern só muda na nota que o clique escreve.
 - RBR 808/909: sequencer 16 steps, nível/pan por voz, accent, shuffle.
 - RBR 707: sampler por lane (single = Reborn 3-M4T1C).
 - Skins: Clássico (original, sem fileira 707); Clássico Modern e Moderno com
