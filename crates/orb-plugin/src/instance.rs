@@ -1617,6 +1617,9 @@ pub struct Main {
     player: Option<Player>,
     /// The samples of `doc.kit`.
     samples: Option<Arc<SampleSet>>,
+    /// Voice-mastering index generation the samples were treated with;
+    /// a newer index re-treats (parity, Elton 15/12).
+    samples_gen: u64,
     /// The last error of a build from the state (the song or the mod could not be loaded).
     pub last_error: Option<String>,
     /// The live MIDI output's prepared note count and build error, as the last
@@ -1702,6 +1705,11 @@ fn build_filtered(
 
 impl Main {
     fn samples(&mut self) -> Arc<SampleSet> {
+        orb_ui::drum_kit_mastering::ensure_index();
+        if self.samples_gen != orb_ui::drum_kit_mastering::generation() {
+            self.samples = None;
+            self.samples_gen = orb_ui::drum_kit_mastering::generation();
+        }
         if let Some(s) = &self.samples {
             return s.clone();
         }
@@ -1988,6 +1996,7 @@ impl OrbParams {
                 doc: Doc::new_song(),
                 player: None,
                 samples: None,
+            samples_gen: u64::MAX,
                 last_error: None,
                 midi_out_notes: 0,
                 midi_out_error: None,

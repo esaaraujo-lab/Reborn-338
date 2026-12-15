@@ -123,7 +123,7 @@ fn kit_rows_click(
     // clicked() never fires, so the kit choice did nothing (Elton,
     // 15/12). A short drag that stops chooses the row under the finger.
     if r.drag_stopped()
-        && r.drag_motion().length() < item_h * view.scale.max(0.1)
+        && r.total_drag_delta().unwrap_or_default().length() < item_h * view.scale.max(0.1)
         && let Some(pos) = r.interact_pointer_pos()
     {
         let p = view.to_panel(pos);

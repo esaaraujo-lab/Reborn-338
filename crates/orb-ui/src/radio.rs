@@ -9,7 +9,9 @@
 //! A pick never repeats the song playing, and a song opened by hand (or a new song)
 //! stops the radio. The current song's title and mod are in the status line.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -143,6 +145,7 @@ fn prune(dir: &Path, cap: u64) {
 /// error naming it. (`pub(crate)`: the mod downloads fetch the same way.)
 pub(crate) fn fetch(url: &str) -> Result<Vec<u8>, String> {
     let config = ureq::Agent::config_builder()
+        .timeout_connect(Some(Duration::from_secs(10)))
         .timeout_global(Some(FETCH_TIMEOUT))
         .build();
     let agent = ureq::Agent::new_with_config(config);
@@ -203,7 +206,7 @@ enum Msg {
 enum IndexState {
     Idle,
     Loading,
-    Ready(Index),
+    Ready(Arc<Index>),
     /// The fetch failed (the error was shown when it happened).
     Failed,
 }
@@ -416,6 +419,73 @@ fn download_song(
     })
 }
 
+/// The pick itself, pure over the index: one random song and the collection
+/// mod it resolves to. Runs on the pick thread, never the UI thread: the
+/// draw scans every song, and resolving each candidate's mod against the
+/// Mods folder on the UI thread froze the APK into an ANR (Elton, 15/12 —
+/// `resolve_mod_file` rescanned/reparsed the folder per candidate).
+/// `local_names` is the lowercased INFO names the Mods menu already scanned
+/// (no file is read here); a song also opens when the index holds a variant
+/// of its mod, which the download then brings.
+fn pick_song(
+    index: &Index,
+    style: collection::Style,
+    current: Option<&str>,
+    r: f64,
+    local_names: &HashSet<String>,
+) -> Option<(collection::Song, Option<collection::File>)> {
+    let mut playable: HashSet<String> = local_names.clone();
+    for song in &index.songs {
+        if !song.mod_variants.is_empty()
+            && let Some(name) = &song.mod_name
+        {
+            playable.insert(name.to_lowercase());
+        }
+    }
+    let mut lookup = |name: &str| playable.contains(&name.to_lowercase());
+    let song = index
+        .random_song(Some(&mut lookup), current, style, r)?
+        .clone();
+    let mod_file = match song.mod_name.as_deref() {
+        Some(name) if name != rbm::standard::NAME => {
+            index.default_mod(&song).map(|m| m.file.clone())
+        }
+        _ => None,
+    };
+    Some((song, mod_file))
+}
+
+/// Picks and downloads the next radio song on a thread; the answer carries
+/// `pick` so a stale pick is ignored. False when the thread could not start.
+fn fetch_pick(
+    tx: Sender<Msg>,
+    index: Arc<Index>,
+    style: collection::Style,
+    current: Option<String>,
+    r: f64,
+    local_names: HashSet<String>,
+    pick: u64,
+) -> bool {
+    std::thread::Builder::new()
+        .name("radio-pick".into())
+        .spawn(move || {
+            let answer = match pick_song(&index, style, current.as_deref(), r, &local_names) {
+                Some((song, mod_file)) => download_song(&song, mod_file.as_ref(), pick),
+                None => Err((
+                    pick,
+                    match style {
+                        collection::Style::All => {
+                            "Nenhuma música da coleção pode ser aberta".into()
+                        }
+                        s => format!("Nenhuma música {} da coleção pode ser aberta", s.name()),
+                    },
+                )),
+            };
+            let _ = tx.send(Msg::Song(answer));
+        })
+        .is_ok()
+}
+
 impl crate::app::App {
     /// Options > Radio Mode: turning it on opens a random song of the collection and
     /// plays it; turning it off only stops the picking. A modified song keeps radio
@@ -425,13 +495,7 @@ impl crate::app::App {
             self.radio_stop();
             return;
         }
-        if self.asks_to_save() {
-            self.fail(
-                "Modo Rádio não pôde começar: a música foi modificada. Salve ou descarte \
-                 as mudanças primeiro.",
-            );
-            return;
-        }
+        // radio ignores unsaved changes and always moves on (Elton, 15/12)
         self.radio.on = true;
         self.radio.prev = None;
         self.radio.loops = None;
@@ -446,6 +510,8 @@ impl crate::app::App {
                 self.radio.index_gen += 1;
                 let epoch = self.radio.index_gen;
                 self.radio.index = IndexState::Loading;
+                self.radio.loading_since = Some(Instant::now());
+                self.radio.progress_sec = u64::MAX;
                 self.status = Some("Radio Mode: loading the collection…".into());
                 if !fetch_index(self.radio.tx.clone(), epoch) {
                     self.radio.index = IndexState::Failed;
@@ -481,13 +547,6 @@ impl crate::app::App {
         if !self.radio.on {
             return;
         }
-        if self.asks_to_save() {
-            self.fail(
-                "Modo Rádio manteve esta música: ela foi modificada. Salve, ou desligue e \
-                 ligue o Modo Rádio, para a próxima",
-            );
-            return;
-        }
         self.radio_pick();
     }
 
@@ -515,6 +574,8 @@ impl crate::app::App {
                 self.radio.index_gen += 1;
                 let epoch = self.radio.index_gen;
                 self.radio.index = IndexState::Loading;
+                self.radio.loading_since = Some(Instant::now());
+                self.radio.progress_sec = u64::MAX;
                 self.status = Some("Loading the collection…".into());
                 if !fetch_index(self.radio.tx.clone(), epoch) {
                     self.radio.index = IndexState::Failed;
@@ -538,6 +599,10 @@ impl crate::app::App {
     /// The pick itself, shared by radio mode and File > Open Random from Collection.
     /// True when a download started.
     fn radio_pick_once(&mut self) -> bool {
+        let IndexState::Ready(index) = &self.radio.index else {
+            return false;
+        };
+        let index = Arc::clone(index);
         let r = self.radio.rng.next_f64();
         let current = self.radio.current.as_ref().map(|c| c.path.clone());
         // the INFO names the Mods menu already scanned; no file is read for
@@ -740,25 +805,11 @@ impl crate::app::App {
         }
         let picked = {
             let IndexState::Ready(index) = &self.radio.index else {
-                return false;
+                return;
             };
-            let mut lookup = |name: &str| self.resolve_mod_file(name).is_ok_and(|m| m.is_some());
-            let Some(song) = index
-                .random_song(Some(&mut lookup), current.as_deref(), self.radio.style, r)
-                .cloned()
-            else {
-                // the style names the failure (task-340 fix): with the selector
-                // offering only playable styles, a pick fails only when no song
-                // of the style can open (its mod does not resolve)
-                let style = self.radio.style;
-                self.fail(match style {
-                    collection::Style::All => "Nenhuma música da coleção pode ser aberta".into(),
-                    s => format!("Nenhuma música {} da coleção pode ser aberta", s.name()),
-                });
-                return false;
+            let Some(song) = index.songs.iter().find(|s| s.file.path == path).cloned() else {
+                return;
             };
-            // the collection mod the song resolves to (none for the built-in kit, or
-            // a mod the computer's Mods folder has instead, found at adopt time)
             let mod_file = match song.mod_name.as_deref() {
                 Some(name) if name != rbm::standard::NAME => {
                     index.default_mod(&song).map(|m| m.file.clone())
@@ -767,29 +818,50 @@ impl crate::app::App {
             };
             (song, mod_file)
         };
-        let (song, mod_file) = picked;
+        self.radio_stop_on_manual_open();
         self.radio.pick += 1;
         let pick = self.radio.pick;
-        if self.radio.on {
-            self.radio.picked = Some((self.doc_serial, Instant::now()));
-            self.radio.play_due = true;
+        self.status = Some(format!("Baixando {}…", picked.0.file.name()));
+        if !fetch_song(self.radio.tx.clone(), picked.0, picked.1, pick) {
+            self.fail("Não consegui iniciar o download da música.");
         }
-        if !fetch_song(self.radio.tx.clone(), song, mod_file, pick) {
-            self.radio.picked = None;
-            self.radio.play_due = false;
-            self.fail("Modo Rádio não pôde começar: não consegui iniciar o download.");
-            return false;
-        }
-        true
     }
 
     /// Each frame: the radio's downloads land, the song radio mode opened plays, and
     /// at the loop end of the song playing the next random one opens, unless the song
     /// is modified (then it says so and keeps it). The web's `web_radio_frame`
     /// (task-338), without the page's address and prompt.
+    /// True while a radio download (index or pick) is in flight: the frame
+    /// keeps repainting so the progress moves and the answer lands even
+    /// when nothing else on the panel moves.
+    pub(crate) fn radio_busy(&self) -> bool {
+        matches!(self.radio.index, IndexState::Loading) || self.radio.picked.is_some()
+    }
+
     pub(crate) fn radio_frame(&mut self) {
         if self.is_plugin() {
             return;
+        }
+        // elapsed progress in the status line, once a second: a slow
+        // network reads as progress with a known timeout, never as a freeze
+        let waiting = self
+            .radio
+            .loading_since
+            .map(|t| ("carregando a coleção", t))
+            .or_else(|| {
+                self.radio
+                    .picked
+                    .map(|(_, t)| ("escolhendo e baixando a próxima música", t))
+            });
+        if let Some((what, since)) = waiting {
+            let sec = since.elapsed().as_secs();
+            if sec != self.radio.progress_sec {
+                self.radio.progress_sec = sec;
+                self.status = Some(format!(
+                    "Radio Mode: {what}… {sec}s (limite {}s)",
+                    PICK_TIMEOUT.as_secs()
+                ));
+            }
         }
         while let Ok(msg) = self.radio.rx.try_recv() {
             match msg {
@@ -803,11 +875,11 @@ impl crate::app::App {
                             self.radio.browser_cache = None;
                             self.radio.loading_since = None;
                             // the selector offers only the styles with a playable
-                            // song (task-340 fix); a style picked while the
-                            // collection was loading that has none falls back to
-                            // All, so the radio never sits on a style with no
-                            // song to open
-                            self.radio.available_styles = index.radio_styles();
+                            // song (task-340 fix), computed on the fetch thread;
+                            // a style picked while the collection was loading
+                            // that has none falls back to All, so the radio
+                            // never sits on a style with no song to open
+                            self.radio.available_styles = styles;
                             if !self.radio.available_styles.contains(&self.radio.style) {
                                 let name = self.radio.style.name();
                                 self.radio.style = collection::Style::All;
@@ -817,11 +889,15 @@ impl crate::app::App {
                                 ));
                             }
                             self.radio.index = IndexState::Ready(index);
+                            if std::mem::take(&mut self.radio.browser_pending) {
+                                self.radio.browser_open = true;
+                            }
                             if self.radio.on {
                                 self.radio_pick();
                             }
                         }
                         Err(e) => {
+                            self.radio.loading_since = None;
                             self.radio.index = IndexState::Failed;
                             if self.radio.on {
                                 self.radio.on = false;
@@ -922,14 +998,8 @@ impl crate::app::App {
         {
             return;
         }
-        if self.asks_to_save() {
-            self.fail(
-                "Modo Rádio manteve esta música: ela foi modificada. Salve, ou desligue e \
-                 ligue o Modo Rádio, para a próxima",
-            );
-        } else {
-            self.radio_pick();
-        }
+        // always the next song, changes ignored (Elton, 15/12)
+        self.radio_pick();
     }
 
     /// Adopts a downloaded radio song: its mod is the downloaded file in the cache
@@ -1059,6 +1129,75 @@ mod tests {
         // store_cached writes and prunes
         store_cached(dir, &f, b"abc").unwrap();
         assert_eq!(read_cached(dir, &f).unwrap(), b"abc");
+    }
+
+    /// The pick runs off the UI thread over names only (ANR, 15/12): a song
+    /// opens by a locally scanned mod name or by an index variant of its
+    /// mod, and by nothing else.
+    #[test]
+    fn the_pick_uses_names_not_the_mods_folder() {
+        let song = |name: &str, mod_name: &str, variants: Vec<usize>| collection::Song {
+            file: collection::File {
+                repo: "rb-songs".into(),
+                path: format!("songs/{name}.rbs"),
+                size: Some(1),
+                sha256: Some([name.len() as u8; 32]),
+                raw_base: None,
+            },
+            error: None,
+            title: None,
+            mod_name: Some(mod_name.into()),
+            mod_variants: variants,
+            style: Some("techno".into()),
+            play: Some(collection::PlayFacts {
+                song_mode: true,
+                loop_on: true,
+                loop_bars: 60,
+                tempo_bpm: 120.0,
+            }),
+        };
+        let mut index = Index::default();
+        index.mods.push(collection::Mod {
+            file: collection::File {
+                repo: "rb-mods".into(),
+                path: "mods/variant.rbm".into(),
+                size: Some(1),
+                sha256: Some([9; 32]),
+                raw_base: None,
+            },
+            name: Some("Variant Mod".into()),
+            recrypted: true,
+            error: None,
+            style: None,
+        });
+        index.songs.push(song("local", "Local Mod", vec![]));
+        index.songs.push(song("variant", "Variant Mod", vec![0]));
+        index.songs.push(song("missing", "Missing Mod", vec![]));
+        let local: HashSet<String> = ["local mod".to_string()].into();
+        // every draw lands on the local or the variant song, never missing
+        for i in 0..20 {
+            let (picked, _) = pick_song(
+                &index,
+                collection::Style::Techno,
+                None,
+                i as f64 / 20.0,
+                &local,
+            )
+            .unwrap();
+            assert_ne!(picked.file.path, "songs/missing.rbs");
+        }
+        // without the local name and without variants nothing opens
+        index.songs.retain(|s| s.file.path != "songs/variant.rbs");
+        assert!(
+            pick_song(
+                &index,
+                collection::Style::Techno,
+                None,
+                0.5,
+                &HashSet::new()
+            )
+            .is_none()
+        );
     }
 
     /// The pick respects the style filter (task-340): the filter reads the
@@ -1246,7 +1385,7 @@ mod tests {
                 tempo_bpm: 120.0,
             }),
         });
-        app.radio.index = IndexState::Ready(index);
+        app.radio.index = IndexState::Ready(Arc::new(index));
         app.radio.on = true;
         app.radio.seen = app.doc_serial;
         app.radio.prev = None;
@@ -1382,7 +1521,7 @@ mod tests {
         let mut index = Index::default();
         index.songs.push(index_song("songs/a.rbs", "techno", &a));
         index.songs.push(index_song("songs/b.rbs", "acid", &b));
-        app.radio.index = IndexState::Ready(index);
+        app.radio.index = IndexState::Ready(Arc::new(index));
         app.radio.on = true;
         app.radio.seen = app.doc_serial;
         app.radio.prev = None;
