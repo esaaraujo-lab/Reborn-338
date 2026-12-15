@@ -136,7 +136,14 @@ Versões: build-tools 34.0.0, compileSdk/targetSdk 34, minSdk 24
 
 Nada de WebView: `crates/orb-android` é o motor Rust nativo —
 eframe/winit em `NativeActivity`, áudio cpal/AAudio, MIDI midir/AMidi,
-mesmo painel/player do standalone, landscape fullscreen com cutout.
+mesmo painel/player do standalone, fullscreen com cutout nas duas
+orientações: o rack abre cobrindo a tela toda sem deformar (mesma
+escala nos dois eixos, excedente cortado e alcançado arrastando a
+placa/dois dedos, pinça até o rack inteiro, dois toques no fundo
+alternam tela cheia/rack inteiro, girar reenquadra) — desenho do
+ReBirth de iPhone (interface escalável, dois toques no aparelho,
+pinça, arrastar com dois dedos). Foco por dois toques em horizontal
+cobre a tela sem menu; voltar ou dois toques saem.
 Build: `sh android/build-native-apk.sh` (NDK + target
 `aarch64-linux-android`) ou GitHub Actions workflow `apk` (artefato
 `reborn-338-apk-nativo`). Pacote `lab.esaaraujo.reborn338`, versionCode
@@ -148,7 +155,7 @@ Songs/Mods, pinch/double-tap e menus maiores adaptados de
 KazMace/afterbirth-km41 (GPL-3.0, Kaz Mace); visual "Very modern"
 (moldura slate, painéis creme, laranja/teal/azul, madeira) da
 discussion #26 do OpenRB-338 (AndresOliver) e da interface vetorial
-do ORB-338X de lovkov-ops (GPL-3.0) — recriado na nossa skin Modern,
+do ORB-338X de lovkov-ops com UI de Minikod (GPL-3.0) — recriado na nossa skin Modern,
 sem copiar arte/logo de nenhum dos dois.
 
 Diferença declarada de pattern: o "Very modern"/ORB-338X usa coluna

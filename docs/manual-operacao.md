@@ -94,8 +94,16 @@ ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
 
 APK nativo, sem WebView: motor Rust no celular (NativeActivity,
 áudio AAudio, MIDI AMidi USB/Bluetooth), mesmo painel do standalone,
-landscape travado em tela cheia imersiva com cutout, foco de módulo
-por dois toques. Pacote `lab.esaaraujo.reborn338`, arm64, Android 10+ (MIDI nativo libamidi).
+tela cheia imersiva com cutout nas duas orientações. O rack abre
+preenchendo a tela toda (vertical ou horizontal) sem deformar: mesma
+escala nos dois eixos, só o excedente é cortado e alcançado arrastando
+a placa ou com dois dedos; pinça abre até o rack inteiro ou aproxima
+mais, dois toques no fundo alternam tela cheia/rack inteiro, e girar
+o celular reenquadra. Dois toques num módulo abrem o foco: em
+horizontal o instrumento cobre a tela toda, sem menu por cima, com o
+mesmo arrastar/pinça; voltar (gesto ou botão) ou dois toques saem do
+foco. É o desenho do ReBirth de iPhone: interface escalável, dois
+toques no aparelho para aproximar, pinça e arrastar com dois dedos. Pacote `lab.esaaraujo.reborn338`, arm64, Android 10+ (MIDI nativo libamidi).
 Build no GitHub Actions (workflow `apk`, artefato
 `reborn-338-apk-nativo`) ou local com `sh android/build-native-apk.sh`
 (ver `android/README.md`). Instalação por sideload, permitindo
