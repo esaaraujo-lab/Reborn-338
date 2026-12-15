@@ -47,17 +47,15 @@ pub(crate) fn cached_index() -> Option<Index> {
     std::thread::Builder::new()
         .name("index-refresh".into())
         .spawn(|| {
-            if let Ok(bytes) = fetch(INDEX_URL) {
-                if let Ok(t) = String::from_utf8(bytes) {
-                    if Index::parse(&t).is_ok() {
-                        if let Some(c) = index_cache_path() {
-                            if let Some(d) = c.parent() {
-                                let _ = std::fs::create_dir_all(d);
-                            }
-                            let _ = std::fs::write(c, t);
-                        }
-                    }
+            if let Ok(bytes) = fetch(INDEX_URL)
+                && let Ok(t) = String::from_utf8(bytes)
+                && Index::parse(&t).is_ok()
+                && let Some(c) = index_cache_path()
+            {
+                if let Some(d) = c.parent() {
+                    let _ = std::fs::create_dir_all(d);
                 }
+                let _ = std::fs::write(c, t);
             }
         })
         .ok();
@@ -192,11 +190,15 @@ struct ReadySong {
     mod_path: Option<PathBuf>,
 }
 
+/// The index, its radio styles and the browser rows, all computed on
+/// the fetch thread.
+type IndexReady = (Arc<Index>, Vec<collection::Style>, Arc<BrowserBase>);
+
 /// A background download's answer.
 enum Msg {
     /// The index and its radio styles, both computed on the fetch thread:
     /// parsing/scanning 11k songs never runs on the UI thread (ANR, 15/12).
-    Index(u64, Result<(Arc<Index>, Vec<collection::Style>), String>),
+    Index(u64, Result<IndexReady, String>),
     Song(Result<ReadySong, (u64, String)>),
 }
 
@@ -253,13 +255,71 @@ pub struct Radio {
     /// The collection browser's rows, rebuilt only when the search, the
     /// style filter or the index changes — never per frame over 11k songs.
     browser_cache: Option<BrowserCache>,
+    /// All collection rows with precomputed search text, built on the
+    /// index fetch thread: typing never lowercases 11k songs on the UI.
+    browser_base: Option<Arc<BrowserBase>>,
+}
+
+/// One collection-browser row; `haystack` is the lowercased title+path
+/// the search matches, computed once when the index lands.
+struct CollectionRow {
+    path: String,
+    title: String,
+    style: String,
+    note: String,
+    haystack: String,
+}
+
+/// The collection browser's unfiltered rows + style counts.
+struct BrowserBase {
+    styles: Vec<(String, usize)>,
+    rows: Vec<Arc<CollectionRow>>,
+}
+
+impl BrowserBase {
+    fn of(index: &Index) -> Self {
+        let rows = index
+            .songs
+            .iter()
+            .filter(|s| s.error.is_none())
+            .map(|s| {
+                let title = s.title.clone().unwrap_or_else(|| s.file.name().into());
+                let style = s.style.clone().unwrap_or_default();
+                let folder = s
+                    .file
+                    .path
+                    .rsplit('/')
+                    .nth(1)
+                    .unwrap_or_default()
+                    .to_string();
+                let note = match (style.is_empty(), folder.is_empty()) {
+                    (false, false) if style != folder => format!("{style} · {folder}"),
+                    (false, _) => style.clone(),
+                    (true, false) => folder,
+                    (true, true) => String::new(),
+                };
+                let haystack = format!("{title} {}", s.file.path).to_lowercase();
+                Arc::new(CollectionRow {
+                    path: s.file.path.clone(),
+                    title,
+                    style,
+                    note,
+                    haystack,
+                })
+            })
+            .collect();
+        Self {
+            styles: index.song_style_counts(),
+            rows,
+        }
+    }
 }
 
 /// One built state of the collection browser's list.
 struct BrowserCache {
     key: (String, Option<String>, u64, usize),
     styles: Vec<(String, usize)>,
-    rows: Arc<Vec<(String, String, String)>>,
+    rows: Arc<Vec<Arc<CollectionRow>>>,
 }
 
 impl Default for Radio {
@@ -288,6 +348,7 @@ impl Default for Radio {
             loading_since: None,
             progress_sec: u64::MAX,
             browser_cache: None,
+            browser_base: None,
         }
     }
 }
@@ -307,7 +368,8 @@ fn fetch_index(tx: Sender<Msg>, epoch: u64) -> bool {
             }
             .map(|index| {
                 let styles = index.radio_styles();
-                (Arc::new(index), styles)
+                let base = Arc::new(BrowserBase::of(&index));
+                (Arc::new(index), styles, base)
             });
             let _ = tx.send(Msg::Index(epoch, r));
         })
@@ -610,8 +672,12 @@ impl crate::app::App {
             return;
         };
         let index = Arc::clone(index);
-        // rows rebuilt only when search/style/index change: filtering and
-        // lowercasing 11k songs every frame is UI-thread work for nothing
+        // rows + search text were built on the index fetch thread; a
+        // keystroke only matches precomputed haystacks (ANR, 15/12)
+        if self.radio.browser_base.is_none() {
+            self.radio.browser_base = Some(Arc::new(BrowserBase::of(&index)));
+        }
+        let base = Arc::clone(self.radio.browser_base.as_ref().unwrap());
         let key = (
             self.radio.browser_search.clone(),
             self.radio.browser_style.clone(),
@@ -624,33 +690,18 @@ impl crate::app::App {
             .as_ref()
             .is_none_or(|c| c.key != key)
         {
-            let query = key.0.to_lowercase();
-            let rows: Vec<(String, String, String)> = index
-                .songs
+            let query = key.0.trim().to_lowercase();
+            let rows: Vec<Arc<CollectionRow>> = base
+                .rows
                 .iter()
-                .filter(|s| s.error.is_none())
-                .filter(|s| {
-                    key.1
-                        .as_ref()
-                        .is_none_or(|st| s.style.as_deref() == Some(st.as_str()))
+                .filter(|r| {
+                    key.1.as_ref().is_none_or(|st| &r.style == st)
+                        && (query.is_empty() || r.haystack.contains(&query))
                 })
-                .filter(|s| {
-                    query.is_empty()
-                        || s.file.path.to_lowercase().contains(&query)
-                        || s.title
-                            .as_deref()
-                            .is_some_and(|t| t.to_lowercase().contains(&query))
-                })
-                .map(|s| {
-                    (
-                        s.file.path.clone(),
-                        s.title.clone().unwrap_or_else(|| s.file.name().into()),
-                        s.style.clone().unwrap_or_default(),
-                    )
-                })
+                .cloned()
                 .collect();
             self.radio.browser_cache = Some(BrowserCache {
-                styles: index.song_style_counts(),
+                styles: base.styles.clone(),
                 rows: Arc::new(rows),
                 key,
             });
@@ -660,49 +711,96 @@ impl crate::app::App {
         let rows = Arc::clone(&cache.rows);
         let mut open = true;
         let mut chosen: Option<String> = None;
+        // Portrait phone (Elton 15/12): the window always fits the
+        // screen — search full width, style below it, rows title-first.
+        // With adjustResize the content rect shrinks when the keyboard
+        // opens, so the window recenters above it.
+        let screen = ctx.content_rect();
+        let width = (screen.width() - 16.0).clamp(260.0, 560.0);
+        let height = (screen.height() - 16.0).clamp(300.0, 560.0);
+        let narrow = width < 520.0;
+        let row_h = if narrow { 40.0 } else { 34.0 };
         egui::Window::new("Open from Collection")
             .open(&mut open)
             .collapsible(false)
+            .resizable(false)
+            .constrain(true)
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.content_rect().center())
-            .default_size([560.0, 520.0])
+            .fixed_pos(screen.center())
+            .fixed_size([width, height])
             .show(ctx, |ui| {
+                ui.label("Buscar:");
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.radio.browser_search)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("nome da música ou pasta"),
+                );
+                ui.add_space(4.0);
+                egui::ComboBox::from_label("Estilo")
+                    .width((ui.available_width() - 52.0).max(120.0))
+                    .selected_text(self.radio.browser_style.as_deref().unwrap_or("Todos"))
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.radio.browser_style, None, "Todos");
+                        for (style, n) in &styles {
+                            ui.selectable_value(
+                                &mut self.radio.browser_style,
+                                Some(style.clone()),
+                                format!("{style} ({n})"),
+                            );
+                        }
+                    });
                 ui.horizontal(|ui| {
-                    ui.label("Buscar:");
-                    ui.text_edit_singleline(&mut self.radio.browser_search);
-                    egui::ComboBox::from_label("Estilo")
-                        .selected_text(self.radio.browser_style.as_deref().unwrap_or("Todos"))
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut self.radio.browser_style, None, "Todos");
-                            for (style, n) in &styles {
-                                ui.selectable_value(
-                                    &mut self.radio.browser_style,
-                                    Some(style.clone()),
-                                    format!("{style} ({n})"),
+                    ui.label(format!(
+                        "{} músicas — toque baixa só a faixa e o mod dela",
+                        rows.len()
+                    ));
+                    if (!self.radio.browser_search.is_empty() || self.radio.browser_style.is_some())
+                        && ui.button("Limpar").clicked()
+                    {
+                        self.radio.browser_search.clear();
+                        self.radio.browser_style = None;
+                    }
+                });
+                let list_h = (ui.available_height() - 8.0).max(80.0);
+                egui::ScrollArea::vertical()
+                    .max_height(list_h)
+                    .auto_shrink([false, false])
+                    .show_rows(ui, row_h, rows.len(), |ui, range| {
+                        for i in range {
+                            let row = &rows[i];
+                            let (rect, resp) = ui.allocate_exact_size(
+                                egui::vec2(ui.available_width(), row_h),
+                                egui::Sense::click(),
+                            );
+                            if resp.hovered() {
+                                ui.painter().rect_filled(
+                                    rect,
+                                    3.0,
+                                    egui::Color32::from_rgb(0x2a, 0x32, 0x40),
                                 );
                             }
-                        });
-                });
-                ui.label(format!(
-                    "{} músicas — clique baixa só a faixa e o mod dela",
-                    rows.len()
-                ));
-                egui::ScrollArea::vertical().max_height(420.0).show_rows(
-                    ui,
-                    22.0,
-                    rows.len(),
-                    |ui, range| {
-                        for i in range {
-                            let (path, title, style) = &rows[i];
-                            if ui
-                                .selectable_label(false, format!("{title}  ·  {style}  ·  {path}"))
-                                .clicked()
-                            {
-                                chosen = Some(path.clone());
+                            let clip = ui.painter().with_clip_rect(rect);
+                            clip.text(
+                                rect.left_top() + egui::vec2(6.0, 3.0),
+                                egui::Align2::LEFT_TOP,
+                                &row.title,
+                                egui::FontId::proportional(14.0),
+                                egui::Color32::from_rgb(0xe8, 0xe4, 0xda),
+                            );
+                            if !row.note.is_empty() {
+                                clip.text(
+                                    rect.left_top() + egui::vec2(6.0, 21.0),
+                                    egui::Align2::LEFT_TOP,
+                                    &row.note,
+                                    egui::FontId::proportional(11.0),
+                                    egui::Color32::from_rgb(0x9a, 0xa3, 0xb2),
+                                );
+                            }
+                            if resp.clicked() {
+                                chosen = Some(row.path.clone());
                             }
                         }
-                    },
-                );
+                    });
             });
         if !open {
             self.radio.browser_open = false;
@@ -785,7 +883,9 @@ impl crate::app::App {
                         continue;
                     }
                     match r {
-                        Ok((index, styles)) => {
+                        Ok((index, styles, base)) => {
+                            self.radio.browser_base = Some(base);
+                            self.radio.browser_cache = None;
                             self.radio.loading_since = None;
                             // the selector offers only the styles with a playable
                             // song (task-340 fix), computed on the fetch thread;
@@ -959,6 +1059,32 @@ mod tests {
     use sha2::Digest;
 
     use super::*;
+
+    #[test]
+    fn browser_rows_precompute_search_and_note() {
+        let mut index = Index::default();
+        index.songs.push(collection::Song {
+            file: collection::File {
+                repo: "rb-songs".into(),
+                path: "songs/Acid/Minha Musica.rbs".into(),
+                size: None,
+                sha256: None,
+                raw_base: None,
+            },
+            error: None,
+            title: Some("Minha Música".into()),
+            mod_name: None,
+            mod_variants: Vec::new(),
+            style: Some("Acid".into()),
+            play: None,
+        });
+        let base = BrowserBase::of(&index);
+        assert_eq!(base.rows.len(), 1);
+        assert_eq!(base.rows[0].note, "Acid");
+        assert!(base.rows[0].haystack.contains("minha música"));
+        assert!(base.rows[0].haystack.contains("songs/acid/"));
+        assert_eq!(base.styles, vec![("Acid".to_string(), 1)]);
+    }
 
     #[test]
     fn the_generator_stays_in_range_and_differs() {
@@ -1193,9 +1319,10 @@ mod tests {
         // index was never fetched)
         app.radio.style = collection::Style::AcidTechno;
         let styles = index.radio_styles();
+        let base = Arc::new(BrowserBase::of(&index));
         app.radio
             .tx
-            .send(Msg::Index(0, Ok((Arc::new(index), styles))))
+            .send(Msg::Index(0, Ok((Arc::new(index), styles, base))))
             .unwrap();
         app.radio_frame();
         assert_eq!(app.radio.style, collection::Style::All);

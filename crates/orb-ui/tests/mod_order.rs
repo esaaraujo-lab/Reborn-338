@@ -46,6 +46,7 @@ fn list_mods_orders_the_entries_by_folded_name_lowercase_first() {
     }
     let mut app = App::new(Panel::new(), None);
     app.disable_mod_downloads();
+    app.disable_kit_library();
     app.settings.mods_dir = Some(dir.path().to_path_buf());
     let list = app.list_mods().unwrap();
     let names: Vec<&str> = list.iter().map(|e| e.name.as_str()).collect();

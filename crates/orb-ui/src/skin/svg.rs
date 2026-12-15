@@ -458,9 +458,9 @@ impl SvgSkin {
         if let Some(machine) = f.panel.drum_kit_list {
             let catalog =
                 crate::drum_kits::catalog_with(&[&f.panel.drum_kit[0], &f.panel.drum_kit[1]]);
-            let rows: Vec<(String, String)> = catalog
+            let rows: Vec<(&str, &str)> = catalog
                 .iter()
-                .map(|e| (e.name.clone(), e.label.clone()))
+                .map(|e| (e.name.as_str(), e.label.as_str()))
                 .collect();
             self.paint_kit_rows(
                 ui,
@@ -476,9 +476,9 @@ impl SvgSkin {
             return;
         }
         let catalog = crate::kit_library::catalog();
-        let rows: Vec<(String, String)> = catalog
+        let rows: Vec<(&str, &str)> = catalog
             .iter()
-            .map(|e| (e.name.clone(), e.label.clone()))
+            .map(|e| (e.name.as_str(), e.label.as_str()))
             .collect();
         self.paint_kit_rows(
             ui,
@@ -494,7 +494,7 @@ impl SvgSkin {
         &self,
         ui: &Ui,
         view: &View,
-        catalog: &[(String, String)],
+        catalog: &[(&str, &str)],
         current_name: &str,
         anchor: &str,
         scroll: usize,
@@ -521,7 +521,7 @@ impl SvgSkin {
                 egui::StrokeKind::Inside,
             );
             let galley = painter.layout(
-                entry.1.clone(),
+                entry.1.to_string(),
                 egui::FontId::proportional(9.0 * view.scale),
                 if current {
                     Color32::WHITE
@@ -808,7 +808,6 @@ pub fn classic() -> Arc<SvgSkin> {
 /// standalone ORB theme, the ORB 303 lives here and in Modern),
 /// the 707 row in the 707's look, last below the 909. The modern
 /// set carries the table's every part (the wood rails whole).
-
 /// Luminance and saturation spread of an rgb, for the premium maps.
 fn lum_sat([r, g, b]: [u8; 3]) -> (f32, u8) {
     let lum = (0.2126 * r as f32 + 0.7152 * g as f32 + 0.0722 * b as f32) / 255.0;
@@ -1037,9 +1036,9 @@ mod tests {
                 ("tr909".into(), 431.0),
             ]
         );
-        for table in [CLASSIC_MODERN_TSV] {
+        {
             assert_eq!(
-                rows_y(table),
+                rows_y(CLASSIC_MODERN_TSV),
                 [
                     ("tb303_1".into(), 50.0),
                     ("tb303_2".into(), 165.0),

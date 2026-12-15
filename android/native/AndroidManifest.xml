@@ -21,7 +21,8 @@
         <activity
             android:name="android.app.NativeActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|density"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|density|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize|stateHidden"
             android:screenOrientation="sensor"
             android:windowLayoutInDisplayCutoutMode="shortEdges">
             <meta-data

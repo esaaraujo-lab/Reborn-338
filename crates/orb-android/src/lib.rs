@@ -62,6 +62,43 @@ fn open_storage_grant() {
     });
 }
 
+/// Publishes the device language (`Locale.getDefault().toLanguageTag()`)
+/// as ORB_UI_LANGUAGE, so localized dialogs follow the phone (PT/EN,
+/// others EN — Elton 15/12). Failure leaves the English fallback.
+fn publish_device_language() {
+    use std::sync::atomic::Ordering;
+    let vm_ptr = VM_PTR.load(Ordering::SeqCst);
+    if vm_ptr == 0 {
+        return;
+    }
+    // SAFETY: pointer comes from the live AndroidApp in android_main.
+    let vm = unsafe { jni::vm::JavaVM::from_raw(vm_ptr as *mut jni::sys::JavaVM) };
+    let tag = vm.attach_current_thread(|env| -> jni::errors::Result<String> {
+        let locale_class = env.find_class(jni::jni_str!("java/util/Locale"))?;
+        let locale = env.call_static_method(
+            &locale_class,
+            jni::jni_str!("getDefault"),
+            jni::jni_sig!("()Ljava/util/Locale;"),
+            &[],
+        )?;
+        let locale = locale.l()?;
+        let tag = env.call_method(
+            &locale,
+            jni::jni_str!("toLanguageTag"),
+            jni::jni_sig!("()Ljava/lang/String;"),
+            &[],
+        )?;
+        let tag = env.cast_local::<jni::objects::JString>(tag.l()?)?;
+        tag.try_to_string(env)
+    });
+    if let Ok(tag) = tag
+        && !tag.trim().is_empty()
+    {
+        // SAFETY: first thing in android_main, before our other threads.
+        unsafe { std::env::set_var("ORB_UI_LANGUAGE", tag) };
+    }
+}
+
 fn set_folders(app: &AndroidApp) -> Option<PathBuf> {
     let data = app.internal_data_path()?;
     let home = app.external_data_path().unwrap_or_else(|| data.clone());
@@ -87,6 +124,7 @@ fn android_main(android_app: AndroidApp) {
         std::sync::atomic::Ordering::SeqCst,
     );
     orb_ui::browser::set_android_grant_hook(open_storage_grant);
+    publish_device_language();
     let home = set_folders(&android_app);
     let songs_dir = home.as_ref().map(|h| h.join("Songs"));
     let mods_dir = home.as_ref().map(|h| h.join("Mods"));

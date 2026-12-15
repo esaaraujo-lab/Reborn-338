@@ -95,6 +95,7 @@ impl Harness {
         let (link, audio) = Link::new(tables(), Some(samples()));
         let mut app = App::with_link(Panel::new(), link, None);
         app.disable_mod_downloads();
+        app.disable_kit_library();
         app.samples = Some(samples());
         let mut h = Self {
             ctx,

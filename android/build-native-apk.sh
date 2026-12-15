@@ -35,7 +35,7 @@ cp target/aarch64-linux-android/release/liborb_android.so "$WORK/lib/arm64-v8a/"
 "$BT/aapt2" compile --dir android/app/src/main/res -o "$WORK/compiled.zip"
 "$BT/aapt2" link -I "$ANDROID_HOME/platforms/android-34/android.jar" \
     --manifest android/native/AndroidManifest.xml \
-    --version-code 5 --version-name 2.0.0 \
+    --version-code 6 --version-name 2.0.1 \
     --min-sdk-version $API --target-sdk-version 34 \
     -o "$WORK/app.unaligned.apk" "$WORK/compiled.zip" --auto-add-overlay
 python3 -c "

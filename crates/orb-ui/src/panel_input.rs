@@ -40,7 +40,7 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
     // the 808/909 kit list (Elton, 14/12) shares the 707's overlay input
     if let Some(machine) = panel.drum_kit_list {
         let catalog = crate::drum_kits::catalog_with(&[&panel.drum_kit[0], &panel.drum_kit[1]]);
-        let names: Vec<String> = catalog.into_iter().map(|e| e.name).collect();
+        let names: Vec<&str> = catalog.iter().map(|e| e.name.as_str()).collect();
         return kit_rows_click(
             ui,
             view,
@@ -56,7 +56,7 @@ pub fn kit_list_click(ui: &mut Ui, view: &View, layout: &Layout, panel: &mut Pan
         return false;
     }
     let catalog = crate::kit_library::catalog();
-    let names: Vec<String> = catalog.into_iter().map(|e| e.name).collect();
+    let names: Vec<&str> = catalog.iter().map(|e| e.name.as_str()).collect();
     kit_rows_click(
         ui,
         view,
@@ -75,7 +75,7 @@ fn kit_rows_click(
     view: &View,
     layout: &Layout,
     panel: &mut Panel,
-    catalog: &[String],
+    catalog: &[&str],
     anchor: &str,
     drum: bool,
     machine: usize,
@@ -139,7 +139,7 @@ fn kit_rows_click(
             let p = view.to_panel(pos);
             let i = first + ((p.y - y) / item_h).floor().max(0.0) as usize;
             if let Some(name) = catalog.get(i) {
-                let name = name.clone();
+                let name = (*name).to_string();
                 if drum {
                     panel.choose_drum_kit(machine, &name);
                 } else {

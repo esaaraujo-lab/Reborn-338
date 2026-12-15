@@ -138,10 +138,22 @@ Downloads/Documents (pastas compartilhadas). Na primeira vez, toque em
 navegar em Downloads/Documents; sem a concessão o seletor avisa em
 português, sem erro cru. Subir da pasta do app vai direto à raiz
 compartilhada — `Android/data` não é listável por nenhum app.
+No celular em pé o seletor de arquivos põe os Places como botões acima
+da lista em largura total (nada cortado, com ou sem teclado). O **LOAD
+de sample da 707** abre esse mesmo seletor já em Downloads, só com
+arquivos de áudio (wav/aiff/mp3/flac/ogg); escolher lê e decodifica
+fora da tela e põe o sample na lane (limite 64 MiB por arquivo, erro
+claro se não decodificar). Trocar kit 808/909 no APK resolve, carrega
+e masteriza por voz fora da tela — o catálogo completo (763 kits)
+chega com o índice da coleção mesmo com os mods padrão já instalados,
+e o status diz "Carregando kit…" até o som trocar. O diálogo de
+alterações não salvas segue o idioma do aparelho: **Salvar /
+Descartar / Cancelar** em português, **Save / Discard / Cancel** em
+inglês e em qualquer outro idioma.
 
 
 ## Biblioteca RBS por estilos
 
 File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo.
 
-File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.
+File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. Em pé no celular a janela cabe na tela: busca em largura total, estilo logo abaixo, linhas com título e estilo/pasta, e o teclado virtual sobe sem cobrir a busca (a janela recentra acima dele). O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.
