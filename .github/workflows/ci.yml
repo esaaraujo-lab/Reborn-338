@@ -186,6 +186,7 @@ jobs:
         shell: bash
         env:
           CARGO_BUILD_JOBS: "2"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
       - run: scripts/validate-plugin.sh
         shell: bash
 
