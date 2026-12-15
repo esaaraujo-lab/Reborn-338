@@ -3673,6 +3673,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "orb-android"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "orb-engine",
+ "orb-player",
+ "orb-ui",
+ "rbm",
+ "winit",
+]
+
+[[package]]
 name = "orb-cli"
 version = "0.1.0"
 dependencies = [
