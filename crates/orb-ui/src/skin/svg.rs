@@ -770,6 +770,23 @@ pub fn classic() -> Arc<SvgSkin> {
 /// panel keeps the classic's places and wears our look, with the 707 row in
 /// the 707's look. The modern set carries the classic-modern table's every
 /// part (the wood rails whole) for this skin.
+/// The ORB 303 theme's layout table: `assets/ui/orb-303.tsv` (the
+/// classic-modern table with the ORB-338X fork's tb303 rows: its
+/// controls' places, the `bg_tb303_orb` face on our Classic plate;
+/// five rows, the 707 last, below the 909).
+pub const ORB_303_TSV: &str = include_str!("../../../../assets/ui/orb-303.tsv");
+
+/// The ORB 303 theme: the orb-303 table drawn with the modern part
+/// set (the fork's 303 face is a part of it, `bg_tb303_orb`).
+pub fn orb_303() -> Arc<SvgSkin> {
+    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
+    SKIN.get_or_init(|| {
+        let skin = SvgSkin::new(ORB_303_TSV, PartSet::embedded().clone());
+        Arc::new(skin.expect("the ORB 303 theme's orb-303.tsv"))
+    })
+    .clone()
+}
+
 pub fn classic_modern() -> Arc<SvgSkin> {
     static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
     SKIN.get_or_init(|| {
@@ -832,6 +849,54 @@ mod tests {
     #[test]
     fn the_classic_modern_table_names_only_parts_of_its_set() {
         table_names_only_parts_of_its_set(&classic_modern(), CLASSIC_MODERN_TSV);
+    }
+
+    /// Every part the ORB 303 table names is in the embedded set, and
+    /// the row order holds: the Classic has no 707 row, the ORB 303
+    /// theme (like Classic Modern and Modern) keeps the 707 last,
+    /// below the 909.
+    #[test]
+    fn the_orb_303_table_names_only_parts_of_its_set_and_keeps_the_707_last() {
+        table_names_only_parts_of_its_set(&orb_303(), ORB_303_TSV);
+        let rows_y = |table: &str| -> Vec<(String, f32)> {
+            table::parse(table)
+                .unwrap()
+                .iter()
+                .filter(|r| r.kind == "bg")
+                .filter(|r| {
+                    ["tb303_1", "tb303_2", "tr808", "tr909", "ondamoler"]
+                        .contains(&r.section.as_str())
+                })
+                .map(|r| (r.section.clone(), r.y))
+                .collect()
+        };
+        assert_eq!(
+            rows_y(CLASSIC_TSV),
+            [
+                ("tb303_1".into(), 50.0),
+                ("tb303_2".into(), 165.0),
+                ("tr808".into(), 280.0),
+                ("tr909".into(), 395.0),
+            ]
+        );
+        for table in [CLASSIC_MODERN_TSV, ORB_303_TSV] {
+            assert_eq!(
+                rows_y(table),
+                [
+                    ("tb303_1".into(), 50.0),
+                    ("tb303_2".into(), 165.0),
+                    ("tr808".into(), 280.0),
+                    ("tr909".into(), 395.0),
+                    ("ondamoler".into(), 510.0),
+                ]
+            );
+        }
+        // the ORB 303 rows wear the fork's face on our plate
+        let rows = table::parse(ORB_303_TSV).unwrap();
+        for id in ["tb303_1.bg", "tb303_2.bg"] {
+            let r = rows.iter().find(|r| r.id == id).unwrap();
+            assert_eq!(r.part, "bg_tb303_orb");
+        }
     }
 
     /// Every part the modern table names is in the embedded set, and its

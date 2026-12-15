@@ -2514,6 +2514,131 @@ fn tb303_bg(out: &mut Vec<Part>) {
     out.push(Part::new("bg_tb303_narrow_303", 366.0, 115.0, |s| {
         tb303_face(s, &TB303_NARROW_GEOM, Tb303Plate::Classic);
     }));
+    // the ORB-338X fork's 303 face on our Classic plate (the ORB 303
+    // theme, `assets/ui/orb-303.tsv`): the fork's geometry and labels,
+    // our plate under them instead of the fork's flat silver rect
+    out.push(Part::new("bg_tb303_orb", 366.0, 115.0, |s| {
+        tb303_orb_face(s);
+    }));
+}
+
+/// The ORB-338X fork's 303 face (lovkov-ops/ORB-338X, UI by Minikod, GPL-3.0, its
+/// `tb303_bg` geometry: knobs evenly spaced from TUNE over the
+/// pitch/clear column, the key band 12..354 with the keys on light
+/// paper 46..242 and the flags 249..347) drawn on our Classic plate —
+/// the silver-white gradient with the 707's grain and the plate edges
+/// (`Tb303Plate::Classic`) in place of the fork's flat `#c9cbd1` rect.
+/// The controls' places are the fork's (`assets/ui/orb-303.tsv` takes
+/// its tb303 rows), so the labels and the key band line up with them.
+fn tb303_orb_face(s: &mut Svg) {
+    plate(s, 0.0, 0.0, 366.0, 115.0, "url(#g303light)");
+    grain(s, (0.0, 0.0, 366.0, 115.0), 90.0, 625.0, &GRAIN_GRAY);
+    plate_edges(s, 0.0, 0.0, 366.0, 115.0);
+    for (sx, sy) in [(8.0, 8.0), (358.0, 8.0), (8.0, 107.0), (358.0, 107.0)] {
+        circle(s, sx, sy, 2.2, "#0e0f11", "");
+        circle(
+            s,
+            sx - 0.7,
+            sy - 0.7,
+            0.6,
+            "#ffffff",
+            r#"fill-opacity="0.28""#,
+        );
+    }
+    let ink = St::plain("#1A1A1A");
+    let bold = ink.w(700).ls(0.15);
+    // the six large knobs' centers: TUNE over the pitch/clear column
+    // (29), then CUTOFF..ACCENT 60 apart (the fork's knob_x_303)
+    let knob_cx = [29.0, 89.0, 149.0, 209.0, 269.0, 329.0];
+    for (k, name) in ["TUNE", "CUTOFF", "RESO", "ENV MOD", "DECAY", "ACCENT"]
+        .into_iter()
+        .enumerate()
+    {
+        text(s, knob_cx[k], 7.0, name, 6.0, bold, "");
+    }
+    // the waveform switch under TUNE, and each large knob's LFO row:
+    // RATE and AMT over their knobs, SYN/WF over the mode button
+    text(s, knob_cx[0], 38.8, "WAVEFORM", 4.5, ink.ls(0.15), "");
+    text(s, 49.0, 38.8, "SUB", 4.5, ink.ls(0.15), "");
+    for k in 1..6 {
+        let cx = knob_cx[k];
+        text(s, cx - 19.0, 38.8, "RATE", 4.5, ink.ls(0.15), "");
+        text(s, cx - 6.0, 38.8, "SYN", 4.5, ink.ls(0.15), "");
+        text(s, cx + 6.0, 38.8, "WF", 4.5, ink.ls(0.15), "");
+        text(s, cx + 19.0, 38.8, "AMT", 4.5, ink.ls(0.15), "");
+    }
+    // the key band: one black frame; the pitch/clear and the flags
+    // blocks black above and light below; the keys on light paper with
+    // lines between the white keys, the black keys in black slots,
+    // every key named under it (the fork's BAND_303 geometry)
+    let (bx, by, bw, bh) = (12.0, 54.0, 342.0, 58.0);
+    rect(s, bx, by, bw, bh, 4.0, "#1b1c1e", "");
+    let bottom = by + bh - 1.0;
+    rect(
+        s,
+        46.0,
+        by + 1.0,
+        242.0 - 46.0,
+        bh - 2.0,
+        0.0,
+        "#e4e5e9",
+        "",
+    );
+    for (x0, x1, split, left) in [
+        (bx + 1.0, 45.0, 88.0, true),
+        (243.0, bx + bw - 1.0, 80.0, false),
+    ] {
+        rect(s, x0, split, x1 - x0, bottom - split, 3.0, "#e4e5e9", "");
+        rect(s, x0, split, x1 - x0, 4.0, 0.0, "#e4e5e9", "");
+        let sq = if left { x1 - 4.0 } else { x0 };
+        rect(s, sq, split, 4.0, bottom - split, 0.0, "#e4e5e9", "");
+    }
+    for k in 0..9 {
+        let x = 60.0 + 21.0 * k as f32;
+        line(s, x, by + 1.0, x, 103.75, "#727274", 0.7, "");
+    }
+    for i in [0usize, 1, 3, 4, 5] {
+        let cx = 60.0 + 21.0 * (i + 1) as f32;
+        rect(s, cx - 6.75, by, 13.5, 81.75 - by, 2.0, "#1b1c1e", "");
+    }
+    let note = St::plain(INK_303).ls(0.1);
+    for (k, name) in ["C", "D", "E", "F", "G", "A", "B", "C"]
+        .into_iter()
+        .enumerate()
+    {
+        text(s, 70.5 + 21.0 * k as f32, 109.2, name, 4.5, note, "");
+    }
+    for (i, name) in [(0usize, "C#"), (1, "D#"), (3, "F#"), (4, "G#"), (5, "A#")] {
+        text(s, 60.0 + 21.0 * (i + 1) as f32, 109.2, name, 4.5, note, "");
+    }
+    // "EDIT STEP" over the step LEDs, PITCH over the pitch key (light
+    // on the black block), CLEAR on the light lower half
+    let light_bold = St::plain(LIGHT_303).w(700).ls(0.15);
+    text(
+        s,
+        245.875 + 3.5 * 9.0 + 4.0,
+        59.2,
+        "EDIT STEP",
+        5.0,
+        light_bold,
+        "",
+    );
+    text(s, 29.0, 59.2, "PITCH", 5.0, light_bold, "");
+    text(s, 29.0, 92.9, "CLEAR", 5.0, ink.ls(0.15), "");
+    for (k, name) in ["DOWN", "UP", "ACCENT", "SLIDE", "NOTE"]
+        .into_iter()
+        .enumerate()
+    {
+        text(
+            s,
+            254.0 + 22.0 * k as f32,
+            109.2,
+            name,
+            4.5,
+            ink.ls(0.15),
+            "",
+        );
+    }
 }
 
 /// The modern panel's background (decision 14): the approved modern background —

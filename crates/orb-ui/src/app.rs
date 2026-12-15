@@ -1247,6 +1247,7 @@ impl App {
         let want = match self.theme() {
             crate::settings::Theme::Classic => crate::skin::svg::classic(),
             crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
+            crate::settings::Theme::Orb303 => crate::skin::svg::orb_303(),
             crate::settings::Theme::Modern => return,
         };
         self.skin = want.clone();

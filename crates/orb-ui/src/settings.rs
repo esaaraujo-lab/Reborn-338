@@ -166,6 +166,11 @@ pub enum Theme {
     /// the modern part set, so the panel keeps the classic's places and wears
     /// our look.
     ClassicModern,
+    /// The ORB-338X fork's 303 face on our Classic plate
+    /// (`skin::svg::orb_303`): the classic-modern table with the fork's
+    /// tb303 rows (its geometry and labels on our plate), five rows
+    /// with the 707 last, below the 909, as in Classic Modern.
+    Orb303,
 }
 
 impl Theme {
@@ -175,6 +180,7 @@ impl Theme {
             Theme::Modern => "modern",
             Theme::Classic => "classic",
             Theme::ClassicModern => "classic-modern",
+            Theme::Orb303 => "orb-303",
         }
     }
 
@@ -183,6 +189,7 @@ impl Theme {
             "modern" => Some(Theme::Modern),
             "classic" => Some(Theme::Classic),
             "classic-modern" => Some(Theme::ClassicModern),
+            "orb-303" => Some(Theme::Orb303),
             _ => None,
         }
     }
@@ -190,7 +197,7 @@ impl Theme {
     /// Whether the theme is one of the classic family's (the classic layout): the fixed
     /// rack, no collapse, no module bands (the modern skin alone is modular).
     pub fn is_classic(self) -> bool {
-        matches!(self, Theme::Classic | Theme::ClassicModern)
+        matches!(self, Theme::Classic | Theme::ClassicModern | Theme::Orb303)
     }
 
     /// The skin the page's query asks for (`?skin=classic`, `?skin=classic-modern` or

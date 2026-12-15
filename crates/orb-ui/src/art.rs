@@ -102,6 +102,24 @@ impl PartSet {
         Ok(PartSet { parts })
     }
 
+    /// This set with `over`'s parts laid over it: a part `over` names
+    /// replaces this set's part of the same name, the rest stay. A
+    /// fork's theme is a base set plus the fork's differing parts (its
+    /// own URIs, so no texture collides with the base's), not a second
+    /// copy of the whole set; the table that names the parts is the
+    /// theme's own (`skin::svg`).
+    pub fn overlay(&self, over: &PartSet) -> PartSet {
+        let mut parts: Vec<Part> = self
+            .parts
+            .iter()
+            .copied()
+            .filter(|p| over.part(p.name).is_none())
+            .collect();
+        parts.extend(over.parts.iter().copied());
+        parts.sort_by(|a, b| a.name.cmp(b.name));
+        PartSet { parts }
+    }
+
     /// The part called `name`.
     pub fn part(&self, name: &str) -> Option<Part> {
         let i = self.parts.binary_search_by(|p| p.name.cmp(name)).ok()?;
@@ -360,6 +378,30 @@ mod tests {
                 g.name
             );
         }
+    }
+
+    /// An overlay replaces the parts it names and keeps the rest: a
+    /// fork theme's set over a base set.
+    #[test]
+    fn an_overlay_replaces_only_the_parts_it_names() {
+        let over = PartSet::from_svgs(
+            "fork-test",
+            vec![(
+                "bg_tb303".to_string(),
+                br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366 115"></svg>"#.to_vec(),
+            )],
+        )
+        .unwrap();
+        let set = PartSet::embedded().overlay(&over);
+        let replaced = set.part("bg_tb303").unwrap();
+        assert_eq!(replaced.uri, "bytes://orb-ui-fork-test/bg_tb303.svg");
+        assert_eq!((replaced.w, replaced.h), (366.0, 115.0));
+        // a part the overlay does not name is the base's own
+        assert_eq!(
+            set.part("bg_tb303_303").unwrap().uri,
+            PartSet::embedded().part("bg_tb303_303").unwrap().uri
+        );
+        assert_eq!(set.all().count(), PartSet::embedded().all().count());
     }
 
     /// The classic set is `assets/ui-classic`: every file there (but the

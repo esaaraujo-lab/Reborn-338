@@ -70,3 +70,20 @@ generator (`orb-ui-art`).
 The whole packs are the owner's material; the curated copies in `assets/ui/skins` are the
 only ones the build reads. The `Script.xml` files (317KB each) are the skins' own layout
 definitions — reference material, not used by the generator.
+
+# Selectable themes
+
+View > Classic / Classic Modern / Modern / ORB 303 (`settings::Theme`,
+stored as `theme`, the web page's `?skin=` takes the same names): a theme is
+a layout table plus a part set drawn by the generic SVG renderer, so a new
+theme is a table and parts, not renderer code. The ORB 303 theme is the
+ORB-338X fork's 303 face (its geometry and labels) on our Classic plate,
+inside the Classic Modern five-row rack (707 last, below the 909); the
+Classic keeps its original identity with no 707 row. A fork theme reuses a
+base part set with the fork's differing parts overlaid
+(`art::PartSet::overlay`) when the geometry mostly matches, or embeds its
+own set through `crates/orb-ui/build.rs` when it does not. The standalone
+app and the web page take every theme; the plugin editor stays Modern, the
+Live PA keeps the Classic racks with the Modern 707 strip, and the APK is a
+WebView on the web page (`?skin=modern` forced at load, the View menu then
+switches like the page). Detail: `assets/ui/README.md`, "Selectable themes".

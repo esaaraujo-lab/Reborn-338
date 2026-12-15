@@ -817,6 +817,21 @@ fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     assert_eq!(Settings::load_from(&file).theme, Theme::ClassicModern);
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(text.contains("theme = \"classic-modern\""), "{text}");
+    // the ORB 303 theme: the classic-modern size (707 last), saved as orb-303
+    h.app.command(Cmd::SetTheme(Theme::Orb303));
+    h.frame(vec![]);
+    assert_eq!(h.app.theme(), Theme::Orb303);
+    assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, 625.0));
+    assert!(
+        h.app
+            .skin()
+            .layout()
+            .control("ondamoler.bd_level")
+            .is_some()
+    );
+    assert_eq!(Settings::load_from(&file).theme, Theme::Orb303);
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.contains("theme = \"orb-303\""), "{text}");
     // back to Modern: the modern skin alone again
     h.app.command(Cmd::SetTheme(Theme::Modern));
     h.frame(vec![]);
