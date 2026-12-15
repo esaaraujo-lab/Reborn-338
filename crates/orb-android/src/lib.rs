@@ -1,34 +1,46 @@
-//! Reborn 338 native Android: the same standalone panel, player (cpal/AAudio)
-//! and MIDI runtime (midir/AMidi) as the desktop app, in a NativeActivity.
-//! No WebView, no web app: the Rust engine runs on the phone.
+//! Reborn 338 native Android: the standalone panel/player/MIDI in a
+//! NativeActivity. No WebView, no web app — the Rust engine runs on the
+//! phone (cpal/AAudio, midir/AMidi). Entry-point design after
+//! KazMace/afterbirth-km41 (GPL-3.0, Android port of OpenRB-338 by
+//! Kaz Mace), adapted to Reborn's skins, 707 and controller library:
+//! external Songs/Mods folders, touch pan/zoom, larger menus.
+#![cfg(target_os = "android")]
 
-#[cfg(target_os = "android")]
+use std::path::PathBuf;
 use std::sync::Arc;
 
-#[cfg(target_os = "android")]
+use eframe::egui;
 use orb_engine::tables::Tables;
-#[cfg(target_os = "android")]
 use orb_ui::app::App;
-#[cfg(target_os = "android")]
 use orb_ui::link::Link;
-#[cfg(target_os = "android")]
 use orb_ui::model::Panel;
-#[cfg(target_os = "android")]
 use orb_ui::settings::Settings;
-#[cfg(target_os = "android")]
-use winit::platform::android::EventLoopBuilderExtAndroid;
-#[cfg(target_os = "android")]
 use winit::platform::android::activity::AndroidApp;
 
-#[cfg(target_os = "android")]
-#[unsafe(no_mangle)]
-fn android_main(app: AndroidApp) {
-    // Settings, autosave and caches live under $HOME: point it at the app's
-    // private data dir before anything reads it.
-    if let Some(dir) = app.internal_data_path() {
-        // SAFETY: single-threaded at process start, before other threads.
-        unsafe { std::env::set_var("HOME", &dir) };
+fn set_folders(app: &AndroidApp) -> Option<PathBuf> {
+    let data = app.internal_data_path()?;
+    let home = app.external_data_path().unwrap_or_else(|| data.clone());
+    let _ = std::fs::create_dir_all(&home);
+    // SAFETY: first thing in android_main, before our other threads.
+    unsafe {
+        std::env::set_var("HOME", &home);
+        std::env::set_var("ORB_UI_CONFIG", data.join("ui.toml"));
+        std::env::set_var("ORB_UI_LOG_DIR", data.join("logs"));
+        std::env::set_var("ORB_UI_NO_CRASH_DIALOG", "1");
     }
+    Some(home)
+}
+
+#[unsafe(no_mangle)]
+fn android_main(android_app: AndroidApp) {
+    let home = set_folders(&android_app);
+    let songs_dir = home.as_ref().map(|h| h.join("Songs"));
+    let mods_dir = home.as_ref().map(|h| h.join("Mods"));
+    for dir in [&songs_dir, &mods_dir].into_iter().flatten() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    orb_ui::crash::install(orb_ui::about::VERSION);
+
     let panel = Panel::new();
     let samples = Some(rbm::standard::builtin_samples());
     let app_samples = samples.clone();
@@ -42,26 +54,32 @@ fn android_main(app: AndroidApp) {
             start_errors.push(e);
         }
     }
-    let mut options = eframe::NativeOptions {
-        viewport: eframe::egui::ViewportBuilder::default().with_fullscreen(true),
-        renderer: eframe::Renderer::Glow,
+
+    let options = eframe::NativeOptions {
+        android_app: Some(android_app),
+        viewport: egui::ViewportBuilder::default().with_fullscreen(true),
         ..Default::default()
     };
-    options.event_loop_builder = Some(Box::new(move |builder| {
-        builder.with_android_app(app);
-    }));
     let result = eframe::run_native(
         "Reborn 338",
         options,
         Box::new(move |cc| {
-            cc.egui_ctx
-                .set_theme(eframe::egui::ThemePreference::Dark);
+            cc.egui_ctx.set_theme(egui::ThemePreference::Dark);
+            // menus/dialogs sized for fingers, not a mouse (after KM41)
+            cc.egui_ctx.set_zoom_factor(1.3);
             let mut app = App::with_link(panel, link, None);
             app.samples = app_samples;
             app.audio = Some(controller);
             app.menu = true;
+            app.pan_zoom = true;
             app.enable_logo_anim();
             app.settings = settings;
+            if app.settings.songs_dir.is_none() {
+                app.settings.songs_dir = songs_dir;
+            }
+            if app.settings.mods_dir.is_none() {
+                app.settings.mods_dir = mods_dir;
+            }
             let mut midi = orb_ui::midi::MidiRuntime::new();
             midi.configure(&app.settings.midi);
             app.midi = Some(midi);

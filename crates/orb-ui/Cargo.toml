@@ -97,7 +97,7 @@ orb-vst3-host = { path = "../orb-vst3-host", optional = true }
 # glue (file pickers, downloads, localStorage, the error box) and `Instant` (std's panics on
 # wasm32-unknown-unknown). Pinned to the versions of Cargo.lock, as orb-player's.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-eframe = { version = "0.37.0", optional = true, features = ["web_screen_reader"] }
+eframe = { version = "0.37.0", optional = true, default-features = false, features = ["web_screen_reader"] }
 orb-player = { path = "../orb-player", features = ["web"] }
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "=0.4.79"
@@ -150,10 +150,10 @@ embed-resource = "3"
 
 [target.'cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))'.dependencies]
 arboard = { version = "3.7", default-features = false }
-eframe = { version = "0.37.0", optional = true, features = ["glow", "accesskit", "wayland", "x11"] }
+eframe = { version = "0.37.0", optional = true, default-features = false, features = ["glow", "accesskit", "wayland", "x11"] }
 rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
 
 # Android nativo (orb-android): NativeActivity + glow; accesskit/wayland/x11
 # nao existem la (accesskit exige GameActivity).
 [target.'cfg(target_os = "android")'.dependencies]
-eframe = { version = "0.37.0", optional = true, features = ["glow", "android-native-activity"] }
+eframe = { version = "0.37.0", optional = true, default-features = false, features = ["glow", "android-native-activity"] }

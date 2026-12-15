@@ -142,3 +142,11 @@ Build: `sh android/build-native-apk.sh` (NDK + target
 `reborn-338-apk-nativo`). Pacote `lab.esaaraujo.reborn338`, versionCode
 5 — instala por cima do híbrido e o substitui. minSdk 26, arm64.
 O híbrido WebView acima fica como referência histórica.
+
+Créditos do desenho mobile: entrada NativeActivity, pastas externas
+Songs/Mods, pinch/double-tap e menus maiores adaptados de
+KazMace/afterbirth-km41 (GPL-3.0, Kaz Mace); visual "Very modern"
+(moldura slate, painéis creme, laranja/teal/azul, madeira) da
+discussion #26 do OpenRB-338 (AndresOliver) e da interface vetorial
+do ORB-338X de lovkov-ops (GPL-3.0) — recriado na nossa skin Modern,
+sem copiar arte/logo de nenhum dos dois.

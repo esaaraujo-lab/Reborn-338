@@ -364,6 +364,13 @@ pub struct App {
     /// Whether the window draws the menu bar (the window of OpenRB-338 does; the headless tests
     /// of the panel at 1:1 do not).
     pub menu: bool,
+    /// Touch pan/zoom of the whole panel (Android native): pinch 1x-4x,
+    /// two-finger drag, double-tap the background back to the framed panel.
+    /// Design after KazMace/afterbirth-km41 (GPL-3.0), adapted to our skins.
+    pub pan_zoom: bool,
+    pub(crate) pan: Vec2,
+    pub(crate) zoom: Option<f32>,
+    pub(crate) pinching: bool,
     pub(crate) prompt: Option<Then>,
     /// The question of Edit > Initialize Song from Pattern Mode is open
     /// ([`App::init_song_ui`]).
@@ -633,6 +640,10 @@ impl App {
             edit_items: Vec::new(),
             key_mode: KeyMode::default(),
             menu: false,
+            pan_zoom: false,
+            pan: Vec2::ZERO,
+            zoom: None,
+            pinching: false,
             prompt: None,
             confirm_init: false,
             prompt_rect: None,
@@ -1100,6 +1111,56 @@ impl App {
     /// hit area operates it instead: the 909's steps cycle on rapid clicks, and that
     /// must not yank the row into focus. A double-click is also two clicks: the row
     /// takes the focus and the controls under it act as usual.
+
+    /// The framed landscape view, pinch-zoomed/panned on touch (Android).
+    /// After KazMace/afterbirth-km41's touch controls (GPL-3.0), adapted:
+    /// our panel is taller (707 row), so it starts framed whole in
+    /// landscape instead of zoomed, and pinch goes 1x-4x from there.
+    fn pan_zoom_view(&mut self, ui: &mut Ui, avail: Rect, ppp: f32, size: Vec2) -> View {
+        const ZOOM_MAX: f32 = 4.0;
+        let fit = View::fit_size_margined(avail, ppp, size);
+        let bg = ui.interact(avail, egui::Id::unique("panel_pan"), egui::Sense::click_and_drag());
+        let (touch, any_touches) = ui.input(|i| (i.multi_touch(), i.any_touches()));
+        self.pinching = touch.is_some() || (self.pinching && any_touches);
+        let old = self.zoom.unwrap_or(1.0);
+        let slack = |s: f32| ((avail.size() - size * s) / 2.0).max(Vec2::ZERO);
+        let old_scale = fit.scale * old;
+        let old_origin = avail.min + slack(old_scale) - self.pan * old_scale;
+        let mut times = old;
+        let mut anchor = None;
+        if let Some(t) = &touch {
+            times = (old * t.zoom_delta).clamp(1.0, ZOOM_MAX);
+            anchor = Some(t.center_pos);
+        } else if bg.double_clicked() {
+            times = if old > 1.01 { 1.0 } else { 2.0 };
+            anchor = bg.interact_pointer_pos();
+        }
+        if times != old {
+            self.zoom = Some(times);
+        }
+        if times <= 1.0 {
+            self.pan = Vec2::ZERO;
+            return fit;
+        }
+        let scale = fit.scale * times;
+        if let Some(a) = anchor {
+            let q = (a - old_origin) / old_scale;
+            self.pan = (avail.min + slack(scale) - (a - q * scale)) / scale;
+        }
+        if let Some(t) = &touch {
+            self.pan -= t.translation_delta / scale;
+        } else if bg.dragged() && !self.pinching {
+            self.pan -= bg.drag_delta() / scale;
+        }
+        self.pan = self
+            .pan
+            .clamp(Vec2::ZERO, (size - avail.size() / scale).max(Vec2::ZERO));
+        View {
+            origin: (avail.min + slack(scale) - self.pan * scale).round_to_pixels(ppp),
+            scale,
+        }
+    }
+
     fn focus_toggle(&mut self, ui: &Ui, view: &View, layout: &Layout, skin: &Arc<dyn Skin>) {
         if self.is_plugin() || self.browser.is_some() || self.asking() {
             return;
@@ -2575,6 +2636,8 @@ impl App {
         // carries the host window's margins (`embed::panel_area`)
         let view = if self.is_plugin() {
             View::fit_size(area, ppp, layout.size)
+        } else if self.pan_zoom {
+            self.pan_zoom_view(ui, area, ppp, layout.size)
         } else {
             View::fit_size_margined(area, ppp, layout.size)
         };
