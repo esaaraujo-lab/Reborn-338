@@ -89,3 +89,18 @@ Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
 ## 10. Créditos
 OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). GPL-3.0-only.
 ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
+
+## APK Android (mobile, tela cheia)
+
+Dois APKs, instaláveis lado a lado: **online**
+(`lab.esaaraujo.reborn338`, carrega o app publicado, sempre atualizado,
+precisa de internet) e **offline** (`lab.esaaraujo.reborn338.offline`,
+app web embutido, abre sem internet e só atualiza com APK novo).
+Landscape travado em tela cheia imersiva (cutout incluído), skin moderna,
+foco de módulo por dois toques. Abrir `.rbs`/sample usa o seletor de
+arquivos nativo do Android; exportar cai na pasta Downloads. Foco de
+áudio nativo; MIDI USB/Bluetooth entra pela ponte nativa (evento
+`reborn-midi` na página — consumo no app web é follow-up). Builds:
+GitHub Actions, workflow `apk` (artefatos online + offline), ou local
+com `sh android/build-apk.sh [online|offline]` (ver `android/README.md`).
+Instalação por sideload, permitindo "apps desconhecidos".

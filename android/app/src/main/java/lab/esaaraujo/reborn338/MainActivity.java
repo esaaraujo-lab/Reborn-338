@@ -1,6 +1,23 @@
 package lab.esaaraujo.reborn338;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.midi.MidiDevice;
+import android.media.midi.MidiDeviceInfo;
+import android.media.midi.MidiManager;
+import android.media.midi.MidiOutputPort;
+import android.media.midi.MidiReceiver;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -57,6 +74,12 @@ public class MainActivity extends Activity {
             "file:///android_asset/web/index.html?skin=modern";
 
     private WebView webView;
+    private ValueCallback<Uri[]> fileChooserCallback;
+    private AudioManager audioManager;
+    private AudioFocusRequest audioFocusRequest;
+    private MidiManager midiManager;
+    private MidiDevice midiDevice;
+    private static final int FILE_CHOOSER_REQUEST = 338;
 
     // The offline variant is the same activity under another package
     // (lab.esaaraujo.reborn338.offline): one APK source, two apps that can
@@ -116,7 +139,47 @@ public class MainActivity extends Activity {
                     }
                 }
             });
-            webView.setWebChromeClient(new WebChromeClient());
+            webView.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onShowFileChooser(WebView view,
+                        ValueCallback<Uri[]> callback,
+                        FileChooserParams params) {
+                    if (fileChooserCallback != null) {
+                        fileChooserCallback.onReceiveValue(null);
+                    }
+                    fileChooserCallback = callback;
+                    Intent intent = params.createIntent();
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    try {
+                        startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                        return true;
+                    } catch (Exception e) {
+                        fileChooserCallback = null;
+                        return false;
+                    }
+                }
+            });
+            webView.setDownloadListener((url, userAgent, disposition, mime, length) -> {
+                DownloadManager.Request request =
+                        new DownloadManager.Request(Uri.parse(url));
+                request.setMimeType(mime);
+                request.addRequestHeader("User-Agent", userAgent);
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null) {
+                    request.addRequestHeader("Cookie", cookie);
+                }
+                request.setNotificationVisibility(
+                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                        URLUtil.guessFileName(url, disposition, mime));
+                DownloadManager manager =
+                        (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                if (manager != null) {
+                    manager.enqueue(request);
+                }
+            });
+            requestAudioFocus();
+            startNativeMidi();
 
             if (savedInstanceState == null) {
                 webView.loadUrl(offline ? OFFLINE_URL : APP_URL);
@@ -127,6 +190,135 @@ public class MainActivity extends Activity {
             showFallback("Não consegui abrir o WebView do sistema ("
                     + e.getMessage()
                     + "). Atualize o Android System WebView na Play Store e tente de novo.");
+        }
+    }
+
+
+    private void requestAudioFocus() {
+        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audioManager == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            audioFocusRequest = new AudioFocusRequest.Builder(
+                    AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build())
+                    .build();
+            audioManager.requestAudioFocus(audioFocusRequest);
+        } else {
+            audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN);
+        }
+    }
+
+    // Native USB/Bluetooth MIDI: every byte from the first device with an
+    // output port is forwarded into the page as a `reborn-midi` CustomEvent
+    // (detail = array of bytes). The web app has no Web MIDI yet, so this is
+    // the bridge it will consume; nothing is faked on the audio path.
+    private void startNativeMidi() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return;
+        }
+        midiManager = (MidiManager) getSystemService(Context.MIDI_SERVICE);
+        if (midiManager == null) {
+            return;
+        }
+        Handler handler = new Handler(Looper.getMainLooper());
+        midiManager.registerDeviceCallback(new MidiManager.DeviceCallback() {
+            @Override
+            public void onDeviceAdded(MidiDeviceInfo info) {
+                openMidiDevice(info);
+            }
+
+            @Override
+            public void onDeviceRemoved(MidiDeviceInfo info) {
+                if (midiDevice != null
+                        && midiDevice.getInfo().getId() == info.getId()) {
+                    try {
+                        midiDevice.close();
+                    } catch (Exception ignored) {
+                    }
+                    midiDevice = null;
+                }
+            }
+        }, handler);
+        for (MidiDeviceInfo info : midiManager.getDevices()) {
+            openMidiDevice(info);
+            if (midiDevice != null) {
+                break;
+            }
+        }
+    }
+
+    private void openMidiDevice(MidiDeviceInfo info) {
+        if (midiDevice != null || info.getOutputPortCount() == 0) {
+            return;
+        }
+        midiManager.openDevice(info, device -> {
+            if (device == null) {
+                return;
+            }
+            midiDevice = device;
+            MidiOutputPort port = device.openOutputPort(0);
+            if (port == null) {
+                return;
+            }
+            try {
+                port.connect(new MidiReceiver() {
+                    @Override
+                    public void onSend(byte[] msg, int offset, int count,
+                            long timestamp) {
+                        StringBuilder js = new StringBuilder(
+                                "window.dispatchEvent(new CustomEvent('reborn-midi',"
+                                        + "{detail:[");
+                        for (int i = 0; i < count; i++) {
+                            if (i > 0) {
+                                js.append(',');
+                            }
+                            js.append(msg[offset + i] & 0xff);
+                        }
+                        js.append("]}))");
+                        runOnUiThread(() -> {
+                            if (webView != null) {
+                                webView.evaluateJavascript(js.toString(), null);
+                            }
+                        });
+                    }
+                });
+            } catch (Exception ignored) {
+            }
+        }, new Handler(Looper.getMainLooper()));
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER_REQUEST && fileChooserCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    result = new Uri[count];
+                    for (int i = 0; i < count; i++) {
+                        result[i] = data.getClipData().getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    result = new Uri[] {data.getData()};
+                }
+            }
+            fileChooserCallback.onReceiveValue(result);
+            fileChooserCallback = null;
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            hideSystemBars();
         }
     }
 
@@ -206,6 +398,17 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (midiDevice != null) {
+            try {
+                midiDevice.close();
+            } catch (Exception ignored) {
+            }
+        }
+        if (audioManager != null
+                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && audioFocusRequest != null) {
+            audioManager.abandonAudioFocusRequest(audioFocusRequest);
+        }
         if (webView != null) {
             webView.destroy();
         }

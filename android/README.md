@@ -112,3 +112,22 @@ Versões: build-tools 34.0.0, compileSdk/targetSdk 34, minSdk 24
 
 - APK release assinado + publicação na Play Store.
 - App nativo completo (eframe/NDK) — Fase 9.
+
+## v1.1.0 (14/12/2026) — mobile fullscreen
+
+- Landscape travado (`sensorLandscape`) + cutout (`shortEdges`) + barras
+  imersivas que voltam a esconder ao recuperar o foco: tela cheia de
+  verdade, skin adaptada ao celular (foco por dois toques do app web).
+- Seletor de arquivos nativo (`onShowFileChooser`): abrir `.rbs`/sample
+  pelo seletor do Android, inclusive múltiplos.
+- Downloads pelo `DownloadManager` (exportar `.rbs`/`.mid` cai em
+  Downloads com notificação).
+- Foco de áudio nativo (`AudioFocusRequest`, mídia/música).
+- MIDI nativo USB/Bluetooth (`MidiManager`): bytes do primeiro aparelho
+  com porta de saída entram na página como evento `reborn-midi`. O app
+  web ainda não tem Web MIDI — a ponte está pronta, o consumo é follow-up
+  declarado, nada é fingido no caminho de áudio.
+- Build via GitHub Actions (`.github/workflows/apk.yml`): artefatos
+  online + offline a cada push em `android/`/web ou dispatch manual.
+  Sem release. O offline do CI vai sem `index.json` de coleção embutido
+  (app abre e toca; coleção/kits pedem rede).

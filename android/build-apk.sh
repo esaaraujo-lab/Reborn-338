@@ -38,8 +38,11 @@ case "$VARIANT" in
 esac
 
 JAVA_HOME="${JAVA_HOME:-$HOME/Android/jdk-17}"
-ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+# CI runners ship a newer build-tools than the VM's 34.0.0: take the newest.
 BT="$ANDROID_HOME/build-tools/34.0.0"
+[ -d "$BT" ] || BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+BT="${BT%/}"
 export PATH="$JAVA_HOME/bin:$PATH"
 
 rm -rf app/build/manual
@@ -69,7 +72,7 @@ fi
 "$BT/aapt2" compile --dir "$RES" -o app/build/manual/compiled.zip
 "$BT/aapt2" link -I "$ANDROID_HOME/platforms/android-34/android.jar" \
     --manifest app/build/manual/AndroidManifest.xml \
-    --version-code 3 --version-name 1.0.2 \
+    --version-code 4 --version-name 1.1.0 \
     --min-sdk-version 24 --target-sdk-version 34 \
     -o app/build/manual/app.unaligned.apk \
     --java app/build/manual/gen app/build/manual/compiled.zip --auto-add-overlay
