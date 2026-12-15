@@ -2568,13 +2568,14 @@ impl Panel {
     /// state is touched (the preservation gate).
     pub fn choose_drum_kit(&mut self, machine: usize, name: &str) {
         self.drum_kit_list = None;
-        if self.drum_kit[machine] != name {
-            self.drum_kit[machine] = name.to_string();
-            self.emit(Event::DrumKit {
-                machine,
-                name: name.to_string(),
-            });
-        }
+        // sempre emite, mesmo o mesmo nome: o nome no painel é a
+        // intenção, e se a carga falhou ou o download caiu, escolher
+        // de novo é o retry (Elton, 15/12: alterava e não carregava)
+        self.drum_kit[machine] = name.to_string();
+        self.emit(Event::DrumKit {
+            machine,
+            name: name.to_string(),
+        });
     }
 
     fn step_drum_kit(&mut self, machine: usize, d: i32) {

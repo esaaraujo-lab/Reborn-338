@@ -220,10 +220,20 @@ pub async fn load_catalog_song(
     let mut warnings: Vec<String> = Vec::new();
     for m in 0..2 {
         if m == 1 && kit_names[1] == kit_names[0] {
-            halves[1] = halves[0].clone();
+            // mesmo kit nas duas: a metade 909 também tratada
+            // se a 808 falhou (Standard + warning), a 909 é o mesmo
+            // Standard cru, nunca tratado com o nome do mod ausente
+            halves[1] = if warnings.is_empty() {
+                halves[0]
+                    .as_ref()
+                    .map(|s| orb_ui::drum_kit_mastering::treated(s, &kit_names[1], 1))
+            } else {
+                halves[0].clone()
+            };
             continue;
         }
-        let (samples, warning) = load_mod_kit(catalog, &kit_names[m], cache_dir, &builtin).await;
+        let (samples, warning) =
+            load_mod_kit(catalog, &kit_names[m], m, cache_dir, &builtin).await;
         halves[m] = Some(samples);
         if let Some(w) = warning {
             warnings.push(w);
@@ -252,6 +262,7 @@ pub async fn load_catalog_song(
 pub async fn load_mod_kit(
     catalog: &Catalog,
     mod_name: &str,
+    machine: usize,
     cache_dir: &Path,
     builtin: &Arc<SampleSet>,
 ) -> (Arc<SampleSet>, Option<String>) {
@@ -298,7 +309,11 @@ pub async fn load_mod_kit(
                 }
             };
             match loaded {
-                Ok(s) => (Arc::new(s), None),
+                // kit tratado por voz na máquina (Elton, 15/12)
+                Ok(s) => (
+                    orb_ui::drum_kit_mastering::treated(&Arc::new(s), mod_name, machine),
+                    None,
+                ),
                 Err(orb_cli::Fail(_, e)) => (
                     builtin.clone(),
                     Some(format!(
@@ -313,7 +328,10 @@ pub async fn load_mod_kit(
             if cache.is_file()
                 && let Ok(s) = orb_cli::render::load_mod(&cache, builtin)
             {
-                return (Arc::new(s), None);
+                return (
+                    orb_ui::drum_kit_mastering::treated(&Arc::new(s), mod_name, machine),
+                    None,
+                );
             }
             (
                 builtin.clone(),

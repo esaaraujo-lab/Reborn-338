@@ -1226,6 +1226,7 @@ impl PerfMode {
         if self.kit_library_on {
             orb_ui::kit_library::ensure_index();
             orb_ui::preset_library::ensure_index();
+            orb_ui::drum_kit_mastering::ensure_index();
         }
         let mut kit_loads: Vec<(InstanceId, String)> = Vec::new();
         for id in [InstanceId::A, InstanceId::B] {

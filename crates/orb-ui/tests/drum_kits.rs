@@ -222,6 +222,14 @@ fn a_real_mod_kit_loads_and_persists() {
         return;
     };
     let name = std::env::var("ORB_TEST_DRUM_KIT").unwrap_or_else(|_| "Anomaly 2.0".into());
+    // índice de kits tratados publicado (quando presente): o seletor
+    // carrega o kit masterizado por voz
+    if let Ok(index) = std::env::var("ORB_DRUM_KIT_INDEX")
+        && let Ok(text) = std::fs::read_to_string(&index)
+    {
+        orb_ui::drum_kit_mastering::publish_for_test(&text).unwrap();
+        assert!(orb_ui::drum_kit_mastering::known() > 700);
+    }
     let mut app = make_app();
     app.settings.mods_dir = Some(PathBuf::from(dir));
     open(&mut app, &shipped());
@@ -233,9 +241,10 @@ fn a_real_mod_kit_loads_and_persists() {
         app.status
     );
     assert!(
-        app.status
-            .as_deref()
-            .is_some_and(|s| s == format!("Kit {name} na 808")),
+        app.status.as_deref().is_some_and(|s| {
+            s == format!("Kit {name} cru na 808")
+                || s == format!("Kit {name} masterizado por voz na 808")
+        }),
         "status: {:?}",
         app.status
     );
@@ -251,4 +260,19 @@ fn a_real_mod_kit_loads_and_persists() {
     open(&mut app2, &bytes);
     assert_eq!(app2.doc.kit_names[0], name);
     assert!(matches!(app2.doc.kits[0], orb_cli::mods::Kit::Mod(_)));
+}
+
+/// Escolher de novo o mesmo kit emite de novo: é o retry quando a
+/// carga falhou ou o download caiu (Elton, 15/12).
+#[test]
+fn choosing_the_same_kit_again_retries() {
+    let mut panel = Panel::new();
+    panel.choose_drum_kit(0, "Anomaly 2.0");
+    panel.choose_drum_kit(0, "Anomaly 2.0");
+    let n = panel
+        .events
+        .iter()
+        .filter(|e| matches!(e, orb_ui::model::Event::DrumKit { machine: 0, .. }))
+        .count();
+    assert_eq!(n, 2);
 }

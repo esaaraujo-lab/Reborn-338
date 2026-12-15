@@ -1705,21 +1705,33 @@ impl Main {
         if let Some(s) = &self.samples {
             return s.clone();
         }
+        // (samples, carregou de verdade): falha cai Standard cru,
+        // nunca tratado com o nome do mod que não carregou
         let load = |kit: &Kit, this: &mut Self| match kit {
-            Kit::Standard => rbm::standard::builtin_samples(),
+            Kit::Standard => (rbm::standard::builtin_samples(), false),
             Kit::Mod { bytes, .. } => match load_kit(bytes.as_ref().clone()) {
-                Ok((_, s)) => s,
+                Ok((_, s)) => (s, true),
                 Err(e) => {
                     this.last_error = Some(format!("the mod: {e}"));
-                    rbm::standard::builtin_samples()
+                    (rbm::standard::builtin_samples(), false)
                 }
             },
         };
-        let a = load(&self.doc.kit.clone(), self);
+        orb_ui::drum_kit_mastering::ensure_index();
+        let treat = |kit: &Kit, (s, loaded): (Arc<SampleSet>, bool), machine: usize| match kit {
+            Kit::Mod { name, .. } if loaded => {
+                orb_ui::drum_kit_mastering::treated(&s, name, machine)
+            }
+            _ => s,
+        };
+        let kit808 = self.doc.kit.clone();
+        let loaded808 = load(&kit808, self);
+        let ok808 = loaded808.1;
+        let a = treat(&kit808, loaded808, 0);
         let s = match &self.doc.kit909.clone() {
-            None => a,
+            None => treat(&kit808, (a, ok808), 1),
             Some(kit909) => {
-                let b = load(kit909, self);
+                let b = treat(kit909, load(kit909, self), 1);
                 Arc::new(SampleSet::composed(&a, &b))
             }
         };
@@ -2680,9 +2692,18 @@ impl OrbParams {
     /// standard mod: the built-in kit), as song msg 19 does; the mod is embedded in the state
     /// unless it is the built-in kit.
     pub fn set_mod(&self, rbm: Option<Vec<u8>>) -> Result<(), String> {
+        orb_ui::drum_kit_mastering::ensure_index();
         let (kit, samples) = match rbm {
             None => (Kit::Standard, rbm::standard::builtin_samples()),
             Some(b) => load_kit(b)?,
+        };
+        // kit tratado por voz também no host (Elton, 15/12)
+        let samples = match &kit {
+            Kit::Mod { name, .. } => {
+                let s = orb_ui::drum_kit_mastering::treated(&samples, name, 0);
+                orb_ui::drum_kit_mastering::treated(&s, name, 1)
+            }
+            Kit::Standard => samples,
         };
         let mut m = self.main();
         if let Some(p) = &mut m.player {
@@ -2708,12 +2729,19 @@ impl OrbParams {
             None => Ok((Kit::Standard, rbm::standard::builtin_samples())),
             Some(b) => load_kit(b),
         };
+        orb_ui::drum_kit_mastering::ensure_index();
         let (kit808, a) = load(rbm808)?;
         let (kit909, b) = load(rbm909)?;
+        // tratado por voz por máquina, como no editor (Elton, 15/12)
+        let treat = |kit: &Kit, s: &Arc<SampleSet>, machine: usize| match kit {
+            Kit::Mod { name, .. } => orb_ui::drum_kit_mastering::treated(s, name, machine),
+            Kit::Standard => s.clone(),
+        };
+        let a = treat(&kit808, &a, 0);
         let samples = if kit808 == kit909 {
-            a
+            treat(&kit909, &a, 1)
         } else {
-            Arc::new(SampleSet::composed(&a, &b))
+            Arc::new(SampleSet::composed(&a, &treat(&kit909, &b, 1)))
         };
         let mut m = self.main();
         if let Some(p) = &mut m.player {

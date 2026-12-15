@@ -174,7 +174,13 @@ fn download_mod_file(file: &collection::File, dir: &Path) -> Result<PathBuf, Str
     let bytes = crate::radio::fetch(&url)?;
     file.check(&bytes).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    std::fs::write(&path, &bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    // escrita atômica: dois downloads do mesmo mod (padrão + seletor)
+    // nunca deixam arquivo truncado para o outro ler (Elton, 15/12)
+    static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let tmp = path.with_extension(format!("part-{}-{seq}", std::process::id()));
+    std::fs::write(&tmp, &bytes).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, &path).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(path)
 }
 
@@ -603,22 +609,64 @@ impl crate::app::App {
     /// marker when none is left); a style mod moves its own progress; a song
     /// mod plays when the song still names it.
     fn adopt_mod_download(&mut self, done: ModDone) {
-        if done.standard {
-            self.adopt_standard_done(&done.name, done.result);
+        // padrão/estilo só movem o progresso: se o seletor espera este
+        // mod, ele aplica também (antes retornava e o kit nunca entrava)
+        // padrão/estilo que o seletor não espera: só progresso, sem
+        // cair no match geral (status/fail duplo, use_kit apagando a
+        // escolha per-machine da outra máquina)
+        let waiting = self
+            .doc
+            .kit_names
+            .iter()
+            .zip(self.doc.kits.iter())
+            .any(|(n, k)| n == &done.name && *k == Kit::Standard);
+        if (done.standard || self.mod_downloads.style_pending.contains(&done.name)) && !waiting {
+            if done.standard {
+                self.adopt_standard_done(&done.name, done.result);
+            } else {
+                self.adopt_style_done(&done.name, done.result);
+            }
+            self.mod_downloads.song_mods.retain(|n| *n != done.name);
             return;
         }
-        if self.mod_downloads.style_pending.contains(&done.name) {
-            self.adopt_style_done(&done.name, done.result);
-            return;
+        let mut result = done.result;
+        if done.standard {
+            result = match result {
+                Ok(p) => {
+                    self.adopt_standard_done(&done.name, Ok(p.clone()));
+                    Ok(p)
+                }
+                Err(e) => {
+                    self.adopt_standard_done(&done.name, Err(e.clone()));
+                    Err(e)
+                }
+            };
+        } else if self.mod_downloads.style_pending.contains(&done.name) {
+            result = match result {
+                Ok(p) => {
+                    self.adopt_style_done(&done.name, Ok(p.clone()));
+                    Ok(p)
+                }
+                Err(e) => {
+                    self.adopt_style_done(&done.name, Err(e.clone()));
+                    Err(e)
+                }
+            };
         }
         self.mod_downloads.song_mods.retain(|n| *n != done.name);
-        match done.result {
+        match result {
             Ok(path) => {
                 self.refresh_mods();
                 // a kit bar choice waiting on this mod applies to its
-                // machine(s) now (Elton, 14/12)
+                // machine(s) now (Elton, 14/12) — nas duas quando as
+                // duas escolheram o mesmo kit também (15/12)
                 if self.doc.kit_names.contains(&done.name)
-                    && self.doc.kit_names[0] != self.doc.kit_names[1]
+                    && self
+                        .doc
+                        .kit_names
+                        .iter()
+                        .zip(self.doc.kits.iter())
+                        .any(|(n, k)| n == &done.name && *k == Kit::Standard)
                 {
                     let mut kits = self.doc.kits.clone();
                     for (m, slot) in kits.iter_mut().enumerate() {

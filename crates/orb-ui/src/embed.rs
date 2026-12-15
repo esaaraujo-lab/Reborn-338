@@ -802,7 +802,7 @@ impl App {
             }
         });
         // the drum samples, for the startup sound of the logo
-        let samples = match self.composed_samples(&kits) {
+        let samples = match self.composed_samples(&kits, &kit_names) {
             Ok(s) => s,
             Err(_) => self.samples.clone(),
         };

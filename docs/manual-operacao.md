@@ -73,7 +73,14 @@ O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
 (KIT 808/KIT 909, nome largo), sem cobrir knobs nem labels; Pattern, MIX e
 efeitos descem alinhados com a máquina em todas as skins e apps.
 A lista só oferece mods que carregam (recifrados); uma variante não
-recifrada do mesmo nome nunca entra no lugar da recifrada.
+recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
+mesmo kit de novo tenta de novo (retry se a carga/download falhou).
+**Kit tratado por voz:** todos os mods foram extraídos e medidos slot a
+slot; o índice `drum-kits/index.json` do repositório de samples traz
+ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
+masterizado por voz (processado em memória; arquivo original intacto,
+303 fora). Índice novo chega sozinho; offline vale o cache e, sem
+índice, o kit cru toca com o status dizendo.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.

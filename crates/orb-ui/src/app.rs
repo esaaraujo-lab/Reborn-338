@@ -566,6 +566,9 @@ pub struct App {
     pub(crate) kit_restore_tried: String,
     /// The kit index's failure was already told on the status line.
     pub(crate) kit_index_error_shown: bool,
+    /// geração do índice de kits tratados já reaplicada (15/12)
+    pub(crate) drum_kit_mastering_gen: u64,
+    pub(crate) drum_kit_index_error_shown: bool,
     /// No background kit index (embedding and tests).
     pub(crate) kit_library_off: bool,
 }
@@ -751,6 +754,8 @@ impl App {
             kit_pending: None,
             kit_restore_tried: String::new(),
             kit_index_error_shown: false,
+            drum_kit_mastering_gen: 0,
+            drum_kit_index_error_shown: false,
             kit_library_off: false,
         }
     }
@@ -1484,6 +1489,36 @@ impl App {
         if self.menu && !self.kit_library_off {
             crate::kit_library::ensure_index();
             crate::preset_library::ensure_index();
+            crate::drum_kit_mastering::ensure_index();
+            // índice de kits tratados pousou: reaplica o kit atual já
+            // masterizado por voz (o cru tocava enquanto baixava)
+            let generation = crate::drum_kit_mastering::generation();
+            if generation != self.drum_kit_mastering_gen {
+                self.drum_kit_mastering_gen = generation;
+                // reaplica mesmo se o índice novo removeu o kit (volta
+                // ao cru) e atualiza o status da máquina nomeada
+                let changed = self
+                    .doc
+                    .kit_names
+                    .iter()
+                    .zip(self.doc.kits.iter())
+                    .position(|(n, k)| {
+                        n != orb_cli::mods::STANDARD && matches!(k, orb_cli::mods::Kit::Mod(_))
+                    });
+                if generation > 0
+                    && let Some(machine) = changed
+                {
+                    let kits = self.doc.kits.clone();
+                    let names = self.doc.kit_names.clone();
+                    self.apply_drum_kits(kits, names, Some(machine));
+                }
+            }
+            if crate::drum_kit_mastering::index_error().is_some()
+                && !self.drum_kit_index_error_shown
+            {
+                self.drum_kit_index_error_shown = true;
+                self.fail("Índice de kits tratados indisponível (sem rede?) — kit cru toca");
+            }
             if !self.kit_index_error_shown
                 && crate::kit_library::index_error().is_some()
                 && !crate::kit_library::catalog()

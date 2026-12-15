@@ -679,6 +679,23 @@ impl App {
                 })
                 .or_else(|| paths.iter().find(|p| mods::playable(p)))
                 .or(paths.first());
+            if let Some(p) = pick
+                && mods::playable(p)
+            {
+                return Ok(Some(p.clone()));
+            }
+            // a variante local não joga (não recifrada): a cópia
+            // baixada na pasta do Reborn, jogável, vence — sem ela o
+            // seletor baixava de novo e nunca aplicava (Elton, 15/12)
+            #[cfg(not(target_arch = "wasm32"))]
+            if let Some(dir) = crate::mod_download::reborn_mods_dir()
+                && orb_cli::fs::is_dir(&dir)
+                && let Some(p) =
+                    mods::find_preferring(&dir, mod_name, self.settings.preferred_mod(mod_name))?
+                && mods::playable(&p)
+            {
+                return Ok(Some(p));
+            }
             if let Some(p) = pick {
                 return Ok(Some(p.clone()));
             }
@@ -772,6 +789,22 @@ impl App {
         }
     }
 
+    /// Tratamento por voz só sobre kit de mod de verdade: kit
+    /// ausente/baixando toca Standard cru, nunca Standard tratado
+    /// com o nome do mod que falta.
+    fn treated_if_mod(
+        kit: &Kit,
+        samples: &Arc<SampleSet>,
+        name: &str,
+        machine: usize,
+    ) -> Arc<SampleSet> {
+        if matches!(kit, Kit::Mod(_)) {
+            crate::drum_kit_mastering::treated(samples, name, machine)
+        } else {
+            samples.clone()
+        }
+    }
+
     /// The drum samples of the song's kit, and the kit the document keeps: `kit` is the
     /// song's named mod (the GLOB name). When the song's `RKIT` chunk names a different
     /// kit per fixed machine, each machine plays its own kit, composed into one set
@@ -793,7 +826,15 @@ impl App {
         };
         let Some(rkit) = &source.rkit else {
             return match load(self, &kit) {
-                Some(samples) => (kit.clone(), samples, [kit.clone(), kit], names),
+                Some(samples) => (
+                    kit.clone(),
+                    samples.map(|s| {
+                        let s = Self::treated_if_mod(&kit, &s, &names[0], 0);
+                        Self::treated_if_mod(&kit, &s, &names[1], 1)
+                    }),
+                    [kit.clone(), kit],
+                    names,
+                ),
                 None => (
                     Kit::Standard,
                     self.samples.clone(),
@@ -808,7 +849,15 @@ impl App {
             // the chunk names one kit for both machines: it is the kit that plays,
             // even when the GLOB name disagrees (a hand-made file)
             return match load(self, &kit808) {
-                Some(samples) => (kit808.clone(), samples, [kit808.clone(), kit808], names),
+                Some(samples) => (
+                    kit808.clone(),
+                    samples.map(|s| {
+                        let s = Self::treated_if_mod(&kit808, &s, &names[0], 0);
+                        Self::treated_if_mod(&kit808, &s, &names[1], 1)
+                    }),
+                    [kit808.clone(), kit808],
+                    names,
+                ),
                 None => (
                     Kit::Standard,
                     self.samples.clone(),
@@ -829,7 +878,10 @@ impl App {
         };
         (
             kit,
-            Some(Arc::new(SampleSet::composed(&a, &b))),
+            Some(Arc::new(SampleSet::composed(
+                &Self::treated_if_mod(&kit808, &a, &names[0], 0),
+                &Self::treated_if_mod(&kit909, &b, &names[1], 1),
+            ))),
             [kit808, kit909],
             names,
         )
@@ -1751,7 +1803,11 @@ impl App {
             return;
         }
         let samples = match self.kit_samples(&kit) {
-            Ok(s) => s,
+            // mod inteiro também carrega tratado por voz (15/12)
+            Ok(s) => s.map(|s| {
+                let s = Self::treated_if_mod(&kit, &s, &name, 0);
+                Self::treated_if_mod(&kit, &s, &name, 1)
+            }),
             Err(e) => {
                 self.fail(e);
                 return;
@@ -1781,7 +1837,19 @@ impl App {
                 .unwrap_or_default(),
             Kit::Standard => Default::default(),
         };
-        self.set_song_mod(kit, name, ftp, web);
+        let treated = [
+            crate::drum_kit_mastering::has_machine(&name, 0),
+            crate::drum_kit_mastering::has_machine(&name, 1),
+        ];
+        self.set_song_mod(kit, name.clone(), ftp, web);
+        if name != STANDARD {
+            let word = |t: bool| if t { "masterizado por voz" } else { "cru" };
+            self.status = Some(format!(
+                "Kit {name} {} na 808 e {} na 909",
+                word(treated[0]),
+                word(treated[1])
+            ));
+        }
     }
 
     /// Records the song's mod: the kit, the INFO name and the two URLs a save writes. The song
@@ -1852,7 +1920,7 @@ impl App {
         names: [String; 2],
         changed: Option<usize>,
     ) {
-        let samples = match self.composed_samples(&kits) {
+        let samples = match self.composed_samples(&kits, &names) {
             Ok(s) => s,
             Err(e) => {
                 self.fail(e);
@@ -1898,6 +1966,12 @@ impl App {
                         "Kit {} na {label}: mod ausente, Standard tocando (baixando se der)",
                         names[machine]
                     )
+                } else if crate::drum_kit_mastering::has_machine(&names[machine], machine) {
+                    format!("Kit {} masterizado por voz na {label}", names[machine])
+                } else if names[machine] != STANDARD {
+                    // sem tratamento no índice (ou índice ainda não
+                    // chegou): o kit cru toca e o status diz
+                    format!("Kit {} cru na {label}", names[machine])
                 } else {
                     format!("Kit {} na {label}", names[machine])
                 },
@@ -1911,12 +1985,19 @@ impl App {
     pub(crate) fn composed_samples(
         &self,
         kits: &[Kit; 2],
+        names: &[String; 2],
     ) -> Result<Option<Arc<SampleSet>>, String> {
+        // kit tratado por voz (Elton, 15/12): cada máquina carrega a
+        // metade masterizada do seu mod; original intacto, 303 fora
+        let treat = |samples: Option<Arc<SampleSet>>, machine: usize| {
+            samples.map(|s| Self::treated_if_mod(&kits[machine], &s, &names[machine], machine))
+        };
         if kits[0] == kits[1] {
-            return self.kit_samples(&kits[0]);
+            let whole = self.kit_samples(&kits[0])?;
+            return Ok(treat(treat(whole, 0), 1));
         }
-        let a = self.kit_samples(&kits[0])?;
-        let b = self.kit_samples(&kits[1])?;
+        let a = treat(self.kit_samples(&kits[0])?, 0);
+        let b = treat(self.kit_samples(&kits[1])?, 1);
         match (a, b) {
             (Some(a), Some(b)) => Ok(Some(Arc::new(SampleSet::composed(&a, &b)))),
             (a, b) => Ok(a.or(b)),
