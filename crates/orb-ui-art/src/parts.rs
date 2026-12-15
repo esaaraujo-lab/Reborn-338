@@ -2560,8 +2560,7 @@ fn tb303_orb_face(s: &mut Svg) {
     // RATE and AMT over their knobs, SYN/WF over the mode button
     text(s, knob_cx[0], 38.8, "WAVEFORM", 4.5, ink.ls(0.15), "");
     text(s, 49.0, 38.8, "SUB", 4.5, ink.ls(0.15), "");
-    for k in 1..6 {
-        let cx = knob_cx[k];
+    for &cx in &knob_cx[1..6] {
         text(s, cx - 19.0, 38.8, "RATE", 4.5, ink.ls(0.15), "");
         text(s, cx - 6.0, 38.8, "SYN", 4.5, ink.ls(0.15), "");
         text(s, cx + 6.0, 38.8, "WF", 4.5, ink.ls(0.15), "");
