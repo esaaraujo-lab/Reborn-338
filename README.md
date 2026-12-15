@@ -74,6 +74,8 @@ Reborn 338 also comes as an instrument plugin in the VST 3 format (`OpenRB-338.v
 same engine and panel inside a DAW. Quick start step 2 installs it;
 [docs/plugin_usage.md](docs/plugin_usage.md) is the guide to its modes and MIDI mappings (also
 in the plugin: Help > Plugin Usage), and docs/plugin.md describes how it works.
+The complete operation manual (standalone, Live PA, plugins and web, in Portuguese) is
+[docs/manual-operacao.md](docs/manual-operacao.md).
 
 ## Quick start
 

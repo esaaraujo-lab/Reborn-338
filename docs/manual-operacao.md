@@ -1,0 +1,91 @@
+# Reborn 338 — Manual de Operação Completo
+
+Manual completo de operação: standalone, Live PA, plugins VST3 e web.
+Regra permanente (Elton, 14/12/2026): todo deploy com função nova ou alterada
+atualiza este manual na mesma fase, nos dois repositórios (PT no dev, EN no
+Open-Reborn-338), antes de reportar o deploy como pronto.
+
+## 1. O que é
+Continuação aberta do OpenRB-338 (pingw33n), reimplementação do ReBirth RB-338:
+dois 303, 808, 909, fileira RBR 707/sampler, mixer, delay, distorção, PCF e
+compressor. Motor bit-exato com o original com as funções novas inativas.
+
+## 2. Máquinas e skins
+- RBR 303-1/303-2: sequencer com accent/slide, cutoff/resonance/env-mod/decay/accent.
+- RBR 808/909: sequencer 16 steps, nível/pan por voz, accent, shuffle.
+- RBR 707: sampler por lane (single = Reborn 3-M4T1C).
+- Skins: Clássico (original, sem fileira 707); Clássico Modern e Moderno com
+  303-1, 303-2, 808, 909 e 707 por último, abaixo do 909, FX/Mixer à direita.
+  A 707 é idêntica nas duas skins modernas, steps criam beats.
+- Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
+  banner com Copiar/Fechar.
+
+## 3. Músicas, mods e compatibilidade
+Abre `.rbs` 4.0–4.2 e 1.x; salva RBS 4.2 que o ReBirth original abre sem erro.
+Extensões (`.rbse`/`.rbsx`, chunks sampler/RKIT/masterização) são ignoradas pelo
+original. Mods `.rbm` trocam samples e arte por música. Catálogo: 11.508 músicas,
+845 mods, rádio por estilo; mod que falha cai pra Standard e continua tocando.
+
+## 4. Apps
+### Standalone (macOS/Windows/Linux)
+Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
+MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
+### Live PA
+Duas instâncias completas lado a lado (A/B), mesmo tempo/sync, tocar junto com
+os patterns. Faixa superior fina em uma linha com gaveta recolhível (tempo, sync,
+instância master, dispositivos), sem duplicar o painel. Sem modo DJ. No celular:
+foco numa instância, troca A/B grande, pinch/drag, double-tap foca instrumento.
+Web `/live/` toca as duas, sem MIDI.
+### Web
+`/web/` com catálogo e rádio. Autosave no navegador (IndexedDB) restaura ao
+recarregar; link `?song=`/`?mod=` e rádio vencem a restauração sem apagar o
+trabalho. Arquivo > Salvar no GitHub: repo próprio com token pessoal (só no seu
+navegador) ou contribuição via fork + PR com crédito e moderação.
+### Plugins VST3
+Rack completo + singles 303/808/909/sampler, mesmo motor. Single mostra só a
+máquina, transporte compacto, placa com nome e status, Bar `--` sem host.
+Um track por máquina no Ableton = singles. Enviar notas grava as notas da música
+no DAW com o transporte do host tocando; export MIDI tipo 1 com automações CC.
+### CLI `orb`
+render/info/to-json/from-json/mod, sem saída de áudio.
+
+## 5. Kits 707, 808 e 909
+Barra de kit da 707: **240 kits** no GitHub, 24 estilos afinados sample a sample
+pela roda de Camelot (nome traz a tonalidade, kick na tônica). Selecionar baixa
+as 11 lanes com verificação SHA-256 e cache offline; kit novo no índice aparece
+sozinho. LOAD SAMPLE e drag-drop por lane. ORG = mixer por lane, PANEL 1
+tune/decay/flam, PANEL 2 last step/scale/shuffle, ALT = sample alternativo
+(BD2/SD2/RS2/CP2) no step. 808/909 têm o mesmo sistema com kits dos mods:
+salvar carrega o kit do mod salvo; abrir outra `.rbs` carrega pelo mod dela ou
+Standard com aviso; trocar kit nunca deforma patterns, mix e efeitos.
+
+## 6. Tocar ao vivo (MIDI)
+Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.
+Transpose segurando nota no canal da seção 303 (±24, latch opcional).
+CCs de seção + aliases (71 resonance, 74 cutoff, 75 decay, 7 level, 10 pan),
+canal remoto com Standard Mapping completo. Pitch bend, mod/aftertouch
+atribuíveis, sustain segura gate. MIDI Learn com soft takeover, persistente,
+precedência Learn > mapa > Standard. Biblioteca de **205 controladoras**:
+standalone/Live reconhecem e baixam o mapa (SHA-256, cache offline); no plugin
+a seleção é manual (VST3 não revela o dispositivo) e o mapa vai embutido no
+estado. Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
+
+## 7. Masterização
+**38 presets por estilo** calibrados medindo músicas/mods/kits: cadeia completa
+(EQ → glue → multibanda → saturação → clip → imager → limiter true-peak), ganho
+de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streaming,
+strips por máquina e por voz 808/909. Presets no índice ao vivo do GitHub —
+preset novo entra sozinho. Preset escolhido salva dentro do `.rbs`; música
+antiga abre igual, masterização desligada.
+
+## 8. Instalação
+Releases: DMG macOS, instalador Windows, tarballs/AppImages Linux, plugins
+junto. Assinatura ad-hoc/não notarizado: abrir mesmo assim na primeira vez.
+
+## 9. Problemas conhecidos
+707/sampler não enviam notas ao vivo/export ainda. Só VST3 (sem AU/AAX/LV2).
+Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
+
+## 10. Créditos
+OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). GPL-3.0-only.
+ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
