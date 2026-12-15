@@ -3127,7 +3127,14 @@ impl App {
         // radio mode of the standalone app (task-339): the downloads land, the song
         // plays, the next one opens at the loop end; nothing in the plugin
         #[cfg(not(target_arch = "wasm32"))]
-        self.radio_frame();
+        {
+            // a radio download in flight keeps the frame (and its progress
+            // status) moving until the answer lands
+            if self.radio_busy() {
+                ctx.request_repaint_after(Duration::from_millis(100));
+            }
+            self.radio_frame();
+        }
         // the mod downloads of the standalone app (the unified installers): the
         // standard mods of the first opening, and the mod of a song whose mod is
         // not installed; nothing in the plugin

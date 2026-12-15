@@ -601,9 +601,8 @@ impl Index {
             .collect()
     }
 
-    fn radio_excluded(&self, song: &Song, excluded: &HashSet<[u8; 32]>) -> bool {
-        let folder = format!("{}/Elton Matic/", self.songs_dir);
-        song.file.path.starts_with(&folder)
+    fn radio_excluded(&self, song: &Song, excluded: &HashSet<[u8; 32]>, folder: &str) -> bool {
+        song.file.path.starts_with(folder)
             || song.file.sha256.is_some_and(|sha| excluded.contains(&sha))
     }
 
@@ -625,12 +624,13 @@ impl Index {
         r: f64,
     ) -> Option<&Song> {
         let excluded = self.radio_excluded_shas();
+        let folder = format!("{}/Elton Matic/", self.songs_dir);
         let mut seen: HashSet<[u8; 32]> = HashSet::new();
         let mut all: Vec<&Song> = Vec::new();
         for s in self.songs.iter().filter(|s| {
             s.play.is_some_and(|p| p.is_radio_ok())
                 && style.matches(s.style.as_deref())
-                && !self.radio_excluded(s, &excluded)
+                && !self.radio_excluded(s, &excluded, &folder)
                 && s.can_open(&mut local)
         }) {
             // one candidate per song: a copy already in the draw adds nothing
@@ -664,6 +664,7 @@ impl Index {
     /// time, not here.
     pub fn radio_styles(&self) -> Vec<Style> {
         let excluded = self.radio_excluded_shas();
+        let folder = format!("{}/Elton Matic/", self.songs_dir);
         Style::ALL
             .iter()
             .copied()
@@ -671,7 +672,7 @@ impl Index {
                 *s == Style::All
                     || self.songs.iter().any(|song| {
                         song.play.is_some_and(|p| p.is_radio_ok())
-                            && !self.radio_excluded(song, &excluded)
+                            && !self.radio_excluded(song, &excluded, &folder)
                             && s.matches(song.style.as_deref())
                     })
             })
