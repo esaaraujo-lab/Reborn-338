@@ -1,6 +1,6 @@
 {
- "versionCode": 21,
- "versionName": "2.0.16",
+ "versionCode": 22,
+ "versionName": "2.0.17",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Kits 808/909: tocar no nome/faixa de madeira abre a lista (o botão V fica fora do corte no retrato). / 808/909 kits: tapping the kit name/wood strip opens the list."
+ "notes": "Faixa de madeira dos kits com veio e bisel, no tom da borda. / Kit wood strip with grain and bevel, following the border tone."
 }
