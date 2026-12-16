@@ -1246,6 +1246,7 @@ impl App {
         self.master_bus = studio.master_bus;
         self.machine_strips = studio.machine_strips;
         self.voice_strips = studio.voice_strips;
+        self.master_rack = studio.master_rack;
         self.master_preset_name = studio.master_preset_name.clone();
         let skipped = studio_load.skipped;
         for (lane, wave) in studio_load.waves {
@@ -1523,6 +1524,7 @@ impl App {
             document::mbus_of(&self.master_bus, &self.master_preset_name),
             document::mstr_of(&self.machine_strips),
             document::vstr_of(&self.voice_strips),
+            document::mrck_of(&self.master_rack),
         );
         // the `.rbsx`'s OGEN chunk: only an `.rbsx` carries it (its GENERATE settings
         // and the lines the Reborn does not own yet); an `.rbs`/`.rbse` keeps the

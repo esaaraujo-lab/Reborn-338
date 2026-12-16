@@ -174,6 +174,8 @@ pub struct LivePaState {
     pub master: InstanceId,
     pub ratio: f32,
     pub master_gain: f32,
+    /// The one Master Rack preset on the sum: 0 off, 1..=7 factory.
+    pub rack_preset: u8,
 }
 
 impl Default for LivePaState {
@@ -184,6 +186,7 @@ impl Default for LivePaState {
             master: InstanceId::A,
             ratio: 1.0,
             master_gain: 1.0,
+            rack_preset: 0,
         }
     }
 }

@@ -636,6 +636,7 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         None,
         None,
         None,
+        None,
     );
     assert_eq!(song.rkit, base.rkit);
     let entries = &song.rack.as_ref().unwrap().entries;
@@ -666,6 +667,7 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         None,
         None,
         None,
+        None,
     );
     assert_eq!(
         song.rkit,
@@ -686,6 +688,7 @@ fn compose_writes_the_rack_and_keeps_a_divergent_kit_assignment() {
         &mod_name,
         &[],
         &[],
+        None,
         None,
         None,
         None,

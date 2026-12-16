@@ -26,6 +26,7 @@ pub mod dist;
 pub mod drums;
 pub mod frame;
 pub mod load;
+pub mod master_rack;
 pub mod mastering;
 pub mod pcf;
 pub mod process;

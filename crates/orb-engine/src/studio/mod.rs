@@ -116,6 +116,13 @@ pub struct Settings {
     pub machine_strips: crate::mastering::MachineStripSettings,
     #[serde(default)]
     pub voice_strips: crate::mastering::VoiceStripSettings,
+    /// The Master Rack front layer (Elton, 15/12/2026 22:01; concept
+    /// Danubio/deenbee, GPL-3.0): Trim/Sub Clean/EQ6/Stereo/Vinyl
+    /// before the existing BCSH and master bus — the carrier of the
+    /// `MRCK` chunk. Off by default, so an old song renders
+    /// byte-identically. The last field, after `voice_strips`.
+    #[serde(default)]
+    pub master_rack: crate::master_rack::MasterRackSettings,
 }
 
 impl Default for Settings {
@@ -143,6 +150,7 @@ impl Default for Settings {
             master_bus: crate::mastering::MasterBusSettings::default(),
             machine_strips: crate::mastering::MachineStripSettings::default(),
             voice_strips: crate::mastering::VoiceStripSettings::default(),
+            master_rack: crate::master_rack::MasterRackSettings::default(),
         }
     }
 }
@@ -188,6 +196,7 @@ impl Settings {
         self.master_bus.sanitize();
         self.machine_strips.sanitize();
         self.voice_strips.sanitize();
+        self.master_rack.sanitize();
         fn finite(v: f64, lo: f64, hi: f64) -> f64 {
             if v.is_finite() { v.clamp(lo, hi) } else { lo }
         }

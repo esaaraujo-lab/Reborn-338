@@ -1271,6 +1271,11 @@ pub struct Frame {
     /// The Master Rack's bitcrusher settings (best-of-three P0-7): the frame's
     /// carrier of the `BCSH` chunk. Off by default, so old songs render
     /// byte-identically.
+    /// The Master Rack front layer's settings (Elton, 15/12/2026
+    /// 22:01): the frame's carrier of the `MRCK` chunk. Off by
+    /// default, so old songs render byte-identically.
+    pub master_rack_settings: crate::master_rack::MasterRackSettings,
+    master_rack: crate::master_rack::MasterRack,
     pub bitcrush_settings: crate::bitcrush::BitcrushSettings,
     /// The bitcrusher's DSP state: the held samples, the hold phase, the high
     /// crush's crossover low-pass.
@@ -1542,6 +1547,8 @@ impl Frame {
             dedicated,
             dedicated_state,
             dedicated_pool,
+            master_rack_settings,
+            master_rack,
             bitcrush_settings,
             bitcrush,
             master_bus_settings,
@@ -1552,13 +1559,14 @@ impl Frame {
             voice_strips,
             ..
         } = self;
-        let (specs, crush, bus, machines, voices) = match studio.as_ref() {
+        let (specs, crush, bus, machines, voices, rack) = match studio.as_ref() {
             Some(studio) => (
                 studio.settings.dedicated.as_slice(),
                 studio.settings.bitcrush,
                 studio.settings.master_bus,
                 studio.settings.machine_strips,
                 studio.settings.voice_strips,
+                studio.settings.master_rack,
             ),
             None => (
                 &[][..],
@@ -1566,8 +1574,15 @@ impl Frame {
                 Default::default(),
                 Default::default(),
                 Default::default(),
+                Default::default(),
             ),
         };
+        if *master_rack_settings != rack {
+            if rack.enabled && !master_rack_settings.enabled {
+                master_rack.reset();
+            }
+            *master_rack_settings = rack;
+        }
         Self::dedicated_into(dedicated, dedicated_state, dedicated_pool, specs);
         if *bitcrush_settings != crush {
             if crush.enabled && !bitcrush_settings.enabled {
@@ -1618,6 +1633,18 @@ impl Frame {
     /// LED display (0.0 when the unit is off or has not run).
     pub fn crush_peak(&self) -> f32 {
         self.bitcrush.peak()
+    }
+
+    /// Set the Master Rack front layer's settings (a no-op when they
+    /// are the ones already set). A rack switched on starts clean.
+    pub fn set_master_rack(&mut self, settings: crate::master_rack::MasterRackSettings) {
+        if self.master_rack_settings == settings {
+            return;
+        }
+        if settings.enabled && !self.master_rack_settings.enabled {
+            self.master_rack.reset();
+        }
+        self.master_rack_settings = settings;
     }
 
     /// Set the mastering suite's master bus settings (a no-op when they are
@@ -1723,6 +1750,8 @@ impl Frame {
             dedicated_pool: (0..12)
                 .map(|_| crate::studio::DedicatedFxState::default())
                 .collect(),
+            master_rack_settings: Default::default(),
+            master_rack: Default::default(),
             bitcrush_settings: Default::default(),
             bitcrush: Default::default(),
             master_bus_settings: Default::default(),
@@ -2234,6 +2263,14 @@ impl Frame {
         self.state.master = st(m);
         for x in l.iter_mut().chain(r.iter_mut()) {
             *x = st(*x as f64 * m);
+        }
+        // The Master Rack front layer (Trim/Sub Clean/EQ6/Stereo/Vinyl,
+        // concept Danubio/deenbee): after the master gain, before the
+        // existing BCSH and master bus. Off by default, so old songs
+        // render byte-identically.
+        if self.master_rack_settings.enabled {
+            let settings = self.master_rack_settings;
+            self.master_rack.process(&settings, l, r);
         }
         // The Master Rack's bitcrusher (best-of-three P0-7): after the master
         // gain, before the meters, so the meters show what is heard. Off by

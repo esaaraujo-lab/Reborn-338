@@ -199,6 +199,7 @@ impl App {
         }
         let mut open = true;
         let mut bc = self.bitcrush;
+        let mut mr = self.master_rack;
         let mut mb = self.master_bus;
         let mut ms = self.machine_strips;
         let mut vs = self.voice_strips;
@@ -226,6 +227,89 @@ impl App {
                     .auto_shrink([true, true])
                     .max_height((screen.height() - 2.0 * DIALOG_MARGIN - 50.0).max(60.0))
                     .show(ui, |ui| {
+                        // Master Rack front layer (Elton, 15/12/2026
+                        // 22:01; concept Danubio/deenbee, GPL-3.0):
+                        // Trim/Sub Clean/EQ6/Stereo/Vinyl before the
+                        // BCSH below and the master bus. His factory
+                        // presets apply rack + bus together; the EQ
+                        // and vinyl presets replace only their unit.
+                        ui.heading("Master Rack");
+                        ui.checkbox(&mut mr.enabled, "Ligado");
+                        ui.horizontal(|ui| {
+                            ui.label("Preset do rack (deenbee)");
+                            egui::ComboBox::from_id_salt("rack_preset")
+                                .selected_text("Escolher…")
+                                .show_ui(ui, |ui| {
+                                    for preset in orb_engine::master_rack::factory_presets() {
+                                        if ui
+                                            .selectable_label(false, preset.name)
+                                            .on_hover_text(preset.description)
+                                            .clicked()
+                                        {
+                                            mr = preset.rack;
+                                            mb = preset.bus;
+                                            self.master_preset_name.clear();
+                                        }
+                                    }
+                                });
+                        });
+                        ui.add(
+                            egui::Slider::new(&mut mr.trim_db, -24.0..=24.0)
+                                .text("TRIM")
+                                .custom_formatter(|v, _| db(v)),
+                        );
+                        ui.checkbox(&mut mr.sub_clean.enabled, "Sub Clean (24 dB/oit)");
+                        ui.add(
+                            egui::Slider::new(&mut mr.sub_clean.cutoff_hz, 20.0..=40.0)
+                                .text("SUB CLEAN")
+                                .custom_formatter(|v, _| format!("{v:.0} Hz")),
+                        );
+                        ui.horizontal(|ui| {
+                            ui.label("Preset de EQ");
+                            egui::ComboBox::from_id_salt("rack_eq_preset")
+                                .selected_text("Escolher…")
+                                .show_ui(ui, |ui| {
+                                    for preset in orb_engine::master_rack::eq_presets() {
+                                        if ui
+                                            .selectable_label(false, preset.name)
+                                            .on_hover_text(preset.description)
+                                            .clicked()
+                                        {
+                                            mr.eq = preset.eq;
+                                            mr.enabled = true;
+                                        }
+                                    }
+                                });
+                        });
+                        ui.checkbox(&mut mr.stereo.enabled, "Estéreo (largura + grave mono)");
+                        ui.add(
+                            egui::Slider::new(&mut mr.stereo.width, 0.0..=2.0)
+                                .text("LARGURA")
+                                .custom_formatter(|v, _| percent(v)),
+                        );
+                        ui.add(
+                            egui::Slider::new(&mut mr.stereo.bass_mono_freq, 60.0..=150.0)
+                                .text("GRAVE MONO")
+                                .custom_formatter(|v, _| format!("{v:.0} Hz")),
+                        );
+                        ui.checkbox(&mut mr.vinyl.enabled, "Vinil");
+                        ui.horizontal(|ui| {
+                            ui.label("Preset de vinil");
+                            egui::ComboBox::from_id_salt("rack_vinyl_preset")
+                                .selected_text("Escolher…")
+                                .show_ui(ui, |ui| {
+                                    for preset in orb_engine::master_rack::vinyl_presets() {
+                                        if ui
+                                            .selectable_label(false, preset.name)
+                                            .on_hover_text(preset.description)
+                                            .clicked()
+                                        {
+                                            mr.vinyl = preset.vinyl;
+                                            mr.enabled = true;
+                                        }
+                                    }
+                                });
+                        });
                         // Bitcrusher (best-of-three P0-7)
                         ui.heading("Bitcrusher");
                         ui.checkbox(&mut bc.enabled, "On");
@@ -604,6 +688,12 @@ impl App {
             });
         if !open {
             self.master_open = false;
+        }
+        if mr != self.master_rack {
+            mr.sanitize();
+            self.master_rack = mr;
+            self.doc.modified = true;
+            self.studio_start();
         }
         if bc != self.bitcrush {
             bc.sanitize();

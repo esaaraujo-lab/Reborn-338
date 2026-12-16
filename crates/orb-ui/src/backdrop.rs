@@ -56,28 +56,8 @@ pub fn paint(ui: &Ui, avail: Rect, view: &View, size: Vec2, desk: crate::setting
     // The tile only where the desk shows, and at one pixel per point whatever the density: its
     // noise is the start's most expensive raster (about 200 ms at 2x on an M-series Mac), and
     // a soft speckle at a tenth of opacity on a dark desk does not need more.
-    use crate::settings::DeskTexture as D;
-    if (wide || tall) && matches!(desk, D::Brushed | D::Carbon | D::Dots) {
-        pattern(ui, avail, desk);
-    }
-    if let Some(part) =
-        art::part("desk_tile").filter(|_| (wide || tall) && matches!(desk, D::Fine | D::Coarse))
-    {
-        let px = if desk == D::Coarse { TILE * 2.0 } else { TILE };
-        let tex = part_texture(
-            ui.ctx(),
-            part.uri,
-            part.svg,
-            Vec2::splat(px),
-            Vec2::splat(TILE),
-            TextureOptions::LINEAR_REPEAT,
-        );
-        if let Some(tex) = tex {
-            let mut m = Mesh::with_texture(tex.id);
-            let uv = Rect::from_min_max(Pos2::ZERO, (avail.size() / px).to_pos2());
-            m.add_rect_with_uv(avail, uv, Color32::WHITE);
-            painter.add(Shape::mesh(m));
-        }
+    if wide || tall {
+        paint_pattern(ui, avail, desk);
     }
     painter.add(Shape::mesh(vignette(avail)));
     let mut shadow = Mesh::default();
@@ -220,6 +200,35 @@ mod tests {
         assert_eq!(TILE, orb_ui_art::parts::DESK_TILE);
         let p = art::part("desk_tile").unwrap();
         assert_eq!((p.w, p.h, p.bleed), (TILE, TILE, 0.0));
+    }
+}
+
+/// The desk texture pattern over `avail` (the finish axis, concept
+/// Danubio/deenbee; no Houndstooth, Elton 15/12/2026): the tile for
+/// Fine/Coarse, procedural shapes for Brushed/Carbon/Dots, nothing
+/// for Clean. Shared by the standalone desk and the Live PA desk.
+pub fn paint_pattern(ui: &Ui, avail: Rect, desk: crate::settings::DeskTexture) {
+    use crate::settings::DeskTexture as D;
+    if matches!(desk, D::Brushed | D::Carbon | D::Dots) {
+        pattern(ui, avail, desk);
+        return;
+    }
+    if let Some(part) = art::part("desk_tile").filter(|_| matches!(desk, D::Fine | D::Coarse)) {
+        let px = if desk == D::Coarse { TILE * 2.0 } else { TILE };
+        let tex = part_texture(
+            ui.ctx(),
+            part.uri,
+            part.svg,
+            Vec2::splat(px),
+            Vec2::splat(TILE),
+            TextureOptions::LINEAR_REPEAT,
+        );
+        if let Some(tex) = tex {
+            let mut m = Mesh::with_texture(tex.id);
+            let uv = Rect::from_min_max(Pos2::ZERO, (avail.size() / px).to_pos2());
+            m.add_rect_with_uv(avail, uv, Color32::WHITE);
+            ui.painter().add(Shape::mesh(m));
+        }
     }
 }
 
