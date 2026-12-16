@@ -1,0 +1,10 @@
+[package]
+name = "orb-dw303"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "DW-303 circuit-modeled TB-303 voice (mo0kid, GPL-3.0), vendored; own crate so release builds can optimize it even where orb-engine builds unoptimized"
+
+[dependencies]
+libm = "=0.2.16"
