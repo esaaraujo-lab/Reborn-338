@@ -1243,11 +1243,63 @@ thread_local! {
     static RUNNER: RefCell<Option<eframe::WebRunner>> = const { RefCell::new(None) };
 }
 
+/// Internal Live PA (web): lend this page's one output to Live PA — same
+/// context/worklet, second node for instance B. The studio is suspended
+/// (not polling its transport) while Live PA runs.
+#[cfg(feature = "app")]
+pub fn take_live_audio() -> Result<
+    (
+        Box<dyn orb_player::remote::Transport>,
+        Box<dyn orb_player::remote::Transport>,
+        orb_player::web::WebOutput,
+    ),
+    String,
+> {
+    let mut out = OUTPUT
+        .with_borrow_mut(|o| o.take())
+        .ok_or_else(|| "saída de áudio da página não está pronta".to_string())?;
+    if let Err(e) = out.live_enter(&orb_player::live_mix::LiveMix {
+        xfade: 0.5,
+        ..orb_player::live_mix::LiveMix::default()
+    }) {
+        OUTPUT.with_borrow_mut(|o| *o = Some(out));
+        return Err(format!("saída de áudio: {e:?}"));
+    }
+    let a = Box::new(out.transport()) as Box<dyn orb_player::remote::Transport>;
+    let Some(b) = out.dj_transport() else {
+        out.dj_exit();
+        OUTPUT.with_borrow_mut(|o| *o = Some(out));
+        return Err("a segunda instância não tem saída de áudio".to_string());
+    };
+    Ok((a, Box::new(b), out))
+}
+
+/// Back to the studio: second node out, instance A full, output home.
+#[cfg(feature = "app")]
+pub fn restore_live_audio(mut out: orb_player::web::WebOutput) {
+    out.dj_exit();
+    OUTPUT.with_borrow_mut(|o| *o = Some(out));
+}
+
 /// Starts the page: the panel on `canvas`, the audio with the worklet module at `worklet_url`
 /// (relative to the page, so any sub-path works). The page's query `?debug-panic` panics in the
 /// first frame on purpose (the error banner's test, as the native `--debug-panic-window`).
 #[cfg(feature = "app")]
 pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Result<(), JsValue> {
+    start_wrapped(canvas, worklet_url, |app| Box::new(app)).await
+}
+
+/// Like [`start`], but the page's host wraps the studio app (orb-host:
+/// internal Live PA in this same page/process, Elton 16/12).
+#[cfg(feature = "app")]
+pub async fn start_wrapped<F>(
+    canvas: web_sys::HtmlCanvasElement,
+    worklet_url: &str,
+    wrap: F,
+) -> Result<(), JsValue>
+where
+    F: FnOnce(crate::app::App) -> Box<dyn eframe::App> + 'static,
+{
     use std::sync::Arc;
 
     let runner = eframe::WebRunner::new();
@@ -1386,7 +1438,7 @@ pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Res
                 {
                     app.github_form = form;
                 }
-                Ok(Box::new(app))
+                Ok(wrap(app))
             }),
         )
         .await?;

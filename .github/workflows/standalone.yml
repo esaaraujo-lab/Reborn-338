@@ -121,9 +121,9 @@ jobs:
             export XWIN_ACCEPT_LICENSE=1
             export VCINSTALLDIR=/xwin
             export CL=-Wno-incompatible-pointer-types
-            cargo xwin build --release --locked --target "${{ matrix.target }}" -p orb-ui --features rack-modular,skin-nova,fx-dedicado,vst-host --bin OpenRB-338
+            cargo xwin build --release --locked --target "${{ matrix.target }}" -p orb-host --features rack-modular,skin-nova,fx-dedicado,vst-host --bin OpenRB-338
           else
-            cargo build --release --locked --target "${{ matrix.target }}" -p orb-ui --features rack-modular,skin-nova,fx-dedicado,vst-host --bin OpenRB-338
+            cargo build --release --locked --target "${{ matrix.target }}" -p orb-host --features rack-modular,skin-nova,fx-dedicado,vst-host --bin OpenRB-338
           fi
       - name: Package (experimental)
         env:

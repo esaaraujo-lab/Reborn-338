@@ -29,7 +29,7 @@
 //!   original) and the keyboard mode (Ctrl/Cmd+F, Ctrl/Cmd+G; docs/ui_spec.md section 10).
 //! - **Master Rack**: the Master Rack's window and its factory presets, in the bar itself
 //!   (deenbee's layout; Elton, 16/12/2026 — buried in Options he never found it).
-//! - **Live PA** (never in a plugin's editor): opens the Live PA — the sibling `live` binary
+//! - **Live PA** (never in a plugin's editor): opens the internal Live PA
 //!   natively, the `live/` page on the web.
 
 use std::path::{Path, PathBuf};
@@ -125,7 +125,7 @@ pub enum Cmd {
     /// index in `MasterBusSettings::PRESETS`, listed before his rack presets
     /// (Elton, 16/12/2026: ours first).
     MasterGenrePreset(usize),
-    /// Live PA > Abrir Live PA (never in a plugin's editor): the sibling
+    /// Live PA > Abrir Live PA (never in a plugin's editor): internal,
     /// `live` binary natively; on the web `menu_bar` opens `live/` instead
     /// (`command` has no context to open a URL with).
     OpenLivePa,
@@ -510,8 +510,7 @@ fn resolve_kit_off_ui(
     let pick = candidates
         .iter()
         .find(|p| {
-            preferred.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
-                && mods::playable(p)
+            preferred.is_some_and(|f| p.file_name().is_some_and(|n| n == f)) && mods::playable(p)
         })
         .or_else(|| candidates.iter().find(|p| mods::playable(p)));
     if let Some(path) = pick {
@@ -2317,15 +2316,13 @@ impl App {
         // (settings, `ORB_MOD_DIR` or the implicit `Mods`), then the
         // download folder. The worker resolving a narrower set than
         // the catalog lists is how a listed kit never loaded on Mac.
-        let candidates: [Vec<PathBuf>; 2] = std::array::from_fn(|m| {
-            match &self.mod_list {
-                Some(Ok(list)) => list
-                    .iter()
-                    .find(|e| mods::names_match(&e.name, &names[m]))
-                    .map(|e| e.paths())
-                    .unwrap_or_default(),
-                _ => Vec::new(),
-            }
+        let candidates: [Vec<PathBuf>; 2] = std::array::from_fn(|m| match &self.mod_list {
+            Some(Ok(list)) => list
+                .iter()
+                .find(|e| mods::names_match(&e.name, &names[m]))
+                .map(|e| e.paths())
+                .unwrap_or_default(),
+            _ => Vec::new(),
         });
         let mut dirs: Vec<PathBuf> = Vec::new();
         if let Ok(Some(dir)) = self.mod_opts().mod_dir() {
@@ -2561,81 +2558,11 @@ impl App {
 
     // ---- commands -----------------------------------------------------------------------
 
-    /// Live PA > Abrir Live PA: natively the Live PA binary beside this
-    /// executable (`live`, `live.exe`, `Live PA`, `Live PA.exe` — the first
-    /// that is there) is spawned detached; on macOS the separate
-    /// `Live PA.app` bundle `package-dmg.sh` ships beside the main app is
-    /// tried too (`../../Live PA.app/Contents/MacOS/live` and, from the
-    /// executable's `Contents/MacOS` folder, `../../../Live PA.app/...`).
-    /// A missing binary or a failed spawn is the error banner, never
-    /// silence. On the web this is not
-    /// reached from the menu (`menu_bar` opens `live/` with its context);
-    /// any other caller gets the banner saying where it lives.
+    /// Live PA > Abrir Live PA: internal, in this same window/process on
+    /// desktop, Android and web. The host switches to Live PA; no sibling
+    /// binary, no /system/bin lookup, no other page (Elton, 16/12).
     fn open_live_pa(&mut self) {
-        let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
-        #[cfg(target_arch = "wasm32")]
-        {
-            self.fail(if pt {
-                "O Live PA da web fica em live/, ao lado desta página."
-            } else {
-                "The web Live PA lives at live/, beside this page."
-            });
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let dir = std::env::current_exe()
-                .ok()
-                .and_then(|exe| exe.parent().map(Path::to_path_buf));
-            // macOS: `package-dmg.sh` ships Live PA as its own bundle beside
-            // the main app, so also look inside that sibling bundle. The
-            // executable sits in `<main>.app/Contents/MacOS`, making the
-            // sibling `../../../Live PA.app/...` from its folder;
-            // `../../Live PA.app/...` is tried as well.
-            let bundle: &[&str] = if cfg!(target_os = "macos") {
-                &[
-                    "../../../Live PA.app/Contents/MacOS/live",
-                    "../../Live PA.app/Contents/MacOS/live",
-                ]
-            } else {
-                &[]
-            };
-            let found = dir.as_ref().and_then(|dir| {
-                ["live", "live.exe", "Live PA", "Live PA.exe"]
-                    .iter()
-                    .copied()
-                    .chain(bundle.iter().copied())
-                    .map(|name| dir.join(name))
-                    .find(|path| path.is_file())
-            });
-            match found {
-                Some(path) => match std::process::Command::new(&path).spawn() {
-                    Ok(_) => {
-                        self.status = Some(if pt {
-                            "Live PA aberto.".into()
-                        } else {
-                            "Live PA opened.".into()
-                        });
-                    }
-                    Err(e) => self.fail(if pt {
-                        format!("Não consegui abrir o Live PA ({}): {e}", path.display())
-                    } else {
-                        format!("Could not open Live PA ({}): {e}", path.display())
-                    }),
-                },
-                None => self.fail(match (&dir, pt) {
-                    (Some(dir), true) => format!(
-                        "Não achei o Live PA (live) ao lado do Reborn 338 em {}.",
-                        dir.display()
-                    ),
-                    (Some(dir), false) => format!(
-                        "Live PA (live) not found beside Reborn 338 in {}.",
-                        dir.display()
-                    ),
-                    (None, true) => "Não achei o Live PA (live) ao lado do Reborn 338.".into(),
-                    (None, false) => "Live PA (live) not found beside Reborn 338.".into(),
-                }),
-            }
-        }
+        self.live_pa_requested = true;
     }
 
     /// Runs a menu command.
@@ -3723,12 +3650,6 @@ impl App {
                 ui.ctx()
                     .send_viewport_cmd(egui::ViewportCommand::RequestPaste);
             }
-            // the web's Live PA is the `live/` page beside this one: only
-            // here is there a context to open it with (`command` has none)
-            #[cfg(target_arch = "wasm32")]
-            Some(Cmd::OpenLivePa) => {
-                ui.ctx().open_url(egui::OpenUrl::new_tab("live/"));
-            }
             Some(c) => {
                 self.command(c);
                 // the panel shows the change in the next frame, also with no audio stream
@@ -4305,7 +4226,7 @@ impl App {
             });
         });
         // Live PA inside the Reborn (Elton, 16/12/2026), never in a
-        // plugin's editor: the sibling `live` binary, or `live/` on the web.
+        // plugin's editor: internal switch, same window/process.
         if !plugin {
             ui.menu_button("Live PA", |ui| {
                 if item(ui, if pt { "Abrir Live PA" } else { "Open Live PA" }, None) {

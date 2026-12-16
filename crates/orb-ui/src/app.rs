@@ -393,6 +393,9 @@ pub struct App {
     /// Whether the window draws the menu bar (the window of OpenRB-338 does; the headless tests
     /// of the panel at 1:1 do not).
     pub menu: bool,
+    /// Menu Live PA > Abrir: host switches same window/process to internal
+    /// Live PA. Never spawn sibling binary/page (Elton, 16/12: /system/bin).
+    pub live_pa_requested: bool,
     pub(crate) prompt: Option<Then>,
     /// The question of Edit > Initialize Song from Pattern Mode is open
     /// ([`App::init_song_ui`]).
@@ -704,6 +707,7 @@ impl App {
             edit_items: Vec::new(),
             key_mode: KeyMode::default(),
             menu: false,
+            live_pa_requested: false,
             prompt: None,
             confirm_init: false,
             prompt_rect: None,
@@ -2172,6 +2176,49 @@ impl App {
 }
 
 #[cfg(feature = "app")]
+impl App {
+    pub fn take_live_pa_request(&mut self) -> bool {
+        std::mem::take(&mut self.live_pa_requested)
+    }
+
+    /// Switching to the internal Live PA: stop this side and release its
+    /// MIDI ports so Live PA can open the same controller. Returns whether
+    /// MIDI was on, for [`App::resume_from_live_pa`].
+    pub fn suspend_for_live_pa(&mut self) -> bool {
+        self.panel.transport.playing = false;
+        if let Some(link) = &mut self.link {
+            link.send([orb_player::Command::Stop]);
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if let Some(c) = &mut self.audio {
+                c.suspend();
+            }
+            self.midi.take().is_some()
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            false
+        }
+    }
+
+    pub fn resume_from_live_pa(&mut self, restore_midi: bool) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(c) = &mut self.audio {
+            let events = c.resume();
+            self.audio_events(events);
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if restore_midi && self.midi.is_none() && !self.is_plugin() {
+            let mut midi = crate::midi::MidiRuntime::new();
+            midi.configure(&self.settings.midi);
+            self.midi = Some(midi);
+        }
+        #[cfg(target_arch = "wasm32")]
+        let _ = restore_midi;
+    }
+}
+
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         egui_extras::install_image_loaders(ui.ctx());

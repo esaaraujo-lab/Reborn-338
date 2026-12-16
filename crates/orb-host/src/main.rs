@@ -410,7 +410,7 @@ fn main() -> eframe::Result {
             if play {
                 app.panel.press("transport.play", 0.0);
             }
-            Ok(Box::new(app) as Box<dyn eframe::App>)
+            Ok(Box::new(orb_host::HostApp::new(app)) as Box<dyn eframe::App>)
         }))));
 
     let renderers = renderers(std::env::var("ORB_RENDERER").ok().as_deref()).unwrap_or_else(|w| {
@@ -583,6 +583,7 @@ fn start_error_text(failed: &[(Renderer, eframe::Error)]) -> String {
 fn report_start_error(failed: &[(Renderer, eframe::Error)]) {
     let text = start_error_text(failed);
     eprintln!("{text}");
+    #[cfg(not(target_os = "android"))]
     if !orb_ui::crash::no_dialog() {
         let _ = rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)

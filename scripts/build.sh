@@ -45,7 +45,7 @@ profile=dist
 # MIDI Clock Sync, MIDI Learn, the BCD map). It links the same eframe/cpal/midir stack as
 # OpenRB-338, so no new system library: Linux needs libasound2-dev (midir's ALSA, already
 # installed by release.yml), Windows needs nothing extra (WinMM), macOS nothing extra.
-cargo_args=(--profile "$profile" --locked --target "$target" -p orb-cli -p orb-play -p orb-ui -p orb-live -p orb-plugin)
+cargo_args=(--profile "$profile" --locked --target "$target" -p orb-cli -p orb-play -p orb-host -p orb-live -p orb-plugin)
 target_dir=${CARGO_TARGET_DIR:-$root/target}
 
 build_docker() {

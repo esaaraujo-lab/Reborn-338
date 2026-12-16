@@ -175,6 +175,9 @@ pub fn song_dedupe_key(song: &CatalogSong) -> (String, i64) {
 }
 
 pub struct LiveApp {
+    /// Internal host: "← Reborn" in the top strip asks the host to switch
+    /// this same window/process back to the studio (Elton, 16/12).
+    pub return_requested: bool,
     perf: PerfMode,
     /// Desk texture of the Live desk (finish axis, concept
     /// Danubio/deenbee; no houndstooth).
@@ -241,14 +244,22 @@ pub struct LiveApp {
 
 impl LiveApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        Self::new_with_ctx(&cc.egui_ctx)
+    }
+
+    pub fn apply_theme(ctx: &egui::Context) {
         // No black mode (Elton, 11/12 23:29): light chrome in the Classic
         // panel's cream over the background window (the desk).
-        cc.egui_ctx.set_theme(egui::Theme::Light);
+        ctx.set_theme(egui::Theme::Light);
         let mut visuals = egui::Visuals::light();
         visuals.panel_fill = egui::Color32::from_rgb(0xe8, 0xe2, 0xd4);
         visuals.window_fill = egui::Color32::from_rgb(0xf2, 0xee, 0xe2);
         visuals.extreme_bg_color = egui::Color32::from_rgb(0xff, 0xfc, 0xf4);
-        cc.egui_ctx.set_visuals(visuals);
+        ctx.set_visuals(visuals);
+    }
+
+    pub fn new_with_ctx(ctx: &egui::Context) -> Self {
+        Self::apply_theme(ctx);
         #[allow(unused_mut)]
         let mut perf = PerfMode::new();
         perf.enable_kit_library();
@@ -297,6 +308,7 @@ impl LiveApp {
             let _ = catalog_tx.send(r);
         });
         Self {
+            return_requested: false,
             perf,
             desk,
             #[cfg(not(target_arch = "wasm32"))]
@@ -345,6 +357,44 @@ impl LiveApp {
             test_parser: orb_player::midi::Parser::default(),
             #[cfg(not(target_arch = "wasm32"))]
             library: orb_ui::controller_library::LibraryList::default(),
+        }
+    }
+
+    pub fn report_error(&mut self, message: String) {
+        self.fail(message);
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub fn take_web_output(&mut self) -> Option<orb_player::web::WebOutput> {
+        self.perf.take_output()
+    }
+
+    pub fn take_return_request(&mut self) -> bool {
+        std::mem::take(&mut self.return_requested)
+    }
+
+    /// Host switch back to the studio: stop both instances, release audio
+    /// and MIDI ports. Songs/settings stay in memory for resume.
+    pub fn suspend(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if self.rec.is_some() {
+                self.toggle_rec();
+            }
+            self.persist();
+            self.midi = orb_live_pa::midi::MidiIo::new();
+        }
+        self.perf.leave();
+    }
+
+    /// Host switch into Live PA again after [`LiveApp::suspend`].
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn resume(&mut self) {
+        if let Err(e) = self.perf.enter(Some(builtin_samples())) {
+            self.fail(e);
+        }
+        if let Some(w) = self.perf.enter_warning.take() {
+            self.fail(w);
         }
     }
 
@@ -653,6 +703,12 @@ impl LiveApp {
         ui.spacing_mut().item_spacing.x = 4.0;
         ui.spacing_mut().button_padding = egui::vec2(4.0, 4.0);
         ui.horizontal(|ui| {
+            if ui
+                .add_sized([76.0, PHONE_TARGET], egui::Button::new("← Reborn"))
+                .clicked()
+            {
+                self.return_requested = true;
+            }
             let bpm = self.perf.master_tempo_milli() as f32 / 1000.0;
             ui.label(
                 RichText::new(format!("{bpm:.0} BPM"))
@@ -924,6 +980,9 @@ impl LiveApp {
         ui.spacing_mut().item_spacing.x = 6.0;
         ui.spacing_mut().slider_width = if width < 1050.0 { 72.0 } else { 110.0 };
         ui.horizontal(|ui| {
+            if ui.button("← Reborn").clicked() {
+                self.return_requested = true;
+            }
             ui.label(RichText::new("Live PA").size(16.0).strong());
             ui.separator();
             let master = self.perf.master();
@@ -1347,7 +1406,27 @@ impl LiveApp {
         self.persist();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(target_os = "android")]
+    fn load_lane_dialog(&mut self, _id: InstanceId, _lane: usize) {
+        self.status = Some("707: carregue o sample pelo Reborn (LOAD) ou pela coleção".into());
+    }
+
+    #[cfg(target_os = "android")]
+    fn open_file_dialog(&mut self, _id: InstanceId) {
+        self.status = Some("Use Arquivo > Abrir da coleção…".into());
+    }
+
+    #[cfg(target_os = "android")]
+    fn export_map_file(&mut self, _device: &str) {
+        self.status = Some("Exportar mapa: use o desktop".into());
+    }
+
+    #[cfg(target_os = "android")]
+    fn import_map_file(&mut self) {
+        self.status = Some("Importar mapa: use o desktop".into());
+    }
+
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
     fn load_lane_dialog(&mut self, id: InstanceId, lane: usize) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter(
@@ -1489,7 +1568,7 @@ impl LiveApp {
 
     /// Arquivo > Abrir arquivo .rbs… (native): the standalone's File >
     /// Open gesture for this instance.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
     fn open_file_dialog(&mut self, id: InstanceId) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("Música ReBirth", &["rbs"])
@@ -1613,7 +1692,7 @@ impl LiveApp {
         self.library.ui(ui);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
     fn export_map_file(&mut self, device: &str) {
         let bindings: Vec<_> = self
             .perf
@@ -1643,7 +1722,7 @@ impl LiveApp {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
     fn import_map_file(&mut self) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("Mapa MIDI do Reborn", &["rebornmap"])

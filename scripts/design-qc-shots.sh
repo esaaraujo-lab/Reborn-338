@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 BIN="${1:-target/debug/OpenRB-338}"
 OUT="${2:-/tmp/design-qc-shots}"
 if [ ! -x "$BIN" ]; then
-    echo "design-qc-shots: binário não achado: $BIN (compile: cargo build -p orb-ui)" >&2
+    echo "design-qc-shots: binário não achado: $BIN (compile: cargo build -p orb-host)" >&2
     exit 2
 fi
 if [ -z "${DISPLAY:-}" ] && ! command -v xvfb-run >/dev/null 2>&1; then
