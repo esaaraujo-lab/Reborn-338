@@ -242,6 +242,10 @@ pub struct App {
     pub master_bus: orb_engine::mastering::MasterBusSettings,
     pub machine_strips: orb_engine::mastering::MachineStripSettings,
     pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    /// The Master Rack front layer of the session (MRCK chunk), off
+    /// by default: Trim/Sub Clean/EQ6/Stereo/Vinyl before the BCSH
+    /// and the master bus (concept Danubio/deenbee, GPL-3.0).
+    pub master_rack: orb_engine::master_rack::MasterRackSettings,
     /// The online library preset the master bus came from (saved in the
     /// MBUS chunk's name); empty otherwise.
     pub master_preset_name: String,
@@ -617,6 +621,7 @@ impl App {
             master_bus: Default::default(),
             machine_strips: Default::default(),
             voice_strips: Default::default(),
+            master_rack: Default::default(),
             master_preset_name: String::new(),
             generate_open: None,
             #[cfg(feature = "rack-modular")]
@@ -2095,6 +2100,7 @@ impl App {
             master_bus: self.master_bus,
             machine_strips: self.machine_strips,
             voice_strips: self.voice_strips,
+            master_rack: self.master_rack,
             master_preset_name: self.master_preset_name.clone(),
             #[cfg(feature = "rack-modular")]
             dedicated_fx: self.dedicated_fx.clone(),

@@ -26,6 +26,10 @@ pub struct LiveConfig {
     pub master: usize,
     pub focus: usize,
     pub clock_enabled: bool,
+    /// Desk texture name (finish axis, no houndstooth) and the one
+    /// Master Rack preset on the sum (0 off, 1..=7 factory).
+    pub desk: String,
+    pub rack_preset: u8,
 }
 
 impl Default for LiveConfig {
@@ -37,6 +41,8 @@ impl Default for LiveConfig {
             master: 0,
             focus: 0,
             clock_enabled: true,
+            desk: "fine".to_string(),
+            rack_preset: 0,
         }
     }
 }
@@ -113,6 +119,16 @@ impl LiveConfig {
         cfg.master = v.get("master").and_then(Value::as_u64).unwrap_or(0).min(1) as usize;
         cfg.focus = v.get("focus").and_then(Value::as_u64).unwrap_or(0).min(1) as usize;
         cfg.clock_enabled = v.get("clock").and_then(Value::as_bool).unwrap_or(true);
+        cfg.desk = v
+            .get("desk")
+            .and_then(Value::as_str)
+            .unwrap_or("fine")
+            .to_string();
+        cfg.rack_preset = v
+            .get("rack_preset")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
+            .min(7) as u8;
         cfg
     }
 
@@ -202,6 +218,8 @@ impl LiveConfig {
             "master": self.master,
             "focus": self.focus,
             "clock": self.clock_enabled,
+            "desk": self.desk,
+            "rack_preset": self.rack_preset,
         });
         serde_json::to_string_pretty(&v).unwrap_or_default()
     }

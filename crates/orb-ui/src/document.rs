@@ -385,6 +385,32 @@ pub fn bitcrush_of(chunk: Option<&rbs::Bcsh>) -> orb_engine::bitcrush::BitcrushS
     }
 }
 
+/// The `MRCK` chunk of the Master Rack front layer's settings: `None`
+/// when the rack is off with its defaults, so a song without a rack
+/// writes no new chunk and stays byte-identical.
+pub fn mrck_of(settings: &orb_engine::master_rack::MasterRackSettings) -> Option<rbs::Mrck> {
+    if *settings == orb_engine::master_rack::MasterRackSettings::default() {
+        return None;
+    }
+    Some(rbs::Mrck {
+        json: serde_json::to_string(settings).unwrap_or_default(),
+    })
+}
+
+/// The Master Rack front layer's settings of a song's `MRCK` chunk:
+/// the defaults (rack off) when the song has none or its body does
+/// not parse; fields a newer writer added are ignored, missing ones
+/// default.
+pub fn master_rack_of(chunk: Option<&rbs::Mrck>) -> orb_engine::master_rack::MasterRackSettings {
+    let Some(c) = chunk else {
+        return orb_engine::master_rack::MasterRackSettings::default();
+    };
+    let mut s: orb_engine::master_rack::MasterRackSettings =
+        serde_json::from_str(&c.json).unwrap_or_default();
+    s.sanitize();
+    s
+}
+
 /// The `MBUS` chunk of the mastering suite's master bus settings: `None`
 /// when the bus is off with its defaults, so a song without a master bus
 /// writes no new chunk and stays byte-identical.
@@ -621,6 +647,7 @@ pub fn standard_rbs(song: &rbs::Song) -> rbs::Song {
     song.mbus = None;
     song.mstr = None;
     song.vstr = None;
+    song.mrck = None;
     song.unknown.retain(|u| u.tag != crate::rbsx::TAG);
     song
 }
@@ -647,9 +674,11 @@ pub fn compose(
     mbus: Option<rbs::Mbus>,
     mstr: Option<rbs::Mstr>,
     vstr: Option<rbs::Vstr>,
+    mrck: Option<rbs::Mrck>,
 ) -> rbs::Song {
     compose_inner(
-        base, panel, link, mod_name, modules, dedicated, rgen, smpl, bcsh, mbus, mstr, vstr, None,
+        base, panel, link, mod_name, modules, dedicated, rgen, smpl, bcsh, mbus, mstr, vstr, mrck,
+        None,
     )
 }
 
@@ -672,6 +701,7 @@ pub fn compose_rkit(
     mbus: Option<rbs::Mbus>,
     mstr: Option<rbs::Mstr>,
     vstr: Option<rbs::Vstr>,
+    mrck: Option<rbs::Mrck>,
 ) -> rbs::Song {
     compose_inner(
         base,
@@ -686,6 +716,7 @@ pub fn compose_rkit(
         mbus,
         mstr,
         vstr,
+        mrck,
         Some(rkit_of(kit_names)),
     )
 }
@@ -704,6 +735,7 @@ fn compose_inner(
     mbus: Option<rbs::Mbus>,
     mstr: Option<rbs::Mstr>,
     vstr: Option<rbs::Vstr>,
+    mrck: Option<rbs::Mrck>,
     rkit: Option<Option<rbs::Rkit>>,
 ) -> rbs::Song {
     let mut s = base.clone();
@@ -886,6 +918,9 @@ fn compose_inner(
     s.mbus = mbus;
     s.mstr = mstr;
     s.vstr = vstr;
+    // The Master Rack front layer rides in the `MRCK` chunk; a rack off
+    // with its defaults writes no chunk.
+    s.mrck = mrck;
     s.rkit = match rkit {
         Some(rkit) => rkit,
         None if mod_name == base.glob.mod_name => base.rkit.clone(),

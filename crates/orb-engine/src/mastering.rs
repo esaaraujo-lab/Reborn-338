@@ -1753,6 +1753,20 @@ impl MasterBus {
         }
     }
 
+    /// Interleaved stereo, any length (the Live PA sum): the same
+    /// per-sample chain as [`MasterBus::process`]. A no-op when off.
+    pub fn process_interleaved(&mut self, s: &MasterBusSettings, buf: &mut [f32]) {
+        if !s.enabled {
+            return;
+        }
+        self.apply(s);
+        for pair in buf.chunks_exact_mut(2) {
+            let (a, b) = self.sample(s, f64::from(pair[0]), f64::from(pair[1]));
+            pair[0] = st(a);
+            pair[1] = st(b);
+        }
+    }
+
     /// The meter's readings (for the snapshot and the Master Rack window).
     pub fn meter(&self) -> MasterMeter {
         self.meter.reading(self.glue.gr(), self.lim.gr())

@@ -18,6 +18,8 @@ pub struct StudioState {
     pub master_bus: orb_engine::mastering::MasterBusSettings,
     pub machine_strips: orb_engine::mastering::MachineStripSettings,
     pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    /// The Master Rack front layer (MRCK chunk), off by default.
+    pub master_rack: orb_engine::master_rack::MasterRackSettings,
     /// The online library preset the master bus came from (the MBUS
     /// chunk's name); empty for an embedded preset or a hand-built chain.
     pub master_preset_name: String,
@@ -50,6 +52,7 @@ impl StudioState {
         self.master_bus = crate::document::master_bus_of(source.mbus.as_ref());
         self.machine_strips = crate::document::machine_strips_of(source.mstr.as_ref());
         self.voice_strips = crate::document::voice_strips_of(source.vstr.as_ref());
+        self.master_rack = crate::document::master_rack_of(source.mrck.as_ref());
         self.master_preset_name = source
             .mbus
             .as_ref()
@@ -122,6 +125,7 @@ impl StudioState {
             master_bus: self.master_bus,
             machine_strips: self.machine_strips,
             voice_strips: self.voice_strips,
+            master_rack: self.master_rack,
             #[cfg(feature = "rack-modular")]
             dedicated: self.dedicated_specs(panel),
             ..orb_engine::studio::Settings::default()

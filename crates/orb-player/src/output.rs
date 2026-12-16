@@ -19,8 +19,8 @@ use std::time::Instant;
 
 use crate::devices;
 pub use crate::devices::Request;
-use crate::live_mix::{LiveMix, SharedLiveMix};
 use crate::eq::Eq3;
+use crate::live_mix::{LiveMix, SharedLiveMix};
 use crate::resample::Resample;
 use crate::{Audio, RATE};
 use cpal::traits::{DeviceTrait, StreamTrait};
@@ -597,6 +597,11 @@ pub struct Output {
     /// renders before the mix, so the tap hears them too.
     eq_a: Eq3,
     eq_b: Eq3,
+    /// The one Master Rack on the Live sum (rack front + master-bus
+    /// back of the chosen factory preset); off = never entered.
+    sum_rack: orb_engine::master_rack::MasterRack,
+    sum_bus: orb_engine::mastering::MasterBus,
+    sum_rack_preset: u8,
     channels: usize,
     /// The device's rate in Hz (44.1 kHz when there is no resampler): the
     /// second instance's resampler is built from it.
@@ -643,6 +648,9 @@ impl Output {
             record_tap: None,
             eq_a: Eq3::default(),
             eq_b: Eq3::default(),
+            sum_rack: orb_engine::master_rack::MasterRack::new(),
+            sum_bus: orb_engine::mastering::MasterBus::default(),
+            sum_rack_preset: 0,
             channels,
             rate,
             resampler,
@@ -769,6 +777,29 @@ impl Output {
                 // Mix in place: each output sample reads only its own index of both decks.
                 let mix = self.live_mix;
                 mix.mix_in_place(s, sb);
+            }
+            // The one Master Rack on the sum (Elton, 15/12/2026
+            // 22:02): after the mix (or the single instance), before
+            // the device and the Rec tap. Off (preset 0) the sum is
+            // bit-exact and this is not entered.
+            if self.live_mix.rack_preset != 0 {
+                if self.sum_rack_preset != self.live_mix.rack_preset {
+                    self.sum_rack.reset();
+                    self.sum_rack_preset = self.live_mix.rack_preset;
+                }
+                let presets = orb_engine::master_rack::factory_presets();
+                if let Some(preset) = presets.get(usize::from(self.live_mix.rack_preset - 1)) {
+                    let frames = s.len() / 2;
+                    self.sum_rack
+                        .process_interleaved(&preset.rack, &mut s[..2 * frames]);
+                    self.sum_bus
+                        .process_interleaved(&preset.bus, &mut s[..2 * frames]);
+                    // the tap hears the rack too (cue-less case: the
+                    // device buffer is the master mix)
+                    if has_b && !self.live_mix.split_cue {
+                        self.scratch_tap[..2 * frames].copy_from_slice(&s[..2 * frames]);
+                    }
+                }
             }
             // Live PA Rec: the mixed stereo frames go to the tap (44.1
             // kHz, interleaved); with two decks the cue-less mix in

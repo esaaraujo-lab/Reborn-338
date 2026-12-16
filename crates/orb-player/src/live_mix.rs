@@ -180,6 +180,12 @@ pub struct LiveMix {
     pub eq_a: [f32; 3],
     /// Deck B's 3-band EQ, low/mid/high as linear gains (1.0 is flat).
     pub eq_b: [f32; 3],
+    /// The one Master Rack on the sum (Elton, 15/12/2026 22:02): 0 =
+    /// off (bit-exact sum), 1..=7 = the factory rack preset index+1
+    /// (`orb_engine::master_rack::factory_presets`, rack + master
+    /// bus). Applied by the native callback after the mix; the web
+    /// gain graph ignores it, like the per-instance EQ.
+    pub rack_preset: u8,
 }
 
 impl Default for LiveMix {
@@ -193,6 +199,7 @@ impl Default for LiveMix {
             cue_side: None,
             eq_a: [1.0; 3],
             eq_b: [1.0; 3],
+            rack_preset: 0,
         }
     }
 }
@@ -298,6 +305,7 @@ pub struct SharedLiveMix {
     cue_side: std::sync::atomic::AtomicU8,
     eq_a: [std::sync::atomic::AtomicU32; 3],
     eq_b: [std::sync::atomic::AtomicU32; 3],
+    rack_preset: std::sync::atomic::AtomicU8,
     generation: std::sync::atomic::AtomicU64,
 }
 
@@ -327,6 +335,7 @@ impl SharedLiveMix {
             eq_b: mix
                 .eq_b
                 .map(|g| std::sync::atomic::AtomicU32::new(g.to_bits())),
+            rack_preset: std::sync::atomic::AtomicU8::new(mix.rack_preset),
             generation: std::sync::atomic::AtomicU64::new(0),
         }
     }
@@ -353,6 +362,7 @@ impl SharedLiveMix {
         for (slot, g) in self.eq_b.iter().zip(mix.eq_b) {
             slot.store(g.to_bits(), Release);
         }
+        self.rack_preset.store(mix.rack_preset, Release);
         self.generation
             .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
     }
@@ -386,6 +396,7 @@ impl SharedLiveMix {
             },
             eq_a,
             eq_b,
+            rack_preset: self.rack_preset.load(Acquire),
         };
         Some((mix, generation))
     }

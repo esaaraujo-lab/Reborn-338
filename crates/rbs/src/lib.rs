@@ -1452,6 +1452,38 @@ impl Bcsh {
     }
 }
 
+/// The fork's `MRCK` chunk: the Master Rack front layer's settings
+/// (Trim/Sub Clean/EQ6/Stereo/Vinyl; concept Danubio/deenbee,
+/// GPL-3.0) as a versioned JSON body (`u16` version = 1, then UTF-8
+/// JSON of the engine's settings, fields defaulted on read so a newer
+/// field never breaks an older reader). Absent, the rack is off, as a
+/// song without one loads. A parse failure keeps the chunk as an
+/// [`Unknown`], like the other fork chunks. Stock ReBirth ignores it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mrck {
+    pub json: String,
+}
+
+impl Mrck {
+    pub const VERSION: u16 = 1;
+    fn parse(c: &RawChunk) -> Result<Self, Error> {
+        let body = c.body;
+        if body.len() < 2 || u16::from_le_bytes(body[..2].try_into().unwrap()) != Self::VERSION {
+            return err("MRCK", c.start - 8, "unsupported version");
+        }
+        let Ok(json) = String::from_utf8(body[2..].to_vec()) else {
+            return err("MRCK", c.start - 8, "body is not UTF-8");
+        };
+        Ok(Mrck { json })
+    }
+    fn build(&self) -> Result<Vec<u8>, Error> {
+        let mut out = Vec::with_capacity(2 + self.json.len());
+        out.extend_from_slice(&Self::VERSION.to_le_bytes());
+        out.extend_from_slice(self.json.as_bytes());
+        Ok(out)
+    }
+}
+
 /// One channel strip's settings in the fork's `MSTR`/`VSTR` chunks (the
 /// mastering suite): the strip's settings as plain values. Body per strip:
 /// `u8` enabled (0/1), `u8` eq_bypass, `u8` comp_bypass, `u8` sat_bypass,
@@ -2535,6 +2567,9 @@ pub struct Song {
     /// The fork's `VSTR` chunk when present: the mastering suite's voice
     /// strips' settings.
     pub vstr: Option<Vstr>,
+    /// The fork's `MRCK` chunk when present: the Master Rack front
+    /// layer's settings.
+    pub mrck: Option<Mrck>,
     pub unknown: Vec<Unknown>,
 }
 
@@ -2642,6 +2677,7 @@ impl Song {
             mbus: None,
             mstr: None,
             vstr: None,
+            mrck: None,
             unknown: Vec::new(),
         }
     }
@@ -2662,7 +2698,7 @@ impl Song {
         let (mut head, mut glob, mut usri, mut devl, mut trkl) = (None, None, None, None, None);
         let (mut rkit, mut rack, mut rfxd, mut rgen, mut smpl) = (None, None, None, None, None);
         let mut bcsh = None;
-        let (mut mbus, mut mstr, mut vstr) = (None, None, None);
+        let (mut mbus, mut mstr, mut vstr, mut mrck) = (None, None, None, None);
         let mut unknown = Vec::new();
         for (index, c) in items.iter().enumerate() {
             let dup = || err(&tag_str(&c.tag), c.start - 8, "duplicate chunk");
@@ -2691,6 +2727,7 @@ impl Song {
                 b"MBUS" if mbus.is_some() => dup()?,
                 b"MSTR" if mstr.is_some() => dup()?,
                 b"VSTR" if vstr.is_some() => dup()?,
+                b"MRCK" if mrck.is_some() => dup()?,
                 b"RKIT" => match Rkit::parse(c) {
                     Ok(r) => rkit = Some(r),
                     Err(_) => keep_unknown(&mut unknown),
@@ -2725,6 +2762,10 @@ impl Song {
                 },
                 b"VSTR" => match Vstr::parse(c) {
                     Ok(r) => vstr = Some(r),
+                    Err(_) => keep_unknown(&mut unknown),
+                },
+                b"MRCK" => match Mrck::parse(c) {
+                    Ok(r) => mrck = Some(r),
                     Err(_) => keep_unknown(&mut unknown),
                 },
                 _ if is_cat(c, b"DEVL") && devl.is_some() => dup()?,
@@ -2798,6 +2839,7 @@ impl Song {
             mbus,
             mstr,
             vstr,
+            mrck,
             unknown,
         })
     }
@@ -2873,6 +2915,9 @@ impl Song {
         }
         if let Some(vstr) = &self.vstr {
             items.push(chunk(b"VSTR", &vstr.build()?));
+        }
+        if let Some(mrck) = &self.mrck {
+            items.push(chunk(b"MRCK", &mrck.build()?));
         }
         Ok(cat(container.tag(), &items))
     }
@@ -3603,6 +3648,28 @@ mod tests {
         bad[at] = 9;
         let back = Song::parse(&bad).unwrap();
         assert_eq!(back.bcsh, None);
+        assert_eq!(back.write().unwrap(), bad);
+    }
+
+    #[test]
+    fn mrck_round_trips_and_a_bad_version_is_kept_as_unknown() {
+        let mut song = Song::empty();
+        song.mrck = Some(Mrck {
+            json: "{\"enabled\":true}".to_string(),
+        });
+        let bytes = song.write().unwrap();
+        let back = Song::parse(&bytes).unwrap();
+        assert_eq!(back.mrck, song.mrck);
+        assert_eq!(back.write().unwrap(), bytes);
+        let mut bad = bytes.clone();
+        let at = bad
+            .windows(4)
+            .position(|w| w == b"MRCK")
+            .expect("an MRCK chunk")
+            + 8;
+        bad[at] = 99;
+        let back = Song::parse(&bad).unwrap();
+        assert_eq!(back.mrck, None);
         assert_eq!(back.write().unwrap(), bad);
     }
 

@@ -155,6 +155,18 @@ de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streami
 strips por máquina e por voz 808/909. Presets no índice ao vivo do GitHub —
 preset novo entra sozinho. Preset escolhido salva dentro do `.rbs`; música
 antiga abre igual, masterização desligada.
+**Master Rack** (mesma janela, seção no topo; conceito de Danubio/deenbee,
+GPL-3.0, adaptado): camada frontal Trim → Sub Clean → EQ 6 bandas
+stereo/mid/side → largura/grave mono → Vinil, antes do bitcrusher BCSH e do
+barramento (saturação/comp/limiter/meter são os do barramento, sem duplicar).
+Presets de fábrica dele (Console Glue, Acid Club Punch, 90s Warehouse Rave,
+Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
+presets de EQ (12) e de Vinil (9) trocam só a unidade. Somam aos 38 por
+estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
+som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
+No **Live PA**, a gaveta do topo tem a textura da mesa e **1 Master Rack na
+soma** das duas instâncias (preset de fábrica ou desligado; nativo — na web
+o rack da soma ainda não soa).
 
 ## 8. Instalação
 Releases: DMG macOS, instalador Windows, tarballs/AppImages Linux, plugins
@@ -165,7 +177,8 @@ junto. Assinatura ad-hoc/não notarizado: abrir mesmo assim na primeira vez.
 Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
 
 ## 10. Créditos
-OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). GPL-3.0-only.
+OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). Desk texture e
+Master Rack: conceito de Danubio (deenbee/OpenRB-338-F38). GPL-3.0-only.
 ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
 
 ## APK Android nativo (mobile, tela cheia)

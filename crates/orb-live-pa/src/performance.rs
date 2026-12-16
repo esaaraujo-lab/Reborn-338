@@ -26,8 +26,8 @@ use orb_engine::samples::SampleSet;
 use orb_engine::song::{Song, TICKS_PER_BAR};
 #[cfg(not(target_arch = "wasm32"))]
 use orb_player::Audio;
-use orb_player::live_mix::LiveMix;
 use orb_player::live::{LedInputs, LiveContext, LiveEffect, LiveRig, compute_leds};
+use orb_player::live_mix::LiveMix;
 #[cfg(not(target_arch = "wasm32"))]
 use orb_player::output::LiveSlot;
 use orb_player::{Command, Snapshot};
@@ -451,6 +451,7 @@ impl PerfMode {
             cue_side: None,
             eq_a: [1.0; 3],
             eq_b: [1.0; 3],
+            rack_preset: self.state.rack_preset,
         }
     }
 
@@ -1253,6 +1254,7 @@ impl PerfMode {
                             &inst.kit_names[0],
                             &[],
                             &[],
+                            None,
                             None,
                             None,
                             None,
