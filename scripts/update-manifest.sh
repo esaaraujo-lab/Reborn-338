@@ -34,8 +34,8 @@ manifest = {
     "notes_pt": notes_pt,
     "notes_en": notes_en,
     "platforms": {
-        "macos-aarch64": {"url": f"{base}/{p}-aarch64-apple-darwin.dmg"},
-        "macos-x86_64": {"url": f"{base}/{p}-x86_64-apple-darwin.dmg"},
+        "macos-aarch64": {"url": f"{base}/{p}-universal-apple-darwin.dmg"},
+        "macos-x86_64": {"url": f"{base}/{p}-universal-apple-darwin.dmg"},
         "windows-x86_64": {"url": f"{base}/{p}-x64-setup.exe"},
         "windows-aarch64": {"url": f"{base}/{p}-arm64-setup.exe"},
         "linux-x86_64": {"url": f"{base}/{p}-x86_64.AppImage"},
