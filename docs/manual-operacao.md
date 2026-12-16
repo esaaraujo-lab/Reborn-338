@@ -147,7 +147,10 @@ slot (763 kits de 845 mods; 81 não jogáveis fora); o índice
 ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
 masterizado por voz (processado em memória; arquivo original intacto,
 303 fora). Índice novo chega sozinho; offline vale o cache e, sem
-índice, o kit cru toca com o status dizendo. Vale igual em todas as
+cache nem rede, o índice embutido no programa (cópia do publicado) —
+o kit tratado toca desde a primeira abertura e falha de rede nunca
+vira banner de erro; a busca do índice novo repete em segundo plano
+até pousar e substituir o embutido. Vale igual em todas as
 versões — standalone, web, Live PA, plugin e APK: catálogo completo
 carrega na abertura, kit ausente baixa em segundo plano e a carga
 masterizada nunca trava a tela. Kit listado carrega de onde o catálogo

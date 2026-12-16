@@ -8,7 +8,12 @@
 //! carregar, o arquivo original nunca é tocado, e as 303 ficam fora
 //! (só slots 808/909; o sample de startup fica como está). Índice novo no
 //! repositório chega a todo app sem mudar o programa; offline vale o
-//! cache, e sem índice o kit cru toca (declarado no status).
+//! cache e, sem cache nem rede, o índice embutido
+//! (`assets/drum-kits-index.tsv`, cópia compacta do publicado) — o kit
+//! tratado toca desde a primeira abertura e nenhuma falha de rede vira
+//! banner de erro (Elton, 16/12: o print do Master Rack abria com
+//! "Índice de kits tratados indisponível"). Cache/rede substituem o
+//! embutido quando pousam; a busca repete em segundo plano até pousar.
 
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, RwLock};
@@ -135,6 +140,55 @@ fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
     Ok(out)
 }
 
+/// O índice embutido: cópia compacta do publicado, para o kit tratado
+/// tocar offline já na primeira abertura, sem cache e sem rede.
+const EMBEDDED_INDEX: &str = include_str!("../../../assets/drum-kits-index.tsv");
+
+fn parse_embedded(text: &str) -> HashMap<String, KitTreatment> {
+    let mut out = HashMap::new();
+    for line in text.lines() {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let mut parts = line.split('\t');
+        let (Some(name), Some(s808), Some(s909)) = (parts.next(), parts.next(), parts.next())
+        else {
+            continue;
+        };
+        let mut t = KitTreatment::default();
+        for (machine, entries, names) in [
+            (0usize, s808, NAMES_808.as_slice()),
+            (1usize, s909, NAMES_909.as_slice()),
+        ] {
+            for (entry, slot) in entries.split(' ').zip(names) {
+                let mut v = entry.split(',');
+                let (Some(gain), Some(hpf), Some(drive)) = (v.next(), v.next(), v.next()) else {
+                    continue;
+                };
+                let (Ok(gain), Ok(hpf), Ok(drive)) = (
+                    gain.parse::<f32>(),
+                    hpf.parse::<f32>(),
+                    drive.parse::<f32>(),
+                ) else {
+                    continue;
+                };
+                t.slots[machine].insert(
+                    slot.to_ascii_lowercase(),
+                    [
+                        (gain / 100.0).clamp(-18.0, 18.0),
+                        hpf.clamp(0.0, 800.0),
+                        (drive / 1000.0).clamp(0.0, 1.0),
+                    ],
+                );
+            }
+        }
+        if !t.slots[0].is_empty() || !t.slots[1].is_empty() {
+            out.insert(key(name), t);
+        }
+    }
+    out
+}
+
 fn publish(kits: HashMap<String, KitTreatment>) {
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
     s.generation += 1;
@@ -167,6 +221,14 @@ pub fn ensure_index() {
     };
     if !start {
         return;
+    }
+    // fallback embutido já: tratado desde a primeira abertura, mesmo
+    // sem cache e sem rede; cache/rede substituem quando pousarem
+    if known() == 0 {
+        let embedded = parse_embedded(EMBEDDED_INDEX);
+        if !embedded.is_empty() {
+            publish(embedded);
+        }
     }
     #[cfg(not(target_arch = "wasm32"))]
     native::load_index();
@@ -297,45 +359,58 @@ mod native {
                     .timeout_global(Some(Duration::from_secs(60)))
                     .build()
                     .into();
-                // retried like the collection download (radio::fetch)
-                let mut fetched = Err(format!("GET {url}: sem tentativa"));
-                // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
-                let urls = crate::collection::download_urls(&url);
-                for attempt in 0..4 {
-                    let url = &urls[(attempt / 2).min(urls.len() - 1)];
-                    if attempt > 0 {
-                        std::thread::sleep(std::time::Duration::from_millis(400 * attempt as u64));
-                    }
-                    fetched = agent
-                        .get(url.as_str())
-                        .call()
-                        .map_err(|e| format!("GET {url}: {e}"))
-                        .and_then(|mut r| {
-                            r.body_mut()
-                                .read_to_vec()
-                                .map_err(|e| format!("GET {url}: {e}"))
-                        });
-                    if fetched.is_ok() {
-                        break;
-                    }
-                }
-                let fetched = fetched.and_then(|bytes| {
-                    let text = String::from_utf8(bytes.clone())
-                        .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
-                    parse_index(&text).map(|kits| (bytes, kits))
-                });
-                match fetched {
-                    Ok((bytes, kits)) => {
-                        if let Some(dir) = cache.parent() {
-                            let _ = std::fs::create_dir_all(dir);
+                // sem rede o embutido/cache já toca tratado; a busca
+                // repete em segundo plano (1 min, depois 5 min) até o
+                // índice novo pousar — nunca banner de erro
+                let mut wait = Duration::from_secs(60);
+                loop {
+                    // retried like the collection download (radio::fetch)
+                    let mut fetched = Err(format!("GET {url}: sem tentativa"));
+                    // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+                    let urls = crate::collection::download_urls(&url);
+                    for attempt in 0..4 {
+                        let url = &urls[(attempt / 2).min(urls.len() - 1)];
+                        if attempt > 0 {
+                            std::thread::sleep(std::time::Duration::from_millis(
+                                400 * attempt as u64,
+                            ));
                         }
-                        let tmp = cache.with_extension(format!("part-{}", std::process::id()));
-                        if std::fs::write(&tmp, &bytes).is_ok() {
-                            let _ = std::fs::rename(&tmp, &cache);
+                        fetched = agent
+                            .get(url.as_str())
+                            .call()
+                            .map_err(|e| format!("GET {url}: {e}"))
+                            .and_then(|mut r| {
+                                r.body_mut()
+                                    .read_to_vec()
+                                    .map_err(|e| format!("GET {url}: {e}"))
+                            });
+                        if fetched.is_ok() {
+                            break;
                         }
-                        publish(kits);
                     }
-                    Err(e) => publish_error(e),
+                    let fetched = fetched.and_then(|bytes| {
+                        let text = String::from_utf8(bytes.clone())
+                            .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
+                        parse_index(&text).map(|kits| (bytes, kits))
+                    });
+                    match fetched {
+                        Ok((bytes, kits)) => {
+                            if let Some(dir) = cache.parent() {
+                                let _ = std::fs::create_dir_all(dir);
+                            }
+                            let tmp = cache.with_extension(format!("part-{}", std::process::id()));
+                            if std::fs::write(&tmp, &bytes).is_ok() {
+                                let _ = std::fs::rename(&tmp, &cache);
+                            }
+                            publish(kits);
+                            break;
+                        }
+                        Err(e) => {
+                            publish_error(e);
+                            std::thread::sleep(wait);
+                            wait = Duration::from_secs(300);
+                        }
+                    }
                 }
             });
         if spawned.is_err() {
@@ -364,6 +439,15 @@ mod web {
         }
     }
 
+    async fn sleep_ms(ms: i32) {
+        if let Some(w) = web_sys::window() {
+            let p = js_sys::Promise::new(&mut |res, _| {
+                let _ = w.set_timeout_with_callback_and_timeout_and_arguments_0(&res, ms);
+            });
+            let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+        }
+    }
+
     pub fn load_index() {
         if let Some(text) = storage_get(INDEX_KEY)
             && let Ok(kits) = parse_index(&text)
@@ -371,58 +455,60 @@ mod web {
             publish(kits);
         }
         wasm_bindgen_futures::spawn_local(async move {
-            // retried like the collection download (web.rs fetch_file)
-            let mut fetched = Err("sem tentativa".to_string());
-            // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
-            let urls = crate::collection::download_urls(INDEX_URL);
-            for attempt in 0..4 {
-                let url = urls[(attempt / 2).min(urls.len() - 1)].clone();
-                if attempt > 0 {
-                    if let Some(w) = web_sys::window() {
-                        let p = js_sys::Promise::new(&mut |res, _| {
-                            let _ = w.set_timeout_with_callback_and_timeout_and_arguments_0(
-                                &res,
-                                400 * attempt as i32,
-                            );
-                        });
-                        let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+            // sem rede o embutido/cache já toca tratado; repete em
+            // segundo plano (1 min, depois 5 min) até pousar, sem banner
+            let mut wait_ms = 60_000;
+            loop {
+                // retried like the collection download (web.rs fetch_file)
+                let mut fetched = Err("sem tentativa".to_string());
+                // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+                let urls = crate::collection::download_urls(INDEX_URL);
+                for attempt in 0..4 {
+                    let url = urls[(attempt / 2).min(urls.len() - 1)].clone();
+                    if attempt > 0 {
+                        sleep_ms(400 * attempt as i32).await;
+                    }
+                    fetched = async {
+                        let w = web_sys::window().ok_or("sem janela do navegador")?;
+                        let init = web_sys::RequestInit::new();
+                        init.set_cache(web_sys::RequestCache::NoCache);
+                        let resp = wasm_bindgen_futures::JsFuture::from(
+                            w.fetch_with_str_and_init(&url, &init),
+                        )
+                        .await
+                        .map_err(|e| format!("GET {url}: {e:?}"))?;
+                        let resp: web_sys::Response = wasm_bindgen::JsCast::dyn_into(resp)
+                            .map_err(|_| "não é uma resposta")?;
+                        if !resp.ok() {
+                            return Err(format!("GET {url}: HTTP {}", resp.status()));
+                        }
+                        let buf = wasm_bindgen_futures::JsFuture::from(
+                            resp.array_buffer().map_err(|e| format!("{e:?}"))?,
+                        )
+                        .await
+                        .map_err(|e| format!("{e:?}"))?;
+                        let bytes = js_sys::Uint8Array::new(&buf).to_vec();
+                        let text = String::from_utf8(bytes)
+                            .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
+                        parse_index(&text).map(|kits| (text, kits))
+                    }
+                    .await;
+                    if fetched.is_ok() {
+                        break;
                     }
                 }
-                fetched = async {
-                    let w = web_sys::window().ok_or("sem janela do navegador")?;
-                    let init = web_sys::RequestInit::new();
-                    init.set_cache(web_sys::RequestCache::NoCache);
-                    let resp = wasm_bindgen_futures::JsFuture::from(
-                        w.fetch_with_str_and_init(&url, &init),
-                    )
-                    .await
-                    .map_err(|e| format!("GET {url}: {e:?}"))?;
-                    let resp: web_sys::Response =
-                        wasm_bindgen::JsCast::dyn_into(resp).map_err(|_| "não é uma resposta")?;
-                    if !resp.ok() {
-                        return Err(format!("GET {url}: HTTP {}", resp.status()));
+                match fetched {
+                    Ok((text, kits)) => {
+                        storage_set(INDEX_KEY, &text);
+                        publish(kits);
+                        break;
                     }
-                    let buf = wasm_bindgen_futures::JsFuture::from(
-                        resp.array_buffer().map_err(|e| format!("{e:?}"))?,
-                    )
-                    .await
-                    .map_err(|e| format!("{e:?}"))?;
-                    let bytes = js_sys::Uint8Array::new(&buf).to_vec();
-                    let text = String::from_utf8(bytes)
-                        .map_err(|e| format!("índice de kits tratados não é UTF-8: {e}"))?;
-                    parse_index(&text).map(|kits| (text, kits))
+                    Err(e) => {
+                        publish_error(e);
+                        sleep_ms(wait_ms).await;
+                        wait_ms = 300_000;
+                    }
                 }
-                .await;
-                if fetched.is_ok() {
-                    break;
-                }
-            }
-            match fetched {
-                Ok((text, kits)) => {
-                    storage_set(INDEX_KEY, &text);
-                    publish(kits);
-                }
-                Err(e) => publish_error(e),
             }
         });
     }
@@ -457,6 +543,25 @@ mod tests {
         assert!(peak <= 31_650, "teto -0,3 dB: peak {peak}");
         let mean: f64 = out.iter().map(|&s| f64::from(s)).sum::<f64>() / out.len() as f64;
         assert!(mean.abs() < 50.0, "DC fora: média {mean}");
+    }
+
+    #[test]
+    fn embedded_index_is_the_offline_fallback() {
+        // sem cache e sem rede o tratado toca do embutido: os 763 kits
+        // publicados, com as duas máquinas quando o índice as tem
+        let kits = parse_embedded(EMBEDDED_INDEX);
+        assert_eq!(kits.len(), 763);
+        let anomaly = kits.get("anomaly 2.0").expect("Anomaly 2.0 embutido");
+        assert!(!anomaly.slots[0].is_empty());
+        assert!(!anomaly.slots[1].is_empty());
+        // ganho/hpf/drive dentro das faixas do tratamento
+        for t in kits.values() {
+            for slot in t.slots.iter().flat_map(|m| m.values()) {
+                assert!((-18.0..=18.0).contains(&slot[0]));
+                assert!((0.0..=800.0).contains(&slot[1]));
+                assert!((0.0..=1.0).contains(&slot[2]));
+            }
+        }
     }
 
     #[test]

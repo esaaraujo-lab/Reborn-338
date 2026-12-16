@@ -616,7 +616,6 @@ pub struct App {
     pub(crate) kit_index_error_shown: bool,
     /// geração do índice de kits tratados já reaplicada (15/12)
     pub(crate) drum_kit_mastering_gen: u64,
-    pub(crate) drum_kit_index_error_shown: bool,
     /// No background kit index (embedding and tests).
     pub(crate) kit_library_off: bool,
 }
@@ -816,7 +815,6 @@ impl App {
             kit_restore_tried: String::new(),
             kit_index_error_shown: false,
             drum_kit_mastering_gen: 0,
-            drum_kit_index_error_shown: false,
             kit_library_off: false,
         }
     }
@@ -1615,12 +1613,9 @@ impl App {
                     self.apply_drum_kits_maybe_async(kits, names, Some(machine));
                 }
             }
-            if crate::drum_kit_mastering::index_error().is_some()
-                && !self.drum_kit_index_error_shown
-            {
-                self.drum_kit_index_error_shown = true;
-                self.fail("Índice de kits tratados indisponível (sem rede?) — kit cru toca");
-            }
+            // índice de kits tratados: embutido/cache tocam tratado e a
+            // busca repete em segundo plano — falha de rede não vira
+            // banner de erro (Elton, 16/12)
             if !self.kit_index_error_shown
                 && crate::kit_library::index_error().is_some()
                 && !crate::kit_library::catalog()
