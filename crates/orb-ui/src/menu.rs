@@ -75,6 +75,10 @@ pub enum Then {
     Open(PathBuf),
     /// Open the demo song of this mod file ([`App::demo_song`]).
     Demo(PathBuf),
+    /// Open this song of the online collection (its index path; Elton 16/12:
+    /// the collection asks Save/Discard/Cancel like every other open, never
+    /// an error banner telling him to save first).
+    Collection(String),
     /// Start over with the new song of the app's start ([`App::new_song`]).
     New,
     /// Close the window.
@@ -3454,6 +3458,7 @@ impl App {
             #[cfg(target_arch = "wasm32")]
             Then::Open(p) => self.web_fetch_and_open(&p),
             Then::Demo(p) => self.open_demo_now(&p),
+            Then::Collection(p) => self.open_collection_song_now(&p),
             Then::New => self.new_now(),
             Then::Quit => self.allow_close = true,
         }
@@ -3512,10 +3517,14 @@ impl App {
         // (PT or EN; every other language falls back to EN).
         let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
         let what = match (then, pt) {
-            (Then::Open(_) | Then::Demo(_), true) => "antes de abrir outra música",
+            (Then::Open(_) | Then::Demo(_) | Then::Collection(_), true) => {
+                "antes de abrir outra música"
+            }
             (Then::New, true) => "antes de começar uma música nova",
             (Then::Quit, true) => "antes de fechar",
-            (Then::Open(_) | Then::Demo(_), false) => "before opening another song",
+            (Then::Open(_) | Then::Demo(_) | Then::Collection(_), false) => {
+                "before opening another song"
+            }
             (Then::New, false) => "before starting a new song",
             (Then::Quit, false) => "before closing",
         };
