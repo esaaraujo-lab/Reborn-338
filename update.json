@@ -1,7 +1,26 @@
 {
- "version": "0.0.0",
- "tag": "v0.0.0",
- "notes_pt": "Sem release desktop publicada ainda: a fase de release roda scripts/update-manifest.sh v<versão> e commita este arquivo; até lá nenhum app pede atualização.",
- "notes_en": "No desktop release published yet: the release phase runs scripts/update-manifest.sh v<version> and commits this file; until then no app prompts for an update.",
- "platforms": {}
+ "version": "2026.1216.0030",
+ "tag": "v2026.1216.0030",
+ "notes_pt": "Nesta versão: biblioteca de controladoras no Live PA (205 mapas, busca, confiança e controles) e auto-update no desktop (Mac/Windows/Linux) e no Android, com aviso em português ou inglês.",
+ "notes_en": "In this version: the controller library in Live PA (205 maps, search, confidence and controls) and self-update on desktop (Mac/Windows/Linux) and Android, with the prompt in Portuguese or English.",
+ "platforms": {
+  "macos-aarch64": {
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-universal-apple-darwin.dmg"
+  },
+  "macos-x86_64": {
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-universal-apple-darwin.dmg"
+  },
+  "windows-x86_64": {
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-x64-setup.exe"
+  },
+  "windows-aarch64": {
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-arm64-setup.exe"
+  },
+  "linux-x86_64": {
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-x86_64.AppImage"
+  },
+  "linux-aarch64": {
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-aarch64.AppImage"
+  }
+ }
 }
