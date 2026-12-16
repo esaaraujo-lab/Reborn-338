@@ -2575,6 +2575,10 @@ impl App {
     /// desktop, Android and web. The host switches to Live PA; no sibling
     /// binary, no /system/bin lookup, no other page (Elton, 16/12).
     fn open_live_pa(&mut self) {
+        // Out of the Android APK (Elton, 16/12/2026 15:37), menu or not.
+        if cfg!(target_os = "android") {
+            return;
+        }
         self.live_pa_requested = true;
     }
 
@@ -4239,13 +4243,13 @@ impl App {
         // 16/12/2026): buried in Options as "Masterização" he never saw it.
         // Every app has it, the plugin's editor too: its master is the
         // plugin's output (best-of-three P0-7/P0-8).
-        ui.menu_button("Master Rack", |ui| {
+        ui.menu_button("Master", |ui| {
             if item(
                 ui,
                 if pt {
-                    "Abrir painel Master Rack..."
+                    "Abrir painel..."
                 } else {
-                    "Open Master Rack panel..."
+                    "Open panel..."
                 },
                 None,
             ) {
@@ -4292,8 +4296,9 @@ impl App {
             });
         });
         // Live PA inside the Reborn (Elton, 16/12/2026), never in a
-        // plugin's editor: internal switch, same window/process.
-        if !plugin {
+        // plugin's editor and out of the Android APK (15:37): internal
+        // switch, same window/process, desktop/web only.
+        if !plugin && !cfg!(target_os = "android") {
             ui.menu_button("Live PA", |ui| {
                 if item(ui, if pt { "Abrir Live PA" } else { "Open Live PA" }, None) {
                     *cmd = Some(Cmd::OpenLivePa);

@@ -185,8 +185,8 @@ Live PA, plugins VST3 e APK Android onde couber; correção numa é correção
 em todas na mesma fase, com manual atualizado.
 
 ## 7. Masterização
-Onde: menu **Master Rack** na barra superior (ao lado de Options) >
-**Abrir painel Master Rack...** — janela centrada intitulada Master Rack,
+Onde: menu **Master** na barra superior (ao lado de Options) >
+**Abrir painel...** — janela centrada intitulada Master,
 presets no topo em "Preset de masterização" (Barramento de masterização);
 o submenu **Presets nossos (estilo)** vem primeiro e o **Presets do rack
 (Danubio + famosos)** depois, aplicando sem abrir a janela — os dele mais
@@ -198,7 +198,7 @@ de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streami
 strips por máquina e por voz 808/909. Presets no índice ao vivo do GitHub —
 preset novo entra sozinho. Preset escolhido salva dentro do `.rbs`; música
 antiga abre igual, masterização desligada.
-**Master Rack** (mesma janela, seção no topo; conceito de Danubio/deenbee,
+**Master Rack** (mesma janela Master, seção no topo; conceito de Danubio/deenbee,
 GPL-3.0, adaptado): camada frontal Trim → Sub Clean → EQ 6 bandas
 stereo/mid/side → largura/grave mono, antes do bitcrusher BCSH e do
 barramento (saturação/comp/limiter/meter são os do barramento, sem duplicar).
