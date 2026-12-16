@@ -30,7 +30,7 @@ pub const TILE: f32 = 256.0;
 /// under the panel of `view`, a skin `size` units wide and high (the unit is the
 /// layout's size, not the panel's 624 x 776, and the shadows are laid in the
 /// panel's 624 x 776 proportions around any skin).
-pub fn paint(ui: &Ui, avail: Rect, view: &View, size: Vec2) {
+pub fn paint(ui: &Ui, avail: Rect, view: &View, size: Vec2, desk: crate::settings::DeskTexture) {
     // the panel's rectangle on screen, in the skin's units
     let unit = view.rect(0.0, 0.0, size.x, size.y);
     // the view in the panel's pixels (a skin in the panel's units: the same)
@@ -56,22 +56,8 @@ pub fn paint(ui: &Ui, avail: Rect, view: &View, size: Vec2) {
     // The tile only where the desk shows, and at one pixel per point whatever the density: its
     // noise is the start's most expensive raster (about 200 ms at 2x on an M-series Mac), and
     // a soft speckle at a tenth of opacity on a dark desk does not need more.
-    if let Some(part) = art::part("desk_tile").filter(|_| wide || tall) {
-        let px = TILE;
-        let tex = part_texture(
-            ui.ctx(),
-            part.uri,
-            part.svg,
-            Vec2::splat(px),
-            Vec2::splat(TILE),
-            TextureOptions::LINEAR_REPEAT,
-        );
-        if let Some(tex) = tex {
-            let mut m = Mesh::with_texture(tex.id);
-            let uv = Rect::from_min_max(Pos2::ZERO, (avail.size() / TILE).to_pos2());
-            m.add_rect_with_uv(avail, uv, Color32::WHITE);
-            painter.add(Shape::mesh(m));
-        }
+    if wide || tall {
+        paint_pattern(ui, avail, desk);
     }
     painter.add(Shape::mesh(vignette(avail)));
     let mut shadow = Mesh::default();
@@ -214,5 +200,92 @@ mod tests {
         assert_eq!(TILE, orb_ui_art::parts::DESK_TILE);
         let p = art::part("desk_tile").unwrap();
         assert_eq!((p.w, p.h, p.bleed), (TILE, TILE, 0.0));
+    }
+}
+
+/// The desk texture pattern over `avail` (the finish axis, concept
+/// Danubio/deenbee; no Houndstooth, Elton 15/12/2026): the tile for
+/// Fine/Coarse, procedural shapes for Brushed/Carbon/Dots, nothing
+/// for Clean. Shared by the standalone desk and the Live PA desk.
+pub fn paint_pattern(ui: &Ui, avail: Rect, desk: crate::settings::DeskTexture) {
+    use crate::settings::DeskTexture as D;
+    if matches!(desk, D::Brushed | D::Carbon | D::Dots) {
+        pattern(ui, avail, desk);
+        return;
+    }
+    if let Some(part) = art::part("desk_tile").filter(|_| matches!(desk, D::Fine | D::Coarse)) {
+        let px = if desk == D::Coarse { TILE * 2.0 } else { TILE };
+        let tex = part_texture(
+            ui.ctx(),
+            part.uri,
+            part.svg,
+            Vec2::splat(px),
+            Vec2::splat(TILE),
+            TextureOptions::LINEAR_REPEAT,
+        );
+        if let Some(tex) = tex {
+            let mut m = Mesh::with_texture(tex.id);
+            let uv = Rect::from_min_max(Pos2::ZERO, (avail.size() / px).to_pos2());
+            m.add_rect_with_uv(avail, uv, Color32::WHITE);
+            ui.painter().add(Shape::mesh(m));
+        }
+    }
+}
+
+/// Procedural desk patterns (Brushed/Carbon/Dots): cheap shapes, no assets.
+/// Houndstooth intentionally absent (Elton, 15/12/2026).
+fn pattern(ui: &Ui, avail: Rect, desk: crate::settings::DeskTexture) {
+    use crate::settings::DeskTexture as D;
+    let painter = ui.painter();
+    let light = Color32::from_white_alpha(14);
+    let dark = Color32::from_black_alpha(60);
+    match desk {
+        D::Brushed => {
+            let mut y = avail.top();
+            let mut i = 0;
+            while y < avail.bottom() {
+                let c = if i % 3 == 0 { light } else { dark };
+                painter.line_segment(
+                    [Pos2::new(avail.left(), y), Pos2::new(avail.right(), y)],
+                    egui::Stroke::new(1.0, c),
+                );
+                y += 3.0;
+                i += 1;
+            }
+        }
+        D::Carbon => {
+            let cell = 12.0;
+            let mut row = 0;
+            let mut y = avail.top();
+            while y < avail.bottom() {
+                let mut col = 0;
+                let mut x = avail.left();
+                while x < avail.right() {
+                    let c = if (row + col) % 2 == 0 { light } else { dark };
+                    painter.rect_filled(
+                        Rect::from_min_size(Pos2::new(x, y), Vec2::splat(cell)),
+                        0.0,
+                        c,
+                    );
+                    x += cell;
+                    col += 1;
+                }
+                y += cell;
+                row += 1;
+            }
+        }
+        D::Dots => {
+            let step = 18.0;
+            let mut y = avail.top() + step / 2.0;
+            while y < avail.bottom() {
+                let mut x = avail.left() + step / 2.0;
+                while x < avail.right() {
+                    painter.circle_filled(Pos2::new(x, y), 1.6, Color32::from_white_alpha(28));
+                    x += step;
+                }
+                y += step;
+            }
+        }
+        _ => {}
     }
 }

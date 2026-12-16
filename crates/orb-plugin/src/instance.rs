@@ -1321,6 +1321,8 @@ fn studio_of_doc(
             settings.master_bus = orb_ui::document::master_bus_of(song.mbus.as_ref());
             settings.machine_strips = orb_ui::document::machine_strips_of(song.mstr.as_ref());
             settings.voice_strips = orb_ui::document::voice_strips_of(song.vstr.as_ref());
+            // the Master Rack front layer (MRCK): same carrier path
+            settings.master_rack = orb_ui::document::master_rack_of(song.mrck.as_ref());
             // The Studio convolver's sends: the song's mixer reverb sends, 0..1.
             for (c, ch) in song.mixer.channels.iter().enumerate() {
                 settings.sends[c] = ch.reverb_send as f64 / 127.0;
@@ -1996,7 +1998,7 @@ impl OrbParams {
                 doc: Doc::new_song(),
                 player: None,
                 samples: None,
-            samples_gen: u64::MAX,
+                samples_gen: u64::MAX,
                 last_error: None,
                 midi_out_notes: 0,
                 midi_out_error: None,

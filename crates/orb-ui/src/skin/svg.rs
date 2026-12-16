@@ -792,14 +792,413 @@ pub fn modern() -> Arc<SvgSkin> {
     .clone()
 }
 
-/// The classic skin: `assets/ui/classic.tsv` and the `assets/ui-classic` parts.
-pub fn classic() -> Arc<SvgSkin> {
-    static SKIN: OnceLock<Arc<SvgSkin>> = OnceLock::new();
-    SKIN.get_or_init(|| {
-        let skin = SvgSkin::new(CLASSIC_TSV, PartSet::classic().clone());
-        Arc::new(skin.expect("the classic skin's classic.tsv"))
-    })
-    .clone()
+/// The finish axes combine with ANY theme (Elton, 15/12/2026 22:03):
+/// Grain Tone + Wood Border (+ Desk Texture around the rack) apply
+/// over every theme's plates, geometry never moving. Cached per
+/// (theme, grain, hue, wood).
+fn finish_skin(
+    tag: &str,
+    table: &str,
+    light_base: bool,
+    exact_wood: bool,
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+    base: impl FnOnce() -> PartSet,
+) -> Arc<SvgSkin> {
+    use crate::settings::{GrainTone as G, WoodBorder as W};
+    static CACHE: OnceLock<
+        std::sync::Mutex<std::collections::HashMap<(&'static str, G, i32, W), Arc<SvgSkin>>>,
+    > = OnceLock::new();
+    let tag: &'static str = match tag {
+        "modern" => "modern",
+        "grafite-premium" => "grafite-premium",
+        "creme-premium" => "creme-premium",
+        "classic-modern" => "classic-modern",
+        "deenbee-classic" => "deenbee-classic",
+        _ => "deenbee-modern",
+    };
+    let cache = CACHE.get_or_init(Default::default);
+    let key = (tag, grain, hue.rem_euclid(360), wood);
+    if let Some(skin) = cache.lock().unwrap().get(&key) {
+        return skin.clone();
+    }
+    let set_name = format!("{tag}-{}-{}-{}", grain.name(), key.2, wood.name());
+    let parts = finish_parts(
+        base(),
+        &set_name,
+        light_base,
+        exact_wood,
+        grain,
+        key.2,
+        wood,
+    );
+    let skin = Arc::new(SvgSkin::new(table, Arc::new(parts)).expect("the finish skin's table"));
+    cache.lock().unwrap().insert(key, skin.clone());
+    skin
+}
+
+/// Grain over the plates (`bg_`/`fg_`), wood over the cheeks
+/// (`wood_`): the deenbee variants pass wood=Original here and swap
+/// in his exact wood parts instead (alias in their base builder).
+pub fn finish_parts(
+    base: PartSet,
+    set_name: &str,
+    light_base: bool,
+    exact_wood: bool,
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> PartSet {
+    use crate::settings::{GrainTone as G, WoodBorder as W};
+    let grained = if grain == G::Classic {
+        base
+    } else {
+        base.recolored(set_name, Some(&["bg_", "fg_"]), |name, rgb| {
+            grain_rgb(grain, hue, light_base, name, rgb)
+        })
+    };
+    if wood == W::Original || exact_wood {
+        grained
+    } else {
+        grained.recolored(&format!("{set_name}-wood"), Some(&["wood_"]), |_, rgb| {
+            wood_rgb(wood, rgb)
+        })
+    }
+}
+
+/// Wood palette over an existing cheek (themes without his exact
+/// wood parts): oak lighter, walnut darker, cherry redder, ebony
+/// near-black; grain shading (luminance) is kept.
+fn wood_rgb(wood: crate::settings::WoodBorder, rgb: [u8; 3]) -> [u8; 3] {
+    use crate::settings::WoodBorder as W;
+    let [r, g, b] = rgb.map(f32::from);
+    let luma = 0.213 * r + 0.715 * g + 0.072 * b;
+    let clamp = |v: f32| v.round().clamp(0.0, 255.0) as u8;
+    match wood {
+        W::Original => rgb,
+        W::Oak => [
+            clamp(luma * 1.45 + 30.0),
+            clamp(luma * 1.12 + 18.0),
+            clamp(luma * 0.72 + 8.0),
+        ],
+        W::Walnut => [
+            clamp(luma * 0.72 + 6.0),
+            clamp(luma * 0.50 + 3.0),
+            clamp(luma * 0.34 + 2.0),
+        ],
+        W::Cherry => [
+            clamp(luma * 1.05 + 22.0),
+            clamp(luma * 0.42 + 4.0),
+            clamp(luma * 0.30 + 3.0),
+        ],
+        W::Ebony => [clamp(luma * 0.22), clamp(luma * 0.20), clamp(luma * 0.19)],
+    }
+}
+
+/// Modern (creme rack) with a finish.
+pub fn modern_finish(
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> Arc<SvgSkin> {
+    finish_skin(
+        "modern",
+        crate::layout::LAYOUT_TSV,
+        true,
+        false,
+        grain,
+        hue,
+        wood,
+        || (*creme_parts()).clone_parts(),
+    )
+}
+
+/// Grafite premium with a finish (dark plates).
+pub fn grafite_finish(
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> Arc<SvgSkin> {
+    finish_skin(
+        "grafite-premium",
+        crate::layout::LAYOUT_TSV,
+        false,
+        false,
+        grain,
+        hue,
+        wood,
+        || (*grafite_parts()).clone_parts(),
+    )
+}
+
+/// Creme premium with a finish.
+pub fn creme_finish(
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> Arc<SvgSkin> {
+    finish_skin(
+        "creme-premium",
+        crate::layout::LAYOUT_TSV,
+        true,
+        false,
+        grain,
+        hue,
+        wood,
+        || (*creme_parts()).clone_parts(),
+    )
+}
+
+/// Classic Modern with a finish (light plates).
+pub fn classic_modern_finish(
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> Arc<SvgSkin> {
+    finish_skin(
+        "classic-modern",
+        CLASSIC_MODERN_TSV,
+        true,
+        false,
+        grain,
+        hue,
+        wood,
+        || (*PartSet::embedded()).clone_parts(),
+    )
+}
+
+/// The modular rack's parts for a theme with a finish (the rebuild
+/// draws with these, so grain/wood survive module bands).
+pub fn rack_parts_finish(
+    grafite: bool,
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> Arc<PartSet> {
+    use crate::settings::{GrainTone as G, WoodBorder as W};
+    static CACHE: OnceLock<
+        std::sync::Mutex<std::collections::HashMap<(bool, G, i32, W), Arc<PartSet>>>,
+    > = OnceLock::new();
+    let cache = CACHE.get_or_init(Default::default);
+    let key = (grafite, grain, hue.rem_euclid(360), wood);
+    if let Some(parts) = cache.lock().unwrap().get(&key) {
+        return parts.clone();
+    }
+    let (tag, base, light) = if grafite {
+        ("grafite-premium", grafite_parts(), false)
+    } else {
+        ("modern", creme_parts(), true)
+    };
+    let set_name = format!("{tag}-{}-{}-{}", grain.name(), key.2, wood.name());
+    let parts = Arc::new(finish_parts(
+        (*base).clone_parts(),
+        &set_name,
+        light,
+        false,
+        grain,
+        key.2,
+        wood,
+    ));
+    cache.lock().unwrap().insert(key, parts.clone());
+    parts
+}
+
+/// The deenbee Classic variant with the default finish.
+pub fn deenbee_classic() -> Arc<SvgSkin> {
+    deenbee_classic_finish(
+        crate::settings::GrainTone::Classic,
+        0,
+        crate::settings::WoodBorder::Original,
+    )
+}
+
+/// Danubio's (deenbee/OpenRB-F38, GPL-3.0) Classic variant with a
+/// finish: Grain Tone recolors only his grainy plates (hue-rotate
+/// matrix / desaturate on the SVG hex colors, saturated detail and
+/// bright lettering kept, as his per-pixel transform), Wood Border
+/// swaps the cheek parts for his wood variants. Same classic layout
+/// table: geometry, controls and hit areas never move. Cached per
+/// finish (Custom hue included).
+pub fn deenbee_classic_finish(
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> Arc<SvgSkin> {
+    use crate::settings::WoodBorder as W;
+    finish_skin(
+        "deenbee-classic",
+        CLASSIC_TSV,
+        false,
+        true,
+        grain,
+        hue,
+        wood,
+        || {
+            let base = (*PartSet::classic()).clone_parts();
+            match wood {
+                W::Original => base,
+                w => base.aliased(
+                    "deenbee-classic-wood",
+                    &[
+                        ("wood_left", &format!("wood_left_{}", w.name())),
+                        ("wood_right", &format!("wood_right_{}", w.name())),
+                    ],
+                ),
+            }
+        },
+    )
+}
+
+/// The deenbee Modern variant with the default finish.
+pub fn deenbee_modern() -> Arc<SvgSkin> {
+    deenbee_modern_finish(
+        crate::settings::GrainTone::Classic,
+        0,
+        crate::settings::WoodBorder::Original,
+    )
+}
+
+/// Danubio's Modern variant: his `modern_ui` parts over the classic
+/// set (fallback for parts he does not redraw, as upstream) on the
+/// same classic layout table; his name mapping (one wood/mixer/
+/// pattern tile for the rows, LED and selector aliases) and the
+/// Wood Border axis. Grain Tone is Classic-only, as upstream. The
+/// Reborn wordmark stays (his logo is not in the set).
+pub fn deenbee_modern_finish(
+    grain: crate::settings::GrainTone,
+    hue: i32,
+    wood: crate::settings::WoodBorder,
+) -> Arc<SvgSkin> {
+    use crate::settings::WoodBorder as W;
+    finish_skin(
+        "deenbee-modern",
+        CLASSIC_TSV,
+        true,
+        true,
+        grain,
+        hue,
+        wood,
+        || {
+            let wood_src = match wood {
+                W::Original => "wood".to_string(),
+                w => format!("wood_{}", w.name()),
+            };
+            let mut pairs: Vec<(&str, &str)> = vec![
+                ("wood_left", &wood_src),
+                ("wood_right", &wood_src),
+                ("bg_pattern_1", "bg_pattern"),
+                ("bg_pattern_2", "bg_pattern"),
+                ("bg_pattern_3", "bg_pattern"),
+                ("bg_pattern_4", "bg_pattern"),
+                ("bg_mixer_wide_1", "bg_mixer"),
+                ("bg_mixer_wide_2", "bg_mixer"),
+                ("bg_mixer_wide_3", "bg_mixer"),
+                ("bg_mixer_wide_4", "bg_mixer"),
+                ("led_303_on", "led_8_on"),
+                ("led_303s_on", "led_8_on"),
+                ("led_303_off", "led_8_off"),
+                ("led_303s_off", "led_8_off"),
+            ];
+            for n in [
+                "AC", "BD", "SD", "LT", "MT", "HT", "RS", "CP", "CB", "CY", "OH", "CH", "LC", "MC",
+                "HC", "CL", "MA",
+            ] {
+                pairs.push((
+                    Box::leak(format!("sel808_{n}").into_boxed_str()),
+                    "sel_22x14",
+                ));
+            }
+            for n in ["AC", "RS", "CP", "CH", "OH", "CC", "RC"] {
+                pairs.push((
+                    Box::leak(format!("sel909_{n}").into_boxed_str()),
+                    "sel_21x14",
+                ));
+            }
+            for n in ["BD", "SD", "LT", "MT", "HT"] {
+                pairs.push((
+                    Box::leak(format!("sel909_{n}").into_boxed_str()),
+                    "sel_42x14",
+                ));
+            }
+            PartSet::classic()
+                .overlay(PartSet::deenbee_modern())
+                .aliased("deenbee-modern-base", &pairs)
+        },
+    )
+}
+
+/// His grain transform on one color: hue-rotate matrix (neutrals
+/// stay), Gray desaturates, Black desaturates darkened — except
+/// the 303/909 plates keep brightness under Black (his rule).
+/// Saturated detail and bright lettering keep their color.
+fn grain_rgb(
+    grain: crate::settings::GrainTone,
+    custom: i32,
+    light_base: bool,
+    name: &str,
+    rgb: [u8; 3],
+) -> [u8; 3] {
+    use crate::settings::GrainTone as G;
+    let [r, g, b] = rgb.map(f32::from);
+    let high = r.max(g).max(b);
+    let low = r.min(g).min(b);
+    let chroma = high - low;
+    let luma = 0.213 * r + 0.715 * g + 0.072 * b;
+    // saturated detail always keeps its color; bright lettering
+    // keeps it on dark plates (his guard) — on light plates the
+    // bright color IS the plate, so it takes the tone
+    if (chroma >= 36.0 && high >= 64.0)
+        || (!light_base && luma >= 150.0 && chroma <= 28.0)
+        || luma < 16.0
+    {
+        return rgb;
+    }
+    let clamp = |v: f32| v.round().clamp(0.0, 255.0) as u8;
+    match grain {
+        G::Classic => rgb,
+        G::Gray => [clamp(luma); 3],
+        G::Black => {
+            if light_base {
+                // invert so dark labels stay readable on the
+                // blackened light plate
+                [clamp((255.0 - luma) * 0.9); 3]
+            } else {
+                let scale = if matches!(name, "bg_tb303" | "bg_tr909") {
+                    1.0
+                } else {
+                    0.4
+                };
+                [clamp(luma * scale); 3]
+            }
+        }
+        _ => {
+            let degrees = grain.hue(custom).unwrap_or(0.0);
+            let (cos, sin) = (degrees.to_radians().cos(), degrees.to_radians().sin());
+            let m: [[f32; 3]; 3] = [
+                [
+                    0.213 + cos * 0.787 - sin * 0.213,
+                    0.715 - cos * 0.715 - sin * 0.715,
+                    0.072 - cos * 0.072 + sin * 0.928,
+                ],
+                [
+                    0.213 - cos * 0.213 + sin * 0.143,
+                    0.715 + cos * 0.285 + sin * 0.140,
+                    0.072 - cos * 0.072 - sin * 0.283,
+                ],
+                [
+                    0.213 - cos * 0.213 - sin * 0.787,
+                    0.715 - cos * 0.715 + sin * 0.715,
+                    0.072 + cos * 0.928 + sin * 0.072,
+                ],
+            ];
+            [
+                clamp(m[0][0] * r + m[0][1] * g + m[0][2] * b),
+                clamp(m[1][0] * r + m[1][1] * g + m[1][2] * b),
+                clamp(m[2][0] * r + m[2][1] * g + m[2][2] * b),
+            ]
+        }
+    }
 }
 
 /// The classic-modern skin: the five-row classic-modern table
@@ -1007,7 +1406,68 @@ mod tests {
     /// Every part the classic table names is in the `assets/ui-classic` set.
     #[test]
     fn the_classic_table_names_only_parts_of_its_set() {
-        table_names_only_parts_of_its_set(&classic(), CLASSIC_TSV);
+        table_names_only_parts_of_its_set(&deenbee_classic(), CLASSIC_TSV);
+        table_names_only_parts_of_its_set(&deenbee_modern(), CLASSIC_TSV);
+    }
+
+    /// Every finish of both deenbee variants keeps the classic
+    /// layout exactly (size and every control rectangle): grain and
+    /// wood never move geometry (anti-overflow).
+    #[test]
+    fn deenbee_finishes_keep_the_classic_layout() {
+        use crate::settings::{GrainTone, WoodBorder};
+        let base = deenbee_classic();
+        let rects = |s: &SvgSkin| {
+            s.layout
+                .controls
+                .iter()
+                .map(|c| (c.id.clone(), c.x, c.y, c.w, c.h))
+                .collect::<Vec<_>>()
+        };
+        for g in GrainTone::ALL {
+            for w in WoodBorder::ALL {
+                let s = deenbee_classic_finish(g, 200, w);
+                assert_eq!(s.layout.size, base.layout.size);
+                assert_eq!(rects(&s), rects(&base));
+                // wood cheeks resolve in every finish
+                assert!(s.parts.part("wood_left").is_some());
+                assert!(s.parts.part("wood_right").is_some());
+            }
+        }
+        for w in WoodBorder::ALL {
+            let s = deenbee_modern_finish(GrainTone::Purple, 0, w);
+            assert_eq!(s.layout.size, base.layout.size);
+            assert_eq!(rects(&s), rects(&base));
+            assert!(s.parts.part("wood_left").is_some());
+        }
+        // finish combines with ANY theme, layout identical
+        for (base_skin, finished) in [
+            (
+                modern(),
+                modern_finish(GrainTone::Black, 0, WoodBorder::Ebony),
+            ),
+            (
+                grafite_premium(),
+                grafite_finish(GrainTone::Purple, 0, WoodBorder::Oak),
+            ),
+            (
+                classic_modern(),
+                classic_modern_finish(GrainTone::Green, 0, WoodBorder::Cherry),
+            ),
+        ] {
+            assert_eq!(finished.layout.size, base_skin.layout.size);
+            assert_eq!(rects(&finished), rects(&base_skin));
+            assert_ne!(
+                finished.parts.part("bg_tb303").unwrap().svg,
+                base_skin.parts.part("bg_tb303").unwrap().svg
+            );
+        }
+        // grain actually recolors a plate; classic finish is identity
+        let purple = deenbee_classic_finish(GrainTone::Purple, 0, WoodBorder::Original);
+        assert_ne!(
+            purple.parts.part("bg_tb303").unwrap().svg,
+            base.parts.part("bg_tb303").unwrap().svg
+        );
     }
 
     /// Every part the classic-modern table names is in the embedded (modern)

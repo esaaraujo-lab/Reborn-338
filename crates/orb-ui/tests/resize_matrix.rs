@@ -50,7 +50,7 @@ const SIZES: [(f32, f32); 10] = [
 fn skins() -> [(&'static str, std::sync::Arc<dyn Skin>); 3] {
     [
         ("modern", orb_ui::skin::svg::modern()),
-        ("classic", orb_ui::skin::svg::classic()),
+        ("classic", orb_ui::skin::svg::deenbee_classic()),
         ("classic-modern", orb_ui::skin::svg::classic_modern()),
     ]
 }
@@ -143,7 +143,7 @@ fn the_exact_fit_never_cuts_at_any_size() {
 #[test]
 fn the_classic_has_no_707_and_the_compact_strip_keeps_the_controls() {
     let modern = orb_ui::skin::svg::modern();
-    let classic = orb_ui::skin::svg::classic();
+    let classic = orb_ui::skin::svg::deenbee_classic();
     let classic_modern = orb_ui::skin::svg::classic_modern();
     assert_eq!(classic.layout().size, Vec2::new(624.0, 546.0));
     assert!(

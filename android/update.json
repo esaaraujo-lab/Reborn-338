@@ -1,6 +1,6 @@
 {
- "versionCode": 7,
- "versionName": "2.0.2",
+ "versionCode": 8,
+ "versionName": "2.0.3",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Colecao sem deslocar, janelas contidas, auto-update mesma assinatura."
+ "notes": "Kits 808/909 carregam de onde o catalogo achou; temas, Master Rack e correcoes da main."
 }

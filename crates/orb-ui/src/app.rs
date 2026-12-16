@@ -242,6 +242,10 @@ pub struct App {
     pub master_bus: orb_engine::mastering::MasterBusSettings,
     pub machine_strips: orb_engine::mastering::MachineStripSettings,
     pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    /// The Master Rack front layer of the session (MRCK chunk), off
+    /// by default: Trim/Sub Clean/EQ6/Stereo/Vinyl before the BCSH
+    /// and the master bus (concept Danubio/deenbee, GPL-3.0).
+    pub master_rack: orb_engine::master_rack::MasterRackSettings,
     /// The online library preset the master bus came from (saved in the
     /// MBUS chunk's name); empty otherwise.
     pub master_preset_name: String,
@@ -389,20 +393,6 @@ pub struct App {
     /// Whether the window draws the menu bar (the window of OpenRB-338 does; the headless tests
     /// of the panel at 1:1 do not).
     pub menu: bool,
-    /// Touch pan/zoom of the whole panel (Android native): pinch 1x-4x,
-    /// two-finger drag, double-tap the background back to the framed panel.
-    /// Design after KazMace/afterbirth-km41 (GPL-3.0), adapted to our skins.
-    pub pan_zoom: bool,
-    pub(crate) pan: Vec2,
-    pub(crate) zoom: Option<f32>,
-    /// The focused row's own pan/zoom on touch, so entering focus does
-    /// not disturb the rack's framing (and vice versa).
-    pub(crate) focus_pan: Vec2,
-    pub(crate) focus_zoom: Option<f32>,
-    /// Last orientation the touch view framed: rotating the phone
-    /// re-frames to cover instead of keeping the other orientation's zoom.
-    pub(crate) pan_zoom_landscape: Option<bool>,
-    pub(crate) pinching: bool,
     pub(crate) prompt: Option<Then>,
     /// The question of Edit > Initialize Song from Pattern Mode is open
     /// ([`App::init_song_ui`]).
@@ -497,6 +487,18 @@ pub struct App {
     classic: Option<Arc<crate::skin::svg::SvgSkin>>,
     /// A premium Modern-rack skin (Grafite/Creme) is on (startup/switch applied it).
     premium_on: bool,
+    /// A non-default finish (grain/wood) skin is on: apply_theme
+    /// keeps replacing it until the finish returns to default, so a
+    /// test's own Modern skin is never overridden at default finish.
+    finish_on: bool,
+    /// Last (theme, grain, hue, wood) applied: a change rebuilds
+    /// the modular rack skin with the new finish parts.
+    finish_key: Option<(
+        crate::settings::Theme,
+        crate::settings::GrainTone,
+        i32,
+        crate::settings::WoodBorder,
+    )>,
     /// What the info window drew last (`App::info_shown`).
     pub(crate) info_shown: Option<crate::info::SongInfo>,
     pub(crate) events_seen: usize,
@@ -631,6 +633,7 @@ impl App {
             master_bus: Default::default(),
             machine_strips: Default::default(),
             voice_strips: Default::default(),
+            master_rack: Default::default(),
             master_preset_name: String::new(),
             generate_open: None,
             #[cfg(feature = "rack-modular")]
@@ -701,13 +704,6 @@ impl App {
             edit_items: Vec::new(),
             key_mode: KeyMode::default(),
             menu: false,
-            pan_zoom: false,
-            pan: Vec2::ZERO,
-            zoom: None,
-            focus_pan: Vec2::ZERO,
-            focus_zoom: None,
-            pan_zoom_landscape: None,
-            pinching: false,
             prompt: None,
             confirm_init: false,
             prompt_rect: None,
@@ -761,6 +757,8 @@ impl App {
             to_front: Vec::new(),
             classic: None,
             premium_on: false,
+            finish_on: false,
+            finish_key: None,
             info_shown: None,
             events_seen: 0,
             allow_close: false,
@@ -1117,10 +1115,12 @@ impl App {
         let rows = crate::layout::rows();
         let layout =
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
-        let parts = match self.theme() {
-            crate::settings::Theme::GrafitePremium => crate::skin::svg::grafite_parts(),
-            _ => crate::skin::svg::creme_parts(),
-        };
+        let parts = crate::skin::svg::rack_parts_finish(
+            self.theme() == crate::settings::Theme::GrafitePremium,
+            self.settings.grain,
+            self.settings.grain_hue,
+            self.settings.wood,
+        );
         if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(layout.rows, parts) {
             self.panel.ensure_controls(&skin.layout().controls);
             self.skin = Arc::new(skin);
@@ -1178,103 +1178,6 @@ impl App {
     /// left of their rack places (`embed::plugin_ui`).
     pub(crate) fn single_transport(&self) -> bool {
         self.focus_pinned && self.focus.is_some() && self.is_plugin()
-    }
-
-    /// Cover zoom for touch (Android): the multiple of the fit scale at
-    /// which the panel fills the whole area edge to edge, cropping only
-    /// the overflow axis. Same scale on both axes, so the panel never
-    /// deforms; the cropped part is reached by panning. This is how the
-    /// ReBirth iPhone app resolved a square rack on a tall/wide phone:
-    /// a scalable interface, double-tap a device to zoom in, pinch and
-    /// two-finger drag to move (Engadget/RA reviews of ReBirth 1.1 iOS).
-    fn cover_times(avail: Rect, size: Vec2, fit_scale: f32) -> f32 {
-        ((avail.width() / size.x).max(avail.height() / size.y) / fit_scale).max(1.0)
-    }
-
-    /// Pan (in panel units) that centers the crop window on the panel.
-    fn centered_pan(avail: Rect, size: Vec2, scale: f32) -> Vec2 {
-        ((size - avail.size() / scale) / 2.0).max(Vec2::ZERO)
-    }
-
-    /// The touch view (Android): opens covering the whole screen in
-    /// portrait and landscape alike (Elton's test 15/12: framing the
-    /// whole square rack left empty desk above/below in portrait and
-    /// on the sides in landscape). Pinch out to the whole rack, pinch
-    /// in further, drag the plate or two fingers to pan the crop,
-    /// double-tap the background toggles cover <-> whole rack.
-    /// Rotating the phone re-frames to cover. `focus` keeps its own
-    /// pan/zoom and never toggles on double-tap (that leaves focus).
-    /// After KazMace/afterbirth-km41's touch controls (GPL-3.0).
-    fn pan_zoom_view(
-        &mut self,
-        ui: &mut Ui,
-        avail: Rect,
-        ppp: f32,
-        size: Vec2,
-        focus: bool,
-        allow_double: bool,
-    ) -> View {
-        let fit = View::fit_size_margined(avail, ppp, size);
-        let cover = Self::cover_times(avail, size, fit.scale);
-        let zoom_max = (cover * 2.0).max(4.0);
-        let landscape = avail.width() > avail.height();
-        if self.pan_zoom_landscape != Some(landscape) {
-            self.pan_zoom_landscape = Some(landscape);
-            self.zoom = None;
-            self.focus_zoom = None;
-        }
-        let (pan, zoom) = if focus {
-            (&mut self.focus_pan, &mut self.focus_zoom)
-        } else {
-            (&mut self.pan, &mut self.zoom)
-        };
-        if zoom.is_none() {
-            // open covering the screen, crop centered on the panel
-            *zoom = Some(cover);
-            *pan = Self::centered_pan(avail, size, fit.scale * cover);
-        }
-        let bg = ui.interact(
-            avail,
-            egui::Id::unique(if focus { "focus_pan" } else { "panel_pan" }),
-            egui::Sense::click_and_drag(),
-        );
-        let (touch, any_touches) = ui.input(|i| (i.multi_touch(), i.any_touches()));
-        self.pinching = touch.is_some() || (self.pinching && any_touches);
-        let old = zoom.unwrap_or(cover);
-        let slack = |s: f32| ((avail.size() - size * s) / 2.0).max(Vec2::ZERO);
-        let old_scale = fit.scale * old;
-        let old_origin = avail.min + slack(old_scale) - *pan * old_scale;
-        let mut times = old;
-        let mut anchor = None;
-        if let Some(t) = &touch {
-            times = (old * t.zoom_delta).clamp(1.0, zoom_max);
-            anchor = Some(t.center_pos);
-        } else if allow_double && bg.double_clicked() {
-            times = if old > cover * 0.99 { 1.0 } else { cover };
-            anchor = bg.interact_pointer_pos();
-        }
-        if times != old {
-            *zoom = Some(times);
-        }
-        if times <= 1.0 {
-            *pan = Vec2::ZERO;
-            return fit;
-        }
-        let scale = fit.scale * times;
-        if let Some(a) = anchor {
-            let q = (a - old_origin) / old_scale;
-            *pan = (avail.min + slack(scale) - (a - q * scale)) / scale;
-        }
-        if let Some(t) = &touch {
-            *pan -= t.translation_delta / scale;
-        } else if bg.dragged() && !self.pinching {
-            *pan -= bg.drag_delta() / scale;
-        }
-        *pan = pan.clamp(Vec2::ZERO, (size - avail.size() / scale).max(Vec2::ZERO));
-        View {
-            origin: (avail.min + slack(scale) - *pan * scale).round_to_pixels(ppp),
-            scale,
-        }
     }
 
     /// The focus mode's double-click: in the rack, a double-click on a row's plate opens
@@ -1337,9 +1240,6 @@ impl App {
             && self.focus_skin(skin, r).is_some()
         {
             self.focus = Some(r);
-            // enter focus covering the screen again, not at the zoom
-            // the last focus visit ended with
-            self.focus_zoom = None;
         }
     }
 
@@ -1415,38 +1315,74 @@ impl App {
     /// With a classic theme, its classic-family skin: the classic or the classic-modern
     /// one, made once and kept (it no longer follows the kit). The modern theme leaves
     /// the skin alone (a test may have set its own).
-    fn apply_theme(&mut self) {
-        // the classic themes show their classic-family skin; the modern theme's skin is
-        // set by `set_theme` and the startup default, so nothing to do for it. The
-        // modular rack's runtime skin already is the modern one, so the fixed rack only
-        // needs the base skin here: when the rack changed, the rebuild below replaces it.
-        // The skins are global singletons, so this is an Arc clone, not a rebuild.
-        let want = match self.theme() {
-            crate::settings::Theme::Classic => crate::skin::svg::classic(),
-            crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
-            // Grafite and Creme are the Modern rack whole: like
-            // Modern, their skin is set by `set_theme`/startup here,
-            // and the modular rebuild draws with their parts; no
-            // classic overlay.
-            theme @ (crate::settings::Theme::GrafitePremium
-            | crate::settings::Theme::CremePremium) => {
-                if !self.premium_on {
-                    self.skin = match theme {
-                        crate::settings::Theme::GrafitePremium => {
-                            crate::skin::svg::grafite_premium()
-                        }
-                        _ => crate::skin::svg::creme_premium(),
-                    };
-                    self.premium_on = true;
-                    self.classic = None;
-                }
-                return;
+    pub(crate) fn apply_theme(&mut self) {
+        // The finish axes combine with ANY theme (Elton 22:03):
+        // grain + wood over every theme's plates. Classic-family
+        // themes always take their finish skin; Modern/Grafite/
+        // Creme only while a non-default finish is on (or returning
+        // to default), so a test's own skin stands at default.
+        use crate::settings::{GrainTone, Theme, WoodBorder};
+        let (grain, hue, wood) = (
+            self.settings.grain,
+            self.settings.grain_hue,
+            self.settings.wood,
+        );
+        let key = (self.theme(), grain, hue, wood);
+        if self.finish_key != Some(key) {
+            self.finish_key = Some(key);
+            #[cfg(feature = "rack-modular")]
+            {
+                self.rack_layout = Vec::new();
+                self.collapsed_layout = Default::default();
             }
-            crate::settings::Theme::Modern => return,
-        };
-        self.premium_on = false;
-        self.skin = want.clone();
-        self.classic = Some(want);
+        }
+        let finish_default = grain == GrainTone::Classic && wood == WoodBorder::Original;
+        match self.theme() {
+            Theme::DeenbeeClassic => {
+                let want = crate::skin::svg::deenbee_classic_finish(grain, hue, wood);
+                self.premium_on = false;
+                self.finish_on = !finish_default;
+                self.skin = want.clone();
+                self.classic = Some(want);
+            }
+            Theme::DeenbeeModern => {
+                let want = crate::skin::svg::deenbee_modern_finish(grain, hue, wood);
+                self.premium_on = false;
+                self.finish_on = !finish_default;
+                self.skin = want.clone();
+                self.classic = Some(want);
+            }
+            Theme::ClassicModern => {
+                let want = crate::skin::svg::classic_modern_finish(grain, hue, wood);
+                self.premium_on = false;
+                self.finish_on = !finish_default;
+                self.skin = want.clone();
+                self.classic = Some(want);
+            }
+            theme @ (Theme::Modern | Theme::GrafitePremium | Theme::CremePremium) => {
+                if finish_default && !self.finish_on {
+                    // startup/set_theme already put the base skin;
+                    // Grafite/Creme still need theirs once
+                    if theme != Theme::Modern && !self.premium_on {
+                        self.skin = match theme {
+                            Theme::GrafitePremium => crate::skin::svg::grafite_premium(),
+                            _ => crate::skin::svg::creme_premium(),
+                        };
+                        self.premium_on = true;
+                        self.classic = None;
+                    }
+                    return;
+                }
+                self.skin = match theme {
+                    Theme::Modern => crate::skin::svg::modern_finish(grain, hue, wood),
+                    Theme::GrafitePremium => crate::skin::svg::grafite_finish(grain, hue, wood),
+                    _ => crate::skin::svg::creme_finish(grain, hue, wood),
+                };
+                self.premium_on = theme != Theme::Modern;
+                self.finish_on = !finish_default;
+                self.classic = None;
+            }
+        }
     }
 
     /// Opens the file browser for `mode` over the panel (the menu calls this). Ctrl/Cmd+O opens it
@@ -2216,6 +2152,7 @@ impl App {
             master_bus: self.master_bus,
             machine_strips: self.machine_strips,
             voice_strips: self.voice_strips,
+            master_rack: self.master_rack,
             master_preset_name: self.master_preset_name.clone(),
             #[cfg(feature = "rack-modular")]
             dedicated_fx: self.dedicated_fx.clone(),
@@ -2308,37 +2245,6 @@ mod frame_stats_tests {
             lines[0],
             "frame stats: 30.5 frames/s, 2.00 ms CPU per frame"
         );
-    }
-}
-
-#[cfg(test)]
-mod cover_tests {
-    use super::{App, Pos2, Rect, Vec2, View};
-
-    #[test]
-    fn cover_fills_portrait_and_landscape_without_deforming() {
-        // the square-ish Classic Modern rack on a tall and a wide phone:
-        // fit left empty desk in both (Elton's prints, 15/12)
-        let size = Vec2::new(624.0, 625.0);
-        for avail in [
-            Rect::from_min_size(Pos2::ZERO, Vec2::new(360.0, 780.0)),
-            Rect::from_min_size(Pos2::ZERO, Vec2::new(780.0, 360.0)),
-        ] {
-            let fit = View::fit_size_margined(avail, 2.0, size);
-            let cover = App::cover_times(avail, size, fit.scale);
-            let scale = fit.scale * cover;
-            // one scale both axes: fills the short axis exactly and
-            // overflows only the long one, which panning reaches
-            assert!(
-                (size.x * scale - avail.width()).abs() < 1.0
-                    || (size.y * scale - avail.height()).abs() < 1.0
-            );
-            assert!(size.x * scale >= avail.width() - 1.0);
-            assert!(size.y * scale >= avail.height() - 1.0);
-            let pan = App::centered_pan(avail, size, scale);
-            let max = (size - avail.size() / scale).max(Vec2::ZERO);
-            assert!(pan.x >= 0.0 && pan.x <= max.x && pan.y >= 0.0 && pan.y <= max.y);
-        }
     }
 }
 
@@ -2900,23 +2806,9 @@ impl App {
         self.midi_out_status_refresh();
         // the panel takes the window below the menu bar; status and
         // banner float over it and reserve nothing (`rack_areas`)
-        // Android focus (Elton 15/12): landscape + focused instrument
-        // fills the screen, no top menu over it. Back (button/gesture,
-        // delivered as Escape/BrowserBack) or double-tap leaves focus.
-        let content = ui.ctx().content_rect();
-        if self.pan_zoom
-            && self.focus.is_some()
-            && ui.input(|i| {
-                i.key_pressed(egui::Key::Escape) || i.key_pressed(egui::Key::BrowserBack)
-            })
-        {
-            self.focus = None;
-        }
-        let focus_full =
-            self.pan_zoom && self.focus.is_some() && content.width() > content.height();
         let (avail, area) = rack_areas(
-            content,
-            self.menu && !focus_full,
+            ui.ctx().content_rect(),
+            self.menu,
             self.is_plugin(),
             self.status.is_some(),
             self.error_open(),
@@ -2938,7 +2830,11 @@ impl App {
         // already is it when the target is modern. None when no switch is in progress.
         let fade_modern = self.fade.is_some().then(|| {
             if self.theme().is_classic() {
-                crate::skin::svg::modern()
+                crate::skin::svg::modern_finish(
+                    self.settings.grain,
+                    self.settings.grain_hue,
+                    self.settings.wood,
+                )
             } else {
                 skin.clone()
             }
@@ -2947,12 +2843,8 @@ impl App {
         // the rack keeps the desk margin around the panel ([`PANEL_MARGIN`]),
         // so no row touches the window's edge; the plugin's area already
         // carries the host window's margins (`embed::panel_area`)
-        let was_focus = self.focus.is_some();
         let view = if self.is_plugin() {
             View::fit_size(area, ppp, layout.size)
-        } else if self.pan_zoom && !was_focus {
-            // touch: cover the whole screen, crop panned (no deform)
-            self.pan_zoom_view(ui, area, ppp, layout.size, false, true)
         } else {
             View::fit_size_margined(area, ppp, layout.size)
         };
@@ -2980,40 +2872,23 @@ impl App {
                     // filling the area edge to edge and cutting its right column;
                     // a single-machine plugin keeps only [`SINGLE_MARGIN`], its
                     // window being sized for exactly that desk
-                    if focus_full {
-                        // instrument covers the whole landscape screen,
-                        // nothing over it; the cropped sides are reached
-                        // by dragging/pinching, never by deforming
-                        self.pan_zoom_view(ui, area, ppp, layout.size, true, false)
-                    } else {
-                        View::fit_size(
-                            area.shrink(if self.single_transport() {
-                                SINGLE_MARGIN
-                            } else {
-                                FOCUS_MARGIN
-                            }),
-                            ppp,
-                            layout.size,
-                        )
-                    },
+                    View::fit_size(
+                        area.shrink(if self.single_transport() {
+                            SINGLE_MARGIN
+                        } else {
+                            FOCUS_MARGIN
+                        }),
+                        ppp,
+                        layout.size,
+                    ),
                 )
             }
-            None => {
-                // focus just closed by double-tap/back: back to the
-                // rack's cover framing this same frame (the double-tap
-                // that closed focus must not also toggle the zoom)
-                let view = if self.pan_zoom && was_focus && !self.is_plugin() {
-                    self.pan_zoom_view(ui, area, ppp, layout.size, false, false)
-                } else {
-                    view
-                };
-                (skin.clone(), layout, view)
-            }
+            None => (skin.clone(), layout, view),
         };
         let now = ui.input(|i| i.time);
         self.track_resize(ui.ctx(), view.scale * ppp, now);
         // the desk and the panel's shadows, around any skin
-        crate::backdrop::paint(ui, avail, &view, layout.size);
+        crate::backdrop::paint(ui, avail, &view, layout.size, self.settings.desk);
         self.panel.held = None;
 
         // Com o browser ou o prompt abertos o painel não recebe tecla nem
@@ -3169,7 +3044,7 @@ impl App {
         // bar, never over the module (the module is centered; the button sits in the
         // desk above it). Not while the focus is pinned on a single-machine
         // plugin's row: there is no rack to go back to.
-        if self.focus.is_some() && !self.focus_pinned && !focus_full {
+        if self.focus.is_some() && !self.focus_pinned {
             let rect =
                 Rect::from_min_size(avail.min + Vec2::new(12.0, 12.0), Vec2::new(96.0, 28.0));
             self.focus_back = Some(rect);
@@ -3273,7 +3148,7 @@ impl App {
         let ctx = ui.ctx().clone();
         // o banner de erro: não-modal, não bloqueia nada fora dele
         self.error_banner_ui(&ctx);
-        if self.menu && !focus_full {
+        if self.menu {
             self.menu_bar(ui);
         }
         self.browse(&ctx);
@@ -3298,8 +3173,12 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         self.controller_ui(&ctx);
         self.mod_info_ui(&ctx);
-        #[cfg(target_os = "android")]
-        crate::update::update_ui(&ctx);
+        // Self-update: Android APK + desktop standalone; never the
+        // plugin editor (the host owns updates there), never web.
+        #[cfg(not(target_arch = "wasm32"))]
+        if !self.is_plugin() {
+            crate::update::update_ui(&ctx);
+        }
         #[cfg(target_arch = "wasm32")]
         self.web_download_ui(&ctx);
         #[cfg(target_arch = "wasm32")]

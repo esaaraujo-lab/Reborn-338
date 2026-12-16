@@ -66,7 +66,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::Serialize;
 
 use orb_engine::song::Device;
-use orb_player::dj::DjControl;
+use orb_player::live_mix::LiveControl;
 use orb_player::midi::{LearnedMap, LearnedTarget};
 
 use crate::portable::FILE_NAME;
@@ -149,17 +149,23 @@ const AUDIO_RATES: std::ops::RangeInclusive<i64> = 8000..=768_000;
 
 /// The look of the main window's panel (View > Classic / Classic Modern / Modern, task-267):
 /// the standalone app's only.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Theme {
     /// The SVG panel (`skin::svg::modern`): the unified skin, every machine in its RBR
     /// look at once.
     #[default]
     Modern,
-    /// The upstream OpenRB-338's modern panel, Reborn-branded (`skin::svg::classic`):
-    /// the upstream layout, no horizontal effects strip and no RBR 707 row
-    /// (Elton, 12/12/2026: the classic view keeps its original identity;
-    /// the 707 lives in the other skins and the Live PA rack).
-    Classic,
+    /// Danubio's (deenbee/OpenRB-F38, GPL-3.0) Classic variant
+    /// (`skin::svg::deenbee_classic`): Elton 15/12/2026 22:01 — our
+    /// old Classic is out, his classic/modern variants are in, with
+    /// his finish axes (Grain Tone, Desk Texture, Wood Border). The
+    /// classic layout, no RBR 707 row (the 707 lives in the other
+    /// skins and the Live PA rack).
+    DeenbeeClassic,
+    /// Danubio's Modern variant (`skin::svg::deenbee_modern`): his
+    /// `modern_ui` parts over the same classic layout table, classic
+    /// parts as fallback (as upstream), Reborn wordmark kept.
+    DeenbeeModern,
     /// The classic layout with our skin (`skin::svg::classic_modern`): the
     /// five-row classic-modern table (`assets/ui/classic-modern.tsv`:
     /// 303-1, 303-2, 808, 909, 707 last below the 909) drawn with the
@@ -182,7 +188,8 @@ impl Theme {
     pub fn name(self) -> &'static str {
         match self {
             Theme::Modern => "modern",
-            Theme::Classic => "classic",
+            Theme::DeenbeeClassic => "deenbee-classic",
+            Theme::DeenbeeModern => "deenbee-modern",
             Theme::ClassicModern => "classic-modern",
             Theme::GrafitePremium => "grafite-premium",
             Theme::CremePremium => "creme-premium",
@@ -192,7 +199,8 @@ impl Theme {
     pub fn from_name(s: &str) -> Option<Self> {
         match s {
             "modern" => Some(Theme::Modern),
-            "classic" => Some(Theme::Classic),
+            "classic" | "deenbee-classic" => Some(Theme::DeenbeeClassic),
+            "deenbee-modern" => Some(Theme::DeenbeeModern),
             "classic-modern" => Some(Theme::ClassicModern),
             "grafite-premium" => Some(Theme::GrafitePremium),
             "creme-premium" => Some(Theme::Modern), // Modern is the cream now
@@ -203,7 +211,10 @@ impl Theme {
     /// Whether the theme is one of the classic family's (the classic layout): the fixed
     /// rack, no collapse, no module bands (the modern skin alone is modular).
     pub fn is_classic(self) -> bool {
-        matches!(self, Theme::Classic | Theme::ClassicModern)
+        matches!(
+            self,
+            Theme::DeenbeeClassic | Theme::DeenbeeModern | Theme::ClassicModern
+        )
     }
 
     /// The skin the page's query asks for (`?skin=classic`, `?skin=classic-modern` or
@@ -238,7 +249,10 @@ mod skin_query_tests {
 
     #[test]
     fn the_skin_parameter_is_read() {
-        assert_eq!(Theme::from_query("?skin=classic"), Ok(Some(Theme::Classic)));
+        assert_eq!(
+            Theme::from_query("?skin=classic"),
+            Ok(Some(Theme::DeenbeeClassic))
+        );
         assert_eq!(
             Theme::from_query("?skin=classic-modern"),
             Ok(Some(Theme::ClassicModern))
@@ -249,7 +263,7 @@ mod skin_query_tests {
         );
         assert_eq!(
             Theme::from_query("skin=classic&skin=modern"),
-            Ok(Some(Theme::Classic))
+            Ok(Some(Theme::DeenbeeClassic))
         );
         assert_eq!(Theme::from_query("?song=a"), Ok(None));
         assert_eq!(Theme::from_query(""), Ok(None));
@@ -261,7 +275,7 @@ mod skin_query_tests {
     fn the_load_prefers_the_query_over_the_meta_tag() {
         assert_eq!(
             Theme::from_load("?skin=classic", Some("modern")),
-            Ok(Some(Theme::Classic))
+            Ok(Some(Theme::DeenbeeClassic))
         );
         assert_eq!(
             Theme::from_load("", Some("modern")),
@@ -359,7 +373,7 @@ impl LearnedSettings {
             // "{cc}:dj:{control}:knob|button".
             if second == "dj" {
                 let (Some(control), Some(kind)) =
-                    (parts.next().and_then(DjControl::from_name), parts.next())
+                    (parts.next().and_then(LiveControl::from_name), parts.next())
                 else {
                     continue;
                 };
@@ -569,18 +583,20 @@ impl MidiSettings {
                     LearnKind::Button,
                 ),
                 LearnedTarget::Dj(control) => {
-                    use orb_player::dj::{DeckId, DjControl};
+                    use orb_player::live_mix::{LiveControl, SideId};
                     match control {
-                        DjControl::Play(_) => {
+                        LiveControl::Play(_) => {
                             (LearnTarget::PlayToggle { instance: 0 }, LearnKind::Button)
                         }
-                        DjControl::Gain(_) => {
+                        LiveControl::Gain(_) => {
                             (LearnTarget::InstanceGain { instance: 0 }, LearnKind::Knob)
                         }
-                        DjControl::Master | DjControl::Xfade => {
+                        LiveControl::Master | LiveControl::Xfade => {
                             (LearnTarget::MasterGain, LearnKind::Knob)
                         }
-                        DjControl::Pitch(DeckId::A) => (LearnTarget::MasterTempo, LearnKind::Knob),
+                        LiveControl::Pitch(SideId::A) => {
+                            (LearnTarget::MasterTempo, LearnKind::Knob)
+                        }
                         _ => continue,
                     }
                 }
@@ -642,6 +658,178 @@ impl MidiSettings {
     }
 }
 
+/// Desk texture around the rack. Concept by Danubio (deenbee/OpenRB-F38,
+/// GPL-3.0), ported manually; Houndstooth excluded (Elton, 15/12/2026).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum DeskTexture {
+    #[default]
+    Fine,
+    Coarse,
+    Brushed,
+    Carbon,
+    Dots,
+    Clean,
+}
+impl DeskTexture {
+    pub const ALL: [Self; 6] = [
+        Self::Fine,
+        Self::Coarse,
+        Self::Brushed,
+        Self::Carbon,
+        Self::Dots,
+        Self::Clean,
+    ];
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Fine => "fine",
+            Self::Coarse => "coarse",
+            Self::Brushed => "brushed",
+            Self::Carbon => "carbon",
+            Self::Dots => "dots",
+            Self::Clean => "clean",
+        }
+    }
+    pub fn from_name(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|d| d.name() == s)
+    }
+    pub fn label(self, pt: bool) -> &'static str {
+        match (self, pt) {
+            (Self::Fine, true) => "Fina",
+            (Self::Fine, false) => "Fine",
+            (Self::Coarse, true) => "Grossa",
+            (Self::Coarse, false) => "Coarse",
+            (Self::Brushed, true) => "Escovada",
+            (Self::Brushed, false) => "Brushed",
+            (Self::Carbon, _) => "Carbon",
+            (Self::Dots, true) => "Pontos",
+            (Self::Dots, false) => "Dots",
+            (Self::Clean, true) => "Limpa",
+            (Self::Clean, false) => "Clean",
+        }
+    }
+}
+
+/// Grain tone of the deenbee Classic variant's grainy plates (his
+/// Grain Tone axis, Danubio/deenbee GPL-3.0): 8 tones, Custom = free
+/// hue 0-360. Only the Classic variant reads it, as upstream.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum GrainTone {
+    #[default]
+    Classic,
+    Purple,
+    Pink,
+    Brown,
+    Green,
+    Gray,
+    Black,
+    Custom,
+}
+impl GrainTone {
+    pub const ALL: [Self; 8] = [
+        Self::Classic,
+        Self::Purple,
+        Self::Pink,
+        Self::Brown,
+        Self::Green,
+        Self::Gray,
+        Self::Black,
+        Self::Custom,
+    ];
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Classic => "classic",
+            Self::Purple => "purple",
+            Self::Pink => "pink",
+            Self::Brown => "brown",
+            Self::Green => "green",
+            Self::Gray => "gray",
+            Self::Black => "black",
+            Self::Custom => "custom",
+        }
+    }
+    pub fn from_name(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|g| g.name() == s)
+    }
+    /// Hue rotation in degrees (his values); None = identity
+    /// (Classic) or desaturate (Gray/Black).
+    pub fn hue(self, custom: i32) -> Option<f32> {
+        match self {
+            Self::Classic | Self::Gray | Self::Black => None,
+            Self::Purple => Some(65.0),
+            Self::Pink => Some(110.0),
+            Self::Brown => Some(190.0),
+            Self::Green => Some(250.0),
+            Self::Custom => Some(custom.rem_euclid(360) as f32),
+        }
+    }
+    pub fn label(self, pt: bool) -> &'static str {
+        match (self, pt) {
+            (Self::Classic, true) => "Clássico",
+            (Self::Classic, false) => "Classic",
+            (Self::Purple, true) => "Roxo",
+            (Self::Purple, false) => "Purple",
+            (Self::Pink, true) => "Rosa",
+            (Self::Pink, false) => "Pink",
+            (Self::Brown, true) => "Marrom",
+            (Self::Brown, false) => "Brown",
+            (Self::Green, true) => "Verde",
+            (Self::Green, false) => "Green",
+            (Self::Gray, true) => "Cinza",
+            (Self::Gray, false) => "Gray",
+            (Self::Black, true) => "Preto",
+            (Self::Black, false) => "Black",
+            (Self::Custom, true) => "Personalizado",
+            (Self::Custom, false) => "Custom",
+        }
+    }
+}
+
+/// Wood border of the deenbee variants (his Wood Border axis,
+/// Danubio/deenbee GPL-3.0): 5 woods for the side cheeks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum WoodBorder {
+    #[default]
+    Original,
+    Oak,
+    Walnut,
+    Cherry,
+    Ebony,
+}
+impl WoodBorder {
+    pub const ALL: [Self; 5] = [
+        Self::Original,
+        Self::Oak,
+        Self::Walnut,
+        Self::Cherry,
+        Self::Ebony,
+    ];
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Original => "original",
+            Self::Oak => "oak",
+            Self::Walnut => "walnut",
+            Self::Cherry => "cherry",
+            Self::Ebony => "ebony",
+        }
+    }
+    pub fn from_name(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|w| w.name() == s)
+    }
+    pub fn label(self, pt: bool) -> &'static str {
+        match (self, pt) {
+            (Self::Original, _) => "Original",
+            (Self::Oak, true) => "Carvalho",
+            (Self::Oak, false) => "Oak",
+            (Self::Walnut, true) => "Nogueira",
+            (Self::Walnut, false) => "Walnut",
+            (Self::Cherry, true) => "Cerejeira",
+            (Self::Cherry, false) => "Cherry",
+            (Self::Ebony, true) => "Ébano",
+            (Self::Ebony, false) => "Ebony",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Settings {
     /// The original's preference "Play Mod Startup Sound" (on by default: the preferences'
@@ -668,6 +856,15 @@ pub struct Settings {
     /// as the string `theme`, `"modern"` (the default), `"classic"` or `"classic-modern"`;
     /// another value is skipped.
     pub theme: Theme,
+    /// Desk texture around the rack (View > Desk Texture; concept by
+    /// Danubio/deenbee, GPL-3.0 — Houndstooth excluded by Elton 15/12/2026).
+    pub desk: DeskTexture,
+    /// Grain tone (View > Grain Tone; deenbee Classic variant only).
+    pub grain: GrainTone,
+    /// Free hue 0-360 for GrainTone::Custom.
+    pub grain_hue: i32,
+    /// Wood border (View > Wood Border; deenbee variants).
+    pub wood: WoodBorder,
     /// The 303-1 pattern editor window's left top in points (tasks 274 and 290), `None` until
     /// it is moved. Stored as the array `pattern_editor_303_1_pos`; the plugin neither reads
     /// nor writes it.
@@ -726,6 +923,10 @@ pub struct Values {
     last_mod_dir: Option<PathBuf>,
     preferred_mods: BTreeMap<String, String>,
     theme: Theme,
+    desk: DeskTexture,
+    grain: GrainTone,
+    grain_hue: i32,
+    wood: WoodBorder,
     pattern_editor_303_1_pos: Option<[i32; 2]>,
     pattern_editor_303_2_pos: Option<[i32; 2]>,
     pattern_editor_808_pos: Option<[i32; 2]>,
@@ -754,6 +955,10 @@ impl Default for Settings {
             last_mod_dir: None,
             preferred_mods: BTreeMap::new(),
             theme: Theme::Modern,
+            desk: DeskTexture::Fine,
+            grain: GrainTone::Classic,
+            grain_hue: 0,
+            wood: WoodBorder::Original,
             pattern_editor_303_1_pos: None,
             pattern_editor_303_2_pos: None,
             pattern_editor_808_pos: None,
@@ -843,6 +1048,10 @@ struct Stored<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     last_mod_dir: Option<&'a Path>,
     theme: &'a str,
+    desk_texture: &'a str,
+    grain_tone: &'a str,
+    grain_hue: i32,
+    wood_border: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pattern_editor_303_1_pos: Option<[i32; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1045,6 +1254,30 @@ impl Settings {
         {
             s.theme = t;
         }
+        if let Some(d) = table
+            .get("desk_texture")
+            .and_then(|v| v.as_str())
+            .and_then(DeskTexture::from_name)
+        {
+            s.desk = d;
+        }
+        if let Some(g) = table
+            .get("grain_tone")
+            .and_then(|v| v.as_str())
+            .and_then(GrainTone::from_name)
+        {
+            s.grain = g;
+        }
+        if let Some(h) = table.get("grain_hue").and_then(|v| v.as_integer()) {
+            s.grain_hue = h.rem_euclid(360) as i32;
+        }
+        if let Some(w) = table
+            .get("wood_border")
+            .and_then(|v| v.as_str())
+            .and_then(WoodBorder::from_name)
+        {
+            s.wood = w;
+        }
         if let Some(list) = table.get("recent").and_then(|v| v.as_array()) {
             for p in list.iter().filter_map(path_of) {
                 if s.recent.len() < MAX_RECENT && !s.recent.contains(&p) {
@@ -1146,6 +1379,10 @@ impl Settings {
             last_mod_dir: self.last_mod_dir.clone(),
             preferred_mods: self.preferred_mods.clone(),
             theme: self.theme,
+            desk: self.desk,
+            grain: self.grain,
+            grain_hue: self.grain_hue,
+            wood: self.wood,
             pattern_editor_303_1_pos: self.pattern_editor_303_1_pos,
             pattern_editor_303_2_pos: self.pattern_editor_303_2_pos,
             pattern_editor_808_pos: self.pattern_editor_808_pos,
@@ -1185,6 +1422,18 @@ impl Settings {
         }
         if set("theme") || v.theme != b.theme {
             m.theme = v.theme;
+        }
+        if set("desk_texture") || v.desk != b.desk {
+            m.desk = v.desk;
+        }
+        if set("grain_tone") || v.grain != b.grain {
+            m.grain = v.grain;
+        }
+        if set("grain_hue") || v.grain_hue != b.grain_hue {
+            m.grain_hue = v.grain_hue;
+        }
+        if set("wood_border") || v.wood != b.wood {
+            m.wood = v.wood;
         }
         if set("pattern_editor_303_1_pos")
             || v.pattern_editor_303_1_pos != b.pattern_editor_303_1_pos
@@ -1285,6 +1534,26 @@ impl Settings {
     /// Sets the skin for this run only (the page's `?skin=`, task-326): it is also the base, so
     /// no save writes it (the file keeps its `theme`) until View switches the skin
     /// ([`Settings::set_theme`]).
+    pub fn set_desk(&mut self, desk: DeskTexture) {
+        self.desk = desk;
+        self.dirty.insert("desk_texture".into());
+    }
+
+    pub fn set_grain(&mut self, grain: GrainTone) {
+        self.grain = grain;
+        self.dirty.insert("grain_tone".into());
+    }
+
+    pub fn set_grain_hue(&mut self, hue: i32) {
+        self.grain_hue = hue.rem_euclid(360);
+        self.dirty.insert("grain_hue".into());
+    }
+
+    pub fn set_wood(&mut self, wood: WoodBorder) {
+        self.wood = wood;
+        self.dirty.insert("wood_border".into());
+    }
+
     pub fn set_theme_for_session(&mut self, theme: Theme) {
         self.theme = theme;
         self.base.theme = theme;
@@ -1390,6 +1659,10 @@ impl Settings {
             last_song_dir: m.last_song_dir.as_deref().and_then(storable),
             last_mod_dir: m.last_mod_dir.as_deref().and_then(storable),
             theme: m.theme.name(),
+            desk_texture: m.desk.name(),
+            grain_tone: m.grain.name(),
+            grain_hue: m.grain_hue,
+            wood_border: m.wood.name(),
             pattern_editor_303_1_pos: m.pattern_editor_303_1_pos,
             pattern_editor_303_2_pos: m.pattern_editor_303_2_pos,
             pattern_editor_808_pos: m.pattern_editor_808_pos,
@@ -1421,6 +1694,10 @@ impl Settings {
         self.last_mod_dir = m.last_mod_dir.clone();
         self.preferred_mods = m.preferred_mods.clone();
         self.theme = m.theme;
+        self.desk = m.desk;
+        self.grain = m.grain;
+        self.grain_hue = m.grain_hue;
+        self.wood = m.wood;
         self.pattern_editor_303_1_pos = m.pattern_editor_303_1_pos;
         self.pattern_editor_303_2_pos = m.pattern_editor_303_2_pos;
         self.pattern_editor_808_pos = m.pattern_editor_808_pos;
@@ -1538,5 +1815,29 @@ mod tests {
             }
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+    #[test]
+    fn desk_textures_without_houndstooth() {
+        for d in DeskTexture::ALL {
+            assert_eq!(DeskTexture::from_name(d.name()), Some(d));
+        }
+        assert_eq!(DeskTexture::from_name("houndstooth"), None);
+    }
+    #[test]
+    fn deenbee_finish_axes_round_trip() {
+        assert_eq!(GrainTone::ALL.len(), 8);
+        for g in GrainTone::ALL {
+            assert_eq!(GrainTone::from_name(g.name()), Some(g));
+        }
+        assert_eq!(WoodBorder::ALL.len(), 5);
+        for w in WoodBorder::ALL {
+            assert_eq!(WoodBorder::from_name(w.name()), Some(w));
+        }
+        assert_eq!(Theme::from_name("classic"), Some(Theme::DeenbeeClassic));
+        assert_eq!(
+            Theme::from_name("deenbee-modern"),
+            Some(Theme::DeenbeeModern)
+        );
+        assert!(Theme::DeenbeeModern.is_classic());
     }
 }

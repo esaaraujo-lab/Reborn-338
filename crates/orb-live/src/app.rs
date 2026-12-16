@@ -176,6 +176,9 @@ pub fn song_dedupe_key(song: &CatalogSong) -> (String, i64) {
 
 pub struct LiveApp {
     perf: PerfMode,
+    /// Desk texture of the Live desk (finish axis, concept
+    /// Danubio/deenbee; no houndstooth).
+    desk: orb_ui::settings::DeskTexture,
     #[cfg(not(target_arch = "wasm32"))]
     midi: orb_live_pa::midi::MidiIo,
     #[cfg(not(target_arch = "wasm32"))]
@@ -230,6 +233,10 @@ pub struct LiveApp {
     test_source: Option<String>,
     #[cfg(not(target_arch = "wasm32"))]
     test_parser: orb_player::midi::Parser,
+    /// Biblioteca de controladoras (lista compartilhada com o
+    /// standalone, paridade 15/12): busca/nome/confiança/controles.
+    #[cfg(not(target_arch = "wasm32"))]
+    library: orb_ui::controller_library::LibraryList,
 }
 
 impl LiveApp {
@@ -245,6 +252,8 @@ impl LiveApp {
         #[allow(unused_mut)]
         let mut perf = PerfMode::new();
         perf.enable_kit_library();
+        #[allow(unused_mut, unused_assignments)]
+        let mut desk = orb_ui::settings::DeskTexture::default();
         #[allow(unused_mut)]
         let mut status = None;
         #[allow(unused_mut)]
@@ -263,6 +272,8 @@ impl LiveApp {
                 perf.rig.set_source_config(source.clone());
             }
             perf.rig.clock_enabled = config.clock_enabled;
+            perf.state.rack_preset = config.rack_preset;
+            desk = orb_ui::settings::DeskTexture::from_name(&config.desk).unwrap_or_default();
             perf.rig.focus_instance = config.focus.min(1);
             perf.set_master(InstanceId::from_index(config.master.min(1)));
             if let Err(e) = perf.enter(Some(builtin_samples())) {
@@ -287,6 +298,7 @@ impl LiveApp {
         });
         Self {
             perf,
+            desk,
             #[cfg(not(target_arch = "wasm32"))]
             midi: orb_live_pa::midi::MidiIo::new(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -331,6 +343,8 @@ impl LiveApp {
             test_source: None,
             #[cfg(not(target_arch = "wasm32"))]
             test_parser: orb_player::midi::Parser::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            library: orb_ui::controller_library::LibraryList::default(),
         }
     }
 
@@ -509,6 +523,8 @@ impl LiveApp {
             master: self.perf.master().index(),
             focus: self.perf.rig.focus_instance.min(1),
             clock_enabled: self.perf.rig.clock_enabled,
+            desk: self.desk.name().to_string(),
+            rack_preset: self.perf.state.rack_preset,
         };
         if let Err(e) = config.save(&self.config_path) {
             self.fail(e);
@@ -750,6 +766,54 @@ impl LiveApp {
             }
             ui.label(format!("Razão {:.1}×", self.perf.state.ratio));
             ui.separator();
+            // Desk texture (finish axis) + the one Master Rack on
+            // the sum (Elton, 15/12/2026 22:02).
+            ui.label("Mesa:");
+            egui::ComboBox::from_id_salt("live_desk")
+                .selected_text(self.desk.name())
+                .show_ui(ui, |ui| {
+                    for d in orb_ui::settings::DeskTexture::ALL {
+                        if ui.selectable_value(&mut self.desk, d, d.name()).changed() {
+                            #[cfg(not(target_arch = "wasm32"))]
+                            self.persist();
+                        }
+                    }
+                });
+            ui.label("Master Rack (soma):");
+            let presets = orb_engine::master_rack::factory_presets();
+            let shown = if self.perf.state.rack_preset == 0 {
+                "Desligado".to_string()
+            } else {
+                presets
+                    .get(usize::from(self.perf.state.rack_preset - 1))
+                    .map(|p| p.name.to_string())
+                    .unwrap_or_else(|| "Desligado".to_string())
+            };
+            egui::ComboBox::from_id_salt("live_rack_preset")
+                .selected_text(shown)
+                .show_ui(ui, |ui| {
+                    if ui
+                        .selectable_value(&mut self.perf.state.rack_preset, 0, "Desligado")
+                        .changed()
+                    {
+                        #[cfg(not(target_arch = "wasm32"))]
+                        self.persist();
+                    }
+                    for (i, preset) in presets.iter().enumerate() {
+                        if ui
+                            .selectable_value(
+                                &mut self.perf.state.rack_preset,
+                                (i + 1) as u8,
+                                preset.name,
+                            )
+                            .changed()
+                        {
+                            #[cfg(not(target_arch = "wasm32"))]
+                            self.persist();
+                        }
+                    }
+                });
+            ui.separator();
             ui.label("Zoom:");
             if ui.button("−").clicked() {
                 self.zoom = clamp_zoom(self.zoom / 1.25);
@@ -767,6 +831,25 @@ impl LiveApp {
         }
         #[cfg(target_arch = "wasm32")]
         ui.label("Web: sem MIDI/Rec no navegador — app nativo tem.");
+        // Sobre / About: version + the bilingual build description,
+        // the same text as the standalone About (paridade 15/12).
+        ui.label(
+            RichText::new(format!(
+                "Reborn 338 Live PA · Versão / Version {}",
+                orb_ui::about::VERSION
+            ))
+            .size(12.0)
+            .strong(),
+        );
+        let pt_first = orb_ui::locale::device_language() == orb_ui::locale::Language::Portuguese;
+        let notes_order = if pt_first {
+            [orb_ui::about::BUILD_NOTES_PT, orb_ui::about::BUILD_NOTES_EN]
+        } else {
+            [orb_ui::about::BUILD_NOTES_EN, orb_ui::about::BUILD_NOTES_PT]
+        };
+        for notes in notes_order {
+            ui.add(egui::Label::new(RichText::new(notes).size(12.0)).wrap());
+        }
     }
 
     /// Large A/B switch of the phone layout: each half is a 56 px target
@@ -1520,6 +1603,14 @@ impl LiveApp {
         if ui.button("Importar mapa…").clicked() {
             self.import_map_file();
         }
+        ui.separator();
+        ui.heading("Biblioteca de controladoras");
+        ui.label(
+            "Todos os mapas do índice no GitHub (busca por nome, \
+             fabricante ou modelo). O mapa do dispositivo conectado \
+             é reconhecido pelo scanner acima.",
+        );
+        self.library.ui(ui);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -1828,6 +1919,7 @@ impl eframe::App for LiveApp {
         desk.add_triangle(0, 1, 2);
         desk.add_triangle(0, 2, 3);
         painter.add(egui::Shape::mesh(desk));
+        orb_ui::backdrop::paint_pattern(ui, rect, self.desk);
         self.frames += 1;
         #[cfg(not(target_arch = "wasm32"))]
         self.poll_midi();
@@ -2112,6 +2204,8 @@ impl eframe::App for LiveApp {
         let ctx = ui.ctx().clone();
         #[cfg(not(target_arch = "wasm32"))]
         self.generator_window(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        orb_ui::update::update_ui(&ctx);
         self.open_collection_dialog(&ctx, InstanceId::A);
         self.open_collection_dialog(&ctx, InstanceId::B);
         // Linux screenshot hook for the test evidence.

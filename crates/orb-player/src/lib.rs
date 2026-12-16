@@ -104,7 +104,7 @@ pub mod control;
 pub mod controllers;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod devices;
-pub mod dj;
+pub mod live_mix;
 pub mod eq;
 pub mod live;
 pub mod live_out;

@@ -15,15 +15,15 @@ TAG = "v2026.1117.1748"
 
 class Names(unittest.TestCase):
     def test_names_are_the_release_assets(self):
-        # the 14 files of scripts/release-assets.sh, read from the script
+        # the 13 files of scripts/release-assets.sh (one universal .dmg), read from the script
         sh = open(os.path.join(build_site.ROOT, "scripts", "release-assets.sh")).read()
         expected = set()
         for m in re.finditer(r'^\s+"([^"]+)"$', sh, re.M):
             name = m.group(1).replace("$p", "OpenRB-338-$version")
-            expected.add(name.replace("$version", TAG[1:]))
-        ours = {a["name"] for a in build_site.assets(TAG[1:]) if a["name"] != "SHA256SUMS.txt"}
+            expected.add(name.replace("$version", "2026.1216.0000"))
+        ours = {a["name"] for a in build_site.assets("2026.1216.0000") if a["name"] != "SHA256SUMS.txt"}
         self.assertEqual(ours, expected)
-        self.assertEqual(len(expected), 14)
+        self.assertEqual(len(expected), 13)
 
 
 class Rolling(unittest.TestCase):
@@ -120,7 +120,7 @@ class Build(unittest.TestCase):
         sizes = {a["name"]: 13859023 for a in build_site.assets(TAG[1:])}
         page, _ = build_site.render("{{PANELS}}{{ALL_LIST}}{{MODS_BUTTON}}", TAG, sizes)
         # the list has every asset of the release, each system's with its mark
-        self.assertEqual(page.count('<li>'), 15)
+        self.assertEqual(page.count('<li>'), 15)  # TAG antiga: DMG por arch
         for os_, n in (("mac", 4), ("windows", 4), ("linux", 6)):
             self.assertEqual(page.count(f'<li><svg class="osi" aria-hidden="true" width="16" '
                                         f'height="16"><use href="#i-{os_}"/>'), n)

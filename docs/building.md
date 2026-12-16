@@ -19,7 +19,7 @@ Every OS has an amd64 and an arm64 variant:
 |---|---|---|
 | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` | `.tar.gz`, `.AppImage` | built on Ubuntu 22.04: glibc 2.35 or newer; the AppImage is described under "The AppImage"; it bundles three X11 keyboard libraries and nothing else |
 | `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc` | `.zip` | MSVC, not gnu: it is what Rust, eframe's wgpu and the runners use; `cargo-xwin` cross-builds it from a Mac or Linux |
-| `x86_64-apple-darwin`, `aarch64-apple-darwin` | `.tar.gz` | two packages, no universal binary (nor in the `.dmg`: one image per architecture, below) |
+| `x86_64-apple-darwin`, `aarch64-apple-darwin` | `.tar.gz` | two packages; the `.dmg` is one universal image for both (below) |
 
 A package is `OpenRB-338-<YYYY.MMDD.HHMM>-<target>.tar.gz|zip` holding a folder of the same
 name with `orb` (`orb.exe`), `orb-play` (`orb-play.exe`), `OpenRB-338` (`OpenRB-338.exe`), `LICENSE` and `README.txt`. The
@@ -75,7 +75,7 @@ the same string for one `SOURCE_DATE_EPOCH`:
 | Where | Form | Example |
 |---|---|---|
 | `scripts/version.sh` | `YYYY.MMDD.HHMM` | `2026.1028.1930` |
-| file names | `OpenRB-338-<version>-<target>.<ext>` | `OpenRB-338-2026.1028.1930-aarch64-apple-darwin.dmg` |
+| file names | `OpenRB-338-<version>-<target>.<ext>` | `OpenRB-338-2026.1028.1930-universal-apple-darwin.dmg` |
 | About box (`crates/orb-ui/src/version.rs`, made by `build.rs`) | `<version> (<hash>)` | `2026.1028.1930 (b472847)` |
 | `README.txt` of a package | `OpenRB-338 <version> (<target>)` | `OpenRB-338 2026.1028.1930 (x86_64-pc-windows-msvc)` |
 | macOS `CFBundleShortVersionString` and `CFBundleVersion` (at most three integers) | `<version>` | `2026.1028.1930` |
@@ -185,7 +185,7 @@ The Windows build of OpenRB-338 is a GUI-subsystem exe (task-111), see "The Wind
 | `scripts/web-demo.sh [--serve [PORT]]` | builds the web player's worklet module and test page into `target/web-demo/` and serves it at `http://localhost:PORT/` (below, "The web player") |
 | `scripts/build-web.sh [--index FILE] [--serve [PORT]]` | builds OpenRB-338 as a web page into `dist/web/` (with the collection index FILE) and serves it at `http://localhost:PORT/OpenRB-338/web/` (below, "The web page") |
 | `scripts/build-all.sh [TARGET...]` | packages every target practical from this machine, and lists the skipped and failed ones |
-| `scripts/package-dmg.sh` | `scripts/package-dmg.sh TARGET` (a macOS target) builds it, then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg` (`SKIP_BUILD=1` uses the existing `bin/` folder) |
+| `scripts/package-dmg.sh` | `scripts/package-dmg.sh universal` (or one macOS target) builds it, then `dist/universal-apple-darwin/OpenRB-338-<YYYY.MMDD.HHMM>-universal-apple-darwin.dmg` (`SKIP_BUILD=1` uses the existing `bin/` and `plugins/` folders of both macOS targets) |
 | `scripts/package-installer.sh TARGET` | `build.sh` for a Windows target, then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x64\|arm64>-setup.exe` with NSIS (`SKIP_BUILD=1` uses the existing `bin/`; `MAKENSIS` names makensis) |
 | `scripts/installer/openrb.nsi`, `scripts/installer/path.ps1` | the installer's script, and the helper that edits the user's PATH |
 | `scripts/package-appimage.sh TARGET` | `build.sh` for a Linux target, then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x86_64\|aarch64>.AppImage` with appimagetool (`SKIP_BUILD=1` uses the existing `bin/`) |
@@ -753,15 +753,15 @@ Actions are pinned to a commit SHA (the version in a comment). No workflow uses 
     macOS uses `macos-15-intel`). Fix a label here when a run reports one as missing.
   - The Windows arm64 job installs rustup if the image has none. The Windows x86_64 job
     installs LLVM (`scripts/install-llvm-windows.sh`) before the build: the package has ASIO.
-  - `dmg` (task-110, task-136), one job per macOS target after the package jobs, on the runner
-    of its target (`macos-15-intel`, `macos-15`; not one runner for both, so each job needs only
-    its own `bin-<target>` and the target's own tools check the image): downloads that
-    `bin-<target>` and `plugins-<target>` artifacts (the bundles go into the image's `VST3/`
-    folder, task-204, task-238), runs `SKIP_BUILD=1 scripts/package-dmg.sh <target>` and
-    uploads the artifact `dmg-<target>` (`OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg`). The
-    `.dmg` is the macOS installer: standalone and the five plugins in the same image. It
-    reuses the package build and the `prepare` build time, so the app's version string is
-    theirs.
+  - `dmg` (task-110), one job after the package jobs, on `macos-15`: downloads the
+    `bin-` and `plugins-` artifacts of BOTH macOS targets, runs
+    `SKIP_BUILD=1 scripts/package-dmg.sh universal` (lipo x86_64 + arm64 into every
+    executable, ad-hoc re-sign; the bundles go into the image's `VST3/` folder,
+    task-204, task-238) and uploads the artifact `dmg-universal`
+    (`OpenRB-338-<YYYY.MMDD.HHMM>-universal-apple-darwin.dmg`). The `.dmg` is the macOS
+    installer: standalone and the five plugins in the same, single image for Intel and
+    Apple silicon. It reuses the package builds and the `prepare` build time, so the
+    app's version string is theirs.
   - `installer` (task-111), one job per Windows architecture on `ubuntu-latest` after the package
     jobs: installs NSIS (`apt-get install nsis`), downloads `bin-x86_64-pc-windows-msvc` or
     `bin-aarch64-pc-windows-msvc` and the matching `plugins-<target>` (the optional plugin
@@ -839,13 +839,20 @@ git push origin v2026.1028.1930
   there with a message, the other jobs are skipped and no release is created.
 - When `package`, `dmg`, `installer`, `appimage` and `plugins-tarball` all pass, the `release` job:
   1. downloads `package-*`, `dmg-*`, `installer-*`, `appimage-*` and `plugins-tarball-*`;
-  2. `scripts/release-assets.sh` checks that exactly the 14 files of a release are there (four
-     `.tar.gz`, two `.zip`, the two `.dmg`, the two Linux plugin tarballs, the two `-setup.exe`,
-     the two `.AppImage`, all named with the tag's version) and writes `SHA256SUMS.txt` over them (`sha256sum -c` form, sorted);
+  2. `scripts/release-assets.sh` checks that exactly the 13 files of a release are there (four
+     `.tar.gz`, two `.zip`, the one universal `.dmg`, the two Linux plugin tarballs, the two `-setup.exe`,
+     the two `.AppImage`, all named with the tag's version), writes `SHA256SUMS.txt` over them (`sha256sum -c` form, sorted)
+     and `desktop-update.json`, the desktop update manifest (version, tag, and per platform
+     the installer's file, download URL and sha256; fetched by a desktop self-update check
+     from `releases/latest/download/desktop-update.json`, the desktop counterpart of
+     `android/update.json` but generated, never committed);
      a missing or foreign file fails the job, so a release never ships without a package;
-  3. `scripts/changelog.sh` writes the release body;
+  3. `scripts/changelog.sh` writes the release body: the build description in Portuguese
+     and English (every asset, install, the unsigned-app warnings, and the Android APK's
+     separate apk-latest home -- the native APK is not a tag-release asset: its signing
+     key and build live in the APK front), then the grouped commit list;
   4. creates a draft release with `gh release create --draft --verify-tag`, titled
-     `OpenRB-338 <version>`, with the 14 files and `SHA256SUMS.txt` attached (15 assets).
+     `OpenRB-338 <version>`, with the 13 files, `SHA256SUMS.txt` and `desktop-update.json` attached (15 assets).
 - It never publishes. The release is a draft that only the user can see: read the body and the
   assets on the Releases page, then press "Publish release" (or `gh release edit TAG --draft=false`).
   Nothing is signed (Gatekeeper and SmartScreen: "What the system shows for an unsigned
@@ -898,17 +905,24 @@ Double-clicking a bare binary in Finder opens Terminal, and the Dock and Activit
 the generic executable icon for it (the icon comes from the bundle's `CFBundleIconFile`; eframe
 only sets the Dock icon at run time). The `.app` bundle fixes both.
 
-`scripts/package-dmg.sh TARGET` (Mac only; `aarch64-apple-darwin` for Apple silicon,
-`x86_64-apple-darwin` for Intel) builds
-`dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg`: one image per architecture, each about
-half the size of the universal image of task-110 (the user's decision, 2026-10-29, task-136). The
-script checks with `lipo -archs` that the four binaries have exactly the target's architecture.
-Sizes on this Mac (2026-10-29, `--profile dist`): aarch64 13,636,328 bytes, x86_64 14,610,880
-(the universal one was 26,980,214). An Intel Mac needs the x86_64 image; an Apple silicon
-Mac can run it under Rosetta but should take the aarch64 one.
+`scripts/package-dmg.sh universal` (Mac only) builds
+`dist/universal-apple-darwin/OpenRB-338-<YYYY.MMDD.HHMM>-universal-apple-darwin.dmg`: ONE
+image for Intel and Apple silicon alike (Elton, 2026-12-15; the per-architecture images of
+task-136 are gone from the release, the per-architecture `.tar.gz` packages stay). It
+`lipo -create`s the x86_64 and arm64 builds of every executable — `OpenRB-338`, `orb`,
+`orb-play`, `live` and the binary inside each of the five VST3 bundles — checks with
+`lipo -archs` that each input is single-architecture and each output carries both, and
+ad-hoc re-signs after the lipo (lipo drops the signature; the apps through
+`macos-app.sh` and the Live PA block, each VST3 bundle explicitly, its stale
+`_CodeSignature` dropped). A bundle whose non-binary files differ between the two builds
+fails the script instead of silently picking a side. The image is about twice a
+single-architecture one (2026-10-29, `--profile dist`: aarch64 13,636,328 bytes, x86_64
+14,610,880, universal 26,980,214). `scripts/package-dmg.sh <target>` still builds a
+single-architecture image locally. Signing stays ad hoc only: no Developer ID, no
+notarization, so Gatekeeper still refuses the first open (below) on both architectures.
 
-- `OpenRB-338.app`, made by `scripts/macos-app.sh`: `Contents/MacOS/OpenRB-338` is the UI of the
-  image's target only (`lipo -archs` says `arm64` or `x86_64`),
+- `OpenRB-338.app`, made by `scripts/macos-app.sh`: `Contents/MacOS/OpenRB-338` is the UI
+  (`lipo -archs` says `x86_64 arm64` in the universal image, one arch in a local one),
   `Contents/Resources/OpenRB-338.icns` is the `app_icon` part rendered at 16 to 1024 px
   (`cargo run -p orb-ui-art --bin ui-art -- iconset DIR`, DIR required, with the same resvg as
   the panel, then `iconutil`), and `Contents/Info.plist` has `CFBundleName` and
@@ -959,9 +973,10 @@ Activity Monitor has no icon file to show; the app has `bundleID="net.emphased.o
 its `.app` as `bundle path` and its `Version` (the build time), which is where Activity Monitor and the Dock
 read the name and the icon.
 
-In CI the `dmg` job of `release.yml` runs `SKIP_BUILD=1 scripts/package-dmg.sh <target>` over the
-`bin-<target>` artifact of each macOS target, so the app carries the same version string as the `.tar.gz`
-packages.
+In CI the `dmg` job of `release.yml` runs `SKIP_BUILD=1 scripts/package-dmg.sh universal` over the
+`bin-` and `plugins-` artifacts of both macOS targets (one `macos-15` runner: lipo,
+codesign and hdiutil handle the x86_64 slices without running them), so the app carries the
+same version string as the `.tar.gz` packages.
 
 ## The Windows installer (task-111)
 
@@ -1522,7 +1537,7 @@ to delete it by hand: `/Library/Audio/Plug-Ins/CLAP` or `~/Library/Audio/Plug-In
 **The macOS pkg is gone.** The `.pkg` installer (task-238) was removed on 2026-12-08
 (Elton: deprecated and buggy): `scripts/package-pkg.sh`, `scripts/pkg/preinstall` and
 `scripts/test-pkg-scripts.sh` are deleted, `release.yml` no longer builds or uploads it,
-and `release-assets.sh` expects 14 files. The `.dmg` is now the macOS installer: standalone
+and `release-assets.sh` expects 13 files (one universal `.dmg`). The `.dmg` is now the macOS installer: standalone
 and the five plugins in the same image (the `VST3/` folder), so the plugins also come in the
 release archives (`plugins/` in every `.tar.gz`/`.zip`); install them by copying the bundle
 (above). The design and the 2026-11-17 verification of the removed installer stay in

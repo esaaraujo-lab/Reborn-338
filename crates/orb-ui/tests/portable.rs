@@ -78,7 +78,7 @@ fn a_save_is_atomic_and_leaves_no_temporary_file() {
     fs::write(&file, "removed_key = \"old\"\nsongs_dir = \"/s\"\n").unwrap();
     let mut a = Settings::load_resolved(None, Some(file.clone()));
     assert_eq!(a.songs_dir, Some(PathBuf::from("/s")));
-    a.set_theme(orb_ui::settings::Theme::Classic);
+    a.set_theme(orb_ui::settings::Theme::DeenbeeClassic);
     a.save().unwrap();
     let t = table(&file);
     assert_eq!(t["songs_dir"].as_str(), Some("/s"));

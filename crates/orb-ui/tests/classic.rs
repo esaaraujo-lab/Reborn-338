@@ -78,7 +78,7 @@ fn ctl<'a>(cs: &'a [Ctl], id: &str, kind: &str) -> &'a Ctl {
 #[test]
 fn the_classic_skin_has_the_modern_controls() {
     let modern = controls(&*orb_ui::skin::svg::modern());
-    let classic = controls(&*orb_ui::skin::svg::classic());
+    let classic = controls(&*orb_ui::skin::svg::deenbee_classic());
     let key = |c: &Ctl| (c.id.clone(), c.kind.clone());
     // A 303 control the clone added: the sub-oscillator's level, an LFO knob, an LFO
     // amount knob, an LFO mode button or a step LED; and an 808/909 control the clone
@@ -150,7 +150,7 @@ fn the_classic_skin_has_the_modern_controls() {
 /// four focus rows (the modern panel has a fifth, the sampler's row 4).
 #[test]
 fn the_classic_panel_is_624_by_510_with_no_sampler_row() {
-    let classic = orb_ui::skin::svg::classic();
+    let classic = orb_ui::skin::svg::deenbee_classic();
     let l = classic.layout();
     assert_eq!(l.size, Vec2::new(624.0, 546.0));
     assert!(l.controls.iter().all(|c| !c.id.starts_with("pattern_s3m.")
@@ -165,7 +165,10 @@ fn the_classic_panel_is_624_by_510_with_no_sampler_row() {
 #[test]
 fn the_skins_keep_their_fit_in_a_tall_window() {
     let area = Rect::from_min_size(Pos2::ZERO, Vec2::new(624.0, 1315.0));
-    for skin in [orb_ui::skin::svg::classic(), orb_ui::skin::svg::modern()] {
+    for skin in [
+        orb_ui::skin::svg::deenbee_classic(),
+        orb_ui::skin::svg::modern(),
+    ] {
         let size = skin.layout().size;
         let view = View::fit_size(area, 1.0, size);
         assert_eq!(view.scale, 1.0);
@@ -235,7 +238,7 @@ fn original_909(x: i32, y: i32) -> Option<usize> {
 /// knob spans.
 #[test]
 fn the_classic_hit_areas_are_the_originals() {
-    let skin = orb_ui::skin::svg::classic();
+    let skin = orb_ui::skin::svg::deenbee_classic();
     let l = skin.layout();
     for (section, ox, oy) in [("tr808", 90, 298), ("tr909", 90, 431)] {
         let strip = l.strips.iter().find(|s| s.section == section).unwrap();
@@ -512,7 +515,7 @@ fn act(h: &mut Harness, c: &Ctl, a: Act) {
 /// row's focus.
 #[test]
 fn the_same_input_gives_the_same_state_in_both_skins() {
-    let classic: Arc<dyn Skin> = orb_ui::skin::svg::classic();
+    let classic: Arc<dyn Skin> = orb_ui::skin::svg::deenbee_classic();
     let mut m = Harness::new(None);
     let mut c = Harness::new(Some(classic.clone()));
     let mc = controls(&*orb_ui::skin::svg::modern());
@@ -636,10 +639,10 @@ fn view_menu_switches_and_is_kept() {
     h.app.settings = Settings::load_from(&file);
     assert_eq!(h.app.theme(), Theme::Modern);
     let modern_ptr = Arc::as_ptr(h.app.skin()) as *const u8;
-    h.app.command(Cmd::SetTheme(Theme::Classic));
+    h.app.command(Cmd::SetTheme(Theme::DeenbeeClassic));
     h.frame(vec![]);
     assert!(classic_on(&h), "the classic skin");
-    assert_eq!(Settings::load_from(&file).theme, Theme::Classic);
+    assert_eq!(Settings::load_from(&file).theme, Theme::DeenbeeClassic);
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(text.contains("theme = \"classic\""), "{text}");
     // a click where the modern panel's sampler row is changes nothing: the classic skin
@@ -660,7 +663,7 @@ fn view_menu_switches_and_is_kept() {
     assert_eq!(Settings::load_from(&file).theme, Theme::Modern);
     // a new run with Classic saved starts classic
     let mut s = Settings::load_from(&file);
-    s.set_theme(Theme::Classic);
+    s.set_theme(Theme::DeenbeeClassic);
     s.save().unwrap();
     let mut h = Harness::new(None);
     h.app.settings = Settings::load_from(&file);
@@ -683,7 +686,7 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
         "the modern panel has no mod window"
     );
     // to Classic: the target's layout takes the input at once, the alpha rises from 0
-    h.app.command(Cmd::SetTheme(Theme::Classic));
+    h.app.command(Cmd::SetTheme(Theme::DeenbeeClassic));
     assert!(classic_on(&h));
     h.frame(vec![]);
     let first = h.app.fading().expect("fading");
@@ -723,7 +726,7 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
     assert_eq!(h.app.fading(), None);
     assert!(!classic_on(&h));
     // and back: Modern to Classic runs to alpha 1 and ends with the classic skin alone
-    h.app.command(Cmd::SetTheme(Theme::Classic));
+    h.app.command(Cmd::SetTheme(Theme::DeenbeeClassic));
     for _ in 0..200 {
         h.frame(vec![]);
         if h.app.fading().is_some() {
@@ -747,7 +750,7 @@ fn the_switch_crossfades_both_ways_and_reverses_from_the_current_alpha() {
 /// the choice is kept (`theme = "classic-modern"`).
 #[test]
 fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
-    let classic = orb_ui::skin::svg::classic();
+    let classic = orb_ui::skin::svg::deenbee_classic();
     let modern = orb_ui::skin::svg::classic_modern();
     assert_eq!(modern.layout().size, Vec2::new(624.0, 661.0));
     assert_eq!(classic.layout().size, Vec2::new(624.0, 546.0));
@@ -851,12 +854,12 @@ fn an_old_settings_file_loads() {
     let mut s = Settings::load_from(&file);
     assert!(!s.startup_sound);
     assert_eq!(s.theme, Theme::Modern);
-    s.set_theme(Theme::Classic);
+    s.set_theme(Theme::DeenbeeClassic);
     s.save().unwrap();
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(!text.contains("theme_viewer_filter"), "{text}");
     let s = Settings::load_from(&file);
-    assert_eq!(s.theme, Theme::Classic);
+    assert_eq!(s.theme, Theme::DeenbeeClassic);
     assert!(!s.startup_sound);
     // a value it does not know is skipped
     let (_dir, file) = temp_settings(Some("theme = \"neon\"\n"));

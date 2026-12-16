@@ -113,6 +113,9 @@ pub struct ModDownloads {
     song_pending: Vec<String>,
     song_total: usize,
     song_failed: bool,
+    /// a fresh (cache-skipping) index fetch already ran this session,
+    /// so a mod the fresh index also lacks is really absent
+    index_refreshed: bool,
 }
 
 impl Default for ModDownloads {
@@ -140,6 +143,7 @@ impl Default for ModDownloads {
             song_pending: Vec::new(),
             song_total: 0,
             song_failed: false,
+            index_refreshed: false,
         }
     }
 }
@@ -147,12 +151,24 @@ impl Default for ModDownloads {
 /// Fetches the collection index on a thread; the answer carries `epoch` so a
 /// stale fetch is ignored. False when the thread could not start.
 fn fetch_index(tx: Sender<Msg>, epoch: u64) -> bool {
+    fetch_index_mode(tx, epoch, false)
+}
+
+/// `fresh`: skip the disk cache. A kit the catalog lists (from the
+/// treated-kit index) but the cached collection index cannot find
+/// is a stale cache, not a missing mod: without a fresh fetch every
+/// kit choice failed the same way on Mac and APK (Elton, 15/12).
+fn fetch_index_mode(tx: Sender<Msg>, epoch: u64, fresh: bool) -> bool {
     std::thread::Builder::new()
         .name("mod-download-index".into())
         .spawn(move || {
-            let r = match crate::radio::cached_index() {
-                Some(index) => Ok(index),
-                None => crate::radio::fetch_and_cache_index(),
+            let r = if fresh {
+                crate::radio::fetch_and_cache_index()
+            } else {
+                match crate::radio::cached_index() {
+                    Some(index) => Ok(index),
+                    None => crate::radio::fetch_and_cache_index(),
+                }
             };
             let _ = tx.send(Msg::Index(epoch, r));
         })
@@ -282,6 +298,9 @@ impl crate::app::App {
                         }
                         Err(e) => {
                             self.mod_downloads.index = IndexState::Failed;
+                            // a failed fresh fetch must not latch:
+                            // choosing the kit again retries fresh
+                            self.mod_downloads.index_refreshed = false;
                             if std::mem::take(&mut self.mod_downloads.song_dialog_pending) {
                                 self.fail(format!(
                                     "As músicas por estilo não puderam ser listadas: {e}."
@@ -435,7 +454,27 @@ impl crate::app::App {
                     }
                     true
                 }
-                None => false,
+                None => {
+                    // listed in the kit catalog but absent from the
+                    // cached collection index: refresh the index
+                    // fresh once and queue, instead of failing every
+                    // kit the same way (Mac/APK, Elton 15/12)
+                    if self.mod_downloads.index_refreshed {
+                        return false;
+                    }
+                    self.mod_downloads.index_refreshed = true;
+                    self.mod_downloads.song_mods_queued.push(name.to_string());
+                    self.mod_downloads.index_gen += 1;
+                    let epoch = self.mod_downloads.index_gen;
+                    self.mod_downloads.index = IndexState::Loading;
+                    if !fetch_index_mode(self.mod_downloads.tx.clone(), epoch, true) {
+                        self.mod_downloads.index = IndexState::Failed;
+                        self.mod_downloads.index_refreshed = false;
+                        self.mod_downloads.song_mods_queued.retain(|n| n != name);
+                        return false;
+                    }
+                    true
+                }
             };
         }
         self.mod_downloads.song_mods_queued.push(name.to_string());

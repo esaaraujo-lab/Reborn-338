@@ -29,6 +29,20 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   alternativa, os dois no rack inteiro; mesma geometria, 707 por
   último; na web, `?skin=modern` ou `?skin=grafite-premium`
   (`creme-premium` antigo cai no Moderno).
+- Textura da mesa (View > Textura da mesa): Fina, Grossa, Escovada,
+  Carbon, Pontos ou Limpa ao redor do rack, em todos os temas; escolha
+  salva nas configurações. Conceito de Danubio (deenbee, GPL-3.0).
+- Temas do Danubio (deenbee/OpenRB-F38, GPL-3.0): o Clássico antigo
+  saiu; o Classic recebeu o estilo/paletas do Danubio e ficam três
+  temas: Classic, Classic Modern e Modern (creme) nossos —
+  geometria e
+  controles idênticos em qualquer acabamento. O acabamento dele
+  combina com os três temas (View): Tom do grão (Clássico, Roxo,
+  Rosa, Marrom, Verde, Cinza, Preto, Personalizado com matiz 0–360°)
+  nas placas, Borda de madeira (Original, Carvalho, Nogueira,
+  Cerejeira, Ébano) nas laterais e Textura da mesa ao redor; escolhas
+  salvas nas configurações (`grain_tone`/`grain_hue`/`wood_border`/
+  `desk_texture`), fora do .rbs. Crédito no Sobre/About.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 
@@ -39,6 +53,18 @@ original. Mods `.rbm` trocam samples e arte por música. Catálogo: 11.508 músi
 845 mods, rádio por estilo; mod que falha cai pra Standard e continua tocando.
 
 ## 4. Apps
+**Descrição da versão bilíngue (regra, Elton 15/12/2026):** toda versão nova
+de todo app (standalone, Live PA, web, plugin, APK) traz a descrição do que
+mudou em português E inglês — no Sobre/About (os dois textos), na gaveta do
+Live PA, no aviso de atualização (idioma do aparelho, `notes_pt`/`notes_en`
+do manifest) e no changelog da release (título, intro e seções bilíngues).
+Fonte única: `BUILD_NOTES_PT`/`BUILD_NOTES_EN` em `crates/orb-ui/src/about.rs`,
+atualizada na mesma fase que este manual. **Idioma do aparelho (regra,
+15/12):** português no aparelho → português; qualquer outro idioma → inglês,
+em standalone, Live PA, web, APK e editor do plugin VST3 — uma detecção só
+(`crates/orb-ui/src/locale.rs`: `navigator.language` na web,
+`ORB_UI_LANGUAGE` no APK, variáveis de locale no Linux, locale do sistema
+no Mac/Windows); o texto do idioma do aparelho vem primeiro no Sobre.
 **Paridade (regra, Elton 15/12/2026):** toda função/correção vale, no
 que couber, em standalone, web, Live PA, plugin e APK — mesma lista,
 mesmo carregamento, mesmo rótulo; exceção só declarada (ex. web sem
@@ -46,12 +72,28 @@ MIDI, plugin sem Save).
 ### Standalone (macOS/Windows/Linux)
 Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
 MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
+**Auto-update desktop:** ao abrir, confere `update.json` na raiz do repo
+(jsDelivr, raw de reserva, com retry); havendo versão mais nova que a do
+build (`AAAA.MMDD.HHMM`), mostra o aviso centrado "Atualização disponível"
+(PT/EN pelo idioma do aparelho) e o botão abre o download do instalador da
+plataforma — DMG no Mac, setup.exe no Windows, AppImage no Linux. Nada
+instala sozinho; músicas e ajustes ficam. A fase de release regenera o
+manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
+publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
+servida) e o plugin também não (quem atualiza é o host/standalone).
 ### Live PA
 Duas instâncias completas lado a lado (A/B), mesmo tempo/sync, tocar junto com
 os patterns. Faixa superior fina em uma linha com gaveta recolhível (tempo, sync,
 instância master, dispositivos), sem duplicar o painel. Sem modo DJ. No celular:
 foco numa instância, troca A/B grande, pinch/drag, double-tap foca instrumento.
-Web `/live/` toca as duas, sem MIDI.
+Web `/live/` toca as duas, sem MIDI. No painel MIDI, abaixo do scanner de
+dispositivos conectados, a **Biblioteca de controladoras** lista todos os
+mapas do índice no GitHub (205; jsDelivr primeiro, raw de reserva, retry e
+cache em disco para offline) com busca por nome/fabricante/modelo e, em cada
+linha, nome, nº de controles, confiança (verificado/comunidade/não
+verificado), licença e crédito — a mesma lista e o mesmo carregamento da
+janela Controladora do standalone. O auto-update desktop acima vale igual
+no Live PA.
 ### Web
 `/web/` com catálogo e rádio. Autosave no navegador (IndexedDB) restaura ao
 recarregar; link `?song=`/`?mod=` e rádio vencem a restauração sem apagar o
@@ -89,7 +131,10 @@ masterizado por voz (processado em memória; arquivo original intacto,
 índice, o kit cru toca com o status dizendo. Vale igual em todas as
 versões — standalone, web, Live PA, plugin e APK: catálogo completo
 carrega na abertura, kit ausente baixa em segundo plano e a carga
-masterizada nunca trava a tela.
+masterizada nunca trava a tela. Kit listado carrega de onde o catálogo
+o achou — pasta Mods implícita (layout do DMG no Mac), `ORB_MOD_DIR`,
+pasta configurada ou pasta de downloads — sem depender de download
+quando o mod já está no computador.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.
@@ -124,6 +169,18 @@ de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streami
 strips por máquina e por voz 808/909. Presets no índice ao vivo do GitHub —
 preset novo entra sozinho. Preset escolhido salva dentro do `.rbs`; música
 antiga abre igual, masterização desligada.
+**Master Rack** (mesma janela, seção no topo; conceito de Danubio/deenbee,
+GPL-3.0, adaptado): camada frontal Trim → Sub Clean → EQ 6 bandas
+stereo/mid/side → largura/grave mono → Vinil, antes do bitcrusher BCSH e do
+barramento (saturação/comp/limiter/meter são os do barramento, sem duplicar).
+Presets de fábrica dele (Console Glue, Acid Club Punch, 90s Warehouse Rave,
+Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
+presets de EQ (12) e de Vinil (9) trocam só a unidade. Somam aos 38 por
+estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
+som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
+No **Live PA**, a gaveta do topo tem a textura da mesa e **1 Master Rack na
+soma** das duas instâncias (preset de fábrica ou desligado; nativo — na web
+o rack da soma ainda não soa).
 
 ## 8. Instalação
 Releases: DMG macOS, instalador Windows, tarballs/AppImages Linux, plugins
@@ -134,7 +191,8 @@ junto. Assinatura ad-hoc/não notarizado: abrir mesmo assim na primeira vez.
 Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
 
 ## 10. Créditos
-OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). GPL-3.0-only.
+OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). Desk texture e
+Master Rack: conceito de Danubio (deenbee/OpenRB-338-F38). GPL-3.0-only.
 ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
 
 ## APK Android nativo (mobile, tela cheia)

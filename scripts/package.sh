@@ -37,11 +37,11 @@ case $target in
         # portable by default (task-289): the app, the plugins as single files (the binaries
         # of the bundles, which hosts on Windows accept as they are) and the portable marker in one
         # folder; no OpenRB-338.toml, so unzipping over an old folder keeps its settings (task-295).
-        # The singles' binaries keep the bundler's name (orb-plugin-single.vst3): the bundles
-        # were renamed after the bundling.
+        # The singles' binaries carry the bundle's name: build.sh renames the
+        # bundler's orb-plugin-single.vst3 inside Contents/<arch>-win/ too.
         cp "$dist/$target/plugins/$p"/Contents/*-win/"$p" "$stage/$p"
         for s in "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
-            cp "$dist/$target/plugins/$s"/Contents/*-win/orb-plugin-single.vst3 "$stage/$s"
+            cp "$dist/$target/plugins/$s"/Contents/*-win/"$s" "$stage/$s"
         done
         printf '%s\n' 'Portable mode is on while this file exists (see README.txt). Its content is ignored.' \
             > "$stage/OpenRB-338.portable"

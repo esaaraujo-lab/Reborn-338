@@ -185,6 +185,10 @@ pub enum Cmd {
     /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
     /// (task-267, [`App::set_theme`]; nothing in a plugin's editor).
     SetTheme(Theme),
+    SetDesk(crate::settings::DeskTexture),
+    SetGrain(crate::settings::GrainTone),
+    SetGrainHue(i32),
+    SetWood(crate::settings::WoodBorder),
     ToggleVintage,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
@@ -305,9 +309,7 @@ impl ModEntry {
         let pick = self
             .variants
             .iter()
-            .find(|v| {
-                Some(v.file_name().as_str()) == preferred && mods::playable(&v.path)
-            })
+            .find(|v| Some(v.file_name().as_str()) == preferred && mods::playable(&v.path))
             .or_else(|| self.variants.iter().find(|v| mods::playable(&v.path)))
             .or(self.variants.first());
         if let Some(v) = pick {
@@ -470,8 +472,8 @@ pub(crate) struct ModsRefresh {
 fn resolve_kit_off_ui(
     kit: &Kit,
     name: &str,
-    mods_dir: Option<&Path>,
-    reborn_dir: Option<&Path>,
+    candidates: &[PathBuf],
+    dirs: &[PathBuf],
     preferred: Option<&str>,
 ) -> Kit {
     if name == STANDARD {
@@ -482,7 +484,24 @@ fn resolve_kit_off_ui(
     {
         return kit.clone();
     }
-    for dir in [mods_dir, reborn_dir].into_iter().flatten() {
+    // The scanned Mods list first, exactly like `resolve_mod_file`:
+    // the catalog lists those mods, so choosing one must find it.
+    // The worker used to look only in the settings folder and the
+    // download folder, so a kit in the implicit Mods folder (the
+    // Mac DMG's layout, `ORB_MOD_DIR`) listed but never loaded and
+    // fell through to a download that might never land (Elton,
+    // 15/12 23:30, tested on Mac).
+    let pick = candidates
+        .iter()
+        .find(|p| {
+            preferred.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
+                && mods::playable(p)
+        })
+        .or_else(|| candidates.iter().find(|p| mods::playable(p)));
+    if let Some(path) = pick {
+        return Kit::Mod(path.clone());
+    }
+    for dir in dirs {
         if orb_cli::fs::is_dir(dir)
             && let Ok(Some(path)) = mods::find_preferring(dir, name, preferred)
             && mods::playable(&path)
@@ -869,8 +888,7 @@ impl App {
             let pick = paths
                 .iter()
                 .find(|p| {
-                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
-                        && mods::playable(p)
+                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)) && mods::playable(p)
                 })
                 .or_else(|| paths.iter().find(|p| mods::playable(p)))
                 .or(paths.first());
@@ -1245,6 +1263,7 @@ impl App {
         self.master_bus = studio.master_bus;
         self.machine_strips = studio.machine_strips;
         self.voice_strips = studio.voice_strips;
+        self.master_rack = studio.master_rack;
         self.master_preset_name = studio.master_preset_name.clone();
         let skipped = studio_load.skipped;
         for (lane, wave) in studio_load.waves {
@@ -1522,6 +1541,7 @@ impl App {
             document::mbus_of(&self.master_bus, &self.master_preset_name),
             document::mstr_of(&self.machine_strips),
             document::vstr_of(&self.voice_strips),
+            document::mrck_of(&self.master_rack),
         );
         // the `.rbsx`'s OGEN chunk: only an `.rbsx` carries it (its GENERATE settings
         // and the lines the Reborn does not own yet); an `.rbs`/`.rbse` keeps the
@@ -2232,8 +2252,7 @@ impl App {
         changed: Option<usize>,
     ) {
         #[cfg(not(target_arch = "wasm32"))]
-        if self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None)
-        {
+        if self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None) {
             return;
         }
         self.apply_drum_kits(kits, names, changed);
@@ -2250,8 +2269,30 @@ impl App {
         self.drum_kit_apply_token += 1;
         let token = self.drum_kit_apply_token;
         let doc_serial = self.doc_serial;
-        let mods_dir = self.settings.mods_dir.clone();
-        let reborn_dir = crate::mod_download::reborn_mods_dir();
+        // every place `resolve_mod_file` looks, in its order: the
+        // scanned list's files for the name, then the Mods folder
+        // (settings, `ORB_MOD_DIR` or the implicit `Mods`), then the
+        // download folder. The worker resolving a narrower set than
+        // the catalog lists is how a listed kit never loaded on Mac.
+        let candidates: [Vec<PathBuf>; 2] = std::array::from_fn(|m| {
+            match &self.mod_list {
+                Some(Ok(list)) => list
+                    .iter()
+                    .find(|e| mods::names_match(&e.name, &names[m]))
+                    .map(|e| e.paths())
+                    .unwrap_or_default(),
+                _ => Vec::new(),
+            }
+        });
+        let mut dirs: Vec<PathBuf> = Vec::new();
+        if let Ok(Some(dir)) = self.mod_opts().mod_dir() {
+            dirs.push(dir);
+        }
+        if let Some(dir) = crate::mod_download::reborn_mods_dir()
+            && !dirs.contains(&dir)
+        {
+            dirs.push(dir);
+        }
         let preferred = [
             self.settings.preferred_mod(&names[0]).map(str::to_owned),
             self.settings.preferred_mod(&names[1]).map(str::to_owned),
@@ -2266,15 +2307,15 @@ impl App {
                     resolve_kit_off_ui(
                         &kits[0],
                         &worker_names[0],
-                        mods_dir.as_deref(),
-                        reborn_dir.as_deref(),
+                        &candidates[0],
+                        &dirs,
                         preferred[0].as_deref(),
                     ),
                     resolve_kit_off_ui(
                         &kits[1],
                         &worker_names[1],
-                        mods_dir.as_deref(),
-                        reborn_dir.as_deref(),
+                        &candidates[1],
+                        &dirs,
                         preferred[1].as_deref(),
                     ),
                 ];
@@ -2335,6 +2376,22 @@ impl App {
             None => format!("Carregando kit {}…", names[0]),
         });
         true
+    }
+
+    /// Whether a drum-kit load is still resolving off the UI thread.
+    pub fn drum_kit_loading(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        return self.drum_kit_apply.is_some();
+        #[cfg(target_arch = "wasm32")]
+        false
+    }
+
+    /// Adopts a finished off-thread drum-kit load, if one landed:
+    /// the frame's step, public so tests and API drivers can pump
+    /// a kit choice to completion without a window.
+    pub fn pump_drum_kit_apply(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        self.drum_kit_apply_frame();
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -2657,6 +2714,33 @@ impl App {
             }
             Cmd::ModInfo => self.show_mod_info(),
             Cmd::SetTheme(t) => self.set_theme(t),
+            Cmd::SetDesk(d) => {
+                self.settings.set_desk(d);
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
+            Cmd::SetGrain(g) => {
+                self.settings.set_grain(g);
+                self.apply_theme();
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
+            Cmd::SetGrainHue(h) => {
+                self.settings.set_grain_hue(h);
+                self.apply_theme();
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
+            Cmd::SetWood(w) => {
+                self.settings.set_wood(w);
+                self.apply_theme();
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
             Cmd::ToggleVintage => {
                 let on = !self.panel.vintage;
                 self.panel.set_vintage(on);
@@ -3571,7 +3655,8 @@ impl App {
             {
                 *cmd = Some(Cmd::OpenCollection);
             }
-            if !plugin && cfg!(not(target_arch = "wasm32"))
+            if !plugin
+                && cfg!(not(target_arch = "wasm32"))
                 && item(ui, "Baixar músicas por estilo...", None)
             {
                 *cmd = Some(Cmd::DownloadSongsByStyle);
@@ -3703,11 +3788,13 @@ impl App {
             // the main window's look (task-267): the standalone app's only
             ui.menu_button("View", |ui| {
                 // three radio items directly in View, no submenu (the user's review, 2026-11-21)
+                // three themes (Elton 22:10): Classic in Danubio's
+                // style/palettes, our Classic Modern and Modern;
+                // the same finish axes combine with all three
                 for (text, t) in [
-                    ("Classic", Theme::Classic),
+                    ("Classic", Theme::DeenbeeClassic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
-                    ("Grafite premium", Theme::GrafitePremium),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));
@@ -3715,6 +3802,58 @@ impl App {
                     }
                 }
                 ui.separator();
+                let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
+                ui.menu_button(
+                    if pt {
+                        "Textura da mesa"
+                    } else {
+                        "Desk Texture"
+                    },
+                    |ui| {
+                        for d in crate::settings::DeskTexture::ALL {
+                            if ui.radio(self.settings.desk == d, d.label(pt)).clicked() {
+                                *cmd = Some(Cmd::SetDesk(d));
+                                ui.close();
+                            }
+                        }
+                    },
+                );
+                // deenbee finish axes (Danubio, GPL-3.0) combine
+                // with any theme (Elton 22:03)
+                ui.menu_button(if pt { "Tom do grão" } else { "Grain Tone" }, |ui| {
+                    for g in crate::settings::GrainTone::ALL {
+                        if ui.radio(self.settings.grain == g, g.label(pt)).clicked() {
+                            *cmd = Some(Cmd::SetGrain(g));
+                            ui.close();
+                        }
+                        if g == crate::settings::GrainTone::Custom && self.settings.grain == g {
+                            let mut hue = self.settings.grain_hue;
+                            let slider = ui.add(
+                                egui::Slider::new(&mut hue, 0..=360)
+                                    .suffix("°")
+                                    .text(if pt { "Matiz" } else { "Hue" }),
+                            );
+                            if slider.changed() {
+                                *cmd = Some(Cmd::SetGrainHue(hue));
+                            }
+                        }
+                    }
+                });
+                ui.menu_button(
+                    if pt {
+                        "Borda de madeira"
+                    } else {
+                        "Wood Border"
+                    },
+                    |ui| {
+                        for w in crate::settings::WoodBorder::ALL {
+                            if ui.radio(self.settings.wood == w, w.label(pt)).clicked() {
+                                *cmd = Some(Cmd::SetWood(w));
+                                ui.close();
+                            }
+                        }
+                    },
+                );
             });
         }
         ui.menu_button("Mods", |ui| {
@@ -3903,13 +4042,13 @@ impl App {
             // P0-7/P0-8). Every app has it, the plugin's editor too: its master is the
             // plugin's output.
             if item(
-                    ui,
-                    match crate::locale::device_language() {
-                        crate::locale::Language::Portuguese => "Masterização (Master)...",
-                        crate::locale::Language::English => "Mastering (Master)...",
-                    },
-                    None,
-                ) {
+                ui,
+                match crate::locale::device_language() {
+                    crate::locale::Language::Portuguese => "Masterização (Master)...",
+                    crate::locale::Language::English => "Mastering (Master)...",
+                },
+                None,
+            ) {
                 *cmd = Some(Cmd::Master);
             }
             // MIDI (the standalone app only, task-188/184): three live toggles. The port and
