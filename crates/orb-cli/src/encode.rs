@@ -1,4 +1,5 @@
-//! The output encoders: WAV (byte-identical to the engine export's file), FLAC and Ogg Vorbis.
+//! The output encoders: WAV (byte-identical to the engine export's file), WAV 24-bit
+//! (Master Rack F38), FLAC and Ogg Vorbis.
 
 use std::error::Error;
 #[cfg(feature = "ogg")]
@@ -20,6 +21,10 @@ const OGG_SERIAL: i32 = 0x7262;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
     Wav,
+    /// 24-bit WAV: the same `.wav` extension as [`Format::Wav`], so
+    /// [`Format::from_extension`] never yields it; the caller chooses it (`orb render
+    /// --wav24`, the Export browser's "wav 24-bit").
+    Wav24,
     Flac,
     Ogg,
 }
@@ -35,13 +40,22 @@ impl Format {
     }
 }
 
-/// Encodes interleaved 16-bit stereo samples.
+/// Encodes interleaved 16-bit stereo samples. [`Format::Wav24`] is refused here: widening
+/// int16 would leave every low byte zero, so the 24-bit file is [`encode24`] of the
+/// render's `f32` samples (`Renderer::render_f32`), never of these.
 pub fn encode(format: Format, samples: &[i16], quality: f32) -> Result<Vec<u8>, Box<dyn Error>> {
     match format {
         Format::Wav => Ok(orb_engine::frame::export::wav_bytes(samples)),
+        Format::Wav24 => Err("24-bit WAV needs the f32 render (encode24)".into()),
         Format::Flac => flac(samples),
         Format::Ogg => ogg(samples, quality),
     }
+}
+
+/// The 24-bit WAV file of interleaved stereo `f32` samples in [-1, 1]: the Master Rack's
+/// output path, keeping the resolution below 16 bits that [`encode`] cannot.
+pub fn encode24(samples: &[f32]) -> Vec<u8> {
+    orb_engine::frame::export::wav_bytes24(samples)
 }
 
 fn flac(samples: &[i16]) -> Result<Vec<u8>, Box<dyn Error>> {
@@ -224,6 +238,30 @@ mod tests {
     /// The web's FLAC in steps (task-172) is the file of `encode`, whose frames flacenc's
     /// parallel encoder makes natively: for a long and a short input, one and three frames a
     /// step.
+    #[test]
+    fn wav24_header_and_bytes_and_wav16_unchanged() {
+        let samples = [0i16, 16384, -32768, 32767];
+        // 24-bit from int16 is refused, never widened with a zero low byte
+        assert!(encode(Format::Wav24, &samples, 0.5).is_err());
+        let b = encode24(&[0.0, 0.5, -1.0, 32767.0 / 32768.0]);
+        assert_eq!(b.len(), 44 + 2 * 6);
+        assert_eq!(u16::from_le_bytes(b[34..36].try_into().unwrap()), 24);
+        assert_eq!(u16::from_le_bytes(b[32..34].try_into().unwrap()), 6);
+        assert_eq!(u32::from_le_bytes(b[28..32].try_into().unwrap()), 44100 * 6);
+        assert_eq!(&b[44..], [0, 0, 0, 0, 0, 0x40, 0, 0, 0x80, 0, 0xff, 0x7f]);
+        // sub-16-bit detail survives: one 24-bit step is a nonzero low byte
+        assert_eq!(
+            &encode24(&[1.0 / 8_388_608.0, 0.0])[44..],
+            [1, 0, 0, 0, 0, 0]
+        );
+        // 16-bit is byte-identical to the engine export, as before
+        let b16 = encode(Format::Wav, &samples, 0.5).unwrap();
+        assert_eq!(b16, orb_engine::frame::export::wav_bytes(&samples));
+        assert_eq!(u16::from_le_bytes(b16[34..36].try_into().unwrap()), 16);
+        // the extension alone still means 16-bit
+        assert_eq!(Format::from_extension(Some("wav")), Some(Format::Wav));
+    }
+
     #[test]
     fn the_flac_in_steps_is_the_whole_flac() {
         for frames in [4096 * 5 + 123, 100, 0] {

@@ -23,10 +23,12 @@ pattern2.bg	pattern2	bg	bg_pattern_303	16	280	70	115
 tb303_2.bg	tb303_2	bg	bg_tb303_orb_303	90	280	448	115
 mix303_2.bg	mix303_2	bg	bg_mix303_303	538	280	70	115
 pattern3.bg	pattern3	bg	bg_pattern_808	16	413	70	115
+pattern3.ext	pattern3	plateext	-	16	395	70	18	color=2e3438
 tr808.bg	tr808	bg	bg_tr808_808	90	413	518	115
 tr808f.bg	tr808f	bg	bg_tr808_flip_808	90	413	518	115
 mix808.bg	mix808	bg	bg_mix808_808	538	413	70	115
 pattern4.bg	pattern4	bg	bg_pattern_909	16	546	70	115
+pattern4.ext	pattern4	plateext	-	16	528	70	18	color=2e3438
 tr909.bg	tr909	bg	bg_tr909_909	90	546	518	115
 tr909f.bg	tr909f	bg	bg_tr909_flip_909	90	546	518	115
 mix909.bg	mix909	bg	bg_mix909_909	538	546	70	115
@@ -510,7 +512,7 @@ tr808.step13	tr808	steps	step808_white_on	424.4	503.2	20.8	19
 tr808.step14	tr808	steps	step808_white_off	451.3	503.2	20.8	19
 tr808.step15	tr808	steps	step808_white_off	478.2	503.2	20.8	19
 tr808.step16	tr808	steps	step808_white_off	505.1	503.2	20.8	19
-tr808.kit_strip	tr808	kitstrip	-	16	395	592	18
+tr808.kit_strip	tr808	kitstrip	-	90	395	518	18
 tr808.kit_prev	tr808	trigger	btn707_prev_rest	410	397	12	14
 tr808.kit_name	tr808	lcd	-	424	397	140	14
 tr808.kit_next	tr808	trigger	btn707_next_rest	566	397	12	14
@@ -648,7 +650,7 @@ tr909.step13	tr909	steps	step909r_2	433.9	631.4	16.4	16.8
 tr909.step14	tr909	steps	step909r_0	459.6	631.4	16.4	16.8
 tr909.step15	tr909	steps	step909r_1	485.3	631.4	16.4	16.8
 tr909.step16	tr909	steps	step909r_0	511	631.4	16.4	16.8
-tr909.kit_strip	tr909	kitstrip	-	16	528	592	18
+tr909.kit_strip	tr909	kitstrip	-	90	528	518	18
 tr909.kit_prev	tr909	trigger	btn707_prev_rest	410	530	12	14
 tr909.kit_name	tr909	lcd	-	424	530	140	14
 tr909.kit_next	tr909	trigger	btn707_next_rest	566	530	12	14

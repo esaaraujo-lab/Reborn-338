@@ -5,12 +5,13 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::{activate, host, host_with, set, song_bytes, test_mod, with_song};
+use common::{Change, activate, host, host_with, set, song_bytes, test_mod, with_song};
 use nice_plug::prelude::Params;
 use orb_engine::song::Device;
 use orb_player::Command;
 use orb_plugin::core::HostTransport;
-use orb_plugin::instance::{Kit, Mode, OrbParams};
+use nice_plug::plugin::{ParamValue, PluginState};
+use orb_plugin::instance::{Kit, Mode, OrbParams, migrate_state};
 
 const FRAMES: usize = 80_000;
 
@@ -379,4 +380,130 @@ fn mastering_survives_load_reactivation_and_restore() {
     assert_eq!(q.values(), p.values(), "the mastering parameters restore");
     let got = host(&q, &mut activate(&q, 44_100), FRAMES, 512, &[]);
     assert_eq!(got, want, "restore keeps the mastering");
+}
+
+/// A song carrying an enabled Master Rack (`MRCK`), as the standalone
+/// saves it: the rack on, +12 dB of trim.
+fn rack_song() -> Vec<u8> {
+    let mut song = rbs::Song::parse(&song_bytes("full_mix")).unwrap();
+    let rack = orb_engine::master_rack::MasterRackSettings {
+        enabled: true,
+        trim_db: 12.0,
+        ..Default::default()
+    };
+    song.mrck = orb_ui::document::mrck_of(&rack);
+    song.write().unwrap()
+}
+
+/// The Master Rack's host parameters sound live: automation turning
+/// the rack on and raising its trim mid-play reaches the engine as
+/// `Command::MasterRack` (no reactivation, no settings box), and the
+/// editor's panel message for the same edit maps back to the host
+/// parameter (`params::of_command`, covered in `params.rs`).
+#[test]
+fn master_rack_automation_sounds_live() {
+    let plain = with_song("full_mix");
+    let want = host(&plain, &mut activate(&plain, 44_100), FRAMES, 512, &[]);
+    let p = with_song("full_mix");
+    let mut core = activate(&p, 44_100);
+    let got = host(
+        &p,
+        &mut core,
+        FRAMES,
+        512,
+        &[
+            Change {
+                at: 40_000,
+                id: "mr0",
+                value: 1,
+            },
+            Change {
+                at: 40_000,
+                id: "mr1",
+                value: 127,
+            },
+        ],
+    );
+    assert_eq!(got[..80_000], want[..80_000], "before the change, the same");
+    assert_ne!(got[80_000..], want[80_000..], "the rack sounds after it");
+    let rack = core.audio().newest().frame.master_rack_settings;
+    assert!(rack.enabled, "the engine's rack is on");
+    assert_eq!(rack.trim_db, 24.0, "the engine's trim followed mr1");
+}
+
+/// A project saved before the Master Rack parameters existed (417
+/// parameters, no `mr*`) whose song carries an enabled rack: the
+/// restore seeds `mr*` from the `MRCK` chunk (`migrate_state`, the
+/// `filter_state` path), so the saved rack is not erased by the
+/// parameters' defaults overlaying it. A state that carries `mr*`
+/// at the defaults (the rack off on purpose) is left alone.
+#[test]
+fn an_old_project_without_mr_keeps_its_saved_rack() {
+    let p = OrbParams::new();
+    for (id, v) in p.load_song(rack_song()).unwrap() {
+        set(&p, &id, v);
+    }
+    p.set_mode(Mode::Latch);
+    assert_eq!(p.param("mr0").unwrap().value(), 1, "rack on from the chunk");
+    let want = host(&p, &mut activate(&p, 44_100), FRAMES, 512, &[]);
+    // the old project's state: the same fields, only the 417 old ids
+    let (values, fields) = save(&p);
+    let old: std::collections::BTreeMap<String, ParamValue> = values
+        .iter()
+        .filter(|(id, _)| !id.starts_with("mr"))
+        .map(|(id, v)| (id.clone(), ParamValue::I32(*v)))
+        .collect();
+    assert_eq!(old.len(), 417);
+    let mut state = PluginState {
+        version: "0.1.0".into(),
+        params: old,
+        fields,
+    };
+    migrate_state(&mut state);
+    assert_eq!(state.params.len(), 439, "mr* seeded");
+    assert!(
+        matches!(state.params["mr0"], ParamValue::I32(1)),
+        "mr0 seeded on: {:?}",
+        state.params["mr0"]
+    );
+    // restore it as the host does: the parameters, then the fields
+    let q = OrbParams::new();
+    for (id, v) in &state.params {
+        let v = match *v {
+            ParamValue::I32(i) => i,
+            ParamValue::F32(f) => f.round() as i32,
+            ref x => panic!("{id}: {x:?}"),
+        };
+        set(&q, id, v);
+    }
+    q.deserialize_fields(&state.fields);
+    assert_eq!(q.values(), p.values(), "the rack parameters restore");
+    let got = host(&q, &mut activate(&q, 44_100), FRAMES, 512, &[]);
+    assert_eq!(got, want, "the saved rack still sounds");
+    // a new project with mr* present at the defaults: not re-seeded
+    let mut state = PluginState {
+        version: String::new(),
+        params: values
+            .iter()
+            .map(|(id, v)| {
+                let v = if id.starts_with("mr") {
+                    orb_plugin::params::SPECS
+                        .iter()
+                        .find(|s| orb_plugin::params::id(s.target) == *id)
+                        .unwrap()
+                        .default as i32
+                } else {
+                    *v
+                };
+                (id.clone(), ParamValue::I32(v))
+            })
+            .collect(),
+        fields: save(&p).1,
+    };
+    migrate_state(&mut state);
+    assert!(
+        matches!(state.params["mr0"], ParamValue::I32(0)),
+        "mr0 present at 0 stays 0: {:?}",
+        state.params["mr0"]
+    );
 }

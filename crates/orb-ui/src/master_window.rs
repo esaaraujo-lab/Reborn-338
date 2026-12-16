@@ -1,4 +1,5 @@
-//! Options > Master... (best-of-three P0-7/P0-8): the Master Rack's window —
+//! Master Rack > Abrir painel Master Rack... (best-of-three P0-7/P0-8): the
+//! Master Rack's window —
 //! the bitcrusher unit and the peak meters. The window is the Master Rack's
 //! home until its skinned panel (P0-2) exists; the controls here are the same
 //! settings the `BCSH` chunk carries, and the meters read the player's
@@ -61,6 +62,29 @@ fn lufs_text(v: f64) -> String {
         "-inf".to_string()
     } else {
         format!("{v:.1}")
+    }
+}
+
+/// A rack unit's name in the Patch section, in the device language.
+fn rack_unit_label(unit: &orb_engine::master_rack::RackUnit, pt: bool) -> &'static str {
+    use orb_engine::master_rack::RackUnit;
+    match unit {
+        RackUnit::SubClean => "Sub Clean",
+        RackUnit::Eq => "EQ",
+        RackUnit::Stereo => {
+            if pt {
+                "Estéreo"
+            } else {
+                "Stereo"
+            }
+        }
+        RackUnit::Vinyl => {
+            if pt {
+                "Vinil"
+            } else {
+                "Vinyl"
+            }
+        }
     }
 }
 
@@ -129,6 +153,169 @@ fn strip_ui(ui: &mut egui::Ui, s: &mut orb_engine::mastering::ChannelStripSettin
     let mx = format!("Mistura ({:.0}%)", s.sat_mix * 100.0);
     ui.add(egui::Slider::new(&mut s.sat_mix, 0.0..=1.0).text(mx));
     ui.checkbox(&mut s.sat_bypass, "Ignorar saturador");
+}
+
+/// One EQ cut filter's controls (low cut = high-pass, high cut =
+/// low-pass): on/off, log frequency, 12/24 dB/oct steepness.
+fn cut_ui(
+    ui: &mut egui::Ui,
+    cut: &mut orb_engine::master_rack::CutSettings,
+    range: std::ops::RangeInclusive<f32>,
+    label: &str,
+    pt: bool,
+) {
+    ui.horizontal(|ui| {
+        ui.checkbox(&mut cut.enabled, label);
+        ui.checkbox(&mut cut.steep, if pt { "24 dB/oit" } else { "24 dB/oct" });
+    });
+    ui.add_enabled(
+        cut.enabled,
+        egui::Slider::new(&mut cut.freq, range)
+            .logarithmic(true)
+            .text(label)
+            .custom_formatter(|v, _| hz(v)),
+    );
+}
+
+/// The rack EQ's controls: on/off, low/high cuts, the 6 bands (on/off,
+/// log freq, gain, Q, Stereo/Mid/Side target) and the output gain.
+/// Ranges are `MasterRackSettings::sanitize`'s.
+fn eq_ui(ui: &mut egui::Ui, eq: &mut orb_engine::master_rack::MasterEqSettings, pt: bool) {
+    use orb_engine::master_rack::EqTarget;
+    ui.checkbox(&mut eq.enabled, if pt { "EQ ligado" } else { "EQ on" });
+    cut_ui(
+        ui,
+        &mut eq.low_cut,
+        20.0..=400.0,
+        if pt { "Corte grave" } else { "Low cut" },
+        pt,
+    );
+    cut_ui(
+        ui,
+        &mut eq.high_cut,
+        3_000.0..=20_000.0,
+        if pt { "Corte agudo" } else { "High cut" },
+        pt,
+    );
+    for (i, band) in eq.bands.iter_mut().enumerate() {
+        let name = match (i, pt) {
+            (0, true) => "Banda 1 · prateleira grave".to_string(),
+            (0, false) => "Band 1 · low shelf".to_string(),
+            (5, true) => "Banda 6 · prateleira aguda".to_string(),
+            (5, false) => "Band 6 · high shelf".to_string(),
+            (_, true) => format!("Banda {} · pico", i + 1),
+            (_, false) => format!("Band {} · bell", i + 1),
+        };
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut band.enabled, name);
+            ui.radio_value(&mut band.target, EqTarget::Stereo, "Stereo");
+            ui.radio_value(&mut band.target, EqTarget::Mid, "Mid");
+            ui.radio_value(&mut band.target, EqTarget::Side, "Side");
+        });
+        ui.add_enabled(
+            band.enabled,
+            egui::Slider::new(&mut band.freq, 20.0..=20_000.0)
+                .logarithmic(true)
+                .text(if pt { "FREQUÊNCIA" } else { "FREQUENCY" })
+                .custom_formatter(|v, _| hz(v)),
+        );
+        ui.add_enabled(
+            band.enabled,
+            egui::Slider::new(&mut band.gain_db, -12.0..=12.0)
+                .text(if pt { "GANHO" } else { "GAIN" })
+                .custom_formatter(|v, _| db(v)),
+        );
+        ui.add_enabled(
+            band.enabled,
+            egui::Slider::new(&mut band.q, 0.3..=10.0)
+                .logarithmic(true)
+                .text("Q")
+                .custom_formatter(|v, _| format!("{v:.2}")),
+        );
+    }
+    ui.add(
+        egui::Slider::new(&mut eq.output_db, -12.0..=12.0)
+            .text(if pt { "SAÍDA DO EQ" } else { "EQ OUTPUT" })
+            .custom_formatter(|v, _| db(v)),
+    );
+}
+
+/// The vinyl unit's controls beyond on/off and its preset: cartridge,
+/// 33/45 rpm and the eight 0..1 amounts.
+fn vinyl_ui(ui: &mut egui::Ui, v: &mut orb_engine::master_rack::VinylSettings, pt: bool) {
+    use orb_engine::master_rack::Cartridge;
+    ui.horizontal(|ui| {
+        ui.label(if pt { "Cápsula" } else { "Cartridge" });
+        for (cart, label) in [
+            (
+                Cartridge::MovingMagnet,
+                if pt { "Ímã móvel" } else { "Moving magnet" },
+            ),
+            (
+                Cartridge::MovingCoil,
+                if pt { "Bobina móvel" } else { "Moving coil" },
+            ),
+            (Cartridge::Ceramic, if pt { "Cerâmica" } else { "Ceramic" }),
+            (Cartridge::Shellac, if pt { "Goma-laca" } else { "Shellac" }),
+        ] {
+            ui.radio_value(&mut v.cartridge, cart, label);
+        }
+    });
+    ui.checkbox(&mut v.rpm45, "45 rpm");
+    for (amount, label) in [
+        (&mut v.crackle, "CRACKLE"),
+        (&mut v.density, if pt { "DENSIDADE" } else { "DENSITY" }),
+        (&mut v.hiss, if pt { "CHIADO" } else { "HISS" }),
+        (&mut v.rumble, "RUMBLE"),
+        (&mut v.wow, "WOW"),
+        (&mut v.flutter, "FLUTTER"),
+        (&mut v.wear, if pt { "DESGASTE" } else { "WEAR" }),
+        (&mut v.mix, if pt { "MISTURA" } else { "MIX" }),
+    ] {
+        ui.add(
+            egui::Slider::new(amount, 0.0..=1.0)
+                .text(label)
+                .custom_formatter(|x, _| percent(x)),
+        );
+    }
+}
+
+/// The L/R correlation meter (-1..+1, from the snapshot's LUFS reading):
+/// a bar growing from the center, green in phase, red out of phase.
+fn correlation_ui(ui: &mut egui::Ui, correlation: Option<f64>, pt: bool) {
+    ui.horizontal(|ui| {
+        ui.label(if pt { "Correlação" } else { "Correlation" });
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(180.0, 10.0), egui::Sense::hover());
+        ui.painter()
+            .rect_filled(rect, 2.0, egui::Color32::from_rgb(48, 48, 48));
+        let center = rect.center().x;
+        if let Some(c) = correlation.filter(|c| c.is_finite()) {
+            let c = c.clamp(-1.0, 1.0) as f32;
+            let x = center + c * rect.width() / 2.0;
+            let bar = egui::Rect::from_min_max(
+                egui::pos2(center.min(x), rect.top()),
+                egui::pos2(center.max(x), rect.bottom()),
+            );
+            let color = if c < 0.0 {
+                egui::Color32::from_rgb(255, 59, 48)
+            } else {
+                egui::Color32::from_rgb(48, 209, 88)
+            };
+            ui.painter().rect_filled(bar, 2.0, color);
+            ui.label(format!("{c:+.2}"));
+        } else {
+            ui.label("—");
+        }
+        // the center (0) tick, over the bar
+        ui.painter().line_segment(
+            [
+                egui::pos2(center, rect.top()),
+                egui::pos2(center, rect.bottom()),
+            ],
+            egui::Stroke::new(1.0, egui::Color32::from_gray(160)),
+        );
+    });
+    ui.label("-1 · 0 · +1");
 }
 
 /// How many of the crush display's LEDs the peak lights: 8 segments over
@@ -208,10 +395,10 @@ impl App {
         let meters = snapshot.map(|s| (s.master_peak, s.channel_peak));
         let lufs = snapshot.map(|s| s.lufs);
         let screen = ctx.content_rect();
-        egui::Window::new(match crate::locale::device_language() {
-                crate::locale::Language::Portuguese => "Masterização (Master)",
-                crate::locale::Language::English => "Mastering (Master)",
-            })
+        let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
+        // "Master Rack" in both languages (Elton, 16/12/2026): the name he
+        // looks for in the bar is the name on the window.
+        egui::Window::new("Master Rack")
             .id(master_window_id(self.master_serial))
             .open(&mut open)
             .collapsible(false)
@@ -234,11 +421,15 @@ impl App {
                         // presets apply rack + bus together; the EQ
                         // and vinyl presets replace only their unit.
                         ui.heading("Master Rack");
-                        ui.checkbox(&mut mr.enabled, "Ligado");
+                        ui.checkbox(&mut mr.enabled, if pt { "Ligado" } else { "On" });
                         ui.horizontal(|ui| {
-                            ui.label("Preset do rack (deenbee)");
+                            ui.label(if pt {
+                                "Preset do rack (deenbee)"
+                            } else {
+                                "Rack preset (deenbee)"
+                            });
                             egui::ComboBox::from_id_salt("rack_preset")
-                                .selected_text("Escolher…")
+                                .selected_text(if pt { "Escolher…" } else { "Choose…" })
                                 .show_ui(ui, |ui| {
                                     for preset in orb_engine::master_rack::factory_presets() {
                                         if ui
@@ -258,16 +449,23 @@ impl App {
                                 .text("TRIM")
                                 .custom_formatter(|v, _| db(v)),
                         );
-                        ui.checkbox(&mut mr.sub_clean.enabled, "Sub Clean (24 dB/oit)");
+                        ui.checkbox(
+                            &mut mr.sub_clean.enabled,
+                            if pt {
+                                "Sub Clean (24 dB/oit)"
+                            } else {
+                                "Sub Clean (24 dB/oct)"
+                            },
+                        );
                         ui.add(
                             egui::Slider::new(&mut mr.sub_clean.cutoff_hz, 20.0..=40.0)
                                 .text("SUB CLEAN")
                                 .custom_formatter(|v, _| format!("{v:.0} Hz")),
                         );
                         ui.horizontal(|ui| {
-                            ui.label("Preset de EQ");
+                            ui.label(if pt { "Preset de EQ" } else { "EQ preset" });
                             egui::ComboBox::from_id_salt("rack_eq_preset")
-                                .selected_text("Escolher…")
+                                .selected_text(if pt { "Escolher…" } else { "Choose…" })
                                 .show_ui(ui, |ui| {
                                     for preset in orb_engine::master_rack::eq_presets() {
                                         if ui
@@ -281,22 +479,42 @@ impl App {
                                     }
                                 });
                         });
-                        ui.checkbox(&mut mr.stereo.enabled, "Estéreo (largura + grave mono)");
+                        eq_ui(ui, &mut mr.eq, pt);
+                        ui.checkbox(
+                            &mut mr.stereo.enabled,
+                            if pt {
+                                "Estéreo (largura + grave mono)"
+                            } else {
+                                "Stereo (width + bass mono)"
+                            },
+                        );
                         ui.add(
                             egui::Slider::new(&mut mr.stereo.width, 0.0..=2.0)
-                                .text("LARGURA")
+                                .text(if pt { "LARGURA" } else { "WIDTH" })
                                 .custom_formatter(|v, _| percent(v)),
                         );
                         ui.add(
                             egui::Slider::new(&mut mr.stereo.bass_mono_freq, 60.0..=150.0)
-                                .text("GRAVE MONO")
+                                .text(if pt { "GRAVE MONO" } else { "BASS MONO" })
                                 .custom_formatter(|v, _| format!("{v:.0} Hz")),
                         );
-                        ui.checkbox(&mut mr.vinyl.enabled, "Vinil");
+                        ui.checkbox(
+                            &mut mr.stereo.bass_mono_enabled,
+                            if pt {
+                                "Grave mono ligado"
+                            } else {
+                                "Bass mono on"
+                            },
+                        );
+                        ui.checkbox(&mut mr.vinyl.enabled, if pt { "Vinil" } else { "Vinyl" });
                         ui.horizontal(|ui| {
-                            ui.label("Preset de vinil");
+                            ui.label(if pt {
+                                "Preset de vinil"
+                            } else {
+                                "Vinyl preset"
+                            });
                             egui::ComboBox::from_id_salt("rack_vinyl_preset")
-                                .selected_text("Escolher…")
+                                .selected_text(if pt { "Escolher…" } else { "Choose…" })
                                 .show_ui(ui, |ui| {
                                     for preset in orb_engine::master_rack::vinyl_presets() {
                                         if ui
@@ -310,6 +528,81 @@ impl App {
                                     }
                                 });
                         });
+                        vinyl_ui(ui, &mut mr.vinyl, pt);
+                        // Patch (the rack's rear, deenbee's patchbay): the
+                        // order the four units run in, and the LFO that
+                        // moves one of them. `mr` differing from the app's
+                        // rack below marks the song modified and restarts
+                        // the studio, as every control here does.
+                        ui.heading(if pt {
+                            "Patch (traseira)"
+                        } else {
+                            "Patch (rear)"
+                        });
+                        ui.label(if pt {
+                            "Ordem das unidades"
+                        } else {
+                            "Unit order"
+                        });
+                        for i in 0..mr.patch.order.len() {
+                            let label =
+                                format!("{}. {}", i + 1, rack_unit_label(&mr.patch.order[i], pt));
+                            ui.horizontal(|ui| {
+                                ui.label(label);
+                                let up = ui
+                                    .add_enabled(i > 0, egui::Button::new("↑"))
+                                    .on_hover_text(if pt { "Subir" } else { "Move up" });
+                                if up.clicked() {
+                                    mr.patch.order.swap(i, i - 1);
+                                }
+                                let down = ui
+                                    .add_enabled(
+                                        i + 1 < mr.patch.order.len(),
+                                        egui::Button::new("↓"),
+                                    )
+                                    .on_hover_text(if pt { "Descer" } else { "Move down" });
+                                if down.clicked() {
+                                    mr.patch.order.swap(i, i + 1);
+                                }
+                            });
+                        }
+                        ui.checkbox(
+                            &mut mr.patch.lfo.enabled,
+                            if pt { "LFO ligado" } else { "LFO on" },
+                        );
+                        ui.horizontal(|ui| {
+                            ui.label(if pt { "Alvo do LFO" } else { "LFO target" });
+                            use orb_engine::master_rack::LfoTarget;
+                            for (target, label) in [
+                                (LfoTarget::Trim, "Trim"),
+                                (LfoTarget::Width, if pt { "Largura" } else { "Width" }),
+                                (
+                                    LfoTarget::EqOutput,
+                                    if pt { "Saída EQ" } else { "EQ output" },
+                                ),
+                            ] {
+                                let selected = std::mem::discriminant(&mr.patch.lfo.target)
+                                    == std::mem::discriminant(&target);
+                                if ui.selectable_label(selected, label).clicked() {
+                                    mr.patch.lfo.target = target;
+                                }
+                            }
+                        });
+                        ui.add(
+                            egui::Slider::new(&mut mr.patch.lfo.rate_hz, 0.01..=20.0)
+                                .logarithmic(true)
+                                .text(if pt { "TAXA DO LFO" } else { "LFO RATE" })
+                                .custom_formatter(|v, _| hz(v)),
+                        );
+                        ui.add(
+                            egui::Slider::new(&mut mr.patch.lfo.depth, 0.0..=1.0)
+                                .text(if pt {
+                                    "PROFUNDIDADE DO LFO"
+                                } else {
+                                    "LFO DEPTH"
+                                })
+                                .custom_formatter(|v, _| percent(v)),
+                        );
                         // Bitcrusher (best-of-three P0-7)
                         ui.heading("Bitcrusher");
                         ui.checkbox(&mut bc.enabled, "On");
@@ -366,7 +659,7 @@ impl App {
                         // and one per channel, each 10 segments over -60 dB
                         // to 0 dB with a CLIP latch. The held peak drives
                         // the segments.
-                        ui.heading("Meters");
+                        ui.heading(if pt { "Medidores" } else { "Meters" });
                         if let Some((master, channels)) = meters {
                             let labels = ["L", "R", "303-1", "303-2", "808", "909"];
                             let readings = [
@@ -409,6 +702,7 @@ impl App {
                                 }
                             });
                         }
+                        correlation_ui(ui, lufs.map(|l| l.correlation), pt);
                         // Master Bus (the mastering suite, D-MST-1..7)
                         ui.heading("Barramento de masterização");
                         ui.checkbox(&mut mb.enabled, "Ligado");

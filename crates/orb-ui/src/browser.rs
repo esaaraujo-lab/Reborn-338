@@ -141,12 +141,21 @@ impl Mode {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ExportFormat {
     Wav,
+    /// 24-bit WAV (Master Rack F38): the same `.wav` extension as [`ExportFormat::Wav`],
+    /// told apart by the chosen format, not the path ([`ExportFormat::from_extension`]
+    /// of "wav" stays 16-bit).
+    Wav24,
     Flac,
     Ogg,
 }
 
 impl ExportFormat {
-    pub const ALL: [ExportFormat; 3] = [ExportFormat::Wav, ExportFormat::Flac, ExportFormat::Ogg];
+    pub const ALL: [ExportFormat; 4] = [
+        ExportFormat::Wav,
+        ExportFormat::Wav24,
+        ExportFormat::Flac,
+        ExportFormat::Ogg,
+    ];
     /// The formats the Export browser offers: all natively; FLAC only on the web, whose Export
     /// asks the browser where to save and has no format choice (the user's decision of
     /// 2026-11-27, narrowing task-170's WAV and FLAC).
@@ -157,9 +166,17 @@ impl ExportFormat {
 
     pub fn extension(self) -> &'static str {
         match self {
-            ExportFormat::Wav => "wav",
+            ExportFormat::Wav | ExportFormat::Wav24 => "wav",
             ExportFormat::Flac => "flac",
             ExportFormat::Ogg => "ogg",
+        }
+    }
+
+    /// The format button's text: the extension, the 24-bit WAV named as such.
+    pub fn label(self) -> &'static str {
+        match self {
+            ExportFormat::Wav24 => "wav 24-bit",
+            f => f.extension(),
         }
     }
 
@@ -981,7 +998,7 @@ impl Browser {
                     ui.label(RichText::new("Name").color(INK_DIM));
                     let w = ui.available_width()
                         - if self.mode == Mode::Export {
-                            150.0
+                            215.0
                         } else {
                             0.0
                         };
@@ -993,7 +1010,7 @@ impl Browser {
                     if self.mode == Mode::Export {
                         for &f in ExportFormat::OFFERED {
                             let on = self.format == f;
-                            if selectable(ui, on, f.extension()).clicked() && !on {
+                            if selectable(ui, on, f.label()).clicked() && !on {
                                 self.set_format(f);
                             }
                         }

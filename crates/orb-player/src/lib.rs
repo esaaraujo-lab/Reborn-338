@@ -381,6 +381,13 @@ pub enum Command {
     /// strip): voice 0..7 (BD/SD/CP/OH-CH of the 808, then of the 909),
     /// param 0..7 as in [`orb_engine::mastering::VOICE_STRIP_PARAMS`].
     VoiceStrip { voice: u8, param: u8, value: u8 },
+    /// One Master Rack parameter (the VST3 host's [`Command`] for the
+    /// rack): param 0..22 as in
+    /// [`orb_engine::master_rack::MASTER_RACK_PARAMS`]. The frame
+    /// applies it to its settings, so the DAW can automate the rack
+    /// and a Master window edit sounds live, without a whole Settings
+    /// box.
+    MasterRack { param: u8, value: u8 },
     /// A pattern's shuffle flag (field 0) or length (1) ([`Engine::pattern_field`]: 303 sub 42,
     /// 808 59, 909 76).
     PatternField {
@@ -1315,6 +1322,7 @@ impl Audio {
                 param,
                 value,
             } => self.target().voice_strip_param(voice, param, value),
+            Command::MasterRack { param, value } => self.target().master_rack_param(param, value),
             Command::PatternField {
                 device,
                 pattern,

@@ -530,6 +530,7 @@ fn saving_an_unedited_corpus_song_writes_the_engine_tracks() {
             None,
             None,
             None,
+            None,
         );
         let bytes = song.write().unwrap();
         let mut a = read_rbs(path);
@@ -754,6 +755,7 @@ fn standard_rbs_strips_every_fork_chunk_but_keeps_the_devices() {
             s.strips[0].enabled = true;
             s
         }),
+        None,
     );
     assert!(song.mbus.is_some());
     assert!(song.mstr.is_some());
@@ -829,6 +831,7 @@ fn adopting_a_song_with_smpl_loads_its_patterns_and_samples() {
         &[],
         None,
         orb_ui::document::smpl_of(&panel),
+        None,
         None,
         None,
         None,

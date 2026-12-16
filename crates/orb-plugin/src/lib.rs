@@ -86,7 +86,7 @@ pub struct OrbPlugin {
 }
 
 /// Builds the parameters on a thread with a large stack. `OrbParams`
-/// (417 host parameters plus the main-thread document) is built by value,
+/// (439 host parameters plus the main-thread document) is built by value,
 /// and at low opt-levels its construction frames overflow the 1 MB
 /// main-thread stack of Windows hosts and validators, which crash inside
 /// createInstance before any of our code can report it (the CI validators

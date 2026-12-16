@@ -972,3 +972,18 @@ fn style_filter_lists_a_style_across_folders() {
     b.set_style_filter(None);
     assert_eq!(b.names(), ["sub", "Zeta", "a.rbs", "c.RBS"]);
 }
+
+#[test]
+fn wav_24_bit_shares_the_wav_extension() {
+    // the extension alone is the 16-bit WAV, as before; 24-bit is the chosen format
+    assert_eq!(
+        ExportFormat::from_extension(Some("wav")),
+        Some(ExportFormat::Wav)
+    );
+    assert_eq!(ExportFormat::Wav24.extension(), "wav");
+    assert_eq!(ExportFormat::Wav24.label(), "wav 24-bit");
+    assert_eq!(ExportFormat::Wav.label(), "wav");
+    assert!(ExportFormat::ALL.contains(&ExportFormat::Wav24));
+    #[cfg(not(target_arch = "wasm32"))]
+    assert!(ExportFormat::OFFERED.contains(&ExportFormat::Wav24));
+}

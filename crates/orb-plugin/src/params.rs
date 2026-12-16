@@ -56,6 +56,11 @@ pub enum Target {
     /// [`orb_engine::mastering::VOICE_STRIP_PARAMS`]. Its command is
     /// [`Command::VoiceStrip`].
     VoiceStrip(u8, u8),
+    /// Master Rack parameter `p`, 0..22 as in
+    /// [`orb_engine::master_rack::MASTER_RACK_PARAMS`], appended after
+    /// the mastering suite's 417. Its command is
+    /// [`Command::MasterRack`].
+    MasterRack(u8),
 }
 
 /// How a parameter's value relates to the engine's byte.
@@ -106,9 +111,9 @@ pub fn round(s: &Spec, x: f32) -> i32 {
 /// sampler/707, its bus and own inserts, the four dedicated FX racks,
 /// the bitcrusher, the reverb), then the mastering suite's 167
 /// (D-MST-8): the master bus's 46, the machine strips' 13 per machine
-/// (5 machines) and the voice strips' 7 per voice (8 voices). Appended
-/// only, so no earlier id moved.
-pub const COUNT: usize = 417;
+/// (5 machines) and the voice strips' 7 per voice (8 voices), then the
+/// Master Rack's 22. Appended only, so no earlier id moved.
+pub const COUNT: usize = 439;
 
 const fn value(target: Target, min: u8, max: u8, default: u8) -> Spec {
     Spec {
@@ -243,6 +248,26 @@ const MACHINE_STRIP_DEFAULTS: [u8; 13] = [0, 0, 48, 64, 103, 64, 64, 0, 102, 59,
 /// default strip settings (`orb_engine::mastering::voice_strip_param_byte`),
 /// the switches as 0/1. The same for all eight voices.
 const VOICE_STRIP_DEFAULTS: [u8; 7] = [0, 0, 48, 64, 102, 0, 0];
+
+/// The Master Rack parameters' defaults: the bytes of the engine's
+/// default rack settings
+/// (`orb_engine::master_rack::master_rack_param_byte`), the switches
+/// as 0/1. The test `the_defaults_are_the_new_songs_values` guards
+/// them.
+const MASTER_RACK_DEFAULTS: [u8; 22] = [
+    0, 64, 1, 41, 1, 64, 64, 64, 64, 64, 64, 64, 1, 64, 1, 71, 0, 127, 0, 1, 77, 64,
+];
+
+/// A Master Rack parameter's spec: the switches 0/1, the patch LFO's
+/// target 0..2 (Trim/Width/EQ output), the knobs 0..127.
+const fn master_rack_spec(p: u8) -> Spec {
+    let t = Target::MasterRack(p);
+    match p {
+        0 | 2 | 4 | 12 | 14 | 16 | 18 => switch(t, MASTER_RACK_DEFAULTS[p as usize]),
+        19 => value(t, 0, 2, MASTER_RACK_DEFAULTS[p as usize]),
+        _ => value(t, 0, 127, MASTER_RACK_DEFAULTS[p as usize]),
+    }
+}
 
 /// A mastering suite parameter's spec (D-MST-8): the kind and range of its
 /// curve, with the default above. The switches are 0/1; the preset 0..14;
@@ -436,6 +461,13 @@ const fn build() -> [Spec; COUNT] {
         }
         v += 1;
     }
+    // the Master Rack's 22, appended after the mastering suite's 417
+    let mut p = 0;
+    while p < orb_engine::master_rack::MASTER_RACK_PARAMS {
+        s[i] = master_rack_spec(p as u8);
+        i += 1;
+        p += 1;
+    }
     assert!(i == COUNT);
     s
 }
@@ -473,6 +505,7 @@ pub fn id(t: Target) -> String {
         Target::MasterBus(p) => format!("mb{p}"),
         Target::MachineStrip(m, p) => format!("ms{m}p{p}"),
         Target::VoiceStrip(v, p) => format!("vs{v}p{p}"),
+        Target::MasterRack(p) => format!("mr{p}"),
     }
 }
 
@@ -514,6 +547,7 @@ pub fn group(t: Target) -> &'static str {
             "909 CP Strip",
             "909 Hats Strip",
         ][v as usize],
+        Target::MasterRack(_) => "Master Rack",
     }
 }
 
@@ -705,6 +739,32 @@ const VOICE_STRIP_NAMES: [&str; 7] = [
     "Bypass",
 ];
 
+/// The Master Rack parameters' names, in parameter order.
+const MASTER_RACK_NAMES: [&str; 22] = [
+    "On",
+    "Trim",
+    "Sub Clean On",
+    "Sub Clean Cutoff",
+    "EQ On",
+    "EQ Output",
+    "EQ Band 1 Gain",
+    "EQ Band 2 Gain",
+    "EQ Band 3 Gain",
+    "EQ Band 4 Gain",
+    "EQ Band 5 Gain",
+    "EQ Band 6 Gain",
+    "Stereo On",
+    "Stereo Width",
+    "Bass Mono On",
+    "Bass Mono Freq",
+    "Vinyl On",
+    "Vinyl Mix",
+    "LFO On",
+    "LFO Target",
+    "LFO Rate",
+    "LFO Depth",
+];
+
 /// The machines a machine strip belongs to, in machine order.
 const MACHINE_NAMES: [&str; 5] = ["303-1", "303-2", "808", "909", "Sampler"];
 
@@ -821,6 +881,7 @@ pub fn name(t: Target) -> String {
             "{} Strip {}",
             VOICE_NAMES[v as usize], VOICE_STRIP_NAMES[p as usize]
         ),
+        Target::MasterRack(p) => format!("Master Rack {}", MASTER_RACK_NAMES[p as usize]),
     }
 }
 
@@ -837,6 +898,8 @@ pub fn display(s: &Spec, v: i32) -> String {
             .into(),
         // the master bus's loudness target (D-MST-6)
         Target::MasterBus(41) => two("Club", "Streaming"),
+        // the patch LFO's target
+        Target::MasterRack(19) => ["Trim", "Width", "EQ Output"][v.clamp(0, 2) as usize].into(),
         Target::CompId => match v {
             0 => "Off".into(),
             1 => "Master".into(),
@@ -947,6 +1010,9 @@ pub fn engine_byte(e: &Engine, t: Target) -> Option<u8> {
             &e.frame.voice_strip_settings.strips[v as usize],
             p,
         ),
+        Target::MasterRack(p) => {
+            orb_engine::master_rack::master_rack_param_byte(&e.frame.master_rack_settings, p)
+        }
     })
 }
 
@@ -995,6 +1061,7 @@ pub fn of_command(c: &Command) -> Option<(usize, i32)> {
             param,
             value,
         } => (Target::VoiceStrip(voice, param), value),
+        Command::MasterRack { param, value } => (Target::MasterRack(param), value),
         _ => return None,
     };
     let i = SPECS.iter().position(|s| s.target == target)?;
@@ -1036,5 +1103,6 @@ pub fn command(s: &Spec, v: i32) -> Option<Command> {
             param,
             value,
         },
+        Target::MasterRack(param) => Command::MasterRack { param, value },
     })
 }

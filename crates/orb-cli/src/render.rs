@@ -193,9 +193,35 @@ impl Renderer {
     /// The export of `song` after `idle_blocks` idle blocks: interleaved int16 stereo.
     /// `label` names the song in a warning.
     pub fn render(&mut self, label: &str, song: &Song, idle_blocks: u32) -> Result<Vec<i16>, Fail> {
+        self.render_as(label, song, idle_blocks, export::export_song)
+    }
+
+    /// [`Renderer::render`] as interleaved `f32` stereo, without the int16 conversion:
+    /// the 24-bit WAV's render (`orb render --wav24`, the Export browser's "wav 24-bit"),
+    /// keeping the resolution below 16 bits the Master Rack and master bus produce.
+    pub fn render_f32(
+        &mut self,
+        label: &str,
+        song: &Song,
+        idle_blocks: u32,
+    ) -> Result<Vec<f32>, Fail> {
+        self.render_as(label, song, idle_blocks, export::export_song_f32)
+    }
+
+    fn render_as<T>(
+        &mut self,
+        label: &str,
+        song: &Song,
+        idle_blocks: u32,
+        export_song: impl FnOnce(
+            &mut Engine,
+            &Song,
+            u32,
+        ) -> Result<Vec<T>, orb_engine::frame::LoadRefused>,
+    ) -> Result<Vec<T>, Fail> {
         let samples = self.samples(label, song)?;
         let mut engine = Engine::new(self.tables.clone(), Devices::implemented(samples));
-        let samples = export::export_song(&mut engine, song, idle_blocks)
+        let samples = export_song(&mut engine, song, idle_blocks)
             .map_err(|r| fail(1, format!("{label}: {r}")))?;
         // A render call that faults in the original (a divide by zero: the PCF's, or a step
         // function's on a pattern of length 0) writes nothing; the output is what the original
@@ -238,7 +264,9 @@ impl Renderer {
         Ok(samples)
     }
 
-    /// Renders `song` and writes it to `output`, encoded by `format` (`orb render`'s output).
+    /// Renders `song` and writes it to `output`, encoded by `format` (`orb render`'s output,
+    /// and the UI export's). The 24-bit WAV renders `f32` all the way to
+    /// [`encode::encode24`]; every other format renders the int16 export as before.
     pub fn render_to_file(
         &mut self,
         label: &str,
@@ -248,9 +276,13 @@ impl Renderer {
         quality: f32,
         output: &Path,
     ) -> Result<(), Fail> {
-        let samples = self.render(label, song, idle_blocks)?;
-        let bytes = encode::encode(format, &samples, quality)
-            .map_err(|e| fail(1, format!("encoding failed: {e}")))?;
+        let bytes = if format == Format::Wav24 {
+            encode::encode24(&self.render_f32(label, song, idle_blocks)?)
+        } else {
+            let samples = self.render(label, song, idle_blocks)?;
+            encode::encode(format, &samples, quality)
+                .map_err(|e| fail(1, format!("encoding failed: {e}")))?
+        };
         crate::fs::write(output, &bytes)
             .map_err(|e| fail(1, format!("{}: cannot write: {e}", output.display())))
     }

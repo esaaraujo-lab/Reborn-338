@@ -379,6 +379,7 @@ mod c {
     pub const MASTER_BUS: u8 = 43;
     pub const MACHINE_STRIP: u8 = 44;
     pub const VOICE_STRIP: u8 = 45;
+    pub const MASTER_RACK: u8 = 46;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -771,6 +772,11 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
             w.u8(*param);
             w.u8(*value);
         }
+        Command::MasterRack { param, value } => {
+            w.u8(c::MASTER_RACK);
+            w.u8(*param);
+            w.u8(*value);
+        }
         // The module's notes as (frame, on, channel, note, velocity) per note: only
         // NoteOn/NoteOff travel, any other message is skipped (the frame is clamped
         // to the 64-frame block).
@@ -991,6 +997,10 @@ fn read_command(r: &mut Rd) -> R<Command> {
         },
         c::VOICE_STRIP => Command::VoiceStrip {
             voice: r.u8()?,
+            param: r.u8()?,
+            value: r.u8()?,
+        },
+        c::MASTER_RACK => Command::MasterRack {
             param: r.u8()?,
             value: r.u8()?,
         },
@@ -1674,6 +1684,7 @@ mod tests {
                 param: 2,
                 value: 90,
             },
+            Command::MasterRack { param: 1, value: 90 },
         ];
         for c in all {
             let mut a = W::default();

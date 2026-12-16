@@ -71,6 +71,34 @@ fn all_formats_agree() {
     assert_eq!(frames, want.len() / 2);
 }
 
+/// `--wav24` renders `f32` to the 24-bit encoder: same frames as the 16-bit WAV, a
+/// 24-bit header, and low bytes that are not all zero (widened int16 would leave every
+/// one zero). It is refused for a non-WAV output.
+#[test]
+fn wav24_keeps_sub_16_bit_detail() {
+    let song = root().join("tests/songs/diag/songs/303_saw_lowcut.rbs");
+    let dir = tempfile::tempdir().unwrap();
+    let (wav16, wav24) = (dir.path().join("a.wav"), dir.path().join("b.wav"));
+    for (out, extra) in [(&wav16, &[][..]), (&wav24, &["--wav24"][..])] {
+        let o = render(&song, out, extra);
+        assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    }
+    let b16 = std::fs::read(&wav16).unwrap();
+    let b24 = std::fs::read(&wav24).unwrap();
+    assert_eq!(u16::from_le_bytes(b16[34..36].try_into().unwrap()), 16);
+    assert_eq!(u16::from_le_bytes(b24[34..36].try_into().unwrap()), 24);
+    assert_eq!(u16::from_le_bytes(b24[32..34].try_into().unwrap()), 6);
+    let frames = (b16.len() - 44) / 4;
+    assert!(frames > 0);
+    assert_eq!(b24.len(), 44 + frames * 6);
+    assert!(
+        b24[44..].iter().step_by(3).any(|&low| low != 0),
+        "every 24-bit low byte is zero: the render went through int16"
+    );
+    let o = render(&song, &dir.path().join("a.flac"), &["--wav24"]);
+    assert_eq!(o.status.code(), Some(2));
+}
+
 #[test]
 fn silence_wav_matches_manifest() {
     let manifest: serde_json::Value =

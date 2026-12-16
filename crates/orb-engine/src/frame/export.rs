@@ -106,31 +106,60 @@ pub fn export(engine: &mut Engine, range: ExportRange, idle_blocks: u32) -> Vec<
     e.into_samples()
 }
 
+/// [`export`] as interleaved `f32` stereo ([`Engine::render_f32`]): the same calls in the
+/// same order on the same one buffer, without the int16 conversion, so detail below
+/// 16 bits (the Master Rack's trim, EQ and vinyl, the master bus) survives to the
+/// 24-bit WAV. `super::to_i16` of each sample is [`export`]'s sample.
+pub fn export_f32(engine: &mut Engine, range: ExportRange, idle_blocks: u32) -> Vec<f32> {
+    let mut e = Export::<f32>::new(range, idle_blocks);
+    while !e.step(engine, usize::MAX) {}
+    e.into_samples()
+}
+
+/// The sample type an [`Export`] renders into: the original's int16, or the frame's
+/// own `f32` for the 24-bit WAV.
+pub trait ExportSample: Copy + Default {
+    /// One render call of `n` frames into `buf[..2n]`.
+    fn render(engine: &mut Engine, buf: &mut [Self], n: usize);
+}
+
+impl ExportSample for i16 {
+    fn render(engine: &mut Engine, buf: &mut [Self], n: usize) {
+        engine.render(buf, n);
+    }
+}
+
+impl ExportSample for f32 {
+    fn render(engine: &mut Engine, buf: &mut [Self], n: usize) {
+        engine.render_f32(buf, n);
+    }
+}
+
 /// [`export`] in steps (the web build's export runs on the page's one thread, a slice per
 /// frame, task-172): the same engine calls in the same order, on the same one buffer.
 /// [`Export::step`] makes up to a given number of the calls that render frames (the idle calls
 /// and the chunks); the 0-frame calls and the messages between them go with the first chunk
 /// (the start) and the last chunk (the end).
-pub struct Export {
+pub struct Export<T = i16> {
     range: ExportRange,
-    buf: Vec<i16>,
+    buf: Vec<T>,
     /// The idle calls of 1024 frames, and the frames of the last idle call (0: none).
     idle_calls: u32,
     idle_rest: usize,
     chunks: Vec<i32>,
     /// The rendering calls made so far: the idle calls first, then the chunks.
     done: usize,
-    out: Vec<i16>,
+    out: Vec<T>,
     finished: bool,
 }
 
-impl Export {
+impl<T: ExportSample> Export<T> {
     /// The export of `range` after `idle_blocks` idle blocks, of a song the caller has loaded
     /// and activated (as for [`export`]); nothing is rendered yet.
-    pub fn new(range: ExportRange, idle_blocks: u32) -> Export {
+    pub fn new(range: ExportRange, idle_blocks: u32) -> Export<T> {
         Export {
             range,
-            buf: vec![0i16; 2 * CHUNK_FRAMES as usize],
+            buf: vec![T::default(); 2 * CHUNK_FRAMES as usize],
             idle_calls: idle_blocks / 16,
             idle_rest: (idle_blocks % 16) as usize * BLOCK,
             chunks: chunk_sizes(range),
@@ -162,29 +191,29 @@ impl Export {
         let mut left = calls;
         while !self.finished && left > 0 {
             if self.done < self.idle_calls as usize {
-                engine.render(&mut self.buf, REALTIME_FRAMES);
+                T::render(engine, &mut self.buf, REALTIME_FRAMES);
             } else if self.done < idle {
-                engine.render(&mut self.buf, self.idle_rest);
+                T::render(engine, &mut self.buf, self.idle_rest);
             } else {
                 let i = self.done - idle;
                 if i == 0 {
                     engine.stop();
-                    engine.render(&mut [], 0);
+                    T::render(engine, &mut [], 0);
                     engine.locate(self.range.loop_start);
                     engine.play();
-                    engine.render(&mut [], 0);
+                    T::render(engine, &mut [], 0);
                 }
                 if let Some(&n) = self.chunks.get(i) {
                     // rbhost writes only positive counts; the app would pass a negative byte
                     // count to its writer, which never happens for a loop of positive length
                     let n = n.max(0) as usize;
-                    engine.render(&mut self.buf, n);
+                    T::render(engine, &mut self.buf, n);
                     self.out.extend_from_slice(&self.buf[..2 * n]);
                 }
                 if i + 1 >= self.chunks.len() {
                     engine.stop();
                     engine.reset();
-                    engine.render(&mut [], 0);
+                    T::render(engine, &mut [], 0);
                     self.finished = true;
                 }
             }
@@ -194,9 +223,9 @@ impl Export {
         self.finished
     }
 
-    /// The exported samples, interleaved int16 stereo (all of them once [`Export::step`] has
+    /// The exported samples, interleaved stereo (all of them once [`Export::step`] has
     /// returned true).
-    pub fn into_samples(self) -> Vec<i16> {
+    pub fn into_samples(self) -> Vec<T> {
         self.out
     }
 }
@@ -215,6 +244,17 @@ pub fn export_song(
     Ok(e.into_samples())
 }
 
+/// [`export_song`] as interleaved `f32` stereo ([`export_f32`]): the 24-bit WAV's render.
+pub fn export_song_f32(
+    engine: &mut Engine,
+    song: &Song,
+    idle_blocks: u32,
+) -> Result<Vec<f32>, LoadRefused> {
+    let mut e = export_song_steps_f32(engine, song, idle_blocks)?;
+    while !e.step(engine, usize::MAX) {}
+    Ok(e.into_samples())
+}
+
 /// [`export_song`] in steps ([`Export`]): loads and activates `song` and returns the export,
 /// whose rendering calls are its steps'.
 pub fn export_song_steps(
@@ -222,6 +262,23 @@ pub fn export_song_steps(
     song: &Song,
     idle_blocks: u32,
 ) -> Result<Export, LoadRefused> {
+    export_song_steps_as(engine, song, idle_blocks)
+}
+
+/// [`export_song_f32`] in steps ([`Export<f32>`]).
+pub fn export_song_steps_f32(
+    engine: &mut Engine,
+    song: &Song,
+    idle_blocks: u32,
+) -> Result<Export<f32>, LoadRefused> {
+    export_song_steps_as(engine, song, idle_blocks)
+}
+
+fn export_song_steps_as<T: ExportSample>(
+    engine: &mut Engine,
+    song: &Song,
+    idle_blocks: u32,
+) -> Result<Export<T>, LoadRefused> {
     engine.load(song)?;
     engine.activate(Activation::ReplacesCurrent {
         current_playing: false,
@@ -248,6 +305,44 @@ pub fn wav_header(frames: usize) -> [u8; 44] {
     h
 }
 
+/// The 44-byte header of a 24-bit export (24-bit stereo 44100 Hz PCM, Master Rack F38):
+/// [`wav_header`] with 6-byte frames.
+pub fn wav_header24(frames: usize) -> [u8; 44] {
+    let data = (frames * 6) as u32;
+    let mut h = [0u8; 44];
+    h[0..4].copy_from_slice(b"RIFF");
+    h[4..8].copy_from_slice(&(36 + data).to_le_bytes());
+    h[8..16].copy_from_slice(b"WAVEfmt ");
+    h[16..20].copy_from_slice(&16u32.to_le_bytes());
+    h[20..22].copy_from_slice(&1u16.to_le_bytes());
+    h[22..24].copy_from_slice(&2u16.to_le_bytes());
+    h[24..28].copy_from_slice(&44100u32.to_le_bytes());
+    h[28..32].copy_from_slice(&(44100u32 * 6).to_le_bytes());
+    h[32..34].copy_from_slice(&6u16.to_le_bytes());
+    h[34..36].copy_from_slice(&24u16.to_le_bytes());
+    h[36..40].copy_from_slice(b"data");
+    h[40..44].copy_from_slice(&data.to_le_bytes());
+    h
+}
+
+fn push24(b: &mut Vec<u8>, s: i32) {
+    let s = s.clamp(-0x80_0000, 0x7f_ffff);
+    b.extend_from_slice(&s.to_le_bytes()[..3]);
+}
+
+/// The whole 24-bit WAV file of interleaved stereo `f32` samples in [-1, 1] (the Master
+/// Rack's output): scaled by 2^23, rounded, clamped to the 24-bit range; NaN is silence,
+/// an infinity clamps to full scale.
+pub fn wav_bytes24(samples: &[f32]) -> Vec<u8> {
+    let mut b = Vec::with_capacity(44 + 3 * samples.len());
+    b.extend_from_slice(&wav_header24(samples.len() / 2));
+    for &s in samples {
+        let s = if s.is_nan() { 0.0 } else { s.clamp(-1.0, 1.0) };
+        push24(&mut b, (s * 8_388_608.0).round() as i32);
+    }
+    b
+}
+
 /// The whole WAV file of an export.
 pub fn wav_bytes(samples: &[i16]) -> Vec<u8> {
     let mut b = Vec::with_capacity(44 + 2 * samples.len());
@@ -256,4 +351,45 @@ pub fn wav_bytes(samples: &[i16]) -> Vec<u8> {
         b.extend_from_slice(&s.to_le_bytes());
     }
     b
+}
+
+#[cfg(test)]
+mod tests24 {
+    use super::*;
+
+    #[test]
+    fn header24_is_24_bit_stereo_44100() {
+        let h = wav_header24(3);
+        assert_eq!(&h[0..4], b"RIFF");
+        assert_eq!(u32::from_le_bytes(h[4..8].try_into().unwrap()), 36 + 18);
+        assert_eq!(&h[8..16], b"WAVEfmt ");
+        assert_eq!(u16::from_le_bytes(h[20..22].try_into().unwrap()), 1);
+        assert_eq!(u16::from_le_bytes(h[22..24].try_into().unwrap()), 2);
+        assert_eq!(u32::from_le_bytes(h[24..28].try_into().unwrap()), 44100);
+        assert_eq!(u32::from_le_bytes(h[28..32].try_into().unwrap()), 44100 * 6);
+        assert_eq!(u16::from_le_bytes(h[32..34].try_into().unwrap()), 6);
+        assert_eq!(u16::from_le_bytes(h[34..36].try_into().unwrap()), 24);
+        assert_eq!(&h[36..40], b"data");
+        assert_eq!(u32::from_le_bytes(h[40..44].try_into().unwrap()), 18);
+    }
+
+    #[test]
+    fn bytes24_f32_scale_round_and_clamp() {
+        let b = wav_bytes24(&[0.0, 0.5, -1.0, 1.0, f32::NAN, f32::INFINITY, 2.0, -2.0]);
+        assert_eq!(b.len(), 44 + 4 * 6);
+        assert_eq!(
+            &b[44..],
+            [
+                0x00, 0x00, 0x00, // 0
+                0x00, 0x00, 0x40, // 0.5 = 2^22
+                0x00, 0x00, 0x80, // -1 = -2^23
+                0xff, 0xff, 0x7f, // 1 clamps to 2^23 - 1
+                0x00, 0x00, 0x00, // NaN
+                0xff, 0xff, 0x7f, // +inf
+                0xff, 0xff, 0x7f, // over range
+                0x00, 0x00, 0x80, // under range
+            ]
+        );
+        assert_eq!(wav_bytes24(&[]).len(), 44);
+    }
 }

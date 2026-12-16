@@ -2395,6 +2395,13 @@ fn put_taps(t: &Taps, src: std::ops::Range<usize>, out: &mut [f32], at: usize) {
     }
 }
 
+/// Where a render call writes: the original's int16, or the frame's own `f32`
+/// ([`Engine::render_f32`], the 24-bit export).
+enum RenderOut<'a> {
+    I16(&'a mut [i16]),
+    F32(&'a mut [f32]),
+}
+
 impl Engine {
     /// A new song as the ctor `sub_10011350` leaves it: the constructor state, every device's
     /// slot 7 then slot 8 with its own track ([`SongDevice::init_track`], 0x10011941 and
@@ -2578,7 +2585,15 @@ impl Engine {
     /// stereo into `buf[..2n]`, through the leftover block. A call with `n = 0` renders nothing
     /// but drops a pending leftover (`L` becomes `L - 64`).
     pub fn render(&mut self, buf: &mut [i16], n: usize) {
-        self.render_with(buf, n, None);
+        self.render_with(RenderOut::I16(buf), n, None);
+    }
+
+    /// [`Engine::render`] without the int16 conversion: the interleaved stereo `f32` the
+    /// frame itself produced (Master Rack, bitcrusher and master bus included), for the
+    /// 24-bit WAV export. The same engine calls in the same order, leftover and fault
+    /// behavior included; `to_i16` of each sample is [`Engine::render`]'s sample.
+    pub fn render_f32(&mut self, buf: &mut [f32], n: usize) {
+        self.render_with(RenderOut::F32(buf), n, None);
     }
 
     /// [`Engine::render`], and the mono taps of the frames rendered (not in the original,
@@ -2588,10 +2603,10 @@ impl Engine {
     /// the caller had it (or partly written), as it leaves `buf`. The leftover frames of a
     /// partial block have taps only when the call that rendered it was a `render_taps` too.
     pub fn render_taps(&mut self, buf: &mut [i16], n: usize, taps: &mut [f32]) {
-        self.render_with(buf, n, Some(taps));
+        self.render_with(RenderOut::I16(buf), n, Some(taps));
     }
 
-    fn render_with(&mut self, buf: &mut [i16], n: usize, mut taps: Option<&mut [f32]>) {
+    fn render_with(&mut self, out: RenderOut<'_>, n: usize, mut taps: Option<&mut [f32]>) {
         let n = n.min(MAX_FRAMES);
         // 0x10013A5E: the song's try-lock, before the leftover and the first block
         self.frame.stack_word = Some(LOCK_WORD);
@@ -2667,9 +2682,19 @@ impl Engine {
                 put_taps(tlo, 0..k, t, pos);
             }
         }
-        for i in 0..n {
-            buf[2 * i] = to_i16(ol[i]);
-            buf[2 * i + 1] = to_i16(or[i]);
+        match out {
+            RenderOut::I16(buf) => {
+                for i in 0..n {
+                    buf[2 * i] = to_i16(ol[i]);
+                    buf[2 * i + 1] = to_i16(or[i]);
+                }
+            }
+            RenderOut::F32(buf) => {
+                for i in 0..n {
+                    buf[2 * i] = ol[i];
+                    buf[2 * i + 1] = or[i];
+                }
+            }
         }
     }
 

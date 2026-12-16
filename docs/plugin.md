@@ -101,7 +101,7 @@ build that reported `0.1.0` loads unchanged (`tests/continuous.rs`).
 
 ## 3. Parameters
 
-One parameter per control the plugin's panel shows (417; continuous or stepped, below): every controller of
+One parameter per control the plugin's panel shows (439; continuous or stepped, below): every controller of
 the 303s (0..8 each: on/off, pattern, tune, cutoff, resonance, env mod, decay, accent,
 waveform), the 808 (0..28, the voice switches 11, 14, 17, 19, 21 included), the 909 (0..29),
 the delay (0..4), the distortion (0..2), the PCF (0..6) and the compressor (0..2); the mixer's
@@ -129,7 +129,14 @@ erase automated values the panel does not show). Appended after the Studio param
 0..14, the EQ, glue, multiband, saturator, clipper, imager and limiter knobs, each block's
 bypass, and the two loudness ceilings), the machine strips' 13 per machine (303-1, 303-2,
 808, 909, sampler) and the voice strips' 7 per voice (BD/SD/CP/OH-CH of the 808, then of
-the 909). All off by default, so a song without the mastering chunks (MBUS/MSTR/VSTR)
+the 909). Appended after those, the **Master Rack** adds 22 (`mr0..mr21`: on, trim, Sub
+Clean on/cutoff, EQ on/output and the six band gains, stereo on/width, bass-mono
+on/frequency, vinyl on/mix, the patch LFO on/target/rate/depth; band freq/Q, the EQ
+cuts, the other vinyl knobs and the patch order stay in the `MRCK` chunk). Automation
+and a Master window edit apply live (`Command::MasterRack`, as the mastering suite's
+commands do); a state saved before `mr*` existed is seeded from the song's `MRCK`
+chunk on restore (`migrate_state`), so its saved rack is not erased by the defaults.
+All off by default, so a song without the mastering chunks (MBUS/MSTR/VSTR/MRCK)
 renders byte-identically. With the master bus on, its limiter adds 71 samples of latency
 (lookahead plus the true-peak detector); the plugin does not report it yet (the reported
 latency is fixed at activation), so a mastered bus plays 71 samples late against the
@@ -162,7 +169,7 @@ state (section 5), not parameters.
   automation of a stepped parameter, "303-2 Cutoff", as a staircase and would not draw a
   ramp; REAPER and Ableton do not, which is why no test had caught it). Until task-275 every
   parameter was a nice-plug `IntParam`, which gives VST3 a `stepCount` of `max - min`.
-  - **Continuous** (297): every value over 0..127 (`params::Spec::continuous`: `Kind::Value`,
+  - **Continuous** (311): every value over 0..127 (`params::Spec::continuous`: `Kind::Value`,
     0..=127): the shuffle, the master level, the four channels' level, pan, delay send and
     reverb send, the
     303s' tune, cutoff, resonance, env mod, decay and accent, the 808's and 909's knobs and
@@ -172,7 +179,7 @@ state (section 5), not parameters.
     and sends, the FX racks' amounts, the bitcrusher's rate, mix and level, the reverb's
     return, predelay, cuts and width). Each is a nice-plug `FloatParam`, linear over 0..127, with
     no step size: VST3 `stepCount` 0.
-  - **Stepped** (120), `IntParam`s as before: the switches (`Kind::Switch`: the devices' and
+  - **Stepped** (128), `IntParam`s as before: the switches (`Kind::Switch`: the devices' and
     channels' on, the 303s' waveform, the 808's voice switches, the delay's sixteenths, the
     distortion switches of the channels, the sampler bus's and FX plates' switches;
     `Kind::PcfMode`), the patterns 0..31, the delay steps
@@ -2184,7 +2191,7 @@ orb-plugin-single --features 303`). Each single has its own name (Reborn 303, Re
 Reborn 909, Reborn 3-M4T1C) and its own VST3 class id (fresh GUIDs, never the rack's
 `EFAB08AF-B39D-4399-8A80-3DC1F84ED3D6`), and delegates to the rack's instance and process
 side (`OrbPlugin::new_single`, `activate_core`, `process_events`, `collect_events`): the
-same 417 parameters, the same engine, the same editor, the same I/O layouts (the other
+same 439 parameters, the same engine, the same editor, the same I/O layouts (the other
 machines' buses stay silent). The editor shows the full panel for now; the filtered
 single-row editor is Phase 1b.
 
