@@ -524,6 +524,9 @@ pub struct Panel {
     /// The song's sound model: the Options menu's "Vintage ReBirth Synth Sound" (GLOB byte 482,
     /// the engine's global byte 21). Changes go through [`Panel::set_vintage`].
     pub vintage: bool,
+    /// The 303 engine: DW-303 circuit (main, default) or ReBirth. Session
+    /// choice, never written to the song. [`Panel::set_dw303`].
+    pub dw303: bool,
     /// What the engine must hear, drained by the caller.
     pub events: Vec<Event>,
     /// A 303 piano key pressed this frame (Elton, 15/12; the ORB-338X fork's
@@ -971,6 +974,7 @@ impl Panel {
             meters: HashMap::new(),
             gr_byte: 0,
             vintage: false,
+            dw303: true,
             events: Vec::new(),
             audition303: None,
             held: None,
@@ -1131,6 +1135,14 @@ impl Panel {
         if self.vintage != on {
             self.vintage = on;
             self.set_event("song.vintage", on as i32);
+        }
+    }
+
+    /// Selects the 303 engine and sends it (`song.dw303`).
+    pub fn set_dw303(&mut self, on: bool) {
+        if self.dw303 != on {
+            self.dw303 = on;
+            self.set_event("song.dw303", on as i32);
         }
     }
 

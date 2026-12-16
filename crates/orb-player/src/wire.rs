@@ -380,6 +380,7 @@ mod c {
     pub const MACHINE_STRIP: u8 = 44;
     pub const VOICE_STRIP: u8 = 45;
     pub const MASTER_RACK: u8 = 46;
+    pub const DW303: u8 = 47;
 }
 
 fn write_note_clock(w: &mut W, n: &NoteClock) {
@@ -550,6 +551,10 @@ fn write_command(w: &mut W, cmd: &Command) -> bool {
         }
         Command::Vintage(v) => {
             w.u8(c::VINTAGE);
+            w.bool(*v);
+        }
+        Command::Dw303(v) => {
+            w.u8(c::DW303);
             w.bool(*v);
         }
         Command::InitSong(_) => w.u8(c::INIT_SONG),
@@ -868,6 +873,7 @@ fn read_command(r: &mut Rd) -> R<Command> {
         c::TEMPO => Command::Tempo(r.u32()?),
         c::SHUFFLE => Command::Shuffle(r.u8()?),
         c::VINTAGE => Command::Vintage(r.bool()?),
+        c::DW303 => Command::Dw303(r.bool()?),
         c::INIT_SONG => Command::InitSong(Box::new(Pool::new())),
         c::INIT_LOOP => Command::InitLoop(Box::new(Pool::new())),
         c::UNDO_INIT => Command::UndoInit,

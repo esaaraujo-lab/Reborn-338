@@ -84,7 +84,7 @@ fn the_songs_differ_without_the_effects() {
     let without = |pcf: bool| {
         let set = set.clone();
         move || {
-            let mut d = Devices::implemented(Some(set.clone()));
+            let mut d = Devices::implemented_rebirth(Some(set.clone()));
             if pcf {
                 d.pcf = Box::new(Bypass);
             } else {

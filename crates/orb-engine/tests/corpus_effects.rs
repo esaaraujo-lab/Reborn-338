@@ -63,12 +63,12 @@ fn the_effect_songs_differ_without_the_effects() {
         .filter(|n| *n != "dist_disabled")
         .collect();
     let no_dist = || {
-        let mut d = Devices::implemented(Some(set.clone()));
+        let mut d = Devices::implemented_rebirth(Some(set.clone()));
         d.dist = Box::new(Bypass);
         d
     };
     let no_delay = || {
-        let mut d = Devices::implemented(Some(set.clone()));
+        let mut d = Devices::implemented_rebirth(Some(set.clone()));
         d.delay = Box::new(IdleSend);
         d
     };

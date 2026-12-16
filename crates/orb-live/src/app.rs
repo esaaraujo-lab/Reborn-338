@@ -182,6 +182,8 @@ pub struct LiveApp {
     /// Desk texture of the Live desk (finish axis, concept
     /// Danubio/deenbee; no houndstooth).
     desk: orb_ui::settings::DeskTexture,
+    /// The 303 engine of both instances: DW-303 circuit (main) or ReBirth.
+    dw303: bool,
     #[cfg(not(target_arch = "wasm32"))]
     midi: orb_live_pa::midi::MidiIo,
     #[cfg(not(target_arch = "wasm32"))]
@@ -311,6 +313,7 @@ impl LiveApp {
             return_requested: false,
             perf,
             desk,
+            dw303: true,
             #[cfg(not(target_arch = "wasm32"))]
             midi: orb_live_pa::midi::MidiIo::new(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -835,6 +838,16 @@ impl LiveApp {
                         }
                     }
                 });
+            if ui
+                .checkbox(&mut self.dw303, "DW-303 (303)")
+                .on_hover_text("Motor principal dos 303; desmarcado = ReBirth")
+                .changed()
+            {
+                for inst in &mut self.perf.instances {
+                    inst.panel.dw303 = self.dw303;
+                    inst.send(orb_player::Command::Dw303(self.dw303));
+                }
+            }
             ui.label("Master Rack (soma):");
             let presets = orb_engine::master_rack::factory_presets();
             let shown = if self.perf.state.rack_preset == 0 {

@@ -12,6 +12,13 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
 
 ## 2. Máquinas e skins
 - RBR 303-1/303-2: sequencer com accent/slide, cutoff/resonance/env-mod/decay/accent.
+  Motor principal dos dois 303: DW-303, modelo de circuito do TB-303 de
+  mo0kid (GPL-3.0, crédito no Sobre/About; `docs/dw303.md`). O motor
+  ReBirth (2.0/Vintage pelo byte da música) continua selecionável em
+  Options > "DW-303 Circuit Engine (303)" desmarcado, para renders de
+  corpus/compatibilidade. A escolha é da sessão/estado do plugin, nunca
+  gravada no .rbs — o ReBirth original abre o arquivo igual. Vale em
+  standalone, web, Live PA, VST3 (rack e singles) e APK.
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
   ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
   mode só com a música parada. Vale em standalone, web, plugin e Live PA,

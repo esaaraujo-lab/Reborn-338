@@ -276,6 +276,9 @@ pub trait SongDevice: Send {
     /// Not a slot: the song's sound-model byte (`song+0x16D`, msg 36 byte 21) changed. The 303
     /// reads the byte at note-on, note-off and in its audio (`sub_10013DA0()+0x15`).
     fn set_sound_model(&mut self, _vintage: bool) {}
+    /// Not a slot: select the 303 engine — DW-303 circuit (main) or
+    /// ReBirth (corpus/compatibility). Only the 303s read it.
+    fn set_engine303(&mut self, _dw303: bool) {}
     /// Slots 7 and 8, called once on every device by the song ctor (0x10011941, 0x10011985,
     /// slot 8 with tick 0) with the device's own track: [`SongDevice::quantise`], then
     /// [`SongDevice::insert_pattern`] at tick 0.
@@ -651,10 +654,31 @@ impl Devices {
     /// the delay line) with the songs already built on it: in the original every song of the
     /// process shares the DLL's globals ([`crate::process`]).
     pub fn implemented_with(samples: Option<Arc<SampleSet>>, process: ProcessState) -> Self {
+        Self::implemented_engine(samples, process, true)
+    }
+
+    /// [`Devices::implemented`] with both 303s on the ReBirth engine: the
+    /// corpus/compatibility render, byte-identical to the original.
+    pub fn implemented_rebirth(samples: Option<Arc<SampleSet>>) -> Self {
+        Self::implemented_engine(samples, ProcessState::new(), false)
+    }
+
+    fn implemented_engine(
+        samples: Option<Arc<SampleSet>>,
+        process: ProcessState,
+        dw303: bool,
+    ) -> Self {
         let mut d = Self::placeholders();
         d.process = process;
-        d.channels[0] = Box::new(crate::tb303::Tb303::new());
-        d.channels[1] = Box::new(crate::tb303::Tb303::new());
+        let make303 = || {
+            if dw303 {
+                crate::tb303::Tb303::new()
+            } else {
+                crate::tb303::Tb303::rebirth()
+            }
+        };
+        d.channels[0] = Box::new(make303());
+        d.channels[1] = Box::new(make303());
         d.dist = Box::new(crate::dist::Distortion::new());
         d.pcf = Box::new(crate::pcf::Pcf::new());
         d.comp = Box::new(crate::comp::Compressor::new());
@@ -1244,6 +1268,9 @@ pub struct Frame {
     pub state: MixerState,
     /// `song+0x16D`, the sound-model byte non-zero: the pan-dependent send.
     pub vintage: bool,
+    /// The 303 engine selection: DW-303 circuit (main, default) or
+    /// ReBirth. Session state, never a song byte.
+    pub dw303: bool,
     /// Optional Studio instruments (the 3-M4T1C sampler); `None` keeps the original
     /// rendering exactly. Prepared outside the audio callback and swapped in whole.
     pub studio: Option<Box<crate::studio::Studio>>,
@@ -1455,7 +1482,13 @@ impl Frame {
             return;
         }
         let process = self.devices.process.clone();
-        let built = crate::rack::build_modules(specs, samples, kits, &process);
+        let mut built = crate::rack::build_modules(specs, samples, kits, &process);
+        // module 303s follow the frame's engine selection
+        for instance in &mut built {
+            if let crate::rack::ModuleDevice::Channel(d) = &mut instance.device {
+                d.set_engine303(self.dw303);
+            }
+        }
         let tables = self.tables.clone();
         let vintage = self.vintage;
         self.modules = built
@@ -1741,6 +1774,7 @@ impl Frame {
         Frame {
             state: MixerState::default(),
             vintage: false,
+            dw303: true,
             studio: None,
             modules: Vec::new(),
             // capacity for the 12 racks up front: creating one under
@@ -2995,6 +3029,19 @@ impl Engine {
     /// Song msg 35 `{21,v}`: the sound-model byte (`song+0x16D`; the menu's "Vintage ReBirth
     /// Synth Sound", `docs/song_load.md` section 3), stored as msg 36 stores it; the 303s read
     /// it at note-on, note-off and in their audio, the mixer update in its send.
+    /// Select the 303 engine on both 303s: DW-303 circuit (main, default)
+    /// or ReBirth (corpus/compatibility). Not a song byte: the .rbs keeps
+    /// only the Vintage flag, so stock ReBirth opens the file unchanged.
+    pub fn set_dw303(&mut self, on: bool) {
+        self.frame.dw303 = on;
+        self.frame.devices.for_each(|d| d.set_engine303(on));
+        for slot in &mut self.frame.modules {
+            if let crate::rack::ModuleDevice::Channel(d) = &mut slot.instance.device {
+                d.set_engine303(on);
+            }
+        }
+    }
+
     pub fn set_vintage(&mut self, v: u8) {
         let f = &mut self.frame;
         f.seq.globals.vintage = v;

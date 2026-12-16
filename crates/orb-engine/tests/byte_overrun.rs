@@ -53,7 +53,7 @@ fn render(tables: &Arc<Tables>, f: &rbs::Song) -> (Vec<i16>, Option<Fault>) {
     let s = orb_engine::load::convert(f).unwrap();
     let mut eng = Engine::new(
         tables.clone(),
-        Devices::implemented(Some(common::samples())),
+        Devices::implemented_rebirth(Some(common::samples())),
     );
     let out = export::export_song(&mut eng, &s, 0).unwrap();
     (out, eng.fault().map(|r| r.first))
@@ -171,7 +171,7 @@ fn every_byte_at_255_loads_and_renders_without_a_panic() {
     let tables = Arc::new(Tables::new());
     let samples = common::samples();
     let bytes = base(false).write().unwrap();
-    let mut eng = Engine::new(tables.clone(), Devices::implemented(Some(samples.clone())));
+    let mut eng = Engine::new(tables.clone(), Devices::implemented_rebirth(Some(samples.clone())));
     let mut buf = vec![0i16; 2 * 1024];
     let mut rendered = 0usize;
     for i in 0..bytes.len() {

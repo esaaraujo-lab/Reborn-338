@@ -82,6 +82,11 @@ enum Cmd {
         /// instead of failing; the original offers the same as "Standard".
         #[arg(long)]
         standard_kit: bool,
+        /// Render the 303s on the ReBirth engine instead of the DW-303
+        /// circuit engine (the main engine): the corpus/compatibility
+        /// render, byte-identical to the original.
+        #[arg(long)]
+        rebirth_303: bool,
     },
     /// Play a song in the real-time player, for listening (no UI): runs the `orb-play` program
     /// from the folder of this `orb`, with every argument after `play` passed on unchanged,
@@ -452,6 +457,7 @@ fn main() -> ExitCode {
             mod_dir,
             mod_file,
             standard_kit,
+            rebirth_303,
         } => render(
             &input,
             &output,
@@ -464,6 +470,7 @@ fn main() -> ExitCode {
                 mod_dir,
                 standard_kit,
             },
+            !rebirth_303,
         ),
         Cmd::Play { args } => return play(&args),
         Cmd::Info {
@@ -767,6 +774,7 @@ fn render(
     range: Option<&str>,
     idle_blocks: u32,
     mods: ModOpts,
+    dw303: bool,
 ) -> Result<(), Fail> {
     let format =
         Format::from_extension(output.extension().and_then(|e| e.to_str())).ok_or_else(|| {
@@ -803,7 +811,9 @@ fn render(
     }
     warn_unsupported(&song);
     let label = input.display().to_string();
-    Renderer::new(mods).render_to_file(&label, &song, idle_blocks, format, quality, output)
+    let mut renderer = Renderer::new(mods);
+    renderer.dw303 = dw303;
+    renderer.render_to_file(&label, &song, idle_blocks, format, quality, output)
 }
 
 /// The `orb-play` executable of the running `orb`: in its folder, symlinks resolved, with the

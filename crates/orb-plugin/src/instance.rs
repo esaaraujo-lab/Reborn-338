@@ -243,6 +243,8 @@ pub struct Doc {
     pub patterns: [Vec<u8>; 4],
     /// The Vintage sound model (song msg 35 id 21; `None` before the first build: the song's).
     pub vintage: Option<bool>,
+    /// The 303 engine: DW-303 circuit (main, default) or ReBirth.
+    pub dw303: bool,
     pub kit: Kit,
     /// The 909's kit when it differs from the 808's (`kit`, Elton
     /// 14/12): `None` is the legacy single kit on both machines,
@@ -310,6 +312,7 @@ impl Default for Doc {
             song: None,
             patterns: Default::default(),
             vintage: None,
+            dw303: true,
             kit: Kit::default(),
             kit909: None,
             editor_size: None,
@@ -351,6 +354,10 @@ pub fn preview_set(values: &[i32; COUNT]) -> BTreeMap<String, i32> {
 
 /// The Standard Mapping's default channel (0-based): MIDI channel 16.
 pub const DEFAULT_REMOTE_CHANNEL: u8 = 15;
+
+fn default_true() -> bool {
+    true
+}
 
 fn default_remote_channel() -> u8 {
     DEFAULT_REMOTE_CHANNEL
@@ -822,6 +829,9 @@ struct Saved {
     song: Option<String>,
     patterns: Vec<String>,
     vintage: Option<bool>,
+    /// Absent (old state): DW-303, the main engine.
+    #[serde(default = "default_true")]
+    dw303: bool,
     #[serde(rename = "mod")]
     kit: Option<SavedMod>,
     editor_size: Option<(u32, u32)>,
@@ -887,6 +897,7 @@ impl Doc {
             song: self.song.as_ref().map(|b| B64.encode(b)),
             patterns: self.patterns.iter().map(|p| B64.encode(p)).collect(),
             vintage: self.vintage,
+            dw303: self.dw303,
             kit: match &self.kit {
                 Kit::Standard => None,
                 Kit::Mod {
@@ -1050,6 +1061,7 @@ impl Doc {
             song: s.song.as_deref().map(bytes).transpose()?,
             patterns,
             vintage: s.vintage,
+            dw303: s.dw303,
             kit,
             kit909,
             editor_size: s.editor_size,
@@ -1490,6 +1502,7 @@ fn apply_to(e: &mut Engine, c: Command) {
             value,
         } => e.mixer_channel(channel, field, value),
         Command::Shuffle(v) => e.set_shuffle(v),
+        Command::Dw303(on) => e.set_dw303(on),
         Command::StudioParam { param, value } => {
             // no Studio yet: the settings box that creates it carries
             // the values (the send_studio overlay)
@@ -1586,6 +1599,7 @@ pub fn build(
     if let Some(v) = doc.vintage {
         e.set_vintage(v as u8);
     }
+    e.set_dw303(doc.dw303);
     if let Some(values) = values {
         for (s, &v) in SPECS.iter().zip(values) {
             set_value(&mut e, s, v);
@@ -1863,6 +1877,7 @@ impl Main {
             },
             song,
             vintage: None,
+            dw303: self.doc.dw303,
             kit: self.doc.kit.clone(),
             kit909: self.doc.kit909.clone(),
             editor_size: self.doc.editor_size,
@@ -2792,6 +2807,13 @@ impl OrbParams {
         let mut m = self.main();
         m.send(Command::Vintage(on))?;
         m.doc.vintage = Some(on);
+        Ok(())
+    }
+
+    pub fn set_dw303(&self, on: bool) -> Result<(), String> {
+        let mut m = self.main();
+        m.send(Command::Dw303(on))?;
+        m.doc.dw303 = on;
         Ok(())
     }
 

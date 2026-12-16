@@ -2340,6 +2340,7 @@ impl App {
     }
 }
 
+#[cfg(feature = "app")]
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         egui_extras::install_image_loaders(ui.ctx());

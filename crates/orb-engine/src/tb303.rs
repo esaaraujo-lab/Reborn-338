@@ -21,10 +21,64 @@ mod note_tests;
 #[cfg(test)]
 mod tests;
 
+use crate::dw303::{Knobs as DwKnobs, Voice as DwVoice, VoiceInput as DwInput};
 use crate::frame::{
     Block, BlockContext, ChannelDevice, Gate, GateClock, LiveControl, LiveModTarget, SongDevice,
     ZeroLength, gate_arm,
 };
+
+/// Which 303 sound engine plays: the DW-303 circuit model (mo0kid, GPL-3.0;
+/// `crate::dw303`, `docs/dw303.md`) is the main engine of both 303s; the
+/// ReBirth engine (2.0/Vintage by the song byte) stays selectable for
+/// corpus/compatibility renders.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Engine303 {
+    #[default]
+    Dw303,
+    Rebirth,
+}
+
+/// The DW-303 voice and its per-note control state. Not part of the song
+/// state: clones start fresh and equality ignores it, as with the process
+/// globals.
+pub struct DwState {
+    voice: Box<DwVoice>,
+    note: u8,
+    accent: bool,
+    slide: bool,
+    trigger: bool,
+    /// Continuous-velocity accent scaling (1 = binary accent amount).
+    vel_accent: f64,
+}
+
+impl DwState {
+    fn new() -> Self {
+        let mut voice = Box::new(DwVoice::new());
+        // The engine renders at 44.1 kHz; hosts resample.
+        let _ = voice.prepare(44_100.0);
+        DwState { voice, note: 12, accent: false, slide: false, trigger: false, vel_accent: 1.0 }
+    }
+    fn reset(&mut self) {
+        self.voice.reset();
+        self.trigger = false;
+    }
+}
+impl Clone for DwState {
+    fn clone(&self) -> Self { DwState::new() }
+}
+impl PartialEq for DwState {
+    fn eq(&self, _other: &Self) -> bool { true }
+}
+impl std::fmt::Debug for DwState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DwState").field("note", &self.note).finish_non_exhaustive()
+    }
+}
+
+/// Output gain after the DW-303 circuit, matching the ReBirth 303 level in
+/// the mixer (measured against the ReBirth engine; DW-303's own plug-in
+/// uses +18 dB over its calibrated reference level).
+const DW_GAIN: f64 = 22.7;
 use crate::seq::TrackMut;
 use crate::tables::Tables;
 
@@ -301,6 +355,10 @@ pub struct Tb303 {
     pub live_continuous_velocity: bool,
     /// Not in the original (task-218): the plugin's pattern gate ([`ChannelDevice::set_gate`]).
     pub pattern_gate: Gate,
+    /// Not in the original: the selected 303 engine ([`Engine303`], DW-303
+    /// by default).
+    pub engine303: Engine303,
+    dw: DwState,
 }
 
 impl Default for Tb303 {
@@ -363,6 +421,24 @@ impl Tb303 {
             live_sustain: false,
             live_continuous_velocity: false,
             pattern_gate: Gate::default(),
+            engine303: Engine303::Dw303,
+            dw: DwState::new(),
+        }
+    }
+
+    /// A 303 on the ReBirth engine (corpus/compatibility renders).
+    pub fn rebirth() -> Self {
+        let mut s = Self::new();
+        s.engine303 = Engine303::Rebirth;
+        s
+    }
+
+    /// Select the 303 engine; switching resets the DW voice so no tail of
+    /// the other engine rings through.
+    pub fn set_engine303(&mut self, engine: Engine303) {
+        if self.engine303 != engine {
+            self.engine303 = engine;
+            self.dw.reset();
         }
     }
 
@@ -456,6 +532,7 @@ impl Tb303 {
                 st(self.live_value(ACCENT) * ACC_AMOUNT_SCALE * velocity as f64 / 100.0);
             let amp = 0.35 + 0.65 * velocity as f64 / 127.0;
             self.amp_in = st(self.amp_in as f64 * amp);
+            self.dw.vel_accent = velocity as f64 / 100.0;
         }
     }
 
@@ -612,6 +689,18 @@ impl Tb303 {
         self.pitch_target = (((tune << 6) + (semis << 6) + 0xC00) << 4) as u32;
         if !self.slide {
             self.pitch = self.pitch_target;
+        }
+        // DW-303 control state: pattern note 0 is MIDI 36, the DW voice's
+        // note 0 is MIDI 24, so the index is semis + tune + 12. A note the
+        // previous step slides into glides without retriggering.
+        if rest == 0 {
+            self.dw.note = (semis + tune + 12).clamp(0, 127) as u8;
+            self.dw.accent = accent != 0;
+            self.dw.slide = self.slide;
+            self.dw.trigger = !self.slide;
+            if !self.live_continuous_velocity {
+                self.dw.vel_accent = 1.0;
+            }
         }
         // 0x10023ED5: dword_10124708 counts note-ons; nothing reads it
         self.slide = slide != 0;
@@ -791,6 +880,39 @@ impl Tb303 {
     }
 }
 
+impl Tb303 {
+    /// The DW-303 circuit voice: knobs are the live bytes as panel
+    /// fractions (mod wheel/aftertouch included through `live_value`), the
+    /// tune byte already transposed the note index, pitch bend rides the
+    /// tuning knob (span about 1.65 octaves), volume fixed (the mixer
+    /// channel sets the level).
+    fn process_dw(&mut self, bus: &mut Block) {
+        let frac = |v: f64| (v / 127.0).clamp(0.0, 1.0);
+        self.dw.voice.set_knobs(DwKnobs {
+            tuning: (0.5 + self.live_bend / (1.65 * 12.0)).clamp(0.0, 1.0),
+            cutoff: frac(self.live_value(CUTOFF)),
+            resonance: frac(self.live_value(RESONANCE)),
+            env_mod: frac(self.live_value(ENVMOD)),
+            decay: frac(self.live_value(DECAY)),
+            accent: frac(self.live_value(ACCENT) * self.dw.vel_accent),
+            volume: 0.85,
+            square: self.live[WAVEFORM] != 0,
+        });
+        let gate = self.gate != 0.0;
+        for out in bus.iter_mut() {
+            let input = DwInput {
+                note: self.dw.note,
+                gate,
+                trigger: self.dw.trigger,
+                accent: self.dw.accent,
+                slide: self.dw.slide,
+            };
+            self.dw.trigger = false;
+            *out = (self.dw.voice.tick(input) * DW_GAIN) as f32;
+        }
+    }
+}
+
 impl SongDevice for Tb303 {
     fn live(&self) -> &[u8] {
         &self.live
@@ -934,6 +1056,7 @@ impl SongDevice for Tb303 {
         self.slide = false;
         self.note_off();
         self.held_len = 0;
+        self.dw.reset();
     }
 
     /// Slot 9, 0x10026B60: entering song mode saves the live block into the pattern-mode copy,
@@ -980,6 +1103,10 @@ impl SongDevice for Tb303 {
 
     fn set_sound_model(&mut self, vintage: bool) {
         self.vintage = vintage;
+    }
+
+    fn set_engine303(&mut self, dw303: bool) {
+        self.set_engine303(if dw303 { Engine303::Dw303 } else { Engine303::Rebirth });
     }
 
     /// Slot 7 (0x10026C40): controllers 0 and 1 of the track are quantised to 32 * 24 ticks (a
@@ -1109,12 +1236,14 @@ impl ChannelDevice for Tb303 {
         }
     }
 
-    /// Slot 14, 0x10023F10.
+    /// Slot 14, 0x10023F10. The DW-303 circuit engine is the main engine;
+    /// the ReBirth engines (Vintage/2.0 by the song byte) play when
+    /// selected for corpus/compatibility.
     fn process(&mut self, bus: &mut Block, ctx: &BlockContext) {
-        if self.vintage {
-            self.process_vintage(bus, ctx.tables);
-        } else {
-            self.process_20(bus, ctx.tables);
+        match self.engine303 {
+            Engine303::Dw303 => self.process_dw(bus),
+            Engine303::Rebirth if self.vintage => self.process_vintage(bus, ctx.tables),
+            Engine303::Rebirth => self.process_20(bus, ctx.tables),
         }
     }
 }

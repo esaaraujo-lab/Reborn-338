@@ -39,6 +39,8 @@ pub const BASED_ON: &str = "Based on OpenRB-338 by pingw33n";
 pub const MIDI_CREDIT: &str = "MIDI Clock sync & Standard Mapping  © 2026 Black Tie";
 /// Danubio's finish system + Classic/Modern variants (GPL-3.0).
 pub const DEENBEE_CREDIT: &str = "Temas/acabamento Classic+Modern © Danubio (deenbee, GPL-3.0)";
+/// DW-303 circuit engine, the main 303 engine (GPL-3.0).
+pub const DW303_CREDIT: &str = "Motor 303 DW-303 © mo0kid (GPL-3.0)";
 /// The version: `YYYY.MMDD.HHMM (<[dev-]hash[-dirty]>)` (`src/version.rs`).
 pub const VERSION: &str = env!("ORB_UI_VERSION");
 
@@ -48,8 +50,8 @@ pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: Classic, Classic Modern e Modern, com o mesmo acabamento nos três temas — Tom do grão (8), Textura da mesa (6, sem Houndstooth) e Borda de madeira (5).";
-pub const BUILD_NOTES_EN: &str = "In this version: Classic, Classic Modern and Modern, with the same finish on all three themes — Grain Tone (8), Desk Texture (6, no Houndstooth) and Wood Border (5).";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: motor DW-303 (circuito, mo0kid GPL-3.0) como motor principal dos dois 303; ReBirth selecionável em Options. Classic, Classic Modern e Modern com o mesmo acabamento.";
+pub const BUILD_NOTES_EN: &str = "In this version: DW-303 circuit engine (mo0kid, GPL-3.0) as the main engine of both 303s; ReBirth selectable in Options. Classic, Classic Modern and Modern with the same finish.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
@@ -233,6 +235,9 @@ impl App {
                 line(ui, ROW0 + 66.0, &|ui| {
                     ui.label(RichText::new(DEENBEE_CREDIT).color(INK_DIM));
                 });
+                line(ui, ROW0 + 88.0, &|ui| {
+                    ui.label(RichText::new(DW303_CREDIT).color(INK_DIM));
+                });
                 // The bilingual build description (PT then EN),
                 // wrapped inside the content width.
                 let pt_first =
@@ -244,7 +249,7 @@ impl App {
                 };
                 for (i, notes) in notes_order.iter().enumerate() {
                     let r = egui::Rect::from_min_size(
-                        at(18.0, ROW0 + 92.0 + 42.0 * i as f32),
+                        at(18.0, ROW0 + 114.0 + 42.0 * i as f32),
                         egui::vec2(CONTENT_W - 36.0, 40.0),
                     );
                     ui.scope_builder(egui::UiBuilder::new().max_rect(r), |ui| {

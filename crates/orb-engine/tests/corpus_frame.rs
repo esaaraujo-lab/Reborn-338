@@ -73,7 +73,7 @@ fn the_export_in_steps_equals_the_whole_export() {
     let engine = || {
         Engine::new(
             Arc::new(Tables::new()),
-            Devices::implemented(Some(rbm::standard::builtin_samples())),
+            Devices::implemented_rebirth(Some(rbm::standard::builtin_samples())),
         )
     };
     let whole = export::export_song(&mut engine(), &s, idle).unwrap();
