@@ -34,7 +34,13 @@
     "type": "cc",
     "channel": 1,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-2",
@@ -44,7 +50,13 @@
     "type": "cc",
     "channel": 1,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-3",
@@ -54,7 +66,13 @@
     "type": "cc",
     "channel": 1,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-4",
@@ -64,7 +82,13 @@
     "type": "cc",
     "channel": 1,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-5",
@@ -74,7 +98,13 @@
     "type": "cc",
     "channel": 1,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-6",
@@ -84,7 +114,13 @@
     "type": "cc",
     "channel": 1,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-7",
@@ -94,7 +130,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-8",
@@ -104,7 +146,13 @@
     "type": "cc",
     "channel": 1,
     "number": 7
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "buttons-kontrolx1-buttons",
@@ -194,7 +242,13 @@
     "type": "cc",
     "channel": 1,
     "number": 16
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "encoders-kontrolx1-encoders-2",
@@ -204,7 +258,13 @@
     "type": "cc",
     "channel": 1,
     "number": 17
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "encoders-kontrolx1-encoders-3",
@@ -214,7 +274,13 @@
     "type": "cc",
     "channel": 1,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "encoders-kontrolx1-encoders-4",
@@ -224,7 +290,13 @@
     "type": "cc",
     "channel": 1,
     "number": 27
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "buttons-kontrolx1-buttons-9",
@@ -474,7 +546,11 @@
     "type": "cc",
     "channel": 1,
     "number": 44
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-10",
@@ -484,7 +560,11 @@
     "type": "cc",
     "channel": 1,
     "number": 45
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-11",
@@ -494,7 +574,11 @@
     "type": "cc",
     "channel": 1,
     "number": 46
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-12",
@@ -504,7 +588,13 @@
     "type": "cc",
     "channel": 1,
     "number": 47
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-13",
@@ -514,7 +604,13 @@
     "type": "cc",
     "channel": 1,
     "number": 48
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-14",
@@ -524,7 +620,13 @@
     "type": "cc",
     "channel": 1,
     "number": 49
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-15",
@@ -534,7 +636,13 @@
     "type": "cc",
     "channel": 1,
     "number": 50
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "knobs-kontrolx1-knobs-16",
@@ -544,7 +652,13 @@
     "type": "cc",
     "channel": 1,
     "number": 51
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "buttons-kontrolx1-buttons-33",
@@ -634,7 +748,13 @@
     "type": "cc",
     "channel": 1,
     "number": 60
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "buttons-kontrolx1-buttons-41",
@@ -654,7 +774,13 @@
     "type": "cc",
     "channel": 1,
     "number": 61
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "buttons-kontrolx1-buttons-42",
@@ -694,7 +820,13 @@
     "type": "cc",
     "channel": 1,
     "number": 70
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "encoders-kontrolx1-encoders-8",
@@ -704,7 +836,13 @@
     "type": "cc",
     "channel": 1,
     "number": 71
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "buttons-kontrolx1-buttons-45",

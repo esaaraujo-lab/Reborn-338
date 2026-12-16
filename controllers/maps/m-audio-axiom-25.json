@@ -48,7 +48,10 @@
     "channel": 1,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "transport-forward",
@@ -59,7 +62,10 @@
     "channel": 1,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "transport-stop",
@@ -192,7 +198,12 @@
     "channel": 1,
     "number": 93
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-gain-7",
@@ -203,7 +214,12 @@
     "channel": 1,
     "number": 5
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-8",
@@ -214,7 +230,12 @@
     "channel": 1,
     "number": 10
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "keys",

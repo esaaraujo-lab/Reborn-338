@@ -30,7 +30,10 @@
     "channel": 1,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "scs3d-receive-2",
@@ -51,7 +54,13 @@
     "type": "cc",
     "channel": 1,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-4",
@@ -61,7 +70,13 @@
     "type": "cc",
     "channel": 1,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-5",
@@ -72,7 +87,10 @@
     "channel": 1,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "scs3d-receive-6",
@@ -93,7 +111,13 @@
     "type": "cc",
     "channel": 1,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-8",
@@ -103,7 +127,13 @@
     "type": "cc",
     "channel": 1,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-9",
@@ -114,7 +144,10 @@
     "channel": 1,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "scs3d-receive-10",
@@ -135,7 +168,13 @@
     "type": "cc",
     "channel": 1,
     "number": 7
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-12",
@@ -145,7 +184,13 @@
     "type": "cc",
     "channel": 1,
     "number": 8
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-13",
@@ -156,7 +201,10 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "scs3d-receive-14",
@@ -177,7 +225,13 @@
     "type": "cc",
     "channel": 1,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-16",
@@ -187,7 +241,13 @@
     "type": "cc",
     "channel": 1,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-17",
@@ -198,7 +258,10 @@
     "channel": 1,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "scs3d-receive-18",
@@ -219,7 +282,13 @@
     "type": "cc",
     "channel": 1,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-20",
@@ -229,7 +298,13 @@
     "type": "cc",
     "channel": 1,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-21",
@@ -240,7 +315,10 @@
     "channel": 1,
     "number": 32
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "scs3d-receive-22",
@@ -262,7 +340,10 @@
     "channel": 1,
     "number": 34
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "scs3d-receive-24",
@@ -284,7 +365,10 @@
     "channel": 1,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "scs3d-receive-26",
@@ -306,7 +390,10 @@
     "channel": 1,
     "number": 38
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "scs3d-receive-28",
@@ -328,7 +415,11 @@
     "channel": 1,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "scs3d-receive-30",
@@ -350,7 +441,11 @@
     "channel": 1,
     "number": 42
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "scs3d-receive-32",
@@ -372,7 +467,11 @@
     "channel": 1,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "scs3d-receive-34",
@@ -394,7 +493,11 @@
     "channel": 1,
     "number": 46
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "scs3d-receive-36",
@@ -416,7 +519,11 @@
     "channel": 1,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "scs3d-receive-38",
@@ -438,7 +545,12 @@
     "channel": 1,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "scs3d-receive-40",
@@ -460,7 +572,12 @@
     "channel": 1,
     "number": 72
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "scs3d-receive-42",
@@ -482,7 +599,12 @@
     "channel": 1,
     "number": 74
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "scs3d-receive-44",
@@ -504,7 +626,12 @@
     "channel": 1,
     "number": 76
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "scs3d-receive-46",
@@ -526,7 +653,12 @@
     "channel": 1,
     "number": 78
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "scs3d-receive-48",
@@ -548,7 +680,12 @@
     "channel": 1,
     "number": 79
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "scs3d-receive-50",
@@ -570,7 +707,12 @@
     "channel": 1,
     "number": 81
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "scs3d-receive-52",
@@ -592,7 +734,12 @@
     "channel": 1,
     "number": 83
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "scs3d-receive-54",
@@ -614,7 +761,12 @@
     "channel": 1,
     "number": 85
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "scs3d-receive-56",
@@ -636,7 +788,12 @@
     "channel": 1,
     "number": 98
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "scs3d-receive-58",
@@ -657,7 +814,13 @@
     "type": "cc",
     "channel": 1,
     "number": 98
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-60",
@@ -667,7 +830,13 @@
     "type": "cc",
     "channel": 1,
     "number": 99
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "scs3d-receive-61",
@@ -678,7 +847,12 @@
     "channel": 1,
     "number": 109
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "scs3d-receive-62",
@@ -700,7 +874,12 @@
     "channel": 1,
     "number": 110
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "scs3d-receive-64",
@@ -722,7 +901,12 @@
     "channel": 1,
     "number": 111
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "scs3d-receive-66",
@@ -744,7 +928,12 @@
     "channel": 1,
     "number": 112
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "scs3d-receive-68",

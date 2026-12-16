@@ -48,8 +48,9 @@
    "behavior": "relative",
    "relative": "offset64",
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
    }
   },
   {
@@ -64,8 +65,9 @@
    "behavior": "relative",
    "relative": "offset64",
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
    }
   },
   {
@@ -80,8 +82,9 @@
    "behavior": "relative",
    "relative": "offset64",
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
    }
   },
   {
@@ -112,8 +115,9 @@
    "behavior": "relative",
    "relative": "offset64",
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
    }
   },
   {
@@ -128,8 +132,9 @@
    "behavior": "relative",
    "relative": "offset64",
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
    }
   },
   {
@@ -144,8 +149,9 @@
    "behavior": "relative",
    "relative": "offset64",
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
    }
   },
   {
@@ -157,7 +163,12 @@
     "channel": 8,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "next-bank",
@@ -168,7 +179,12 @@
     "channel": 8,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "transport-stop",
@@ -207,7 +223,12 @@
     "channel": 8,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "control-2",
@@ -218,7 +239,12 @@
     "channel": 8,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "control-3",
@@ -229,7 +255,12 @@
     "channel": 8,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "control-4",
@@ -240,7 +271,12 @@
     "channel": 8,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "route-mute-b1",
@@ -251,7 +287,10 @@
     "channel": 8,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "route-solo-b1",
@@ -262,7 +301,10 @@
     "channel": 8,
     "number": 68
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "route-recenable-b1",
@@ -273,7 +315,10 @@
     "channel": 8,
     "number": 72
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "route-mute-b2",
@@ -284,7 +329,10 @@
     "channel": 8,
     "number": 65
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "route-solo-b2",
@@ -295,7 +343,10 @@
     "channel": 8,
     "number": 69
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "route-recenable-b2",
@@ -306,7 +357,10 @@
     "channel": 8,
     "number": 73
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "route-mute-b3",
@@ -317,7 +371,10 @@
     "channel": 8,
     "number": 66
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "route-solo-b3",
@@ -328,7 +385,11 @@
     "channel": 8,
     "number": 70
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "route-recenable-b3",
@@ -339,7 +400,11 @@
     "channel": 8,
     "number": 74
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "route-mute-b4",
@@ -350,7 +415,11 @@
     "channel": 8,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "route-solo-b4",
@@ -361,7 +430,11 @@
     "channel": 8,
     "number": 71
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "route-recenable-b4",
@@ -372,7 +445,11 @@
     "channel": 8,
     "number": 75
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   }
  ]
 }

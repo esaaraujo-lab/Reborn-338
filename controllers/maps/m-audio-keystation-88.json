@@ -70,7 +70,10 @@
     "channel": 1,
     "number": 96
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "editor-scroll-tracks-up",
@@ -81,7 +84,10 @@
     "channel": 1,
     "number": 97
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "editor-scroll-backward",
@@ -92,7 +98,10 @@
     "channel": 1,
     "number": 98
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "editor-scroll-forward",
@@ -103,7 +112,10 @@
     "channel": 1,
     "number": 99
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "transport-gotostart",
@@ -114,7 +126,10 @@
     "channel": 1,
     "number": 100
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "keys",

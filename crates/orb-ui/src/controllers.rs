@@ -311,7 +311,7 @@ mod tests {
     }
 
     #[test]
-    fn pickup_seeded_from_snapshot_holds_the_knob() {
+    fn scaled_pickup_from_snapshot_moves_without_jumping() {
         let map = ideal_map();
         let mut dev = ActiveDevice::from_map("BCD3000 MIDI 1".into(), &map);
         let (ch, cc) = eq_high(&map, Instance::A);
@@ -329,9 +329,17 @@ mod tests {
             }
         }
         dev.sync_software([Some(state(&snap)), None]);
-        // Knob parked at 10, nudged to 20: claimed, no jump.
+        // First message establishes the parked position; the next
+        // moves cutoff proportionally from 64, never jumping to 30.
         let out = dev.feed(&[0xB0 | ch, cc, 20], |_| false).expect("claimed");
         assert!(out[0].is_empty() && dev.tick(1000.0)[0].is_empty());
+        assert!(dev.feed(&[0xB0 | ch, cc, 30], |_| false).is_some());
+        assert!(dev.tick(1000.0)[0].iter().any(|r| matches!(
+            r,
+            Routed::Command(orb_player::Command::DeviceParam {
+                ctrl: 3, value, ..
+            }) if *value > 64 && *value < 80
+        )));
         // Crossing 64 engages.
         assert!(dev.feed(&[0xB0 | ch, cc, 70], |_| false).is_some());
         assert!(
@@ -350,7 +358,12 @@ mod tests {
         snap.live[1] = orb_player::LiveBlock::from_bytes(&[0, 0, 0, 10]);
         dev.sync_software([Some(state(&snap)), None]);
         assert!(dev.feed(&[0xB0 | ch, cc, 60], |_| false).is_some());
-        assert!(dev.tick(1000.0)[0].is_empty(), "re-armed by panel edit");
+        assert!(dev.tick(1000.0)[0].iter().any(|r| matches!(
+            r,
+            Routed::Command(orb_player::Command::DeviceParam {
+                ctrl: 3, value, ..
+            }) if *value < 10
+        )), "scaled move after panel edit, no jump");
         assert!(dev.feed(&[0xB0 | ch, cc, 12], |_| false).is_some());
         assert!(
             dev.tick(1000.0)[0].iter().any(|r| matches!(

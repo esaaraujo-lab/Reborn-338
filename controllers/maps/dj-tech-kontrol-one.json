@@ -29,7 +29,13 @@
     "type": "cc",
     "channel": 1,
     "number": 55
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-kontrol1-knob-2",
@@ -39,7 +45,13 @@
     "type": "cc",
     "channel": 1,
     "number": 54
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-kontrol1-knob-3",
@@ -49,7 +61,13 @@
     "type": "cc",
     "channel": 1,
     "number": 53
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-kontrol1-knob-4",
@@ -59,7 +77,13 @@
     "type": "cc",
     "channel": 1,
     "number": 52
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-kontrol1-knob-5",
@@ -69,7 +93,13 @@
     "type": "cc",
     "channel": 1,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-kontrol1-button",
@@ -80,7 +110,12 @@
     "channel": 1,
     "number": 31
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel1-kontrol1-knob-6",
@@ -90,7 +125,13 @@
     "type": "cc",
     "channel": 1,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-kontrol1-button-2",
@@ -101,7 +142,10 @@
     "channel": 1,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel1-kontrol1-button-3",
@@ -112,7 +156,10 @@
     "channel": 1,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel1-kontrol1-button-4",
@@ -123,7 +170,10 @@
     "channel": 1,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel1-kontrol1-button-5",
@@ -134,7 +184,10 @@
     "channel": 1,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel1-kontrol1-button-6",
@@ -145,7 +198,12 @@
     "channel": 1,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel1-kontrol1-button-7",
@@ -156,7 +214,12 @@
     "channel": 1,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-kontrol1-button-8",
@@ -167,7 +230,12 @@
     "channel": 1,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "channel1-kontrol1-button-9",
@@ -178,7 +246,12 @@
     "channel": 1,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel1-kontrol1-button-10",
@@ -189,7 +262,12 @@
     "channel": 1,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel1-kontrol1-button-11",
@@ -200,7 +278,12 @@
     "channel": 1,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel1-kontrol1-button-12",
@@ -211,7 +294,10 @@
     "channel": 1,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-kontrol1-button-13",
@@ -222,7 +308,10 @@
     "channel": 1,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel1-kontrol1-button-14",
@@ -233,7 +322,10 @@
     "channel": 1,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-kontrol1-button-15",
@@ -244,7 +336,10 @@
     "channel": 1,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel1-kontrol1-button-16",
@@ -255,7 +350,11 @@
     "channel": 1,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel1-kontrol1-button-17",
@@ -266,7 +365,11 @@
     "channel": 1,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel1-kontrol1-button-18",
@@ -277,7 +380,11 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-kontrol1-button-19",
@@ -288,7 +395,10 @@
     "channel": 1,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-kontrol1-button-20",
@@ -299,7 +409,12 @@
     "channel": 1,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel1-kontrol1-button-21",
@@ -310,7 +425,12 @@
     "channel": 1,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel1-kontrol1-button-22",
@@ -321,7 +441,11 @@
     "channel": 1,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel1-kontrol1-button-23",
@@ -332,7 +456,11 @@
     "channel": 1,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-kontrol1-button-24",
@@ -343,7 +471,12 @@
     "channel": 1,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel1-kontrol1-button-25",
@@ -354,7 +487,12 @@
     "channel": 1,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel1-kontrol1-button-26",
@@ -365,7 +503,12 @@
     "channel": 1,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel1-kontrol1-button-27",
@@ -376,7 +519,12 @@
     "channel": 1,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel2-kontrol1-knob",
@@ -386,7 +534,13 @@
     "type": "cc",
     "channel": 2,
     "number": 55
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-kontrol1-knob-2",
@@ -396,7 +550,13 @@
     "type": "cc",
     "channel": 2,
     "number": 54
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-kontrol1-knob-3",
@@ -406,7 +566,13 @@
     "type": "cc",
     "channel": 2,
     "number": 53
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-kontrol1-knob-4",
@@ -416,7 +582,13 @@
     "type": "cc",
     "channel": 2,
     "number": 52
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-kontrol1-knob-5",
@@ -426,7 +598,13 @@
     "type": "cc",
     "channel": 2,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-kontrol1-button",
@@ -437,7 +615,12 @@
     "channel": 2,
     "number": 31
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 20
+   }
   },
   {
    "id": "channel2-kontrol1-knob-6",
@@ -447,7 +630,13 @@
     "type": "cc",
     "channel": 2,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-kontrol1-button-2",
@@ -458,7 +647,11 @@
     "channel": 2,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "channel2-kontrol1-button-3",
@@ -469,7 +662,12 @@
     "channel": 2,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel2-kontrol1-button-4",
@@ -480,7 +678,12 @@
     "channel": 2,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel2-kontrol1-button-5",
@@ -491,7 +694,12 @@
     "channel": 2,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "channel2-kontrol1-button-6",
@@ -502,7 +710,12 @@
     "channel": 2,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "on"
+   }
   },
   {
    "id": "channel2-kontrol1-button-7",
@@ -513,7 +726,12 @@
     "channel": 2,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel2-kontrol1-button-8",
@@ -524,7 +742,12 @@
     "channel": 2,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 19
+   }
   },
   {
    "id": "channel2-kontrol1-button-9",
@@ -535,7 +758,12 @@
     "channel": 2,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 18
+   }
   },
   {
    "id": "channel2-kontrol1-button-10",
@@ -546,7 +774,12 @@
     "channel": 2,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 17
+   }
   },
   {
    "id": "channel2-kontrol1-button-11",
@@ -557,7 +790,12 @@
     "channel": 2,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 16
+   }
   },
   {
    "id": "channel2-kontrol1-button-12",
@@ -568,7 +806,12 @@
     "channel": 2,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel2-kontrol1-button-13",
@@ -579,7 +822,12 @@
     "channel": 2,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-kontrol1-button-14",
@@ -590,7 +838,12 @@
     "channel": 2,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-kontrol1-button-15",
@@ -601,7 +854,11 @@
     "channel": 2,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "channel2-kontrol1-button-16",
@@ -612,7 +869,12 @@
     "channel": 2,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel2-kontrol1-button-17",
@@ -623,7 +885,12 @@
     "channel": 2,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-kontrol1-button-18",
@@ -634,7 +901,12 @@
     "channel": 2,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-kontrol1-button-19",
@@ -645,7 +917,12 @@
     "channel": 2,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-kontrol1-button-20",
@@ -656,7 +933,10 @@
     "channel": 2,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "live_transpose_latch"
+   }
   },
   {
    "id": "channel2-kontrol1-button-21",
@@ -667,7 +947,12 @@
     "channel": 2,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel2-kontrol1-button-22",
@@ -678,7 +963,12 @@
     "channel": 2,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel2-kontrol1-button-23",
@@ -689,7 +979,12 @@
     "channel": 2,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel2-kontrol1-button-24",
@@ -700,7 +995,12 @@
     "channel": 2,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "on"
+   }
   },
   {
    "id": "channel2-kontrol1-button-25",
@@ -711,7 +1011,12 @@
     "channel": 2,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel2-kontrol1-button-26",
@@ -722,7 +1027,10 @@
     "channel": 2,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next"
+   }
   },
   {
    "id": "channel2-kontrol1-button-27",
@@ -733,7 +1041,10 @@
     "channel": 2,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev"
+   }
   },
   {
    "id": "channel3-kontrol1-knob",
@@ -743,7 +1054,13 @@
     "type": "cc",
     "channel": 3,
     "number": 55
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-kontrol1-knob-2",
@@ -753,7 +1070,13 @@
     "type": "cc",
     "channel": 3,
     "number": 54
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-kontrol1-knob-3",
@@ -763,7 +1086,13 @@
     "type": "cc",
     "channel": 3,
     "number": 53
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-kontrol1-knob-4",
@@ -773,7 +1102,13 @@
     "type": "cc",
     "channel": 3,
     "number": 52
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-kontrol1-knob-5",
@@ -783,7 +1118,11 @@
     "type": "cc",
     "channel": 3,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-kontrol1-button",
@@ -804,7 +1143,11 @@
     "type": "cc",
     "channel": 3,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-kontrol1-button-2",
@@ -815,7 +1158,12 @@
     "channel": 3,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 25
+   }
   },
   {
    "id": "channel3-kontrol1-button-3",
@@ -826,7 +1174,12 @@
     "channel": 3,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 24
+   }
   },
   {
    "id": "channel3-kontrol1-button-4",
@@ -837,7 +1190,12 @@
     "channel": 3,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 23
+   }
   },
   {
    "id": "channel3-kontrol1-button-5",
@@ -848,7 +1206,12 @@
     "channel": 3,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 22
+   }
   },
   {
    "id": "channel3-kontrol1-button-6",
@@ -925,7 +1288,12 @@
     "channel": 3,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 29
+   }
   },
   {
    "id": "channel3-kontrol1-button-13",
@@ -936,7 +1304,12 @@
     "channel": 3,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 28
+   }
   },
   {
    "id": "channel3-kontrol1-button-14",
@@ -947,7 +1320,12 @@
     "channel": 3,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 27
+   }
   },
   {
    "id": "channel3-kontrol1-button-15",
@@ -958,7 +1336,12 @@
     "channel": 3,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 26
+   }
   },
   {
    "id": "channel3-kontrol1-button-16",
@@ -991,7 +1374,12 @@
     "channel": 3,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 31
+   }
   },
   {
    "id": "channel3-kontrol1-button-19",
@@ -1002,7 +1390,12 @@
     "channel": 3,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 30
+   }
   },
   {
    "id": "channel3-kontrol1-button-20",
@@ -1100,7 +1493,13 @@
     "type": "cc",
     "channel": 4,
     "number": 55
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-kontrol1-knob-2",
@@ -1110,7 +1509,11 @@
     "type": "cc",
     "channel": 4,
     "number": 54
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-kontrol1-knob-3",
@@ -1120,7 +1523,13 @@
     "type": "cc",
     "channel": 4,
     "number": 53
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-kontrol1-knob-4",
@@ -1130,7 +1539,13 @@
     "type": "cc",
     "channel": 4,
     "number": 52
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-kontrol1-knob-5",
@@ -1140,7 +1555,13 @@
     "type": "cc",
     "channel": 4,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-kontrol1-button",
@@ -1161,7 +1582,13 @@
     "type": "cc",
     "channel": 4,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-kontrol1-button-2",
@@ -1172,7 +1599,12 @@
     "channel": 4,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 21
+   }
   },
   {
    "id": "sampler2-kontrol1-button-3",

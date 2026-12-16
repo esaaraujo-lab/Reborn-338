@@ -28,7 +28,13 @@
     "type": "cc",
     "channel": 1,
     "number": 101
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "master-lpd8rk-softxfade",
@@ -38,7 +44,11 @@
     "type": "cc",
     "channel": 1,
     "number": 102
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "master-headvolume",
@@ -48,7 +58,13 @@
     "type": "cc",
     "channel": 1,
     "number": 103
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix",
@@ -58,7 +74,13 @@
     "type": "cc",
     "channel": 1,
     "number": 104
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-lpd8rk-softrate",
@@ -68,7 +90,13 @@
     "type": "cc",
     "channel": 1,
     "number": 105
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-lpd8rk-beatjumpdial",
@@ -78,7 +106,13 @@
     "type": "cc",
     "channel": 1,
     "number": 106
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-lpd8rk-hotcuebankdial",
@@ -98,7 +132,13 @@
     "type": "cc",
     "channel": 1,
     "number": 108
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-lpd8rk-hotcuebutton",
@@ -175,7 +215,10 @@
     "channel": 1,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel1-lpd8rk-clear",
@@ -186,7 +229,10 @@
     "channel": 1,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel1-lpd8rk-noclear",
@@ -247,7 +293,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-lpd8rk-loopplus",
@@ -257,7 +309,13 @@
     "type": "cc",
     "channel": 1,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-lpd8rk-beatjump-2",
@@ -267,7 +325,13 @@
     "type": "cc",
     "channel": 1,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-lpd8rk-reloopbutton",
@@ -287,7 +351,13 @@
     "type": "cc",
     "channel": 2,
     "number": 101
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "master-lpd8rk-softxfade-2",
@@ -297,7 +367,13 @@
     "type": "cc",
     "channel": 2,
     "number": 102
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "master-headvolume-2",
@@ -307,7 +383,13 @@
     "type": "cc",
     "channel": 2,
     "number": 103
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix-2",
@@ -317,7 +399,13 @@
     "type": "cc",
     "channel": 2,
     "number": 104
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-lpd8rk-softrate",
@@ -327,7 +415,13 @@
     "type": "cc",
     "channel": 2,
     "number": 105
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-lpd8rk-beatjumpdial",
@@ -337,7 +431,11 @@
     "type": "cc",
     "channel": 2,
     "number": 106
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-lpd8rk-hotcuebankdial",
@@ -357,7 +455,11 @@
     "type": "cc",
     "channel": 2,
     "number": 108
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-lpd8rk-hotcuebutton",
@@ -434,7 +536,10 @@
     "channel": 2,
     "number": 37
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel2-lpd8rk-clear",
@@ -445,7 +550,10 @@
     "channel": 2,
     "number": 35
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel2-lpd8rk-noclear",
@@ -506,7 +614,13 @@
     "type": "cc",
     "channel": 2,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-lpd8rk-loopplus",
@@ -516,7 +630,13 @@
     "type": "cc",
     "channel": 2,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-lpd8rk-beatjump-2",
@@ -526,7 +646,13 @@
     "type": "cc",
     "channel": 2,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-lpd8rk-reloopbutton",
@@ -546,7 +672,13 @@
     "type": "cc",
     "channel": 3,
     "number": 101
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "master-lpd8rk-softxfade-3",
@@ -556,7 +688,13 @@
     "type": "cc",
     "channel": 3,
     "number": 102
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "master-headvolume-3",
@@ -566,7 +704,13 @@
     "type": "cc",
     "channel": 3,
     "number": 103
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix-3",
@@ -576,7 +720,13 @@
     "type": "cc",
     "channel": 3,
     "number": 104
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-lpd8rk-softrate",
@@ -586,7 +736,13 @@
     "type": "cc",
     "channel": 3,
     "number": 105
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-lpd8rk-beatjumpdial",
@@ -596,7 +752,13 @@
     "type": "cc",
     "channel": 3,
     "number": 106
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-lpd8rk-hotcuebankdial",
@@ -616,7 +778,13 @@
     "type": "cc",
     "channel": 3,
     "number": 108
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-lpd8rk-hotcuebutton",
@@ -693,7 +861,10 @@
     "channel": 3,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "sampler1-lpd8rk-clear",
@@ -704,7 +875,10 @@
     "channel": 3,
     "number": 60
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "sampler1-lpd8rk-noclear",
@@ -765,7 +939,13 @@
     "type": "cc",
     "channel": 3,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-lpd8rk-loopplus",
@@ -775,7 +955,13 @@
     "type": "cc",
     "channel": 3,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-lpd8rk-beatjump-2",
@@ -785,7 +971,13 @@
     "type": "cc",
     "channel": 3,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-lpd8rk-reloopbutton",
@@ -805,7 +997,13 @@
     "type": "cc",
     "channel": 4,
     "number": 101
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "master-lpd8rk-softxfade-4",
@@ -815,7 +1013,13 @@
     "type": "cc",
     "channel": 4,
     "number": 102
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "master-headvolume-4",
@@ -825,7 +1029,13 @@
     "type": "cc",
     "channel": 4,
     "number": 103
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix-4",
@@ -835,7 +1045,13 @@
     "type": "cc",
     "channel": 4,
     "number": 104
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-lpd8rk-softrate",
@@ -845,7 +1061,13 @@
     "type": "cc",
     "channel": 4,
     "number": 105
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-lpd8rk-beatjumpdial",
@@ -855,7 +1077,13 @@
     "type": "cc",
     "channel": 4,
     "number": 106
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-lpd8rk-hotcuebankdial",
@@ -875,7 +1103,13 @@
     "type": "cc",
     "channel": 4,
     "number": 108
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-lpd8rk-hotcuebutton",
@@ -952,7 +1186,10 @@
     "channel": 4,
     "number": 43
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "sampler2-lpd8rk-clear",
@@ -963,7 +1200,10 @@
     "channel": 4,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "sampler2-lpd8rk-noclear",
@@ -1024,7 +1264,13 @@
     "type": "cc",
     "channel": 4,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-lpd8rk-loopplus",
@@ -1034,7 +1280,13 @@
     "type": "cc",
     "channel": 4,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-lpd8rk-beatjump-2",
@@ -1044,7 +1296,13 @@
     "type": "cc",
     "channel": 4,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-lpd8rk-reloopbutton",

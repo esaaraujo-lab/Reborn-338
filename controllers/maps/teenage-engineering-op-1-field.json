@@ -89,7 +89,12 @@
     "channel": 1,
     "number": 66
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "push2",
@@ -100,7 +105,12 @@
     "channel": 1,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "push3",
@@ -111,7 +121,11 @@
     "channel": 1,
     "number": 68
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "push4",
@@ -122,7 +136,11 @@
     "channel": 1,
     "number": 69
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "help",
@@ -133,7 +151,11 @@
     "channel": 1,
     "number": 5
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "metronome",
@@ -144,7 +166,11 @@
     "channel": 1,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "input",
@@ -155,7 +181,12 @@
     "channel": 1,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "com",
@@ -166,7 +197,12 @@
     "channel": 1,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "synth",
@@ -177,7 +213,11 @@
     "channel": 1,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "drum",
@@ -188,7 +228,11 @@
     "channel": 1,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "tape",
@@ -199,7 +243,12 @@
     "channel": 1,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "mixer",
@@ -210,7 +259,12 @@
     "channel": 1,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "t1",
@@ -221,7 +275,12 @@
     "channel": 1,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "t2",
@@ -232,7 +291,12 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "t3",
@@ -243,7 +307,12 @@
     "channel": 1,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "t4",
@@ -254,7 +323,12 @@
     "channel": 1,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "k1",
@@ -265,7 +339,10 @@
     "channel": 1,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "k2",
@@ -276,7 +353,10 @@
     "channel": 1,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "k3",
@@ -287,7 +367,10 @@
     "channel": 1,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "k4",
@@ -298,7 +381,10 @@
     "channel": 1,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "k5",
@@ -309,7 +395,10 @@
     "channel": 1,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "k6",
@@ -320,7 +409,10 @@
     "channel": 1,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "k7",
@@ -331,7 +423,10 @@
     "channel": 1,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "k8",
@@ -342,7 +437,11 @@
     "channel": 1,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "seq",
@@ -353,7 +452,12 @@
     "channel": 1,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "lift",
@@ -364,7 +468,12 @@
     "channel": 1,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "drop",
@@ -375,7 +484,12 @@
     "channel": 1,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "split",
@@ -386,7 +500,12 @@
     "channel": 1,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "rec",
@@ -439,7 +558,12 @@
     "channel": 1,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "right",
@@ -450,7 +574,12 @@
     "channel": 1,
     "number": 42
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "keys",

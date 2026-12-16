@@ -28,7 +28,11 @@
     "channel": 1,
     "number": 47
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "next-bank",
@@ -39,7 +43,11 @@
     "channel": 1,
     "number": 46
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "transport-gotozero",
@@ -50,7 +58,12 @@
     "channel": 2,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "transport-rewind",
@@ -61,7 +74,11 @@
     "channel": 1,
     "number": 91
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "transport-forward",
@@ -72,7 +89,11 @@
     "channel": 1,
     "number": 92
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "transport-stop",
@@ -125,7 +146,10 @@
     "channel": 1,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "route-recenable-b2",
@@ -136,7 +160,10 @@
     "channel": 1,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "route-recenable-b3",
@@ -147,7 +174,10 @@
     "channel": 1,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "route-recenable-b4",
@@ -158,7 +188,10 @@
     "channel": 1,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "route-recenable-b5",
@@ -169,7 +202,10 @@
     "channel": 1,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "route-recenable-b6",
@@ -180,7 +216,10 @@
     "channel": 1,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "route-recenable-b7",
@@ -191,7 +230,10 @@
     "channel": 1,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "route-recenable-b8",
@@ -202,7 +244,11 @@
     "channel": 1,
     "number": 31
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "route-gain-b1",
@@ -287,7 +333,12 @@
     "type": "pitch_bend",
     "channel": 6
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-b7",
@@ -297,7 +348,12 @@
     "type": "pitch_bend",
     "channel": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b8",
@@ -307,7 +363,12 @@
     "type": "pitch_bend",
     "channel": 8
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "bus-gain-master",

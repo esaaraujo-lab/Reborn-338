@@ -42,23 +42,22 @@ fn every_shipped_map_validates() {
 fn recognition_picks_the_plugged_device() {
     let index = load_index();
     for (port, id) in [
-        ("Behringer BCD3000", "behringer-bcd3000"),
-        ("BCD2000 MIDI 1", "behringer-bcd2000"),
+        ("Behringer BCD3000", "behringer-bcd3000-reborn"),
+        ("BCD2000 MIDI 1", "behringer-bcd2000-reborn"),
         ("Akai MPD24", "akai-mpd24"),
-        // The suffixed port name is the common case: the
-        // manual-verified BCD map wins, never the community
-        // "advanced" variant that claimed the default port name.
-        ("BCD3000 MIDI 1", "behringer-bcd3000"),
-        ("Behringer BCD3000 MIDI 1", "behringer-bcd3000"),
-        ("BCD 3000", "behringer-bcd3000"),
+        // The suffixed port name is the common case: the full
+        // Reborn BCD patch wins by default, never the community
+        // "advanced" variant or the 55-control manual map.
+        ("BCD3000 MIDI 1", "behringer-bcd3000-reborn"),
+        ("Behringer BCD3000 MIDI 1", "behringer-bcd3000-reborn"),
+        ("BCD 3000", "behringer-bcd3000-reborn"),
         ("Behringer BCD3000 Advanced", "behringer-bcd3000-advanced"),
         // The Traktor v3 variant keeps its own name; the default
-        // port name above still resolves to the manual map.
+        // port name above resolves to the Reborn patch.
         (
             "Behringer BCD3000 Traktor v3",
             "behringer-bcd3000-traktor-v3",
         ),
-        // The ideal Reborn layout variant keeps its own name too.
         ("Behringer BCD3000 Reborn", "behringer-bcd3000-reborn"),
         // Former exact-pattern ties resolve to the base device;
         // the variant keeps its own name.
@@ -192,11 +191,12 @@ fn the_bcd3000_reborn_map_is_the_ideal_layout() {
     let a = rt.feed(note(13));
     assert_eq!(a[0].target.function, "pattern.select");
     assert_eq!(a[0].target.index, Some(1));
-    // Crossfader unbound: free for Learn, no DJ mode.
-    assert!(rt.feed(cc(1, 64)).is_empty());
-    // KEY holds page 2: the EQ row becomes the 707 row, pitch
-    // becomes shuffle, hotcues select patterns 4-6, FX knobs are
-    // macros — and the primary page stays silent meanwhile.
+    // Crossfader is no DJ control here: focused 303 env mod.
+    let a = rt.feed(cc(1, 64));
+    assert_eq!(a[0].target.param.as_deref(), Some("env_mod"));
+    // KEY holds page 2: EQ row becomes 707, pitch shuffle,
+    // hotcues patterns 4-6, FX knobs complete the focused 303
+    // row — and the primary page stays silent meanwhile.
     assert!(rt.feed(note(28)).is_empty(), "page key consumed");
     assert!(rt.modifier_active("page2"));
     let a = rt.feed(cc(5, 65));
@@ -204,7 +204,7 @@ fn the_bcd3000_reborn_map_is_the_ideal_layout() {
     assert_eq!(format!("{:?}", a[0].target.instrument), "Some(Tr707)");
     assert_eq!(rt.feed(cc(11, 65))[0].target.function, "shuffle");
     assert_eq!(rt.feed(note(12))[0].target.index, Some(3));
-    assert_eq!(rt.feed(cc(13, 65))[0].target.function, "macro");
+    assert_eq!(rt.feed(cc(13, 65))[0].target.param.as_deref(), Some("tune"));
     assert_eq!(rt.feed(note(17))[0].target.function, "live_transpose_latch");
     rt.feed(MidiMessage::NoteOff {
         channel: 1,

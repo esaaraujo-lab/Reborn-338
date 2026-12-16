@@ -52,7 +52,13 @@
     "type": "cc",
     "channel": 1,
     "number": 88
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix",
@@ -62,7 +68,13 @@
     "type": "cc",
     "channel": 1,
     "number": 89
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "master-vestaxvci1003dex-loopin",
@@ -73,7 +85,12 @@
     "channel": 1,
     "number": 98
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "master-vestaxvci1003dex-loopin-2",
@@ -95,7 +112,12 @@
     "channel": 1,
     "number": 99
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "master-vestaxvci1003dex-loopout-2",
@@ -117,7 +139,11 @@
     "channel": 1,
     "number": 100
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "master-vestaxvci1003dex-reloop-exit-2",
@@ -139,7 +165,12 @@
     "channel": 1,
     "number": 94
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-selectdeck1",
@@ -150,7 +181,11 @@
     "channel": 1,
     "number": 103
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-selectdeck1-2",
@@ -172,7 +207,12 @@
     "channel": 1,
     "number": 104
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel2-vestaxvci1003dex-selectdeck2-2",
@@ -194,7 +234,11 @@
     "channel": 1,
     "number": 101
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "master-vestaxvci1003dex-loopminus-2",
@@ -216,7 +260,12 @@
     "channel": 1,
     "number": 102
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "master-vestaxvci1003dex-loopplus-2",
@@ -268,7 +317,10 @@
     "channel": 1,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel1-filterhigh",
@@ -295,7 +347,10 @@
     "channel": 1,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel1-filtermid",
@@ -322,7 +377,10 @@
     "channel": 1,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel1-filterlow",
@@ -349,7 +407,10 @@
     "channel": 1,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel1-rate",
@@ -374,7 +435,10 @@
     "channel": 1,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-jog-wheel1",
@@ -384,7 +448,13 @@
     "type": "cc",
     "channel": 1,
     "number": 16
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-vestaxvci1003dex-jog-wheel-seek1",
@@ -394,7 +464,13 @@
     "type": "cc",
     "channel": 1,
     "number": 18
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-vestaxvci1003dex-play1",
@@ -405,7 +481,10 @@
     "channel": 1,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-play1-2",
@@ -475,7 +554,10 @@
     "channel": 1,
     "number": 53
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-autoloop1-2",
@@ -497,7 +579,10 @@
     "channel": 1,
     "number": 72
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-pfl1-2",
@@ -519,7 +604,10 @@
     "channel": 1,
     "number": 68
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-reverse1-2",
@@ -585,7 +673,11 @@
     "channel": 1,
     "number": 74
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-vestaxvci1003dex-flanger1-2",
@@ -607,7 +699,11 @@
     "channel": 1,
     "number": 96
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel1-loadselectedtrack-2",
@@ -713,7 +809,11 @@
     "channel": 1,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel2-filterhigh",
@@ -740,7 +840,11 @@
     "channel": 1,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel2-filtermid",
@@ -767,7 +871,12 @@
     "channel": 1,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-filterlow",
@@ -794,7 +903,12 @@
     "channel": 1,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-rate",
@@ -819,7 +933,12 @@
     "channel": 1,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel2-vestaxvci1003dex-jog-wheel2",
@@ -829,7 +948,13 @@
     "type": "cc",
     "channel": 1,
     "number": 17
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-vestaxvci1003dex-jog-wheel-seek2",
@@ -839,7 +964,13 @@
     "type": "cc",
     "channel": 1,
     "number": 19
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-vestaxvci1003dex-play2",
@@ -850,7 +981,12 @@
     "channel": 1,
     "number": 54
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-vestaxvci1003dex-play2-2",
@@ -920,7 +1056,12 @@
     "channel": 1,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-vestaxvci1003dex-autoloop2-2",
@@ -942,7 +1083,12 @@
     "channel": 1,
     "number": 73
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel2-vestaxvci1003dex-pfl2-2",
@@ -964,7 +1110,12 @@
     "channel": 1,
     "number": 69
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-vestaxvci1003dex-reverse2-2",
@@ -1030,7 +1181,12 @@
     "channel": 1,
     "number": 75
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel2-vestaxvci1003dex-flanger2-2",
@@ -1052,7 +1208,12 @@
     "channel": 1,
     "number": 97
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel2-loadselectedtrack-2",
@@ -1140,7 +1301,13 @@
     "type": "cc",
     "channel": 1,
     "number": 73
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodepth",
@@ -1150,7 +1317,13 @@
     "type": "cc",
     "channel": 1,
     "number": 72
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodelay",
@@ -1160,7 +1333,13 @@
     "type": "cc",
     "channel": 1,
     "number": 71
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "microphone-volume-2",
@@ -1183,7 +1362,13 @@
     "type": "cc",
     "channel": 1,
     "number": 87
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodepth-2",
@@ -1193,7 +1378,13 @@
     "type": "cc",
     "channel": 1,
     "number": 86
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodelay-2",
@@ -1203,7 +1394,13 @@
     "type": "cc",
     "channel": 1,
     "number": 85
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-pregain",
@@ -1274,7 +1471,12 @@
     "channel": 1,
     "number": 84
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "sampler1-vestaxvci1003dex-sampler1play-2",
@@ -1296,7 +1498,12 @@
     "channel": 1,
     "number": 87
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "sampler2-vestaxvci1003dex-sampler2play-2",
@@ -1318,7 +1525,12 @@
     "channel": 1,
     "number": 90
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "sampler3-vestaxvci1003dex-sampler3play-2",

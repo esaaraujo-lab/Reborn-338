@@ -8,8 +8,7 @@
  "kind": "controller",
  "match": {
   "port_patterns": [
-   "bcd3000",
-   "bcd 3000"
+   "bcd3000 manual"
   ],
   "usb": [
    {

@@ -28,7 +28,13 @@
     "type": "cc",
     "channel": 1,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix",
@@ -38,7 +44,13 @@
     "type": "cc",
     "channel": 1,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "master-volume",
@@ -72,7 +84,10 @@
     "channel": 1,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel2-pfl",
@@ -83,7 +98,11 @@
     "channel": 1,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel1-flanger",
@@ -94,7 +113,10 @@
     "channel": 1,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel2-flanger",
@@ -105,7 +127,11 @@
     "channel": 1,
     "number": 61
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "flanger-lfodepth",
@@ -115,7 +141,13 @@
     "type": "cc",
     "channel": 1,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodelay",
@@ -125,7 +157,13 @@
     "type": "cc",
     "channel": 1,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfoperiod",
@@ -135,7 +173,13 @@
     "type": "cc",
     "channel": 1,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodepth-2",
@@ -145,7 +189,13 @@
     "type": "cc",
     "channel": 1,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodelay-2",
@@ -155,7 +205,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfoperiod-2",
@@ -165,7 +221,13 @@
     "type": "cc",
     "channel": 1,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-numarktotalcontrol-toggledirectorymode",
@@ -176,7 +238,12 @@
     "channel": 1,
     "number": 72
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "playlist-numarktotalcontrol-selectknob",
@@ -186,7 +253,11 @@
     "type": "cc",
     "channel": 1,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-loadselectedintofirststopped",
@@ -197,7 +268,12 @@
     "channel": 1,
     "number": 79
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel1-loadselectedtrack",
@@ -208,7 +284,10 @@
     "channel": 1,
     "number": 75
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel2-loadselectedtrack",
@@ -219,7 +298,10 @@
     "channel": 1,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-play",
@@ -377,7 +459,10 @@
     "channel": 1,
     "number": 65
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel1-numarktotalcontrol-rightfunction",
@@ -388,7 +473,10 @@
     "channel": 1,
     "number": 66
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel2-numarktotalcontrol-leftfunction",
@@ -399,7 +487,11 @@
     "channel": 1,
     "number": 69
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel2-numarktotalcontrol-rightfunction",
@@ -410,7 +502,12 @@
     "channel": 1,
     "number": 70
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel1-numarktotalcontrol-finepitch",
@@ -420,7 +517,13 @@
     "type": "cc",
     "channel": 1,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-numarktotalcontrol-finepitch",
@@ -430,7 +533,13 @@
     "type": "cc",
     "channel": 1,
     "number": 7
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-numarktotalcontrol-tap",
@@ -441,7 +550,10 @@
     "channel": 1,
     "number": 58
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel2-numarktotalcontrol-tap",
@@ -452,7 +564,11 @@
     "channel": 1,
     "number": 62
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-numarktotalcontrol-togglescratchmode",
@@ -473,7 +589,13 @@
     "type": "cc",
     "channel": 1,
     "number": 25
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-numarktotalcontrol-jogwheel",
@@ -483,7 +605,13 @@
     "type": "cc",
     "channel": 1,
     "number": 24
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-rate",
@@ -774,7 +902,12 @@
     "channel": 1,
     "number": 53
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-numarktotalcontrol-togglequantize",
@@ -785,7 +918,11 @@
     "channel": 1,
     "number": 54
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-numarktotalcontrol-loopin",
@@ -796,7 +933,10 @@
     "channel": 1,
     "number": 73
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-numarktotalcontrol-loopout",
@@ -807,7 +947,10 @@
     "channel": 1,
     "number": 74
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel2-numarktotalcontrol-loopin",
@@ -818,7 +961,12 @@
     "channel": 1,
     "number": 77
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-numarktotalcontrol-loopout",
@@ -829,7 +977,12 @@
     "channel": 1,
     "number": 78
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   }
  ]
 }

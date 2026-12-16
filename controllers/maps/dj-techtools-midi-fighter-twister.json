@@ -27,7 +27,13 @@
     "type": "cc",
     "channel": 1,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftdeck-gainbutton-input",
@@ -47,7 +53,13 @@
     "type": "cc",
     "channel": 1,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-highbutton-input",
@@ -67,7 +79,13 @@
     "type": "cc",
     "channel": 1,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-highbutton-input",
@@ -87,7 +105,13 @@
     "type": "cc",
     "channel": 1,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightdeck-gainbutton-input",
@@ -107,7 +131,13 @@
     "type": "cc",
     "channel": 1,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftdeck-ratebutton-input",
@@ -127,7 +157,13 @@
     "type": "cc",
     "channel": 1,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-midbutton-input",
@@ -147,7 +183,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-midbutton-input",
@@ -167,7 +209,13 @@
     "type": "cc",
     "channel": 1,
     "number": 7
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightdeck-ratebutton-input",
@@ -187,7 +235,13 @@
     "type": "cc",
     "channel": 1,
     "number": 8
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftdeck-pflbutton-input",
@@ -207,7 +261,13 @@
     "type": "cc",
     "channel": 1,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-midifightertwister-controller-leftdeck-lowbutton-input",
@@ -227,7 +287,13 @@
     "type": "cc",
     "channel": 1,
     "number": 10
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-midifightertwister-controller-rightdeck-lowbutton-input",
@@ -247,7 +313,13 @@
     "type": "cc",
     "channel": 1,
     "number": 11
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightdeck-pflbutton-input",
@@ -287,7 +359,13 @@
     "type": "cc",
     "channel": 1,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "hh_level"
+   },
+   "takeover": true
   },
   {
    "id": "master-midifightertwister-controller-maingainbutton-input",
@@ -307,7 +385,13 @@
     "type": "cc",
     "channel": 1,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel1-midifightertwister-controller-leftdeck-superbutton-input",
@@ -327,7 +411,13 @@
     "type": "cc",
     "channel": 1,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel2-midifightertwister-controller-rightdeck-superbutton-input",
@@ -467,7 +557,13 @@
     "type": "cc",
     "channel": 1,
     "number": 17
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-fx-0-knobs-2-input",
@@ -477,7 +573,11 @@
     "type": "cc",
     "channel": 1,
     "number": 21
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-fx-0-knobs-3-input",
@@ -487,7 +587,11 @@
     "type": "cc",
     "channel": 1,
     "number": 25
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-fx-0-drywetknob-input",
@@ -497,7 +601,11 @@
     "type": "cc",
     "channel": 1,
     "number": 29
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-fx-0-effectfocusbutton-input",
@@ -597,7 +705,13 @@
     "type": "cc",
     "channel": 1,
     "number": 18
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-fx-1-knobs-2-input",
@@ -607,7 +721,13 @@
     "type": "cc",
     "channel": 1,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-fx-1-knobs-3-input",
@@ -617,7 +737,13 @@
     "type": "cc",
     "channel": 1,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-fx-1-drywetknob-input",
@@ -627,7 +753,13 @@
     "type": "cc",
     "channel": 1,
     "number": 30
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-fx-1-effectfocusbutton-input",
@@ -707,7 +839,13 @@
     "type": "cc",
     "channel": 1,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-volume-1-input",
@@ -717,7 +855,13 @@
     "type": "cc",
     "channel": 1,
     "number": 36
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-volume-2-input",
@@ -727,7 +871,13 @@
     "type": "cc",
     "channel": 1,
     "number": 40
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-volume-3-input",
@@ -737,7 +887,13 @@
     "type": "cc",
     "channel": 1,
     "number": 44
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-mute-0-input",
@@ -747,7 +903,13 @@
     "type": "cc",
     "channel": 2,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-mute-1-input",
@@ -757,7 +919,13 @@
     "type": "cc",
     "channel": 2,
     "number": 36
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-mute-2-input",
@@ -767,7 +935,13 @@
     "type": "cc",
     "channel": 2,
     "number": 40
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-mute-3-input",
@@ -777,7 +951,13 @@
     "type": "cc",
     "channel": 2,
     "number": 44
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effect-0-input",
@@ -787,7 +967,13 @@
     "type": "cc",
     "channel": 1,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effect-1-input",
@@ -797,7 +983,13 @@
     "type": "cc",
     "channel": 1,
     "number": 37
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effect-2-input",
@@ -807,7 +999,13 @@
     "type": "cc",
     "channel": 1,
     "number": 41
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effect-3-input",
@@ -817,7 +1015,13 @@
     "type": "cc",
     "channel": 1,
     "number": 45
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-0-input",
@@ -827,7 +1031,13 @@
     "type": "cc",
     "channel": 2,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-1-input",
@@ -837,7 +1047,13 @@
     "type": "cc",
     "channel": 2,
     "number": 37
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-2-input",
@@ -847,7 +1063,13 @@
     "type": "cc",
     "channel": 2,
     "number": 41
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-midifightertwister-controller-leftstemdeck-effectreset-3-input",
@@ -857,7 +1079,13 @@
     "type": "cc",
     "channel": 2,
     "number": 45
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-volume-0-input",
@@ -867,7 +1095,13 @@
     "type": "cc",
     "channel": 1,
     "number": 35
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-volume-1-input",
@@ -877,7 +1111,13 @@
     "type": "cc",
     "channel": 1,
     "number": 39
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-volume-2-input",
@@ -887,7 +1127,13 @@
     "type": "cc",
     "channel": 1,
     "number": 43
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-volume-3-input",
@@ -897,7 +1143,13 @@
     "type": "cc",
     "channel": 1,
     "number": 47
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_snappy"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-mute-0-input",
@@ -907,7 +1159,13 @@
     "type": "cc",
     "channel": 2,
     "number": 35
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cy_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-mute-1-input",
@@ -917,7 +1175,13 @@
     "type": "cc",
     "channel": 2,
     "number": 39
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cp_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-mute-2-input",
@@ -927,7 +1191,13 @@
     "type": "cc",
     "channel": 2,
     "number": 43
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cb_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-mute-3-input",
@@ -937,7 +1207,13 @@
     "type": "cc",
     "channel": 2,
     "number": 47
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "sd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effect-0-input",
@@ -947,7 +1223,13 @@
     "type": "cc",
     "channel": 1,
     "number": 34
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effect-1-input",
@@ -957,7 +1239,13 @@
     "type": "cc",
     "channel": 1,
     "number": 38
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effect-2-input",
@@ -967,7 +1255,13 @@
     "type": "cc",
     "channel": 1,
     "number": 42
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "oh_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effect-3-input",
@@ -977,7 +1271,13 @@
     "type": "cc",
     "channel": 1,
     "number": 46
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-0-input",
@@ -987,7 +1287,13 @@
     "type": "cc",
     "channel": 2,
     "number": 34
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_tone"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-1-input",
@@ -997,7 +1303,13 @@
     "type": "cc",
     "channel": 2,
     "number": 38
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "ch_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-2-input",
@@ -1007,7 +1319,13 @@
     "type": "cc",
     "channel": 2,
     "number": 42
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "rs_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-midifightertwister-controller-rightstemdeck-effectreset-3-input",
@@ -1017,7 +1335,13 @@
     "type": "cc",
     "channel": 2,
     "number": 46
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "bd_level"
+   },
+   "takeover": true
   }
  ]
 }

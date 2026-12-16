@@ -122,7 +122,12 @@
     "channel": 1,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-7",
@@ -133,7 +138,12 @@
     "channel": 1,
     "number": 8
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "transport-stop",
@@ -186,7 +196,10 @@
     "channel": 1,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "transport-end",
@@ -197,7 +210,10 @@
     "channel": 1,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "transport-forward",
@@ -208,7 +224,10 @@
     "channel": 1,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "transport-rewind",
@@ -219,7 +238,10 @@
     "channel": 1,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "loop-toggle",

@@ -56,7 +56,12 @@
     "channel": 1,
     "number": 70
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   }
   },
   {
    "id": "master-headmix-2",
@@ -67,7 +72,10 @@
     "channel": 1,
     "number": 71
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "tempo.master"
+   }
   },
   {
    "id": "master-crossfader",
@@ -100,7 +108,12 @@
     "channel": 1,
     "number": 72
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "playlist-selectprevtrack",
@@ -141,7 +154,11 @@
     "channel": 1,
     "number": 68
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "playlist-selectnextplaylist",
@@ -152,7 +169,11 @@
     "channel": 1,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-loadselectedtrack",
@@ -163,7 +184,10 @@
     "channel": 1,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel2-loadselectedtrack",
@@ -174,7 +198,10 @@
     "channel": 1,
     "number": 53
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel1-play",
@@ -215,7 +242,10 @@
     "channel": 1,
     "number": 46
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel2-pfl",
@@ -226,7 +256,10 @@
     "channel": 1,
     "number": 63
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-cue-default",
@@ -450,7 +483,10 @@
     "channel": 1,
     "number": 82
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel2-back",
@@ -476,7 +512,11 @@
     "channel": 1,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-fwd",
@@ -502,7 +542,10 @@
     "channel": 1,
     "number": 83
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel2-fwd",
@@ -528,7 +571,11 @@
     "channel": 1,
     "number": 87
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel1-rate-temp-down-small",
@@ -603,7 +650,10 @@
     "channel": 1,
     "number": 47
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel2-djcrmx2-wheelpress",
@@ -614,7 +664,10 @@
     "channel": 1,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-djcrmx2-wheelturn",
@@ -624,7 +677,13 @@
     "type": "cc",
     "channel": 1,
     "number": 48
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djcrmx2-wheelturn",
@@ -634,7 +693,13 @@
     "type": "cc",
     "channel": 1,
     "number": 49
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djcrmx2-wheelturn-2",
@@ -963,7 +1028,13 @@
     "type": "cc",
     "channel": 1,
     "number": 21
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-bpm",
@@ -973,7 +1044,13 @@
     "type": "cc",
     "channel": 1,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "sampler3-bpm",
@@ -983,7 +1060,13 @@
     "type": "cc",
     "channel": 1,
     "number": 23
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "sampler4-bpm",
@@ -993,7 +1076,13 @@
     "type": "cc",
     "channel": 1,
     "number": 24
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-pfl",
@@ -1003,7 +1092,13 @@
     "type": "cc",
     "channel": 1,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-pfl",
@@ -1013,7 +1108,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "sampler3-pfl",
@@ -1023,7 +1124,13 @@
     "type": "cc",
     "channel": 1,
     "number": 7
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "sampler4-pfl",
@@ -1034,7 +1141,11 @@
     "channel": 1,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel1-hotcue-1-activate",
@@ -1364,7 +1475,13 @@
     "type": "cc",
     "channel": 1,
     "number": 84
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-super1",
@@ -1374,7 +1491,13 @@
     "type": "cc",
     "channel": 1,
     "number": 85
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit1-mix",

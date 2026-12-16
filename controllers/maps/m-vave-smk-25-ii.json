@@ -29,7 +29,13 @@
     "type": "cc",
     "channel": 1,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-activedeck-gainknob-input",
@@ -39,7 +45,13 @@
     "type": "cc",
     "channel": 1,
     "number": 30
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-activedeck-highknob-input",
@@ -49,7 +61,13 @@
     "type": "cc",
     "channel": 1,
     "number": 31
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-activedeck-midknob-input",
@@ -59,7 +77,13 @@
     "type": "cc",
     "channel": 1,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-activedeck-lowknob-input",
@@ -69,7 +93,13 @@
     "type": "cc",
     "channel": 1,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-activedeck-effectknob-input",
@@ -79,7 +109,13 @@
     "type": "cc",
     "channel": 1,
     "number": 34
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-xfadeknob-input",
@@ -89,7 +125,13 @@
     "type": "cc",
     "channel": 1,
     "number": 35
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-headgainknob-input",
@@ -99,7 +141,13 @@
     "type": "cc",
     "channel": 1,
     "number": 36
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smk25ii-controller-gainknob-input",
@@ -109,7 +157,13 @@
     "type": "cc",
     "channel": 1,
     "number": 37
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "sampler-smk25ii-controller-samplers-0-input",
@@ -120,7 +174,10 @@
     "channel": 10,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-1-input",
@@ -131,7 +188,10 @@
     "channel": 10,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-2-input",
@@ -142,7 +202,10 @@
     "channel": 10,
     "number": 42
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-3-input",
@@ -153,7 +216,10 @@
     "channel": 10,
     "number": 43
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-4-input",
@@ -164,7 +230,11 @@
     "channel": 10,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-5-input",
@@ -175,7 +245,11 @@
     "channel": 10,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-6-input",
@@ -186,7 +260,11 @@
     "channel": 10,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-7-input",
@@ -197,7 +275,12 @@
     "channel": 10,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-8-input",
@@ -208,7 +291,10 @@
     "channel": 10,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-9-input",
@@ -219,7 +305,10 @@
     "channel": 10,
     "number": 37
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-10-input",
@@ -230,7 +319,10 @@
     "channel": 10,
     "number": 38
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-11-input",
@@ -241,7 +333,10 @@
     "channel": 10,
     "number": 39
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-12-input",
@@ -252,7 +347,10 @@
     "channel": 10,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-13-input",
@@ -263,7 +361,11 @@
     "channel": 10,
     "number": 45
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-14-input",
@@ -274,7 +376,11 @@
     "channel": 10,
     "number": 46
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "sampler-smk25ii-controller-samplers-15-input",

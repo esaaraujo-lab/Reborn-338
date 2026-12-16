@@ -30,7 +30,10 @@
     "channel": 1,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "equalizerrack1-channel3-effect1-smcmixer-controller-eqbuttons-0-lowkillbutton-input",
@@ -41,7 +44,10 @@
     "channel": 1,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "equalizerrack1-channel3-effect1-smcmixer-controller-eqbuttons-0-highkillbutton-input",
@@ -52,7 +58,11 @@
     "channel": 1,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "quickeffectrack1-channel3-smcmixer-controller-eqbuttons-0-quickeffectbutton-input",
@@ -63,7 +73,12 @@
     "channel": 1,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "equalizerrack1-channel1-effect1-smcmixer-controller-eqbuttons-1-midkillbutton-input",
@@ -74,7 +89,10 @@
     "channel": 1,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "equalizerrack1-channel1-effect1-smcmixer-controller-eqbuttons-1-lowkillbutton-input",
@@ -85,7 +103,10 @@
     "channel": 1,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "equalizerrack1-channel1-effect1-smcmixer-controller-eqbuttons-1-highkillbutton-input",
@@ -96,7 +117,11 @@
     "channel": 1,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "quickeffectrack1-channel1-smcmixer-controller-eqbuttons-1-quickeffectbutton-input",
@@ -107,7 +132,12 @@
     "channel": 1,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "equalizerrack1-channel2-effect1-smcmixer-controller-eqbuttons-2-midkillbutton-input",
@@ -118,7 +148,10 @@
     "channel": 1,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "equalizerrack1-channel2-effect1-smcmixer-controller-eqbuttons-2-lowkillbutton-input",
@@ -129,7 +162,10 @@
     "channel": 1,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "equalizerrack1-channel2-effect1-smcmixer-controller-eqbuttons-2-highkillbutton-input",
@@ -140,7 +176,11 @@
     "channel": 1,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "quickeffectrack1-channel2-smcmixer-controller-eqbuttons-2-quickeffectbutton-input",
@@ -151,7 +191,12 @@
     "channel": 1,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "equalizerrack1-channel4-effect1-smcmixer-controller-eqbuttons-3-midkillbutton-input",
@@ -162,7 +207,10 @@
     "channel": 1,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "equalizerrack1-channel4-effect1-smcmixer-controller-eqbuttons-3-lowkillbutton-input",
@@ -173,7 +221,10 @@
     "channel": 1,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "equalizerrack1-channel4-effect1-smcmixer-controller-eqbuttons-3-highkillbutton-input",
@@ -184,7 +235,11 @@
     "channel": 1,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "quickeffectrack1-channel4-smcmixer-controller-eqbuttons-3-quickeffectbutton-input",
@@ -195,7 +250,12 @@
     "channel": 1,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel3-smcmixer-controller-slipbuttons-0-input",
@@ -206,7 +266,12 @@
     "channel": 1,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel1-smcmixer-controller-slipbuttons-1-input",
@@ -217,7 +282,11 @@
     "channel": 1,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel2-smcmixer-controller-slipbuttons-2-input",
@@ -228,7 +297,12 @@
     "channel": 1,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel4-smcmixer-controller-slipbuttons-3-input",
@@ -239,7 +313,12 @@
     "channel": 1,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel3-smcmixer-controller-quantizebuttons-0-input",
@@ -250,7 +329,11 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "channel1-smcmixer-controller-quantizebuttons-1-input",
@@ -261,7 +344,10 @@
     "channel": 1,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel2-smcmixer-controller-quantizebuttons-2-input",
@@ -272,7 +358,12 @@
     "channel": 1,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel4-smcmixer-controller-quantizebuttons-3-input",
@@ -283,7 +374,12 @@
     "channel": 1,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel3-smcmixer-controller-keylockbuttons-0-input",
@@ -338,7 +434,12 @@
     "channel": 1,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel1-smcmixer-controller-pflbuttons-1-input",
@@ -349,7 +450,12 @@
     "channel": 1,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-smcmixer-controller-pflbuttons-2-input",
@@ -360,7 +466,11 @@
     "channel": 1,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "channel4-smcmixer-controller-pflbuttons-3-input",
@@ -371,7 +481,12 @@
     "channel": 1,
     "number": 31
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel3-smcmixer-controller-eqbuttons-0-knob-input",
@@ -421,7 +536,13 @@
     "type": "cc",
     "channel": 1,
     "number": 20
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "master-smcmixer-controller-balanceknob-input",
@@ -431,7 +552,13 @@
     "type": "cc",
     "channel": 1,
     "number": 21
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "master-smcmixer-controller-headgainknob-input",
@@ -441,7 +568,13 @@
     "type": "cc",
     "channel": 1,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "master-smcmixer-controller-headmixknob-input",
@@ -451,7 +584,13 @@
     "type": "cc",
     "channel": 1,
     "number": 23
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-smcmixer-controller-deckleftbutton-input",
@@ -462,7 +601,12 @@
     "channel": 1,
     "number": 46
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel1-smcmixer-controller-deckrightbutton-input",
@@ -473,7 +617,12 @@
     "channel": 1,
     "number": 47
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-smcmixer-controller-activedeck-backbutton-input",
@@ -484,7 +633,12 @@
     "channel": 1,
     "number": 91
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel1-smcmixer-controller-activedeck-forwardbutton-input",
@@ -495,7 +649,12 @@
     "channel": 1,
     "number": 92
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel1-smcmixer-controller-activedeck-cuebutton-input",
@@ -517,7 +676,12 @@
     "channel": 1,
     "number": 94
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "recording-smcmixer-controller-recordbutton-input",
@@ -528,7 +692,12 @@
     "channel": 1,
     "number": 95
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel1-smcmixer-controller-downbutton-input",
@@ -539,7 +708,12 @@
     "channel": 1,
     "number": 97
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "channel1-smcmixer-controller-upbutton-input",
@@ -550,7 +724,12 @@
     "channel": 1,
     "number": 96
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel1-smcmixer-controller-leftbutton-input",
@@ -561,7 +740,12 @@
     "channel": 1,
     "number": 98
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel1-smcmixer-controller-rightbutton-input",
@@ -572,7 +756,12 @@
     "channel": 1,
     "number": 99
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   }
  ]
 }

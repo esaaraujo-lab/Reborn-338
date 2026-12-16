@@ -28,7 +28,10 @@
     "channel": 1,
     "number": 112
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "transport-forward",
@@ -39,7 +42,10 @@
     "channel": 1,
     "number": 113
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "transport-stop",
@@ -106,7 +112,10 @@
     "channel": 1,
     "number": 104
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "editor-select-prev-route",
@@ -117,7 +126,10 @@
     "channel": 1,
     "number": 105
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "keys",

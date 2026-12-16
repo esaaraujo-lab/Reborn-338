@@ -46,8 +46,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
    }
   },
   {
@@ -61,8 +62,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
    }
   },
   {
@@ -76,8 +78,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
    }
   },
   {
@@ -91,8 +94,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
    }
   },
   {
@@ -106,8 +110,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
    }
   },
   {
@@ -121,8 +126,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
    }
   },
   {
@@ -136,8 +142,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
    }
   },
   {
@@ -166,8 +173,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
    }
   },
   {
@@ -181,8 +189,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
    }
   },
   {
@@ -196,8 +205,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
    }
   },
   {
@@ -211,8 +221,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
    }
   },
   {
@@ -226,8 +237,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
    }
   },
   {
@@ -241,8 +253,7 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "tempo.master"
    }
   },
   {
@@ -256,8 +267,7 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "shuffle"
    }
   },
   {
@@ -286,8 +296,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
    }
   },
   {
@@ -301,8 +312,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
    }
   },
   {
@@ -316,8 +328,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
    }
   },
   {
@@ -331,8 +344,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
    }
   },
   {
@@ -346,8 +360,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
    }
   },
   {
@@ -361,8 +376,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "delay_send"
    }
   },
   {
@@ -376,8 +392,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "delay_send"
    }
   },
   {
@@ -398,6 +415,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.focus_home"
    }
   },
   {
@@ -418,6 +438,10 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
    }
   },
   {
@@ -438,6 +462,10 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
    }
   },
   {
@@ -458,6 +486,10 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
    }
   },
   {
@@ -478,6 +510,10 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
    }
   },
   {
@@ -498,6 +534,10 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
    }
   },
   {
@@ -518,6 +558,11 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
    }
   },
   {
@@ -538,6 +583,11 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
    }
   },
   {
@@ -558,6 +608,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "transport.play_toggle"
    }
   },
   {
@@ -578,6 +631,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "transport.stop"
    }
   },
   {
@@ -598,6 +654,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "transport.record"
    }
   },
   {
@@ -618,6 +677,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "transport.retrigger"
    }
   },
   {
@@ -638,6 +700,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "transport.tap_tempo"
    }
   },
   {
@@ -658,6 +723,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "loop.toggle"
    }
   },
   {
@@ -678,6 +746,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.focus_next"
    }
   },
   {
@@ -698,6 +769,9 @@
     },
     "on": 127,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.focus_prev"
    }
   },
   {
@@ -789,7 +863,12 @@
     "channel": 1,
     "number": 53
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "delay_send"
+   }
   },
   {
    "id": "f7",
@@ -800,7 +879,12 @@
     "channel": 1,
     "number": 57
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "delay_send"
+   }
   },
   {
    "id": "f8",
@@ -811,7 +895,12 @@
     "channel": 1,
     "number": 61
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "delay_send"
+   }
   },
   {
    "id": "master",
@@ -836,7 +925,12 @@
     "channel": 1,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "bankright",
@@ -847,7 +941,12 @@
     "channel": 1,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "solo",
@@ -858,7 +957,12 @@
     "channel": 1,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   }
  ]
 }

@@ -41,7 +41,13 @@
     "type": "cc",
     "channel": 16,
     "number": 17
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix",
@@ -51,7 +57,13 @@
     "type": "cc",
     "channel": 16,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "master-headgain",
@@ -61,7 +73,13 @@
     "type": "cc",
     "channel": 16,
     "number": 10
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "master-mixstreampro-effectbutton",
@@ -72,7 +90,11 @@
     "channel": 5,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "master-mixstreampro-effectbutton-2",
@@ -83,7 +105,12 @@
     "channel": 5,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "master-mixstreampro-effectbutton-3",
@@ -94,7 +121,12 @@
     "channel": 5,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "master-mixstreampro-effectbutton-4",
@@ -105,7 +137,12 @@
     "channel": 5,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "auxiliary1-pregain",
@@ -131,7 +168,12 @@
     "channel": 16,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "auxiliary1-pregain-2",
@@ -253,7 +295,12 @@
     "channel": 16,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-mixstreampro-loadtrack",
@@ -264,7 +311,11 @@
     "channel": 16,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "channel1-pregain",
@@ -307,7 +358,12 @@
     "channel": 5,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-mixstreampro-effecttoggleswitch",
@@ -318,7 +374,11 @@
     "channel": 6,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "library-movevertical",
@@ -343,7 +403,12 @@
     "channel": 16,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel1-sync-enabled",
@@ -398,7 +463,10 @@
     "channel": 3,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel2-mixstreampro-play",
@@ -409,7 +477,12 @@
     "channel": 4,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel1-mixstreampro-togglehotcueorstems",
@@ -474,7 +547,10 @@
     "channel": 3,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel2-mixstreampro-togglesavedloop",
@@ -485,7 +561,12 @@
     "channel": 4,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel1-pfl",
@@ -496,7 +577,10 @@
     "channel": 1,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel2-pfl",
@@ -507,7 +591,12 @@
     "channel": 2,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel1-mixstreampro-togglerollorsampler",
@@ -518,7 +607,10 @@
     "channel": 3,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel2-mixstreampro-togglerollorsampler",
@@ -529,7 +621,12 @@
     "channel": 4,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel1-mixstreampro-toggleautoloop",
@@ -540,7 +637,10 @@
     "channel": 3,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel2-mixstreampro-toggleautoloop",
@@ -551,7 +651,12 @@
     "channel": 4,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-volume",
@@ -600,7 +705,10 @@
     "channel": 3,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel2-mixstreampro-performancepad",
@@ -611,7 +719,12 @@
     "channel": 4,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel1-mixstreampro-performancepad-2",
@@ -622,7 +735,10 @@
     "channel": 3,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel2-mixstreampro-performancepad-2",
@@ -633,7 +749,12 @@
     "channel": 4,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "skin-show-maximized-library",
@@ -644,7 +765,12 @@
     "channel": 16,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "library-movefocusforward",
@@ -655,7 +781,12 @@
     "channel": 16,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel1-mixstreampro-performancepad-3",
@@ -666,7 +797,10 @@
     "channel": 3,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel2-mixstreampro-performancepad-3",
@@ -677,7 +811,12 @@
     "channel": 4,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel1-mixstreampro-performancepad-4",
@@ -688,7 +827,10 @@
     "channel": 3,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel2-mixstreampro-performancepad-4",
@@ -699,7 +841,12 @@
     "channel": 4,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel1-mixstreampro-shiftbutton",
@@ -710,7 +857,11 @@
     "channel": 3,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel2-mixstreampro-shiftbutton",
@@ -721,7 +872,12 @@
     "channel": 4,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "channel1-mixstreampro-pitchbend",
@@ -732,7 +888,11 @@
     "channel": 3,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel2-mixstreampro-pitchbend",
@@ -743,7 +903,12 @@
     "channel": 4,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel1-mixstreampro-pitchbend-2",
@@ -754,7 +919,11 @@
     "channel": 3,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel2-mixstreampro-pitchbend-2",
@@ -765,7 +934,12 @@
     "channel": 4,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "channel1-mixstreampro-deck-1-pitchslider-inputmsb",
@@ -775,7 +949,13 @@
     "type": "cc",
     "channel": 3,
     "number": 31
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixstreampro-deck-2-pitchslider-inputmsb",
@@ -785,7 +965,13 @@
     "type": "cc",
     "channel": 4,
     "number": 31
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixstreampro-deck-1-pitchslider-inputlsb",
@@ -795,7 +981,13 @@
     "type": "cc",
     "channel": 3,
     "number": 75
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixstreampro-deck-2-pitchslider-inputlsb",
@@ -805,7 +997,13 @@
     "type": "cc",
     "channel": 4,
     "number": 75
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixstreampro-wheeltouch",
@@ -816,7 +1014,11 @@
     "channel": 3,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel2-mixstreampro-wheeltouch",
@@ -827,7 +1029,12 @@
     "channel": 4,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel1-mixstreampro-togglescratch",
@@ -859,7 +1066,13 @@
     "type": "cc",
     "channel": 3,
     "number": 55
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixstreampro-jogmsb",
@@ -869,7 +1082,13 @@
     "type": "cc",
     "channel": 4,
     "number": 55
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixstreampro-joglsb",
@@ -879,7 +1098,13 @@
     "type": "cc",
     "channel": 3,
     "number": 77
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixstreampro-joglsb",
@@ -889,7 +1114,13 @@
     "type": "cc",
     "channel": 4,
     "number": 77
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   }
  ]
 }

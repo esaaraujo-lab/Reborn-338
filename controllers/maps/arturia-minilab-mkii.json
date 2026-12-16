@@ -109,7 +109,12 @@
     "channel": 1,
     "number": 73
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-pandirection-b7",
@@ -120,7 +125,12 @@
     "channel": 1,
     "number": 75
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-b1",
@@ -211,7 +221,12 @@
     "channel": 1,
     "number": 79
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b7",
@@ -222,7 +237,12 @@
     "channel": 1,
     "number": 72
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-mute-b1",
@@ -233,7 +253,10 @@
     "channel": 10,
     "number": 37
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "route-mute-b2",
@@ -244,7 +267,10 @@
     "channel": 10,
     "number": 38
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "route-mute-b3",
@@ -255,7 +281,10 @@
     "channel": 10,
     "number": 39
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "route-mute-b4",
@@ -266,7 +295,10 @@
     "channel": 10,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "route-mute-b5",
@@ -277,7 +309,11 @@
     "channel": 10,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "route-mute-b6",
@@ -288,7 +324,11 @@
     "channel": 10,
     "number": 42
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "route-mute-b7",
@@ -299,7 +339,11 @@
     "channel": 10,
     "number": 43
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "route-solo-b1",
@@ -310,7 +354,10 @@
     "channel": 1,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "route-solo-b2",
@@ -321,7 +368,10 @@
     "channel": 1,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "route-solo-b3",
@@ -332,7 +382,10 @@
     "channel": 1,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "route-solo-b4",
@@ -343,7 +396,10 @@
     "channel": 1,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "route-solo-b5",
@@ -354,7 +410,10 @@
     "channel": 1,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "route-solo-b6",
@@ -365,7 +424,11 @@
     "channel": 1,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "route-solo-b7",
@@ -376,7 +439,11 @@
     "channel": 1,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "keys",

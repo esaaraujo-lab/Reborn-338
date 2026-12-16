@@ -184,15 +184,16 @@ It is generated, never hand-edited:
   Traktor v3 variant ("Custom BCD3000 by srDomoKun 1.0", hosted at
   github.com/heritagelive/BCD3000TRAKTOR, tested on Traktor Pro 3
   and 4, no license stated) is `community` and keeps its own
-  recognition name; the default BCD3000 port name stays with the
-  manual-verified map.
+  recognition name; the default BCD3000 port name lands on the
+  full Reborn patch below.
 - Generic templates (keyboard/pads) and the BCD3000/BCD2000 maps
   (manufacturer manual table) are authored in
   `tools/controllers/make_bcd_maps.py`. The BCDs are ordinary market
   controllers in the library; no personal configuration is stored.
-- The ideal BCD3000 layout for the Reborn
-  (`behringer-bcd3000-reborn`, Elton 11/12 22:59 -03, same
-  generator): left side = instance A, right side = instance B, as
+- The ideal BCD3000/BCD2000 layouts for the Reborn
+  (`behringer-bcd3000-reborn` / `behringer-bcd2000-reborn`, Elton
+  11/12 22:59 -03, same generator; 94 controls, 93 bound, KEY is
+  the page setter): left side = instance A, right side = instance B, as
   on the Live PA screen. PLAY per side, PITCH = the instance's
   tempo, BEND = `tempo.nudge`; the EQ row is the side's focused
   instrument (HIGH `cutoff`, MID `resonance`, LOW `decay` — the
@@ -204,15 +205,26 @@ It is generated, never hand-edited:
   (303-1 → 303-2 → 808 → 909 → 707) with their LEDs declared for
   the app to light; the center FX knobs/buttons drive the focused
   instrument's FX, ACTION taps tempo, CUE SELECT focuses the
-  instance; the crossfader and phones stay unbound, free for
-  Learn. KEY holds the `page2` layer: the EQ row becomes the
+  instance; crossfader = focused 303 env mod and phones =
+  focused 303 accent (page 2: delay/reverb sends) — no DJ job.
+  KEY holds the `page2` layer: the EQ row becomes the
   707/sampler row, PITCH becomes shuffle, hotcues select patterns
   4–6, RELOOP/SET LOOP step the pattern bank, SCRATCH toggles the
   transpose latch, PLAY stops, the jog selects voice/lane, and
-  the FX section becomes macros. Messages are the manual table
-  (`verified`); the layout is the project's own (GPL-3.0-only).
-  It keeps its own recognition name ("bcd3000 reborn"); the
-  default port name stays with the manual map.
+  the FX knobs complete the focused 303 row
+  (tune/env_mod/accent/waveform beside EQ decay/resonance/cutoff).
+  Messages are the manual table (`verified`); the layout is the
+  project's own (GPL-3.0-only). Automatic recognition lands here
+  (priority 20); the 55-control manual maps stay selectable.
+- **Best patch** (`tools/controllers/best_patch.py`, Elton
+  16/12): keyboard/pad/surface and knob-surface maps keep curated
+  bindings; converter-duplicate `fx.data` slots and unbound
+  controls are filled deterministically in physical order — both
+  complete 303 rows first, tempo/shuffle/master, mixer, drum
+  voices, dedicated/master FX, studio; buttons/pads get
+  transport/focus/patterns/toggles. DJ labels and script
+  placeholders stay unbound for Learn. Library: 206 maps,
+  10,664/19,553 controls bound.
 
 ## In the apps (Elton, 11/12 23:20 + 23:37)
 
@@ -233,19 +245,20 @@ with one vocabulary:
 - **Compiled table** (`orb-controllers::compiled`): the map
   compiles once (editor/UI thread) into a fixed table the
   MIDI/audio thread applies without allocating — modifier layers
-  (page 2), soft takeover with crossing/jump-over pickup (the
-  same mechanism as the plugin Learn), unbound controls reported
-  for Learn. The pickup is seeded from the app snapshot when a
-  map loads/switches and refreshed per frame/block, so a knob
-  parked elsewhere never jumps a parameter and a panel edit or
-  automation move re-arms it — but the software gliding toward
+  (page 2), scaled soft takeover: before crossing, each physical
+  delta moves the software proportionally to the remaining
+  ranges, so a parked 303 knob answers at once in the right
+  direction, never jumps, and converges exactly at the crossing.
+  Unbound controls are reported for Learn. The pickup is seeded
+  from the app snapshot when a map loads/switches and refreshed
+  per frame/block, so a panel edit or automation move re-arms it
+  — but the software gliding toward
   the knob under the smoothing never does, however far behind a
   fast sweep it still is at a ~1.45 ms plugin block (the glide
   stays inside the hull of the values sent since engagement and
   approaches the knob; only a value outside that hull, or
-  moving away with the knob still, re-arms). A pickup still
-  waiting claims its
-  message (no Standard fall-through jump). Absolute values are
+  moving away with the knob still, re-arms). A scaled pickup
+  claims its message (no Standard fall-through jump). Absolute values are
   smoothed ~5 ms in the shared routing
   (`orb-player::controllers`): `apply` queues, each app ticks
   with its real dt (standalone/Live PA frame, plugin block).

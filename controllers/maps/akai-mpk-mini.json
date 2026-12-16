@@ -48,7 +48,12 @@
     "channel": 16,
     "number": 5
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b1",
@@ -139,7 +144,12 @@
     "channel": 16,
     "number": 8
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "keys",

@@ -38,7 +38,11 @@
     "type": "cc",
     "channel": 1,
     "number": 47
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-jog-wheel",
@@ -48,7 +52,13 @@
     "type": "cc",
     "channel": 1,
     "number": 48
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-cue-default",
@@ -124,7 +134,11 @@
     "type": "cc",
     "channel": 1,
     "number": 18
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-load",
@@ -134,7 +148,13 @@
     "type": "cc",
     "channel": 1,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-stop",
@@ -144,7 +164,13 @@
     "type": "cc",
     "channel": 1,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-stop",
@@ -154,7 +180,13 @@
     "type": "cc",
     "channel": 1,
     "number": 37
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad1",
@@ -164,7 +196,13 @@
     "type": "cc",
     "channel": 1,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad2",
@@ -174,7 +212,13 @@
     "type": "cc",
     "channel": 1,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad3",
@@ -184,7 +228,13 @@
     "type": "cc",
     "channel": 1,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad4",
@@ -194,7 +244,13 @@
     "type": "cc",
     "channel": 1,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad5",
@@ -204,7 +260,13 @@
     "type": "cc",
     "channel": 1,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad6",
@@ -214,7 +276,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad7",
@@ -224,7 +292,13 @@
     "type": "cc",
     "channel": 1,
     "number": 100
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad8",
@@ -234,7 +308,13 @@
     "type": "cc",
     "channel": 1,
     "number": 101
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad9",
@@ -244,7 +324,13 @@
     "type": "cc",
     "channel": 1,
     "number": 102
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad10",
@@ -254,7 +340,13 @@
     "type": "cc",
     "channel": 1,
     "number": 103
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad11",
@@ -264,7 +356,13 @@
     "type": "cc",
     "channel": 1,
     "number": 104
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-keypad12",
@@ -274,7 +372,13 @@
     "type": "cc",
     "channel": 1,
     "number": 105
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad1",
@@ -284,7 +388,13 @@
     "type": "cc",
     "channel": 1,
     "number": 25
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad2",
@@ -294,7 +404,13 @@
     "type": "cc",
     "channel": 1,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad3",
@@ -304,7 +420,13 @@
     "type": "cc",
     "channel": 1,
     "number": 27
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad4",
@@ -314,7 +436,13 @@
     "type": "cc",
     "channel": 1,
     "number": 28
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad5",
@@ -324,7 +452,13 @@
     "type": "cc",
     "channel": 1,
     "number": 29
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad6",
@@ -334,7 +468,13 @@
     "type": "cc",
     "channel": 1,
     "number": 30
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad7",
@@ -344,7 +484,13 @@
     "type": "cc",
     "channel": 1,
     "number": 106
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "ch_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad8",
@@ -354,7 +500,13 @@
     "type": "cc",
     "channel": 1,
     "number": 107
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cp_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad9",
@@ -364,7 +516,13 @@
     "type": "cc",
     "channel": 1,
     "number": 108
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "rs_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad10",
@@ -374,7 +532,13 @@
     "type": "cc",
     "channel": 1,
     "number": 109
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cb_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad11",
@@ -384,7 +548,13 @@
     "type": "cc",
     "channel": 1,
     "number": 110
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "bd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-keypad12",
@@ -394,7 +564,13 @@
     "type": "cc",
     "channel": 1,
     "number": 111
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "sd_level"
+   },
+   "takeover": true
   },
   {
    "id": "master-herculessteel-crossfader",
@@ -414,7 +590,13 @@
     "type": "cc",
     "channel": 1,
     "number": 55
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "bd_tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-previous",
@@ -424,7 +606,13 @@
     "type": "cc",
     "channel": 1,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-next",
@@ -434,7 +622,13 @@
     "type": "cc",
     "channel": 1,
     "number": 10
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-deckvolume",
@@ -444,7 +638,13 @@
     "type": "cc",
     "channel": 1,
     "number": 50
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-rate",
@@ -454,7 +654,13 @@
     "type": "cc",
     "channel": 1,
     "number": 49
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "master-herculessteel-volume",
@@ -464,7 +670,13 @@
     "type": "cc",
     "channel": 1,
     "number": 56
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "sd_tone"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-cueselect",
@@ -484,7 +696,13 @@
     "type": "cc",
     "channel": 1,
     "number": 54
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-medium",
@@ -494,7 +712,13 @@
     "type": "cc",
     "channel": 1,
     "number": 53
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-treble",
@@ -504,7 +728,13 @@
     "type": "cc",
     "channel": 1,
     "number": 52
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-killlow",
@@ -514,7 +744,13 @@
     "type": "cc",
     "channel": 1,
     "number": 16
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-killmid",
@@ -524,7 +760,13 @@
     "type": "cc",
     "channel": 1,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-killhigh",
@@ -534,7 +776,13 @@
     "type": "cc",
     "channel": 1,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-previous",
@@ -544,7 +792,13 @@
     "type": "cc",
     "channel": 1,
     "number": 33
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-next",
@@ -554,7 +808,13 @@
     "type": "cc",
     "channel": 1,
     "number": 34
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-deckvolume",
@@ -564,7 +824,13 @@
     "type": "cc",
     "channel": 1,
     "number": 60
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-rate",
@@ -574,7 +840,13 @@
     "type": "cc",
     "channel": 1,
     "number": 59
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "oh_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-cueselect",
@@ -594,7 +866,13 @@
     "type": "cc",
     "channel": 1,
     "number": 64
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cy_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-medium",
@@ -604,7 +882,13 @@
     "type": "cc",
     "channel": 1,
     "number": 63
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_tone"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-treble",
@@ -614,7 +898,13 @@
     "type": "cc",
     "channel": 1,
     "number": 62
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_snappy"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-killlow",
@@ -624,7 +914,13 @@
     "type": "cc",
     "channel": 1,
     "number": 40
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-killmid",
@@ -634,7 +930,13 @@
     "type": "cc",
     "channel": 1,
     "number": 39
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-killhigh",
@@ -644,7 +946,13 @@
     "type": "cc",
     "channel": 1,
     "number": 38
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-gain",
@@ -654,7 +962,13 @@
     "type": "cc",
     "channel": 1,
     "number": 51
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-gain",
@@ -664,7 +978,13 @@
     "type": "cc",
     "channel": 1,
     "number": 61
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-herculessteel-beatsync",
@@ -694,7 +1014,11 @@
     "type": "cc",
     "channel": 1,
     "number": 17
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-herculessteel-ratereset",
@@ -704,7 +1028,13 @@
     "type": "cc",
     "channel": 1,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "master-herculessteel-scratch",
@@ -724,7 +1054,13 @@
     "type": "cc",
     "channel": 1,
     "number": 42
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "hh_level"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-herculessteel-down",
@@ -734,7 +1070,13 @@
     "type": "cc",
     "channel": 1,
     "number": 43
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-herculessteel-left",
@@ -744,7 +1086,13 @@
     "type": "cc",
     "channel": 1,
     "number": 44
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "bd_decay"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-herculessteel-right",
@@ -754,7 +1102,13 @@
     "type": "cc",
     "channel": 1,
     "number": 45
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "sd_snappy"
+   },
+   "takeover": true
   }
  ]
 }

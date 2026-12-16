@@ -29,7 +29,10 @@
     "channel": 3,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "master-midifighter-button-down-2",
@@ -40,7 +43,10 @@
     "channel": 3,
     "number": 37
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "master-midifighter-button-down-3",
@@ -51,7 +57,10 @@
     "channel": 3,
     "number": 38
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "master-midifighter-button-down-4",
@@ -62,7 +71,10 @@
     "channel": 3,
     "number": 39
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "master-midifighter-button-down-5",
@@ -73,7 +85,10 @@
     "channel": 3,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "master-midifighter-button-down-6",
@@ -84,7 +99,10 @@
     "channel": 3,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "master-midifighter-button-down-7",
@@ -95,7 +113,10 @@
     "channel": 3,
     "number": 42
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "master-midifighter-button-down-8",
@@ -106,7 +127,10 @@
     "channel": 3,
     "number": 43
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "master-midifighter-button-down-9",
@@ -117,7 +141,10 @@
     "channel": 3,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "master-midifighter-button-down-10",
@@ -128,7 +155,11 @@
     "channel": 3,
     "number": 45
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "master-midifighter-button-down-11",
@@ -139,7 +170,11 @@
     "channel": 3,
     "number": 46
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "master-midifighter-button-down-12",
@@ -150,7 +185,11 @@
     "channel": 3,
     "number": 47
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "master-midifighter-button-down-13",
@@ -161,7 +200,11 @@
     "channel": 3,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "master-midifighter-button-down-14",
@@ -172,7 +215,11 @@
     "channel": 3,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "master-midifighter-button-down-15",
@@ -183,7 +230,12 @@
     "channel": 3,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "master-midifighter-button-down-16",
@@ -194,7 +246,12 @@
     "channel": 3,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "master-midifighter-button-up",

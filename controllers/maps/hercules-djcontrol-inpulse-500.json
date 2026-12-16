@@ -72,7 +72,10 @@
     "channel": 2,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel1-djci500-decka-cuebutton-input",
@@ -105,7 +108,10 @@
     "channel": 2,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-djci500-decka-loadbutton-input",
@@ -116,7 +122,11 @@
     "channel": 2,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-djci500-decka-loadbutton-input-2",
@@ -127,7 +137,12 @@
     "channel": 5,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel1-djci500-decka-shiftbutton-input",
@@ -138,7 +153,10 @@
     "channel": 2,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel1-djci500-decka-slipbutton-input",
@@ -149,7 +167,10 @@
     "channel": 2,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel1-djci500-decka-quantbutton-input",
@@ -160,7 +181,10 @@
     "channel": 2,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel1-djci500-decka-quantbutton-input-2",
@@ -204,7 +228,10 @@
     "channel": 2,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel1-djci500-decka-loopoutbutton-input",
@@ -215,7 +242,10 @@
     "channel": 2,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-djci500-decka-loopinbutton-input-2",
@@ -226,7 +256,12 @@
     "channel": 5,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel1-djci500-decka-loopoutbutton-input-2",
@@ -237,7 +272,12 @@
     "channel": 5,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel1-djci500-decka-loopencoderpush-input",
@@ -248,7 +288,12 @@
     "channel": 2,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel1-djci500-decka-loopencoderpush-input-2",
@@ -259,7 +304,12 @@
     "channel": 5,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "channel1-djci500-decka-loopencoder-input",
@@ -269,7 +319,13 @@
     "type": "cc",
     "channel": 2,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-playbutton-input",
@@ -346,7 +402,12 @@
     "channel": 3,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-djci500-deckb-slipbutton-input",
@@ -477,7 +538,13 @@
     "type": "cc",
     "channel": 3,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "skin-show-maximized-library",
@@ -499,7 +566,12 @@
     "channel": 5,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-djci500-decka-cuebutton-input-2",
@@ -565,7 +637,11 @@
     "channel": 2,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel1-djci500-decka-padselectbuttons-2-input",
@@ -576,7 +652,11 @@
     "channel": 2,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel1-djci500-decka-padselectbuttons-3-input",
@@ -587,7 +667,11 @@
     "channel": 2,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-djci500-decka-padselectbuttons-4-input",
@@ -598,7 +682,11 @@
     "channel": 2,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel1-djci500-decka-padselectbuttons-5-input",
@@ -609,7 +697,12 @@
     "channel": 2,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel1-djci500-decka-padselectbuttons-6-input",
@@ -620,7 +713,12 @@
     "channel": 2,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel1-djci500-decka-padselectbuttons-7-input",
@@ -631,7 +729,12 @@
     "channel": 2,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel1-djci500-decka-padselectbuttons-8-input",
@@ -642,7 +745,12 @@
     "channel": 2,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel1-djci500-decka-hotcuebuttons-1-input",
@@ -829,7 +937,12 @@
     "channel": 7,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel1-djci500-decka-loopbuttons-2-input",
@@ -840,7 +953,12 @@
     "channel": 7,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "channel1-djci500-decka-loopbuttons-3-input",
@@ -851,7 +969,12 @@
     "channel": 7,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel1-djci500-decka-loopbuttons-4-input",
@@ -862,7 +985,12 @@
     "channel": 7,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel1-djci500-decka-loopbuttons-5-input",
@@ -873,7 +1001,11 @@
     "channel": 7,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "channel1-djci500-decka-loopbuttons-6-input",
@@ -884,7 +1016,11 @@
     "channel": 7,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "channel1-djci500-decka-loopbuttons-7-input",
@@ -895,7 +1031,12 @@
     "channel": 7,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel1-djci500-decka-loopbuttons-8-input",
@@ -906,7 +1047,12 @@
     "channel": 7,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-1-input",
@@ -917,7 +1063,12 @@
     "channel": 7,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-2-input",
@@ -928,7 +1079,12 @@
     "channel": 7,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-3-input",
@@ -939,7 +1095,12 @@
     "channel": 7,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-4-input",
@@ -950,7 +1111,12 @@
     "channel": 7,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-5-input",
@@ -961,7 +1127,12 @@
     "channel": 7,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-6-input",
@@ -972,7 +1143,12 @@
     "channel": 7,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-7-input",
@@ -983,7 +1159,12 @@
     "channel": 7,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-8-input",
@@ -994,7 +1175,12 @@
     "channel": 7,
     "number": 31
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-1-input",
@@ -1005,7 +1191,10 @@
     "channel": 7,
     "number": 32
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "live_transpose_latch"
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-2-input",
@@ -1016,7 +1205,10 @@
     "channel": 7,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev"
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-3-input",
@@ -1027,7 +1219,10 @@
     "channel": 7,
     "number": 34
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next"
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-4-input",
@@ -1038,7 +1233,12 @@
     "channel": 7,
     "number": 35
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-5-input",
@@ -1049,7 +1249,12 @@
     "channel": 7,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "on"
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-6-input",
@@ -1060,7 +1265,12 @@
     "channel": 7,
     "number": 37
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-7-input",
@@ -1071,7 +1281,12 @@
     "channel": 7,
     "number": 38
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "on"
+   }
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-8-input",
@@ -1082,7 +1297,12 @@
     "channel": 7,
     "number": 39
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 16
+   }
   },
   {
    "id": "sampler1-djci500-decka-samplerbuttons-1-input",
@@ -1093,7 +1313,12 @@
     "channel": 7,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 17
+   }
   },
   {
    "id": "sampler2-djci500-decka-samplerbuttons-2-input",
@@ -1181,7 +1406,12 @@
     "channel": 7,
     "number": 56
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 18
+   }
   },
   {
    "id": "sampler2-djci500-decka-samplerbuttons-2-input-2",
@@ -1269,7 +1499,12 @@
     "channel": 7,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 19
+   }
   },
   {
    "id": "channel1-djci500-decka-pitchdownsemitone-input",
@@ -1280,7 +1515,12 @@
     "channel": 7,
     "number": 65
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 20
+   }
   },
   {
    "id": "channel1-djci500-decka-pitchupsemitone-input",
@@ -1291,7 +1531,12 @@
     "channel": 7,
     "number": 66
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 21
+   }
   },
   {
    "id": "channel1-djci500-decka-pitchuptone-input",
@@ -1302,7 +1547,12 @@
     "channel": 7,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 22
+   }
   },
   {
    "id": "channel1-djci500-decka-pitchsliderincrease-input",
@@ -1313,7 +1563,12 @@
     "channel": 7,
     "number": 70
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 25
+   }
   },
   {
    "id": "channel1-djci500-decka-pitchsliderdecrease-input",
@@ -1324,7 +1579,12 @@
     "channel": 7,
     "number": 69
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 24
+   }
   },
   {
    "id": "channel1-djci500-decka-pitchsliderreset-input",
@@ -1335,7 +1595,12 @@
     "channel": 7,
     "number": 68
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 23
+   }
   },
   {
    "id": "channel1-djci500-decka-rollbuttons-1-input",
@@ -1346,7 +1611,12 @@
     "channel": 7,
     "number": 80
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 26
+   }
   },
   {
    "id": "channel1-djci500-decka-rollbuttons-2-input",
@@ -1357,7 +1627,12 @@
     "channel": 7,
     "number": 81
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 27
+   }
   },
   {
    "id": "channel1-djci500-decka-rollbuttons-3-input",
@@ -1368,7 +1643,12 @@
     "channel": 7,
     "number": 82
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 28
+   }
   },
   {
    "id": "channel1-djci500-decka-rollbuttons-4-input",
@@ -1379,7 +1659,12 @@
     "channel": 7,
     "number": 83
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 29
+   }
   },
   {
    "id": "channel1-djci500-decka-rollbuttons-5-input",
@@ -1390,7 +1675,12 @@
     "channel": 7,
     "number": 84
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 30
+   }
   },
   {
    "id": "channel1-djci500-decka-rollbuttons-6-input",
@@ -1401,7 +1691,12 @@
     "channel": 7,
     "number": 85
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 31
+   }
   },
   {
    "id": "channel1-djci500-decka-rollbuttons-7-input",
@@ -3016,7 +3311,13 @@
     "type": "cc",
     "channel": 1,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_decay"
+   },
+   "takeover": true
   },
   {
    "id": "library-movehorizontal",
@@ -3026,7 +3327,13 @@
     "type": "cc",
     "channel": 4,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_snappy"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-volume-inputmsb",
@@ -3036,7 +3343,13 @@
     "type": "cc",
     "channel": 2,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-volume-inputlsb",
@@ -3046,7 +3359,13 @@
     "type": "cc",
     "channel": 2,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-volume-inputmsb-2",
@@ -3056,7 +3375,13 @@
     "type": "cc",
     "channel": 5,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-volume-inputlsb-2",
@@ -3066,7 +3391,13 @@
     "type": "cc",
     "channel": 5,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-1-inputmsb",
@@ -3076,7 +3407,13 @@
     "type": "cc",
     "channel": 2,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-1-inputlsb",
@@ -3086,7 +3423,13 @@
     "type": "cc",
     "channel": 2,
     "number": 34
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-2-inputmsb",
@@ -3096,7 +3439,13 @@
     "type": "cc",
     "channel": 2,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-2-inputlsb",
@@ -3106,7 +3455,11 @@
     "type": "cc",
     "channel": 2,
     "number": 35
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-3-inputmsb",
@@ -3116,7 +3469,13 @@
     "type": "cc",
     "channel": 2,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-djci500-decka-eqknob-3-inputlsb",
@@ -3126,7 +3485,11 @@
     "type": "cc",
     "channel": 2,
     "number": 36
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-gainknob-inputmsb",
@@ -3136,7 +3499,13 @@
     "type": "cc",
     "channel": 2,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-gainknob-inputlsb",
@@ -3146,7 +3515,11 @@
     "type": "cc",
     "channel": 2,
     "number": 37
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-filterknob-input",
@@ -3156,7 +3529,13 @@
     "type": "cc",
     "channel": 2,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-pitchfader-inputmsb",
@@ -3166,7 +3545,13 @@
     "type": "cc",
     "channel": 2,
     "number": 8
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-pitchfader-inputlsb",
@@ -3176,7 +3561,13 @@
     "type": "cc",
     "channel": 2,
     "number": 40
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-pitchfader-inputmsb-2",
@@ -3186,7 +3577,13 @@
     "type": "cc",
     "channel": 5,
     "number": 8
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-pitchfader-inputlsb-2",
@@ -3196,7 +3593,13 @@
     "type": "cc",
     "channel": 5,
     "number": 40
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-jogwheel-inputtouch",
@@ -3207,7 +3610,10 @@
     "channel": 2,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-djci500-decka-jogwheel-inputtouch-2",
@@ -3217,7 +3623,13 @@
     "type": "cc",
     "channel": 2,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-jogwheel-inputwheel",
@@ -3237,7 +3649,13 @@
     "type": "cc",
     "channel": 2,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-jogwheel-inputtouch-3",
@@ -3248,7 +3666,12 @@
     "channel": 5,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel1-djci500-decka-jogwheelshift-inputtouch",
@@ -3258,7 +3681,13 @@
     "type": "cc",
     "channel": 5,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djci500-decka-jogwheelshift-inputwheel",
@@ -3278,7 +3707,13 @@
     "type": "cc",
     "channel": 5,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-volume-inputmsb",
@@ -3288,7 +3723,13 @@
     "type": "cc",
     "channel": 3,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-volume-inputlsb",
@@ -3298,7 +3739,13 @@
     "type": "cc",
     "channel": 6,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "oh_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-volume-inputmsb-2",
@@ -3308,7 +3755,13 @@
     "type": "cc",
     "channel": 6,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-volume-inputlsb-2",
@@ -3318,7 +3771,13 @@
     "type": "cc",
     "channel": 3,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-1-inputmsb",
@@ -3328,7 +3787,13 @@
     "type": "cc",
     "channel": 3,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-1-inputlsb",
@@ -3338,7 +3803,13 @@
     "type": "cc",
     "channel": 3,
     "number": 34
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-2-inputmsb",
@@ -3348,7 +3819,13 @@
     "type": "cc",
     "channel": 3,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-2-inputlsb",
@@ -3358,7 +3835,13 @@
     "type": "cc",
     "channel": 3,
     "number": 35
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-3-inputmsb",
@@ -3368,7 +3851,13 @@
     "type": "cc",
     "channel": 3,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-djci500-deckb-eqknob-3-inputlsb",
@@ -3378,7 +3867,13 @@
     "type": "cc",
     "channel": 3,
     "number": 36
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-gainknob-inputmsb",
@@ -3388,7 +3883,13 @@
     "type": "cc",
     "channel": 3,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-gainknob-inputlsb",
@@ -3398,7 +3899,13 @@
     "type": "cc",
     "channel": 3,
     "number": 37
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-filterknob-input",
@@ -3408,7 +3915,13 @@
     "type": "cc",
     "channel": 3,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-pitchfader-inputmsb",
@@ -3418,7 +3931,13 @@
     "type": "cc",
     "channel": 3,
     "number": 8
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-pitchfader-inputlsb",
@@ -3428,7 +3947,13 @@
     "type": "cc",
     "channel": 3,
     "number": 40
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-pitchfader-inputmsb-2",
@@ -3438,7 +3963,13 @@
     "type": "cc",
     "channel": 6,
     "number": 8
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-pitchfader-inputlsb-2",
@@ -3448,7 +3979,13 @@
     "type": "cc",
     "channel": 6,
     "number": 40
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-jogwheel-inputtouch",
@@ -3469,7 +4006,13 @@
     "type": "cc",
     "channel": 3,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-jogwheel-inputwheel",
@@ -3489,7 +4032,13 @@
     "type": "cc",
     "channel": 3,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-jogwheel-inputtouch-3",
@@ -3510,7 +4059,13 @@
     "type": "cc",
     "channel": 6,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djci500-deckb-jogwheelshift-inputwheel",
@@ -3530,7 +4085,13 @@
     "type": "cc",
     "channel": 6,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel-djci500-deckselector",
@@ -3541,7 +4102,10 @@
     "channel": 1,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel-djci500-deckselector-2",

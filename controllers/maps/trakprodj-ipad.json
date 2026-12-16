@@ -47,7 +47,13 @@
     "type": "cc",
     "channel": 8,
     "number": 31
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-trakprodj-loadselectedtrack",
@@ -57,7 +63,13 @@
     "type": "cc",
     "channel": 8,
     "number": 32
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-trakprodj-button-2",
@@ -166,7 +178,13 @@
    "midi": {
     "type": "pitch_bend",
     "channel": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-trakprodj-jog",
@@ -175,7 +193,13 @@
    "midi": {
     "type": "pitch_bend",
     "channel": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-pregain",
@@ -468,7 +492,13 @@
    "midi": {
     "type": "pitch_bend",
     "channel": 3
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-trakprodj-browse-2",
@@ -477,7 +507,13 @@
    "midi": {
     "type": "pitch_bend",
     "channel": 5
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-trakprodj-browse-3",
@@ -486,7 +522,13 @@
    "midi": {
     "type": "pitch_bend",
     "channel": 4
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-trakprodj-browse-4",
@@ -495,7 +537,11 @@
    "midi": {
     "type": "pitch_bend",
     "channel": 6
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "master-crossfader",
@@ -515,7 +561,13 @@
     "type": "cc",
     "channel": 1,
     "number": 27
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "master-headvolume",
@@ -525,7 +577,13 @@
     "type": "cc",
     "channel": 2,
     "number": 27
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "microphone-volume",
@@ -548,7 +606,13 @@
     "type": "cc",
     "channel": 1,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodepth",
@@ -558,7 +622,13 @@
     "type": "cc",
     "channel": 2,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-lfodelay",
@@ -568,7 +638,13 @@
     "type": "cc",
     "channel": 1,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   }
  ]
 }

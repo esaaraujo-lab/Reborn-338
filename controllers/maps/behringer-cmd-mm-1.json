@@ -28,7 +28,13 @@
     "type": "cc",
     "channel": 5,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "mixereq-cmdmm-decks-3-knobunit-knobs-0-input",
@@ -38,7 +44,13 @@
     "type": "cc",
     "channel": 5,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-cmdmm-decks-3-buttoncue-input",
@@ -60,7 +72,10 @@
     "channel": 5,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel1-cmdmm-decks-0-fader-input",
@@ -70,7 +85,13 @@
     "type": "cc",
     "channel": 5,
     "number": 48
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "mixereq-cmdmm-decks-2-knobunit-knobs-3-input",
@@ -80,7 +101,13 @@
     "type": "cc",
     "channel": 5,
     "number": 20
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "master-cmdmm-shiftbutton-input",
@@ -91,7 +118,11 @@
     "channel": 5,
     "number": 16
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "library-cmdmm-libraryencoder-input",
@@ -101,7 +132,13 @@
     "type": "cc",
     "channel": 5,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "master-cmdmm-ctrlbutton-input",
@@ -112,7 +149,11 @@
     "channel": 5,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "mixereq-cmdmm-decks-0-knobunit-knobs-2-input",
@@ -122,7 +163,13 @@
     "type": "cc",
     "channel": 5,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-cmdmm-decks-2-button2-input",
@@ -133,7 +180,10 @@
     "channel": 5,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "master-cmdmm-crossfader-input",
@@ -153,7 +203,13 @@
     "type": "cc",
     "channel": 5,
     "number": 8
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-cmdmm-decks-2-buttoncue-input",
@@ -174,7 +230,13 @@
     "type": "cc",
     "channel": 5,
     "number": 19
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-cmdmm-out2-input",
@@ -184,7 +246,13 @@
     "type": "cc",
     "channel": 5,
     "number": 2
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "master-cmdmm-shiftbutton-input-2",
@@ -205,7 +273,11 @@
     "type": "cc",
     "channel": 5,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit1-cmdmm-decks-2-button1-input",
@@ -216,7 +288,10 @@
     "channel": 5,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel2-cmdmm-decks-1-buttoncue-input",
@@ -237,7 +312,13 @@
     "type": "cc",
     "channel": 5,
     "number": 7
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "mixereq-cmdmm-decks-0-knobunit-knobs-3-input",
@@ -247,7 +328,13 @@
     "type": "cc",
     "channel": 5,
     "number": 18
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-cmdmm-decks-3-button2-input",
@@ -258,7 +345,10 @@
     "channel": 5,
     "number": 32
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "master-cmdmm-out1-input",
@@ -268,7 +358,13 @@
     "type": "cc",
     "channel": 5,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "mixereq-cmdmm-decks-2-knobunit-knobs-1-input",
@@ -278,7 +374,11 @@
     "type": "cc",
     "channel": 5,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-cmdmm-decks-3-fader-input",
@@ -288,7 +388,13 @@
     "type": "cc",
     "channel": 5,
     "number": 51
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-cmdmm-decks-0-buttoncue-input",
@@ -309,7 +415,13 @@
     "type": "cc",
     "channel": 5,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-cmdmm-decks-0-button2-input",
@@ -320,7 +432,10 @@
     "channel": 5,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "mixereq-cmdmm-decks-3-knobunit-knobs-2-input",
@@ -330,7 +445,13 @@
     "type": "cc",
     "channel": 5,
     "number": 17
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit1-cmdmm-decks-3-button1-input",
@@ -341,7 +462,10 @@
     "channel": 5,
     "number": 31
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "library-cmdmm-librarybutton-input",
@@ -352,7 +476,10 @@
     "channel": 5,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "library-cmdmm-librarybutton-input-2",
@@ -373,7 +500,11 @@
     "type": "cc",
     "channel": 5,
     "number": 11
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-cmdmm-decks-2-fader-input",
@@ -383,7 +514,13 @@
     "type": "cc",
     "channel": 5,
     "number": 50
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "master-cmdmm-cuemix-input",
@@ -404,7 +541,10 @@
     "channel": 5,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "mixereq-cmdmm-decks-2-knobunit-knobs-2-input",
@@ -414,7 +554,13 @@
     "type": "cc",
     "channel": 5,
     "number": 16
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "mixereq-cmdmm-decks-0-knobunit-knobs-1-input",
@@ -424,7 +570,13 @@
     "type": "cc",
     "channel": 5,
     "number": 10
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-cmdmm-decks-1-button2-input",
@@ -435,7 +587,10 @@
     "channel": 5,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel2-cmdmm-decks-1-fader-input",
@@ -445,7 +600,13 @@
     "type": "cc",
     "channel": 5,
     "number": 49
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "mixereq-cmdmm-decks-3-knobunit-knobs-3-input",
@@ -455,7 +616,13 @@
     "type": "cc",
     "channel": 5,
     "number": 21
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "master-cmdmm-ctrlbutton-input-2",
@@ -487,7 +654,11 @@
     "channel": 5,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   }
  ]
 }

@@ -28,7 +28,13 @@
     "type": "cc",
     "channel": 1,
     "number": 7
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "master-keylabmk1-controller-headgain-input",
@@ -128,7 +134,13 @@
     "type": "cc",
     "channel": 1,
     "number": 24
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-keylabmk1-controller-activedeck-pregainpot-input",
@@ -138,7 +150,13 @@
     "type": "cc",
     "channel": 1,
     "number": 74
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-keylabmk1-controller-activedeck-highfiltergainpot-input",
@@ -148,7 +166,13 @@
     "type": "cc",
     "channel": 1,
     "number": 71
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-keylabmk1-controller-activedeck-midfiltergainpot-input",
@@ -158,7 +182,13 @@
     "type": "cc",
     "channel": 1,
     "number": 76
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel1-effect1-keylabmk1-controller-activedeck-lowfiltergainpot-input",
@@ -168,7 +198,13 @@
     "type": "cc",
     "channel": 1,
     "number": 77
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel1-keylabmk1-controller-activedeck-quickeffectpot-input",
@@ -178,7 +214,13 @@
     "type": "cc",
     "channel": 1,
     "number": 93
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-keylabmk1-controller-paramencoder-input",
@@ -188,7 +230,13 @@
     "type": "cc",
     "channel": 1,
     "number": 112
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-keylabmk1-controller-parambutton-input",
@@ -208,7 +256,13 @@
     "type": "cc",
     "channel": 1,
     "number": 114
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-keylabmk1-controller-activedeck-valuebutton-input",
@@ -248,7 +302,13 @@
     "type": "cc",
     "channel": 1,
     "number": 75
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-keylabmk1-controller-faders-2-input",
@@ -258,7 +318,11 @@
     "type": "cc",
     "channel": 1,
     "number": 79
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-keylabmk1-controller-faders-0-input",
@@ -268,7 +332,11 @@
     "type": "cc",
     "channel": 1,
     "number": 73
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-keylabmk1-controller-faders-3-input",
@@ -278,7 +346,13 @@
     "type": "cc",
     "channel": 1,
     "number": 72
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-keylabmk1-controller-faders-5-input",
@@ -288,7 +362,13 @@
     "type": "cc",
     "channel": 1,
     "number": 81
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-keylabmk1-controller-faders-6-input",
@@ -298,7 +378,11 @@
     "type": "cc",
     "channel": 1,
     "number": 82
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-keylabmk1-controller-faders-4-input",
@@ -308,7 +392,13 @@
     "type": "cc",
     "channel": 1,
     "number": 80
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-keylabmk1-controller-faders-7-input",
@@ -318,7 +408,13 @@
     "type": "cc",
     "channel": 1,
     "number": 83
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "master-keylabmk1-controller-faders-8-input",
@@ -328,7 +424,13 @@
     "type": "cc",
     "channel": 1,
     "number": 85
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "keylabmk1-controller-activedeck-padgrid-input",

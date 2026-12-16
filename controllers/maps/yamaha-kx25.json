@@ -42,7 +42,11 @@
     "channel": 1,
     "number": 91
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "transport-forward",
@@ -53,7 +57,11 @@
     "channel": 1,
     "number": 92
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "transport-stop",
@@ -106,7 +114,10 @@
     "channel": 1,
     "number": 56
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "editor-playhead-to-next-region-boundary",
@@ -117,7 +128,10 @@
     "channel": 1,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "transport-transitiontoreverse",
@@ -128,7 +142,10 @@
     "channel": 1,
     "number": 58
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "transport-transitiontoroll",
@@ -139,7 +156,10 @@
     "channel": 1,
     "number": 59
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "editor-track-record-enable-toggle",
@@ -150,7 +170,11 @@
     "channel": 1,
     "number": 61
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "main-addtrackbus",
@@ -161,7 +185,11 @@
     "channel": 1,
     "number": 60
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "editor-select-prev-route",
@@ -172,7 +200,10 @@
     "channel": 1,
     "number": 54
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "editor-select-next-route",
@@ -183,7 +214,10 @@
     "channel": 1,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "keys",

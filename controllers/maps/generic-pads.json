@@ -41,7 +41,7 @@
   },
   {
    "id": "knob_1",
-   "label": "KNOB 1",
+   "label": "KNOB 1 (303-1 cutoff)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -50,13 +50,14 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
    }
   },
   {
    "id": "knob_2",
-   "label": "KNOB 2",
+   "label": "KNOB 2 (303-1 resonance)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -65,13 +66,14 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
    }
   },
   {
    "id": "knob_3",
-   "label": "KNOB 3",
+   "label": "KNOB 3 (303-1 env_mod)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -80,13 +82,14 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
    }
   },
   {
    "id": "knob_4",
-   "label": "KNOB 4",
+   "label": "KNOB 4 (303-1 decay)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -95,13 +98,14 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 3
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
    }
   },
   {
    "id": "knob_5",
-   "label": "KNOB 5",
+   "label": "KNOB 5 (303-1 accent)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -110,13 +114,14 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
    }
   },
   {
    "id": "knob_6",
-   "label": "KNOB 6",
+   "label": "KNOB 6 (303-1 tune)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -125,13 +130,14 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
    }
   },
   {
    "id": "knob_7",
-   "label": "KNOB 7",
+   "label": "KNOB 7 (303-2 cutoff)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -140,13 +146,14 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
    }
   },
   {
    "id": "knob_8",
-   "label": "KNOB 8",
+   "label": "KNOB 8 (303-2 resonance)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -155,8 +162,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 3
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
    }
   }
  ]

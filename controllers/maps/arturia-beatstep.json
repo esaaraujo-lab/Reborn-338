@@ -150,8 +150,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
    }
   },
   {
@@ -165,8 +166,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
    }
   },
   {
@@ -180,8 +182,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 2
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
    }
   },
   {
@@ -195,8 +198,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 3
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
    }
   },
   {
@@ -210,8 +214,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 4
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
    }
   },
   {
@@ -225,8 +230,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 5
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
    }
   },
   {
@@ -240,8 +246,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 6
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
    }
   },
   {
@@ -255,8 +262,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 7
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
    }
   },
   {

@@ -8,7 +8,8 @@
  "kind": "controller",
  "match": {
   "port_patterns": [
-   "bcd3000 reborn"
+   "bcd3000",
+   "bcd 3000"
   ],
   "usb": [
    {
@@ -16,7 +17,8 @@
     "pid": "0x00bf"
    }
   ],
-  "any_channel": true
+  "any_channel": true,
+  "priority": 20
  },
  "source": {
   "name": "Reborn 338 ideal BCD3000 layout (Elton, 11/12 22:59) on the Behringer manual MIDI table",
@@ -1362,8 +1364,8 @@
    }
   },
   {
-   "id": "macro_1_page2",
-   "label": "FX DATA 1 (macro 1)",
+   "id": "fx_data_1_page2",
+   "label": "FX DATA 1 (focused 303 tune)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -1373,9 +1375,10 @@
    "modifier": "page2",
    "takeover": true,
    "target": {
-    "function": "macro",
+    "function": "instrument.param",
     "instance": "focused",
-    "index": 0
+    "instrument": "focused",
+    "param": "tune"
    }
   },
   {
@@ -1396,8 +1399,8 @@
    }
   },
   {
-   "id": "macro_2_page2",
-   "label": "FX DATA 2 (macro 2)",
+   "id": "fx_data_2_page2",
+   "label": "FX DATA 2 (focused 303 env_mod)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -1407,9 +1410,10 @@
    "modifier": "page2",
    "takeover": true,
    "target": {
-    "function": "macro",
+    "function": "instrument.param",
     "instance": "focused",
-    "index": 1
+    "instrument": "focused",
+    "param": "env_mod"
    }
   },
   {
@@ -1430,8 +1434,8 @@
    }
   },
   {
-   "id": "macro_3_page2",
-   "label": "FX DATA 3 (macro 3)",
+   "id": "fx_data_3_page2",
+   "label": "FX DATA 3 (focused 303 accent)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -1441,9 +1445,10 @@
    "modifier": "page2",
    "takeover": true,
    "target": {
-    "function": "macro",
+    "function": "instrument.param",
     "instance": "focused",
-    "index": 2
+    "instrument": "focused",
+    "param": "accent"
    }
   },
   {
@@ -1464,8 +1469,8 @@
    }
   },
   {
-   "id": "macro_4_page2",
-   "label": "FX DATA 4 (macro 4)",
+   "id": "fx_data_4_page2",
+   "label": "FX DATA 4 (focused 303 waveform)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -1475,9 +1480,10 @@
    "modifier": "page2",
    "takeover": true,
    "target": {
-    "function": "macro",
+    "function": "instrument.param",
     "instance": "focused",
-    "index": 3
+    "instrument": "focused",
+    "param": "waveform"
    }
   },
   {
@@ -1507,8 +1513,8 @@
    }
   },
   {
-   "id": "macro_toggle_1_page2",
-   "label": "FX BUTTON 1 (macro 1 toggle)",
+   "id": "fx_toggle_1_page2",
+   "label": "FX BUTTON 1 (focused FX 4)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -1518,10 +1524,10 @@
    "behavior": "momentary",
    "modifier": "page2",
    "target": {
-    "function": "macro",
+    "function": "fx.toggle",
     "instance": "focused",
-    "index": 0,
-    "param": "toggle"
+    "instrument": "focused",
+    "index": 3
    }
   },
   {
@@ -1551,8 +1557,8 @@
    }
   },
   {
-   "id": "macro_toggle_2_page2",
-   "label": "FX BUTTON 2 (macro 2 toggle)",
+   "id": "fx_toggle_2_page2",
+   "label": "FX BUTTON 2 (focused FX 5)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -1562,10 +1568,10 @@
    "behavior": "momentary",
    "modifier": "page2",
    "target": {
-    "function": "macro",
+    "function": "fx.toggle",
     "instance": "focused",
-    "index": 1,
-    "param": "toggle"
+    "instrument": "focused",
+    "index": 4
    }
   },
   {
@@ -1595,8 +1601,8 @@
    }
   },
   {
-   "id": "macro_toggle_3_page2",
-   "label": "FX BUTTON 3 (macro 3 toggle)",
+   "id": "fx_toggle_3_page2",
+   "label": "FX BUTTON 3 (focused FX 6)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -1606,30 +1612,80 @@
    "behavior": "momentary",
    "modifier": "page2",
    "target": {
-    "function": "macro",
+    "function": "fx.toggle",
     "instance": "focused",
-    "index": 2,
-    "param": "toggle"
+    "instrument": "focused",
+    "index": 5
    }
   },
   {
    "id": "crossfader",
-   "label": "CROSSFADER (unbound: free for Learn)",
+   "label": "CROSSFADER (focused 303 env mod)",
    "type": "knob",
    "midi": {
     "type": "cc",
     "channel": 1,
     "number": 1
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "env_mod"
+   }
+  },
+  {
+   "id": "crossfader_page2",
+   "label": "CROSSFADER (focused delay send)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 1
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "delay_send"
    }
   },
   {
    "id": "phones_mix",
-   "label": "PHONES MIX (unbound)",
+   "label": "PHONES MIX (focused 303 accent)",
    "type": "knob",
    "midi": {
     "type": "cc",
     "channel": 1,
     "number": 17
+   },
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "accent"
+   }
+  },
+  {
+   "id": "phones_mix_page2",
+   "label": "PHONES MIX (focused reverb send)",
+   "type": "knob",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "modifier": "page2",
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instance": "focused",
+    "instrument": "focused",
+    "param": "reverb_send"
    }
   },
   {

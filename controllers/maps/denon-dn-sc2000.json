@@ -29,7 +29,10 @@
     "channel": 1,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel1-denondnsc2000-jogtouch",
@@ -40,7 +43,10 @@
     "channel": 1,
     "number": 81
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-denondnsc2000-jogtouch-2",
@@ -61,7 +67,13 @@
     "type": "cc",
     "channel": 1,
     "number": 81
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denondnsc2000-shift",
@@ -72,7 +84,10 @@
     "channel": 1,
     "number": 96
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-denondnsc2000-shift-2",
@@ -325,7 +340,10 @@
     "channel": 1,
     "number": 105
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-denondnsc2000-moveloopright",
@@ -336,7 +354,11 @@
     "channel": 1,
     "number": 106
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-denondnsc2000-resizeloop",
@@ -346,7 +368,13 @@
     "type": "cc",
     "channel": 1,
     "number": 93
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-selectprevplaylist",
@@ -357,7 +385,12 @@
     "channel": 1,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "playlist-selectnextplaylist",
@@ -368,7 +401,12 @@
     "channel": 1,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-denondnsc2000-loadselectedtrack",
@@ -379,7 +417,10 @@
     "channel": 1,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel1-denondnsc2000-selecttrack",
@@ -389,7 +430,13 @@
     "type": "cc",
     "channel": 1,
     "number": 84
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-fwd",
@@ -452,7 +499,10 @@
     "channel": 1,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel1-denondnsc2000-play-2",
@@ -531,7 +581,10 @@
     "channel": 1,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "flanger-denondnsc2000-changedepth",
@@ -541,7 +594,13 @@
     "type": "cc",
     "channel": 1,
     "number": 86
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-denondnsc2000-changedelay",
@@ -551,7 +610,13 @@
     "type": "cc",
     "channel": 1,
     "number": 87
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-denondnsc2000-changelfo",
@@ -561,7 +626,13 @@
     "type": "cc",
     "channel": 1,
     "number": 88
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-denondnsc2000-resetdepth",
@@ -572,7 +643,12 @@
     "channel": 1,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "flanger-denondnsc2000-resetdelay",
@@ -583,7 +659,12 @@
     "channel": 1,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "flanger-denondnsc2000-resetlfo",
@@ -594,7 +675,12 @@
     "channel": 1,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel1-denondnsc2000-pitchbend",
@@ -605,7 +691,10 @@
     "channel": 1,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel1-denondnsc2000-pitchbend-2",
@@ -627,7 +716,10 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel1-denondnsc2000-pitchbend-4",
@@ -649,7 +741,11 @@
     "channel": 2,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel2-denondnsc2000-jogtouch",
@@ -660,7 +756,12 @@
     "channel": 2,
     "number": 81
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-denondnsc2000-jogtouch-2",
@@ -681,7 +782,13 @@
     "type": "cc",
     "channel": 2,
     "number": 81
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-denondnsc2000-shift",
@@ -692,7 +799,12 @@
     "channel": 2,
     "number": 96
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-denondnsc2000-shift-2",
@@ -945,7 +1057,12 @@
     "channel": 2,
     "number": 105
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-denondnsc2000-moveloopright",
@@ -956,7 +1073,12 @@
     "channel": 2,
     "number": 106
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-denondnsc2000-resizeloop",
@@ -966,7 +1088,13 @@
     "type": "cc",
     "channel": 2,
     "number": 93
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "playlist-selectprevplaylist-2",
@@ -977,7 +1105,12 @@
     "channel": 2,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "playlist-selectnextplaylist-2",
@@ -988,7 +1121,12 @@
     "channel": 2,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel2-denondnsc2000-loadselectedtrack",
@@ -999,7 +1137,11 @@
     "channel": 2,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel2-denondnsc2000-selecttrack",
@@ -1009,7 +1151,13 @@
     "type": "cc",
     "channel": 2,
     "number": 84
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-fwd",
@@ -1072,7 +1220,12 @@
     "channel": 2,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-denondnsc2000-play-2",
@@ -1151,7 +1304,12 @@
     "channel": 2,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "flanger-denondnsc2000-changedepth-2",
@@ -1161,7 +1319,13 @@
     "type": "cc",
     "channel": 2,
     "number": 86
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-denondnsc2000-changedelay-2",
@@ -1171,7 +1335,13 @@
     "type": "cc",
     "channel": 2,
     "number": 87
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-denondnsc2000-changelfo-2",
@@ -1181,7 +1351,13 @@
     "type": "cc",
     "channel": 2,
     "number": 88
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "flanger-denondnsc2000-resetdepth-2",
@@ -1192,7 +1368,12 @@
     "channel": 2,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "flanger-denondnsc2000-resetdelay-2",
@@ -1203,7 +1384,12 @@
     "channel": 2,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "flanger-denondnsc2000-resetlfo-2",
@@ -1214,7 +1400,12 @@
     "channel": 2,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel2-denondnsc2000-pitchbend",
@@ -1225,7 +1416,11 @@
     "channel": 2,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel2-denondnsc2000-pitchbend-2",
@@ -1247,7 +1442,11 @@
     "channel": 2,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel2-denondnsc2000-pitchbend-4",

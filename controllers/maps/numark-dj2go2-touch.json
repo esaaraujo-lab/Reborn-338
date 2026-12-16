@@ -34,7 +34,11 @@
     "channel": 16,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-loadbutton-input-2",
@@ -56,7 +60,10 @@
     "channel": 1,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-wheeltouch-2",
@@ -77,7 +84,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-1-input",
@@ -88,7 +101,10 @@
     "channel": 5,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-1-input-2",
@@ -110,7 +126,10 @@
     "channel": 5,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-2-input-2",
@@ -132,7 +151,10 @@
     "channel": 5,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-3-input-2",
@@ -154,7 +176,10 @@
     "channel": 5,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-beatloopbuttons-4-input-2",
@@ -374,7 +399,10 @@
     "channel": 5,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-loopin-input-2",
@@ -396,7 +424,10 @@
     "channel": 5,
     "number": 34
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-loopout-input-2",
@@ -418,7 +449,11 @@
     "channel": 5,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-reloopstop-input-2",
@@ -440,7 +475,10 @@
     "channel": 1,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-pflbutton-input-2",
@@ -462,7 +500,10 @@
     "channel": 1,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-playbutton-input-2",
@@ -483,7 +524,13 @@
     "type": "cc",
     "channel": 1,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-looptogglebutton-input",
@@ -494,7 +541,11 @@
     "channel": 5,
     "number": 35
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-looptogglebutton-input-2",
@@ -515,7 +566,13 @@
     "type": "cc",
     "channel": 1,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-dj2go2touch-leftdeck-syncbutton-input",
@@ -548,7 +605,12 @@
     "channel": 16,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-loadbutton-input-2",
@@ -570,7 +632,12 @@
     "channel": 2,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-wheeltouch-2",
@@ -591,7 +658,13 @@
     "type": "cc",
     "channel": 2,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-1-input",
@@ -602,7 +675,12 @@
     "channel": 6,
     "number": 17
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-1-input-2",
@@ -624,7 +702,12 @@
     "channel": 6,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-2-input-2",
@@ -646,7 +729,12 @@
     "channel": 6,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-beatloopbuttons-3-input-2",
@@ -668,7 +756,11 @@
     "channel": 6,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel1-dj2go2touch-rightdeck-beatloopbuttons-4-input-2",
@@ -888,7 +980,12 @@
     "channel": 6,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-loopin-input-2",
@@ -910,7 +1007,12 @@
     "channel": 6,
     "number": 34
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-loopout-input-2",
@@ -932,7 +1034,12 @@
     "channel": 6,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-reloopstop-input-2",
@@ -954,7 +1061,12 @@
     "channel": 2,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-pflbutton-input-2",
@@ -976,7 +1088,11 @@
     "channel": 2,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-playbutton-input-2",
@@ -997,7 +1113,13 @@
     "type": "cc",
     "channel": 2,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-looptogglebutton-input",
@@ -1008,7 +1130,12 @@
     "channel": 6,
     "number": 35
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-looptogglebutton-input-2",
@@ -1029,7 +1156,13 @@
     "type": "cc",
     "channel": 2,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-dj2go2touch-rightdeck-syncbutton-input",
@@ -1061,7 +1194,13 @@
     "type": "cc",
     "channel": 16,
     "number": 0
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "library-dj2go2touch-browseencoder-input-2",
@@ -1072,7 +1211,12 @@
     "channel": 16,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "library-dj2go2touch-browseencoder-input-3",
@@ -1116,7 +1260,13 @@
     "type": "cc",
     "channel": 16,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-dj2go2touch-leftdeck-samplerbuttons-1-input",
@@ -1127,7 +1277,12 @@
     "channel": 5,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "sampler1-dj2go2touch-leftdeck-samplerbuttons-1-input-2",
@@ -1149,7 +1304,12 @@
     "channel": 5,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "sampler2-dj2go2touch-leftdeck-samplerbuttons-2-input-2",
@@ -1171,7 +1331,12 @@
     "channel": 5,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "sampler3-dj2go2touch-leftdeck-samplerbuttons-3-input-2",
@@ -1193,7 +1358,12 @@
     "channel": 5,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "sampler4-dj2go2touch-leftdeck-samplerbuttons-4-input-2",
@@ -1215,7 +1385,12 @@
     "channel": 6,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "sampler5-dj2go2touch-rightdeck-samplerbuttons-1-input-2",
@@ -1237,7 +1412,12 @@
     "channel": 6,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "sampler6-dj2go2touch-rightdeck-samplerbuttons-2-input-2",
@@ -1259,7 +1439,11 @@
     "channel": 6,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "sampler7-dj2go2touch-rightdeck-samplerbuttons-3-input-2",
@@ -1281,7 +1465,11 @@
     "channel": 6,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "sampler8-dj2go2touch-rightdeck-samplerbuttons-4-input-2",

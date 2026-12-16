@@ -42,7 +42,10 @@
     "channel": 16,
     "number": 114
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "transport-forward",
@@ -53,7 +56,10 @@
     "channel": 16,
     "number": 115
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "transport-stop",

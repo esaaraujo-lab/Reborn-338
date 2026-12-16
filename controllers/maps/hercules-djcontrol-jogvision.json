@@ -28,7 +28,12 @@
     "channel": 1,
     "number": 87
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-djcjv-modekey",
@@ -39,7 +44,12 @@
     "channel": 2,
     "number": 87
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel1-djcjv-shiftkey",
@@ -50,7 +60,11 @@
     "channel": 1,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel2-djcjv-shiftkey",
@@ -61,7 +75,12 @@
     "channel": 2,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel1-play",
@@ -87,7 +106,10 @@
     "channel": 1,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-cue-default",
@@ -146,7 +168,10 @@
     "channel": 1,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "master-djcjv-headcue",
@@ -179,7 +204,11 @@
     "channel": 1,
     "number": 81
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel1-eject",
@@ -190,7 +219,11 @@
     "channel": 1,
     "number": 83
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel1-keylock",
@@ -212,7 +245,10 @@
     "channel": 1,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-djcjv-wheeltouch",
@@ -223,7 +259,11 @@
     "channel": 1,
     "number": 85
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-djcjv-beatloopchange",
@@ -234,7 +274,10 @@
     "channel": 1,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel1-djcjv-beatloopactivate",
@@ -245,7 +288,10 @@
     "channel": 1,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel1-djcjv-beatloopchange-2",
@@ -256,7 +302,10 @@
     "channel": 1,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "effectrack1-effectunit1-effect1-enabled",
@@ -309,7 +358,10 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "effectrack1-effectunit1-effect2-effect-selector",
@@ -320,7 +372,10 @@
     "channel": 1,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "effectrack1-effectunit1-effect3-effect-selector",
@@ -331,7 +386,10 @@
     "channel": 1,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-hotcue-1-activate",
@@ -661,7 +719,12 @@
     "channel": 2,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel2-cue-default",
@@ -720,7 +783,12 @@
     "channel": 2,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel2-djcjv-loadtrack",
@@ -731,7 +799,12 @@
     "channel": 2,
     "number": 81
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel2-eject",
@@ -742,7 +815,12 @@
     "channel": 2,
     "number": 83
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel2-keylock",
@@ -764,7 +842,12 @@
     "channel": 2,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel2-djcjv-wheeltouch",
@@ -775,7 +858,12 @@
     "channel": 2,
     "number": 85
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "channel2-djcjv-beatloopchange",
@@ -786,7 +874,12 @@
     "channel": 2,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-djcjv-beatloopactivate",
@@ -797,7 +890,12 @@
     "channel": 2,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-djcjv-beatloopchange-2",
@@ -808,7 +906,12 @@
     "channel": 2,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "effectrack1-effectunit2-effect1-enabled",
@@ -861,7 +964,12 @@
     "channel": 2,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "effectrack1-effectunit2-effect2-effect-selector",
@@ -872,7 +980,12 @@
     "channel": 2,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "effectrack1-effectunit2-effect3-effect-selector",
@@ -883,7 +996,12 @@
     "channel": 2,
     "number": 14
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-hotcue-1-activate",
@@ -1209,7 +1327,11 @@
     "channel": 1,
     "number": 71
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "autodj-enabled",
@@ -1220,7 +1342,11 @@
     "channel": 1,
     "number": 72
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "library-djcjv-movefocus",
@@ -1231,7 +1357,12 @@
     "channel": 1,
     "number": 79
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "master-crossfader",
@@ -1251,7 +1382,13 @@
     "type": "cc",
     "channel": 1,
     "number": 78
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-volume",
@@ -1323,7 +1460,13 @@
     "type": "cc",
     "channel": 1,
     "number": 79
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel1-djcjv-filter",
@@ -1333,7 +1476,13 @@
     "type": "cc",
     "channel": 1,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-rate",
@@ -1381,7 +1530,13 @@
     "type": "cc",
     "channel": 1,
     "number": 64
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djcjv-beatjumpsize",
@@ -1391,7 +1546,13 @@
     "type": "cc",
     "channel": 1,
     "number": 68
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-djcjv-beatjumpmove",
@@ -1401,7 +1562,13 @@
     "type": "cc",
     "channel": 1,
     "number": 74
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-beats-translate-curpos",
@@ -1412,7 +1579,11 @@
     "channel": 1,
     "number": 82
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "effectrack1-effectunit1-effect1-meta",
@@ -1422,7 +1593,13 @@
     "type": "cc",
     "channel": 1,
     "number": 71
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit1-effect2-meta",
@@ -1432,7 +1609,13 @@
     "type": "cc",
     "channel": 1,
     "number": 72
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit1-effect3-meta",
@@ -1442,7 +1625,13 @@
     "type": "cc",
     "channel": 1,
     "number": 73
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit1-djcjv-mixlevel",
@@ -1452,7 +1641,13 @@
     "type": "cc",
     "channel": 1,
     "number": 70
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-volume",
@@ -1524,7 +1719,13 @@
     "type": "cc",
     "channel": 2,
     "number": 79
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel2-djcjv-filter",
@@ -1534,7 +1735,13 @@
     "type": "cc",
     "channel": 2,
     "number": 15
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-rate",
@@ -1582,7 +1789,11 @@
     "type": "cc",
     "channel": 2,
     "number": 64
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djcjv-beatjumpsize",
@@ -1592,7 +1803,13 @@
     "type": "cc",
     "channel": 2,
     "number": 68
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-djcjv-beatjumpmove",
@@ -1602,7 +1819,13 @@
     "type": "cc",
     "channel": 2,
     "number": 74
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-beats-translate-curpos",
@@ -1613,7 +1836,12 @@
     "channel": 2,
     "number": 82
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "effectrack1-effectunit2-effect1-meta",
@@ -1623,7 +1851,13 @@
     "type": "cc",
     "channel": 2,
     "number": 71
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-effect2-meta",
@@ -1633,7 +1867,11 @@
     "type": "cc",
     "channel": 2,
     "number": 72
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-effect3-meta",
@@ -1643,7 +1881,11 @@
     "type": "cc",
     "channel": 2,
     "number": 73
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-djcjv-mixlevel",
@@ -1653,7 +1895,13 @@
     "type": "cc",
     "channel": 2,
     "number": 70
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   }
  ]
 }

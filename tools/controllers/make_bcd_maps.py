@@ -154,8 +154,9 @@ def bcd(model):
         "id": f"behringer-{model.lower()}",
         "name": f"Behringer {model}",
         "manufacturer": "Behringer", "model": model, "kind": "controller",
-        "match": {"port_patterns": [model.lower(),
-                                    f"bcd {model[3:]}"],
+        # Manual variant stays selectable by hand; automatic
+        # recognition lands on the full Reborn patch below.
+        "match": {"port_patterns": [f"{model.lower()} manual"],
                   # BCD3000 1397:00bf (Windows driver hardware id),
                   # BCD2000 1397:00bd (Linux kernel snd-bcd2000).
                   "usb": [{"vid": "0x1397",
@@ -177,7 +178,7 @@ def bcd(model):
     }
 
 
-def bcd_reborn():
+def bcd_reborn(model="BCD3000"):
     """The ideal BCD3000 layout for the Reborn (Elton, 11/12 22:59):
     left side = instance A, right side = instance B, as on the
     Live PA screen. Messages from the manual table; the layout is
@@ -195,10 +196,12 @@ def bcd_reborn():
     #            search-, search+, set cue, reloop, set loop,
     #            hotcue base) and the LED CCs (play, cue, sync,
     #            scratch, set loop, hotcue).
+    play = {"a": 18, "b": 26} if model == "BCD3000" else {"a": 19, "b": 27}
+    cue = {"a": 19, "b": 27} if model == "BCD3000" else {"a": 18, "b": 26}
     sides = {
-        "a": (0, 3, 6, 11, 19, 18, 19, 16, 17, 2, 3, 0, 1, 4, 5, 15,
+        "a": (0, 3, 6, 11, 19, play["a"], cue["a"], 16, 17, 2, 3, 0, 1, 4, 5, 15,
               12, (18, 17, 20, 19, 21, 24)),
-        "b": (2, 7, 10, 12, 18, 26, 27, 24, 25, 8, 9, 6, 7, 10, 11,
+        "b": (2, 7, 10, 12, 18, play["b"], cue["b"], 24, 25, 8, 9, 6, 7, 10, 11,
               23, 20, (10, 9, 12, 11, 13, 16)),
     }
     for side, (vol, eq, gain, pitch, jog, play, cue, sync, scratch,
@@ -327,31 +330,46 @@ def bcd_reborn():
                 f"HOTCUE {i + 1} {S} (pattern {i + 4})", hotcue + i,
                 {"function": "pattern.select", "instance": side,
                  "index": i + 3}, modifier="page2"))
-    # Center: the FX section drives the focused instrument's FX;
-    # page 2 turns the same knobs/buttons into macros.
-    for i in range(4):
+    # Center: FX section drives focused FX; page 2 completes the
+    # focused 303 row (tune/env/accent/waveform beside EQ decay/
+    # resonance/cutoff), instead of dead macros with no app system.
+    for i, param in enumerate(("tune", "env_mod", "accent", "waveform")):
         controls.append(knob(
             f"fx_data_{i + 1}", f"FX DATA {i + 1} (focused FX)",
             13 + i, {"function": "fx.data", "instance": "focused",
                      "instrument": "focused", "index": i}))
         controls.append(knob(
-            f"macro_{i + 1}_page2", f"FX DATA {i + 1} (macro {i + 1})",
-            13 + i, {"function": "macro", "instance": "focused",
-                     "index": i}, modifier="page2"))
+            f"fx_data_{i + 1}_page2",
+            f"FX DATA {i + 1} (focused 303 {param})",
+            13 + i, {"function": "instrument.param",
+                     "instance": "focused", "instrument": "focused",
+                     "param": param}, modifier="page2"))
     for i, (number, led) in enumerate(((31, 6), (32, 5), (33, 4))):
         controls.append(button(
             f"fx_toggle_{i + 1}", f"FX BUTTON {i + 1} (focused FX)",
             number, {"function": "fx.toggle", "instance": "focused",
                      "instrument": "focused", "index": i}, led_cc=led))
         controls.append(button(
-            f"macro_toggle_{i + 1}_page2",
-            f"FX BUTTON {i + 1} (macro {i + 1} toggle)", number,
-            {"function": "macro", "instance": "focused", "index": i,
-             "param": "toggle"}, modifier="page2"))
+            f"fx_toggle_{i + 1}_page2",
+            f"FX BUTTON {i + 1} (focused FX {i + 4})", number,
+            {"function": "fx.toggle", "instance": "focused",
+             "instrument": "focused", "index": i + 3},
+            modifier="page2"))
     controls += [
-        knob("crossfader", "CROSSFADER (unbound: free for Learn)", 1,
-             takeover=False),
-        knob("phones_mix", "PHONES MIX (unbound)", 17, takeover=False),
+        knob("crossfader", "CROSSFADER (focused 303 env mod)", 1,
+             {"function": "instrument.param", "instance": "focused",
+              "instrument": "focused", "param": "env_mod"}),
+        knob("crossfader_page2", "CROSSFADER (focused delay send)", 1,
+             {"function": "mixer.channel", "instance": "focused",
+              "instrument": "focused", "param": "delay_send"},
+             modifier="page2"),
+        knob("phones_mix", "PHONES MIX (focused 303 accent)", 17,
+             {"function": "instrument.param", "instance": "focused",
+              "instrument": "focused", "param": "accent"}),
+        knob("phones_mix_page2", "PHONES MIX (focused reverb send)", 17,
+             {"function": "mixer.channel", "instance": "focused",
+              "instrument": "focused", "param": "reverb_send"},
+             modifier="page2"),
         button("key_page2", "KEY (hold: page 2)", 28,
                led_cc=25, sets_modifier="page2"),
         button("action_tap", "ACTION (tap tempo)", 34,
@@ -365,23 +383,26 @@ def bcd_reborn():
     ]
     return {
         "format": "reborn-controller-map", "version": 1,
-        "id": "behringer-bcd3000-reborn",
-        "name": "Behringer BCD3000 Reborn",
-        "manufacturer": "Behringer", "model": "BCD3000 Reborn",
+        "id": f"behringer-{model.lower()}-reborn",
+        "name": f"Behringer {model} Reborn",
+        "manufacturer": "Behringer", "model": f"{model} Reborn",
         "kind": "controller",
-        # Its own recognition name: the default BCD3000 port name
-        # stays with the manual-verified map (priority 10 there).
-        "match": {"port_patterns": ["bcd3000 reborn"],
-                  "usb": [{"vid": "0x1397", "pid": "0x00bf"}],
-                  "any_channel": True},
+        # Default recognition: plugging the BCD in must land on
+        # the full Reborn patch, not the 55-control manual map
+        # (still selectable by hand). Priority beats that map.
+        "match": {"port_patterns": [model.lower(), f"bcd {model[3:]}"],
+                  "usb": [{"vid": "0x1397",
+                           "pid": "0x00bf" if model == "BCD3000"
+                           else "0x00bd"}],
+                  "any_channel": True, "priority": 20},
         "source": {
-            "name": "Reborn 338 ideal BCD3000 layout (Elton, "
+            "name": f"Reborn 338 ideal {model} layout (Elton, "
                     "11/12 22:59) on the Behringer manual MIDI table",
             "url": "https://github.com/esaaraujo-lab/Reborn-338/tree/main/controllers",
             "license": "GPL-3.0-only (layout); manufacturer "
                        "documentation (mapping data)",
             "credit": "Layout by the Reborn 338 project; messages "
-                      "from the Behringer BCD3000 manual table",
+                      f"from the Behringer {model} manual table",
             "confidence": "verified",
         },
         "controls": controls,
@@ -430,10 +451,15 @@ def generic_pads():
         "midi": {"type": "note_range", "channel": 10, "low": 36, "high": 51},
         "target": {"function": "live_notes", "instrument": "909"},
     }]
-    for i in range(8):
+    for i, (inst, param) in enumerate((
+            ("303-1", "cutoff"), ("303-1", "resonance"),
+            ("303-1", "env_mod"), ("303-1", "decay"),
+            ("303-1", "accent"), ("303-1", "tune"),
+            ("303-2", "cutoff"), ("303-2", "resonance"))):
         controls.append(knob(
-            f"knob_{i + 1}", f"KNOB {i + 1}", 16 + i,
-            {"function": "fx.data", "index": i % 4}))
+            f"knob_{i + 1}", f"KNOB {i + 1} ({inst} {param})", 16 + i,
+            {"function": "instrument.param", "instrument": inst,
+             "param": param}))
     return {
         "format": "reborn-controller-map", "version": 1,
         "id": "generic-pads", "name": "Generic pad controller",
@@ -454,7 +480,8 @@ def generic_pads():
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for device_map in (bcd("BCD3000"), bcd("BCD2000"), bcd_reborn(),
+    for device_map in (bcd("BCD3000"), bcd("BCD2000"), bcd_reborn("BCD3000"),
+                       bcd_reborn("BCD2000"),
                        generic_keyboard(), generic_pads()):
         (out / f"{device_map['id']}.json").write_text(
             json.dumps(device_map, indent=1, ensure_ascii=False) + "\n")

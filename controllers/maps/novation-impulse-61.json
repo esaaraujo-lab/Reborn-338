@@ -34,7 +34,11 @@
     "channel": 1,
     "number": 112
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "transport-forward",
@@ -45,7 +49,11 @@
     "channel": 1,
     "number": 113
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "transport-stop",
@@ -192,7 +200,12 @@
     "channel": 1,
     "number": 46
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-7",
@@ -203,7 +216,12 @@
     "channel": 1,
     "number": 47
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-8",
@@ -214,7 +232,12 @@
     "channel": 1,
     "number": 48
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   }
   },
   {
    "id": "bus-gain-master",
@@ -319,7 +342,12 @@
     "channel": 1,
     "number": 26
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-pandirection-7",
@@ -330,7 +358,12 @@
     "channel": 1,
     "number": 27
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-pandirection-8",
@@ -341,7 +374,12 @@
     "channel": 1,
     "number": 28
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-mute-1",
@@ -352,7 +390,10 @@
     "channel": 1,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "route-mute-2",
@@ -363,7 +404,10 @@
     "channel": 1,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "route-mute-3",
@@ -374,7 +418,10 @@
     "channel": 1,
     "number": 53
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "route-mute-4",
@@ -385,7 +432,10 @@
     "channel": 1,
     "number": 54
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "route-mute-5",
@@ -396,7 +446,10 @@
     "channel": 1,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "route-mute-6",
@@ -407,7 +460,10 @@
     "channel": 1,
     "number": 56
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "route-mute-7",
@@ -418,7 +474,11 @@
     "channel": 1,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "route-mute-8",
@@ -429,7 +489,11 @@
     "channel": 1,
     "number": 58
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "bus-mute-master",
@@ -440,7 +504,11 @@
     "channel": 1,
     "number": 59
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "keys",

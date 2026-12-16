@@ -743,7 +743,7 @@ pub struct MapRuntime {
     /// Per control id: the last software value the caller reported
     /// (or the value the control last drove), and whether the
     /// physical control has crossed it since.
-    takeover: HashMap<String, (u8, bool)>,
+    takeover: HashMap<String, (u8, bool, Option<u8>)>,
     /// Modifier layers currently held/toggled on (the second page).
     modifiers: std::collections::HashSet<String>,
 }
@@ -770,33 +770,51 @@ impl MapRuntime {
     /// (after a load, a panel edit, automation): a takeover control
     /// must cross it again before it acts — no jump.
     pub fn set_software_value(&mut self, control: &str, value: u8) {
-        self.takeover.insert(control.to_string(), (value, false));
+        self.takeover.insert(control.to_string(), (value, false, None));
     }
 
-    fn takeover_passes(&mut self, control: &Control, value: u8) -> bool {
+    /// Scaled pickup, same as the compiled table: before crossing,
+    /// a physical delta moves the software proportionally instead
+    /// of leaving a parked knob silent.
+    fn takeover_value(&mut self, control: &Control, value: u8) -> Option<u8> {
         if !control.takeover {
-            return true;
+            return Some(value);
         }
         match self.takeover.get_mut(&control.id) {
-            // Nothing known yet: the first move defines the value.
             None => {
-                self.takeover.insert(control.id.clone(), (value, true));
-                true
+                self.takeover
+                    .insert(control.id.clone(), (value, true, Some(value)));
+                Some(value)
             }
-            Some((software, engaged)) => {
-                if *engaged {
-                    *software = value;
-                    true
-                } else if value == *software
-                    || (value < *software && *software - value <= 2)
-                    || (value > *software && value - *software <= 2)
-                {
+            Some((software, engaged, last)) => {
+                let crossed = value.abs_diff(*software) <= 2
+                    || last.is_some_and(|l| (l < *software) != (value < *software));
+                let previous = last.replace(value);
+                if *engaged || crossed {
                     *engaged = true;
                     *software = value;
-                    true
-                } else {
-                    false
+                    return Some(value);
                 }
+                let delta = i32::from(value) - i32::from(previous?);
+                if delta == 0 {
+                    return None;
+                }
+                let (room, physical) = if delta > 0 {
+                    (127 - i32::from(*software), 127 - i32::from(previous.unwrap()))
+                } else {
+                    (i32::from(*software), i32::from(previous.unwrap()))
+                };
+                if physical <= 0 {
+                    return None;
+                }
+                let effective = (i32::from(*software)
+                    + (delta * room + physical / 2) / physical)
+                    .clamp(0, 127) as u8;
+                if effective == *software {
+                    return None;
+                }
+                *software = effective;
+                Some(effective)
             }
         }
     }
@@ -972,11 +990,15 @@ impl MapRuntime {
                 ) if ch == channel => ActionKind::Absolute((value >> 7) as u8),
                 _ => continue,
             };
-            if let ActionKind::Absolute(value) = kind
-                && !self.takeover_passes(&control, value)
-            {
-                continue;
-            }
+            let kind = match kind {
+                ActionKind::Absolute(value) => {
+                    match self.takeover_value(&control, value) {
+                        Some(effective) => ActionKind::Absolute(effective),
+                        None => continue,
+                    }
+                }
+                other => other,
+            };
             out.push((
                 control.modifier.is_some(),
                 format!("{:?}", control.midi),
@@ -1121,7 +1143,7 @@ mod tests {
     }
 
     #[test]
-    fn soft_takeover_waits_for_the_crossing() {
+    fn scaled_takeover_moves_without_jumping() {
         let mut rt = MapRuntime::new(ControllerMap::from_json(MAP).unwrap());
         rt.set_software_value("cutoff", 64);
         let cc = |value| MidiMessage::ControlChange {
@@ -1129,12 +1151,14 @@ mod tests {
             number: 74,
             value,
         };
-        assert!(rt.feed(cc(10)).is_empty(), "far below: no jump");
-        assert!(rt.feed(cc(30)).is_empty());
+        assert!(rt.feed(cc(10)).is_empty(), "first position only");
+        assert_eq!(rt.feed(cc(30))[0].kind, ActionKind::Absolute(75));
         assert_eq!(rt.feed(cc(63)).len(), 1, "crossing engages");
         assert_eq!(rt.feed(cc(90)).len(), 1, "engaged: follows");
         rt.set_software_value("cutoff", 20);
-        assert!(rt.feed(cc(90)).is_empty(), "re-armed by the panel");
+        assert!(rt.feed(cc(90)).is_empty(), "first position after re-arm");
+        assert!(matches!(rt.feed(cc(80))[0].kind,
+                         ActionKind::Absolute(v) if v < 20));
     }
 
     #[test]

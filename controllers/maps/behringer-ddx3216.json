@@ -108,7 +108,12 @@
     "channel": 1,
     "number": 6
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-b7",
@@ -119,7 +124,12 @@
     "channel": 1,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b8",
@@ -130,7 +140,12 @@
     "channel": 1,
     "number": 8
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-gain-b9",
@@ -141,7 +156,12 @@
     "channel": 1,
     "number": 9
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-b10",
@@ -152,7 +172,12 @@
     "channel": 1,
     "number": 10
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-b11",
@@ -163,7 +188,12 @@
     "channel": 1,
     "number": 11
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   }
   },
   {
    "id": "route-gain-b12",
@@ -174,7 +204,12 @@
     "channel": 1,
     "number": 12
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-b13",
@@ -185,7 +220,12 @@
     "channel": 1,
     "number": 13
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b14",
@@ -196,7 +236,12 @@
     "channel": 1,
     "number": 14
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-gain-b15",
@@ -207,7 +252,12 @@
     "channel": 1,
     "number": 15
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-b16",
@@ -218,7 +268,12 @@
     "channel": 1,
     "number": 16
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-b17",
@@ -229,7 +284,12 @@
     "channel": 1,
     "number": 17
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   }
   },
   {
    "id": "route-gain-b18",
@@ -240,7 +300,10 @@
     "channel": 1,
     "number": 18
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "tempo.master"
+   }
   },
   {
    "id": "route-gain-b19",
@@ -251,7 +314,10 @@
     "channel": 1,
     "number": 19
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "shuffle"
+   }
   },
   {
    "id": "route-gain-b20",
@@ -262,7 +328,12 @@
     "channel": 1,
     "number": 20
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   }
   },
   {
    "id": "route-gain-b21",
@@ -273,7 +344,12 @@
     "channel": 1,
     "number": 21
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   }
   },
   {
    "id": "route-gain-b22",
@@ -284,7 +360,12 @@
     "channel": 1,
     "number": 22
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   }
   },
   {
    "id": "route-gain-b23",
@@ -295,7 +376,12 @@
     "channel": 1,
     "number": 23
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   }
   },
   {
    "id": "route-gain-b24",
@@ -306,7 +392,12 @@
     "channel": 1,
     "number": 24
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   }
   },
   {
    "id": "route-gain-b25",
@@ -317,7 +408,12 @@
     "channel": 1,
     "number": 25
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "delay_send"
+   }
   },
   {
    "id": "route-gain-b26",
@@ -328,7 +424,12 @@
     "channel": 1,
     "number": 26
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "delay_send"
+   }
   },
   {
    "id": "route-gain-b27",
@@ -339,7 +440,12 @@
     "channel": 1,
     "number": 27
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "delay_send"
+   }
   },
   {
    "id": "route-gain-b28",
@@ -350,7 +456,12 @@
     "channel": 1,
     "number": 28
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "delay_send"
+   }
   },
   {
    "id": "route-gain-b29",
@@ -361,7 +472,12 @@
     "channel": 1,
     "number": 29
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "delay_send"
+   }
   },
   {
    "id": "route-gain-b30",
@@ -372,7 +488,12 @@
     "channel": 1,
     "number": 30
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "distortion"
+   }
   },
   {
    "id": "route-gain-b31",
@@ -383,7 +504,12 @@
     "channel": 1,
     "number": 31
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "distortion"
+   }
   },
   {
    "id": "route-gain-b32",
@@ -394,7 +520,12 @@
     "channel": 1,
     "number": 32
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "distortion"
+   }
   },
   {
    "id": "route-gain-b33",
@@ -405,7 +536,12 @@
     "channel": 1,
     "number": 33
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "distortion"
+   }
   },
   {
    "id": "route-gain-b34",
@@ -416,7 +552,12 @@
     "channel": 1,
     "number": 34
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "reverb_send"
+   }
   },
   {
    "id": "route-gain-b35",
@@ -427,7 +568,12 @@
     "channel": 1,
     "number": 35
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "reverb_send"
+   }
   },
   {
    "id": "route-gain-b36",
@@ -438,7 +584,12 @@
     "channel": 1,
     "number": 36
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "reverb_send"
+   }
   },
   {
    "id": "route-gain-b37",
@@ -449,7 +600,12 @@
     "channel": 1,
     "number": 37
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_level"
+   }
   },
   {
    "id": "route-gain-b38",
@@ -460,7 +616,12 @@
     "channel": 1,
     "number": 38
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-b39",
@@ -471,7 +632,12 @@
     "channel": 1,
     "number": 39
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_snappy"
+   }
   },
   {
    "id": "route-gain-b40",
@@ -482,7 +648,12 @@
     "channel": 1,
     "number": 40
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cy_level"
+   }
   },
   {
    "id": "route-gain-b41",
@@ -493,7 +664,12 @@
     "channel": 1,
     "number": 41
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cp_level"
+   }
   },
   {
    "id": "route-gain-b42",
@@ -504,7 +680,12 @@
     "channel": 1,
     "number": 42
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "cb_level"
+   }
   },
   {
    "id": "route-gain-b43",
@@ -515,7 +696,12 @@
     "channel": 1,
     "number": 43
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "sd_level"
+   }
   },
   {
    "id": "route-gain-b44",
@@ -526,7 +712,12 @@
     "channel": 1,
     "number": 44
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-b45",
@@ -537,7 +728,12 @@
     "channel": 1,
     "number": 45
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "sd_snappy"
+   }
   },
   {
    "id": "route-gain-b46",
@@ -548,7 +744,12 @@
     "channel": 1,
     "number": 46
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "bd_tune"
+   }
   },
   {
    "id": "route-gain-b47",
@@ -559,7 +760,12 @@
     "channel": 1,
     "number": 47
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "sd_tone"
+   }
   },
   {
    "id": "route-gain-b48",
@@ -570,7 +776,12 @@
     "channel": 1,
     "number": 48
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "oh_decay"
+   }
   },
   {
    "id": "route-gain-b33-2",
@@ -581,7 +792,12 @@
     "channel": 1,
     "number": 49
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "distortion"
+   }
   },
   {
    "id": "route-gain-b34-2",
@@ -592,7 +808,12 @@
     "channel": 1,
     "number": 50
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "reverb_send"
+   }
   },
   {
    "id": "route-gain-b35-2",
@@ -603,7 +824,12 @@
     "channel": 1,
     "number": 51
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "reverb_send"
+   }
   },
   {
    "id": "route-gain-b36-2",
@@ -614,7 +840,12 @@
     "channel": 1,
     "number": 52
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_level"
+   }
   },
   {
    "id": "route-gain-b37-2",
@@ -625,7 +856,12 @@
     "channel": 1,
     "number": 53
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "oh_level"
+   }
   },
   {
    "id": "route-gain-b38-2",
@@ -636,7 +872,12 @@
     "channel": 1,
     "number": 54
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_decay"
+   }
   },
   {
    "id": "route-gain-b39-2",
@@ -647,7 +888,12 @@
     "channel": 1,
     "number": 55
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_tone"
+   }
   },
   {
    "id": "route-gain-b40-2",
@@ -658,7 +904,12 @@
     "channel": 1,
     "number": 56
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "ch_level"
+   }
   },
   {
    "id": "route-gain-b41-2",
@@ -669,7 +920,12 @@
     "channel": 1,
     "number": 57
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "rs_level"
+   }
   },
   {
    "id": "route-gain-b42-2",
@@ -680,7 +936,12 @@
     "channel": 1,
     "number": 58
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "bd_level"
+   }
   },
   {
    "id": "route-gain-b43-2",
@@ -691,7 +952,12 @@
     "channel": 1,
     "number": 59
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "hh_level"
+   }
   },
   {
    "id": "route-gain-b44-2",
@@ -702,7 +968,12 @@
     "channel": 1,
     "number": 60
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "909",
+    "param": "bd_decay"
+   }
   },
   {
    "id": "bus-gain-master",

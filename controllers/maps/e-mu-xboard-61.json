@@ -29,7 +29,10 @@
     "channel": 1,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "next-bank",
@@ -40,7 +43,10 @@
     "channel": 1,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "bus-gain-master",
@@ -129,7 +135,12 @@
     "channel": 1,
     "number": 25
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-b7",
@@ -140,7 +151,12 @@
     "channel": 1,
     "number": 26
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b8",
@@ -151,7 +167,12 @@
     "channel": 1,
     "number": 27
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-gain-b9",
@@ -162,7 +183,12 @@
     "channel": 1,
     "number": 28
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-b10",
@@ -173,7 +199,12 @@
     "channel": 1,
     "number": 31
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-b11",
@@ -184,7 +215,12 @@
     "channel": 1,
     "number": 32
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   }
   },
   {
    "id": "route-gain-b12",
@@ -195,7 +231,12 @@
     "channel": 1,
     "number": 33
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-b13",
@@ -206,7 +247,12 @@
     "channel": 1,
     "number": 34
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b14",
@@ -217,7 +263,12 @@
     "channel": 1,
     "number": 35
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-gain-b15",
@@ -228,7 +279,12 @@
     "channel": 1,
     "number": 36
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-b16",
@@ -239,7 +295,12 @@
     "channel": 1,
     "number": 37
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-b17",
@@ -250,7 +311,12 @@
     "channel": 1,
     "number": 38
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   }
   },
   {
    "id": "rec-disable",
@@ -261,7 +327,10 @@
     "channel": 1,
     "number": 32
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "rec-enable",
@@ -328,7 +397,10 @@
     "channel": 1,
     "number": 37
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "transport-forward",
@@ -339,7 +411,10 @@
     "channel": 1,
     "number": 39
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "keys",

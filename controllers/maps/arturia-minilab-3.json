@@ -76,8 +76,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
    }
   },
   {

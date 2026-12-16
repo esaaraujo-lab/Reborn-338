@@ -244,11 +244,33 @@ impl CompiledMap {
                 continue;
             };
             match e.software {
-                None | Some((_, false)) => {
+                None => {
                     e.software = Some((value, false));
                     e.prev_software = Some(value);
                     e.refreshed_sent = None;
                     e.glide = None;
+                }
+                Some((estimate, false)) => {
+                    // Scaled pickup is already moving the software
+                    // toward `sent`; a snapshot inside that glide
+                    // (or settled on it) is our own movement, not
+                    // a panel edit. Anything else is the truth and
+                    // re-seeds the estimate.
+                    let own_glide = e.sent.is_some_and(|sent| {
+                        sent.abs_diff(value) <= 4
+                            || e.glide
+                                .is_some_and(|(lo, hi)| (lo..=hi).contains(&value))
+                                && e.prev_software.is_some_and(|prev| {
+                                    sent.abs_diff(value) <= sent.abs_diff(prev)
+                                })
+                    });
+                    if !own_glide && value != estimate {
+                        e.software = Some((value, false));
+                        e.sent = None;
+                        e.glide = None;
+                        e.refreshed_sent = None;
+                    }
+                    e.prev_software = Some(value);
                 }
                 Some((_, true)) => {
                     let Some(sent) = e.sent else {
@@ -283,9 +305,15 @@ impl CompiledMap {
         }
     }
 
-    fn takeover_passes(entry: &mut Entry, value: u8) -> bool {
+    /// The effective value a takeover knob may send. Before the
+    /// physical knob reaches the software value this is a scaled
+    /// pickup, not silence: each physical delta moves the software
+    /// by the proportion of the remaining ranges, so a parked 303
+    /// knob answers at once in the right direction, never jumps,
+    /// and converges exactly when the knob crosses the software.
+    fn takeover_value(entry: &mut Entry, value: u8) -> Option<u8> {
         if !entry.takeover {
-            return true;
+            return Some(value);
         }
         match entry.software {
             None => {
@@ -295,42 +323,59 @@ impl CompiledMap {
                 entry.glide = Some((value, value));
                 entry.prev_software = Some(value);
                 entry.refreshed_sent = Some(value);
-                true
+                Some(value)
             }
             Some((software, true)) => {
                 entry.software = Some((value, true));
                 entry.sent = Some(value);
                 entry.last_physical = Some(value);
-                // The glide hull grows with every value the knob
-                // sends while engaged: the smoothed software may
-                // legitimately sit anywhere inside it.
                 entry.glide = Some(match entry.glide {
                     Some((lo, hi)) => (lo.min(value), hi.max(value)),
                     None => (software.min(value), software.max(value)),
                 });
-                true
+                Some(value)
             }
             Some((software, false)) => {
-                // Crossing, not just proximity: a jump over the
-                // software value engages too (the plugin Learn's
-                // pickup), as does landing within the window.
-                let crossed = value == software
-                    || (value < software && software - value <= 2)
-                    || (value > software && value - software <= 2)
+                let crossed = value.abs_diff(software) <= 2
                     || entry
                         .last_physical
                         .is_some_and(|last| (last < software) != (value < software));
-                entry.last_physical = Some(value);
+                let last = entry.last_physical.replace(value);
                 if crossed {
                     entry.software = Some((value, true));
                     entry.sent = Some(value);
                     entry.glide = Some((software.min(value), software.max(value)));
                     entry.prev_software = Some(software);
                     entry.refreshed_sent = Some(value);
-                    true
-                } else {
-                    false
+                    return Some(value);
                 }
+                let last = last?;
+                let delta = i32::from(value) - i32::from(last);
+                if delta == 0 {
+                    return None;
+                }
+                let (software_room, physical_room) = if delta > 0 {
+                    (127 - i32::from(software), 127 - i32::from(last))
+                } else {
+                    (i32::from(software), i32::from(last))
+                };
+                if physical_room <= 0 {
+                    return None;
+                }
+                let moved = (delta * software_room + physical_room / 2) / physical_room;
+                let effective = (i32::from(software) + moved).clamp(0, 127) as u8;
+                if effective == software {
+                    return None;
+                }
+                entry.software = Some((effective, false));
+                entry.sent = Some(effective);
+                entry.glide = Some(match entry.glide {
+                    Some((lo, hi)) => (lo.min(effective), hi.max(effective)),
+                    None => (software.min(effective), software.max(effective)),
+                });
+                entry.prev_software = Some(software);
+                entry.refreshed_sent = Some(effective);
+                Some(effective)
             }
         }
     }
@@ -445,11 +490,15 @@ impl CompiledMap {
             // through to Learn/Standard would jump the parameter
             // the pickup exists to protect.
             claimed = true;
-            if let ActionKind::Absolute(value) = kind
-                && !Self::takeover_passes(&mut self.entries[i], value)
-            {
-                continue;
-            }
+            let kind = match kind {
+                ActionKind::Absolute(value) => {
+                    match Self::takeover_value(&mut self.entries[i], value) {
+                        Some(effective) => ActionKind::Absolute(effective),
+                        None => continue,
+                    }
+                }
+                other => other,
+            };
             out[n] = RtAction {
                 entry: i as u16,
                 kind,
@@ -673,12 +722,12 @@ mod tests {
             &mut out,
         );
         rt.set_software_value(0, 64);
-        assert_eq!(rt.feed(cc(10), &mut out), 0);
+        assert_eq!(rt.feed(cc(10), &mut out), 0, "first position only");
         assert_eq!(rt.feed(cc(90), &mut out), 1, "jump over engages");
     }
 
     #[test]
-    fn seeded_pickup_holds_until_crossing_and_rearms_on_panel_edit() {
+    fn scaled_pickup_moves_without_jumping_and_rearms_on_panel_edit() {
         let map = ControllerMap::from_json(MAP).unwrap();
         let mut rt = CompiledMap::compile(&map);
         let mut out = [RtAction::default(); MAX_ACTIONS];
@@ -688,18 +737,21 @@ mod tests {
             value,
         };
         // Map loaded with the software cutoff at 64, knob parked
-        // at 10: moving it a little must not jump the parameter,
-        // and the message is claimed (no Standard fall-through).
+        // at 10: the first message only establishes its position;
+        // moving it then moves the cutoff proportionally from 64,
+        // never jumping to the physical 30.
         rt.seed_software(|_| Some(64));
         assert_eq!(rt.feed(cc(10), &mut out), 0);
-        assert!(rt.last_consumed(), "claimed while pickup waits");
-        assert_eq!(rt.feed(cc(30), &mut out), 0);
+        assert!(rt.last_consumed(), "claimed while pickup scales");
+        assert_eq!(rt.feed(cc(30), &mut out), 1);
+        assert_eq!(out[0].kind, ActionKind::Absolute(75));
         assert_eq!(rt.feed(cc(63), &mut out), 1, "crossing engages");
         assert_eq!(rt.feed(cc(90), &mut out), 1, "engaged follows");
         // Panel edit moves the software to 20: refresh re-arms,
         // the knob at 90 must come back down across 20.
         rt.refresh_software(|_| Some(20));
-        assert_eq!(rt.feed(cc(80), &mut out), 0);
+        assert_eq!(rt.feed(cc(80), &mut out), 1, "scaled move, no jump");
+        assert!(matches!(out[0].kind, ActionKind::Absolute(v) if v < 20));
         assert!(rt.last_consumed());
         assert_eq!(rt.feed(cc(21), &mut out), 1, "crossing back engages");
         // A refresh that agrees with what the knob sent (within
@@ -759,7 +811,8 @@ mod tests {
         // Panel edit pulls the software away with the knob still:
         // inside the glide hull, but moving away from `sent`.
         rt.refresh_software(|_| Some(60));
-        assert_eq!(rt.feed(cc(95), &mut out), 0, "re-armed by the panel edit");
+        assert_eq!(rt.feed(cc(95), &mut out), 1, "scaled after panel edit");
+        assert!(matches!(out[0].kind, ActionKind::Absolute(v) if v < 60));
         assert!(rt.last_consumed());
         assert_eq!(rt.feed(cc(61), &mut out), 1, "crossing back engages");
         // Automation overshooting past the knob is outside the
@@ -767,6 +820,7 @@ mod tests {
         assert_eq!(rt.feed(cc(90), &mut out), 1);
         rt.refresh_software(|_| Some(75)); // glide
         rt.refresh_software(|_| Some(120)); // automation past the knob
-        assert_eq!(rt.feed(cc(95), &mut out), 0, "overshoot re-arms");
+        assert_eq!(rt.feed(cc(95), &mut out), 1, "scaled after overshoot");
+        assert!(matches!(out[0].kind, ActionKind::Absolute(v) if v > 120));
     }
 }

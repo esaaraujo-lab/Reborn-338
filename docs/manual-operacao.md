@@ -100,7 +100,7 @@ instância master, dispositivos), sem duplicar o painel. Sem modo DJ. No celular
 foco numa instância, troca A/B grande, pinch/drag, double-tap foca instrumento.
 Web `/live/` toca as duas, sem MIDI. No painel MIDI, abaixo do scanner de
 dispositivos conectados, a **Biblioteca de controladoras** lista todos os
-mapas do índice no GitHub (205; jsDelivr primeiro, raw de reserva, retry e
+mapas do índice no GitHub (206; jsDelivr primeiro, raw de reserva, retry e
 cache em disco para offline) com busca por nome/fabricante/modelo e, em cada
 linha, nome, nº de controles, confiança (verificado/comunidade/não
 verificado), licença e crédito — a mesma lista e o mesmo carregamento da
@@ -171,10 +171,14 @@ Transpose segurando nota no canal da seção 303 (±24, latch opcional).
 CCs de seção + aliases (71 resonance, 74 cutoff, 75 decay, 7 level, 10 pan),
 canal remoto com Standard Mapping completo. Pitch bend, mod/aftertouch
 atribuíveis, sustain segura gate. MIDI Learn com soft takeover, persistente,
-precedência Learn > mapa > Standard. Biblioteca de **205 controladoras**:
+precedência Learn > mapa > Standard. Biblioteca de **206 controladoras**:
 standalone/Live reconhecem e baixam o mapa (SHA-256, cache offline); no plugin
 a seleção é manual (VST3 não revela o dispositivo) e o mapa vai embutido no
 estado. Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
+Teclados/pads/superfícies ganham o melhor patch Reborn (fileiras completas
+das duas 303 primeiro); BCD3000/BCD2000 reconhecem direto no patch Reborn
+completo (94 controles). Knob absoluto fora da posição do software usa
+pickup escalonado: move na hora, proporcional, sem salto, e converge ao cruzar.
 
 Downloads da coleção (música, mod, kit, preset) vão pelo CDN
 jsDelivr primeiro, com o raw do GitHub de reserva, duas tentativas em cada

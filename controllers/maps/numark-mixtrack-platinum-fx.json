@@ -28,7 +28,10 @@
     "channel": 1,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-playbutton-input",
@@ -39,7 +42,12 @@
     "channel": 2,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-playbutton-input",
@@ -72,7 +80,11 @@
     "channel": 5,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-modebuttonpress",
@@ -83,7 +95,12 @@
     "channel": 6,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 21
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-modebuttonpress",
@@ -116,7 +133,12 @@
     "channel": 9,
     "number": 0
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-playbutton-input-2",
@@ -239,7 +261,13 @@
     "type": "cc",
     "channel": 16,
     "number": 1
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "sd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-cuebutton-input",
@@ -294,7 +322,12 @@
     "channel": 9,
     "number": 1
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-cuebutton-input-2",
@@ -404,7 +437,11 @@
     "channel": 5,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-modebuttonpress-3",
@@ -415,7 +452,12 @@
     "channel": 6,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 22
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-modebuttonpress-3",
@@ -448,7 +490,12 @@
     "channel": 9,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-loadbutton-input",
@@ -459,7 +506,10 @@
     "channel": 16,
     "number": 2
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next"
+   }
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-syncbutton-input-2",
@@ -624,7 +674,12 @@
     "channel": 10,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-loadbutton-input",
@@ -711,7 +766,13 @@
     "type": "cc",
     "channel": 9,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-mixtrackplatinumfx-effect-1-enableswitch",
@@ -721,7 +782,13 @@
     "type": "cc",
     "channel": 10,
     "number": 3
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-playbuttonbeatgrid",
@@ -732,7 +799,10 @@
     "channel": 1,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-playbuttonbeatgrid",
@@ -743,7 +813,12 @@
     "channel": 2,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "on"
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-playbuttonbeatgrid",
@@ -776,7 +851,10 @@
     "channel": 10,
     "number": 4
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "live_transpose_latch"
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-loadbutton-input",
@@ -863,7 +941,13 @@
     "type": "cc",
     "channel": 9,
     "number": 4
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-mixtrackplatinumfx-effect-1-drywetknob-input",
@@ -928,7 +1012,10 @@
     "channel": 10,
     "number": 5
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev"
+   }
   },
   {
    "id": "channel4-mixtrackplatinumfx-deck-3-loadbutton-input",
@@ -1015,7 +1102,13 @@
     "type": "cc",
     "channel": 9,
     "number": 5
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "effectrack1-effectunit2-mixtrackplatinumfx-effect-1-effectparam-input",
@@ -1087,7 +1180,10 @@
     "channel": 1,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-wheeltouch",
@@ -1098,7 +1194,12 @@
     "channel": 2,
     "number": 6
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-wheeltouch",
@@ -1141,7 +1242,13 @@
     "type": "cc",
     "channel": 1,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixtrackplatinumfx-wheelturn",
@@ -1151,7 +1258,13 @@
     "type": "cc",
     "channel": 2,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-mixtrackplatinumfx-wheelturn",
@@ -1161,7 +1274,13 @@
     "type": "cc",
     "channel": 3,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-mixtrackplatinumfx-wheelturn",
@@ -1171,7 +1290,13 @@
     "type": "cc",
     "channel": 4,
     "number": 6
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-scratchtoggle-input",
@@ -1226,7 +1351,11 @@
     "channel": 5,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-modebuttonpress-5",
@@ -1237,7 +1366,12 @@
     "channel": 6,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 23
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-modebuttonpress-5",
@@ -1380,7 +1514,10 @@
     "channel": 1,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deckswitch",
@@ -1391,7 +1528,12 @@
     "channel": 2,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "on"
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deckswitch",
@@ -1488,7 +1630,12 @@
     "channel": 9,
     "number": 9
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-tap-input",
@@ -1531,7 +1678,13 @@
     "type": "cc",
     "channel": 1,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-pitch-inputmsb",
@@ -1541,7 +1694,13 @@
     "type": "cc",
     "channel": 2,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-pitch-inputmsb",
@@ -1551,7 +1710,13 @@
     "type": "cc",
     "channel": 3,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-mixtrackplatinumfx-deck-3-pitch-inputmsb",
@@ -1561,7 +1726,13 @@
     "type": "cc",
     "channel": 4,
     "number": 9
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-pitchbendup-input",
@@ -1572,7 +1743,10 @@
     "channel": 1,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-pitchbendup-input",
@@ -1583,7 +1757,12 @@
     "channel": 2,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 16
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-pitchbendup-input",
@@ -1616,7 +1795,11 @@
     "channel": 5,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-modebuttonpress-7",
@@ -1627,7 +1810,12 @@
     "channel": 6,
     "number": 11
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 24
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-modebuttonpress-7",
@@ -1748,7 +1936,10 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-pitchbenddown-input",
@@ -1759,7 +1950,12 @@
     "channel": 2,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 17
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-pitchbenddown-input",
@@ -1846,7 +2042,11 @@
     "channel": 5,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-modebuttonpress-9",
@@ -1857,7 +2057,12 @@
     "channel": 6,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 25
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-modebuttonpress-9",
@@ -1944,7 +2149,12 @@
     "channel": 5,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-modebuttonpress-11",
@@ -1955,7 +2165,12 @@
     "channel": 6,
     "number": 15
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 26
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-modebuttonpress-11",
@@ -2032,7 +2247,12 @@
     "channel": 5,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress",
@@ -2043,7 +2263,12 @@
     "channel": 6,
     "number": 20
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 27
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-padpress",
@@ -2120,7 +2345,12 @@
     "channel": 5,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-3",
@@ -2131,7 +2361,12 @@
     "channel": 6,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 28
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-padpress-3",
@@ -2208,7 +2443,12 @@
     "channel": 5,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-5",
@@ -2219,7 +2459,12 @@
     "channel": 6,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 29
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-padpress-5",
@@ -2295,7 +2540,13 @@
     "type": "cc",
     "channel": 1,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-gain-input",
@@ -2305,7 +2556,13 @@
     "type": "cc",
     "channel": 2,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-gain-input",
@@ -2315,7 +2572,13 @@
     "type": "cc",
     "channel": 3,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-mixtrackplatinumfx-deck-3-gain-input",
@@ -2325,7 +2588,13 @@
     "type": "cc",
     "channel": 4,
     "number": 22
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-padsection-padpress-7",
@@ -2336,7 +2605,12 @@
     "channel": 5,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-7",
@@ -2347,7 +2621,12 @@
     "channel": 6,
     "number": 23
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 30
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-padpress-7",
@@ -2423,7 +2702,13 @@
     "type": "cc",
     "channel": 1,
     "number": 23
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-mixtrackplatinumfx-deck-1-treble-input",
@@ -2433,7 +2718,13 @@
     "type": "cc",
     "channel": 2,
     "number": 23
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel3-effect1-mixtrackplatinumfx-deck-2-treble-input",
@@ -2443,7 +2734,11 @@
     "type": "cc",
     "channel": 3,
     "number": 23
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel4-effect1-mixtrackplatinumfx-deck-3-treble-input",
@@ -2453,7 +2748,13 @@
     "type": "cc",
     "channel": 4,
     "number": 23
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-padsection-padpress-9",
@@ -2464,7 +2765,12 @@
     "channel": 5,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-9",
@@ -2475,7 +2781,12 @@
     "channel": 6,
     "number": 24
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 31
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-padsection-padpress-9",
@@ -2551,7 +2862,13 @@
     "type": "cc",
     "channel": 1,
     "number": 24
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-mixtrackplatinumfx-deck-1-mid-input",
@@ -2561,7 +2878,13 @@
     "type": "cc",
     "channel": 2,
     "number": 24
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel3-effect1-mixtrackplatinumfx-deck-2-mid-input",
@@ -2571,7 +2894,11 @@
     "type": "cc",
     "channel": 3,
     "number": 24
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel4-effect1-mixtrackplatinumfx-deck-3-mid-input",
@@ -2581,7 +2908,13 @@
     "type": "cc",
     "channel": 4,
     "number": 24
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-padsection-padpress-11",
@@ -2592,7 +2925,12 @@
     "channel": 5,
     "number": 25
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-11",
@@ -2679,7 +3017,13 @@
     "type": "cc",
     "channel": 1,
     "number": 25
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel2-effect1-mixtrackplatinumfx-deck-1-bass-input",
@@ -2689,7 +3033,13 @@
     "type": "cc",
     "channel": 2,
     "number": 25
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel3-effect1-mixtrackplatinumfx-deck-2-bass-input",
@@ -2699,7 +3049,13 @@
     "type": "cc",
     "channel": 3,
     "number": 25
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "equalizerrack1-channel4-effect1-mixtrackplatinumfx-deck-3-bass-input",
@@ -2709,7 +3065,13 @@
     "type": "cc",
     "channel": 4,
     "number": 25
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-padsection-padpress-13",
@@ -2720,7 +3082,12 @@
     "channel": 5,
     "number": 26
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-13",
@@ -2807,7 +3174,13 @@
     "type": "cc",
     "channel": 1,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel2-mixtrackplatinumfx-deck-1-filter-input",
@@ -2817,7 +3190,11 @@
     "type": "cc",
     "channel": 2,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel3-mixtrackplatinumfx-deck-2-filter-input",
@@ -2827,7 +3204,13 @@
     "type": "cc",
     "channel": 3,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "quickeffectrack1-channel4-mixtrackplatinumfx-deck-3-filter-input",
@@ -2837,7 +3220,13 @@
     "type": "cc",
     "channel": 4,
     "number": 26
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-pflbutton-input",
@@ -2848,7 +3237,10 @@
     "channel": 1,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-pflbutton-input",
@@ -2859,7 +3251,12 @@
     "channel": 2,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 18
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-pflbutton-input",
@@ -2892,7 +3289,12 @@
     "channel": 5,
     "number": 27
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-15",
@@ -3024,7 +3426,12 @@
     "channel": 5,
     "number": 28
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-17",
@@ -3111,7 +3518,13 @@
     "type": "cc",
     "channel": 1,
     "number": 28
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-volume-input",
@@ -3121,7 +3534,13 @@
     "type": "cc",
     "channel": 2,
     "number": 28
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-volume-input",
@@ -3131,7 +3550,13 @@
     "type": "cc",
     "channel": 3,
     "number": 28
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-mixtrackplatinumfx-deck-3-volume-input",
@@ -3141,7 +3566,13 @@
     "type": "cc",
     "channel": 4,
     "number": 28
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-padsection-padpress-19",
@@ -3152,7 +3583,12 @@
     "channel": 5,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-19",
@@ -3240,7 +3676,12 @@
     "channel": 5,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-21",
@@ -3328,7 +3769,12 @@
     "channel": 5,
     "number": 31
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-23",
@@ -3460,7 +3906,12 @@
     "channel": 5,
     "number": 32
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-25",
@@ -3592,7 +4043,12 @@
     "channel": 5,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-27",
@@ -3680,7 +4136,12 @@
     "channel": 5,
     "number": 34
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-29",
@@ -3768,7 +4229,11 @@
     "channel": 5,
     "number": 35
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-padsection-padpress-31",
@@ -3855,7 +4320,13 @@
     "type": "cc",
     "channel": 15,
     "number": 35
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "808",
+    "param": "bd_level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-pitch-inputlsb",
@@ -3865,7 +4336,13 @@
     "type": "cc",
     "channel": 1,
     "number": 41
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-pitch-inputlsb",
@@ -3875,7 +4352,13 @@
     "type": "cc",
     "channel": 2,
     "number": 41
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "delay_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-pitch-inputlsb",
@@ -3885,7 +4368,13 @@
     "type": "cc",
     "channel": 3,
     "number": 41
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "distortion"
+   },
+   "takeover": true
   },
   {
    "id": "channel4-mixtrackplatinumfx-deck-3-pitch-inputlsb",
@@ -3895,7 +4384,13 @@
     "type": "cc",
     "channel": 4,
     "number": 41
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "reverb_send"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-mixtrackplatinumfx-deck-0-pitchbendup-input-3",
@@ -3906,7 +4401,10 @@
     "channel": 1,
     "number": 43
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-pitchbendup-input-3",
@@ -3917,7 +4415,12 @@
     "channel": 2,
     "number": 43
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 19
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-pitchbendup-input-3",
@@ -3994,7 +4497,10 @@
     "channel": 1,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-pitchbenddown-input-3",
@@ -4005,7 +4511,12 @@
     "channel": 2,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 20
+   }
   },
   {
    "id": "channel3-mixtrackplatinumfx-deck-2-pitchbenddown-input-3",
@@ -4082,7 +4593,11 @@
     "channel": 5,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-loophalf-input",
@@ -4170,7 +4685,12 @@
     "channel": 5,
     "number": 53
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-loopdouble-input",
@@ -4258,7 +4778,12 @@
     "channel": 5,
     "number": 54
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-loophalf-input-3",
@@ -4346,7 +4871,12 @@
     "channel": 5,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-loopdouble-input-3",
@@ -4434,7 +4964,12 @@
     "channel": 5,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-loop-input",
@@ -4522,7 +5057,12 @@
     "channel": 5,
     "number": 65
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel2-mixtrackplatinumfx-deck-1-loop-input-3",

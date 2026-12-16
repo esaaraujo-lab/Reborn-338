@@ -28,7 +28,11 @@
     "channel": 1,
     "number": 103
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "next-bank",
@@ -39,7 +43,11 @@
     "channel": 1,
     "number": 104
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "route-gain-b1",
@@ -130,7 +138,12 @@
     "channel": 1,
     "number": 45
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-b7",
@@ -141,7 +154,12 @@
     "channel": 1,
     "number": 46
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-b8",
@@ -152,7 +170,12 @@
     "channel": 1,
     "number": 47
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   }
   },
   {
    "id": "bus-gain-master",
@@ -177,7 +200,10 @@
     "channel": 1,
     "number": 56
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "route-mute-b2",
@@ -188,7 +214,10 @@
     "channel": 1,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "route-mute-b3",
@@ -199,7 +228,10 @@
     "channel": 1,
     "number": 58
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "route-mute-b4",
@@ -210,7 +242,10 @@
     "channel": 1,
     "number": 59
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "route-mute-b5",
@@ -221,7 +256,10 @@
     "channel": 1,
     "number": 60
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "route-mute-b6",
@@ -232,7 +270,10 @@
     "channel": 1,
     "number": 61
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "route-mute-b7",
@@ -243,7 +284,11 @@
     "channel": 1,
     "number": 62
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "route-mute-b8",
@@ -254,7 +299,11 @@
     "channel": 1,
     "number": 63
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "route-recenable-s1",
@@ -265,7 +314,12 @@
     "channel": 1,
     "number": 118
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "route-pandirection-b1",
@@ -362,7 +416,12 @@
     "number": 37
    },
    "behavior": "relative",
-   "relative": "twos_complement"
+   "relative": "twos_complement",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-pandirection-b7",
@@ -374,7 +433,12 @@
     "number": 38
    },
    "behavior": "relative",
-   "relative": "twos_complement"
+   "relative": "twos_complement",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-pandirection-b8",
@@ -386,7 +450,12 @@
     "number": 39
    },
    "behavior": "relative",
-   "relative": "twos_complement"
+   "relative": "twos_complement",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   }
   },
   {
    "id": "route-plugin-parameter-s1-1-1",
@@ -539,7 +608,11 @@
     "channel": 1,
     "number": 109
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "transport-forward",
@@ -550,7 +623,12 @@
     "channel": 1,
     "number": 110
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "transport-start",
@@ -561,7 +639,12 @@
     "channel": 1,
     "number": 114
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "transport-end",
@@ -572,7 +655,12 @@
     "channel": 1,
     "number": 115
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "transport-stop",

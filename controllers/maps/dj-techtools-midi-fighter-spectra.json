@@ -29,7 +29,12 @@
     "channel": 3,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel1-midifighterspectra-controller-eqlayer-1-input",
@@ -40,7 +45,10 @@
     "channel": 3,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel2-midifighterspectra-controller-eqlayer-2-input",
@@ -51,7 +59,12 @@
     "channel": 3,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel4-midifighterspectra-controller-eqlayer-3-input",
@@ -62,7 +75,12 @@
     "channel": 3,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel3-midifighterspectra-controller-eqlayer-4-input",
@@ -73,7 +91,12 @@
     "channel": 3,
     "number": 44
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel1-midifighterspectra-controller-eqlayer-5-input",
@@ -84,7 +107,10 @@
     "channel": 3,
     "number": 45
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel2-midifighterspectra-controller-eqlayer-6-input",
@@ -95,7 +121,12 @@
     "channel": 3,
     "number": 46
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel4-midifighterspectra-controller-eqlayer-7-input",
@@ -106,7 +137,12 @@
     "channel": 3,
     "number": 47
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel3-midifighterspectra-controller-eqlayer-8-input",
@@ -117,7 +153,12 @@
     "channel": 3,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel1-midifighterspectra-controller-eqlayer-9-input",
@@ -128,7 +169,10 @@
     "channel": 3,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel2-midifighterspectra-controller-eqlayer-10-input",
@@ -139,7 +183,12 @@
     "channel": 3,
     "number": 42
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel4-midifighterspectra-controller-eqlayer-11-input",
@@ -150,7 +199,12 @@
     "channel": 3,
     "number": 43
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "channel3-midifighterspectra-controller-eqlayer-12-input",
@@ -161,7 +215,12 @@
     "channel": 3,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel1-midifighterspectra-controller-eqlayer-13-input",
@@ -172,7 +231,10 @@
     "channel": 3,
     "number": 37
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel2-midifighterspectra-controller-eqlayer-14-input",
@@ -183,7 +245,12 @@
     "channel": 3,
     "number": 38
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel4-midifighterspectra-controller-eqlayer-15-input",
@@ -194,7 +261,12 @@
     "channel": 3,
     "number": 39
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "channel1-midifighterspectra-controller-activedeck-cuelayer-0-input",
@@ -425,7 +497,10 @@
     "channel": 3,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel2-midifighterspectra-controller-selectdeck-1-input",
@@ -436,7 +511,12 @@
     "channel": 3,
     "number": 53
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel3-midifighterspectra-controller-selectdeck-2-input",
@@ -447,7 +527,12 @@
     "channel": 3,
     "number": 54
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel4-midifighterspectra-controller-selectdeck-3-input",
@@ -458,7 +543,11 @@
     "channel": 3,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "channel1-midifighterspectra-controller-selectdeck-4-input",
@@ -469,7 +558,10 @@
     "channel": 3,
     "number": 84
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel2-midifighterspectra-controller-selectdeck-5-input",
@@ -480,7 +572,12 @@
     "channel": 3,
     "number": 85
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel3-midifighterspectra-controller-selectdeck-6-input",
@@ -491,7 +588,12 @@
     "channel": 3,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "channel4-midifighterspectra-controller-selectdeck-7-input",
@@ -502,7 +604,11 @@
     "channel": 3,
     "number": 87
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "sampler1-midifighterspectra-controller-samplerlayer-0-input",
@@ -513,7 +619,10 @@
     "channel": 3,
     "number": 80
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next"
+   }
   },
   {
    "id": "sampler2-midifighterspectra-controller-samplerlayer-1-input",
@@ -524,7 +633,12 @@
     "channel": 3,
     "number": 81
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "waveform"
+   }
   },
   {
    "id": "sampler3-midifighterspectra-controller-samplerlayer-2-input",
@@ -535,7 +649,12 @@
     "channel": 3,
     "number": 82
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "on"
+   }
   },
   {
    "id": "sampler4-midifighterspectra-controller-samplerlayer-3-input",
@@ -546,7 +665,12 @@
     "channel": 3,
     "number": 83
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "waveform"
+   }
   },
   {
    "id": "sampler5-midifighterspectra-controller-samplerlayer-4-input",
@@ -557,7 +681,12 @@
     "channel": 3,
     "number": 76
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "sampler6-midifighterspectra-controller-samplerlayer-5-input",
@@ -568,7 +697,12 @@
     "channel": 3,
     "number": 77
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "sampler7-midifighterspectra-controller-samplerlayer-6-input",
@@ -579,7 +713,10 @@
     "channel": 3,
     "number": 78
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "live_transpose_latch"
+   }
   },
   {
    "id": "sampler8-midifighterspectra-controller-samplerlayer-7-input",
@@ -590,7 +727,10 @@
     "channel": 3,
     "number": 79
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev"
+   }
   },
   {
    "id": "sampler9-midifighterspectra-controller-samplerlayer-8-input",
@@ -601,7 +741,12 @@
     "channel": 3,
     "number": 72
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "sampler10-midifighterspectra-controller-samplerlayer-9-input",
@@ -612,7 +757,12 @@
     "channel": 3,
     "number": 73
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "sampler11-midifighterspectra-controller-samplerlayer-10-input",
@@ -623,7 +773,12 @@
     "channel": 3,
     "number": 74
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "sampler12-midifighterspectra-controller-samplerlayer-11-input",
@@ -634,7 +789,12 @@
     "channel": 3,
     "number": 75
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "sampler13-midifighterspectra-controller-samplerlayer-12-input",
@@ -645,7 +805,12 @@
     "channel": 3,
     "number": 68
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "sampler14-midifighterspectra-controller-samplerlayer-13-input",
@@ -656,7 +821,12 @@
     "channel": 3,
     "number": 69
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "sampler15-midifighterspectra-controller-samplerlayer-14-input",
@@ -667,7 +837,12 @@
     "channel": 3,
     "number": 70
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "sampler16-midifighterspectra-controller-samplerlayer-15-input",
@@ -678,7 +853,12 @@
     "channel": 3,
     "number": 71
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel1-stem1-midifighterspectra-controller-activedeck-stemlayer-0-input",
@@ -689,7 +869,11 @@
     "channel": 3,
     "number": 96
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel1-stem2-midifighterspectra-controller-activedeck-stemlayer-1-input",
@@ -700,7 +884,11 @@
     "channel": 3,
     "number": 97
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel1-stem3-midifighterspectra-controller-activedeck-stemlayer-2-input",
@@ -711,7 +899,11 @@
     "channel": 3,
     "number": 98
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-stem4-midifighterspectra-controller-activedeck-stemlayer-3-input",
@@ -722,7 +914,11 @@
     "channel": 3,
     "number": 99
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "channel1-stem1-midifighterspectra-controller-activedeck-stemlayer-4-input",
@@ -733,7 +929,10 @@
     "channel": 3,
     "number": 92
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel1-stem2-midifighterspectra-controller-activedeck-stemlayer-5-input",
@@ -744,7 +943,10 @@
     "channel": 3,
     "number": 93
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel1-stem3-midifighterspectra-controller-activedeck-stemlayer-6-input",
@@ -755,7 +957,10 @@
     "channel": 3,
     "number": 94
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel1-stem4-midifighterspectra-controller-activedeck-stemlayer-7-input",
@@ -766,7 +971,11 @@
     "channel": 3,
     "number": 95
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   }
  ]
 }

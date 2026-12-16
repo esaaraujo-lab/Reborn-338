@@ -82,7 +82,13 @@
     "type": "cc",
     "channel": 16,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-numarkscratch-deck-0-gain-input",

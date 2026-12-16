@@ -45,6 +45,9 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "transport.play_toggle"
    }
   },
   {
@@ -65,6 +68,9 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "loop.toggle"
    }
   },
   {
@@ -85,6 +91,9 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.focus_prev"
    }
   },
   {
@@ -105,6 +114,10 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
    }
   },
   {
@@ -125,6 +138,10 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
    }
   },
   {
@@ -145,6 +162,10 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
    }
   },
   {
@@ -165,6 +186,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
    }
   },
   {
@@ -185,6 +211,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
    }
   },
   {
@@ -205,6 +236,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
    }
   },
   {
@@ -225,6 +261,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
    }
   },
   {
@@ -245,6 +286,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
    }
   },
   {
@@ -265,6 +311,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
    }
   },
   {
@@ -285,6 +336,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
    }
   },
   {
@@ -305,6 +361,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
    }
   },
   {
@@ -325,6 +386,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
    }
   },
   {
@@ -345,6 +411,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
    }
   },
   {
@@ -365,6 +436,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
    }
   },
   {
@@ -385,6 +461,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
    }
   },
   {
@@ -405,6 +486,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
    }
   },
   {
@@ -425,6 +511,10 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
    }
   },
   {
@@ -445,6 +535,10 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
    }
   },
   {
@@ -465,6 +559,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
    }
   },
   {
@@ -485,6 +584,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
    }
   },
   {
@@ -505,6 +609,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
    }
   },
   {
@@ -525,6 +634,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
    }
   },
   {
@@ -545,6 +659,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
    }
   },
   {
@@ -565,6 +684,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
    }
   },
   {
@@ -585,6 +709,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 6
    }
   },
   {
@@ -605,6 +734,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 7
    }
   },
   {
@@ -625,6 +759,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 8
    }
   },
   {
@@ -645,6 +784,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 9
    }
   },
   {
@@ -665,6 +809,9 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "live_transpose_latch"
    }
   },
   {
@@ -685,6 +832,9 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instance.load_prev"
    }
   },
   {
@@ -705,6 +855,9 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instance.load_next"
    }
   },
   {
@@ -725,6 +878,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "waveform"
    }
   },
   {
@@ -745,6 +903,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "on"
    }
   },
   {
@@ -765,6 +928,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "waveform"
    }
   },
   {
@@ -785,6 +953,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "on"
    }
   },
   {
@@ -805,6 +978,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 16
    }
   },
   {
@@ -825,6 +1003,11 @@
     },
     "on": 37,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 17
    }
   },
   {
@@ -965,6 +1148,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 21
    }
   },
   {
@@ -1139,6 +1327,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 20
    }
   },
   {
@@ -1299,6 +1492,9 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "transport.retrigger"
    }
   },
   {
@@ -1319,6 +1515,9 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.focus_next"
    }
   },
   {
@@ -1339,6 +1538,9 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.focus_home"
    }
   },
   {
@@ -1359,6 +1561,10 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
    }
   },
   {
@@ -1379,6 +1585,10 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
    }
   },
   {
@@ -1399,6 +1609,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
    }
   },
   {
@@ -1419,6 +1634,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
    }
   },
   {
@@ -1439,6 +1659,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
    }
   },
   {
@@ -1459,6 +1684,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 19
    }
   },
   {
@@ -1619,6 +1849,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 18
    }
   },
   {
@@ -1850,7 +2085,12 @@
     "channel": 6,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   }
   },
   {
    "id": "fader7",
@@ -1861,7 +2101,12 @@
     "channel": 7,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "pan"
+   }
   },
   {
    "id": "fader8",
@@ -1872,7 +2117,12 @@
     "channel": 8,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "909",
+    "param": "pan"
+   }
   },
   {
    "id": "master",
@@ -1897,7 +2147,12 @@
     "channel": 1,
     "number": 15
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "707",
+    "param": "pan"
+   }
   },
   {
    "id": "tk1",
@@ -1925,8 +2180,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
    }
   },
   {
@@ -1940,8 +2196,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
    }
   },
   {
@@ -1955,8 +2212,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
    }
   },
   {
@@ -1970,8 +2228,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
    }
   },
   {
@@ -1985,8 +2244,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
    }
   },
   {
@@ -2000,8 +2260,7 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "shuffle"
    }
   },
   {
@@ -2015,8 +2274,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 0
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "pan"
    }
   },
   {
@@ -2045,8 +2305,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
    }
   },
   {
@@ -2060,8 +2321,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
    }
   },
   {
@@ -2075,8 +2337,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
    }
   },
   {
@@ -2090,8 +2353,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
    }
   },
   {
@@ -2105,8 +2369,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
    }
   },
   {
@@ -2120,8 +2385,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
    }
   },
   {
@@ -2135,8 +2401,9 @@
    },
    "takeover": true,
    "target": {
-    "function": "fx.data",
-    "index": 1
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "pan"
    }
   },
   {
@@ -2149,11 +2416,7 @@
     "number": 47
    },
    "behavior": "relative",
-   "relative": "twos_complement",
-   "target": {
-    "function": "fx.data",
-    "index": 0
-   }
+   "relative": "twos_complement"
   },
   {
    "id": "tempo",
@@ -2188,6 +2451,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 22
    }
   },
   {
@@ -2208,6 +2476,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 23
    }
   },
   {
@@ -2228,6 +2501,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 24
    }
   },
   {
@@ -2248,6 +2526,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 25
    }
   },
   {
@@ -2268,6 +2551,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 26
    }
   },
   {
@@ -2288,6 +2576,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 27
    }
   },
   {
@@ -2308,6 +2601,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 28
    }
   },
   {
@@ -2328,6 +2626,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 30
    }
   },
   {
@@ -2414,6 +2717,11 @@
     },
     "on": 1,
     "off": 0
+   },
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 31
    }
   },
   {
@@ -2604,7 +2912,12 @@
     "channel": 1,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 29
+   }
   }
  ]
 }

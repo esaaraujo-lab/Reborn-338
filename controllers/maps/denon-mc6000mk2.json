@@ -73,7 +73,10 @@
     "channel": 1,
     "number": 89
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "live_transpose_latch"
+   }
   },
   {
    "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-1-input",
@@ -84,7 +87,12 @@
     "channel": 1,
     "number": 85
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "denonmc6000mk2-oldrightside-recvfilterbutton",
@@ -95,7 +103,12 @@
     "channel": 1,
     "number": 30
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-3-input",
@@ -106,7 +119,12 @@
     "channel": 1,
     "number": 83
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 8
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-2-input",
@@ -215,7 +233,13 @@
     "type": "cc",
     "channel": 1,
     "number": 91
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "denonmc6000mk2-oldleftside-recvfilterbutton",
@@ -226,7 +250,12 @@
     "channel": 1,
     "number": 22
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "denonmc6000mk2-rightside-effectunit-enablebuttons-3-input-2",
@@ -247,7 +276,13 @@
     "type": "cc",
     "channel": 1,
     "number": 89
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-2-input-2",
@@ -324,7 +359,12 @@
     "channel": 1,
     "number": 77
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-recvjogtouchvinyl-2",
@@ -356,7 +396,13 @@
     "type": "cc",
     "channel": 1,
     "number": 87
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "denonmc6000mk2-oldleftside-recvfilterbutton-2",
@@ -378,7 +424,12 @@
     "channel": 1,
     "number": 18
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "denonmc6000mk2-leftside-effectunit-knobs-1-input",
@@ -388,7 +439,13 @@
     "type": "cc",
     "channel": 1,
     "number": 85
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "denonmc6000mk2-recvareabutton-2",
@@ -421,7 +478,12 @@
     "channel": 1,
     "number": 71
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-recvjogspinvinyl",
@@ -462,7 +524,10 @@
     "channel": 1,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvjogspinvinyl",
@@ -494,7 +559,12 @@
     "channel": 3,
     "number": 12
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvbendplusbutton",
@@ -553,7 +623,11 @@
     "channel": 1,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-leftdeck3-playbutton-input",
@@ -575,7 +649,12 @@
     "channel": 3,
     "number": 67
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 23
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-rightdeck4-playbutton-input",
@@ -657,7 +736,12 @@
     "channel": 1,
     "number": 65
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-oldrightside-recvdeckbutton",
@@ -737,7 +821,12 @@
     "channel": 3,
     "number": 8
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "on"
+   }
   },
   {
    "id": "denonmc6000mk2-rightside-effectunit-effectfocusbutton-input-2",
@@ -845,7 +934,13 @@
     "type": "cc",
     "channel": 1,
     "number": 69
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denonmc6000mk2-recvvinylbutton",
@@ -926,7 +1021,13 @@
     "type": "cc",
     "channel": 1,
     "number": 67
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-2",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-denonmc6000mk2-recvcuemixbutton",
@@ -948,7 +1049,12 @@
     "channel": 1,
     "number": 59
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 31
+   }
   },
   {
    "id": "equalizerrack1-channel2-effect1-parameter3",
@@ -975,7 +1081,12 @@
     "channel": 3,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 22
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-rightdeck4-loopoutbuttoninput",
@@ -997,7 +1108,10 @@
     "channel": 1,
     "number": 57
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-leftdeck3-loopoutbuttoninput",
@@ -1063,7 +1177,12 @@
     "channel": 3,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 21
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-rightdeck4-loopinbuttoninput",
@@ -1085,7 +1204,10 @@
     "channel": 1,
     "number": 55
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-leftdeck3-loopinbuttoninput",
@@ -1167,7 +1289,11 @@
     "channel": 1,
     "number": 53
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "up"
+   }
   },
   {
    "id": "equalizerrack1-channel1-effect1-parameter3",
@@ -1194,7 +1320,12 @@
     "channel": 1,
     "number": 106
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-recvloopcutplusbutton",
@@ -1216,7 +1347,12 @@
     "channel": 3,
     "number": 106
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 29
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvloopcutplusbutton",
@@ -1238,7 +1374,10 @@
     "channel": 1,
     "number": 51
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-recvxfaderassignleftbutton",
@@ -1249,7 +1388,10 @@
     "channel": 1,
     "number": 49
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-recvloopcutplusbutton-2",
@@ -1304,7 +1446,10 @@
     "channel": 1,
     "number": 100
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_next"
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-loadbutton-input",
@@ -1315,7 +1460,12 @@
     "channel": 1,
     "number": 98
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-leftdeck3-loadbutton-input",
@@ -1348,7 +1498,12 @@
     "channel": 1,
     "number": 96
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-leftside-shiftbuttoninput",
@@ -1370,7 +1525,12 @@
     "channel": 1,
     "number": 41
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 14
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-loadbutton-input-2",
@@ -1403,7 +1563,12 @@
     "channel": 1,
     "number": 35
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 11
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-leftside-shiftbuttoninput-2",
@@ -1425,7 +1590,12 @@
     "channel": 3,
     "number": 35
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 19
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-leftside-shiftbuttoninput-2",
@@ -1446,7 +1616,13 @@
     "type": "cc",
     "channel": 1,
     "number": 102
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "sampler1-denonmc6000mk2-recvsamplerbutton",
@@ -1457,7 +1633,12 @@
     "channel": 1,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 9
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-oldrightside-efxunit-recvdeckbutton",
@@ -1479,7 +1660,12 @@
     "channel": 3,
     "number": 33
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 17
+   }
   },
   {
    "id": "sampler3-denonmc6000mk2-recvsamplerbutton-2",
@@ -1512,7 +1698,11 @@
     "channel": 1,
     "number": 92
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "sampler1-denonmc6000mk2-recvsamplerbutton-2",
@@ -1556,7 +1746,11 @@
     "channel": 1,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-recvjogtouch",
@@ -1578,7 +1772,12 @@
     "channel": 3,
     "number": 86
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 25
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvjogtouch",
@@ -1600,7 +1799,11 @@
     "channel": 1,
     "number": 88
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-recvautoloopbutton",
@@ -1611,7 +1814,10 @@
     "channel": 1,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-recvautoloopbutton",
@@ -1644,7 +1850,12 @@
     "channel": 3,
     "number": 29
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 16
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-leftdeck3-hotcuebuttons-3-input",
@@ -1721,7 +1932,12 @@
     "channel": 1,
     "number": 82
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 7
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-recvjogtouch-2",
@@ -1753,7 +1969,13 @@
     "type": "cc",
     "channel": 1,
     "number": 92
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-1-input",
@@ -1808,7 +2030,11 @@
     "channel": 1,
     "number": 80
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-recvcensorbutton",
@@ -1830,7 +2056,12 @@
     "channel": 3,
     "number": 80
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 24
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvcensorbutton",
@@ -1851,7 +2082,13 @@
     "type": "cc",
     "channel": 1,
     "number": 90
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-3-input-2",
@@ -1884,7 +2121,12 @@
     "channel": 1,
     "number": 21
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 6
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-3-input-2",
@@ -1927,7 +2169,13 @@
     "type": "cc",
     "channel": 1,
     "number": 88
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-hotcuebuttons-1-input-2",
@@ -1960,7 +2208,12 @@
     "channel": 1,
     "number": 19
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-1-input-2",
@@ -2015,7 +2268,12 @@
     "channel": 1,
     "number": 76
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-recvcensorbutton-2",
@@ -2047,7 +2305,13 @@
     "type": "cc",
     "channel": 1,
     "number": 86
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-1-input-2",
@@ -2068,7 +2332,13 @@
     "type": "cc",
     "channel": 1,
     "number": 84
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "denonmc6000mk2-leftside-effectunit-enablebuttons-3-input-2",
@@ -2100,7 +2370,13 @@
     "type": "cc",
     "channel": 1,
     "number": 82
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-denonmc6000mk2-recvjogspin",
@@ -2110,7 +2386,11 @@
     "type": "cc",
     "channel": 2,
     "number": 82
-   }
+   },
+   "target": {
+    "function": "mixer.master"
+   },
+   "takeover": true
   },
   {
    "id": "channel2-denonmc6000mk2-recvjogspin",
@@ -2120,7 +2400,11 @@
     "type": "cc",
     "channel": 3,
     "number": 82
-   }
+   },
+   "target": {
+    "function": "shuffle"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denonmc6000mk2-recvbendminusbutton",
@@ -2131,7 +2415,10 @@
     "channel": 1,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvjogspin",
@@ -2141,7 +2428,13 @@
     "type": "cc",
     "channel": 4,
     "number": 82
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "303-1",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel3-denonmc6000mk2-recvbendminusbutton",
@@ -2163,7 +2456,12 @@
     "channel": 3,
     "number": 13
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "on"
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvbendminusbutton",
@@ -2195,7 +2493,12 @@
     "channel": 1,
     "number": 70
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 3
+   }
   },
   {
    "id": "channel4-volume",
@@ -2351,7 +2654,12 @@
     "channel": 1,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-oldleftside-recvdeckbutton",
@@ -2506,7 +2814,13 @@
     "type": "cc",
     "channel": 1,
     "number": 68
-   }
+   },
+   "target": {
+    "function": "mixer.channel",
+    "instrument": "808",
+    "param": "level"
+   },
+   "takeover": true
   },
   {
    "id": "channel1-denonmc6000mk2-oldleftside-recvdeckbutton",
@@ -2517,7 +2831,10 @@
     "channel": 1,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-recvxfaderassignrightbutton",
@@ -2566,7 +2883,12 @@
     "channel": 1,
     "number": 58
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 30
+   }
   },
   {
    "id": "channel2-pregain",
@@ -2607,7 +2929,12 @@
     "channel": 1,
     "number": 54
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "fx.toggle",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "equalizerrack1-channel1-effect1-parameter2",
@@ -2678,7 +3005,11 @@
     "channel": 1,
     "number": 52
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.bank",
+    "param": "down"
+   }
   },
   {
    "id": "channel1-pregain",
@@ -2705,7 +3036,12 @@
     "channel": 1,
     "number": 105
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "channel3-denonmc6000mk2-recvloopcutminusbutton",
@@ -2727,7 +3063,12 @@
     "channel": 3,
     "number": 105
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 28
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-recvloopcutminusbutton",
@@ -2749,7 +3090,10 @@
     "channel": 1,
     "number": 50
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-leftdeck1-syncbutton-input-2",
@@ -2804,7 +3148,12 @@
     "channel": 1,
     "number": 48
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 15
+   }
   },
   {
    "id": "channel1-denonmc6000mk2-recvloopcutminusbutton-2",
@@ -2837,7 +3186,12 @@
     "channel": 1,
     "number": 101
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "waveform"
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-recvloopcutminusbutton-2",
@@ -2870,7 +3224,12 @@
     "channel": 3,
     "number": 99
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 27
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-rightdeck4-loadbutton-input",
@@ -2903,7 +3262,12 @@
     "channel": 3,
     "number": 97
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 26
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-rightside-shiftbuttoninput",
@@ -2947,7 +3311,12 @@
     "channel": 1,
     "number": 40
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 13
+   }
   },
   {
    "id": "sampler4-denonmc6000mk2-recvsamplerbutton",
@@ -2958,7 +3327,12 @@
     "channel": 1,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 12
+   }
   },
   {
    "id": "sampler8-denonmc6000mk2-recvsamplerbutton",
@@ -2969,7 +3343,12 @@
     "channel": 3,
     "number": 36
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 20
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-rightside-shiftbuttoninput-2",
@@ -3001,7 +3380,11 @@
     "type": "cc",
     "channel": 1,
     "number": 103
-   }
+   },
+   "target": {
+    "function": "tempo.master"
+   },
+   "takeover": true
   },
   {
    "id": "sampler2-denonmc6000mk2-recvsamplerbutton",
@@ -3012,7 +3395,12 @@
     "channel": 1,
     "number": 34
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 10
+   }
   },
   {
    "id": "channel4-denonmc6000mk2-oldrightside-efxunit-recvdeckbutton",
@@ -3034,7 +3422,12 @@
     "channel": 3,
     "number": 34
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 18
+   }
   },
   {
    "id": "sampler4-denonmc6000mk2-recvsamplerbutton-2",
@@ -3089,7 +3482,10 @@
     "channel": 1,
     "number": 93
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instance.load_prev"
+   }
   },
   {
    "id": "channel2-denonmc6000mk2-rightdeck2-hotcuebuttons-4-input-2",

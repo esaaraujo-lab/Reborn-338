@@ -29,7 +29,12 @@
     "channel": 1,
     "number": 115
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 4
+   }
   },
   {
    "id": "transport-end",
@@ -40,7 +45,12 @@
     "channel": 1,
     "number": 116
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 5
+   }
   },
   {
    "id": "transport-stop",
@@ -184,7 +194,12 @@
     "channel": 6,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-7",
@@ -195,7 +210,12 @@
     "channel": 7,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-8",
@@ -206,7 +226,12 @@
     "channel": 8,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-gain-9",
@@ -217,7 +242,12 @@
     "channel": 9,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-10",
@@ -228,7 +258,12 @@
     "channel": 10,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   }
   },
   {
    "id": "route-gain-11",
@@ -239,7 +274,12 @@
     "channel": 11,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   }
   },
   {
    "id": "route-gain-12",
@@ -250,7 +290,12 @@
     "channel": 12,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "cutoff"
+   }
   },
   {
    "id": "route-gain-13",
@@ -261,7 +306,12 @@
     "channel": 13,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "resonance"
+   }
   },
   {
    "id": "route-gain-14",
@@ -272,7 +322,12 @@
     "channel": 14,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "env_mod"
+   }
   },
   {
    "id": "route-gain-15",
@@ -283,7 +338,12 @@
     "channel": 15,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "decay"
+   }
   },
   {
    "id": "route-gain-16",
@@ -294,7 +354,12 @@
     "channel": 16,
     "number": 7
    },
-   "takeover": true
+   "takeover": true,
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-2",
+    "param": "accent"
+   }
   },
   {
    "id": "route-plugin-parameter-b1-1-1",
@@ -545,7 +610,10 @@
     "channel": 1,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "route-mute-b2",
@@ -556,7 +624,10 @@
     "channel": 2,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "route-mute-b3",
@@ -567,7 +638,10 @@
     "channel": 3,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "route-mute-b4",
@@ -578,7 +652,10 @@
     "channel": 4,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "route-mute-b5",
@@ -589,7 +666,10 @@
     "channel": 5,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "route-mute-b6",
@@ -600,7 +680,10 @@
     "channel": 6,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "route-mute-b7",
@@ -611,7 +694,10 @@
     "channel": 7,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_home"
+   }
   },
   {
    "id": "route-mute-b8",
@@ -622,7 +708,11 @@
     "channel": 8,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-1"
+   }
   },
   {
    "id": "route-mute-b9",
@@ -633,7 +723,11 @@
     "channel": 9,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "303-2"
+   }
   },
   {
    "id": "route-mute-b10",
@@ -644,7 +738,11 @@
     "channel": 10,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "808"
+   }
   },
   {
    "id": "route-mute-b11",
@@ -655,7 +753,11 @@
     "channel": 11,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "909"
+   }
   },
   {
    "id": "route-mute-b12",
@@ -666,7 +768,11 @@
     "channel": 12,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.pattern_on_off",
+    "instrument": "707"
+   }
   },
   {
    "id": "route-mute-b13",
@@ -677,7 +783,12 @@
     "channel": 13,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 0
+   }
   },
   {
    "id": "route-mute-b14",
@@ -688,7 +799,12 @@
     "channel": 14,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 1
+   }
   },
   {
    "id": "route-mute-b15",
@@ -699,7 +815,12 @@
     "channel": 15,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 2
+   }
   },
   {
    "id": "route-mute-b16",
@@ -710,7 +831,12 @@
     "channel": 16,
     "number": 64
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "pattern.select",
+    "instrument": "focused",
+    "index": 3
+   }
   }
  ]
 }

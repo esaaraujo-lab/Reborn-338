@@ -55,7 +55,13 @@
     "type": "cc",
     "channel": 6,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "cutoff"
+   },
+   "takeover": true
   },
   {
    "id": "master-headvolume-2",
@@ -65,7 +71,13 @@
     "type": "cc",
     "channel": 8,
     "number": 12
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "decay"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix",
@@ -75,7 +87,13 @@
     "type": "cc",
     "channel": 6,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "resonance"
+   },
+   "takeover": true
   },
   {
    "id": "master-headmix-2",
@@ -85,7 +103,13 @@
     "type": "cc",
     "channel": 8,
     "number": 13
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "accent"
+   },
+   "takeover": true
   },
   {
    "id": "master-crossfader",
@@ -116,7 +140,10 @@
     "channel": 8,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_prev"
+   }
   },
   {
    "id": "master-mixer1-clearvolumeleds-2",
@@ -127,7 +154,10 @@
     "channel": 6,
     "number": 10
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "loop.toggle"
+   }
   },
   {
    "id": "master-mixer1-xfadercurve",
@@ -137,7 +167,13 @@
     "type": "cc",
     "channel": 6,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "env_mod"
+   },
+   "takeover": true
   },
   {
    "id": "master-mixer1-xfadercurve-2",
@@ -147,7 +183,13 @@
     "type": "cc",
     "channel": 8,
     "number": 14
-   }
+   },
+   "target": {
+    "function": "instrument.param",
+    "instrument": "303-1",
+    "param": "tune"
+   },
+   "takeover": true
   },
   {
    "id": "master-mixer1-mute",
@@ -158,7 +200,10 @@
     "channel": 8,
     "number": 5
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "instrument.focus_next"
+   }
   },
   {
    "id": "master-mixer1-mute-2",
@@ -169,7 +214,10 @@
     "channel": 6,
     "number": 5
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.tap_tempo"
+   }
   },
   {
    "id": "channel1-pregain",
@@ -292,7 +340,10 @@
     "channel": 6,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.play_toggle"
+   }
   },
   {
    "id": "channel1-volume",
@@ -429,7 +480,10 @@
     "channel": 8,
     "number": 7
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.record"
+   }
   },
   {
    "id": "channel3-volume",
@@ -566,7 +620,10 @@
     "channel": 7,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.stop"
+   }
   },
   {
    "id": "channel2-volume",
@@ -703,7 +760,10 @@
     "channel": 9,
     "number": 3
    },
-   "behavior": "momentary"
+   "behavior": "momentary",
+   "target": {
+    "function": "transport.retrigger"
+   }
   },
   {
    "id": "channel4-volume",
