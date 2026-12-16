@@ -122,7 +122,10 @@ cobrir knobs nem labels; as placas de Pattern e Mixer se estendem pela
 faixa com respiro, e Pattern, MIX e efeitos descem alinhados com a máquina
 em todas as skins e apps. No Classic, o display de steps do DELAY fica na
 janela impressa da placa, legível sobre o rótulo STEP.
-A lista só oferece mods que carregam (recifrados); uma variante não
+A lista só oferece mods que carregam (recifrados); os mods do ReBirth
+1.x ficam fora da lista de kits (continuam resolvendo para a música que
+os nomeia) e mods de subpasta da pasta de mods listam no fim da fila.
+Uma variante não
 recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
 mesmo kit de novo tenta de novo (retry se a carga/download falhou).
 **Kit tratado por voz:** os mods jogáveis foram extraídos e medidos slot a

@@ -715,7 +715,16 @@ impl App {
         // the bar would not load when chosen (Elton, 15/12)
         list.iter()
             .filter(|e| {
-                mods::playable(&e.path) || e.variants.iter().any(|v| mods::playable(&v.path))
+                // the ReBirth 1.x mods stay out of the kit list
+                // (Elton, 15/12), like in the index catalog
+                let one_x = |p: &Path| {
+                    p.file_name()
+                        .is_some_and(|n| n.to_string_lossy().starts_with("(1."))
+                };
+                (mods::playable(&e.path) && !one_x(&e.path))
+                    || e.variants
+                        .iter()
+                        .any(|v| mods::playable(&v.path) && !one_x(&v.path))
             })
             .map(|e| e.name.clone())
             .collect()
