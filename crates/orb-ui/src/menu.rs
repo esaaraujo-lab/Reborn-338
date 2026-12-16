@@ -185,6 +185,7 @@ pub enum Cmd {
     /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
     /// (task-267, [`App::set_theme`]; nothing in a plugin's editor).
     SetTheme(Theme),
+    SetDesk(crate::settings::DeskTexture),
     ToggleVintage,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
@@ -305,9 +306,7 @@ impl ModEntry {
         let pick = self
             .variants
             .iter()
-            .find(|v| {
-                Some(v.file_name().as_str()) == preferred && mods::playable(&v.path)
-            })
+            .find(|v| Some(v.file_name().as_str()) == preferred && mods::playable(&v.path))
             .or_else(|| self.variants.iter().find(|v| mods::playable(&v.path)))
             .or(self.variants.first());
         if let Some(v) = pick {
@@ -869,8 +868,7 @@ impl App {
             let pick = paths
                 .iter()
                 .find(|p| {
-                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
-                        && mods::playable(p)
+                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)) && mods::playable(p)
                 })
                 .or_else(|| paths.iter().find(|p| mods::playable(p)))
                 .or(paths.first());
@@ -2232,8 +2230,7 @@ impl App {
         changed: Option<usize>,
     ) {
         #[cfg(not(target_arch = "wasm32"))]
-        if self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None)
-        {
+        if self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None) {
             return;
         }
         self.apply_drum_kits(kits, names, changed);
@@ -2657,6 +2654,12 @@ impl App {
             }
             Cmd::ModInfo => self.show_mod_info(),
             Cmd::SetTheme(t) => self.set_theme(t),
+            Cmd::SetDesk(d) => {
+                self.settings.set_desk(d);
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
             Cmd::ToggleVintage => {
                 let on = !self.panel.vintage;
                 self.panel.set_vintage(on);
@@ -3571,7 +3574,8 @@ impl App {
             {
                 *cmd = Some(Cmd::OpenCollection);
             }
-            if !plugin && cfg!(not(target_arch = "wasm32"))
+            if !plugin
+                && cfg!(not(target_arch = "wasm32"))
                 && item(ui, "Baixar músicas por estilo...", None)
             {
                 *cmd = Some(Cmd::DownloadSongsByStyle);
@@ -3715,6 +3719,22 @@ impl App {
                     }
                 }
                 ui.separator();
+                let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
+                ui.menu_button(
+                    if pt {
+                        "Textura da mesa"
+                    } else {
+                        "Desk Texture"
+                    },
+                    |ui| {
+                        for d in crate::settings::DeskTexture::ALL {
+                            if ui.radio(self.settings.desk == d, d.label(pt)).clicked() {
+                                *cmd = Some(Cmd::SetDesk(d));
+                                ui.close();
+                            }
+                        }
+                    },
+                );
             });
         }
         ui.menu_button("Mods", |ui| {
@@ -3903,13 +3923,13 @@ impl App {
             // P0-7/P0-8). Every app has it, the plugin's editor too: its master is the
             // plugin's output.
             if item(
-                    ui,
-                    match crate::locale::device_language() {
-                        crate::locale::Language::Portuguese => "Masterização (Master)...",
-                        crate::locale::Language::English => "Mastering (Master)...",
-                    },
-                    None,
-                ) {
+                ui,
+                match crate::locale::device_language() {
+                    crate::locale::Language::Portuguese => "Masterização (Master)...",
+                    crate::locale::Language::English => "Mastering (Master)...",
+                },
+                None,
+            ) {
                 *cmd = Some(Cmd::Master);
             }
             // MIDI (the standalone app only, task-188/184): three live toggles. The port and

@@ -29,6 +29,9 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   alternativa, os dois no rack inteiro; mesma geometria, 707 por
   último; na web, `?skin=modern` ou `?skin=grafite-premium`
   (`creme-premium` antigo cai no Moderno).
+- Textura da mesa (View > Textura da mesa): Fina, Grossa, Escovada,
+  Carbon, Pontos ou Limpa ao redor do rack, em todos os temas; escolha
+  salva nas configurações. Conceito de Danubio (deenbee, GPL-3.0).
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 

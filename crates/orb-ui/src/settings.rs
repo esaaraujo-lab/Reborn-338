@@ -569,7 +569,7 @@ impl MidiSettings {
                     LearnKind::Button,
                 ),
                 LearnedTarget::Dj(control) => {
-                    use orb_player::live_mix::{SideId, LiveControl};
+                    use orb_player::live_mix::{LiveControl, SideId};
                     match control {
                         LiveControl::Play(_) => {
                             (LearnTarget::PlayToggle { instance: 0 }, LearnKind::Button)
@@ -580,7 +580,9 @@ impl MidiSettings {
                         LiveControl::Master | LiveControl::Xfade => {
                             (LearnTarget::MasterGain, LearnKind::Knob)
                         }
-                        LiveControl::Pitch(SideId::A) => (LearnTarget::MasterTempo, LearnKind::Knob),
+                        LiveControl::Pitch(SideId::A) => {
+                            (LearnTarget::MasterTempo, LearnKind::Knob)
+                        }
                         _ => continue,
                     }
                 }
@@ -642,6 +644,57 @@ impl MidiSettings {
     }
 }
 
+/// Desk texture around the rack. Concept by Danubio (deenbee/OpenRB-F38,
+/// GPL-3.0), ported manually; Houndstooth excluded (Elton, 15/12/2026).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DeskTexture {
+    #[default]
+    Fine,
+    Coarse,
+    Brushed,
+    Carbon,
+    Dots,
+    Clean,
+}
+impl DeskTexture {
+    pub const ALL: [Self; 6] = [
+        Self::Fine,
+        Self::Coarse,
+        Self::Brushed,
+        Self::Carbon,
+        Self::Dots,
+        Self::Clean,
+    ];
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Fine => "fine",
+            Self::Coarse => "coarse",
+            Self::Brushed => "brushed",
+            Self::Carbon => "carbon",
+            Self::Dots => "dots",
+            Self::Clean => "clean",
+        }
+    }
+    pub fn from_name(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|d| d.name() == s)
+    }
+    pub fn label(self, pt: bool) -> &'static str {
+        match (self, pt) {
+            (Self::Fine, true) => "Fina",
+            (Self::Fine, false) => "Fine",
+            (Self::Coarse, true) => "Grossa",
+            (Self::Coarse, false) => "Coarse",
+            (Self::Brushed, true) => "Escovada",
+            (Self::Brushed, false) => "Brushed",
+            (Self::Carbon, _) => "Carbon",
+            (Self::Dots, true) => "Pontos",
+            (Self::Dots, false) => "Dots",
+            (Self::Clean, true) => "Limpa",
+            (Self::Clean, false) => "Clean",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Settings {
     /// The original's preference "Play Mod Startup Sound" (on by default: the preferences'
@@ -668,6 +721,9 @@ pub struct Settings {
     /// as the string `theme`, `"modern"` (the default), `"classic"` or `"classic-modern"`;
     /// another value is skipped.
     pub theme: Theme,
+    /// Desk texture around the rack (View > Desk Texture; concept by
+    /// Danubio/deenbee, GPL-3.0 — Houndstooth excluded by Elton 15/12/2026).
+    pub desk: DeskTexture,
     /// The 303-1 pattern editor window's left top in points (tasks 274 and 290), `None` until
     /// it is moved. Stored as the array `pattern_editor_303_1_pos`; the plugin neither reads
     /// nor writes it.
@@ -726,6 +782,7 @@ pub struct Values {
     last_mod_dir: Option<PathBuf>,
     preferred_mods: BTreeMap<String, String>,
     theme: Theme,
+    desk: DeskTexture,
     pattern_editor_303_1_pos: Option<[i32; 2]>,
     pattern_editor_303_2_pos: Option<[i32; 2]>,
     pattern_editor_808_pos: Option<[i32; 2]>,
@@ -754,6 +811,7 @@ impl Default for Settings {
             last_mod_dir: None,
             preferred_mods: BTreeMap::new(),
             theme: Theme::Modern,
+            desk: DeskTexture::Fine,
             pattern_editor_303_1_pos: None,
             pattern_editor_303_2_pos: None,
             pattern_editor_808_pos: None,
@@ -843,6 +901,7 @@ struct Stored<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     last_mod_dir: Option<&'a Path>,
     theme: &'a str,
+    desk_texture: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pattern_editor_303_1_pos: Option<[i32; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1045,6 +1104,13 @@ impl Settings {
         {
             s.theme = t;
         }
+        if let Some(d) = table
+            .get("desk_texture")
+            .and_then(|v| v.as_str())
+            .and_then(DeskTexture::from_name)
+        {
+            s.desk = d;
+        }
         if let Some(list) = table.get("recent").and_then(|v| v.as_array()) {
             for p in list.iter().filter_map(path_of) {
                 if s.recent.len() < MAX_RECENT && !s.recent.contains(&p) {
@@ -1146,6 +1212,7 @@ impl Settings {
             last_mod_dir: self.last_mod_dir.clone(),
             preferred_mods: self.preferred_mods.clone(),
             theme: self.theme,
+            desk: self.desk,
             pattern_editor_303_1_pos: self.pattern_editor_303_1_pos,
             pattern_editor_303_2_pos: self.pattern_editor_303_2_pos,
             pattern_editor_808_pos: self.pattern_editor_808_pos,
@@ -1185,6 +1252,9 @@ impl Settings {
         }
         if set("theme") || v.theme != b.theme {
             m.theme = v.theme;
+        }
+        if set("desk_texture") || v.desk != b.desk {
+            m.desk = v.desk;
         }
         if set("pattern_editor_303_1_pos")
             || v.pattern_editor_303_1_pos != b.pattern_editor_303_1_pos
@@ -1285,6 +1355,11 @@ impl Settings {
     /// Sets the skin for this run only (the page's `?skin=`, task-326): it is also the base, so
     /// no save writes it (the file keeps its `theme`) until View switches the skin
     /// ([`Settings::set_theme`]).
+    pub fn set_desk(&mut self, desk: DeskTexture) {
+        self.desk = desk;
+        self.dirty.insert("desk_texture".into());
+    }
+
     pub fn set_theme_for_session(&mut self, theme: Theme) {
         self.theme = theme;
         self.base.theme = theme;
@@ -1390,6 +1465,7 @@ impl Settings {
             last_song_dir: m.last_song_dir.as_deref().and_then(storable),
             last_mod_dir: m.last_mod_dir.as_deref().and_then(storable),
             theme: m.theme.name(),
+            desk_texture: m.desk.name(),
             pattern_editor_303_1_pos: m.pattern_editor_303_1_pos,
             pattern_editor_303_2_pos: m.pattern_editor_303_2_pos,
             pattern_editor_808_pos: m.pattern_editor_808_pos,
@@ -1421,6 +1497,7 @@ impl Settings {
         self.last_mod_dir = m.last_mod_dir.clone();
         self.preferred_mods = m.preferred_mods.clone();
         self.theme = m.theme;
+        self.desk = m.desk;
         self.pattern_editor_303_1_pos = m.pattern_editor_303_1_pos;
         self.pattern_editor_303_2_pos = m.pattern_editor_303_2_pos;
         self.pattern_editor_808_pos = m.pattern_editor_808_pos;
@@ -1538,5 +1615,12 @@ mod tests {
             }
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+    #[test]
+    fn desk_textures_without_houndstooth() {
+        for d in DeskTexture::ALL {
+            assert_eq!(DeskTexture::from_name(d.name()), Some(d));
+        }
+        assert_eq!(DeskTexture::from_name("houndstooth"), None);
     }
 }
