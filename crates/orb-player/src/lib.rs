@@ -1077,24 +1077,58 @@ impl Player {
 struct AdaptiveDw {
     level: u8,
     over: u32,
+    /// Last starvation step-down (cooldown between gap events).
+    last_starve_step: Option<std::time::Instant>,
 }
 
 impl AdaptiveDw {
     /// Feed one call's load (render time / budget). Returns the new level
-    /// when sustained overload (~0.5 s of calls) forces a step down.
+    /// when sustained overload forces a step down. Overload accumulates
+    /// with decay instead of resetting on one light call: in the
+    /// background (screen off / minimized, Elton 16/12) heavy and light
+    /// calls alternate as the CPU governor throttles, and the old
+    /// reset-on-light rule never reached the threshold, so DW stayed at
+    /// 2x and crackled until unchecked.
     fn observe(&mut self, load: f64, call_frames: usize) -> Option<u8> {
-        if self.level >= 2 || load < 0.75 {
+        if self.level >= 2 {
             self.over = 0;
             return None;
         }
-        self.over += 1;
-        // ~0.5 s of engine calls at 44.1 kHz
+        if load >= 0.6 {
+            self.over += 2;
+        } else {
+            self.over = self.over.saturating_sub(1);
+        }
+        // ~0.25 s of overloaded engine calls at 44.1 kHz
         if self.over * call_frames.max(1) as u32 >= 22_050 {
             self.over = 0;
             self.level += 1;
             return Some(self.level);
         }
         None
+    }
+
+    /// The audio callback arrived far later than the frames it last
+    /// handed out last (process frozen/throttled in the background):
+    /// the render-time measure cannot see this starvation, because the
+    /// render itself is fast once the CPU wakes. Step DW down at once
+    /// (one level per event, 1 s cooldown); ReBirth is the floor and
+    /// plays clean in the background.
+    fn starved(&mut self, gap: std::time::Duration, expected: std::time::Duration) -> Option<u8> {
+        if self.level >= 2 || gap <= expected * 2 + std::time::Duration::from_millis(50) {
+            return None;
+        }
+        let now = std::time::Instant::now();
+        if self
+            .last_starve_step
+            .is_some_and(|t| now.duration_since(t) < std::time::Duration::from_secs(1))
+        {
+            return None;
+        }
+        self.last_starve_step = Some(now);
+        self.over = 0;
+        self.level += 1;
+        Some(self.level)
     }
 }
 
@@ -1111,6 +1145,19 @@ impl Audio {
         if let Some(p) = &mut self.pending {
             p.set_dw_factor(factor);
             p.set_dw303(on);
+        }
+    }
+
+    /// Android background starvation (see `AdaptiveDw::starved`):
+    /// called by the output callback with the gap since the last one.
+    #[cfg(target_os = "android")]
+    pub(crate) fn dw_callback_starved(
+        &mut self,
+        gap: std::time::Duration,
+        expected: std::time::Duration,
+    ) {
+        if self.dw303 && self.dw_adaptive.starved(gap, expected).is_some() {
+            self.apply_dw_level();
         }
     }
 
@@ -1893,18 +1940,37 @@ mod tests {
         for _ in 0..100 {
             assert_eq!(a.observe(0.3, 1024), None);
         }
-        // sustained overload: 22 calls of 1024 frames ~ 0.5 s
+        // alternating heavy/light (background throttling) still steps down
+        let mut b = super::AdaptiveDw::default();
         let mut stepped = None;
-        for _ in 0..30 {
-            stepped = a.observe(0.95, 1024).or(stepped);
+        for _ in 0..40 {
+            stepped = stepped.or(b.observe(0.95, 1024));
+            stepped = stepped.or(b.observe(0.2, 1024));
+        }
+        assert_eq!(stepped, Some(1));
+        // sustained overload steps down fast
+        let mut stepped = None;
+        for _ in 0..12 {
+            stepped = stepped.or(a.observe(0.95, 1024));
         }
         assert_eq!(stepped, Some(1));
         // and again to the ReBirth fallback, then stops
         let mut stepped = None;
         for _ in 0..60 {
-            stepped = a.observe(0.95, 1024).or(stepped);
+            stepped = stepped.or(a.observe(0.95, 1024));
         }
         assert_eq!(stepped, Some(2));
         assert_eq!(a.observe(0.95, 1024), None);
+    }
+    #[test]
+    fn adaptive_dw_steps_down_on_callback_starvation() {
+        use std::time::Duration;
+        let mut a = super::AdaptiveDw::default();
+        let expected = Duration::from_millis(46);
+        // on-time callbacks never step down
+        assert_eq!(a.starved(Duration::from_millis(50), expected), None);
+        // a frozen background callback steps down at once, then cools down
+        assert_eq!(a.starved(Duration::from_millis(400), expected), Some(1));
+        assert_eq!(a.starved(Duration::from_millis(400), expected), None);
     }
 }

@@ -1,6 +1,6 @@
 {
- "versionCode": 14,
- "versionName": "2.0.9",
+ "versionCode": 15,
+ "versionName": "2.0.10",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Correcao de travamento/crash no Android: DW-303 mais leve, texturas sem pico de memoria e recuperacao de audio silenciosa. / Android freeze/crash fix: lighter DW-303, no texture memory spike, silent audio recovery."
+ "notes": "DW-303 em segundo plano: com tela apagada ou app minimizado, o DW desce sozinho (2x, 1x, ReBirth) se o Android atrasar o audio, sem travar nem estalar. / Background DW-303: screen off or minimized, DW steps down by itself if Android starves the audio callback, no freeze or crackle."
 }

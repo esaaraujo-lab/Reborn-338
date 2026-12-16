@@ -613,6 +613,9 @@ pub struct Output {
     /// The Rec tap's scratch: the cue-less mix lands here, never in the
     /// device buffer (a cue must never leak into the recording).
     scratch_tap: Box<[f32; 2 * SCRATCH_FRAMES]>,
+    /// Last callback instant (Android background-starvation guard).
+    #[cfg(target_os = "android")]
+    last_fill: Option<std::time::Instant>,
 }
 
 impl Output {
@@ -658,6 +661,8 @@ impl Output {
             scratch: Box::new([0.0; 2 * SCRATCH_FRAMES]),
             scratch_b: Box::new([0.0; 2 * SCRATCH_FRAMES]),
             scratch_tap: Box::new([0.0; 2 * SCRATCH_FRAMES]),
+            #[cfg(target_os = "android")]
+            last_fill: None,
         }
     }
 
@@ -718,6 +723,25 @@ impl Output {
     /// rack's own, unchanged.
     pub fn fill<T: SizedSample + FromSample<f32>>(&mut self, data: &mut [T]) {
         let ch = self.channels;
+        // Android: screen off / minimized throttles or freezes the
+        // process between callbacks; DW then crackles even though each
+        // render is fast once the CPU wakes. A callback arriving far
+        // later than its frames last steps DW down (2x -> 1x ->
+        // ReBirth) until the background plays clean.
+        #[cfg(target_os = "android")]
+        {
+            let now = std::time::Instant::now();
+            if let Some(last) = self.last_fill.replace(now) {
+                let frames = (data.len() / ch.max(1)) as f64;
+                let expected =
+                    std::time::Duration::from_secs_f64(frames / self.rate.max(1) as f64);
+                let gap = now.duration_since(last);
+                self.audio.dw_callback_starved(gap, expected);
+                if let Some(deck_b) = self.deck_b.as_mut() {
+                    deck_b.dw_callback_starved(gap, expected);
+                }
+            }
+        }
         let silent = T::from_sample(0.0f32);
         let mut failed = false;
         // DJ LIVE (P3): the second instance and the live mix from the UI thread.
