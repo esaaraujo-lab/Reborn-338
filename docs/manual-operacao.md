@@ -131,7 +131,10 @@ masterizado por voz (processado em memória; arquivo original intacto,
 índice, o kit cru toca com o status dizendo. Vale igual em todas as
 versões — standalone, web, Live PA, plugin e APK: catálogo completo
 carrega na abertura, kit ausente baixa em segundo plano e a carga
-masterizada nunca trava a tela.
+masterizada nunca trava a tela. Kit listado carrega de onde o catálogo
+o achou — pasta Mods implícita (layout do DMG no Mac), `ORB_MOD_DIR`,
+pasta configurada ou pasta de downloads — sem depender de download
+quando o mod já está no computador.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.

@@ -43,6 +43,15 @@ fn open(app: &mut App, bytes: &[u8]) {
     app.adopt(Path::new("test.rbs"), opened);
 }
 
+fn pump(app: &mut App) {
+    for _ in 0..1200 {
+        if !app.drum_kit_loading() { return; }
+        app.pump_drum_kit_apply();
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+    panic!("kit load never landed");
+}
+
 fn shipped() -> Vec<u8> {
     std::fs::read(root().join("tests/songs/shipped/Silent Default Song.rbs")).unwrap()
 }
@@ -66,6 +75,7 @@ fn kit_choice_persists_reopens_and_never_inherits() {
         app.status
     );
     app.apply_drum_kit(1, "DnB 12B");
+    pump(&mut app);
     assert_eq!(app.doc.kit_names, ["Hard Techno 8A", "DnB 12B"]);
     assert_eq!(app.panel.drum_kit, app.doc.kit_names);
     // the 707's kit name rides in SMPL as before
@@ -131,6 +141,7 @@ fn kit_change_preserves_patterns_mix_and_effects_exactly() {
     let before = rbs::Song::parse(&app.song_bytes().unwrap()).unwrap();
     app.apply_drum_kit(0, "Kit Novo 8A");
     app.apply_drum_kit(1, "Outro Kit");
+    pump(&mut app);
     let after = rbs::Song::parse(&app.song_bytes().unwrap()).unwrap();
     assert_eq!(before.tb303, after.tb303);
     assert_eq!(before.tr808, after.tr808);
@@ -230,10 +241,18 @@ fn a_real_mod_kit_loads_and_persists() {
         orb_ui::drum_kit_mastering::publish_for_test(&text).unwrap();
         assert!(orb_ui::drum_kit_mastering::known() > 700);
     }
+    let mods_dir = PathBuf::from(dir);
     let mut app = make_app();
-    app.settings.mods_dir = Some(PathBuf::from(dir));
+    app.settings.mods_dir = Some(mods_dir.clone());
     open(&mut app, &shipped());
+    // the catalog lists the mod from the scanned folder; then the
+    // settings folder goes away, as on the Mac DMG where the Mods
+    // folder is implicit and no settings folder is set — choosing
+    // the listed kit must still load it (Elton, 15/12 23:30)
+    app.refresh_mods();
+    app.settings.mods_dir = None;
     app.apply_drum_kit(0, &name);
+    pump(&mut app);
     assert_eq!(app.doc.kit_names[0], name, "status: {:?}", app.status);
     assert!(
         matches!(app.doc.kits[0], orb_cli::mods::Kit::Mod(_)),
@@ -256,7 +275,7 @@ fn a_real_mod_kit_loads_and_persists() {
     );
     // reopen: the same mod loads again from the song
     let mut app2 = make_app();
-    app2.settings.mods_dir = app.settings.mods_dir.clone();
+    app2.settings.mods_dir = Some(mods_dir);
     open(&mut app2, &bytes);
     assert_eq!(app2.doc.kit_names[0], name);
     assert!(matches!(app2.doc.kits[0], orb_cli::mods::Kit::Mod(_)));
