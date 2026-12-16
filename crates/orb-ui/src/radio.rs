@@ -825,11 +825,17 @@ impl crate::app::App {
         }
     }
 
-    fn open_collection_song(&mut self, path: &str) {
+    pub fn open_collection_song(&mut self, path: &str) {
+        // Elton 16/12: unsaved changes ask Save/Discard/Cancel here too,
+        // like File > Open — never an error banner ordering a save first.
         if self.asks_to_save() {
-            self.fail("Salve ou descarte as mudanças antes de abrir outra música.");
+            self.prompt = Some(crate::menu::Then::Collection(path.to_string()));
             return;
         }
+        self.open_collection_song_now(path);
+    }
+
+    pub(crate) fn open_collection_song_now(&mut self, path: &str) {
         let picked = {
             let IndexState::Ready(index) = &self.radio.index else {
                 return;
