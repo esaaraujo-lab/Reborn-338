@@ -1143,7 +1143,8 @@ impl Engine {
                     self.shared.set_focus_section(row);
                 }
                 Routed::InstanceVolume(v) => self.send(Command::Master(v)),
-                Routed::Load(_)
+                Routed::Voice { .. }
+                | Routed::Load(_)
                 | Routed::InstanceFocus(_)
                 | Routed::Macro { .. }
                 | Routed::TapTempo

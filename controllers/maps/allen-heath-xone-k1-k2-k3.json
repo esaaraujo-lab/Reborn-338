@@ -6744,12 +6744,7 @@
     "channel": 9,
     "number": 28
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "xonek2-controllers-0x8-columns-1-bottombuttons-3-input-2",
@@ -6771,12 +6766,7 @@
     "channel": 9,
     "number": 24
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "xonek2-controllers-0x8-columns-1-bottombuttons-4-input-2",
@@ -7035,12 +7025,7 @@
     "channel": 9,
     "number": 29
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "xonek2-controllers-0x8-columns-2-bottombuttons-3-input-2",
@@ -7062,12 +7047,7 @@
     "channel": 9,
     "number": 25
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "xonek2-controllers-0x8-columns-2-bottombuttons-4-input-2",
@@ -7351,12 +7331,7 @@
     "channel": 9,
     "number": 26
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "xonek2-controllers-0x8-columns-3-bottombuttons-4-input-2",
@@ -7640,12 +7615,7 @@
     "channel": 9,
     "number": 27
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "xonek2-controllers-0x8-columns-4-bottombuttons-4-input-2",

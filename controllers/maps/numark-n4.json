@@ -315,9 +315,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 5
+    "index": 31
    }
   },
   {
@@ -375,12 +375,7 @@
     "channel": 4,
     "number": 20
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-numarkn4-decks-4-topcontainer-btneffect2-input",
@@ -437,12 +432,7 @@
     "channel": 4,
     "number": 21
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-numarkn4-decks-4-topcontainer-btnsample3-input",
@@ -500,12 +490,7 @@
     "channel": 4,
     "number": 22
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-numarkn4-decks-4-topcontainer-btnsample4-input",
@@ -2501,9 +2486,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 4
+    "index": 30
    }
   },
   {
@@ -2659,12 +2644,7 @@
     "channel": 4,
     "number": 24
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-numarkn4-decks-4-pitchbendminus-input",

@@ -90,7 +90,7 @@ def discrete_queue():
         q.append(target("pattern.select", "focused", index=i))
     q += [target("pattern.bank", param="down"),
           target("pattern.bank", param="up")]
-    for i in range(10):
+    for i in range(4):
         q.append(target("fx.toggle", "focused", index=i))
     q += [target("live_transpose_latch"),
           target("instance.load_prev"), target("instance.load_next")]

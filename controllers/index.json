@@ -30,7 +30,7 @@
     "apc mini mkii"
    ],
    "file": "maps/akai-apc-mini-mk2.json",
-   "sha256": "ebe5849904ef2f13538624e68a8ee71942b419873234d3508180a8cc83c85479",
+   "sha256": "29a4378f9628942cdbf480019d57c90f974b88704b4f2f4b8fc1780a01d68ca9",
    "controls": 90,
    "confidence": "community",
    "source_name": "open-audiovisual profile (akai-apc-mini-mk2.json)",
@@ -49,7 +49,7 @@
     "apc 40 mk2"
    ],
    "file": "maps/akai-apc40-mk2.json",
-   "sha256": "5fd1b1b54464eb7d77f2e60a336d1b2a10556a863890ebc3c23599aea4bb0573",
+   "sha256": "93aca9f1d3e22c9724770afc711d3d868e5d5256af93412166061b00696e62b8",
    "controls": 139,
    "confidence": "unverified",
    "source_name": "open-audiovisual profile (akai-apc40-mk2.json)",
@@ -298,7 +298,7 @@
     "xone:k2"
    ],
    "file": "maps/allen-heath-xone-k1-k2-k3.json",
-   "sha256": "eccc912fa728c91c59a05f92bbb533e4dde61a27c946f0d5cf51f3545be14e0f",
+   "sha256": "e623e8defc0816e7e2e2b32d2364e19a40d89c9d67755c7ad1d03a9ccab3ccd8",
    "controls": 740,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Allen and Heath Xone K2.midi.xml)",
@@ -369,7 +369,7 @@
     "american audio vms4/4.1"
    ],
    "file": "maps/american-audio-vms4-4-1.json",
-   "sha256": "020ac7af242c39d69d41bfe704b3c16963c99914f6a84d934cf43569b8fe27ad",
+   "sha256": "b3010edcc25593a932ab43c90d58d4216cedeacfdd2846e8a3c2cfdefb8df3ad",
    "controls": 213,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (American Audio VMS4.midi.xml)",
@@ -515,7 +515,7 @@
    ],
    "priority": 20,
    "file": "maps/behringer-bcd2000-reborn.json",
-   "sha256": "223d66fac3e55c7df93f79d6174ac62e5aa1be2109468fa731602887310dc2b9",
+   "sha256": "d097380af8982c0fc3fb9bdd19d12303ea706c5f5b6a73ca1e1ffe1822c880de",
    "controls": 94,
    "confidence": "verified",
    "source_name": "Reborn 338 ideal BCD2000 layout (Elton, 11/12 22:59) on the Behringer manual MIDI table",
@@ -569,7 +569,7 @@
    ],
    "priority": 20,
    "file": "maps/behringer-bcd3000-reborn.json",
-   "sha256": "de745bbd5ba6ebe834ea4d5899cfb4b37c503c7293e6a384c4903dd26247834e",
+   "sha256": "3139ff90c4699f647ab2fdb91faed1baa8d33fd9bac337e055f88be03ed26a9b",
    "controls": 94,
    "confidence": "verified",
    "source_name": "Reborn 338 ideal BCD3000 layout (Elton, 11/12 22:59) on the Behringer manual MIDI table",
@@ -586,7 +586,7 @@
     "bcd3000 traktor v3"
    ],
    "file": "maps/behringer-bcd3000-traktor-v3.json",
-   "sha256": "b892607d2eeb77c14546657191b3eb853f6e503d8e467b23e247cd91f0ea5d27",
+   "sha256": "f90507726862d2a273ea83ea0ce86ec61b62345cb76bf6945bff97fb3ea63f90",
    "controls": 54,
    "confidence": "community",
    "source_name": "Custom BCD3000 by srDomoKun 1.0 (.tsi for Traktor Pro 3/4)",
@@ -763,7 +763,7 @@
     "mc3000 midi 1"
    ],
    "file": "maps/denon-mc3000-v0-995.json",
-   "sha256": "963cacdc155fc367f8ff78e12e106f4b26f573d7663bb2b7a08b7b05a627cd2b",
+   "sha256": "202670d4e076a0bd53fa7520513d75cc799c2ac5f1b6962661c008baff52c4bf",
    "controls": 158,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Denon MC3000.midi.xml)",
@@ -799,7 +799,7 @@
     "mc6000mk2"
    ],
    "file": "maps/denon-mc6000mk2.json",
-   "sha256": "016f6c4bdb387fe368134feacfac40b78f6cc18aa38973aab5d3ff14da02ca49",
+   "sha256": "f90538f4b8807cf03e0364c2a5db571f729d3cecbbf25cc8d48d69cdd77e6781",
    "controls": 279,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Denon-MC6000MK2.midi.xml)",
@@ -816,7 +816,7 @@
     "denon mc7000"
    ],
    "file": "maps/denon-mc7000.json",
-   "sha256": "ee87ba284d0b3423e81c4abe84757d165699b2cc9a23a0127ed481409cae9676",
+   "sha256": "621b496130a3c12aa60f509a9c1d9e15d012fda40e99c38bf4b7d4a24df5fa7f",
    "controls": 352,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Denon-MC7000.midi.xml)",
@@ -869,7 +869,7 @@
     "dj-techtools-midi-fighter-spectra"
    ],
    "file": "maps/dj-techtools-midi-fighter-spectra.json",
-   "sha256": "4bee68c65b9060c0739c5a50c3922dec2b507bd7ce4d37dac41cd6e35925a726",
+   "sha256": "ffae33a7f658fa1656ba59094b27867ac7f78c3abe5c10395e3b031e5ff0067a",
    "controls": 68,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (DJ TechTools MIDI Fighter Spectra.midi.xml)",
@@ -960,7 +960,7 @@
     "kontrol1"
    ],
    "file": "maps/dj-tech-kontrol-one.json",
-   "sha256": "e35fe1ed957ddc0e28babbec2464ec981aab25e5bf252e19498798b3cba397a6",
+   "sha256": "d91a93488aa5595b29a37164638f0bca82a037cda3a2fde78dc04c3bd4f3300a",
    "controls": 132,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (DJ-Tech Kontrol One.midi.xml)",
@@ -1068,7 +1068,7 @@
     "tweaker"
    ],
    "file": "maps/electrix-tweaker.json",
-   "sha256": "86e73db5deaee2da38bbb447b736001945ad22ac45a918c0085377b62de14478",
+   "sha256": "22a8cfb104be875f07c829c6c98d1cf69dcfbd56777ba07e6def83a623be3579",
    "controls": 70,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Electrix Tweaker.midi.xml)",
@@ -1226,7 +1226,7 @@
     "hercules dj console 4-mx"
    ],
    "file": "maps/hercules-dj-console-4-mx.json",
-   "sha256": "8f2b2e46c3327c6377f901cedf8216ffde4d715aecc32b0d79f9881e86945786",
+   "sha256": "bc46643470f3bcfdf691fbff3a8e7828b42874c856ebf6d43462edc809e3b2c0",
    "controls": 184,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Hercules DJ Console 4-Mx.midi.xml)",
@@ -1404,7 +1404,7 @@
     "hercules dj control mp3 e2 mp3 le glow"
    ],
    "file": "maps/hercules-dj-control-mp3-e2-mp3-le-glow.json",
-   "sha256": "aca4768c9f13e203318d0f4ee685d99e41eefd500074a50a977a3a7f39f62782",
+   "sha256": "ad924405a1cebe476134b1f13b3f762d30d2269a3fdd0afa04c170968a2e3cf2",
    "controls": 55,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Hercules DJ Control MP3 e2.midi.xml)",
@@ -1475,7 +1475,7 @@
     "hercules djcontrol inpulse 300"
    ],
    "file": "maps/hercules-djcontrol-inpulse-300.json",
-   "sha256": "5bbcf2887370b0857957041f7ed1505abf898f26efe776cfb4f309828da5fe0c",
+   "sha256": "a63770864d9ff1b981032729f6847c3c7c78f86f8b6c1349ee1b06a6b903f47f",
    "controls": 282,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Hercules_DJControl_Inpulse_300.midi.xml)",
@@ -1493,7 +1493,7 @@
     "hercules djcontrol inpulse 500"
    ],
    "file": "maps/hercules-djcontrol-inpulse-500.json",
-   "sha256": "bd2e01cfed54b02703e59ca97a7918fabe747f0a7dd8b67ce051028f1c0b8de3",
+   "sha256": "5a200a29879d4cc4facc6bce003075939c1e6d05d8c42886a6d7ba7be3e1a3d1",
    "controls": 328,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Hercules_DJControl_Inpulse_500.midi.xml)",
@@ -1563,7 +1563,7 @@
     "hercules p32 dj"
    ],
    "file": "maps/hercules-p32-dj.json",
-   "sha256": "50a009ecd92a3cf194da3a547eee44b04e19566de43bd215bc446ca83e76e2ed",
+   "sha256": "408475b425ad3bd3e03a7164ba5e45e6e3c5deea63be2d31e3dd2f9fa51682a9",
    "controls": 268,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Hercules P32 DJ.midi.xml)",
@@ -1671,7 +1671,7 @@
     "quneo"
    ],
    "file": "maps/keith-mcmillen-instruments-quneo.json",
-   "sha256": "5597a40e6b1b89ca662d9dfd37e0ecd95f5e18f0e9b45cc6415678c087899e35",
+   "sha256": "4b98607d8462c939d3f57555d7f93989980d141791401e9b756a3739a69f1c94",
    "controls": 364,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (KANE_QuNeo.midi.xml)",
@@ -1759,7 +1759,7 @@
     "nanokontrol studio"
    ],
    "file": "maps/korg-nanokontrol-studio.json",
-   "sha256": "9462359a2fad94c86088a948da2e2e0e03fde7952d46d95254aed9ac42d11eaa",
+   "sha256": "7e571ed08aab52c6c543c87d5813d266e19fd3dd749eb9cee76f0df5155d7a0e",
    "controls": 62,
    "confidence": "community",
    "source_name": "Ardour MIDI binding map (Korg_nanoKONTROL_Studio.map)",
@@ -2038,7 +2038,7 @@
     "mvave-smc-mixer"
    ],
    "file": "maps/m-vave-smc-mixer.json",
-   "sha256": "1bd908d969df056d18db6f2d20b42d4896363c04601e3cc702230ce428783bf5",
+   "sha256": "23c78e446e6da46b9ef3d738afbb308a201a48e5ba29e29fa92362086f223195",
    "controls": 51,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (MVave-SMC-Mixer.midi.xml)",
@@ -2465,7 +2465,7 @@
     "novation launchpad mini"
    ],
    "file": "maps/novation-launchpad-mini.json",
-   "sha256": "4c91c28df6dd903e2d5cc9d9553e51e249248bec6276220bbe70d6480a5b6238",
+   "sha256": "2b4e6a0b8c257ad1cc218f1994be968873876ed8d77f995f744df464546f1cc0",
    "controls": 80,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Novation-Launchpad-Mini.midi.xml)",
@@ -2517,7 +2517,7 @@
     "lppromk3"
    ],
    "file": "maps/novation-launchpad-pro-mk3.json",
-   "sha256": "b46ea065460993b907c162a8868eb94f6c2ac73518f0297d1f3dd8d7614b3fad",
+   "sha256": "ad3507764055c65695346f0fbd44eff599385ce062e996da570704418230b9c0",
    "controls": 105,
    "confidence": "community",
    "source_name": "open-audiovisual profile (novation-launchpad-pro-mk3.json)",
@@ -2587,7 +2587,7 @@
     "numark mixstream pro"
    ],
    "file": "maps/numark-mixstream-pro.json",
-   "sha256": "b37b5cb3b2f57337081339eada6a85dc287dadb991e7b76ad6f8257f42c6705a",
+   "sha256": "a4b40095d00209178e9a5dabab8de9b03c059e1813154d5496cf32ef419ecc90",
    "controls": 74,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark-Mixstream-Pro.midi.xml)",
@@ -2624,7 +2624,7 @@
     "numark mixtrack pro 3"
    ],
    "file": "maps/numark-mixtrack-pro-3.json",
-   "sha256": "47852dccc322dbaf73bf1b55929f6c442230494df9bfc8f3cbb3f6c552840aa9",
+   "sha256": "168a1bd5f7351043f557cf5ebc20919f80ea532d692bd7aef28313a987ddf6dd",
    "controls": 92,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark-Mixtrack-3.midi.xml)",
@@ -2659,7 +2659,7 @@
     "numark mixtrack platinum"
    ],
    "file": "maps/numark-mixtrack-platinum.json",
-   "sha256": "f0011b007922f6b3428f5927cc69202af66200fa98d8f617e789762dc8637dec",
+   "sha256": "317f92a5fb759b70f0cdaede73d4e5b53e030e2707436f9bf6307848c8acdeb0",
    "controls": 237,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark Mixtrack Platinum.midi.xml)",
@@ -2676,7 +2676,7 @@
     "numark mixtrack platinum fx"
    ],
    "file": "maps/numark-mixtrack-platinum-fx.json",
-   "sha256": "73f0da18ed5850c875e0c92638fed6d2149a687f93483c39bcef44eba882abb8",
+   "sha256": "2d42dcd980c5be7cdf97e6186d91b07f9ccd60ac3f2707a4398174064098a8a9",
    "controls": 421,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark Mixtrack Platinum FX.midi.xml)",
@@ -2711,7 +2711,7 @@
     "numark mixtrack pro fx"
    ],
    "file": "maps/numark-mixtrack-pro-fx.json",
-   "sha256": "1895a674c862a5d3ac0d1d9e8f9efbe8c73a3c5d6b39de92433fe6adffcff7b6",
+   "sha256": "f70fba460198daf71bb2f9533c6e0f65d0ae47a1fbc9642ee0a16487c0e9be11",
    "controls": 225,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark Mixtrack Pro FX.midi.xml)",
@@ -2729,7 +2729,7 @@
     "numark n4"
    ],
    "file": "maps/numark-n4.json",
-   "sha256": "80651ee73cf96e94c4cf5a22c6cd246b1626dae9627bce91feda43e88512c6e1",
+   "sha256": "dee9a01d09e6e175c6e6eeffcbb0a0d165f69167c0d4890899aa51d6cec449f0",
    "controls": 262,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark N4.midi.xml)",
@@ -2747,7 +2747,7 @@
     "numark ns4fx"
    ],
    "file": "maps/numark-ns4fx.json",
-   "sha256": "6b4c22dda0699c0eca01d60f83798b41c7fe4bfbc1a3532b8eecb0a27d407bcb",
+   "sha256": "ee3d19cfb6d37b2fc493c67a1e96cc2baaa62b6cad5cc62d09f767aa83465bea",
    "controls": 361,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark NS4FX.midi.xml)",
@@ -2765,7 +2765,7 @@
     "numark ns6ii"
    ],
    "file": "maps/numark-ns6ii.json",
-   "sha256": "607d110d71528ae9cec1aa7401f6d069b89be0c54900180efce60aa82c9b5e79",
+   "sha256": "c764b51a8e708b8a9360a0286f9213c8c2920857c5c5eff10c07a669a4c33651",
    "controls": 548,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark NS6II.midi.xml)",
@@ -2871,7 +2871,7 @@
     "numark v7"
    ],
    "file": "maps/numark-v7.json",
-   "sha256": "76c6872a565811c2633feaa95343ad9ed4c2d28e64857d405e6e9d8be19207bd",
+   "sha256": "e3164e7d9cac2fdc9021fbf199592d85626272cfff4ff4478d3bcda5714785fe",
    "controls": 89,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Numark V7.midi.xml)",
@@ -2998,7 +2998,7 @@
     "pioneer ddj-400"
    ],
    "file": "maps/pioneer-ddj-400.json",
-   "sha256": "eac49ad572fa4390720fcd271fdaf2c176b85d22c67372d64dc05ff4f4174099",
+   "sha256": "aa0ab7a3190b0a99c2a801b56e6542f27182590fa218a8d64c9f5b3784beb655",
    "controls": 199,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Pioneer-DDJ-400.midi.xml)",
@@ -3017,7 +3017,7 @@
     "pioneer ddj-flx4"
    ],
    "file": "maps/pioneer-ddj-flx4.json",
-   "sha256": "e2e8639847916b2ffc880bf14cecd2bd41c8d8a3e2e1109936b9485269e5010e",
+   "sha256": "4aab99d4624adbbdd4476452867dc3b7b9ed64eec56fafdfcab68cb1c3c9e725",
    "controls": 281,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Pioneer-DDJ-FLX4.midi.xml)",
@@ -3035,7 +3035,7 @@
     "pioneer ddj-sb"
    ],
    "file": "maps/pioneer-ddj-sb.json",
-   "sha256": "907f09c9cb5a7f99870f7864c3a134a6d2c9c9d421b6d7497a1cbdd14daa31aa",
+   "sha256": "aef29c81fbf2c518ca809fe9f941e2e8c42839143106fa7331a5e40fb497c0b2",
    "controls": 220,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Pioneer-DDJ-SB.midi.xml)",
@@ -3054,7 +3054,7 @@
     "pioneer ddj-sb2"
    ],
    "file": "maps/pioneer-ddj-sb2.json",
-   "sha256": "041e6ab87c1b48606bb1526c3e6382e87a8c521830353fc09b6a349af06d3c68",
+   "sha256": "34172e7bcd54758a4d7b53490fdcf9df9102396ff88ed24bb84355d0792e1a0f",
    "controls": 432,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Pioneer-DDJ-SB2.midi.xml)",
@@ -3072,7 +3072,7 @@
     "pioneer ddj-sb3"
    ],
    "file": "maps/pioneer-ddj-sb3.json",
-   "sha256": "aeef2fc7389d7b8c60a4de72a0650ac8271b703052597c38601f1987f3c4324a",
+   "sha256": "7cb084912f4c0dab0c5b91de3c76c49efd1dc3642980931e838eb2401c53a382",
    "controls": 508,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Pioneer-DDJ-SB3.midi.xml)",
@@ -3091,7 +3091,7 @@
     "pioneer ddj-sx"
    ],
    "file": "maps/pioneer-ddj-sx.json",
-   "sha256": "9a3cb46a261a437f5db26b3fb71296b53523524145322e309448ed62be4ecd15",
+   "sha256": "ed14a63d7dfd0a17aabbbe9168c75bdccef7ad71b71499341d2dbb91d970d841",
    "controls": 645,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Pioneer DDJ-SX.midi.xml)",
@@ -3109,7 +3109,7 @@
     "reloop beatmix 2/4 mk2"
    ],
    "file": "maps/reloop-beatmix-2-4-mk2.json",
-   "sha256": "b7e4d43dea809421b4161e89b22572b04b8a47b711050ef7f988eca3e7200466",
+   "sha256": "abd672c8c1d38580794d76c2b2fd8562801364d1a9b52f2d9f6c2d1d36451cc5",
    "controls": 265,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Reloop-Beatmix-2-4-MK2.midi.xml)",
@@ -3126,7 +3126,7 @@
     "reloop beatpad"
    ],
    "file": "maps/reloop-beatpad.json",
-   "sha256": "66a3b4dd22380574c875346bf17873096b905cd4d224fed89b5776c3e5065bd2",
+   "sha256": "57a6ac831c2399d9f15fad1374301eba9e9ad6da76458e4fe4fa0b57ee51e382",
    "controls": 195,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Reloop Beatpad.midi.xml)",
@@ -3162,7 +3162,7 @@
     "reloop digital jockey 2 interface edition"
    ],
    "file": "maps/reloop-digital-jockey-2-interface-edition.json",
-   "sha256": "ce59f6dfec329ef650ca1fc7e4418049cd447d086d99a89ed8593256ef150055",
+   "sha256": "3c8bf77e70343558d7b7af722407828f640154f6240d76eb9d452bd711c7464c",
    "controls": 128,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Reloop-Digital-Jockey-2-IE.midi.xml)",
@@ -3179,7 +3179,7 @@
     "reloop jockey 3 me"
    ],
    "file": "maps/reloop-jockey-3-me.json",
-   "sha256": "f5d3682e05acfb950167fdd381e6c210c1b6f8c1bd9d467e6020ab65e395f2a3",
+   "sha256": "cefd5cea2f90bf1f91da3324c273dda3120006d4a9c95f21bcd181907b25a5b2",
    "controls": 259,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Reloop Jockey 3 ME.midi.xml)",
@@ -3196,7 +3196,7 @@
     "reloop mixage"
    ],
    "file": "maps/reloop-mixage.json",
-   "sha256": "613d1efa43bebd7e8662d52b5a640774ce68e624a7c2dafd2b93f196b19adfe7",
+   "sha256": "909c63da51d664057d2737ccd4fdaffecb43e0880441ff0b6193d688a7d7d6fb",
    "controls": 112,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Reloop-Mixage.midi.xml)",
@@ -3252,7 +3252,7 @@
     "roland dj-505"
    ],
    "file": "maps/roland-dj-505.json",
-   "sha256": "494d190df644898ab79b5c43a714494eb1da559d033a78abf4aff08de2b0f0b2",
+   "sha256": "5337779744d0466cbec63a8d9aa3aed06d81f076f487e7cf09ff751081454f17",
    "controls": 356,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Roland_DJ-505.midi.xml)",
@@ -3303,7 +3303,7 @@
     "soundless joymidi"
    ],
    "file": "maps/soundless-joymidi.json",
-   "sha256": "2897d114ed70736daadfad762a0fcb70b0dbc6ea6a006788915b9dfed93b7d65",
+   "sha256": "5f9ed06fd4ee75da7c9a314f0de446fc3ce975997e547421ee37e37e0995c35b",
    "controls": 132,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Soundless_joyMIDI.midi.xml)",
@@ -3322,7 +3322,7 @@
     "stanton djc.4"
    ],
    "file": "maps/stanton-djc-4.json",
-   "sha256": "926c4a399e3104f1c9b6c8afd71367becdc4f8e56ed91301b48bcaf960d584d6",
+   "sha256": "65dde0e915282f36f63052ec1336afb036171111cd541a0bf2d2db1344d16b43",
    "controls": 290,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Stanton-DJC-4.midi.xml)",
@@ -3576,7 +3576,7 @@
     "vestax vci-100 hile variant"
    ],
    "file": "maps/vestax-vci-100-hile-mod.json",
-   "sha256": "463502c1292d433468c62c3aa2efb982306bc17110b222d4aa303468ebca28c8",
+   "sha256": "779077e9c0a188f86ec66b89365e1db8101aae54f53e40707bcbead6ec7bfb07",
    "controls": 75,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Vestax VCI-100-hile.midi.xml)",
@@ -3595,7 +3595,7 @@
     "vestax vci-100mkii"
    ],
    "file": "maps/vestax-vci-100mkii.json",
-   "sha256": "c68361f7d60929f81b24059ca9e76b0004d2eee38e335d7e9168997679057e39",
+   "sha256": "4f547aa6296a755b3a4938f214e5c9eac06e4a6831e42cd4f78229b07b78835d",
    "controls": 230,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Vestax VCI-100MKII.midi.xml)",
@@ -3631,7 +3631,7 @@
     "vestax vci-400"
    ],
    "file": "maps/vestax-vci-400.json",
-   "sha256": "f1aae628c8e639a5baf7a62333effaceb5982690353fd6ee83a0f07cf945e12d",
+   "sha256": "a89e4d871e0b86eb63f8401b04647ec6ab360cd8622107a8781e8b8d8d51d338",
    "controls": 203,
    "confidence": "community",
    "source_name": "Mixxx mapping preset (Vestax VCI-400.midi.xml)",

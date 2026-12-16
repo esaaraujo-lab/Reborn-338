@@ -203,6 +203,32 @@ impl CompiledMap {
     /// jump the parameter — it must cross the software value
     /// first. Entries the app cannot value stay unseeded (first
     /// move engages, as before).
+    /// Re-arm pickup entries whose target follows the focus of
+    /// instance `i` (0 = A, 1 = B): the next refresh seeds them
+    /// from the newly focused machine, first move only positions.
+    pub fn rearm_focused(&mut self, i: usize) {
+        for e in &mut self.entries {
+            let Some(target) = &e.target else { continue };
+            let focused_target = matches!(
+                target.instrument,
+                None | Some(Instrument::Focused)
+            );
+            let instance_matches = match target.instance {
+                super::Instance::A => i == 0,
+                super::Instance::B => i == 1,
+                _ => true,
+            };
+            if focused_target && instance_matches {
+                e.software = None;
+                e.sent = None;
+                e.last_physical = None;
+                e.glide = None;
+                e.prev_software = None;
+                e.refreshed_sent = None;
+            }
+        }
+    }
+
     pub fn seed_software(&mut self, mut value_of: impl FnMut(&Target) -> Option<u8>) {
         for e in &mut self.entries {
             if !e.takeover {
@@ -249,6 +275,7 @@ impl CompiledMap {
                     e.prev_software = Some(value);
                     e.refreshed_sent = None;
                     e.glide = None;
+                    e.last_physical = None;
                 }
                 Some((estimate, false)) => {
                     // Scaled pickup is already moving the software

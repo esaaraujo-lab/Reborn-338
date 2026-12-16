@@ -224,7 +224,7 @@ It is generated, never hand-edited:
   voices, dedicated/master FX, studio; buttons/pads get
   transport/focus/patterns/toggles. DJ labels and script
   placeholders stay unbound for Learn. Library: 206 maps,
-  10,664/19,553 controls bound.
+  10,468/19,553 controls bound.
 
 ## In the apps (Elton, 11/12 23:20 + 23:37)
 

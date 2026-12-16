@@ -694,12 +694,7 @@
     "channel": 1,
     "number": 64
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "library-gotoitem-3",
@@ -721,12 +716,7 @@
     "channel": 1,
     "number": 63
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "library-gotoitem-4",
@@ -893,12 +883,7 @@
     "channel": 1,
     "number": 82
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "equalizerrack1-channel2-effect1-parameter2",
@@ -925,12 +910,7 @@
     "channel": 1,
     "number": 81
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "equalizerrack1-channel2-effect1-parameter3",
@@ -989,12 +969,7 @@
     "channel": 1,
     "number": 110
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-volume",
@@ -1046,12 +1021,7 @@
     "channel": 1,
     "number": 65
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-rdj2-rightshiftbutton-input",

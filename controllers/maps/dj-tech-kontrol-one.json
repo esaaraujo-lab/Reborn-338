@@ -869,12 +869,7 @@
     "channel": 2,
     "number": 14
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-kontrol1-button-17",
@@ -885,12 +880,7 @@
     "channel": 2,
     "number": 13
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-kontrol1-button-18",
@@ -901,12 +891,7 @@
     "channel": 2,
     "number": 12
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-kontrol1-button-19",
@@ -947,12 +932,7 @@
     "channel": 2,
     "number": 18
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-kontrol1-button-22",
@@ -963,12 +943,7 @@
     "channel": 2,
     "number": 17
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-kontrol1-button-23",
@@ -979,12 +954,7 @@
     "channel": 2,
     "number": 16
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-kontrol1-button-24",

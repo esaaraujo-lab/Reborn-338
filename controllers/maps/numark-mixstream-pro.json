@@ -170,9 +170,7 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
+    "function": "live_transpose_latch"
    }
   },
   {
@@ -767,9 +765,7 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
+    "function": "instance.load_prev"
    }
   },
   {

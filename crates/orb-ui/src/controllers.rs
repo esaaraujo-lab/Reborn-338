@@ -118,8 +118,8 @@ impl ActiveDevice {
     pub fn sync_software(&mut self, states: [Option<SoftwareState<'_>>; 2]) {
         for (i, state) in states.iter().enumerate() {
             if let Some(s) = state {
+                self.maps.set_focused(i, instrument_of(s.focus));
                 let routing = self.maps.routing(i);
-                routing.set_focused(instrument_of(s.focus));
                 routing.set_context(s.snap.tempo, s.snap.playing, s.snap.tick);
                 routing.set_loop_on(s.snap.loop_on);
             }

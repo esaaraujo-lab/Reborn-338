@@ -326,12 +326,7 @@
     "channel": 1,
     "number": 91
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-reloopbeatpad-samplerpad",
@@ -353,12 +348,7 @@
     "channel": 1,
     "number": 90
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-reloopbeatpad-samplerpad-3",
@@ -369,12 +359,7 @@
     "channel": 1,
     "number": 89
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-reloopbeatpad-samplerpad-2",
@@ -407,12 +392,7 @@
     "channel": 1,
     "number": 88
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-reloopbeatpad-samplerpad-4",
@@ -434,12 +414,7 @@
     "channel": 1,
     "number": 87
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-reloopbeatpad-instantfxpad",
@@ -461,12 +436,7 @@
     "channel": 1,
     "number": 86
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-reloopbeatpad-instantfxpad-2",

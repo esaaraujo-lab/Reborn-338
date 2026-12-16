@@ -1095,12 +1095,7 @@
     "channel": 7,
     "number": 26
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-4-input",
@@ -1111,12 +1106,7 @@
     "channel": 7,
     "number": 27
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-5-input",
@@ -1127,12 +1117,7 @@
     "channel": 7,
     "number": 28
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-6-input",
@@ -1143,12 +1128,7 @@
     "channel": 7,
     "number": 29
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-7-input",
@@ -1159,12 +1139,7 @@
     "channel": 7,
     "number": 30
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci500-decka-loopshiftbuttons-8-input",
@@ -1175,12 +1150,7 @@
     "channel": 7,
     "number": 31
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci500-decka-slicerbuttons-1-input",

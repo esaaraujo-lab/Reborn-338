@@ -174,7 +174,7 @@ fn the_bcd3000_reborn_map_is_the_ideal_layout() {
     assert_eq!(rt.led_message("cue_b", true), Some(vec![0xB0, 9, 127]));
     // EQ row A: HIGH cutoff, MID resonance, LOW decay of the
     // focused instrument; GAIN is the instance volume.
-    for (number, param) in [(5, "cutoff"), (4, "resonance"), (3, "decay")] {
+    for (number, param) in [(5, "high"), (4, "mid"), (3, "low")] {
         let a = rt.feed(cc(number, 64));
         assert_eq!(a.len(), 1, "cc {number}");
         assert_eq!(a[0].target.function, "instrument.param");
@@ -193,7 +193,7 @@ fn the_bcd3000_reborn_map_is_the_ideal_layout() {
     assert_eq!(a[0].target.index, Some(1));
     // Crossfader is no DJ control here: focused 303 env mod.
     let a = rt.feed(cc(1, 64));
-    assert_eq!(a[0].target.param.as_deref(), Some("env_mod"));
+    assert_eq!(a[0].target.param.as_deref(), Some("filter"));
     // KEY holds page 2: EQ row becomes 707, pitch shuffle,
     // hotcues patterns 4-6, FX knobs complete the focused 303
     // row — and the primary page stays silent meanwhile.

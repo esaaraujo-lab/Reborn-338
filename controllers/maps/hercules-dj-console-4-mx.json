@@ -396,12 +396,7 @@
     "channel": 2,
     "number": 57
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "equalizerrack1-channel2-effect1-button-parameter2",
@@ -428,12 +423,7 @@
     "channel": 2,
     "number": 56
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "equalizerrack1-channel2-effect1-button-parameter3",
@@ -941,12 +931,7 @@
     "channel": 1,
     "number": 36
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-hercules4mx-fxbutton-9",
@@ -968,12 +953,7 @@
     "channel": 1,
     "number": 35
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-hercules4mx-fxbutton-10",
@@ -995,12 +975,7 @@
     "channel": 1,
     "number": 34
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-hercules4mx-fxbutton-11",
@@ -1022,12 +997,7 @@
     "channel": 1,
     "number": 33
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel4-hercules4mx-fxbutton-12",

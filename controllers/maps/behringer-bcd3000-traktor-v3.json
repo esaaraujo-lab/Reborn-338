@@ -59,13 +59,13 @@
    }
   },
   {
-   "id": "low_a_cc5",
+   "id": "low_a_cc3",
    "label": "LOW A",
    "type": "knob",
    "midi": {
     "type": "cc",
     "channel": 1,
-    "number": 5
+    "number": 3
    },
    "behavior": "absolute",
    "takeover": true,
@@ -131,13 +131,13 @@
    }
   },
   {
-   "id": "high_a_cc3",
+   "id": "high_a_cc5",
    "label": "HIGH A",
    "type": "knob",
    "midi": {
     "type": "cc",
     "channel": 1,
-    "number": 3
+    "number": 5
    },
    "behavior": "absolute",
    "takeover": true,
@@ -853,7 +853,7 @@
    "led": {
     "midi": {
      "type": "cc",
-     "channel": 6,
+     "channel": 1,
      "number": 6
     },
     "on": 127,

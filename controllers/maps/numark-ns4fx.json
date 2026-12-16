@@ -54,12 +54,7 @@
     "channel": 2,
     "number": 0
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-ns4fx-decks-3-play-button-input",
@@ -565,12 +560,7 @@
     "channel": 16,
     "number": 2
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-ns4fx-decks-1-sync-button-input-3",
@@ -841,12 +831,7 @@
     "channel": 2,
     "number": 6
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-ns4fx-wheeltouch",
@@ -1096,12 +1081,7 @@
     "channel": 2,
     "number": 8
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-ns4fx-deckswitch",
@@ -1284,12 +1264,7 @@
     "channel": 2,
     "number": 11
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-ns4fx-decks-3-pitch-bend-up-input",
@@ -4437,12 +4412,7 @@
     "channel": 2,
     "number": 4
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-ns4fx-decks-3-play-button-input-3",

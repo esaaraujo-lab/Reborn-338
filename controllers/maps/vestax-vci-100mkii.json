@@ -1354,12 +1354,7 @@
     "channel": 3,
     "number": 32
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "effectrack1-effectunit4-vci102-no-slot",
@@ -1416,12 +1411,7 @@
     "channel": 3,
     "number": 33
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "effectrack1-effectunit4-vci102-next-slot",
@@ -2553,12 +2543,7 @@
     "channel": 3,
     "number": 69
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "effectrack1-effectunit4-effect2-next-effect",
@@ -2732,12 +2717,7 @@
     "channel": 3,
     "number": 40
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "effectrack1-effectunit4-vci102-mix-toggle",
@@ -3058,12 +3038,7 @@
     "channel": 3,
     "number": 58
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "effectrack1-effectunit1-group-channel4-enable",
@@ -3121,12 +3096,7 @@
     "channel": 3,
     "number": 56
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "effectrack1-effectunit2-group-channel4-enable",

@@ -659,11 +659,6 @@
     },
     "on": 37,
     "off": 0
-   },
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
    }
   },
   {
@@ -684,11 +679,6 @@
     },
     "on": 37,
     "off": 0
-   },
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
    }
   },
   {
@@ -709,11 +699,6 @@
     },
     "on": 37,
     "off": 0
-   },
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
    }
   },
   {
@@ -734,11 +719,6 @@
     },
     "on": 37,
     "off": 0
-   },
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
    }
   },
   {
@@ -759,11 +739,6 @@
     },
     "on": 37,
     "off": 0
-   },
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
    }
   },
   {
@@ -784,11 +759,6 @@
     },
     "on": 37,
     "off": 0
-   },
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
    }
   },
   {

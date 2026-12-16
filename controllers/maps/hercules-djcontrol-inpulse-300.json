@@ -1656,12 +1656,7 @@
     "channel": 7,
     "number": 39
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci300-toneplay",
@@ -1672,12 +1667,7 @@
     "channel": 7,
     "number": 64
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci300-toneplay-2",
@@ -1688,12 +1678,7 @@
     "channel": 7,
     "number": 65
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci300-toneplay-3",
@@ -1704,12 +1689,7 @@
     "channel": 7,
     "number": 66
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci300-toneplay-4",
@@ -1720,12 +1700,7 @@
     "channel": 7,
     "number": 67
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci300-toneplay-5",
@@ -1736,12 +1711,7 @@
     "channel": 7,
     "number": 68
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-djci300-toneplay-6",

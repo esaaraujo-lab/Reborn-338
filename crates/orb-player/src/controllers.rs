@@ -66,6 +66,8 @@ pub enum Routed {
     StudioPattern(u8),
     /// The transpose latch flipped (the app shows it).
     TransposeLatch(bool),
+    /// Voice/lane selected on an instrument (jog page 2).
+    Voice { instrument: Instrument, voice: u8 },
 }
 
 impl std::fmt::Debug for Routed {
@@ -82,6 +84,9 @@ impl std::fmt::Debug for Routed {
             Self::StudioParam { ctrl, value } => write!(f, "StudioParam({ctrl},{value})"),
             Self::StudioPattern(p) => write!(f, "StudioPattern({p})"),
             Self::TransposeLatch(on) => write!(f, "TransposeLatch({on})"),
+            Self::Voice { instrument, voice } => {
+                write!(f, "Voice({instrument:?}, {voice})")
+            }
         }
     }
 }
@@ -608,8 +613,17 @@ impl ControllerRouting {
                     }));
                 }
             }
-            "voice.select" if pressed => {
-                self.voice = index.unwrap_or(0);
+            "voice.select" => {
+                // Jog page 2 sends Relative; buttons send Press.
+                let next = match kind {
+                    ActionKind::Relative(step) => {
+                        (i32::from(self.voice) + step).clamp(0, 10) as u8
+                    }
+                    ActionKind::Press(_) => index.unwrap_or(0).min(10),
+                    _ => return,
+                };
+                self.voice = next;
+                out.push(Routed::Voice { instrument, voice: next });
             }
             "mixer.mute_focused" => {
                 // The kill switches: held mutes the focused
@@ -856,6 +870,11 @@ pub fn to_live_effect(routed: Routed, i: usize) -> Option<crate::live::LiveEffec
             instance: i,
             pattern,
         },
+        Routed::Voice { instrument: inst, voice } => LiveEffect::Voice {
+            instance: i,
+            instrument: instrument(inst),
+            voice,
+        },
         Routed::Load(_)
         | Routed::InstanceFocus(_)
         | Routed::Macro { .. }
@@ -1085,6 +1104,18 @@ impl InstanceMaps {
 
     pub fn routing(&mut self, i: usize) -> &mut ControllerRouting {
         &mut self.routings[i.min(1)]
+    }
+
+    /// Focus changed: focused-target pickup entries re-arm, so an
+    /// engaged knob never jumps the next machine's parameter.
+    pub fn set_focused(&mut self, i: usize, instrument: Instrument) {
+        let i = i.min(1);
+        if self.routings[i].focused() != instrument {
+            self.routings[i].set_focused(instrument);
+            if let Some(compiled) = &mut self.compiled {
+                compiled.rearm_focused(i);
+            }
+        }
     }
 
     /// Seed the pickup from each instance's snapshot (map load /

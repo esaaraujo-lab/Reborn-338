@@ -617,9 +617,7 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
+    "function": "live_transpose_latch"
    }
   },
   {

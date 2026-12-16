@@ -42,12 +42,7 @@
     "channel": 2,
     "number": 0
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-mixtrackplatinum-decks-3-play-button-input",
@@ -400,12 +395,7 @@
     "channel": 2,
     "number": 4
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-mixtrackplatinum-decks-3-play-button-input-2",
@@ -523,12 +513,7 @@
     "channel": 2,
     "number": 6
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel3-mixtrackplatinum-wheeltouch",
@@ -1021,12 +1006,7 @@
     "channel": 10,
     "number": 11
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-mixtrackplatinum-decks-1-pitch-bend-down-input",
@@ -1102,12 +1082,7 @@
     "channel": 10,
     "number": 12
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "master-mixtrackplatinum-head-gain-input",
@@ -1150,12 +1125,7 @@
     "channel": 10,
     "number": 13
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "master-headmix",

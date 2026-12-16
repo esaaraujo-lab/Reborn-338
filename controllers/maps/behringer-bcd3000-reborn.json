@@ -98,7 +98,7 @@
   },
   {
    "id": "eq_low_a",
-   "label": "LOW A (focused decay)",
+   "label": "LOW A (focused decay/BD)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -108,14 +108,14 @@
    "takeover": true,
    "target": {
     "function": "instrument.param",
-    "param": "decay",
+    "param": "low",
     "instance": "a",
     "instrument": "focused"
    }
   },
   {
    "id": "eq_mid_a",
-   "label": "MID A (focused resonance)",
+   "label": "MID A (focused resonance/SD)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -125,14 +125,14 @@
    "takeover": true,
    "target": {
     "function": "instrument.param",
-    "param": "resonance",
+    "param": "mid",
     "instance": "a",
     "instrument": "focused"
    }
   },
   {
    "id": "eq_high_a",
-   "label": "HIGH A (focused cutoff)",
+   "label": "HIGH A (focused cutoff/hat)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -142,14 +142,14 @@
    "takeover": true,
    "target": {
     "function": "instrument.param",
-    "param": "cutoff",
+    "param": "high",
     "instance": "a",
     "instrument": "focused"
    }
   },
   {
    "id": "eq_low_a_page2",
-   "label": "LOW A (707 decay)",
+   "label": "LOW A (707 BD level)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -162,12 +162,12 @@
     "function": "instrument.param",
     "instance": "a",
     "instrument": "707",
-    "param": "decay"
+    "param": "low"
    }
   },
   {
    "id": "eq_mid_a_page2",
-   "label": "MID A (707 resonance)",
+   "label": "MID A (707 SD level)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -180,12 +180,12 @@
     "function": "instrument.param",
     "instance": "a",
     "instrument": "707",
-    "param": "resonance"
+    "param": "mid"
    }
   },
   {
    "id": "eq_high_a_page2",
-   "label": "HIGH A (707 cutoff)",
+   "label": "HIGH A (707 hat level)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -198,7 +198,7 @@
     "function": "instrument.param",
     "instance": "a",
     "instrument": "707",
-    "param": "cutoff"
+    "param": "high"
    }
   },
   {
@@ -356,7 +356,7 @@
   },
   {
    "id": "scratch_a",
-   "label": "SCRATCH A",
+   "label": "SCRATCH A (focus 303-1)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -365,9 +365,8 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "jog",
-    "instance": "a",
-    "param": "scratch"
+    "function": "instrument.focus_home",
+    "instance": "a"
    },
    "led": {
     "midi": {
@@ -757,7 +756,7 @@
   },
   {
    "id": "eq_low_b",
-   "label": "LOW B (focused decay)",
+   "label": "LOW B (focused decay/BD)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -767,14 +766,14 @@
    "takeover": true,
    "target": {
     "function": "instrument.param",
-    "param": "decay",
+    "param": "low",
     "instance": "b",
     "instrument": "focused"
    }
   },
   {
    "id": "eq_mid_b",
-   "label": "MID B (focused resonance)",
+   "label": "MID B (focused resonance/SD)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -784,14 +783,14 @@
    "takeover": true,
    "target": {
     "function": "instrument.param",
-    "param": "resonance",
+    "param": "mid",
     "instance": "b",
     "instrument": "focused"
    }
   },
   {
    "id": "eq_high_b",
-   "label": "HIGH B (focused cutoff)",
+   "label": "HIGH B (focused cutoff/hat)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -801,14 +800,14 @@
    "takeover": true,
    "target": {
     "function": "instrument.param",
-    "param": "cutoff",
+    "param": "high",
     "instance": "b",
     "instrument": "focused"
    }
   },
   {
    "id": "eq_low_b_page2",
-   "label": "LOW B (707 decay)",
+   "label": "LOW B (707 BD level)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -821,12 +820,12 @@
     "function": "instrument.param",
     "instance": "b",
     "instrument": "707",
-    "param": "decay"
+    "param": "low"
    }
   },
   {
    "id": "eq_mid_b_page2",
-   "label": "MID B (707 resonance)",
+   "label": "MID B (707 SD level)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -839,12 +838,12 @@
     "function": "instrument.param",
     "instance": "b",
     "instrument": "707",
-    "param": "resonance"
+    "param": "mid"
    }
   },
   {
    "id": "eq_high_b_page2",
-   "label": "HIGH B (707 cutoff)",
+   "label": "HIGH B (707 hat level)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -857,7 +856,7 @@
     "function": "instrument.param",
     "instance": "b",
     "instrument": "707",
-    "param": "cutoff"
+    "param": "high"
    }
   },
   {
@@ -1015,7 +1014,7 @@
   },
   {
    "id": "scratch_b",
-   "label": "SCRATCH B",
+   "label": "SCRATCH B (focus 303-1)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -1024,9 +1023,8 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "jog",
-    "instance": "b",
-    "param": "scratch"
+    "function": "instrument.focus_home",
+    "instance": "b"
    },
    "led": {
     "midi": {
@@ -1514,7 +1512,7 @@
   },
   {
    "id": "fx_toggle_1_page2",
-   "label": "FX BUTTON 1 (focused FX 4)",
+   "label": "FX BUTTON 1 (page 2)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -1558,7 +1556,7 @@
   },
   {
    "id": "fx_toggle_2_page2",
-   "label": "FX BUTTON 2 (focused FX 5)",
+   "label": "FX BUTTON 2 (page 2)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -1568,10 +1566,9 @@
    "behavior": "momentary",
    "modifier": "page2",
    "target": {
-    "function": "fx.toggle",
+    "function": "instrument.pattern_on_off",
     "instance": "focused",
-    "instrument": "focused",
-    "index": 4
+    "instrument": "focused"
    }
   },
   {
@@ -1602,7 +1599,7 @@
   },
   {
    "id": "fx_toggle_3_page2",
-   "label": "FX BUTTON 3 (focused FX 6)",
+   "label": "FX BUTTON 3 (page 2)",
    "type": "button",
    "midi": {
     "type": "note",
@@ -1612,15 +1609,13 @@
    "behavior": "momentary",
    "modifier": "page2",
    "target": {
-    "function": "fx.toggle",
-    "instance": "focused",
-    "instrument": "focused",
-    "index": 5
+    "function": "live_transpose_latch",
+    "instance": "focused"
    }
   },
   {
    "id": "crossfader",
-   "label": "CROSSFADER (focused 303 env mod)",
+   "label": "CROSSFADER (focused filter)",
    "type": "knob",
    "midi": {
     "type": "cc",
@@ -1632,7 +1627,7 @@
     "function": "instrument.param",
     "instance": "focused",
     "instrument": "focused",
-    "param": "env_mod"
+    "param": "filter"
    }
   },
   {

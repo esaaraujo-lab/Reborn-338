@@ -595,12 +595,7 @@
     "channel": 5,
     "number": 50
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-dj505-deck-0-reloopexit-input",
@@ -611,12 +606,7 @@
     "channel": 5,
     "number": 51
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-dj505-deck-0-loophalve-input",
@@ -627,12 +617,7 @@
     "channel": 5,
     "number": 52
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-dj505-deck-0-loopdouble-input",
@@ -643,12 +628,7 @@
     "channel": 5,
     "number": 53
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-dj505-deck-0-loopshiftbackward-input",
@@ -659,12 +639,7 @@
     "channel": 5,
     "number": 54
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-dj505-deck-0-loopshiftforward-input",
@@ -1007,12 +982,7 @@
     "channel": 5,
     "number": 43
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-dj505-deck-0-tapbpm-input",

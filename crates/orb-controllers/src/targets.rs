@@ -447,6 +447,24 @@ pub fn resolve(target: &Target, focused: Instrument) -> Option<Resolved> {
                 }
                 return None;
             }
+            if function == "fx.toggle" {
+                // A toggle button switches the unit on/off (ctrl 0),
+                // never slams its main knob to 127.
+                let unit = match target.index {
+                    None | Some(0) => FxUnit::Pcf,
+                    Some(1) => FxUnit::Delay,
+                    Some(2) => FxUnit::Distortion,
+                    Some(3) => FxUnit::Compressor,
+                    _ => return None,
+                };
+                return Some(Resolved::Param {
+                    instrument,
+                    fx: Some(unit),
+                    ctrl: 0,
+                    min: 0,
+                    max: 1,
+                });
+            }
             match target.index {
                 Some(0) => Some(Resolved::Param {
                     instrument,

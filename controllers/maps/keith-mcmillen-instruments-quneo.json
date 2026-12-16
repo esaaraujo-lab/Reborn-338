@@ -2174,12 +2174,7 @@
     "channel": 7,
     "number": 3
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-kane-quneo-deck1slip-enabled",
@@ -2206,12 +2201,7 @@
     "channel": 7,
     "number": 5
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-kane-quneo-deck1flanger",
@@ -2238,12 +2228,7 @@
     "channel": 7,
     "number": 7
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-kane-quneo-quantize1cues",
@@ -2314,12 +2299,7 @@
     "channel": 7,
     "number": 11
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-beats-translate-curpos-2",
@@ -2516,12 +2496,7 @@
     "channel": 4,
     "number": 7
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel1-kane-quneo-visualnudge1forwardoff",
@@ -2984,12 +2959,7 @@
     "channel": 8,
     "number": 4
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "sampler1-loadselectedtrack",

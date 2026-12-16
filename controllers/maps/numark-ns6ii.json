@@ -120,12 +120,7 @@
     "channel": 9,
     "number": 0
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "effectrack1-effectunit2-ns6ii-effectunits-2-enablebuttons-1-input",
@@ -5400,12 +5395,7 @@
     "channel": 5,
     "number": 33
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-5-input-3",
@@ -5542,12 +5532,7 @@
     "channel": 5,
     "number": 34
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-6-input-3",
@@ -5684,12 +5669,7 @@
     "channel": 5,
     "number": 35
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-ns6ii-decks-1-padunit-padscontainer-pads-7-input-3",
@@ -5777,12 +5757,7 @@
     "channel": 5,
     "number": 40
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-ns6ii-decks-1-padunit-padscontainer-parameterleft-input",
@@ -5870,12 +5845,7 @@
     "channel": 5,
     "number": 41
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-ns6ii-decks-1-padunit-padscontainer-parameterright-input",

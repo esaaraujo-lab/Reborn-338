@@ -3135,12 +3135,7 @@
     "channel": 8,
     "number": 80
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-pioneerddjsb2-beatlooprollbuttons",
@@ -3184,12 +3179,7 @@
     "channel": 8,
     "number": 88
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-pioneerddjsb2-beatlooprollbuttons-2",
@@ -3920,12 +3910,7 @@
     "channel": 8,
     "number": 81
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-pioneerddjsb2-beatlooprollbuttons-3",
@@ -3969,12 +3954,7 @@
     "channel": 8,
     "number": 89
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-pioneerddjsb2-beatlooprollbuttons-4",
@@ -4638,12 +4618,7 @@
     "channel": 8,
     "number": 82
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-pioneerddjsb2-beatlooprollbuttons-5",
@@ -5350,12 +5325,7 @@
     "channel": 8,
     "number": 83
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-pioneerddjsb2-beatlooprollbuttons-7",

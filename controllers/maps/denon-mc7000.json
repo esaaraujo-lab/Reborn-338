@@ -2040,12 +2040,7 @@
     "channel": 5,
     "number": 70
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 7
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-beats-translate-curpos",
@@ -2089,12 +2084,7 @@
     "channel": 5,
     "number": 72
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 9
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-beats-translate-match-alignment",
@@ -2138,12 +2128,7 @@
     "channel": 5,
     "number": 71
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 8
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-quantize",
@@ -2236,12 +2221,7 @@
     "channel": 5,
     "number": 52
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 5
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-loop-halve",
@@ -2285,12 +2265,7 @@
     "channel": 5,
     "number": 53
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 6
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-loop-double",
@@ -2454,12 +2429,7 @@
     "channel": 5,
     "number": 51
    },
-   "behavior": "momentary",
-   "target": {
-    "function": "fx.toggle",
-    "instrument": "focused",
-    "index": 4
-   }
+   "behavior": "momentary"
   },
   {
    "id": "channel2-reloop-toggle",

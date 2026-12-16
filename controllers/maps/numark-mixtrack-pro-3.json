@@ -623,9 +623,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 4
+    "index": 20
    }
   },
   {
@@ -655,9 +655,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 5
+    "index": 21
    }
   },
   {
@@ -687,9 +687,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 6
+    "index": 22
    }
   },
   {
@@ -719,9 +719,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 7
+    "index": 23
    }
   },
   {
@@ -751,9 +751,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 8
+    "index": 24
    }
   },
   {
@@ -783,9 +783,9 @@
    },
    "behavior": "momentary",
    "target": {
-    "function": "fx.toggle",
+    "function": "pattern.select",
     "instrument": "focused",
-    "index": 9
+    "index": 25
    }
   },
   {
