@@ -722,6 +722,9 @@ pub struct Snapshot {
     pub tempo: u32,
     pub shuffle: u8,
     pub vintage: bool,
+    /// Adaptive DW level (Android CPU guard): 0 = DW 2x, 1 = DW 1x,
+    /// 2 = ReBirth fallback until next Play retries DW.
+    pub dw_level: u8,
     /// The mixer's live parameters (what the mixer update reads, automation included).
     pub mixer: MixerParams,
     /// The channel meter bytes (0..127) of the last mixer update.
@@ -832,6 +835,8 @@ pub struct Audio {
     /// The 303 engine selection of the session (DW-303 main by default);
     /// applied to every engine a load brings.
     dw303: bool,
+    /// Adaptive DW CPU guard state (Android; see `AdaptiveDw`).
+    dw_adaptive: AdaptiveDw,
     /// The frames of `buf` already handed out.
     pos: usize,
     frames: u64,
@@ -911,6 +916,7 @@ impl Player {
             taps: None,
             routing: OutputRouting::default(),
             dw303: true,
+            dw_adaptive: AdaptiveDw::default(),
             pos: call_frames,
             frames: 0,
             generation: 0,
@@ -1061,7 +1067,53 @@ impl Player {
     }
 }
 
+/// Adaptive DW CPU guard (Elton 16/12: DW froze his phone even at 2x;
+/// unchecking DW stopped it). The callback measures each engine call
+/// against its real-time budget; sustained overload steps DW down
+/// 2x -> 1x -> ReBirth fallback, so the app never freezes or crackles
+/// because of the circuit engine. Play retries one step up.
+#[derive(Default)]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+struct AdaptiveDw {
+    level: u8,
+    over: u32,
+}
+
+impl AdaptiveDw {
+    /// Feed one call's load (render time / budget). Returns the new level
+    /// when sustained overload (~0.5 s of calls) forces a step down.
+    fn observe(&mut self, load: f64, call_frames: usize) -> Option<u8> {
+        if self.level >= 2 || load < 0.75 {
+            self.over = 0;
+            return None;
+        }
+        self.over += 1;
+        // ~0.5 s of engine calls at 44.1 kHz
+        if self.over * call_frames.max(1) as u32 >= 22_050 {
+            self.over = 0;
+            self.level += 1;
+            return Some(self.level);
+        }
+        None
+    }
+}
+
 impl Audio {
+    /// Apply the adaptive DW level to current + pending engines.
+    fn apply_dw_level(&mut self) {
+        let (on, factor) = match self.dw_adaptive.level {
+            0 => (self.dw303, 2),
+            1 => (self.dw303, 1),
+            _ => (false, 1),
+        };
+        self.current.set_dw_factor(factor);
+        self.current.set_dw303(on);
+        if let Some(p) = &mut self.pending {
+            p.set_dw_factor(factor);
+            p.set_dw303(on);
+        }
+    }
+
     /// Fills `out` (interleaved stereo int16 at 44.1 kHz, `out.len() / 2` frames) with the
     /// engine's output, running an engine call whenever the last one is used up.
     pub fn render_i16(&mut self, out: &mut [i16]) {
@@ -1172,6 +1224,8 @@ impl Audio {
     /// int16, `2 * call_frames` samples). A caller that renders this way does not also use
     /// [`Audio::render_i16`] or [`Audio::render_f32`], which would hand the call out again.
     pub fn render_call(&mut self) -> &[i16] {
+        #[cfg(target_os = "android")]
+        let t0 = std::time::Instant::now();
         // a faulting call writes nothing (`Engine::fault`): silence rather than the last call
         self.buf.fill(0);
         let faults = self.faults();
@@ -1201,6 +1255,14 @@ impl Audio {
         }
         self.pos = 0;
         self.frames += self.call_frames as u64;
+        #[cfg(target_os = "android")]
+        if self.dw303 {
+            let budget = self.call_frames as f64 / 44_100.0;
+            let load = t0.elapsed().as_secs_f64() / budget;
+            if self.dw_adaptive.observe(load, self.call_frames).is_some() {
+                self.apply_dw_level();
+            }
+        }
         self.publish();
         &self.buf
     }
@@ -1240,6 +1302,10 @@ impl Audio {
     fn apply(&mut self, c: Command) {
         match c {
             Command::Play => {
+                if self.dw_adaptive.level > 0 {
+                    self.dw_adaptive.level -= 1;
+                    self.apply_dw_level();
+                }
                 if let Some(new) = self.pending.take() {
                     self.switch(new);
                 } else {
@@ -1274,6 +1340,7 @@ impl Audio {
             Command::Vintage(on) => self.target().set_vintage(on as u8),
             Command::Dw303(on) => {
                 self.dw303 = on;
+                self.dw_adaptive = AdaptiveDw::default();
                 self.current.set_dw303(on);
                 if let Some(p) = &mut self.pending {
                     p.set_dw303(on);
@@ -1593,6 +1660,9 @@ impl Audio {
         let old = std::mem::replace(&mut self.current, new);
         self.throw(Garbage::Engine(old));
         self.generation += 1;
+        // a loaded engine starts at platform defaults; the adaptive level wins
+        #[cfg(target_os = "android")]
+        self.apply_dw_level();
     }
 
     fn publish(&mut self) {
@@ -1614,6 +1684,7 @@ impl Audio {
         s.tempo = g.tempo;
         s.shuffle = g.shuffle;
         s.vintage = f.vintage;
+        s.dw_level = self.dw_adaptive.level;
         s.mixer = f.devices.mixer.live;
         for (m, ch) in s.channel_meters.iter_mut().zip(&f.state.channels) {
             *m = ch.meter;
@@ -1814,5 +1885,26 @@ mod tests {
         // at the end: nothing
         assert_eq!(mix_preview(&mut buf, &audio, 5), 5);
         assert_eq!(mix_preview(&mut buf, &[], 0), 0);
+    }
+    #[test]
+    fn adaptive_dw_steps_down_only_on_sustained_overload() {
+        let mut a = super::AdaptiveDw::default();
+        // light load never steps down
+        for _ in 0..100 {
+            assert_eq!(a.observe(0.3, 1024), None);
+        }
+        // sustained overload: 22 calls of 1024 frames ~ 0.5 s
+        let mut stepped = None;
+        for _ in 0..30 {
+            stepped = a.observe(0.95, 1024).or(stepped);
+        }
+        assert_eq!(stepped, Some(1));
+        // and again to the ReBirth fallback, then stops
+        let mut stepped = None;
+        for _ in 0..60 {
+            stepped = a.observe(0.95, 1024).or(stepped);
+        }
+        assert_eq!(stepped, Some(2));
+        assert_eq!(a.observe(0.95, 1024), None);
     }
 }

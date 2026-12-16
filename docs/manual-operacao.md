@@ -250,7 +250,7 @@ foco. É o desenho do ReBirth de iPhone: interface escalável, dois
 toques no aparelho para aproximar, pinça e arrastar com dois dedos. Pacote `lab.esaaraujo.reborn338`, arm64, Android 10+ (MIDI nativo libamidi).
 O som continua sem estalo com a tela desligada ou o app minimizado:
 o APK segura um wake lock parcial e o foco de áudio enquanto está
-aberto (gasta mais bateria com o app aberto; feche o app para parar). No Android o DW-303 roda em 2x (metade do custo de CPU) e as texturas nao fazem a passada de refinamento em tamanho cheio, para nao travar nem estourar a memoria do celular; troca de rota de audio se recupera em silencio, sem aviso, quando o dispositivo padrao assume.
+aberto (gasta mais bateria com o app aberto; feche o app para parar). No Android o DW-303 e adaptativo: comeca em 2x e, se o callback de audio ficar sobrecarregado, desce sozinho para 1x e, em ultimo caso, para o motor ReBirth ate o proximo Play tentar subir de novo -- nunca trava nem estala por causa do DW e as texturas nao fazem a passada de refinamento em tamanho cheio, para nao travar nem estourar a memoria do celular; troca de rota de audio se recupera em silencio, sem aviso, quando o dispositivo padrao assume.
 Build no GitHub Actions (workflow `apk`, artefato
 `reborn-338-apk-nativo`) ou local com `sh android/build-native-apk.sh`
 (ver `android/README.md`). Instalação por sideload, permitindo

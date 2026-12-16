@@ -1,6 +1,6 @@
 {
- "versionCode": 13,
- "versionName": "2.0.8",
+ "versionCode": 14,
+ "versionName": "2.0.9",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
  "notes": "Correcao de travamento/crash no Android: DW-303 mais leve, texturas sem pico de memoria e recuperacao de audio silenciosa. / Android freeze/crash fix: lighter DW-303, no texture memory spike, silent audio recovery."
 }
