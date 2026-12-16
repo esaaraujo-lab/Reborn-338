@@ -2241,7 +2241,11 @@ impl Panel {
                 match name {
                     "kit_prev" => self.step_drum_kit(machine, -1),
                     "kit_next" => self.step_drum_kit(machine, 1),
-                    "kit_list" => {
+                    // tocar no nome/faixa abre a lista: no APK retrato
+                    // (cover) o botão V fica fora do corte e o LCD é o
+                    // alvo visível — só o V abria, kit "não abria"
+                    // (Elton, 16/12 19:09)
+                    "kit_list" | "kit_name" | "kit_strip" => {
                         if self.drum_kit_list == Some(machine) {
                             self.drum_kit_list = None;
                         } else {
@@ -2322,7 +2326,7 @@ impl Panel {
                 }
                 "kit_prev" => self.step_sampler_kit(-1),
                 "kit_next" => self.step_sampler_kit(1),
-                "kit_list" => {
+                "kit_list" | "kit_name" => {
                     self.sampler_kit_list = !self.sampler_kit_list;
                     if self.sampler_kit_list {
                         // open with the current kit in view
