@@ -998,7 +998,8 @@ impl Browser {
                     ui.label(RichText::new("Name").color(INK_DIM));
                     let w = ui.available_width()
                         - if self.mode == Mode::Export {
-                            215.0
+                            // four format buttons since wav 24-bit
+                            245.0
                         } else {
                             0.0
                         };

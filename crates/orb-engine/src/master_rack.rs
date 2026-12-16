@@ -915,7 +915,9 @@ impl MasterRack {
 /// The vinyl unit's state: a modulated delay (wow/flutter), the
 /// cartridge voice, and seeded record noise.
 struct Vinyl {
-    delay: [[f64; 4096]; 2],
+    // Boxed: 64 KiB inline overflowed the 1 MB Windows main-thread
+    // stack in the plugin validators (engine built on the stack).
+    delay: Box<[[f64; 4096]; 2]>,
     write: usize,
     phase: f64,
     rng: u64,
@@ -928,7 +930,7 @@ struct Vinyl {
 impl Vinyl {
     fn new() -> Self {
         Self {
-            delay: [[0.0; 4096]; 2],
+            delay: Box::new([[0.0; 4096]; 2]),
             write: 0,
             phase: 0.0,
             rng: 0x3380_1998_1501_2026,
