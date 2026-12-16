@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bundles the plugin suite (task-204, suite plan section 2, Fase 5): the rack
 # (OpenRB-338.vst3) and the four singles (Reborn 303, Reborn 808, Reborn 909,
-# Reborn 3-M4T1C) into DIR (default target/bundled).
+# Reborn 707) into DIR (default target/bundled).
 #
 #   scripts/bundle-plugin-suite.sh [DIR] [--profile P | --release] [--target T]
 #
@@ -39,7 +39,7 @@ if [ "$dir" != "$(cd "$target_dir/bundled" && pwd)" ]; then
     cp -R "$target_dir/bundled/$p" "$dir/$p"
 fi
 # -R: a bundle is a folder (cp -R keeps a macOS bundle's signature files)
-for spec in "303:Reborn 303" "808:Reborn 808" "909:Reborn 909" "sampler:Reborn 3-M4T1C"; do
+for spec in "303:Reborn 303" "808:Reborn 808" "909:Reborn 909" "sampler:Reborn 707"; do
     f=${spec%%:*}
     name=${spec#*:}.vst3
     (cd "$root" && cargo xtask bundle orb-plugin-single --features "$f" "$@")

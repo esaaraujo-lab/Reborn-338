@@ -85,7 +85,7 @@ build_docker() {
         echo "docker build finished but $dist/$target/plugins/OpenRB-338.vst3 is missing" >&2
         exit 1
     }
-    for s in "Reborn 303" "Reborn 808" "Reborn 909" "Reborn 3-M4T1C"; do
+    for s in "Reborn 303" "Reborn 808" "Reborn 909" "Reborn 707"; do
         [ -e "$dist/$target/plugins/$s.vst3" ] || {
             echo "docker build finished but $dist/$target/plugins/$s.vst3 is missing" >&2
             exit 1
@@ -194,7 +194,7 @@ p=OpenRB-338.vst3
 [ -e "$target_dir/bundled/$p" ] || { echo "the bundler made no $p" >&2; exit 1; }
 # -R: a bundle is a folder (cp -R keeps a macOS bundle's signature files)
 cp -R "$target_dir/bundled/$p" "$plugin_dir/$p"
-for spec in "303:Reborn 303" "808:Reborn 808" "909:Reborn 909" "sampler:Reborn 3-M4T1C"; do
+for spec in "303:Reborn 303" "808:Reborn 808" "909:Reborn 909" "sampler:Reborn 707"; do
     f=${spec%%:*}
     name=${spec#*:}.vst3
     "${build_cmd[@]}" --profile "$profile" --locked --target "$target" -p orb-plugin-single --features "$f"

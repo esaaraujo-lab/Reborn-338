@@ -52,7 +52,7 @@ if [ -z "${SKIP_BUILD:-}" ]; then
     fi
 fi
 
-plugin_names=("OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3")
+plugin_names=("OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3")
 
 if [ "$target" = universal ]; then
     # Merge the two single-architecture builds into $out: lipo every executable of the
@@ -191,7 +191,7 @@ cat > "$stage/VST3/README.txt" <<EOF
 OpenRB-338 VST3 plugins $version
 
 The five VST3 plugin bundles: the full rack (OpenRB-338.vst3) and the four
-single-machine plugins (Reborn 303, Reborn 808, Reborn 909, Reborn 3-M4T1C).
+single-machine plugins (Reborn 303, Reborn 808, Reborn 909, Reborn 707).
 
 Install: copy the bundles to your VST3 folder (one of):
     ~/Library/Audio/Plug-Ins/VST3/      (just you)

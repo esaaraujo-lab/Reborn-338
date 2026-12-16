@@ -811,6 +811,11 @@ pub struct Player {
     tracks: triple_buffer::Output<Tracks>,
     tables: Arc<Tables>,
     process: ProcessState,
+    /// The one machine this player builds engines for (the VST singles,
+    /// Elton 2026-12-15): `Some(channel)` builds only that channel's
+    /// device (`None` inside: the 707 sampler, in the Studio); `None`
+    /// builds the whole rack, as every other app does.
+    single: Option<Option<usize>>,
 }
 
 /// The callback side.
@@ -892,11 +897,25 @@ impl Player {
         samples: Option<Arc<SampleSet>>,
         call_frames: usize,
     ) -> (Player, Audio) {
+        Self::with_call_frames_single(tables, samples, call_frames, None)
+    }
+
+    /// [`Player::with_call_frames`] for one machine alone (the VST
+    /// singles): every engine this player builds carries only that
+    /// machine's motor ([`Devices::single_with`]); `channel` is the
+    /// frame channel (0/1 a 303, 2 the 808, 3 the 909) or `None` for
+    /// the 707 sampler. `single` itself `None` is the whole rack.
+    pub fn with_call_frames_single(
+        tables: Arc<Tables>,
+        samples: Option<Arc<SampleSet>>,
+        call_frames: usize,
+        single: Option<Option<usize>>,
+    ) -> (Player, Audio) {
         let call_frames = call_frames.max(1);
         let process = ProcessState::new();
         let current = Box::new(Engine::new(
             tables.clone(),
-            Devices::implemented_with(samples, process.clone()),
+            Self::devices(single, samples, process.clone()),
         ));
         let studio_spare_wanted = Arc::new(AtomicBool::new(false));
         let (cp, cc) = rtrb::RingBuffer::new(COMMANDS);
@@ -941,8 +960,29 @@ impl Player {
             tracks: to,
             tables,
             process,
+            single,
         };
         (player, audio)
+    }
+
+    /// The devices of an engine this player builds: the whole rack, or
+    /// the one machine of a single.
+    fn devices(
+        single: Option<Option<usize>>,
+        samples: Option<Arc<SampleSet>>,
+        process: ProcessState,
+    ) -> Devices {
+        match single {
+            None => Devices::implemented_with(samples, process),
+            Some(channel) => Devices::single_with(channel, samples, process),
+        }
+    }
+
+    /// The machine the engines built from now on carry (a single whose
+    /// picked instance changed, 303-1 to 303-2): the current engine is
+    /// untouched, the next build/load replaces it.
+    pub fn set_single(&mut self, single: Option<Option<usize>>) {
+        self.single = single;
     }
 
     /// The process globals every song of this player shares.
@@ -972,7 +1012,7 @@ impl Player {
     ) -> Result<Box<Engine>, LoadRefused> {
         let mut e = Box::new(Engine::new(
             self.tables.clone(),
-            Devices::implemented_with(samples, self.process.clone()),
+            Self::devices(self.single, samples, self.process.clone()),
         ));
         e.load(song)?;
         Ok(e)
@@ -983,7 +1023,7 @@ impl Player {
     pub fn build_new(&self, samples: Option<Arc<SampleSet>>) -> Box<Engine> {
         Box::new(Engine::new(
             self.tables.clone(),
-            Devices::implemented_with(samples, self.process.clone()),
+            Self::devices(self.single, samples, self.process.clone()),
         ))
     }
 

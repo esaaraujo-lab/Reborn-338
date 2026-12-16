@@ -2241,3 +2241,22 @@ mod routing {
         assert!(!e.frame.master_meter()[0].clip);
     }
 }
+
+/// A single's engine builds only its machine (Elton 2026-12-15): the
+/// chosen channel holds patterns, the others are silent placeholders
+/// with none; the 707 (no frame channel) builds no channel at all.
+#[test]
+fn a_single_engine_builds_only_its_machine() {
+    for channel in [Some(0), Some(1)] {
+        let mut d = Devices::single_with(channel, None, ProcessState::new());
+        for (c, device) in d.channels.iter_mut().enumerate() {
+            assert_eq!(
+                device.patterns_mut().is_some(),
+                Some(c) == channel,
+                "channel {c} of single {channel:?}"
+            );
+        }
+    }
+    let mut d = Devices::single_with(None, None, ProcessState::new());
+    assert!(d.channels.iter_mut().all(|c| c.patterns_mut().is_none()));
+}
