@@ -369,7 +369,29 @@ jobs:
         with:
           path: target/validators
           key: validators-${{ runner.os }}-${{ hashFiles('scripts/validate-plugin.sh', 'scripts/validator/CMakeLists.txt') }}
+      # Same memory/stack settings as the CI validators job: at the default
+      # release profile the Windows runner OOMs in rustc/LLVM building
+      # orb-engine (run 49679613855), and opt-level 0 overflows the 1 MB
+      # Windows main-thread stack in the validators.
       - run: scripts/bundle-plugin-suite.sh --release --features orb-ui/app
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "1"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "0"
+      - run: |
+          cat >> .cargo/config.toml <<'EOF'
+          [profile.release.package.orb-engine]
+          opt-level = 0
+          EOF
+          scripts/bundle-plugin-suite.sh --release --features orb-ui/app
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "1"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "256"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
       - run: scripts/validate-plugin.sh --strictness 10 --extensive
 
   release:
