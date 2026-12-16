@@ -169,6 +169,12 @@ fn main() {
     for (rel, name, uri_set) in [
         ("../../assets/ui", "PARTS", "orb-ui"),
         ("../../assets/ui-classic", "PARTS_CLASSIC", "orb-ui-classic"),
+        // Danubio's (deenbee/OpenRB-F38, GPL-3.0) Modern variant parts
+        (
+            "../../assets/ui-deenbee-modern",
+            "PARTS_DEENBEE_MODERN",
+            "orb-ui-deenbee-modern",
+        ),
     ] {
         embed_parts(&manifest, rel, name, uri_set, &mut out);
     }

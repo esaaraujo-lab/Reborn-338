@@ -186,6 +186,9 @@ pub enum Cmd {
     /// (task-267, [`App::set_theme`]; nothing in a plugin's editor).
     SetTheme(Theme),
     SetDesk(crate::settings::DeskTexture),
+    SetGrain(crate::settings::GrainTone),
+    SetGrainHue(i32),
+    SetWood(crate::settings::WoodBorder),
     ToggleVintage,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
@@ -2660,6 +2663,27 @@ impl App {
                     self.fail(e);
                 }
             }
+            Cmd::SetGrain(g) => {
+                self.settings.set_grain(g);
+                self.apply_theme();
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
+            Cmd::SetGrainHue(h) => {
+                self.settings.set_grain_hue(h);
+                self.apply_theme();
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
+            Cmd::SetWood(w) => {
+                self.settings.set_wood(w);
+                self.apply_theme();
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
             Cmd::ToggleVintage => {
                 let on = !self.panel.vintage;
                 self.panel.set_vintage(on);
@@ -3707,11 +3731,13 @@ impl App {
             // the main window's look (task-267): the standalone app's only
             ui.menu_button("View", |ui| {
                 // three radio items directly in View, no submenu (the user's review, 2026-11-21)
+                // three themes (Elton 22:10): Classic in Danubio's
+                // style/palettes, our Classic Modern and Modern;
+                // the same finish axes combine with all three
                 for (text, t) in [
-                    ("Classic", Theme::Classic),
+                    ("Classic (deenbee)", Theme::DeenbeeClassic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
-                    ("Grafite premium", Theme::GrafitePremium),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));
@@ -3730,6 +3756,42 @@ impl App {
                         for d in crate::settings::DeskTexture::ALL {
                             if ui.radio(self.settings.desk == d, d.label(pt)).clicked() {
                                 *cmd = Some(Cmd::SetDesk(d));
+                                ui.close();
+                            }
+                        }
+                    },
+                );
+                // deenbee finish axes (Danubio, GPL-3.0) combine
+                // with any theme (Elton 22:03)
+                ui.menu_button(if pt { "Tom do grão" } else { "Grain Tone" }, |ui| {
+                    for g in crate::settings::GrainTone::ALL {
+                        if ui.radio(self.settings.grain == g, g.label(pt)).clicked() {
+                            *cmd = Some(Cmd::SetGrain(g));
+                            ui.close();
+                        }
+                        if g == crate::settings::GrainTone::Custom && self.settings.grain == g {
+                            let mut hue = self.settings.grain_hue;
+                            let slider = ui.add(
+                                egui::Slider::new(&mut hue, 0..=360)
+                                    .suffix("°")
+                                    .text(if pt { "Matiz" } else { "Hue" }),
+                            );
+                            if slider.changed() {
+                                *cmd = Some(Cmd::SetGrainHue(hue));
+                            }
+                        }
+                    }
+                });
+                ui.menu_button(
+                    if pt {
+                        "Borda de madeira"
+                    } else {
+                        "Wood Border"
+                    },
+                    |ui| {
+                        for w in crate::settings::WoodBorder::ALL {
+                            if ui.radio(self.settings.wood == w, w.label(pt)).clicked() {
+                                *cmd = Some(Cmd::SetWood(w));
                                 ui.close();
                             }
                         }

@@ -397,7 +397,7 @@ fn the_plugin_has_no_themes() {
     assert!(!texts.contains("Theme Viewer"), "{texts}");
     let skin = h.app.skin().clone();
     for theme in [
-        orb_ui::settings::Theme::Classic,
+        orb_ui::settings::Theme::DeenbeeClassic,
         orb_ui::settings::Theme::ClassicModern,
     ] {
         h.app.command(orb_ui::menu::Cmd::SetTheme(theme));

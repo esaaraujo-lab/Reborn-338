@@ -20,7 +20,7 @@ const ICON_SIZE: f32 = 64.0;
 const CONTENT_W: f32 = 450.0;
 /// 156 with one link line (task-115), plus two lines at the same 22 pt spacing (task-138),
 /// plus 6 since the text rows moved down to clear the wordmark's plate (task-179).
-const CONTENT_H: f32 = 292.0;
+const CONTENT_H: f32 = 314.0;
 const TEXT_X: f32 = 108.0;
 /// The gray plate under the wordmark (task-179): the part and its place in the content (the
 /// logo canvas at 2x, 4 less below); the icon is centered on it.
@@ -37,6 +37,8 @@ pub const NAME: &str = "Reborn 338";
 pub const BASED_ON: &str = "Based on OpenRB-338 by pingw33n";
 /// The MIDI improvements' copyright holder.
 pub const MIDI_CREDIT: &str = "MIDI Clock sync & Standard Mapping  © 2026 Black Tie";
+/// Danubio's finish system + Classic/Modern variants (GPL-3.0).
+pub const DEENBEE_CREDIT: &str = "Temas/acabamento Classic+Modern © Danubio (deenbee, GPL-3.0)";
 /// The version: `YYYY.MMDD.HHMM (<[dev-]hash[-dirty]>)` (`src/version.rs`).
 pub const VERSION: &str = env!("ORB_UI_VERSION");
 
@@ -46,14 +48,8 @@ pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: biblioteca de \
-    controladoras no Live PA (205 mapas, busca, confiança e controles) \
-    e auto-update no desktop (Mac/Windows/Linux) e no Android, com \
-    aviso em português ou inglês.";
-pub const BUILD_NOTES_EN: &str = "In this version: the controller \
-    library in Live PA (205 maps, search, confidence and controls) \
-    and self-update on desktop (Mac/Windows/Linux) and Android, with \
-    the prompt in Portuguese or English.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: Classic no estilo/paletas do Danubio (deenbee), Classic Modern e Modern nossos, com o mesmo acabamento nos três temas — Tom do grão (8), Textura da mesa (6, sem Houndstooth) e Borda de madeira (5).";
+pub const BUILD_NOTES_EN: &str = "In this version: Classic in Danubio's (deenbee) style/palettes, our Classic Modern and Modern, with the same finish on all three themes — Grain Tone (8), Desk Texture (6, no Houndstooth) and Wood Border (5).";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
@@ -223,8 +219,7 @@ impl App {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 4.0;
                         ui.label(
-                            RichText::new(format!("Versão / Version {VERSION}"))
-                                .color(INK_DIM),
+                            RichText::new(format!("Versão / Version {VERSION}")).color(INK_DIM),
                         );
                         copy_button(ui);
                     });
@@ -234,6 +229,9 @@ impl App {
                 });
                 line(ui, ROW0 + 44.0, &|ui| {
                     ui.label(RichText::new(MIDI_CREDIT).color(INK_DIM));
+                });
+                line(ui, ROW0 + 66.0, &|ui| {
+                    ui.label(RichText::new(DEENBEE_CREDIT).color(INK_DIM));
                 });
                 // The bilingual build description (PT then EN),
                 // wrapped inside the content width.
@@ -246,15 +244,13 @@ impl App {
                 };
                 for (i, notes) in notes_order.iter().enumerate() {
                     let r = egui::Rect::from_min_size(
-                        at(18.0, ROW0 + 70.0 + 42.0 * i as f32),
+                        at(18.0, ROW0 + 92.0 + 42.0 * i as f32),
                         egui::vec2(CONTENT_W - 36.0, 40.0),
                     );
                     ui.scope_builder(egui::UiBuilder::new().max_rect(r), |ui| {
                         ui.add(
-                            egui::Label::new(
-                                RichText::new(*notes).color(INK_DIM).size(12.0),
-                            )
-                            .wrap(),
+                            egui::Label::new(RichText::new(*notes).color(INK_DIM).size(12.0))
+                                .wrap(),
                         );
                     });
                 }
@@ -296,7 +292,7 @@ mod tests {
         assert!(BUILD_NOTES_PT.starts_with("Nesta versão"));
         assert!(BUILD_NOTES_EN.starts_with("In this version"));
         // both rows end inside the content area
-        assert!(ROW0 + 70.0 + 42.0 + 40.0 <= CONTENT_H);
+        assert!(ROW0 + 92.0 + 42.0 + 40.0 <= CONTENT_H);
     }
 
     /// The wordmark's plate (task-179) is the art generator's, under the logo at 2x, and the

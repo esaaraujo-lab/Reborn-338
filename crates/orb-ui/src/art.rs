@@ -65,6 +65,41 @@ impl PartSet {
         })
     }
 
+    /// Danubio's Modern variant parts (`assets/ui-deenbee-modern`,
+    /// deenbee/OpenRB-F38, GPL-3.0; no logo/app_icon — Reborn's stay).
+    pub fn deenbee_modern() -> &'static std::sync::Arc<PartSet> {
+        static SET: std::sync::OnceLock<std::sync::Arc<PartSet>> = std::sync::OnceLock::new();
+        SET.get_or_init(|| {
+            std::sync::Arc::new(PartSet {
+                parts: PARTS_DEENBEE_MODERN.iter().map(Part::from_row).collect(),
+            })
+        })
+    }
+
+    /// This set with `pairs` (target, source) laid over it: target
+    /// draws source's art under target's name and own URIs (`set`).
+    /// The deenbee variants' name mapping (wood tile -> cheeks,
+    /// one mixer/pattern plate -> the four rows, wood variants).
+    pub fn aliased(&self, set: &str, pairs: &[(&str, &str)]) -> PartSet {
+        let mut parts: Vec<Part> = self
+            .parts
+            .iter()
+            .copied()
+            .filter(|p| !pairs.iter().any(|(target, _)| *target == p.name))
+            .collect();
+        for (target, source) in pairs {
+            if let Some(src) = self.part(source) {
+                parts.push(Part {
+                    name: Box::leak(target.to_string().into_boxed_str()),
+                    uri: Box::leak(format!("bytes://orb-ui-{set}/{target}.svg").into_boxed_str()),
+                    ..src
+                });
+            }
+        }
+        parts.sort_by(|a, b| a.name.cmp(b.name));
+        PartSet { parts }
+    }
+
     /// A set of the SVG files `files` (part name, SVG bytes) named `set` (for the parts'
     /// URIs). Each part's rectangle and bleed are read from its `viewBox`
     /// (`-b -b w+2b h+2b`, assets/ui/README.md), as `build.rs` reads the embedded ones. The
@@ -131,7 +166,7 @@ impl PartSet {
         &self,
         set: &str,
         only: Option<&[&str]>,
-        map: fn(&str, [u8; 3]) -> [u8; 3],
+        map: impl Fn(&str, [u8; 3]) -> [u8; 3],
     ) -> PartSet {
         let parts = self
             .parts
@@ -141,7 +176,9 @@ impl PartSet {
                     || part.name.starts_with("logo_")
                     || part.name.starts_with("fg_")
                     || part.name.starts_with("wood_");
-                if !only.map_or(plate, |only| only.contains(&part.name)) {
+                if !only.map_or(plate, |only| {
+                    only.iter().any(|prefix| part.name.starts_with(prefix))
+                }) {
                     return *part;
                 }
                 let text = String::from_utf8_lossy(part.svg);
@@ -180,6 +217,13 @@ impl PartSet {
             })
             .collect();
         PartSet { parts }
+    }
+
+    /// A copy of this set (same parts and URIs).
+    pub fn clone_parts(&self) -> PartSet {
+        PartSet {
+            parts: self.parts.clone(),
+        }
     }
 
     /// Every part of the set, sorted by name.
