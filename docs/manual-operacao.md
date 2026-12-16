@@ -221,7 +221,9 @@ Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
 presets de EQ (12) trocam só a unidade. Somam aos 38 por
 estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
 som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
-Na janela, o rack é simples (16/12/2026: Vinil e traseira/patch saíram
+No celular em vertical a janela Master abre centrada e inteira na
+tela, sem deslocar nem cortar à esquerda (rótulos curtos dos sliders;
+gate de render em retrato 360/412pt). Na janela, o rack é simples (16/12/2026: Vinil e traseira/patch saíram
 da GUI — os presets por estilo já cobrem a masterização; os campos
 seguem no chunk MRCK para músicas antigas, neutralizados ao abrir o
 painel): EQ de 6 bandas editável banda a banda

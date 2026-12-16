@@ -77,31 +77,31 @@ fn lufs_text(v: f64) -> String {
 fn strip_ui(ui: &mut egui::Ui, s: &mut orb_engine::mastering::ChannelStripSettings) {
     ui.checkbox(&mut s.enabled, "Ligado");
     ui.label("EQ");
-    let hpf = format!("Passa-altas HPF ({:.0} Hz)", s.eq_hpf_hz);
+    let hpf = "HPF".to_string();
     ui.add(
         egui::Slider::new(&mut s.eq_hpf_hz, 0.0..=500.0)
             .logarithmic(true)
             .text(hpf),
     );
-    let f1 = format!("Pico 1: frequência ({:.0} Hz)", s.eq_peak1_freq_hz);
+    let f1 = "Pico 1 freq".to_string();
     ui.add(
         egui::Slider::new(&mut s.eq_peak1_freq_hz, 40.0..=8000.0)
             .logarithmic(true)
             .text(f1),
     );
-    let g1 = format!("Pico 1: ganho ({:.1} dB)", s.eq_peak1_gain_db);
+    let g1 = "Pico 1 ganho".to_string();
     ui.add(egui::Slider::new(&mut s.eq_peak1_gain_db, -12.0..=12.0).text(g1));
-    let f2 = format!("Pico 2: frequência ({:.0} Hz)", s.eq_peak2_freq_hz);
+    let f2 = "Pico 2 freq".to_string();
     ui.add(
         egui::Slider::new(&mut s.eq_peak2_freq_hz, 40.0..=8000.0)
             .logarithmic(true)
             .text(f2),
     );
-    let g2 = format!("Pico 2: ganho ({:.1} dB)", s.eq_peak2_gain_db);
+    let g2 = "Pico 2 ganho".to_string();
     ui.add(egui::Slider::new(&mut s.eq_peak2_gain_db, -12.0..=12.0).text(g2));
-    let sh = format!("Prateleira de agudos: ganho ({:.1} dB)", s.eq_shelf_gain_db);
+    let sh = "Agudos ganho".to_string();
     ui.add(egui::Slider::new(&mut s.eq_shelf_gain_db, -12.0..=12.0).text(sh));
-    let lpf = format!("Passa-baixas LPF ({:.0} Hz)", s.eq_lpf_hz);
+    let lpf = "LPF".to_string();
     ui.add(
         egui::Slider::new(&mut s.eq_lpf_hz, 0.0..=20000.0)
             .logarithmic(true)
@@ -109,21 +109,21 @@ fn strip_ui(ui: &mut egui::Ui, s: &mut orb_engine::mastering::ChannelStripSettin
     );
     ui.checkbox(&mut s.eq_bypass, "Ignorar EQ");
     ui.label("Compressor");
-    let th = format!("Limiar ({:.1} dB)", s.comp_threshold_db);
+    let th = "Limiar".to_string();
     ui.add(egui::Slider::new(&mut s.comp_threshold_db, -60.0..=0.0).text(th));
-    let ra = format!("Razão ({:.1}:1)", s.comp_ratio);
+    let ra = "Razão".to_string();
     ui.add(
         egui::Slider::new(&mut s.comp_ratio, 1.0..=20.0)
             .logarithmic(true)
             .text(ra),
     );
-    let at = format!("Ataque ({:.1} ms)", s.comp_attack_ms);
+    let at = "Ataque".to_string();
     ui.add(
         egui::Slider::new(&mut s.comp_attack_ms, 0.1..=100.0)
             .logarithmic(true)
             .text(at),
     );
-    let re = format!("Liberação ({:.0} ms)", s.comp_release_ms);
+    let re = "Liberação".to_string();
     ui.add(
         egui::Slider::new(&mut s.comp_release_ms, 10.0..=1000.0)
             .logarithmic(true)
@@ -131,9 +131,9 @@ fn strip_ui(ui: &mut egui::Ui, s: &mut orb_engine::mastering::ChannelStripSettin
     );
     ui.checkbox(&mut s.comp_bypass, "Ignorar compressor");
     ui.label("Saturador");
-    let dr = format!("Intensidade ({:.1} dB)", s.sat_drive_db);
+    let dr = "Intensidade".to_string();
     ui.add(egui::Slider::new(&mut s.sat_drive_db, 0.0..=12.0).text(dr));
-    let mx = format!("Mistura ({:.0}%)", s.sat_mix * 100.0);
+    let mx = "Mistura".to_string();
     ui.add(egui::Slider::new(&mut s.sat_mix, 0.0..=1.0).text(mx));
     ui.checkbox(&mut s.sat_bypass, "Ignorar saturador");
 }
@@ -362,6 +362,7 @@ impl App {
                 master_window_width(screen.width()),
                 (screen.height() - 2.0 * DIALOG_MARGIN).clamp(200.0, 900.0),
             ))
+            .max_width(screen.width() - 2.0 * DIALOG_MARGIN)
             .max_height((screen.height() - 2.0 * DIALOG_MARGIN).max(200.0))
             .show(ctx, |ui| {
                 let inner = (master_window_width(screen.width()) - 24.0).clamp(176.0, 596.0);
@@ -371,9 +372,16 @@ impl App {
                 // fit the window, or egui grows it past the screen edge
                 // and the centered window is cut on the left (Elton's
                 // APK screenshot, 16/12/2026).
-                ui.spacing_mut().slider_width = (inner - 150.0).clamp(70.0, 320.0);
+                // Rail + value box + short label must fit `inner` even at the
+                // Android zoom (1.3: a 412pt phone is ~317pt logical,
+                // inner ~269): a wider row expands the content past the
+                // fixed window and the centered pivot displaces it left
+                // (Elton's APK screenshot, 16/12/2026 17:28; render gate
+                // `the_master_window_fits_a_portrait_phone`).
+                ui.spacing_mut().slider_width = (inner - 190.0).clamp(60.0, 320.0);
                 egui::ScrollArea::vertical()
-                    .auto_shrink([true, true])
+                    .auto_shrink([false, true])
+                    .max_width(inner)
                     .max_height((screen.height() - 2.0 * DIALOG_MARGIN - 50.0).max(60.0))
                     .show(ui, |ui| {
                         // Master Rack front layer (Elton, 15/12/2026
@@ -640,104 +648,98 @@ impl App {
                             self.master_preset_name.clear();
                         }
                         ui.label("EQ");
-                        let hpf = format!("Passa-altas HPF ({:.0} Hz)", mb.eq_hpf_hz);
+                        let hpf = "HPF".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.eq_hpf_hz, 0.0..=500.0)
                                 .logarithmic(true)
                                 .text(hpf),
                         );
-                        let f1 = format!("Pico 1: frequência ({:.0} Hz)", mb.eq_peak_freq_hz);
+                        let f1 = "Pico 1 freq".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.eq_peak_freq_hz, 40.0..=8000.0)
                                 .logarithmic(true)
                                 .text(f1),
                         );
-                        let g1 = format!("Pico 1: ganho ({:.1} dB)", mb.eq_peak_gain_db);
+                        let g1 = "Pico 1 ganho".to_string();
                         ui.add(egui::Slider::new(&mut mb.eq_peak_gain_db, -12.0..=12.0).text(g1));
-                        let f2 = format!("Pico 2: frequência ({:.0} Hz)", mb.eq_peak2_freq_hz);
+                        let f2 = "Pico 2 freq".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.eq_peak2_freq_hz, 40.0..=8000.0)
                                 .logarithmic(true)
                                 .text(f2),
                         );
-                        let g2 = format!("Pico 2: ganho ({:.1} dB)", mb.eq_peak2_gain_db);
+                        let g2 = "Pico 2 ganho".to_string();
                         ui.add(egui::Slider::new(&mut mb.eq_peak2_gain_db, -12.0..=12.0).text(g2));
-                        let sf = format!(
-                            "Prateleira de agudos: frequência ({:.0} Hz)",
-                            mb.eq_shelf_freq_hz
-                        );
+                        let sf = "Agudos freq".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.eq_shelf_freq_hz, 8000.0..=16000.0)
                                 .logarithmic(true)
                                 .text(sf),
                         );
-                        let sg = format!(
-                            "Prateleira de agudos: ganho ({:.1} dB)",
-                            mb.eq_shelf_gain_db
-                        );
+                        let sg = "Agudos ganho".to_string();
                         ui.add(egui::Slider::new(&mut mb.eq_shelf_gain_db, -12.0..=12.0).text(sg));
                         ui.checkbox(&mut mb.eq_bypass, "Ignorar EQ");
                         ui.label("Cola (compressor de barramento)");
-                        let th = format!("Limiar ({:.1} dB)", mb.glue_threshold_db);
+                        let th = "Limiar".to_string();
                         ui.add(egui::Slider::new(&mut mb.glue_threshold_db, -60.0..=0.0).text(th));
-                        let ra = format!("Razão ({:.1}:1)", mb.glue_ratio);
+                        let ra = "Razão".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.glue_ratio, 1.0..=10.0)
                                 .logarithmic(true)
                                 .text(ra),
                         );
-                        let at = format!("Ataque ({:.1} ms)", mb.glue_attack_ms);
+                        let at = "Ataque".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.glue_attack_ms, 0.1..=100.0)
                                 .logarithmic(true)
                                 .text(at),
                         );
-                        let re = format!("Liberação ({:.0} ms)", mb.glue_release_ms);
+                        let re = "Liberação".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.glue_release_ms, 10.0..=1000.0)
                                 .logarithmic(true)
                                 .text(re),
                         );
-                        let mk = format!("Compensação ({:.1} dB)", mb.glue_makeup_db);
+                        let mk = "Compensação".to_string();
                         ui.add(egui::Slider::new(&mut mb.glue_makeup_db, 0.0..=12.0).text(mk));
                         ui.checkbox(&mut mb.glue_bypass, "Ignorar cola");
                         ui.label("Multibanda");
-                        let xl = format!("Corte dos graves ({:.0} Hz)", mb.mb_xover_low_hz);
+                        let xl = "Corte graves".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.mb_xover_low_hz, 40.0..=800.0)
                                 .logarithmic(true)
                                 .text(xl),
                         );
-                        let xh = format!("Corte dos agudos ({:.0} Hz)", mb.mb_xover_high_hz);
+                        let xh = "Corte agudos".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.mb_xover_high_hz, 800.0..=12000.0)
                                 .logarithmic(true)
                                 .text(xh),
                         );
                         for (band, name) in ["Graves", "Médios", "Agudos"].iter().enumerate() {
-                            let t = format!("{name}: limiar ({:.1} dB)", mb.mb_threshold_db[band]);
+                            let t = format!("{name} limiar");
                             ui.add(
                                 egui::Slider::new(&mut mb.mb_threshold_db[band], -60.0..=0.0)
                                     .text(t),
                             );
-                            let r = format!("{name}: razão ({:.1}:1)", mb.mb_ratio[band]);
+                            let r = format!("{name} razão");
                             ui.add(
                                 egui::Slider::new(&mut mb.mb_ratio[band], 1.0..=10.0)
                                     .logarithmic(true)
                                     .text(r),
                             );
-                            let g = format!("{name}: ganho ({:.1} dB)", mb.mb_gain_db[band]);
+                            let g = format!("{name} ganho");
                             ui.add(
                                 egui::Slider::new(&mut mb.mb_gain_db[band], -12.0..=12.0).text(g),
                             );
                         }
-                        let at = format!("Ataque ({:.1} ms)", mb.mb_attack_ms);
+                        let at = "Ataque".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.mb_attack_ms, 0.1..=100.0)
                                 .logarithmic(true)
                                 .text(at),
                         );
-                        let re = format!("Liberação ({:.0} ms)", mb.mb_release_ms);
+                        let re = "Liberação".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.mb_release_ms, 10.0..=1000.0)
                                 .logarithmic(true)
@@ -745,33 +747,33 @@ impl App {
                         );
                         ui.checkbox(&mut mb.mb_bypass, "Ignorar multibanda");
                         ui.label("Saturador");
-                        let dr = format!("Intensidade ({:.1} dB)", mb.sat_drive_db);
+                        let dr = "Intensidade".to_string();
                         ui.add(egui::Slider::new(&mut mb.sat_drive_db, 0.0..=12.0).text(dr));
-                        let mx = format!("Mistura ({:.0}%)", mb.sat_mix * 100.0);
+                        let mx = "Mistura".to_string();
                         ui.add(egui::Slider::new(&mut mb.sat_mix, 0.0..=1.0).text(mx));
                         ui.checkbox(&mut mb.sat_bypass, "Ignorar saturador");
                         ui.label("Ceifador (clipper)");
-                        let dr = format!("Intensidade ({:.1} dB)", mb.clip_drive_db);
+                        let dr = "Intensidade".to_string();
                         ui.add(egui::Slider::new(&mut mb.clip_drive_db, 0.0..=12.0).text(dr));
-                        let kn = format!("Joelho ({:.1} dB)", mb.clip_knee_db);
+                        let kn = "Joelho".to_string();
                         ui.add(egui::Slider::new(&mut mb.clip_knee_db, 0.0..=6.0).text(kn));
                         ui.checkbox(&mut mb.clip_bypass, "Ignorar ceifador");
                         ui.label("Imagem estéreo");
-                        let mo = format!("Mono abaixo de ({:.0} Hz)", mb.img_mono_hz);
+                        let mo = "Mono abaixo".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.img_mono_hz, 20.0..=500.0)
                                 .logarithmic(true)
                                 .text(mo),
                         );
-                        let wd = format!("Largura ({:.2})", mb.img_width);
+                        let wd = "Largura".to_string();
                         ui.add(egui::Slider::new(&mut mb.img_width, 0.0..=2.0).text(wd));
                         ui.checkbox(&mut mb.img_bypass, "Ignorar imagem estéreo");
                         ui.label("Limitador");
-                        let cc = format!("Teto clube ({:.1} dBTP)", mb.lim_ceiling_club_db);
+                        let cc = "Teto clube".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.lim_ceiling_club_db, -12.0..=0.0).text(cc),
                         );
-                        let cs = format!("Teto streaming ({:.1} dBTP)", mb.lim_ceiling_stream_db);
+                        let cs = "Teto streaming".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.lim_ceiling_stream_db, -12.0..=0.0).text(cs),
                         );
@@ -788,13 +790,13 @@ impl App {
                                 "Streaming",
                             );
                         });
-                        let re = format!("Liberação ({:.0} ms)", mb.lim_release_ms);
+                        let re = "Liberação".to_string();
                         ui.add(
                             egui::Slider::new(&mut mb.lim_release_ms, 10.0..=500.0)
                                 .logarithmic(true)
                                 .text(re),
                         );
-                        let inp = format!("Entrada ({:.1} dB)", mb.lim_input_db);
+                        let inp = "Entrada".to_string();
                         ui.add(egui::Slider::new(&mut mb.lim_input_db, 0.0..=24.0).text(inp));
                         ui.checkbox(&mut mb.lim_true_peak, "Pico verdadeiro (true peak)");
                         ui.checkbox(&mut mb.lim_bypass, "Ignorar limitador");

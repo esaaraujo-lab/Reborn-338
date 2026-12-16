@@ -195,3 +195,42 @@ fn the_audio_window_is_bounded_by_the_window() {
         assert!(screen.contains_rect(r), "{size:?} {r:?}");
     }
 }
+
+/// The Master panel on a portrait phone (Elton's APK screenshot,
+/// 16/12/2026): the window opens displaced to the left, cut off, even
+/// though its width is fixed to the screen. The render gate: at phone
+/// portrait sizes the whole window rect stays inside the screen with
+/// the dialog margin, centered.
+#[test]
+fn the_master_window_fits_a_portrait_phone() {
+    for size in [Vec2::new(360.0, 640.0), Vec2::new(412.0, 915.0)] {
+        let mut h = H::new(size);
+        h.app.show_master();
+        h.settle();
+        let id = h.app.master_id();
+        let r = h.ctx.memory(|m| m.area_rect(id)).unwrap();
+        eprintln!("master at {size:?}: {r:?}");
+        let inside = Rect::from_min_size(Pos2::ZERO, size).shrink(DIALOG_MARGIN - 0.5);
+        assert!(inside.contains_rect(r), "master {r:?} in {size:?}");
+        assert!(
+            (r.center().x - size.x / 2.0).abs() <= 1.0,
+            "master not centered: {r:?} in {size:?}"
+        );
+    }
+    // The APK runs at zoom 1.3 (orb-android); zoom scales rendering,
+    // not logical points, so the same rect must fit the same screen.
+    let size = Vec2::new(412.0, 915.0);
+    let mut h = H::new(size);
+    h.ctx.set_zoom_factor(1.3);
+    h.app.show_master();
+    h.settle();
+    let id = h.app.master_id();
+    let r = h.ctx.memory(|m| m.area_rect(id)).unwrap();
+    eprintln!("master at {size:?} zoom 1.3: {r:?}");
+    let inside = Rect::from_min_size(Pos2::ZERO, size).shrink(DIALOG_MARGIN - 0.5);
+    assert!(inside.contains_rect(r), "master {r:?} in {size:?}");
+    assert!(
+        (r.center().x - size.x / 2.0).abs() <= 1.0,
+        "master not centered: {r:?} in {size:?}"
+    );
+}
