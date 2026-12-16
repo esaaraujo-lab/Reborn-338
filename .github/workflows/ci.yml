@@ -256,7 +256,7 @@ jobs:
           key: design-qc
       - name: Capturar e validar os screenshots (menor/médio/maior)
         run: |
-          cargo build --locked -p orb-ui --bin OpenRB-338
+          cargo build --locked -p orb-host --bin OpenRB-338
           status=0
           scripts/design-qc-shots.sh target/debug/OpenRB-338 /tmp/design-qc-shots || status=$?
           case "$status" in

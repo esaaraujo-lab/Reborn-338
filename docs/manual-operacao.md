@@ -83,7 +83,10 @@ publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
 servida) e o plugin também não (quem atualiza é o host/standalone).
 ### Live PA
 Abre de dentro do Reborn: menu **Live PA > Abrir Live PA** na barra superior
-(no desktop abre o app Live PA instalado ao lado; na web, a página `/live/`).
+— interno, na mesma janela/processo no desktop, Android e web (nunca um
+binário ao lado nem outra página). **← Reborn** na faixa superior volta ao
+studio; os dois lados mantêm o estado e o lado que sai para e libera
+áudio/MIDI.
 Duas instâncias completas lado a lado (A/B), mesmo tempo/sync, tocar junto com
 os patterns. Faixa superior fina em uma linha com gaveta recolhível (tempo, sync,
 instância master, dispositivos), sem duplicar o painel. Sem modo DJ. No celular:

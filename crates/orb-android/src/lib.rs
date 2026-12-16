@@ -222,7 +222,7 @@ fn android_main(android_app: AndroidApp) {
                     app.fail(e);
                 }
             });
-            Ok(Box::new(app) as Box<dyn eframe::App>)
+            Ok(Box::new(orb_host::HostApp::new(app)) as Box<dyn eframe::App>)
         }),
     );
     if let Err(e) = result {

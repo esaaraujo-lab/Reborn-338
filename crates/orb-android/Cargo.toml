@@ -11,6 +11,7 @@ crate-type = ["cdylib"]
 
 [target.'cfg(target_os = "android")'.dependencies]
 orb-ui = { path = "../orb-ui" }
+orb-host = { path = "../orb-host" }
 orb-engine = { path = "../orb-engine" }
 orb-player = { path = "../orb-player", features = ["midi"] }
 rbm = { path = "../rbm" }

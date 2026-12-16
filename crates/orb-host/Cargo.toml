@@ -1,0 +1,43 @@
+[package]
+name = "orb-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Reborn 338 host: studio panel and internal Live PA in one window/process (desktop, Android, web)"
+
+[lib]
+path = "src/lib.rs"
+
+# The file name is the process name the macOS Dock and Activity Monitor show (task-104).
+[[bin]]
+name = "OpenRB-338"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+default = ["app"]
+app = []
+rack-modular = ["orb-ui/rack-modular"]
+skin-nova = ["orb-ui/skin-nova"]
+fx-dedicado = ["orb-ui/fx-dedicado"]
+vst-host = ["orb-ui/vst-host"]
+
+[dependencies]
+orb-ui = { path = "../orb-ui" }
+orb-live = { path = "../orb-live" }
+orb-engine = { path = "../orb-engine" }
+orb-player = { path = "../orb-player" }
+rbm = { path = "../rbm" }
+egui = { version = "0.37.0", features = ["default_fonts"] }
+eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "links", "clipboard", "system_fonts", "wgpu"] }
+
+[target.'cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))'.dependencies]
+rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "accesskit", "wayland", "x11"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "android-native-activity"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+eframe = { version = "0.37.0", default-features = false, features = ["web_screen_reader"] }

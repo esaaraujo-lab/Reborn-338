@@ -173,6 +173,21 @@ impl Controller {
         Vec::new()
     }
 
+    /// Internal Live PA switch: release the device so Live PA can open
+    /// its own stream (Android low-latency is exclusive). Engine kept.
+    pub fn suspend(&mut self) {
+        self.release();
+    }
+
+    /// Back from Live PA: reopen the same request.
+    pub fn resume(&mut self) -> Vec<Event> {
+        if self.stream.is_some() {
+            return Vec::new();
+        }
+        let request = self.request.clone();
+        self.open_chain(request)
+    }
+
     /// Stops the stream and takes the engine back.
     fn release(&mut self) {
         if let Some(s) = self.stream.take() {

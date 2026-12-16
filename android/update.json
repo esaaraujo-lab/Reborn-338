@@ -1,6 +1,6 @@
 {
- "versionCode": 10,
- "versionName": "2.0.5",
+ "versionCode": 11,
+ "versionName": "2.0.6",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Build unico 2026.1216.0618: temas e acabamento, Master Rack no menu, Live PA dentro, kits com faixa na placa e rotulo a laser na madeira, LEDs FX."
+ "notes": "Live PA interno no mesmo app (sem erro /system/bin), faixa de madeira dos kits, volta pelo ← Reborn."
 }

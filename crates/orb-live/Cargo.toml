@@ -42,8 +42,6 @@ eframe = { version = "0.37.0", features = ["glow"] }
 orb-player = { path = "../orb-player", features = ["midi"] }
 # MIDI input ports (native only): the clock source and the BCD controller.
 midir = "0.11"
-# 707 lane sample LOAD dialog (native only).
-rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
 
 # The web entry (wasm32 only): the browser glue, as orb-player's `web`.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
@@ -60,3 +58,8 @@ web-sys = { version = "=0.3.106", features = [
 ] }
 eframe = { version = "0.37.0", features = ["glow"] }
 orb-player = { path = "../orb-player", features = ["web"] }
+
+# 707 lane sample LOAD / open-file dialogs (desktop only; Android uses
+# the collection and the in-app browser, no rfd backend there).
+[target.'cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))'.dependencies]
+rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }

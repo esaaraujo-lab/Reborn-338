@@ -9,7 +9,10 @@ use wasm_bindgen::prelude::*;
 /// page).
 #[wasm_bindgen]
 pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: String) -> Result<(), JsValue> {
-    orb_ui::web::start(canvas, &worklet_url).await
+    orb_ui::web::start_wrapped(canvas, &worklet_url, |app| {
+        Box::new(orb_host::HostApp::new(app))
+    })
+    .await
 }
 
 /// What the last frame saw, as JSON (the audio context's state and rate, the engine's frames,

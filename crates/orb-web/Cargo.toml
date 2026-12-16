@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 # Everything is wasm32 only (the crate is empty elsewhere); scripts/build-web.sh builds it.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 orb-ui = { path = "../orb-ui" }
+orb-host = { path = "../orb-host" }
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "=0.4.79"
 js-sys = "=0.3.106"

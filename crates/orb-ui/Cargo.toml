@@ -9,11 +9,8 @@ description = "Rebirth — the standalone desktop UI panel (egui), a rebranded f
 [lib]
 path = "src/lib.rs"
 
-# The file name is the process name the macOS Dock and Activity Monitor show (task-104).
-[[bin]]
-name = "OpenRB-338"
-path = "src/main.rs"
-required-features = ["app"]
+# The desktop binary (OpenRB-338) lives in orb-host, which wraps this
+# panel and the internal Live PA in one window/process (Elton, 16/12).
 
 # `app`: the standalone window on eframe (the binary, `impl eframe::App for App`; on wasm32 the
 # web page, `orb_ui::web`, task-172). The panel itself needs only egui, so the plugin's editor
