@@ -728,7 +728,6 @@ impl App {
             focus_zoom: None,
             pan_zoom_landscape: None,
             pinching: false,
-=======
             live_pa_requested: false,
             prompt: None,
             confirm_init: false,
