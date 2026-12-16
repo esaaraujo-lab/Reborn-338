@@ -131,8 +131,16 @@ fn gesture(ui: &Ui, p: Placed) -> (egui::Id, Gesture) {
 
 fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
     let c = p.c;
+    // kit bar prev/next/list: 12-18x14 panel units is a fingertip
+    // miss on the phone; the hit rect grows vertically over the
+    // strip (paint unchanged), neighbours keep their own x range
+    let grow = if c.name().starts_with("kit_") && c.kind == "trigger" {
+        7.0
+    } else {
+        0.0
+    };
     ui.interact(
-        view.rect(c.x, c.y, c.w, c.h),
+        view.rect(c.x, c.y - grow, c.w, c.h + 2.0 * grow),
         egui::Id::unique(("hit", &c.kind, &c.id, p.n)),
         Sense::click_and_drag(),
     )
@@ -312,10 +320,21 @@ impl App {
     fn control(&mut self, ui: &mut Ui, view: &View, p: Placed, now: f64) -> bool {
         let c = p.c;
         match c.kind.as_str() {
+            // o nome do kit (LCD) e a faixa de madeira abrem a lista
+            // ao toque, igual ao botão V: no APK retrato (cover) o V
+            // fica fora do corte e tocar no nome não fazia nada —
+            // kits 808/909 "não abrindo" (Elton, 16/12 19:09)
+            "lcd" | "kitstrip" if c.name().starts_with("kit_") => {
+                let r = hit(ui, p, view);
+                if first_press(ui, p, &r) {
+                    self.panel.press(&c.id, now);
+                }
+                r.is_pointer_button_down_on()
+            }
             // display only; the 808's mod window takes no input of its own (its press gives the
             // row the focus, as any press in a row does)
             "area" | "steps" | "display" | "led" | "meter" | "modview" | "label" | "kit"
-            | "lcd" => false,
+            | "lcd" | "kitstrip" => false,
             "knob" | "lfoknob" | "slider" => {
                 self.knob(ui, view, p);
                 false

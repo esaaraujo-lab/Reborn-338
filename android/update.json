@@ -1,6 +1,6 @@
 {
- "versionCode": 20,
- "versionName": "2.0.15",
+ "versionCode": 21,
+ "versionName": "2.0.16",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Índice de kits tratados embutido: kit tratado offline desde a primeira abertura, sem banner de erro. / Embedded treated-kit index: treated kits offline from first launch, no error banner."
+ "notes": "Kits 808/909: tocar no nome/faixa de madeira abre a lista (o botão V fica fora do corte no retrato). / 808/909 kits: tapping the kit name/wood strip opens the list."
 }

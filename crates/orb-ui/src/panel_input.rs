@@ -253,9 +253,19 @@ fn deck_control(
 ) -> bool {
     let c = p.c;
     match c.kind.as_str() {
-        "area" | "steps" | "display" | "led" | "meter" | "modview" | "label" | "kit" | "lcd" => {
-            false
+        // o nome do kit (LCD) e a faixa de madeira abrem a lista ao
+        // toque, igual ao botão V: no APK retrato o V fica fora do
+        // corte do cover e tocar no nome não fazia nada (Elton,
+        // 16/12 19:09, kits 808/909 "não abrindo")
+        "lcd" | "kitstrip" if c.name().starts_with("kit_") => {
+            let r = hit(ui, p, view);
+            if first_press(ui, p, &r) {
+                panel.press(&c.id, now);
+            }
+            r.is_pointer_button_down_on()
         }
+        "area" | "steps" | "display" | "led" | "meter" | "modview" | "label" | "kit" | "lcd"
+        | "kitstrip" => false,
         "knob" | "lfoknob" | "slider" => {
             deck_knob(ui, view, p, panel, link);
             false
@@ -567,8 +577,16 @@ fn gesture(ui: &Ui, p: Placed) -> (egui::Id, Gesture) {
 
 fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
     let c = p.c;
+    // kit bar prev/next/list: 12-18x14 panel units is a fingertip
+    // miss on the phone; the hit rect grows vertically over the
+    // strip (paint unchanged), neighbours keep their own x range
+    let grow = if c.name().starts_with("kit_") && c.kind == "trigger" {
+        7.0
+    } else {
+        0.0
+    };
     ui.interact(
-        view.rect(c.x, c.y, c.w, c.h),
+        view.rect(c.x, c.y - grow, c.w, c.h + 2.0 * grow),
         egui::Id::unique(("dj-hit", id_name(p.deck), &c.kind, &c.id, p.n)),
         Sense::click_and_drag(),
     )
