@@ -1061,6 +1061,76 @@ impl Player {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// Adaptive DW CPU guard (Elton 16/12: DW froze his phone even at 2x;
+/// unchecking DW stopped it). The callback measures each engine call
+/// against its real-time budget; sustained overload steps DW down
+/// 2x -> 1x -> ReBirth fallback, so the app never freezes or crackles
+/// because of the circuit engine. Play retries one step up.
+#[derive(Default)]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+struct AdaptiveDw {
+    level: u8,
+    over: u32,
+    /// Last starvation step-down (cooldown between gap events).
+    last_starve_step: Option<std::time::Instant>,
+}
+
+impl AdaptiveDw {
+    /// Feed one call's load (render time / budget). Returns the new level
+    /// when sustained overload forces a step down. Overload accumulates
+    /// with decay instead of resetting on one light call: in the
+    /// background (screen off / minimized, Elton 16/12) heavy and light
+    /// calls alternate as the CPU governor throttles, and the old
+    /// reset-on-light rule never reached the threshold, so DW stayed at
+    /// 2x and crackled until unchecked.
+    #[cfg(any(target_os = "android", test))]
+    fn observe(&mut self, load: f64, call_frames: usize) -> Option<u8> {
+        if self.level >= 2 {
+            self.over = 0;
+            return None;
+        }
+        if load >= 0.6 {
+            self.over += 2;
+        } else {
+            self.over = self.over.saturating_sub(1);
+        }
+        // ~0.25 s of overloaded engine calls at 44.1 kHz
+        if self.over * call_frames.max(1) as u32 >= 22_050 {
+            self.over = 0;
+            self.level += 1;
+            return Some(self.level);
+        }
+        None
+    }
+
+    /// The audio callback arrived far later than the frames it last
+    /// handed out last (process frozen/throttled in the background):
+    /// the render-time measure cannot see this starvation, because the
+    /// render itself is fast once the CPU wakes. Step DW down at once
+    /// (one level per event, 1 s cooldown); ReBirth is the floor and
+    /// plays clean in the background.
+    #[cfg(any(target_os = "android", test))]
+    fn starved(&mut self, gap: std::time::Duration, expected: std::time::Duration) -> Option<u8> {
+        if self.level >= 2 || gap <= expected * 2 + std::time::Duration::from_millis(50) {
+            return None;
+        }
+        let now = std::time::Instant::now();
+        if self
+            .last_starve_step
+            .is_some_and(|t| now.duration_since(t) < std::time::Duration::from_secs(1))
+        {
+            return None;
+        }
+        self.last_starve_step = Some(now);
+        self.over = 0;
+        self.level += 1;
+        Some(self.level)
+    }
+}
+
+>>>>>>> fc7cdb5e (ui,player: cfg-gate Android-only code, drop dead warnings)
 impl Audio {
     /// Fills `out` (interleaved stereo int16 at 44.1 kHz, `out.len() / 2` frames) with the
     /// engine's output, running an engine call whenever the last one is used up.
