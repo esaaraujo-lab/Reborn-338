@@ -3458,7 +3458,12 @@ impl App {
             #[cfg(target_arch = "wasm32")]
             Then::Open(p) => self.web_fetch_and_open(&p),
             Then::Demo(p) => self.open_demo_now(&p),
+            #[cfg(not(target_arch = "wasm32"))]
             Then::Collection(p) => self.open_collection_song_now(&p),
+            // the web's collection already prompts through Then::Open; this
+            // arm only keeps the match exhaustive there
+            #[cfg(target_arch = "wasm32")]
+            Then::Collection(p) => self.web_fetch_and_open(Path::new(&p)),
             Then::New => self.new_now(),
             Then::Quit => self.allow_close = true,
         }
