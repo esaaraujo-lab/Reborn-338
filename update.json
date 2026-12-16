@@ -1,26 +1,26 @@
 {
- "version": "2026.1216.0030",
- "tag": "v2026.1216.0030",
- "notes_pt": "Nesta versão: biblioteca de controladoras no Live PA (205 mapas, busca, confiança e controles) e auto-update no desktop (Mac/Windows/Linux) e no Android, com aviso em português ou inglês.",
- "notes_en": "In this version: the controller library in Live PA (205 maps, search, confidence and controls) and self-update on desktop (Mac/Windows/Linux) and Android, with the prompt in Portuguese or English.",
+ "version": "2026.1216.0618",
+ "tag": "v2026.1216.0618",
+ "notes_pt": "Nesta versão: três temas (Classic no estilo Danubio/deenbee, Classic Modern e Modern) com acabamento combinável (tom do grão, borda de madeira, textura da mesa); Master Rack no menu da barra (EQ de 6 bandas, vinil, patch traseira com LFO, 71 presets por estilo mais os presets do rack, export WAV 24-bit e 22 parâmetros VST3 novos); Live PA abre de dentro do Reborn, com 1 Master Rack na soma; kits 808/909 com faixa na largura da placa, rótulo gravado a laser na madeira, LEDs dos FX, display do DELAY legível no Classic e mods 1.x fora da lista de kits. APK Android 2.0.4 em apk-latest, mesma assinatura.",
+ "notes_en": "In this version: three themes (Classic in Danubio/deenbee style, Classic Modern and Modern) with combinable finish (grain tone, wood border, desk texture); Master Rack in the top-bar menu (6-band EQ, vinyl, rear patch with LFO, 71 style presets plus the rack presets, 24-bit WAV export and 22 new VST3 parameters); Live PA opens from inside Reborn, with 1 Master Rack on the sum; 808/909 kits with a plate-width strip, laser-engraved wood label, FX LEDs, a readable DELAY display in Classic and 1.x mods out of the kit list. Android APK 2.0.4 at apk-latest, same signature.",
  "platforms": {
   "macos-aarch64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-universal-apple-darwin.dmg"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0618/OpenRB-338-2026.1216.0618-universal-apple-darwin.dmg"
   },
   "macos-x86_64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-universal-apple-darwin.dmg"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0618/OpenRB-338-2026.1216.0618-universal-apple-darwin.dmg"
   },
   "windows-x86_64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-x64-setup.exe"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0618/OpenRB-338-2026.1216.0618-x64-setup.exe"
   },
   "windows-aarch64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-arm64-setup.exe"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0618/OpenRB-338-2026.1216.0618-arm64-setup.exe"
   },
   "linux-x86_64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-x86_64.AppImage"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0618/OpenRB-338-2026.1216.0618-x86_64.AppImage"
   },
   "linux-aarch64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0030/OpenRB-338-2026.1216.0030-aarch64.AppImage"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.0618/OpenRB-338-2026.1216.0618-aarch64.AppImage"
   }
  }
 }
