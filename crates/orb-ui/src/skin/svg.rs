@@ -359,7 +359,7 @@ impl SvgSkin {
     /// columns beside the kit strip extend up through its band as
     /// plain breathing plate, so the strip spans only the machine's
     /// own plate and no art stretches (labels stay aligned).
-    fn paint_plate_ext(&self, ui: &Ui, view: &View, c: &Ctl, extended: bool) {
+    fn paint_plate_ext(&self, ui: &mut Ui, view: &View, c: &Ctl, extended: bool) {
         let r = view.rect(c.x, c.y, c.w, c.h);
         // the menu variant (Elton 16/12 00:59): the wood strip
         // extends over Pattern/Mixer, texts and kit selector stay
