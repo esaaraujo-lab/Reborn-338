@@ -206,6 +206,7 @@ impl Instance {
             logo_t: None,
             mod_name: self.title.as_deref().unwrap_or(""),
             splash: None,
+            kit_strip_extended: false,
         };
         skin.paint(ui, &view, &frame);
     }
