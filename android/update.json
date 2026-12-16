@@ -1,6 +1,6 @@
 {
- "versionCode": 21,
- "versionName": "2.0.16",
+ "versionCode": 16,
+ "versionName": "2.0.11",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Kits 808/909: tocar no nome/faixa de madeira abre a lista (o botão V fica fora do corte no retrato). / 808/909 kits: tapping the kit name/wood strip opens the list."
+ "notes": "Master Rack no vertical sem corte e simples: Vinil e traseira/patch fora, presets por estilo mantidos. / Master Rack fits portrait and is simpler: Vinyl and rear patch removed, style presets kept."
 }
