@@ -12,6 +12,11 @@ on:
       - "crates/orb-ui/**"
       - "crates/orb-player/**"
       - "crates/orb-engine/**"
+      - "crates/orb-host/**"
+      - "crates/orb-live/**"
+      - "crates/orb-live-pa/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
       - ".github/workflows/apk.yml"
 
 permissions:
