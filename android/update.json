@@ -2,5 +2,5 @@
  "versionCode": 20,
  "versionName": "2.0.15",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Painel Master centrado e inteiro no vertical, sem deslocar/cortar. / Master panel centered and whole in portrait, no displacement or cut."
+ "notes": "Índice de kits tratados embutido: kit tratado offline desde a primeira abertura, sem banner de erro. / Embedded treated-kit index: treated kits offline from first launch, no error banner."
 }
