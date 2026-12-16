@@ -3679,6 +3679,7 @@ dependencies = [
  "eframe",
  "jni",
  "orb-engine",
+ "orb-host",
  "orb-player",
  "orb-ui",
  "rbm",
