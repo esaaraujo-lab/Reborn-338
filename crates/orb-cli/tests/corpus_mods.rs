@@ -91,7 +91,7 @@ fn check(label: &str, e: &Value, dir: &Path, orig: Option<&(PathBuf, PathBuf)>) 
     let idle = e["idle_blocks"].as_u64().unwrap() as u32;
     let mut eng = Engine::new(
         Arc::new(Tables::new()),
-        Devices::implemented(Some(Arc::new(set))),
+        Devices::implemented_rebirth(Some(Arc::new(set))),
     );
     let got = export::export_song(&mut eng, &s, idle).unwrap();
     let wav = export::wav_bytes(&got);

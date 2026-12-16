@@ -61,7 +61,7 @@ const TR909_SONGS: &[&str] = &[
 fn tr909_songs_differ_without_the_909() {
     let set = samples();
     let no_909 = || {
-        let mut d = Devices::implemented(Some(set.clone()));
+        let mut d = Devices::implemented_rebirth(Some(set.clone()));
         d.channels[3] = Box::new(orb_engine::frame::Silent);
         d
     };

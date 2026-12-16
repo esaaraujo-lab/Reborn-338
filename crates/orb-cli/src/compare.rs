@@ -49,6 +49,7 @@ pub struct Args {
 /// Runs the comparison: `Ok(true)` when every song is equal to its reference.
 pub fn run(a: &Args) -> Result<bool, Fail> {
     let mut r = Renderer::new(a.mods.clone());
+    r.dw303 = false; // corpus comparison renders the ReBirth engine
     match (&a.manifest, &a.reference) {
         (Some(m), None) => manifest(a, m, &mut r),
         (None, Some(reference)) => {

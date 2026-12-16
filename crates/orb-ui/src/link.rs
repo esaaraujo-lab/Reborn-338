@@ -161,6 +161,9 @@ pub enum Msg {
     Global { id: u8, value: u32 },
     /// Song msg 41 `[device, sub, data...]`.
     Device { dev: u8, sub: u8, data: Vec<u8> },
+    /// The 303 engine selection (DW-303 circuit main / ReBirth). Not a song
+    /// message: never written to the .rbs.
+    Dw303(bool),
 }
 
 impl Msg {
@@ -184,6 +187,8 @@ impl Msg {
                 b.extend(data);
                 b
             }
+            // internal only, no exe message and no bytes to record
+            Msg::Dw303(_) => Vec::new(),
         }
     }
 }
@@ -819,7 +824,9 @@ impl Link {
         let engine = self.player.build(song, samples.clone())?;
         self.queue_song(engine, samples, panel);
         let g = &song.globals;
+        let dw303 = panel.dw303; // session choice survives the load
         *panel = Panel::new();
+        panel.dw303 = dw303;
         let t = &mut panel.transport;
         t.tempo = g.tempo as i32;
         t.song_mode = g.song_mode != 0;
@@ -1116,6 +1123,7 @@ impl Link {
             "transport.loop_end" => return global(16),
             "transport.shuffle" => return global(20),
             "song.vintage" => return global(21),
+            "song.dw303" => return vec![Msg::Dw303(value != 0)],
             _ => {}
         }
         if let Some(t) = mixer_target(id) {
@@ -1170,6 +1178,7 @@ impl Link {
     /// The player's command for a message.
     pub fn command(m: &Msg) -> Option<Command> {
         match m {
+            Msg::Dw303(on) => Some(Command::Dw303(*on)),
             Msg::Global { id, value } => Some(match id {
                 0 => Command::SongMode(*value != 0),
                 1 if *value != 0 => Command::Play,

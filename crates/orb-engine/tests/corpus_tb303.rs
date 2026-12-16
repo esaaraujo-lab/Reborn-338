@@ -23,7 +23,7 @@ use orb_engine::tables::Tables;
 /// The WAV file of the export of `s` after `idle` idle blocks, with the devices implemented so
 /// far, the engine's delay included (no drum samples: these songs play no drum step).
 fn render(tables: &Arc<Tables>, s: &Song, idle: u32) -> Vec<u8> {
-    render_with(tables, Devices::implemented(None), s, idle)
+    render_with(tables, Devices::implemented_rebirth(None), s, idle)
 }
 
 /// The diagnostic songs whose sound comes from the TB-303s and the mixer only: no step is set in
@@ -102,7 +102,7 @@ fn tb303_songs_without_the_delay_match_rbhost() {
 #[test]
 fn tb303_songs_differ_without_the_303s() {
     let silent = || {
-        let mut d = Devices::implemented(None);
+        let mut d = Devices::implemented_rebirth(None);
         d.channels[0] = Box::new(Silent);
         d.channels[1] = Box::new(Silent);
         d

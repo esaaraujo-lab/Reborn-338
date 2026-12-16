@@ -177,6 +177,9 @@ pub fn load_mod_bytes(bytes: Vec<u8>, builtin: &SampleSet, name: &str) -> Result
 /// per mod file used.
 pub struct Renderer {
     pub tables: Arc<Tables>,
+    /// The 303 engine of the render: DW-303 circuit (main, default) or
+    /// ReBirth (corpus/compatibility, `orb render --rebirth-303`).
+    pub dw303: bool,
     mods: ModOpts,
     mod_sets: HashMap<PathBuf, Arc<SampleSet>>,
 }
@@ -185,6 +188,7 @@ impl Renderer {
     pub fn new(mods: ModOpts) -> Self {
         Renderer {
             tables: Arc::new(Tables::new()),
+            dw303: true,
             mods,
             mod_sets: HashMap::new(),
         }
@@ -220,7 +224,12 @@ impl Renderer {
         ) -> Result<Vec<T>, orb_engine::frame::LoadRefused>,
     ) -> Result<Vec<T>, Fail> {
         let samples = self.samples(label, song)?;
-        let mut engine = Engine::new(self.tables.clone(), Devices::implemented(samples));
+        let devices = if self.dw303 {
+            Devices::implemented(samples)
+        } else {
+            Devices::implemented_rebirth(samples)
+        };
+        let mut engine = Engine::new(self.tables.clone(), devices);
         let samples = export_song(&mut engine, song, idle_blocks)
             .map_err(|r| fail(1, format!("{label}: {r}")))?;
         // A render call that faults in the original (a divide by zero: the PCF's, or a step

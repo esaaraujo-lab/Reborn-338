@@ -24,7 +24,7 @@ fn song(name: &str) -> Song {
 fn loaded(name: &str) -> Engine {
     let mut e = Engine::new(
         Arc::new(Tables::new()),
-        Devices::implemented(Some(rbm::standard::builtin_samples())),
+        Devices::implemented_rebirth(Some(rbm::standard::builtin_samples())),
     );
     e.load(&song(name)).unwrap();
     e

@@ -30,7 +30,7 @@ fn render(tables: &Arc<Tables>, note: u8, tune: u8, vintage: bool) -> Vec<i16> {
     let s = orb_engine::load::convert(&f).unwrap();
     let mut eng = Engine::new(
         tables.clone(),
-        Devices::implemented(Some(common::samples())),
+        Devices::implemented_rebirth(Some(common::samples())),
     );
     export::export_song(&mut eng, &s, 0).unwrap()
 }

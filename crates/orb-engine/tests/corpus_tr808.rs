@@ -77,7 +77,7 @@ const TR808_SONGS: &[&str] = &[
 fn tr808_songs_differ_without_the_808() {
     assert_eq!(TR808_SONGS.len(), 45);
     assert_eq!(
-        differing(TR808_SONGS, || Devices::implemented(None)),
+        differing(TR808_SONGS, || Devices::implemented_rebirth(None)),
         TR808_SONGS
     );
 }
@@ -92,7 +92,7 @@ fn an_808_snare_export_moves_the_snare_counter_by_9() {
     let tables = Arc::new(Tables::new());
     let e = &m["diag"]["808_snare"];
     let s = song(e);
-    let mut eng = Engine::new(tables, Devices::implemented(Some(samples())));
+    let mut eng = Engine::new(tables, Devices::implemented_rebirth(Some(samples())));
     export::export_song(&mut eng, &s, e["idle_blocks"].as_u64().unwrap() as u32).unwrap();
     let c = eng.process_state().drum_counters();
     assert_eq!((c.snare_808, c.bd_808), (9, 0));

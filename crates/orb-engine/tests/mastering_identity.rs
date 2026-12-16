@@ -50,7 +50,7 @@ fn render_in(set: &str, name: &str, setup: impl FnOnce(&mut Engine)) -> Vec<i16>
     let s = common::song(e);
     let mut eng = Engine::new(
         Arc::new(Tables::new()),
-        Devices::implemented(Some(common::samples())),
+        Devices::implemented_rebirth(Some(common::samples())),
     );
     setup(&mut eng);
     export::export_song(&mut eng, &s, e["idle_blocks"].as_u64().unwrap() as u32).unwrap()

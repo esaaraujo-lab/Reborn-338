@@ -206,6 +206,7 @@ pub enum Cmd {
     SetGrainHue(i32),
     SetWood(crate::settings::WoodBorder),
     ToggleVintage,
+    ToggleDw303,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
     SetKeyMode(KeyMode),
@@ -380,12 +381,17 @@ impl WebExport {
     /// in the worklet and is not held up).
     const SLICE: std::time::Duration = std::time::Duration::from_millis(12);
 
-    fn start(mods: ModOpts, label: &str, song: &orb_engine::song::Song) -> Result<Self, String> {
+    fn start(mods: ModOpts, label: &str, song: &orb_engine::song::Song, dw303: bool) -> Result<Self, String> {
         let mut r = Renderer::new(mods);
+        r.dw303 = dw303;
         let samples = r.samples(label, song).map_err(|orb_cli::Fail(_, m)| m)?;
         let mut engine = Box::new(orb_engine::frame::Engine::new(
             r.tables.clone(),
-            orb_engine::frame::Devices::implemented(samples),
+            if dw303 {
+                orb_engine::frame::Devices::implemented(samples)
+            } else {
+                orb_engine::frame::Devices::implemented_rebirth(samples)
+            },
         ));
         let export =
             orb_engine::frame::export::export_song_steps(&mut engine, song, DEFAULT_IDLE_BLOCKS)
@@ -1771,9 +1777,11 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         let job = {
             let out = path.to_path_buf();
+            let dw303 = self.panel.dw303;
             let (tx, rx) = std::sync::mpsc::channel();
             std::thread::spawn(move || {
                 let mut r = Renderer::new(mods);
+                r.dw303 = dw303;
                 let result = r
                     .render_to_file(
                         &label,
@@ -1794,7 +1802,7 @@ impl App {
         // the web page has one thread: the export runs in slices, one per frame
         // (`poll_export`; task-170)
         #[cfg(target_arch = "wasm32")]
-        let job = match WebExport::start(mods, &label, &song) {
+        let job = match WebExport::start(mods, &label, &song, self.panel.dw303) {
             Ok(web) => Job {
                 web,
                 target,
@@ -2828,6 +2836,10 @@ impl App {
             Cmd::ToggleVintage => {
                 let on = !self.panel.vintage;
                 self.panel.set_vintage(on);
+            }
+            Cmd::ToggleDw303 => {
+                let on = !self.panel.dw303;
+                self.panel.set_dw303(on);
             }
             Cmd::ToggleStartupSound => {
                 let on = !self.settings.startup_sound;
@@ -4054,6 +4066,11 @@ impl App {
             let mut v = self.panel.vintage;
             if ui.checkbox(&mut v, "Vintage ReBirth Synth Sound").clicked() {
                 *cmd = Some(Cmd::ToggleVintage);
+                ui.close();
+            }
+            let mut dw = self.panel.dw303;
+            if ui.checkbox(&mut dw, "DW-303 Circuit Engine (303)").clicked() {
+                *cmd = Some(Cmd::ToggleDw303);
                 ui.close();
             }
             let mut st = self.settings.startup_sound;
