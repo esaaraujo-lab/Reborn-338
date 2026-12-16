@@ -350,7 +350,7 @@ impl App {
         let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
         // "Master Rack" in both languages (Elton, 16/12/2026): the name he
         // looks for in the bar is the name on the window.
-        egui::Window::new("Master Rack")
+        egui::Window::new("Master")
             .id(master_window_id(self.master_serial))
             .open(&mut open)
             .collapsible(false)
@@ -382,7 +382,7 @@ impl App {
                         // BCSH below and the master bus. His factory
                         // presets apply rack + bus together; the EQ
                         // and vinyl presets replace only their unit.
-                        ui.heading("Master Rack");
+                        ui.heading("Master");
                         ui.checkbox(&mut mr.enabled, if pt { "Ligado" } else { "On" });
                         ui.horizontal_wrapped(|ui| {
                             ui.label(if pt {
