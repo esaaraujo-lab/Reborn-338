@@ -1,6 +1,6 @@
 {
- "versionCode": 15,
- "versionName": "2.0.10",
+ "versionCode": 16,
+ "versionName": "2.0.11",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "DW-303 em segundo plano: com tela apagada ou app minimizado, o DW desce sozinho (2x, 1x, ReBirth) se o Android atrasar o audio, sem travar nem estalar. / Background DW-303: screen off or minimized, DW steps down by itself if Android starves the audio callback, no freeze or crackle."
+ "notes": "Master Rack no vertical sem corte e simples: Vinil e traseira/patch fora, presets por estilo mantidos. / Master Rack fits portrait and is simpler: Vinyl and rear patch removed, style presets kept."
 }

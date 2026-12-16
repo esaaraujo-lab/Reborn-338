@@ -200,21 +200,18 @@ preset novo entra sozinho. Preset escolhido salva dentro do `.rbs`; música
 antiga abre igual, masterização desligada.
 **Master Rack** (mesma janela, seção no topo; conceito de Danubio/deenbee,
 GPL-3.0, adaptado): camada frontal Trim → Sub Clean → EQ 6 bandas
-stereo/mid/side → largura/grave mono → Vinil, antes do bitcrusher BCSH e do
+stereo/mid/side → largura/grave mono, antes do bitcrusher BCSH e do
 barramento (saturação/comp/limiter/meter são os do barramento, sem duplicar).
 Presets de fábrica dele (Console Glue, Acid Club Punch, 90s Warehouse Rave,
 Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
-presets de EQ (12) e de Vinil (9) trocam só a unidade. Somam aos 38 por
+presets de EQ (12) trocam só a unidade. Somam aos 38 por
 estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
 som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
-**Patch (traseira)**, na mesma janela: os cabos são de verdade — a ordem das
-unidades (Sub Clean, EQ, Estéreo, Vinil) muda com ↑/↓ e o som segue a ordem
-plugada (Vinil antes do Estéreo ≠ depois), e um LFO senoidal modula Trim,
-Largura ou Saída do EQ (taxa e profundidade ajustáveis) para criar sons
-novos. Ordem padrão + LFO desligado = som idêntico ao de antes do patch.
-Na janela, o rack é completo: EQ de 6 bandas editável banda a banda
-(freq/ganho/Q/alvo stereo-mid-side, cortes), Vinil completo (cápsula,
-crackle/hiss/rumble/wow/flutter/wear/mix), medidor de correlação e
+Na janela, o rack é simples (16/12/2026: Vinil e traseira/patch saíram
+da GUI — os presets por estilo já cobrem a masterização; os campos
+seguem no chunk MRCK para músicas antigas, neutralizados ao abrir o
+painel): EQ de 6 bandas editável banda a banda
+(freq/ganho/Q/alvo stereo-mid-side, cortes), medidor de correlação e
 export **WAV 24-bit** (menu de exportação; `orb render --wav24`). No
 VST3, 22 parâmetros do rack apensados após os 417 (ids `mr0..mr21`).
 No **Live PA**, a gaveta do topo tem a textura da mesa e **1 Master Rack na
