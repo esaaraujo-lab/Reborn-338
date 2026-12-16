@@ -142,7 +142,7 @@ const MODULE_ITEMS: [&str; 6] = [
 /// fixed, there is no Add instrument menu.
 #[test]
 fn right_click_on_empty_rack_space_opens_no_menu() {
-    for theme in [Theme::Modern, Theme::Classic] {
+    for theme in [Theme::Modern, Theme::DeenbeeClassic] {
         let mut h = Harness::new();
         h.set_theme(theme);
         // the first 303's free right margin: no control there, outside the row's
@@ -231,7 +231,7 @@ fn a_fixed_rows_menu_neither_duplicates_nor_removes() {
 /// The dedicated item adds the rack from a module's menu, in both skins.
 #[test]
 fn the_dedicated_item_adds_the_rack_from_the_menu() {
-    for theme in [Theme::Modern, Theme::Classic] {
+    for theme in [Theme::Modern, Theme::DeenbeeClassic] {
         let mut h = Harness::new();
         h.set_theme(theme);
         present_module(&mut h, ModuleKind::Tr808, 1);

@@ -166,7 +166,7 @@ fn a_tall_phone_window_fits_the_panel_uniformly() {
 /// its base place, and a click there toggles it.
 #[test]
 fn a_tall_window_keeps_the_classic_panel() {
-    let classic = orb_ui::skin::svg::classic();
+    let classic = orb_ui::skin::svg::deenbee_classic();
     let size = classic.layout().size;
     let view = View::fit_size_margined(Rect::from_min_size(Pos2::ZERO, TALL), 1.0, size);
     assert!((view.scale - 608.0 / 624.0).abs() < 1e-6);

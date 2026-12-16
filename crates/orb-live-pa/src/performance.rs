@@ -26,8 +26,8 @@ use orb_engine::samples::SampleSet;
 use orb_engine::song::{Song, TICKS_PER_BAR};
 #[cfg(not(target_arch = "wasm32"))]
 use orb_player::Audio;
-use orb_player::live_mix::LiveMix;
 use orb_player::live::{LedInputs, LiveContext, LiveEffect, LiveRig, compute_leds};
+use orb_player::live_mix::LiveMix;
 #[cfg(not(target_arch = "wasm32"))]
 use orb_player::output::LiveSlot;
 use orb_player::{Command, Snapshot};
@@ -388,7 +388,7 @@ impl PerfMode {
             audio: None,
             // The literal Classic skin on both instances (Elton 11/12),
             // its original identity: no 707 row (Elton 12/12 20:54).
-            skin: orb_ui::skin::svg::classic(),
+            skin: orb_ui::skin::svg::deenbee_classic(),
             // The 707 stays in the app as the declared compact strip
             // under each rack: the Modern sampler row in its own finish.
             strip_skin: orb_ui::skin::svg::modern()
@@ -1759,7 +1759,7 @@ mod tests {
         assert!(!perf.instances[1].is_loaded());
         assert!(perf.audio.is_none());
         // The literal Classic skin, not Modern or Classic Modern.
-        let classic = orb_ui::skin::svg::classic();
+        let classic = orb_ui::skin::svg::deenbee_classic();
         assert_eq!(perf.skin.layout().size, classic.layout().size);
         assert_ne!(
             perf.skin.layout().size,

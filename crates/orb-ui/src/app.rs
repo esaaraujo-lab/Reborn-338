@@ -483,6 +483,18 @@ pub struct App {
     classic: Option<Arc<crate::skin::svg::SvgSkin>>,
     /// A premium Modern-rack skin (Grafite/Creme) is on (startup/switch applied it).
     premium_on: bool,
+    /// A non-default finish (grain/wood) skin is on: apply_theme
+    /// keeps replacing it until the finish returns to default, so a
+    /// test's own Modern skin is never overridden at default finish.
+    finish_on: bool,
+    /// Last (theme, grain, hue, wood) applied: a change rebuilds
+    /// the modular rack skin with the new finish parts.
+    finish_key: Option<(
+        crate::settings::Theme,
+        crate::settings::GrainTone,
+        i32,
+        crate::settings::WoodBorder,
+    )>,
     /// What the info window drew last (`App::info_shown`).
     pub(crate) info_shown: Option<crate::info::SongInfo>,
     pub(crate) events_seen: usize,
@@ -740,6 +752,8 @@ impl App {
             to_front: Vec::new(),
             classic: None,
             premium_on: false,
+            finish_on: false,
+            finish_key: None,
             info_shown: None,
             events_seen: 0,
             allow_close: false,
@@ -1096,10 +1110,12 @@ impl App {
         let rows = crate::layout::rows();
         let layout =
             crate::rack_layout::build(&rows, &self.modules, &self.collapsed, &self.dedicated_fx);
-        let parts = match self.theme() {
-            crate::settings::Theme::GrafitePremium => crate::skin::svg::grafite_parts(),
-            _ => crate::skin::svg::creme_parts(),
-        };
+        let parts = crate::skin::svg::rack_parts_finish(
+            self.theme() == crate::settings::Theme::GrafitePremium,
+            self.settings.grain,
+            self.settings.grain_hue,
+            self.settings.wood,
+        );
         if let Ok(skin) = crate::skin::svg::SvgSkin::from_rows(layout.rows, parts) {
             self.panel.ensure_controls(&skin.layout().controls);
             self.skin = Arc::new(skin);
@@ -1294,38 +1310,74 @@ impl App {
     /// With a classic theme, its classic-family skin: the classic or the classic-modern
     /// one, made once and kept (it no longer follows the kit). The modern theme leaves
     /// the skin alone (a test may have set its own).
-    fn apply_theme(&mut self) {
-        // the classic themes show their classic-family skin; the modern theme's skin is
-        // set by `set_theme` and the startup default, so nothing to do for it. The
-        // modular rack's runtime skin already is the modern one, so the fixed rack only
-        // needs the base skin here: when the rack changed, the rebuild below replaces it.
-        // The skins are global singletons, so this is an Arc clone, not a rebuild.
-        let want = match self.theme() {
-            crate::settings::Theme::Classic => crate::skin::svg::classic(),
-            crate::settings::Theme::ClassicModern => crate::skin::svg::classic_modern(),
-            // Grafite and Creme are the Modern rack whole: like
-            // Modern, their skin is set by `set_theme`/startup here,
-            // and the modular rebuild draws with their parts; no
-            // classic overlay.
-            theme @ (crate::settings::Theme::GrafitePremium
-            | crate::settings::Theme::CremePremium) => {
-                if !self.premium_on {
-                    self.skin = match theme {
-                        crate::settings::Theme::GrafitePremium => {
-                            crate::skin::svg::grafite_premium()
-                        }
-                        _ => crate::skin::svg::creme_premium(),
-                    };
-                    self.premium_on = true;
-                    self.classic = None;
-                }
-                return;
+    pub(crate) fn apply_theme(&mut self) {
+        // The finish axes combine with ANY theme (Elton 22:03):
+        // grain + wood over every theme's plates. Classic-family
+        // themes always take their finish skin; Modern/Grafite/
+        // Creme only while a non-default finish is on (or returning
+        // to default), so a test's own skin stands at default.
+        use crate::settings::{GrainTone, Theme, WoodBorder};
+        let (grain, hue, wood) = (
+            self.settings.grain,
+            self.settings.grain_hue,
+            self.settings.wood,
+        );
+        let key = (self.theme(), grain, hue, wood);
+        if self.finish_key != Some(key) {
+            self.finish_key = Some(key);
+            #[cfg(feature = "rack-modular")]
+            {
+                self.rack_layout = Vec::new();
+                self.collapsed_layout = Default::default();
             }
-            crate::settings::Theme::Modern => return,
-        };
-        self.premium_on = false;
-        self.skin = want.clone();
-        self.classic = Some(want);
+        }
+        let finish_default = grain == GrainTone::Classic && wood == WoodBorder::Original;
+        match self.theme() {
+            Theme::DeenbeeClassic => {
+                let want = crate::skin::svg::deenbee_classic_finish(grain, hue, wood);
+                self.premium_on = false;
+                self.finish_on = !finish_default;
+                self.skin = want.clone();
+                self.classic = Some(want);
+            }
+            Theme::DeenbeeModern => {
+                let want = crate::skin::svg::deenbee_modern_finish(grain, hue, wood);
+                self.premium_on = false;
+                self.finish_on = !finish_default;
+                self.skin = want.clone();
+                self.classic = Some(want);
+            }
+            Theme::ClassicModern => {
+                let want = crate::skin::svg::classic_modern_finish(grain, hue, wood);
+                self.premium_on = false;
+                self.finish_on = !finish_default;
+                self.skin = want.clone();
+                self.classic = Some(want);
+            }
+            theme @ (Theme::Modern | Theme::GrafitePremium | Theme::CremePremium) => {
+                if finish_default && !self.finish_on {
+                    // startup/set_theme already put the base skin;
+                    // Grafite/Creme still need theirs once
+                    if theme != Theme::Modern && !self.premium_on {
+                        self.skin = match theme {
+                            Theme::GrafitePremium => crate::skin::svg::grafite_premium(),
+                            _ => crate::skin::svg::creme_premium(),
+                        };
+                        self.premium_on = true;
+                        self.classic = None;
+                    }
+                    return;
+                }
+                self.skin = match theme {
+                    Theme::Modern => crate::skin::svg::modern_finish(grain, hue, wood),
+                    Theme::GrafitePremium => crate::skin::svg::grafite_finish(grain, hue, wood),
+                    _ => crate::skin::svg::creme_finish(grain, hue, wood),
+                };
+                self.premium_on = theme != Theme::Modern;
+                self.finish_on = !finish_default;
+                self.classic = None;
+            }
+        }
     }
 
     /// Opens the file browser for `mode` over the panel (the menu calls this). Ctrl/Cmd+O opens it
@@ -2772,7 +2824,11 @@ impl App {
         // already is it when the target is modern. None when no switch is in progress.
         let fade_modern = self.fade.is_some().then(|| {
             if self.theme().is_classic() {
-                crate::skin::svg::modern()
+                crate::skin::svg::modern_finish(
+                    self.settings.grain,
+                    self.settings.grain_hue,
+                    self.settings.wood,
+                )
             } else {
                 skin.clone()
             }

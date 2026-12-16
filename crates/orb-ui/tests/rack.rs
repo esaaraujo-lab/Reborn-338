@@ -156,7 +156,7 @@ fn removing_a_module_restores_the_base_rack() {
 fn a_module_a_song_holds_shows_only_in_the_modern_skin() {
     let mut h = Harness::new();
     // the classic skin keeps the fixed rack: no module band
-    h.app.command(Cmd::SetTheme(Theme::Classic));
+    h.app.command(Cmd::SetTheme(Theme::DeenbeeClassic));
     h.frame(vec![]);
     present_module(&mut h, ModuleKind::Tb303, 1);
     h.frame(vec![]);
@@ -287,7 +287,7 @@ fn removing_a_module_removes_its_dedicated_rack() {
 #[test]
 fn a_dedicated_rack_sounds_in_the_classic_without_a_band() {
     let mut h = Harness::new();
-    h.app.command(Cmd::SetTheme(Theme::Classic));
+    h.app.command(Cmd::SetTheme(Theme::DeenbeeClassic));
     h.frame(vec![]);
     h.app.command(Cmd::ToggleDedicatedFx(Owner::Fixed(2)));
     h.frame(vec![]);

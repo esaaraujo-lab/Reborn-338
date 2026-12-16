@@ -282,7 +282,7 @@ fn collapse_is_session_only_and_survives_a_theme_switch() {
     assert_eq!(h.height(), 649.0);
     assert!(!h.app.doc.modified);
 
-    h.set_theme(Theme::Classic);
+    h.set_theme(Theme::DeenbeeClassic);
     assert_eq!(h.height(), 546.0);
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_none());
 
@@ -300,7 +300,7 @@ fn collapse_is_session_only_and_survives_a_theme_switch() {
 #[test]
 fn the_classic_skin_has_no_collapse() {
     let mut h = Harness::new();
-    h.set_theme(Theme::Classic);
+    h.set_theme(Theme::DeenbeeClassic);
     h.open_fixed_menu(0);
     h.click_menu_item("Collapse");
     assert_eq!(h.height(), 546.0);

@@ -32,6 +32,17 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
 - Textura da mesa (View > Textura da mesa): Fina, Grossa, Escovada,
   Carbon, Pontos ou Limpa ao redor do rack, em todos os temas; escolha
   salva nas configurações. Conceito de Danubio (deenbee, GPL-3.0).
+- Temas do Danubio (deenbee/OpenRB-F38, GPL-3.0): o Clássico antigo
+  saiu; o Classic recebeu o estilo/paletas do Danubio e ficam três
+  temas: Classic (deenbee), Classic Modern e Modern (creme) nossos —
+  geometria e
+  controles idênticos em qualquer acabamento. O acabamento dele
+  combina com os três temas (View): Tom do grão (Clássico, Roxo,
+  Rosa, Marrom, Verde, Cinza, Preto, Personalizado com matiz 0–360°)
+  nas placas, Borda de madeira (Original, Carvalho, Nogueira,
+  Cerejeira, Ébano) nas laterais e Textura da mesa ao redor; escolhas
+  salvas nas configurações (`grain_tone`/`grain_hue`/`wood_border`/
+  `desk_texture`), fora do .rbs. Crédito no Sobre/About.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
   banner com Copiar/Fechar.
 
