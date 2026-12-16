@@ -1,6 +1,6 @@
 {
- "versionCode": 17,
- "versionName": "2.0.12",
+ "versionCode": 18,
+ "versionName": "2.0.13",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
  "notes": "Master Rack no vertical sem corte e simples (sem Vinil/traseira), menu Master, Live PA fora do APK Android. / Master fits portrait, simpler, Master menu, Live PA out of the Android APK."
 }

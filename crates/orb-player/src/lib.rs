@@ -1089,6 +1089,7 @@ impl AdaptiveDw {
     /// calls alternate as the CPU governor throttles, and the old
     /// reset-on-light rule never reached the threshold, so DW stayed at
     /// 2x and crackled until unchecked.
+    #[cfg(any(target_os = "android", test))]
     fn observe(&mut self, load: f64, call_frames: usize) -> Option<u8> {
         if self.level >= 2 {
             self.over = 0;
@@ -1114,6 +1115,7 @@ impl AdaptiveDw {
     /// render itself is fast once the CPU wakes. Step DW down at once
     /// (one level per event, 1 s cooldown); ReBirth is the floor and
     /// plays clean in the background.
+    #[cfg(any(target_os = "android", test))]
     fn starved(&mut self, gap: std::time::Duration, expected: std::time::Duration) -> Option<u8> {
         if self.level >= 2 || gap <= expected * 2 + std::time::Duration::from_millis(50) {
             return None;
