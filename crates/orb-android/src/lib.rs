@@ -153,6 +153,81 @@ fn set_folders(app: &AndroidApp) -> Option<PathBuf> {
     Some(home)
 }
 
+/// Keeps the CPU awake and claims audio focus so playback does not
+/// crackle when the screen turns off or the app is minimized (Elton
+/// 16/12: few crackles screen-on, constant crackling screen-off).
+/// Root cause: NativeActivity with no wake lock and no foreground
+/// service — Android suspends/throttles the process, the AAudio
+/// callback starves and underruns. The buffer was already 2048
+/// frames; size was not the problem. The partial wake lock is held
+/// for the app's lifetime (leaked global ref on purpose); the
+/// tradeoff is battery while the app stays open.
+fn acquire_wake_lock_and_audio_focus() {
+    use std::sync::atomic::Ordering;
+    let vm_ptr = VM_PTR.load(Ordering::SeqCst);
+    let activity_ptr = ACTIVITY_PTR.load(Ordering::SeqCst);
+    if vm_ptr == 0 || activity_ptr == 0 {
+        return;
+    }
+    // SAFETY: pointers come from the live AndroidApp in android_main.
+    let vm = unsafe { jni::vm::JavaVM::from_raw(vm_ptr as *mut jni::sys::JavaVM) };
+    let _ = vm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        let activity =
+            unsafe { jni::objects::JObject::from_raw(env, activity_ptr as jni::sys::jobject) };
+        // PowerManager partial wake lock (PARTIAL_WAKE_LOCK = 1).
+        let power_name = env.new_string("power")?;
+        let power = env
+            .call_method(
+                &activity,
+                jni::jni_str!("getSystemService"),
+                jni::jni_sig!("(Ljava/lang/String;)Ljava/lang/Object;"),
+                &[jni::JValue::Object(&power_name)],
+            )?
+            .l()?;
+        let tag = env.new_string("Reborn338:audio")?;
+        let lock = env
+            .call_method(
+                &power,
+                jni::jni_str!("newWakeLock"),
+                jni::jni_sig!("(ILjava/lang/String;)Landroid/os/PowerManager$WakeLock;"),
+                &[jni::JValue::Int(1), jni::JValue::Object(&tag)],
+            )?
+            .l()?;
+        env.call_method(
+            &lock,
+            jni::jni_str!("setReferenceCounted"),
+            jni::jni_sig!("(Z)V"),
+            &[jni::JValue::Bool(false)],
+        )?;
+        env.call_method(&lock, jni::jni_str!("acquire"), jni::jni_sig!("()V"), &[])?;
+        // Held for the process lifetime; never released on purpose.
+        let global = env.new_global_ref(&lock)?;
+        std::mem::forget(global);
+        // Audio focus (STREAM_MUSIC = 3, AUDIOFOCUS_GAIN = 1) so the
+        // system treats this as the playing app in the background.
+        let audio_name = env.new_string("audio")?;
+        let audio = env
+            .call_method(
+                &activity,
+                jni::jni_str!("getSystemService"),
+                jni::jni_sig!("(Ljava/lang/String;)Ljava/lang/Object;"),
+                &[jni::JValue::Object(&audio_name)],
+            )?
+            .l()?;
+        let _ = env.call_method(
+            &audio,
+            jni::jni_str!("requestAudioFocus"),
+            jni::jni_sig!("(Landroid/media/AudioManager$OnAudioFocusChangeListener;II)I"),
+            &[
+                jni::JValue::Object(&jni::objects::JObject::null()),
+                jni::JValue::Int(3),
+                jni::JValue::Int(1),
+            ],
+        );
+        Ok(())
+    });
+}
+
 #[unsafe(no_mangle)]
 fn android_main(android_app: AndroidApp) {
     VM_PTR.store(
@@ -163,6 +238,7 @@ fn android_main(android_app: AndroidApp) {
         android_app.activity_as_ptr() as usize,
         std::sync::atomic::Ordering::SeqCst,
     );
+    acquire_wake_lock_and_audio_focus();
     orb_ui::browser::set_android_grant_hook(open_storage_grant);
     orb_ui::update::set_open_url_hook(open_url);
     publish_device_language();

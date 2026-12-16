@@ -1,6 +1,6 @@
 {
- "versionCode": 11,
- "versionName": "2.0.6",
+ "versionCode": 12,
+ "versionName": "2.0.7",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Motor DW-303 (circuito) principal nos 303; Live PA interno no mesmo app, faixa de madeira dos kits. / DW-303 circuit engine as the main 303 engine; internal Live PA, wooden kit strip."
+ "notes": "Som sem estalo com tela desligada ou app minimizado (wake lock + foco de áudio). / Crackle-free playback with screen off or app minimized (wake lock + audio focus)."
 }

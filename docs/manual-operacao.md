@@ -248,6 +248,9 @@ horizontal o instrumento cobre a tela toda, sem menu por cima, com o
 mesmo arrastar/pinça; voltar (gesto ou botão) ou dois toques saem do
 foco. É o desenho do ReBirth de iPhone: interface escalável, dois
 toques no aparelho para aproximar, pinça e arrastar com dois dedos. Pacote `lab.esaaraujo.reborn338`, arm64, Android 10+ (MIDI nativo libamidi).
+O som continua sem estalo com a tela desligada ou o app minimizado:
+o APK segura um wake lock parcial e o foco de áudio enquanto está
+aberto (gasta mais bateria com o app aberto; feche o app para parar).
 Build no GitHub Actions (workflow `apk`, artefato
 `reborn-338-apk-nativo`) ou local com `sh android/build-native-apk.sh`
 (ver `android/README.md`). Instalação por sideload, permitindo
