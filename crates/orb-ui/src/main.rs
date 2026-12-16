@@ -66,6 +66,8 @@ const USAGE: &str = "usage: Reborn 338 [SONG]\n\
 struct Args {
     demo: bool,
     about: bool,
+    /// `--master-rack`: start with the Master Rack window open (screenshots).
+    master_rack: bool,
     info: bool,
     /// `--controller`: start with Options > Controladora open (screenshots).
     controller_window: bool,
@@ -114,6 +116,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
     let mut r = Args {
         demo: false,
         about: false,
+        master_rack: false,
         info: false,
         controller_window: false,
         audio: false,
@@ -135,6 +138,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
             "--help" | "-h" => return Err(Exit::Help),
             "--demo" => r.demo = true,
             "--about" => r.about = true,
+            "--master-rack" => r.master_rack = true,
             "--controller" => r.controller_window = true,
             "--info" => r.info = true,
             "--audio" => r.audio = true,
@@ -244,6 +248,7 @@ fn main() -> eframe::Result {
     let Args {
         demo,
         about,
+        master_rack,
         info,
         controller_window,
         audio,
@@ -388,6 +393,9 @@ fn main() -> eframe::Result {
             }
             if about {
                 app.show_about();
+            }
+            if master_rack {
+                app.show_master();
             }
             if controller_window {
                 app.show_controller();

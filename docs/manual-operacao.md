@@ -192,7 +192,14 @@ Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
 presets de EQ (12) e de Vinil (9) trocam só a unidade. Somam aos 38 por
 estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
 som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
-**Patch (traseira)**, na mesma janela: os cabos são de verdade — a ordem das
+O painel abre no **design dele** (Danubio/deenbee, adaptado): rack de
+placas escuras, uma por unidade (TRIM, SUB CLEAN, ESTÉREO, RBR-EQ1,
+VINIL), LED de liga/desliga e knobs redondos com escala âmbar — arrastar
+na vertical gira (Shift = fino), roda do mouse gira, clique duplo volta
+ao padrão. A curva do EQ é arrastável pelos pontos coloridos das bandas
+(horizontal = frequência, vertical = ganho). **FLIP RACK** vira o rack
+para a traseira do patch; clicar de novo volta à frente.
+**Patch (traseira)**, botão FLIP RACK: os cabos são de verdade — a ordem das
 unidades (Sub Clean, EQ, Estéreo, Vinil) muda com ↑/↓ e o som segue a ordem
 plugada (Vinil antes do Estéreo ≠ depois), e um LFO senoidal modula Trim,
 Largura ou Saída do EQ (taxa e profundidade ajustáveis) para criar sons
