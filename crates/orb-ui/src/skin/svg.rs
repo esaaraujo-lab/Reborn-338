@@ -72,7 +72,7 @@ impl SvgSkin {
             focus: of(&["focus"]),
             over: of(&["fg"]),
             marks: of(&["mark"]),
-            strip_color: Color32::from_rgb(0x3a, 0x3f, 0x3d),
+            strip_color: wood_strip_color(crate::settings::WoodBorder::Original),
         })
     }
 
@@ -356,8 +356,22 @@ impl SvgSkin {
     /// columns beside the kit strip extend up through its band as
     /// plain breathing plate, so the strip spans only the machine's
     /// own plate and no art stretches (labels stay aligned).
-    fn paint_plate_ext(&self, ui: &Ui, view: &View, c: &Ctl) {
+    fn paint_plate_ext(&self, ui: &mut Ui, view: &View, c: &Ctl) {
         let r = view.rect(c.x, c.y, c.w, c.h);
+        // the extension is the column's own plate art continued up
+        // through the strip band, clipped to the band — same texture
+        // and tonality, following theme/finish color changes, no
+        // invented tone (Elton 16/12 00:50-00:56)
+        if let Some(bg) = self
+            .under
+            .iter()
+            .find(|b| b.kind == "bg" && b.section == c.section && b.part != "-")
+        {
+            let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r));
+            child.set_clip_rect(r);
+            self.paint_part(&child, &bg.part.clone(), view, (bg.x, c.y, bg.w, bg.h));
+            return;
+        }
         let color = c
             .param("color")
             .and_then(hex_color)
@@ -378,7 +392,7 @@ impl SvgSkin {
     fn paint_kit_strip(&self, ui: &Ui, view: &View, c: &Ctl) {
         let r = view.rect(c.x, c.y, c.w, c.h);
         let painter = ui.painter().with_clip_rect(r);
-        painter.rect_filled(r, 2.0 * view.scale, self.strip_color);
+        paint_wood(&painter, r, view.scale, self.strip_color);
         painter.rect_stroke(
             r,
             2.0 * view.scale,
@@ -935,6 +949,66 @@ fn ensure_engraved_font(ctx: &egui::Context) {
     );
     ctx.set_fonts(fonts);
     ctx.data_mut(|d| d.insert_temp(id, true));
+}
+
+/// Wood with grain, not a flat fill (Elton 16/12 20:00: the flat
+/// strip read horrible beside the textured cheeks). Deterministic
+/// horizontal streaks derived from the border tone, a light bevel
+/// on top and a shadow line below, so the strip reads as the same
+/// wood as the vertical borders it sits between.
+fn paint_wood(painter: &egui::Painter, r: egui::Rect, scale: f32, base: Color32) {
+    painter.rect_filled(r, 2.0 * scale, base);
+    let shade = |f: f32, a: u8| {
+        Color32::from_rgba_unmultiplied(
+            (base.r() as f32 * f).min(255.0) as u8,
+            (base.g() as f32 * f).min(255.0) as u8,
+            (base.b() as f32 * f).min(255.0) as u8,
+            a,
+        )
+    };
+    // grain streaks: seeded per row so the wood is stable frame to
+    // frame, wavy along x like real grain, dark and light mixed
+    let rows = 9u32;
+    for i in 0..rows {
+        let seed = i.wrapping_mul(2654435761) >> 16;
+        let frac = (seed % 1000) as f32 / 1000.0;
+        let y0 = r.top() + r.height() * (0.08 + 0.84 * (i as f32 + frac * 0.7) / rows as f32);
+        let dark = i % 3 != 1;
+        let color = if dark {
+            shade(0.55, 70 + (seed % 60) as u8)
+        } else {
+            shade(1.45, 45 + (seed % 40) as u8)
+        };
+        let width = (0.7 + frac * 0.9) * scale.max(0.6);
+        let phase = frac * std::f32::consts::TAU;
+        let step = 18.0 * scale.max(0.6);
+        let mut x = r.left();
+        let mut prev = egui::pos2(x, y0);
+        while x < r.right() {
+            x = (x + step).min(r.right());
+            let y = y0 + ((x - r.left()) * 0.02 + phase).sin() * 0.8 * scale.max(0.6);
+            let p = egui::pos2(x, y);
+            painter.line_segment([prev, p], egui::Stroke::new(width, color));
+            prev = p;
+        }
+    }
+    // bevel: light lip on top, shadow below, like a routed edge
+    let lip = shade(1.6, 90);
+    painter.line_segment(
+        [
+            egui::pos2(r.left(), r.top() + 0.6 * scale),
+            egui::pos2(r.right(), r.top() + 0.6 * scale),
+        ],
+        egui::Stroke::new(scale.max(0.6), lip),
+    );
+    let shadow = shade(0.4, 110);
+    painter.line_segment(
+        [
+            egui::pos2(r.left(), r.bottom() - 0.6 * scale),
+            egui::pos2(r.right(), r.bottom() - 0.6 * scale),
+        ],
+        egui::Stroke::new(scale.max(0.6), shadow),
+    );
 }
 
 /// The kit strip's plate color for a wood border: the strip follows
@@ -1603,6 +1677,25 @@ mod tests {
         let ebony = classic_modern_finish(GrainTone::Classic, 0, WoodBorder::Ebony);
         assert_ne!(oak.strip_color, ebony.strip_color);
         assert_eq!(oak.strip_color, wood_strip_color(WoodBorder::Oak));
+    }
+
+    /// The kit strip is wood with grain, never a flat fill beside
+    /// the textured cheeks (Elton 16/12 20:00).
+    #[test]
+    fn the_kit_strip_paints_wood_grain_not_a_flat_fill() {
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            let r = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(366.0, 18.0));
+            let base = wood_strip_color(crate::settings::WoodBorder::Original);
+            paint_wood(ui.painter(), r, 1.0, base);
+        });
+        let lines = out
+            .shapes
+            .iter()
+            .filter(|s| matches!(s.shape, egui::Shape::LineSegment { .. }))
+            .count();
+        assert!(lines > 50, "grain streaks painted: {lines}");
+        out.textures_delta.clear();
     }
 
     /// Every finish of both deenbee variants keeps the classic
