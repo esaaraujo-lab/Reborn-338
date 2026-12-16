@@ -9,7 +9,8 @@
 //! "Reborn 338 developer options"):
 //!
 //! ```text
-//! --demo  --size WxH  --ppp S  --browse open|save|export|mod  --about  --info  --audio
+//! --demo  --size WxH  --ppp S  --zoom Z  --browse open|save|export|mod  --about  --info  --audio
+//! --master
 //! --screenshot OUT.png  --play
 //! ```
 //!
@@ -66,6 +67,8 @@ const USAGE: &str = "usage: Reborn 338 [SONG]\n\
 struct Args {
     demo: bool,
     about: bool,
+    /// `--master`: start with the Master panel open (screenshots).
+    master: bool,
     info: bool,
     /// `--controller`: start with Options > Controladora open (screenshots).
     controller_window: bool,
@@ -83,6 +86,7 @@ struct Args {
     size: [f32; 2],
     sized: bool,
     ppp: Option<f32>,
+    zoom: Option<f32>,
     shot: Option<PathBuf>,
     song: Option<PathBuf>,
     browse: Option<Mode>,
@@ -114,6 +118,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
     let mut r = Args {
         demo: false,
         about: false,
+        master: false,
         info: false,
         controller_window: false,
         audio: false,
@@ -124,6 +129,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
         size: [PANEL_W, PANEL_H],
         sized: false,
         ppp: None,
+        zoom: None,
         shot: None,
         song: None,
         browse: None,
@@ -135,6 +141,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
             "--help" | "-h" => return Err(Exit::Help),
             "--demo" => r.demo = true,
             "--about" => r.about = true,
+            "--master" => r.master = true,
             "--controller" => r.controller_window = true,
             "--info" => r.info = true,
             "--audio" => r.audio = true,
@@ -163,6 +170,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, Exit> {
                 r.sized = true;
             }
             "--ppp" => r.ppp = Some(args.next().and_then(|v| v.parse().ok()).ok_or(Exit::Bad)?),
+            "--zoom" => r.zoom = Some(args.next().and_then(|v| v.parse().ok()).ok_or(Exit::Bad)?),
             "--screenshot" => r.shot = Some(args.next().ok_or(Exit::Bad)?.into()),
             "--browse" => {
                 r.browse = Some(match args.next().as_deref() {
@@ -244,6 +252,7 @@ fn main() -> eframe::Result {
     let Args {
         demo,
         about,
+        master,
         info,
         controller_window,
         audio,
@@ -254,6 +263,7 @@ fn main() -> eframe::Result {
         size,
         sized,
         ppp,
+        zoom,
         shot,
         song,
         browse,
@@ -339,6 +349,9 @@ fn main() -> eframe::Result {
             if let Some(ppp) = ppp {
                 cc.egui_ctx.set_pixels_per_point(ppp);
             }
+            if let Some(zoom) = zoom {
+                cc.egui_ctx.set_zoom_factor(zoom);
+            }
             match debug_panic {
                 Some(DebugPanic::Window) => panic!("--debug-panic-window: a deliberate panic"),
                 Some(DebugPanic::Thread) => {
@@ -388,6 +401,9 @@ fn main() -> eframe::Result {
             }
             if about {
                 app.show_about();
+            }
+            if master {
+                app.show_master();
             }
             if controller_window {
                 app.show_controller();
