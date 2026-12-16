@@ -1313,7 +1313,10 @@ fn grain_rgb(
                 m[1][0] * r + m[1][1] * g + m[1][2] * b,
                 m[2][0] * r + m[2][1] * g + m[2][2] * b,
             ];
-            let h = degrees.to_radians();
+            // the rotations are relative to the deenbee plate's
+            // blue-gray hue (about 205 degrees: +65 purple, +110
+            // pink, +190 brown, +250 green)
+            let h = (205.0 + degrees).to_radians();
             let tint = [
                 0.5 + 0.5 * h.cos(),
                 0.5 + 0.5 * (h - 2.094).cos(),
@@ -1550,6 +1553,7 @@ mod tests {
             skin.layout
                 .controls
                 .iter()
+                .chain(skin.under.iter())
                 .find(|c| c.id == id)
                 .unwrap_or_else(|| panic!("{id} in the classic table"))
         };
@@ -1591,7 +1595,7 @@ mod tests {
         let gray = [0xd8, 0xd9, 0xd3];
         let tinted = grain_rgb(GrainTone::Purple, 0, true, "bg_delay_707", gray);
         assert!(
-            tinted[2] > tinted[1] + 12,
+            i32::from(tinted[2]) > i32::from(tinted[1]) + 12,
             "purple grain tints gray plate: {tinted:?}"
         );
         // the kit strip follows the wood border tone
