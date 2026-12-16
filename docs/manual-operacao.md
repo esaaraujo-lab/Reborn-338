@@ -34,7 +34,7 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   salva nas configurações. Conceito de Danubio (deenbee, GPL-3.0).
 - Temas do Danubio (deenbee/OpenRB-F38, GPL-3.0): o Clássico antigo
   saiu; o Classic recebeu o estilo/paletas do Danubio e ficam três
-  temas: Classic (deenbee), Classic Modern e Modern (creme) nossos —
+  temas: Classic, Classic Modern e Modern (creme) nossos —
   geometria e
   controles idênticos em qualquer acabamento. O acabamento dele
   combina com os três temas (View): Tom do grão (Clássico, Roxo,

@@ -3737,7 +3737,7 @@ impl App {
                 // style/palettes, our Classic Modern and Modern;
                 // the same finish axes combine with all three
                 for (text, t) in [
-                    ("Classic (deenbee)", Theme::DeenbeeClassic),
+                    ("Classic", Theme::DeenbeeClassic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
                 ] {
