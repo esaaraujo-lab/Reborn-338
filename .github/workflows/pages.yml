@@ -161,10 +161,9 @@ jobs:
           echo "rb-songs $SONGS_COMMIT: cache miss, cloning"
           scripts/clone-collection.sh esaaraujo-lab rb-songs "$SONGS_COMMIT" "$RUNNER_TEMP/collections"
           mkdir -p "$RUNNER_TEMP/web-index"
-          # songs/propellerheads.se/1999 is not listed (the user's 1999 folder): the run
-          # fails when the folder is gone, so a rename never silently lists it again
+          # rb-songs is cataloged by style folders only (2026-12-16): no source
+          # folder left to exclude from the index
           target/release/orb web-index --songs "$RUNNER_TEMP/collections/rb-songs/songs" \
-            --exclude-dir songs/propellerheads.se/1999 \
             --write-songs-part "$RUNNER_TEMP/web-index/songs.part"
       - name: Part of rb-mods from a clone
         if: steps.mods-cache.outputs.cache-hit != 'true'
