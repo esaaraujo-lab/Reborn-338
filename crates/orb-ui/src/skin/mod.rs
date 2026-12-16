@@ -165,6 +165,9 @@ pub struct Frame<'a> {
     /// The kit's name and splash picture (the 808's mod window).
     pub mod_name: &'a str,
     pub splash: Option<&'a egui::TextureHandle>,
+    /// View variant: the wood kit strip extends over Pattern/Mixer
+    /// (Elton 16/12 00:59); default false, strip only over the machine.
+    pub kit_strip_extended: bool,
 }
 
 /// A look of the panel.

@@ -3204,6 +3204,7 @@ impl App {
                 logo_t,
                 mod_name: &self.doc.mod_name,
                 splash: splash.as_ref(),
+                kit_strip_extended: self.settings.kit_strip_extended,
             };
             if self.focus.is_none()
                 && let Some((alpha, classic)) = &fading

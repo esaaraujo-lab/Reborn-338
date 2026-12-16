@@ -122,8 +122,13 @@ O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
 (KIT 808/KIT 909, nome largo), alinhada à largura da placa da máquina, sem
 cobrir knobs nem labels; o rótulo KIT 808/KIT 909 é gravado a laser na
 madeira da faixa, em maiúsculas cursivas. As placas de Pattern e Mixer se estendem pela
-faixa com respiro, e Pattern, MIX e efeitos descem alinhados com a máquina
-em todas as skins e apps. No Classic, o display de steps do DELAY fica na
+faixa com respiro na mesma placa/cor de Pattern e Mixer (acompanha o tema),
+e Pattern, MIX e efeitos descem alinhados com a máquina
+em todas as skins e apps. A faixa é de madeira no tom da borda (muda a
+madeira, ela acompanha), também no acabamento padrão. Variante no menu
+View > Faixa de madeira estendida: a madeira se estende sobre Pattern e
+Mixer, com textos e troca de kit sob a máquina. No celular em pé a barra
+de menus compacta para todos os menus caberem na largura. No Classic, o display de steps do DELAY fica na
 janela impressa da placa, legível sobre o rótulo STEP.
 A lista só oferece mods que carregam (recifrados); os mods do ReBirth
 1.x ficam fora da lista de kits (continuam resolvendo para a música que

@@ -72,7 +72,10 @@ impl SvgSkin {
             focus: of(&["focus"]),
             over: of(&["fg"]),
             marks: of(&["mark"]),
-            strip_color: Color32::from_rgb(0x3a, 0x3f, 0x3d),
+            // the wood strip even at the default finish: base skins
+            // (Modern/Grafite/Creme) never pass finish_skin, and the
+            // strip came out graphite on the APK (Elton 16/12 08:39)
+            strip_color: wood_strip_color(crate::settings::WoodBorder::Original),
         })
     }
 
@@ -356,8 +359,31 @@ impl SvgSkin {
     /// columns beside the kit strip extend up through its band as
     /// plain breathing plate, so the strip spans only the machine's
     /// own plate and no art stretches (labels stay aligned).
-    fn paint_plate_ext(&self, ui: &Ui, view: &View, c: &Ctl) {
+    fn paint_plate_ext(&self, ui: &Ui, view: &View, c: &Ctl, extended: bool) {
         let r = view.rect(c.x, c.y, c.w, c.h);
+        // the menu variant (Elton 16/12 00:59): the wood strip
+        // extends over Pattern/Mixer, texts and kit selector stay
+        // under the machine; it follows the wood border tone
+        if extended {
+            ui.painter()
+                .with_clip_rect(r)
+                .rect_filled(r, 0.0, self.strip_color);
+            return;
+        }
+        // default: the extension is the column's own plate art
+        // continued up through the strip band, clipped to the band —
+        // same texture and tonality, following theme/finish color
+        // changes, no invented tone (Elton 16/12 00:50-00:56)
+        if let Some(bg) = self
+            .under
+            .iter()
+            .find(|b| b.kind == "bg" && b.section == c.section && b.part != "-")
+        {
+            let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r));
+            child.set_clip_rect(r);
+            self.paint_part(&child, &bg.part.clone(), view, (bg.x, c.y, bg.w, bg.h));
+            return;
+        }
         let color = c
             .param("color")
             .and_then(hex_color)
@@ -749,7 +775,7 @@ impl Skin for SvgSkin {
                 continue;
             }
             if r.kind == "plateext" {
-                self.paint_plate_ext(ui, view, r);
+                self.paint_plate_ext(ui, view, r, f.kit_strip_extended);
                 continue;
             }
             if r.kind == "logo" {
@@ -1603,6 +1629,13 @@ mod tests {
         let ebony = classic_modern_finish(GrainTone::Classic, 0, WoodBorder::Ebony);
         assert_ne!(oak.strip_color, ebony.strip_color);
         assert_eq!(oak.strip_color, wood_strip_color(WoodBorder::Oak));
+        // base skins at the default finish (Modern on the APK) also
+        // get the wood strip, never graphite (Elton 16/12 08:39)
+        assert_eq!(modern().strip_color, wood_strip_color(WoodBorder::Original));
+        assert_eq!(
+            grafite_premium().strip_color,
+            wood_strip_color(WoodBorder::Original)
+        );
     }
 
     /// Every finish of both deenbee variants keeps the classic

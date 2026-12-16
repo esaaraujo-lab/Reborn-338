@@ -865,6 +865,9 @@ pub struct Settings {
     pub grain_hue: i32,
     /// Wood border (View > Wood Border; deenbee variants).
     pub wood: WoodBorder,
+    /// View variant: wood kit strip extends over Pattern/Mixer
+    /// (Elton 16/12 00:59). Stored as `kit_strip_extended`.
+    pub kit_strip_extended: bool,
     /// The 303-1 pattern editor window's left top in points (tasks 274 and 290), `None` until
     /// it is moved. Stored as the array `pattern_editor_303_1_pos`; the plugin neither reads
     /// nor writes it.
@@ -927,6 +930,7 @@ pub struct Values {
     grain: GrainTone,
     grain_hue: i32,
     wood: WoodBorder,
+    kit_strip_extended: bool,
     pattern_editor_303_1_pos: Option<[i32; 2]>,
     pattern_editor_303_2_pos: Option<[i32; 2]>,
     pattern_editor_808_pos: Option<[i32; 2]>,
@@ -959,6 +963,7 @@ impl Default for Settings {
             grain: GrainTone::Classic,
             grain_hue: 0,
             wood: WoodBorder::Original,
+            kit_strip_extended: false,
             pattern_editor_303_1_pos: None,
             pattern_editor_303_2_pos: None,
             pattern_editor_808_pos: None,
@@ -1052,6 +1057,7 @@ struct Stored<'a> {
     grain_tone: &'a str,
     grain_hue: i32,
     wood_border: &'a str,
+    kit_strip_extended: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pattern_editor_303_1_pos: Option<[i32; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1278,6 +1284,9 @@ impl Settings {
         {
             s.wood = w;
         }
+        if let Some(v) = table.get("kit_strip_extended").and_then(|v| v.as_bool()) {
+            s.kit_strip_extended = v;
+        }
         if let Some(list) = table.get("recent").and_then(|v| v.as_array()) {
             for p in list.iter().filter_map(path_of) {
                 if s.recent.len() < MAX_RECENT && !s.recent.contains(&p) {
@@ -1383,6 +1392,7 @@ impl Settings {
             grain: self.grain,
             grain_hue: self.grain_hue,
             wood: self.wood,
+            kit_strip_extended: self.kit_strip_extended,
             pattern_editor_303_1_pos: self.pattern_editor_303_1_pos,
             pattern_editor_303_2_pos: self.pattern_editor_303_2_pos,
             pattern_editor_808_pos: self.pattern_editor_808_pos,
@@ -1434,6 +1444,9 @@ impl Settings {
         }
         if set("wood_border") || v.wood != b.wood {
             m.wood = v.wood;
+        }
+        if set("kit_strip_extended") || v.kit_strip_extended != b.kit_strip_extended {
+            m.kit_strip_extended = v.kit_strip_extended;
         }
         if set("pattern_editor_303_1_pos")
             || v.pattern_editor_303_1_pos != b.pattern_editor_303_1_pos
@@ -1554,6 +1567,11 @@ impl Settings {
         self.dirty.insert("wood_border".into());
     }
 
+    pub fn set_kit_strip_extended(&mut self, on: bool) {
+        self.kit_strip_extended = on;
+        self.dirty.insert("kit_strip_extended".into());
+    }
+
     pub fn set_theme_for_session(&mut self, theme: Theme) {
         self.theme = theme;
         self.base.theme = theme;
@@ -1663,6 +1681,7 @@ impl Settings {
             grain_tone: m.grain.name(),
             grain_hue: m.grain_hue,
             wood_border: m.wood.name(),
+            kit_strip_extended: m.kit_strip_extended,
             pattern_editor_303_1_pos: m.pattern_editor_303_1_pos,
             pattern_editor_303_2_pos: m.pattern_editor_303_2_pos,
             pattern_editor_808_pos: m.pattern_editor_808_pos,
@@ -1698,6 +1717,7 @@ impl Settings {
         self.grain = m.grain;
         self.grain_hue = m.grain_hue;
         self.wood = m.wood;
+        self.kit_strip_extended = m.kit_strip_extended;
         self.pattern_editor_303_1_pos = m.pattern_editor_303_1_pos;
         self.pattern_editor_303_2_pos = m.pattern_editor_303_2_pos;
         self.pattern_editor_808_pos = m.pattern_editor_808_pos;

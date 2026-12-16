@@ -205,6 +205,7 @@ pub enum Cmd {
     SetGrain(crate::settings::GrainTone),
     SetGrainHue(i32),
     SetWood(crate::settings::WoodBorder),
+    ToggleKitStripExtended,
     ToggleVintage,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
@@ -2898,6 +2899,13 @@ impl App {
                     self.fail(e);
                 }
             }
+            Cmd::ToggleKitStripExtended => {
+                let on = !self.settings.kit_strip_extended;
+                self.settings.set_kit_strip_extended(on);
+                if let Err(e) = self.settings.save() {
+                    self.fail(e);
+                }
+            }
             Cmd::ToggleVintage => {
                 let on = !self.panel.vintage;
                 self.panel.set_vintage(on);
@@ -3706,6 +3714,17 @@ impl App {
         egui::Panel::top("orb_menu")
             .exact_size(MENU_H)
             .show(ui, |ui| {
+                // portrait phone: the eight menus overflow the width
+                // and the last ones never appear (Elton 16/12 08:39);
+                // compact type/spacing so every menu fits
+                if ui.available_width() < 560.0 {
+                    let style = ui.style_mut();
+                    style
+                        .text_styles
+                        .insert(egui::TextStyle::Button, egui::FontId::proportional(11.5));
+                    style.spacing.item_spacing.x = 2.0;
+                    style.spacing.button_padding.x = 4.0;
+                }
                 ui.add_enabled_ui(enabled, |ui| {
                     egui::MenuBar::new().ui(ui, |ui| {
                         self.menu_items(ui, &mut cmd);
@@ -4025,6 +4044,22 @@ impl App {
                         }
                     },
                 );
+                // variant: wood kit strip extended over Pattern/Mixer
+                let mut strip_ext = self.settings.kit_strip_extended;
+                if ui
+                    .checkbox(
+                        &mut strip_ext,
+                        if pt {
+                            "Faixa de madeira estendida"
+                        } else {
+                            "Extended wood kit strip"
+                        },
+                    )
+                    .clicked()
+                {
+                    *cmd = Some(Cmd::ToggleKitStripExtended);
+                    ui.close();
+                }
             });
         }
         ui.menu_button("Mods", |ui| {
