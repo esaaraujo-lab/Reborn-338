@@ -102,8 +102,9 @@ fn entry(name: &str, style: Option<String>) -> DrumKitEntry {
 
 #[derive(Default)]
 struct State {
-    /// Mods from the GitHub collection index (name, style).
-    index: Vec<(String, Option<String>)>,
+    /// Mods from the GitHub collection index (name, style, in a
+    /// subdirectory of the mods folder: those list last, Elton 15/12).
+    index: Vec<(String, Option<String>, bool)>,
     /// Mods installed locally (Mods folder + downloaded), by INFO name.
     local: Vec<String>,
     /// Bumped by every publish; the built catalog is cached against it.
@@ -157,13 +158,14 @@ pub fn catalog_with(extra: &[&str]) -> Arc<Vec<DrumKitEntry>> {
 }
 
 fn catalog_from(
-    index: &[(String, Option<String>)],
+    index: &[(String, Option<String>, bool)],
     local: &[String],
     extra: &[&str],
 ) -> Vec<DrumKitEntry> {
-    let mut mods: Vec<(String, Option<String>)> = Vec::new();
+    // (name, style, lists last: a subdirectory mod, Elton 15/12)
+    let mut mods: Vec<(String, Option<String>, bool)> = Vec::new();
     let mut seen: HashMap<String, usize> = HashMap::new();
-    let mut push = |name: &str, style: Option<String>| {
+    let mut push = |name: &str, style: Option<String>, late: bool| {
         if name.is_empty() || name.eq_ignore_ascii_case(STANDARD) {
             return;
         }
@@ -172,30 +174,33 @@ fn catalog_from(
                 if mods[i].1.is_none() {
                     mods[i].1 = style;
                 }
+                // a top-level copy of the name lists in place
+                mods[i].2 = mods[i].2 && late;
             }
             None => {
                 seen.insert(name.to_lowercase(), mods.len());
-                mods.push((name.to_string(), style));
+                mods.push((name.to_string(), style, late));
             }
         }
     };
-    for (name, style) in index {
-        push(name, style.clone());
+    for (name, style, late) in index {
+        push(name, style.clone(), *late);
     }
     for name in local {
-        push(name, None);
+        push(name, None, false);
     }
     for name in extra {
-        push(name, None);
+        push(name, None, false);
     }
     // the standard mods list even before the index lands, so the bar is
     // never just Standard on a fresh install
     for name in STANDARD_MODS {
-        push(name, None);
+        push(name, None, false);
     }
-    mods.sort_by(|a, b| crate::menu::mod_name_order(&a.0, &b.0));
+    // subdirectory mods at the end of the queue (Elton, 15/12)
+    mods.sort_by(|a, b| a.2.cmp(&b.2).then_with(|| crate::menu::mod_name_order(&a.0, &b.0)));
     let mut out = vec![entry(STANDARD, None)];
-    out.extend(mods.into_iter().map(|(n, s)| entry(&n, s)));
+    out.extend(mods.into_iter().map(|(n, s, _)| entry(&n, s)));
     out
 }
 
@@ -205,11 +210,24 @@ fn catalog_from(
 /// not touched (the 707 library's index is a different file, owned by
 /// its own front).
 pub fn publish_index(index: &crate::collection::Index) {
-    let mods: Vec<(String, Option<String>)> = index
+    let mods: Vec<(String, Option<String>, bool)> = index
         .mods
         .iter()
         .filter(|m| m.recrypted)
-        .filter_map(|m| m.name.clone().map(|n| (n, m.style.clone())))
+        // the ReBirth 1.x mods stay out of the kit list (Elton, 15/12);
+        // they still resolve for a song that names one
+        .filter(|m| !m.file.name().starts_with("(1."))
+        .filter_map(|m| {
+            // in a subdirectory of the mods folder: lists last
+            let rel = m
+                .file
+                .path
+                .strip_prefix(&index.mods_dir)
+                .and_then(|r| r.strip_prefix('/'))
+                .unwrap_or(&m.file.path);
+            let late = rel.contains('/');
+            m.name.clone().map(|n| (n, m.style.clone(), late))
+        })
         .collect();
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
     s.index = mods;
@@ -262,8 +280,10 @@ mod tests {
             (
                 "Hard Techno 8A".to_string(),
                 Some("Hard Techno".to_string()),
+                false,
             ),
-            ("Trancer".to_string(), Some("Trance".to_string())),
+            ("Trancer".to_string(), Some("Trance".to_string()), false),
+            ("Aaa Subdir".to_string(), None, true),
         ];
         let local = vec!["trancer".to_string(), "Meu Mod".to_string()];
         let cat = catalog_from(&index, &local, &["Kit da Música"]);
@@ -276,5 +296,7 @@ mod tests {
         assert_eq!(ht.label, "Hard Techno 8A");
         let tr = cat.iter().find(|e| e.name == "Trancer").unwrap();
         assert_eq!(tr.label, "Trancer · Trance");
+        // a subdirectory mod lists last, whatever its name
+        assert_eq!(cat.last().unwrap().name, "Aaa Subdir");
     }
 }

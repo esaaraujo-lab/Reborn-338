@@ -243,6 +243,7 @@ mixer2.dist	mixer2	toggle	mixsw_on	498	184	24	11
 mixer2.pcf	mixer2	radio	mixsw_off	498	202	24	11
 mixer2.comp	mixer2	radio	mixsw_off	498	220	24	11
 pattern3.bg	pattern3	bg	bg_pattern_808	16	298	70	115
+pattern3.ext	pattern3	plateext	-	16	280	70	18	color=2e3438
 pattern3.focus	pattern3	focus	focus_off	86	298	4	115	row=2 on=focus_on
 pattern3.row	pattern3	row	-	16	280	510	133	row=2
 pattern3.on	pattern3	toggle	power_pat_on	21	302	13	13.6
@@ -329,6 +330,7 @@ tr808.mark_HC	tr808	mark	sel808_HC	212.6	342.4	17.8	8.8	slot=2 upper=1 lit=lit80
 tr808.mark_CL	tr808	mark	sel808_CL	234.6	342.4	17.8	8.8	slot=3 upper=1 lit=lit808_CL litsel=litsel808_CL
 tr808.mark_MA	tr808	mark	sel808_MA	256.6	342.4	17.8	8.8	slot=4 upper=1 lit=lit808_MA litsel=litsel808_MA
 mixer3.bg	mixer3	bg	bg_mixer_wide_3	456	298	70	115
+mixer3.ext	mixer3	plateext	-	456	280	70	18	color=d8d2c4
 mixer3.mute	mixer3	toggle	power_mix_on	459	302	17	14
 mixer3.meter	mixer3	meter	meter_14x14_3	507	302	14	14	map=0,1,1,1,2,2,2,3,3,4,4
 mixer3.pan	mixer3	knob	knob_gray	466	323	18	19	span=64
@@ -338,6 +340,7 @@ mixer3.dist	mixer3	toggle	mixsw_off	498	317	24	11
 mixer3.pcf	mixer3	radio	mixsw_off	498	335	24	11
 mixer3.comp	mixer3	radio	mixsw_off	498	353	24	11
 pattern4.bg	pattern4	bg	bg_pattern_909	16	431	70	115
+pattern4.ext	pattern4	plateext	-	16	413	70	18	color=2e3438
 pattern4.focus	pattern4	focus	focus_off	86	431	4	115	row=3 on=focus_on
 pattern4.row	pattern4	row	-	16	413	510	133	row=3
 pattern4.on	pattern4	toggle	power_pat_on	21	435	13	13.6
@@ -432,6 +435,7 @@ tr909.led_OH	tr909	mark	led909_on	400.7	506.8	5	5	slot=9 lit=led909_lit litsel=l
 tr909.led_CC	tr909	mark	led909_on	413.5	506.8	5	5	slot=10 lit=led909_lit litsel=led909_lit
 tr909.led_RC	tr909	mark	led909_on	442.7	506.8	5	5	slot=11 lit=led909_lit litsel=led909_lit
 mixer4.bg	mixer4	bg	bg_mixer_wide_4	456	431	70	115
+mixer4.ext	mixer4	plateext	-	456	413	70	18	color=d8d2c4
 mixer4.mute	mixer4	toggle	power_mix_on	459	435	17	14
 mixer4.meter	mixer4	meter	meter_14x14_1	507	435	14	14	map=0,1,1,1,2,2,2,3,3,4,4
 mixer4.pan	mixer4	knob	knob_gray	466	456	18	19	span=64
@@ -595,13 +599,13 @@ comp.gr8	comp	meter	gr_led_off_r	583	572.5	7	7	on=gr_led_red off=gr_led_off_r
 comp.gr9	comp	meter	gr_led_off_r	590	572.5	7	7	on=gr_led_red off=gr_led_off_r
 comp.ratio	comp	knob	knob_gray	538	603	18	19	span=64
 comp.threshold	comp	knob	knob_gray	579	603	18	19	span=64
-tr808.kit_strip	tr808	kitstrip	-	16	280	592	18
-tr808.kit_prev	tr808	trigger	btn707_prev_rest	322	282	12	14
-tr808.kit_name	tr808	lcd	-	336	282	140	14
-tr808.kit_next	tr808	trigger	btn707_next_rest	478	282	12	14
-tr808.kit_list	tr808	trigger	btn707_list_rest	492	282	18	14
-tr909.kit_strip	tr909	kitstrip	-	16	413	592	18
-tr909.kit_prev	tr909	trigger	btn707_prev_rest	322	415	12	14
-tr909.kit_name	tr909	lcd	-	336	415	140	14
-tr909.kit_next	tr909	trigger	btn707_next_rest	478	415	12	14
-tr909.kit_list	tr909	trigger	btn707_list_rest	492	415	18	14
+tr808.kit_strip	tr808	kitstrip	-	90	280	366	18
+tr808.kit_prev	tr808	trigger	btn707_prev_rest	252	282	12	14
+tr808.kit_name	tr808	lcd	-	266	282	140	14
+tr808.kit_next	tr808	trigger	btn707_next_rest	408	282	12	14
+tr808.kit_list	tr808	trigger	btn707_list_rest	422	282	18	14
+tr909.kit_strip	tr909	kitstrip	-	90	413	366	18
+tr909.kit_prev	tr909	trigger	btn707_prev_rest	252	415	12	14
+tr909.kit_name	tr909	lcd	-	266	415	140	14
+tr909.kit_next	tr909	trigger	btn707_next_rest	408	415	12	14
+tr909.kit_list	tr909	trigger	btn707_list_rest	422	415	18	14

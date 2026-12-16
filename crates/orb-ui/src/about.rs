@@ -48,8 +48,8 @@ pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: Classic no estilo/paletas do Danubio (deenbee), Classic Modern e Modern nossos, com o mesmo acabamento nos três temas — Tom do grão (8), Textura da mesa (6, sem Houndstooth) e Borda de madeira (5).";
-pub const BUILD_NOTES_EN: &str = "In this version: Classic in Danubio's (deenbee) style/palettes, our Classic Modern and Modern, with the same finish on all three themes — Grain Tone (8), Desk Texture (6, no Houndstooth) and Wood Border (5).";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: Classic, Classic Modern e Modern, com o mesmo acabamento nos três temas — Tom do grão (8), Textura da mesa (6, sem Houndstooth) e Borda de madeira (5).";
+pub const BUILD_NOTES_EN: &str = "In this version: Classic, Classic Modern and Modern, with the same finish on all three themes — Grain Tone (8), Desk Texture (6, no Houndstooth) and Wood Border (5).";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;

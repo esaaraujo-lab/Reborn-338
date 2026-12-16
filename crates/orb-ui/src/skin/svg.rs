@@ -45,6 +45,9 @@ pub struct SvgSkin {
     over: Vec<Ctl>,
     /// The drum machines' selection marks.
     marks: Vec<Ctl>,
+    /// The kit strip's plate color: follows the wood border tone
+    /// (Elton 15/12 23:52).
+    strip_color: Color32,
 }
 
 impl SvgSkin {
@@ -65,10 +68,11 @@ impl SvgSkin {
         Ok(Self {
             layout: Layout::from_rows(&rows)?,
             parts,
-            under: of(&["bg", "logo", "kitstrip"]),
+            under: of(&["bg", "logo", "kitstrip", "plateext"]),
             focus: of(&["focus"]),
             over: of(&["fg"]),
             marks: of(&["mark"]),
+            strip_color: Color32::from_rgb(0x3a, 0x3f, 0x3d),
         })
     }
 
@@ -136,6 +140,7 @@ impl SvgSkin {
             focus: rebase(&self.focus),
             over: rebase(&self.over),
             marks: rebase(&self.marks),
+            strip_color: self.strip_color,
         }))
     }
     /// The single-machine plugin's skin of row `row`: the focused row with the
@@ -210,6 +215,7 @@ impl SvgSkin {
             focus: shift(&focused.focus),
             over: shift(&focused.over),
             marks: shift(&focused.marks),
+            strip_color: self.strip_color,
         }))
     }
 
@@ -330,18 +336,49 @@ impl SvgSkin {
             "slider" => self.paint_slider(ui, view, f, c),
             _ => {
                 let name = self.part_name(f.panel, c, pressed, f.now);
+                // a dark bezel behind the FX power LED: on the light
+                // Classic Modern/Modern plates the lit green washed
+                // out and read as off (Elton 15/12 23:53)
+                if c.part.starts_with("power_fx") {
+                    let r = view.rect(c.x, c.y, c.w, c.h);
+                    ui.painter().circle_filled(
+                        r.center(),
+                        r.width().min(r.height()) * 0.52,
+                        Color32::from_rgb(0x14, 0x18, 0x1b),
+                    );
+                }
                 self.paint_row(ui, &name, view, c);
             }
         }
     }
 
-    /// A drum row's own kit strip (Elton 15/12): the plate across
-    /// Pattern, machine and MIX/FX, labeled at the Pattern column,
-    /// so the selector covers no knob or label of the skin.
+    /// The Pattern/Mixer plate extension (Elton 15/12 23:47): the
+    /// columns beside the kit strip extend up through its band as
+    /// plain breathing plate, so the strip spans only the machine's
+    /// own plate and no art stretches (labels stay aligned).
+    fn paint_plate_ext(&self, ui: &Ui, view: &View, c: &Ctl) {
+        let r = view.rect(c.x, c.y, c.w, c.h);
+        let color = c
+            .param("color")
+            .and_then(hex_color)
+            .unwrap_or(Color32::from_rgb(0x3a, 0x3f, 0x3d));
+        let painter = ui.painter().with_clip_rect(r);
+        painter.rect_filled(r, 2.0 * view.scale, color);
+        painter.rect_stroke(
+            r,
+            2.0 * view.scale,
+            egui::Stroke::new(view.scale.max(0.5), Color32::from_rgb(0x1a, 0x1a, 0x1a)),
+            egui::StrokeKind::Inside,
+        );
+    }
+
+    /// A drum row's own kit strip (Elton 15/12): aligned to the
+    /// machine's plate (23:47), labeled at its left, so the selector
+    /// covers no knob or label of the skin.
     fn paint_kit_strip(&self, ui: &Ui, view: &View, c: &Ctl) {
         let r = view.rect(c.x, c.y, c.w, c.h);
         let painter = ui.painter().with_clip_rect(r);
-        painter.rect_filled(r, 2.0 * view.scale, Color32::from_rgb(0x3a, 0x3f, 0x3d));
+        painter.rect_filled(r, 2.0 * view.scale, self.strip_color);
         painter.rect_stroke(
             r,
             2.0 * view.scale,
@@ -353,15 +390,48 @@ impl SvgSkin {
             s if s.starts_with("tr909") => "KIT 909",
             _ => "KIT",
         };
-        let galley = painter.layout(
-            label.to_string(),
-            egui::FontId::proportional(9.0 * view.scale),
-            Color32::from_rgb(0xe8, 0xe6, 0xda),
-            f32::INFINITY,
+        // laser-engraved silkscreen on the wood strip (Elton, 16/12
+        // 01:13): uppercase cursive (italic serif) letters burnt into
+        // the wood, a light lip below the cut; on the dark ebony
+        // strip the cut reads light instead
+        ensure_engraved_font(ui.ctx());
+        let dark_wood = {
+            let c = self.strip_color;
+            0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * (c.b() as f32) < 90.0
+        };
+        let (cut, lip) = if dark_wood {
+            (
+                Color32::from_rgb(0xd8, 0xb8, 0x8a),
+                Color32::from_rgb(0x10, 0x0a, 0x06),
+            )
+        } else {
+            (
+                Color32::from_rgb(0x2e, 0x1c, 0x0e),
+                Color32::from_rgba_unmultiplied(0xf5, 0xe2, 0xc4, 0x99),
+            )
+        };
+        let font = egui::FontId::new(
+            10.5 * view.scale,
+            egui::FontFamily::Name("kit-engraved".into()),
         );
+        let galley = painter.layout(label.to_string(), font, cut, f32::INFINITY);
         let pos = egui::pos2(
             r.left() + 8.0 * view.scale,
             r.center().y - galley.size().y / 2.0,
+        );
+        let lip_galley = painter.layout(
+            label.to_string(),
+            egui::FontId::new(
+                10.5 * view.scale,
+                egui::FontFamily::Name("kit-engraved".into()),
+            ),
+            lip,
+            f32::INFINITY,
+        );
+        painter.galley(
+            pos + egui::vec2(0.0, 0.7 * view.scale),
+            lip_galley,
+            Color32::WHITE,
         );
         painter.galley(pos, galley, Color32::WHITE);
     }
@@ -678,6 +748,10 @@ impl Skin for SvgSkin {
                 self.paint_kit_strip(ui, view, r);
                 continue;
             }
+            if r.kind == "plateext" {
+                self.paint_plate_ext(ui, view, r);
+                continue;
+            }
             if r.kind == "logo" {
                 let rect = view.rect(r.x, r.y, r.w, r.h);
                 crate::logo_anim::paint_logo_in(ui, &self.parts, &r.part, rect, f.logo_t);
@@ -833,9 +907,47 @@ fn finish_skin(
         key.2,
         wood,
     );
-    let skin = Arc::new(SvgSkin::new(table, Arc::new(parts)).expect("the finish skin's table"));
+    let mut skin = SvgSkin::new(table, Arc::new(parts)).expect("the finish skin's table");
+    skin.strip_color = wood_strip_color(wood);
+    let skin = Arc::new(skin);
     cache.lock().unwrap().insert(key, skin.clone());
     skin
+}
+
+/// Registers the kit strip's engraved-label font (Liberation Serif
+/// Bold Italic subset, OFL 1.1; `assets/kit-engraved-LICENSE.txt`)
+/// in this context once.
+fn ensure_engraved_font(ctx: &egui::Context) {
+    let id = egui::Id::unique("kit-engraved-font");
+    if ctx.data(|d| d.get_temp::<bool>(id).unwrap_or(false)) {
+        return;
+    }
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "kit-engraved".to_owned(),
+        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+            "../../assets/kit-engraved.ttf"
+        ))),
+    );
+    fonts.families.insert(
+        egui::FontFamily::Name("kit-engraved".into()),
+        vec!["kit-engraved".to_owned()],
+    );
+    ctx.set_fonts(fonts);
+    ctx.data_mut(|d| d.insert_temp(id, true));
+}
+
+/// The kit strip's plate color for a wood border: the strip follows
+/// the wood tone (Elton 15/12 23:52).
+fn wood_strip_color(wood: crate::settings::WoodBorder) -> Color32 {
+    use crate::settings::WoodBorder as W;
+    match wood {
+        W::Original => Color32::from_rgb(0x6b, 0x4a, 0x2f),
+        W::Oak => Color32::from_rgb(0xa9, 0x7c, 0x50),
+        W::Walnut => Color32::from_rgb(0x5a, 0x3d, 0x28),
+        W::Cherry => Color32::from_rgb(0x7a, 0x3b, 0x2e),
+        W::Ebony => Color32::from_rgb(0x2a, 0x23, 0x20),
+    }
 }
 
 /// Grain over the plates (`bg_`/`fg_`), wood over the cheeks
@@ -1192,10 +1304,28 @@ fn grain_rgb(
                     0.072 + cos * 0.928 + sin * 0.072,
                 ],
             ];
+            // hue rotation alone is invisible on the near-gray
+            // plates of Classic Modern/Modern (Elton 15/12 23:53:
+            // finish colors did not apply there): tint toward the
+            // tone's hue, scaled by luminance so labels stay dark
+            let rotated = [
+                m[0][0] * r + m[0][1] * g + m[0][2] * b,
+                m[1][0] * r + m[1][1] * g + m[1][2] * b,
+                m[2][0] * r + m[2][1] * g + m[2][2] * b,
+            ];
+            // the rotations are relative to the deenbee plate's
+            // blue-gray hue (about 205 degrees: +65 purple, +110
+            // pink, +190 brown, +250 green)
+            let h = (205.0 + degrees).to_radians();
+            let tint = [
+                0.5 + 0.5 * h.cos(),
+                0.5 + 0.5 * (h - 2.094).cos(),
+                0.5 + 0.5 * (h + 2.094).cos(),
+            ];
             [
-                clamp(m[0][0] * r + m[0][1] * g + m[0][2] * b),
-                clamp(m[1][0] * r + m[1][1] * g + m[1][2] * b),
-                clamp(m[2][0] * r + m[2][1] * g + m[2][2] * b),
+                clamp(rotated[0] * 0.62 + tint[0] * luma * 0.76),
+                clamp(rotated[1] * 0.62 + tint[1] * luma * 0.76),
+                clamp(rotated[2] * 0.62 + tint[2] * luma * 0.76),
             ]
         }
     }
@@ -1408,6 +1538,71 @@ mod tests {
     fn the_classic_table_names_only_parts_of_its_set() {
         table_names_only_parts_of_its_set(&deenbee_classic(), CLASSIC_TSV);
         table_names_only_parts_of_its_set(&deenbee_modern(), CLASSIC_TSV);
+    }
+
+    /// The classic FX displays sit in their plates' printed windows
+    /// (Elton's print, 15/12/2026: the DELAY digits overlapped the
+    /// STEP label). The delay plate is 93 high stretched to the
+    /// table's 111, so its window (plate-local y 23) lands at
+    /// 23 * 111 / 93; the display row must follow the window, not
+    /// the unstretched offset.
+    #[test]
+    fn classic_fx_displays_sit_in_their_plate_windows() {
+        let skin = deenbee_classic();
+        let ctl = |id: &str| {
+            skin.layout
+                .controls
+                .iter()
+                .chain(skin.under.iter())
+                .find(|c| c.id == id)
+                .unwrap_or_else(|| panic!("{id} in the classic table"))
+        };
+        for (display, bg) in [("pcf.pattern", "pcf.bg"), ("delay.steps", "delay.bg")] {
+            let (d, b) = (ctl(display), ctl(bg));
+            let plate = skin.parts.part(&b.part).expect("the plate part");
+            let window_y = b.y + 23.0 * b.h / plate.h;
+            assert!(
+                (d.y - window_y).abs() <= 1.0,
+                "{display} at y {} but its plate window is at {window_y}",
+                d.y
+            );
+        }
+    }
+
+    /// The FX power LEDs light in every theme and the finish
+    /// actually tints the near-gray Classic Modern/Modern plates
+    /// (Elton 15/12 23:53); the kit strip follows the wood tone
+    /// (23:52).
+    #[test]
+    fn fx_leds_light_and_finish_tints_every_theme() {
+        use crate::settings::{GrainTone, WoodBorder};
+        // demo: pcf/comp/delay on; dist flips on by press
+        let mut panel = Panel::demo();
+        panel.press("dist.on", 0.0);
+        for skin in [deenbee_classic(), classic_modern(), modern()] {
+            for id in ["pcf.on", "delay.on", "dist.on", "comp.on"] {
+                let c = skin
+                    .layout
+                    .controls
+                    .iter()
+                    .find(|c| c.id == id)
+                    .unwrap_or_else(|| panic!("{id} in the table"));
+                assert_eq!(skin.part_name(&panel, c, false, 0.0), "power_fx_on", "{id}");
+                assert!(skin.parts.part("power_fx_on").is_some());
+            }
+        }
+        // a hue tone visibly tints a near-gray plate color
+        let gray = [0xd8, 0xd9, 0xd3];
+        let tinted = grain_rgb(GrainTone::Purple, 0, true, "bg_delay_707", gray);
+        assert!(
+            i32::from(tinted[2]) > i32::from(tinted[1]) + 12,
+            "purple grain tints gray plate: {tinted:?}"
+        );
+        // the kit strip follows the wood border tone
+        let oak = classic_modern_finish(GrainTone::Classic, 0, WoodBorder::Oak);
+        let ebony = classic_modern_finish(GrainTone::Classic, 0, WoodBorder::Ebony);
+        assert_ne!(oak.strip_color, ebony.strip_color);
+        assert_eq!(oak.strip_color, wood_strip_color(WoodBorder::Oak));
     }
 
     /// Every finish of both deenbee variants keeps the classic
@@ -1677,9 +1872,22 @@ mod tests {
                 assert_eq!(strip.kind, "kitstrip");
                 assert_eq!(strip.y + strip.h, plate.y, "{machine} strip above plate");
                 assert_eq!(
+                    (strip.x, strip.w),
+                    (plate.x, plate.w),
+                    "{machine} strip aligned to the machine plate"
+                );
+                assert_eq!(
                     at(&format!("{pattern}.bg")).y,
                     plate.y,
                     "{machine} pattern aligns"
+                );
+                // Pattern (and Mixer, where it is its own column)
+                // extend up through the strip band as breathing plate
+                let ext = at(&format!("{pattern}.ext"));
+                assert_eq!(
+                    (ext.x, ext.y, ext.w, ext.h),
+                    (at(&format!("{pattern}.bg")).x, strip.y, at(&format!("{pattern}.bg")).w, strip.h),
+                    "{machine} pattern plate extended"
                 );
                 for name in ["kit_prev", "kit_name", "kit_next", "kit_list"] {
                     let c = at(&format!("{machine}.{name}"));

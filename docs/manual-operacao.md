@@ -34,7 +34,7 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   salva nas configurações. Conceito de Danubio (deenbee, GPL-3.0).
 - Temas do Danubio (deenbee/OpenRB-F38, GPL-3.0): o Clássico antigo
   saiu; o Classic recebeu o estilo/paletas do Danubio e ficam três
-  temas: Classic (deenbee), Classic Modern e Modern (creme) nossos —
+  temas: Classic, Classic Modern e Modern (creme) nossos —
   geometria e
   controles idênticos em qualquer acabamento. O acabamento dele
   combina com os três temas (View): Tom do grão (Clássico, Roxo,
@@ -119,9 +119,16 @@ tune/decay/flam, PANEL 2 last step/scale/shuffle, ALT = sample alternativo
 salvar carrega o kit do mod salvo; abrir outra `.rbs` carrega pelo mod dela ou
 Standard com aviso; trocar kit nunca deforma patterns, mix e efeitos.
 O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
-(KIT 808/KIT 909, nome largo), sem cobrir knobs nem labels; Pattern, MIX e
-efeitos descem alinhados com a máquina em todas as skins e apps.
-A lista só oferece mods que carregam (recifrados); uma variante não
+(KIT 808/KIT 909, nome largo), alinhada à largura da placa da máquina, sem
+cobrir knobs nem labels; o rótulo KIT 808/KIT 909 é gravado a laser na
+madeira da faixa, em maiúsculas cursivas. As placas de Pattern e Mixer se estendem pela
+faixa com respiro, e Pattern, MIX e efeitos descem alinhados com a máquina
+em todas as skins e apps. No Classic, o display de steps do DELAY fica na
+janela impressa da placa, legível sobre o rótulo STEP.
+A lista só oferece mods que carregam (recifrados); os mods do ReBirth
+1.x ficam fora da lista de kits (continuam resolvendo para a música que
+os nomeia) e mods de subpasta da pasta de mods listam no fim da fila.
+Uma variante não
 recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
 mesmo kit de novo tenta de novo (retry se a carga/download falhou).
 **Kit tratado por voz:** os mods jogáveis foram extraídos e medidos slot a
@@ -133,7 +140,10 @@ masterizado por voz (processado em memória; arquivo original intacto,
 índice, o kit cru toca com o status dizendo. Vale igual em todas as
 versões — standalone, web, Live PA, plugin e APK: catálogo completo
 carrega na abertura, kit ausente baixa em segundo plano e a carga
-masterizada nunca trava a tela.
+masterizada nunca trava a tela. Kit listado carrega de onde o catálogo
+o achou — pasta Mods implícita (layout do DMG no Mac), `ORB_MOD_DIR`,
+pasta configurada ou pasta de downloads — sem depender de download
+quando o mod já está no computador.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.

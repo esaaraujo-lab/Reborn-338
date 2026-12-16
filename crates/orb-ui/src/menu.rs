@@ -488,8 +488,8 @@ pub(crate) struct ModsRefresh {
 fn resolve_kit_off_ui(
     kit: &Kit,
     name: &str,
-    mods_dir: Option<&Path>,
-    reborn_dir: Option<&Path>,
+    candidates: &[PathBuf],
+    dirs: &[PathBuf],
     preferred: Option<&str>,
 ) -> Kit {
     if name == STANDARD {
@@ -500,7 +500,24 @@ fn resolve_kit_off_ui(
     {
         return kit.clone();
     }
-    for dir in [mods_dir, reborn_dir].into_iter().flatten() {
+    // The scanned Mods list first, exactly like `resolve_mod_file`:
+    // the catalog lists those mods, so choosing one must find it.
+    // The worker used to look only in the settings folder and the
+    // download folder, so a kit in the implicit Mods folder (the
+    // Mac DMG's layout, `ORB_MOD_DIR`) listed but never loaded and
+    // fell through to a download that might never land (Elton,
+    // 15/12 23:30, tested on Mac).
+    let pick = candidates
+        .iter()
+        .find(|p| {
+            preferred.is_some_and(|f| p.file_name().is_some_and(|n| n == f))
+                && mods::playable(p)
+        })
+        .or_else(|| candidates.iter().find(|p| mods::playable(p)));
+    if let Some(path) = pick {
+        return Kit::Mod(path.clone());
+    }
+    for dir in dirs {
         if orb_cli::fs::is_dir(dir)
             && let Ok(Some(path)) = mods::find_preferring(dir, name, preferred)
             && mods::playable(&path)
@@ -714,7 +731,16 @@ impl App {
         // the bar would not load when chosen (Elton, 15/12)
         list.iter()
             .filter(|e| {
-                mods::playable(&e.path) || e.variants.iter().any(|v| mods::playable(&v.path))
+                // the ReBirth 1.x mods stay out of the kit list
+                // (Elton, 15/12), like in the index catalog
+                let one_x = |p: &Path| {
+                    p.file_name()
+                        .is_some_and(|n| n.to_string_lossy().starts_with("(1."))
+                };
+                (mods::playable(&e.path) && !one_x(&e.path))
+                    || e.variants
+                        .iter()
+                        .any(|v| mods::playable(&v.path) && !one_x(&v.path))
             })
             .map(|e| e.name.clone())
             .collect()
@@ -2286,8 +2312,30 @@ impl App {
         self.drum_kit_apply_token += 1;
         let token = self.drum_kit_apply_token;
         let doc_serial = self.doc_serial;
-        let mods_dir = self.settings.mods_dir.clone();
-        let reborn_dir = crate::mod_download::reborn_mods_dir();
+        // every place `resolve_mod_file` looks, in its order: the
+        // scanned list's files for the name, then the Mods folder
+        // (settings, `ORB_MOD_DIR` or the implicit `Mods`), then the
+        // download folder. The worker resolving a narrower set than
+        // the catalog lists is how a listed kit never loaded on Mac.
+        let candidates: [Vec<PathBuf>; 2] = std::array::from_fn(|m| {
+            match &self.mod_list {
+                Some(Ok(list)) => list
+                    .iter()
+                    .find(|e| mods::names_match(&e.name, &names[m]))
+                    .map(|e| e.paths())
+                    .unwrap_or_default(),
+                _ => Vec::new(),
+            }
+        });
+        let mut dirs: Vec<PathBuf> = Vec::new();
+        if let Ok(Some(dir)) = self.mod_opts().mod_dir() {
+            dirs.push(dir);
+        }
+        if let Some(dir) = crate::mod_download::reborn_mods_dir()
+            && !dirs.contains(&dir)
+        {
+            dirs.push(dir);
+        }
         let preferred = [
             self.settings.preferred_mod(&names[0]).map(str::to_owned),
             self.settings.preferred_mod(&names[1]).map(str::to_owned),
@@ -2302,15 +2350,15 @@ impl App {
                     resolve_kit_off_ui(
                         &kits[0],
                         &worker_names[0],
-                        mods_dir.as_deref(),
-                        reborn_dir.as_deref(),
+                        &candidates[0],
+                        &dirs,
                         preferred[0].as_deref(),
                     ),
                     resolve_kit_off_ui(
                         &kits[1],
                         &worker_names[1],
-                        mods_dir.as_deref(),
-                        reborn_dir.as_deref(),
+                        &candidates[1],
+                        &dirs,
                         preferred[1].as_deref(),
                     ),
                 ];
@@ -2371,6 +2419,22 @@ impl App {
             None => format!("Carregando kit {}…", names[0]),
         });
         true
+    }
+
+    /// Whether a drum-kit load is still resolving off the UI thread.
+    pub fn drum_kit_loading(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        return self.drum_kit_apply.is_some();
+        #[cfg(target_arch = "wasm32")]
+        false
+    }
+
+    /// Adopts a finished off-thread drum-kit load, if one landed:
+    /// the frame's step, public so tests and API drivers can pump
+    /// a kit choice to completion without a window.
+    pub fn pump_drum_kit_apply(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        self.drum_kit_apply_frame();
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -3899,7 +3963,7 @@ impl App {
                 // style/palettes, our Classic Modern and Modern;
                 // the same finish axes combine with all three
                 for (text, t) in [
-                    ("Classic (deenbee)", Theme::DeenbeeClassic),
+                    ("Classic", Theme::DeenbeeClassic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
                 ] {

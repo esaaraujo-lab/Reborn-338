@@ -11,11 +11,15 @@ pattern2.bg	pattern2	bg	bg_pattern_2	16	165	70	115
 tb303_2.bg	tb303_2	bg	bg_tb303	90	165	366	115
 mixer2.bg	mixer2	bg	bg_mixer_wide_2	456	165	70	115
 pattern3.bg	pattern3	bg	bg_pattern_3	16	298	70	115
+pattern3.ext	pattern3	plateext	-	16	280	70	18	color=d8d2c4
 tr808.bg	tr808	bg	bg_tr808	90	298	366	115
 mixer3.bg	mixer3	bg	bg_mixer_wide_3	456	298	70	115
+mixer3.ext	mixer3	plateext	-	456	280	70	18	color=d8d2c4
 pattern4.bg	pattern4	bg	bg_pattern_4	16	431	70	115
+pattern4.ext	pattern4	plateext	-	16	413	70	18	color=d8d2c4
 tr909.bg	tr909	bg	bg_tr909	90	431	366	115
 mixer4.bg	mixer4	bg	bg_mixer_wide_4	456	431	70	115
+mixer4.ext	mixer4	plateext	-	456	413	70	18	color=d8d2c4
 master.bg	master	bg	bg_master	526	50	82	98
 pcf.bg	pcf	bg	bg_pcf	526	148	82	111
 delay.bg	delay	bg	bg_delay	526	259	82	111
@@ -355,10 +359,10 @@ pcf.amt	pcf	fader	fader_track	568	198	15	54	handle=11
 pcf.dec	pcf	fader	fader_track	587	198	15	54	handle=11
 delay.on	delay	toggle	power_fx_on	529	261.5	16	16
 delay.meter	delay	meter	meter_14x14_4	589	262.5	14	14	map=0,1,1,1,2,2,2,3,3,4,4
-delay.steps	delay	display	seg_0..9,seg_blank	535	300	19	16
-delay.steps_up	delay	repeat	arrow_inc_rest	555	299	11	9
-delay.steps_down	delay	repeat	arrow_dec_rest	555	308	11	9
-delay.triplet	delay	vswitch	switch_fx_1	575	299	9	18
+delay.steps	delay	display	seg_0..9,seg_blank	535	286.5	19	16
+delay.steps_up	delay	repeat	arrow_inc_rest	555	285.5	11	9
+delay.steps_down	delay	repeat	arrow_dec_rest	555	294.5	11	9
+delay.triplet	delay	vswitch	switch_fx_1	575	285.5	9	18
 delay.pan	delay	knob	knob_gray	538	335	18	19	span=64
 delay.feedback	delay	knob	knob_gray	579	335	18	19	span=64
 dist.on	dist	toggle	power_fx_on	529	372.5	16	16
@@ -427,13 +431,13 @@ tr909.led_CH	tr909	mark	led909_on	371.5	506.8	5	5	slot=8 lit=led909_lit litsel=l
 tr909.led_OH	tr909	mark	led909_on	400.7	506.8	5	5	slot=9 lit=led909_lit litsel=led909_lit
 tr909.led_CC	tr909	mark	led909_on	413.5	506.8	5	5	slot=10 lit=led909_lit litsel=led909_lit
 tr909.led_RC	tr909	mark	led909_on	442.7	506.8	5	5	slot=11 lit=led909_lit litsel=led909_lit
-tr808.kit_strip	tr808	kitstrip	-	16	280	510	18
-tr808.kit_prev	tr808	trigger	arrow_dec_rest	322	282	12	14
-tr808.kit_name	tr808	lcd	-	336	282	140	14
-tr808.kit_next	tr808	trigger	arrow_inc_rest	478	282	12	14
-tr808.kit_list	tr808	trigger	btn_pill_17x10_rest	492	282	18	14
-tr909.kit_strip	tr909	kitstrip	-	16	413	510	18
-tr909.kit_prev	tr909	trigger	arrow_dec_rest	322	415	12	14
-tr909.kit_name	tr909	lcd	-	336	415	140	14
-tr909.kit_next	tr909	trigger	arrow_inc_rest	478	415	12	14
-tr909.kit_list	tr909	trigger	btn_pill_17x10_rest	492	415	18	14
+tr808.kit_strip	tr808	kitstrip	-	90	280	366	18
+tr808.kit_prev	tr808	trigger	arrow_dec_rest	252	282	12	14
+tr808.kit_name	tr808	lcd	-	266	282	140	14
+tr808.kit_next	tr808	trigger	arrow_inc_rest	408	282	12	14
+tr808.kit_list	tr808	trigger	btn_pill_17x10_rest	422	282	18	14
+tr909.kit_strip	tr909	kitstrip	-	90	413	366	18
+tr909.kit_prev	tr909	trigger	arrow_dec_rest	252	415	12	14
+tr909.kit_name	tr909	lcd	-	266	415	140	14
+tr909.kit_next	tr909	trigger	arrow_inc_rest	408	415	12	14
+tr909.kit_list	tr909	trigger	btn_pill_17x10_rest	422	415	18	14
