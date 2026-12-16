@@ -2730,7 +2730,13 @@ fn flush_slice(ctx: &egui::Context, mut pending: Vec<PendingTexture>) {
 /// [`flush_part_textures`] on all the CPU's cores, with previews (`PREVIEW_DENSITY`).
 #[cfg(not(target_arch = "wasm32"))]
 fn flush_threads(ctx: &egui::Context, pending: Vec<PendingTexture>) {
+    // Android: rasterizing on every core at once spikes memory (all part
+    // images alive together) and the phone kills/throttles the app
+    // (Elton 16/12). Two threads and no full-size refinement pass there:
+    // the preview density stays, which is what the portrait rack shows.
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    #[cfg(target_os = "android")]
+    let threads = threads.min(2);
     // Previews when many parts are missing at once (the start, the end of a resize), not for
     // a part or two (a piece of the logo fading in). Where there are no threads (a browser)
     // there is no background refinement either.
@@ -2747,7 +2753,7 @@ fn flush_threads(ctx: &egui::Context, pending: Vec<PendingTexture>) {
         if let Some(image) = image {
             p.handle.set(image, p.options);
         }
-        if preview && p.preview.is_some() {
+        if preview && p.preview.is_some() && !cfg!(target_os = "android") {
             later.push(p);
         }
     }

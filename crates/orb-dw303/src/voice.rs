@@ -110,6 +110,13 @@ pub fn oversampling_for(host_rate: f64) -> Option<RateRatio> {
         return None;
     }
     let valid = |rate: f64| (STAGE_MIN_RATE..=MAX_CIRCUIT_RATE).contains(&rate);
+    // Android (Elton 16/12: APK travando/crash, memoria cheia): 4x circuit
+    // on both 303s starves the phone CPU and the AAudio callback; 2x keeps
+    // the circuit model at half the cost. Desktop/web keep full quality.
+    #[cfg(target_os = "android")]
+    if host_rate >= 44_100.0 {
+        return Some(RateRatio::Over(2));
+    }
     let factors = [1, 2, 4, 8, 16, 32, 64];
     if let Some(&f) = factors
         .iter()

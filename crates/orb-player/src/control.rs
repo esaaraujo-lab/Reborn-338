@@ -136,10 +136,20 @@ impl Controller {
         };
         if let Some(why) = s.failure() {
             if s.health().device_gone() {
-                let note = format!("Dispositivo de áudio {} foi perdido", s.device);
+                // Recover silently when the default device takes over
+                // (Android route changes do this routinely; a toast on
+                // every recovery reads as a crash, Elton 16/12). Only
+                // report when no stream could be reopened.
                 self.release();
-                let mut ev = vec![Event::Note(note)];
-                ev.extend(self.open_chain(self.request.on_system_default()));
+                let mut ev = self.open_chain(self.request.on_system_default());
+                if !self.is_open() {
+                    ev.insert(
+                        0,
+                        Event::Error(
+                            "Dispositivo de áudio perdido e nenhum substituto abriu".into(),
+                        ),
+                    );
+                }
                 return ev;
             }
             if !self.stall_reported {
@@ -149,7 +159,11 @@ impl Controller {
             return Vec::new();
         }
         // ASIO has no system default to follow (looking would load every driver in turn)
-        if self.request.device.is_none()
+        // Android: enumerating devices every second through cpal/AAudio
+        // is itself a stall/memory churn on the phone; route changes
+        // arrive as stream failures and recover above instead.
+        if !cfg!(target_os = "android")
+            && self.request.device.is_none()
             && !devices::is_asio(self.request.driver.as_deref())
             && self.checked.elapsed() >= WATCH_EVERY
         {
