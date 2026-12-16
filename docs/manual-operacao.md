@@ -118,7 +118,8 @@ salvar carrega o kit do mod salvo; abrir outra `.rbs` carrega pelo mod dela ou
 Standard com aviso; trocar kit nunca deforma patterns, mix e efeitos.
 O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
 (KIT 808/KIT 909, nome largo), alinhada à largura da placa da máquina, sem
-cobrir knobs nem labels; as placas de Pattern e Mixer se estendem pela
+cobrir knobs nem labels; o rótulo KIT 808/KIT 909 é gravado a laser na
+madeira da faixa, em maiúsculas cursivas. As placas de Pattern e Mixer se estendem pela
 faixa com respiro, e Pattern, MIX e efeitos descem alinhados com a máquina
 em todas as skins e apps. No Classic, o display de steps do DELAY fica na
 janela impressa da placa, legível sobre o rótulo STEP.

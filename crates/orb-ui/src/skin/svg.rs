@@ -390,15 +390,48 @@ impl SvgSkin {
             s if s.starts_with("tr909") => "KIT 909",
             _ => "KIT",
         };
-        let galley = painter.layout(
-            label.to_string(),
-            egui::FontId::proportional(9.0 * view.scale),
-            Color32::from_rgb(0xe8, 0xe6, 0xda),
-            f32::INFINITY,
+        // laser-engraved silkscreen on the wood strip (Elton, 16/12
+        // 01:13): uppercase cursive (italic serif) letters burnt into
+        // the wood, a light lip below the cut; on the dark ebony
+        // strip the cut reads light instead
+        ensure_engraved_font(ui.ctx());
+        let dark_wood = {
+            let c = self.strip_color;
+            0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * (c.b() as f32) < 90.0
+        };
+        let (cut, lip) = if dark_wood {
+            (
+                Color32::from_rgb(0xd8, 0xb8, 0x8a),
+                Color32::from_rgb(0x10, 0x0a, 0x06),
+            )
+        } else {
+            (
+                Color32::from_rgb(0x2e, 0x1c, 0x0e),
+                Color32::from_rgba_unmultiplied(0xf5, 0xe2, 0xc4, 0x99),
+            )
+        };
+        let font = egui::FontId::new(
+            10.5 * view.scale,
+            egui::FontFamily::Name("kit-engraved".into()),
         );
+        let galley = painter.layout(label.to_string(), font, cut, f32::INFINITY);
         let pos = egui::pos2(
             r.left() + 8.0 * view.scale,
             r.center().y - galley.size().y / 2.0,
+        );
+        let lip_galley = painter.layout(
+            label.to_string(),
+            egui::FontId::new(
+                10.5 * view.scale,
+                egui::FontFamily::Name("kit-engraved".into()),
+            ),
+            lip,
+            f32::INFINITY,
+        );
+        painter.galley(
+            pos + egui::vec2(0.0, 0.7 * view.scale),
+            lip_galley,
+            Color32::WHITE,
         );
         painter.galley(pos, galley, Color32::WHITE);
     }
@@ -879,6 +912,29 @@ fn finish_skin(
     let skin = Arc::new(skin);
     cache.lock().unwrap().insert(key, skin.clone());
     skin
+}
+
+/// Registers the kit strip's engraved-label font (Liberation Serif
+/// Bold Italic subset, OFL 1.1; `assets/kit-engraved-LICENSE.txt`)
+/// in this context once.
+fn ensure_engraved_font(ctx: &egui::Context) {
+    let id = egui::Id::unique("kit-engraved-font");
+    if ctx.data(|d| d.get_temp::<bool>(id).unwrap_or(false)) {
+        return;
+    }
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "kit-engraved".to_owned(),
+        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+            "../../assets/kit-engraved.ttf"
+        ))),
+    );
+    fonts.families.insert(
+        egui::FontFamily::Name("kit-engraved".into()),
+        vec!["kit-engraved".to_owned()],
+    );
+    ctx.set_fonts(fonts);
+    ctx.data_mut(|d| d.insert_temp(id, true));
 }
 
 /// The kit strip's plate color for a wood border: the strip follows
