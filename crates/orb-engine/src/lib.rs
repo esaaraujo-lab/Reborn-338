@@ -24,7 +24,7 @@ pub mod compare;
 pub mod delay;
 pub mod dist;
 pub mod drums;
-pub mod dw303;
+pub use orb_dw303 as dw303;
 pub mod frame;
 pub mod load;
 pub mod master_rack;

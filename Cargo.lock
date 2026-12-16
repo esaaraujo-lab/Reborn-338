@@ -3717,12 +3717,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "orb-dw303"
+version = "0.1.0"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "orb-engine"
 version = "0.1.0"
 dependencies = [
  "claxon",
  "crossbeam-queue",
  "libm",
+ "orb-dw303",
  "orb-testkit",
  "orb-vst3-host",
  "rbm",

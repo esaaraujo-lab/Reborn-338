@@ -14,6 +14,7 @@ serde = { version = "1", features = ["derive", "rc"] }
 rbs = { path = "../rbs" }
 # The tables' transcendentals, pinned so the tables are the same everywhere (task-048).
 libm = "=0.2.16"
+orb-dw303 = { path = "../orb-dw303" }
 # The generic module slot's MIDI queue: a bounded ring, no allocation on the audio thread.
 crossbeam-queue = "0.3"
 

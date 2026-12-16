@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/rbs", "crates/orb-engine", "crates/orb-cli", "crates/rbm", "crates/orb-player", "crates/orb-play", "crates/orb-ui-art", "crates/orb-ui", "crates/orb-testkit", "crates/orb-plugin", "crates/orb-plugin-single", "crates/orb-wasm-check", "crates/orb-worklet", "crates/orb-web-demo", "crates/orb-web", "crates/orb-vst3-host", "crates/orb-live-pa", "crates/orb-live", "crates/orb-host", "crates/orb-controllers", "crates/orb-android", "xtask"]
+members = ["crates/rbs", "crates/orb-engine", "crates/orb-dw303", "crates/orb-cli", "crates/rbm", "crates/orb-player", "crates/orb-play", "crates/orb-ui-art", "crates/orb-ui", "crates/orb-testkit", "crates/orb-plugin", "crates/orb-plugin-single", "crates/orb-wasm-check", "crates/orb-worklet", "crates/orb-web-demo", "crates/orb-web", "crates/orb-vst3-host", "crates/orb-live-pa", "crates/orb-live", "crates/orb-host", "crates/orb-controllers", "crates/orb-android", "xtask"]
 # Patched copies of crates.io crates (the [patch.crates-io] below), not members.
 exclude = ["vendor"]
 
@@ -41,6 +41,12 @@ opt-level = 3
 
 # The profile of the packages (scripts/build.sh, docs/building.md): link-time optimization costs
 # a long build, so `cargo build --release` stays as it is for everyday work. Panics stay unwinding.
+# The DW-303 circuit is unusable unoptimized: some release builds (Windows
+# validators, standalone cross) pin the workspace to opt-level 0/1 for
+# rustc memory, so orb-dw303 alone always builds optimized.
+[profile.release.package.orb-dw303]
+opt-level = 3
+
 [profile.dist]
 inherits = "release"
 lto = "fat"
