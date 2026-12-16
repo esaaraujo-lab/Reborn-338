@@ -82,6 +82,8 @@ manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
 publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
 servida) e o plugin também não (quem atualiza é o host/standalone).
 ### Live PA
+Abre de dentro do Reborn: menu **Live PA > Abrir Live PA** na barra superior
+(no desktop abre o app Live PA instalado ao lado; na web, a página `/live/`).
 Duas instâncias completas lado a lado (A/B), mesmo tempo/sync, tocar junto com
 os patterns. Faixa superior fina em uma linha com gaveta recolhível (tempo, sync,
 instância master, dispositivos), sem duplicar o painel. Sem modo DJ. No celular:
@@ -158,8 +160,13 @@ Live PA, plugins VST3 e APK Android onde couber; correção numa é correção
 em todas na mesma fase, com manual atualizado.
 
 ## 7. Masterização
-Onde: **Options > Masterização (Master)...** — janela centrada, presets
-no topo em "Preset de masterização" (Barramento de masterização).
+Onde: menu **Master Rack** na barra superior (ao lado de Options) >
+**Abrir painel Master Rack...** — janela centrada intitulada Master Rack,
+presets no topo em "Preset de masterização" (Barramento de masterização);
+o submenu **Presets nossos (estilo)** vem primeiro e o **Presets do rack
+(Danubio + famosos)** depois, aplicando sem abrir a janela — os dele mais
+o cruzamento com os plugins famosos de masterização (conceitos estilo
+Ozone/FabFilter/SSL-Waves/T-RackS/bx/LANDR, valores nossos, nada copiado).
 **38 presets por estilo** calibrados medindo músicas/mods/kits: cadeia completa
 (EQ → glue → multibanda → saturação → clip → imager → limiter true-peak), ganho
 de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streaming,
@@ -175,6 +182,16 @@ Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
 presets de EQ (12) e de Vinil (9) trocam só a unidade. Somam aos 38 por
 estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
 som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
+**Patch (traseira)**, na mesma janela: os cabos são de verdade — a ordem das
+unidades (Sub Clean, EQ, Estéreo, Vinil) muda com ↑/↓ e o som segue a ordem
+plugada (Vinil antes do Estéreo ≠ depois), e um LFO senoidal modula Trim,
+Largura ou Saída do EQ (taxa e profundidade ajustáveis) para criar sons
+novos. Ordem padrão + LFO desligado = som idêntico ao de antes do patch.
+Na janela, o rack é completo: EQ de 6 bandas editável banda a banda
+(freq/ganho/Q/alvo stereo-mid-side, cortes), Vinil completo (cápsula,
+crackle/hiss/rumble/wow/flutter/wear/mix), medidor de correlação e
+export **WAV 24-bit** (menu de exportação; `orb render --wav24`). No
+VST3, 22 parâmetros do rack apensados após os 417 (ids `mr0..mr21`).
 No **Live PA**, a gaveta do topo tem a textura da mesa e **1 Master Rack na
 soma** das duas instâncias (preset de fábrica ou desligado; nativo — na web
 o rack da soma ainda não soa).

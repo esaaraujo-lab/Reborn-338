@@ -1357,7 +1357,9 @@ pub fn values_of(e: &Engine) -> [i32; COUNT] {
 }
 
 /// A mastering parameter's byte in `settings` (the master bus, a machine
-/// strip, a voice strip), or `None` for a parameter that is not one.
+/// strip, a voice strip, the Master Rack), or `None` for a parameter
+/// that is not one. The editor's settings-box sync reads the rack
+/// through here too, so a Master window rack edit is recorded.
 pub fn mastering_byte(
     settings: &orb_engine::studio::Settings,
     target: params::Target,
@@ -1373,11 +1375,16 @@ pub fn mastering_byte(
         params::Target::VoiceStrip(v, p) => {
             voice_strip_param_byte(&settings.voice_strips.strips[v as usize], p)
         }
+        params::Target::MasterRack(p) => {
+            orb_engine::master_rack::master_rack_param_byte(&settings.master_rack, p)
+        }
         _ => return None,
     })
 }
 
-/// Lays one mastering parameter's host value `v` over `settings`. A value
+/// Lays one mastering (or Master Rack) parameter's host value `v`
+/// over the settings box `settings` at an activation, a restore or a
+/// load (live changes go as the parameter's command). A value
 /// the settings already read as changes nothing, so the chunk's exact
 /// floats survive a load's round trip through the host bytes. The preset
 /// parameter applies its whole chain (the macro the host automation
@@ -1408,6 +1415,9 @@ fn overlay_mastering(settings: &mut orb_engine::studio::Settings, s: &Spec, v: i
         }
         params::Target::VoiceStrip(vv, p) => {
             set_voice_strip_param(&mut settings.voice_strips.strips[vv as usize], p, value)
+        }
+        params::Target::MasterRack(p) => {
+            orb_engine::master_rack::set_master_rack_param(&mut settings.master_rack, p, value)
         }
         _ => unreachable!("mastering_byte answered"),
     }
@@ -1528,6 +1538,7 @@ fn apply_to(e: &mut Engine, c: Command) {
             param,
             value,
         } => e.voice_strip_param(voice, param, value),
+        Command::MasterRack { param, value } => e.master_rack_param(param, value),
         _ => {}
     }
 }
@@ -2043,7 +2054,7 @@ impl OrbParams {
         self.main().doc.song = Some(bytes);
     }
 
-    /// The parameters of a single-machine plugin (suite plan §2): the same 417 parameters,
+    /// The parameters of a single-machine plugin (suite plan §2): the same 439 parameters,
     /// but the song loads filtered to `kind` (its other machines emptied, their mixer
     /// channels muted; the file bytes are preserved).
     pub fn new_single(kind: crate::single::Kind) -> Self {
@@ -3017,6 +3028,13 @@ pub unsafe fn set_normalized(p: &HostParam, normalized: f32) {
 /// (`wrapper/state.rs` `deserialize_object`), so a continuous parameter's `I32` becomes the
 /// `F32` of the same value before the restore ([`crate::OrbPlugin`]'s `filter_state`; task-275).
 /// A value that is neither is left to nice-plug.
+///
+/// A state saved before the Master Rack parameters existed (417
+/// parameters, no `mr*`) is seeded with the saved song's `MRCK`
+/// chunk's rack, so the restore's overlay lays the chunk's own
+/// values back over it instead of the parameters' defaults erasing
+/// the saved rack. A state that carries `mr*` (even at the defaults,
+/// the rack switched off on purpose) is left alone.
 pub fn migrate_state(state: &mut PluginState) {
     for s in SPECS.iter().filter(|s| s.continuous()) {
         if let Some(v) = state.params.get_mut(&params::id(s.target))
@@ -3024,6 +3042,43 @@ pub fn migrate_state(state: &mut PluginState) {
         {
             *v = ParamValue::F32(i as f32);
         }
+    }
+    let missing: Vec<&Spec> = SPECS
+        .iter()
+        .filter(|s| {
+            matches!(s.target, params::Target::MasterRack(_))
+                && !state.params.contains_key(&params::id(s.target))
+        })
+        .collect();
+    if missing.is_empty() {
+        return;
+    }
+    let Some(rack) = state
+        .fields
+        .get(STATE_KEY)
+        .and_then(|j| Doc::from_json(j).ok())
+        .and_then(|doc| doc.song)
+        .and_then(|bytes| rbs::Song::parse(&bytes).ok())
+        .map(|song| orb_ui::document::master_rack_of(song.mrck.as_ref()))
+    else {
+        return;
+    };
+    for s in missing {
+        let params::Target::MasterRack(p) = s.target else {
+            unreachable!("filtered to the rack");
+        };
+        let v = params::value_of(
+            s,
+            orb_engine::master_rack::master_rack_param_byte(&rack, p),
+        );
+        state.params.insert(
+            params::id(s.target),
+            if s.continuous() {
+                ParamValue::F32(v as f32)
+            } else {
+                ParamValue::I32(v)
+            },
+        );
     }
 }
 

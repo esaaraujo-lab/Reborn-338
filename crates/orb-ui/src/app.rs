@@ -1458,8 +1458,9 @@ impl App {
                 self.midi_export = None;
             }
             Poll::Chosen(path) => {
+                let format = self.browser.as_ref().map(|b| b.format());
                 self.browser = None;
-                self.chosen(mode, path);
+                self.chosen_with_format(mode, path, format);
             }
         }
     }

@@ -209,6 +209,25 @@ impl Engine {
         self.frame.set_voice_strips(s);
     }
 
+    /// One Master Rack parameter (the VST3 host's `Command::MasterRack`):
+    /// param 0..22 as in [`crate::master_rack::MASTER_RACK_PARAMS`].
+    /// Applied to the frame's settings, the Studio's box kept in sync
+    /// (the master-bus pattern), so host automation and a Master window
+    /// edit sound live and a later StudioSettings does not clobber
+    /// them. Out of range, nothing (`set_master_rack_param`).
+    pub fn master_rack_param(&mut self, param: u8, value: u8) {
+        if let Some(studio) = self.frame.studio.as_mut() {
+            crate::master_rack::set_master_rack_param(
+                &mut studio.settings.master_rack,
+                param,
+                value,
+            );
+        }
+        let mut s = self.frame.master_rack_settings;
+        crate::master_rack::set_master_rack_param(&mut s, param, value);
+        self.frame.set_master_rack(s);
+    }
+
     /// Mixer msg 147 `{c, k, v}` (0x100159DB, sender `sub_413206`): field 0 channel c's live
     /// enabled byte (0x10015A1F, the mute, no record hook); fields 1..4 its level, pan, delay send
     /// and dist switch (`+0x41..+0x44 + 6c`: slot 11's controller `5 + 6c + k`, then the record

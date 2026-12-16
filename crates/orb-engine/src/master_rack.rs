@@ -231,6 +231,83 @@ impl Default for VinylSettings {
     }
 }
 
+/// One pluggable unit of the rack. The trim always runs first; the
+/// four units then run in [`PatchSettings::order`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RackUnit {
+    SubClean,
+    Eq,
+    Stereo,
+    Vinyl,
+}
+impl RackUnit {
+    /// Every unit, in the default (pre-patch) chain order.
+    pub const ALL: [RackUnit; 4] = [
+        RackUnit::SubClean,
+        RackUnit::Eq,
+        RackUnit::Stereo,
+        RackUnit::Vinyl,
+    ];
+}
+
+/// What the patch LFO modulates.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LfoTarget {
+    /// Input trim, ±depth·12 dB.
+    Trim,
+    /// Stereo width, ±depth.
+    #[default]
+    Width,
+    /// EQ output gain, ±depth·12 dB.
+    EqOutput,
+}
+
+/// The patch LFO: a sine, evaluated per sample.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PatchLfo {
+    pub enabled: bool,
+    pub target: LfoTarget,
+    /// Rate in Hz (0.01..=20).
+    pub rate_hz: f32,
+    /// Depth (0..=1): ±depth·12 dB on Trim/EqOutput, ±depth on Width.
+    pub depth: f32,
+}
+impl Default for PatchLfo {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            target: LfoTarget::Width,
+            rate_hz: 1.0,
+            depth: 0.5,
+        }
+    }
+}
+
+/// The pluggable patch: the order the four units run in, plus the LFO.
+/// The default order with the LFO off is the original fixed chain,
+/// bit for bit.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PatchSettings {
+    /// A permutation of [`RackUnit::ALL`]; anything else sanitizes
+    /// back to the default order.
+    pub order: [RackUnit; 4],
+    pub lfo: PatchLfo,
+}
+impl Default for PatchSettings {
+    fn default() -> Self {
+        Self {
+            order: RackUnit::ALL,
+            lfo: PatchLfo::default(),
+        }
+    }
+}
+
+fn order_is_permutation(order: &[RackUnit; 4]) -> bool {
+    RackUnit::ALL.iter().all(|u| order.contains(u))
+}
+
 /// The rack's settings: the front layer only. Saturation, bus
 /// compression, limiting and metering are the master bus's
 /// ([`MasterBusSettings`]); the bitcrusher is the existing BCSH unit.
@@ -245,6 +322,10 @@ pub struct MasterRackSettings {
     pub eq: MasterEqSettings,
     pub stereo: StereoSettings,
     pub vinyl: VinylSettings,
+    /// Unit order + LFO. Absent in old `MRCK` bodies: the default
+    /// order, LFO off, sounds exactly as the fixed chain did.
+    #[serde(default)]
+    pub patch: PatchSettings,
 }
 impl Default for MasterRackSettings {
     fn default() -> Self {
@@ -255,6 +336,7 @@ impl Default for MasterRackSettings {
             eq: MasterEqSettings::default(),
             stereo: StereoSettings::default(),
             vinyl: VinylSettings::default(),
+            patch: PatchSettings::default(),
         }
     }
 }
@@ -286,6 +368,181 @@ impl MasterRackSettings {
         ] {
             *x = finite(*x, 0.0, 1.0);
         }
+        if !order_is_permutation(&self.patch.order) {
+            self.patch.order = RackUnit::ALL;
+        }
+        self.patch.lfo.rate_hz = finite(self.patch.lfo.rate_hz, 0.01, 20.0);
+        self.patch.lfo.depth = finite(self.patch.lfo.depth, 0.0, 1.0);
+    }
+}
+
+// ---- host parameters ------------------------------------------------------
+//
+// The rack's VST parameters, appended after the mastering suite's 417
+// host parameters (ids never move): 22 bytes in the mastering pattern
+// ([`crate::mastering::ParamCurve`], byte 0..127, switches 0/127).
+// Only the headline controls are parameters; band freq/Q/target, EQ
+// cuts, the vinyl knobs and the patch order stay in the `MRCK` chunk.
+
+/// The rack's host parameters, in the order the VST3 `SPECS` table
+/// lists them: 0 enabled, 1 trim, 2/3 Sub Clean on/cutoff, 4/5 EQ
+/// on/output, 6..11 the six band gains, 12..15 stereo on/width/
+/// bass-mono on/bass-mono freq, 16/17 vinyl on/mix, 18..21 patch LFO
+/// on/target/rate/depth.
+pub const MASTER_RACK_PARAMS: usize = 22;
+
+/// The current byte of a rack parameter (for the plugin's
+/// `engine_byte`: the host reads the engine's live value back).
+pub fn master_rack_param_byte(s: &MasterRackSettings, param: u8) -> u8 {
+    use crate::mastering::{ParamCurve, plain_to_byte};
+    use ParamCurve::{Linear as Lin, Log, Stepped, Switch};
+    let sw = |on: bool| plain_to_byte(if on { 1.0 } else { 0.0 }, Switch);
+    match param {
+        0 => sw(s.enabled),
+        1 => plain_to_byte(
+            s.trim_db,
+            Lin {
+                min: -24.0,
+                max: 24.0,
+            },
+        ),
+        2 => sw(s.sub_clean.enabled),
+        3 => plain_to_byte(
+            s.sub_clean.cutoff_hz,
+            Log {
+                min: 20.0,
+                max: 40.0,
+            },
+        ),
+        4 => sw(s.eq.enabled),
+        5 => plain_to_byte(
+            s.eq.output_db,
+            Lin {
+                min: -12.0,
+                max: 12.0,
+            },
+        ),
+        6..=11 => plain_to_byte(
+            s.eq.bands[(param - 6) as usize].gain_db,
+            Lin {
+                min: -12.0,
+                max: 12.0,
+            },
+        ),
+        12 => sw(s.stereo.enabled),
+        13 => plain_to_byte(s.stereo.width, Lin { min: 0.0, max: 2.0 }),
+        14 => sw(s.stereo.bass_mono_enabled),
+        15 => plain_to_byte(
+            s.stereo.bass_mono_freq,
+            Log {
+                min: 60.0,
+                max: 150.0,
+            },
+        ),
+        16 => sw(s.vinyl.enabled),
+        17 => plain_to_byte(s.vinyl.mix, Lin { min: 0.0, max: 1.0 }),
+        18 => sw(s.patch.lfo.enabled),
+        19 => plain_to_byte(
+            match s.patch.lfo.target {
+                LfoTarget::Trim => 0.0,
+                LfoTarget::Width => 1.0,
+                LfoTarget::EqOutput => 2.0,
+            },
+            Stepped { count: 3 },
+        ),
+        20 => plain_to_byte(
+            s.patch.lfo.rate_hz,
+            Log {
+                min: 0.01,
+                max: 20.0,
+            },
+        ),
+        21 => plain_to_byte(s.patch.lfo.depth, Lin { min: 0.0, max: 1.0 }),
+        _ => 0,
+    }
+}
+
+/// Set a rack parameter from a host byte (the plugin's settings-box
+/// overlay). A switch is on at any nonzero byte; the LFO target byte
+/// is the index (0 Trim, 1 Width, 2 EQ output).
+pub fn set_master_rack_param(s: &mut MasterRackSettings, param: u8, byte: u8) {
+    use crate::mastering::{ParamCurve, byte_to_plain};
+    use ParamCurve::{Linear as Lin, Log, Stepped, Switch};
+    let byte = byte.min(127);
+    let sw = byte_to_plain(byte, Switch) != 0.0;
+    match param {
+        0 => s.enabled = sw,
+        1 => {
+            s.trim_db = byte_to_plain(
+                byte,
+                Lin {
+                    min: -24.0,
+                    max: 24.0,
+                },
+            )
+        }
+        2 => s.sub_clean.enabled = sw,
+        3 => {
+            s.sub_clean.cutoff_hz = byte_to_plain(
+                byte,
+                Log {
+                    min: 20.0,
+                    max: 40.0,
+                },
+            )
+        }
+        4 => s.eq.enabled = sw,
+        5 => {
+            s.eq.output_db = byte_to_plain(
+                byte,
+                Lin {
+                    min: -12.0,
+                    max: 12.0,
+                },
+            )
+        }
+        6..=11 => {
+            s.eq.bands[(param - 6) as usize].gain_db = byte_to_plain(
+                byte,
+                Lin {
+                    min: -12.0,
+                    max: 12.0,
+                },
+            )
+        }
+        12 => s.stereo.enabled = sw,
+        13 => s.stereo.width = byte_to_plain(byte, Lin { min: 0.0, max: 2.0 }),
+        14 => s.stereo.bass_mono_enabled = sw,
+        15 => {
+            s.stereo.bass_mono_freq = byte_to_plain(
+                byte,
+                Log {
+                    min: 60.0,
+                    max: 150.0,
+                },
+            )
+        }
+        16 => s.vinyl.enabled = sw,
+        17 => s.vinyl.mix = byte_to_plain(byte, Lin { min: 0.0, max: 1.0 }),
+        18 => s.patch.lfo.enabled = sw,
+        19 => {
+            s.patch.lfo.target = match byte_to_plain(byte, Stepped { count: 3 }) as u8 {
+                0 => LfoTarget::Trim,
+                2 => LfoTarget::EqOutput,
+                _ => LfoTarget::Width,
+            }
+        }
+        20 => {
+            s.patch.lfo.rate_hz = byte_to_plain(
+                byte,
+                Log {
+                    min: 0.01,
+                    max: 20.0,
+                },
+            )
+        }
+        21 => s.patch.lfo.depth = byte_to_plain(byte, Lin { min: 0.0, max: 1.0 }),
+        _ => {}
     }
 }
 
@@ -393,6 +650,8 @@ pub struct MasterRack {
     bands: [[Biquad; 2]; EQ_BANDS],
     bass_lp: Biquad,
     vinyl: Vinyl,
+    /// Patch LFO phase in radians; frozen while the LFO is off.
+    lfo_phase: f64,
 }
 
 impl Default for MasterRack {
@@ -412,6 +671,7 @@ impl MasterRack {
             bands: [[Biquad::default(); 2]; EQ_BANDS],
             bass_lp: Biquad::default(),
             vinyl: Vinyl::new(),
+            lfo_phase: 0.0,
         }
     }
 
@@ -487,72 +747,142 @@ impl MasterRack {
         self.vinyl.apply(&s.vinyl);
     }
 
+    fn unit_sub_clean(&mut self, mut x: [f64; 2]) -> [f64; 2] {
+        // Identity coefficients when disabled, as before the patch:
+        // the samples still pass the filters (and their denormal
+        // clean), so the default order stays bit-exact.
+        for ch in 0..2 {
+            let y = self.sub[ch][0].process(x[ch]);
+            x[ch] = self.sub[ch][1].process(y);
+        }
+        x
+    }
+
+    fn unit_eq(&mut self, s: &MasterRackSettings, mut x: [f64; 2], eq_out: f64) -> [f64; 2] {
+        for ch in 0..2 {
+            let y = self.low_cut[ch][0].process(x[ch]);
+            let y = self.low_cut[ch][1].process(y);
+            let y = self.high_cut[ch][0].process(y);
+            x[ch] = self.high_cut[ch][1].process(y);
+        }
+        if s.eq.enabled {
+            for (i, band) in s.eq.bands.iter().enumerate() {
+                if !band.enabled || band.gain_db == 0.0 {
+                    continue;
+                }
+                match band.target {
+                    EqTarget::Stereo => {
+                        x[0] = self.bands[i][0].process(x[0]);
+                        x[1] = self.bands[i][1].process(x[1]);
+                    }
+                    EqTarget::Mid => {
+                        let m = (x[0] + x[1]) / 2.0;
+                        let d = self.bands[i][0].process(m) - m;
+                        x[0] += d;
+                        x[1] += d;
+                    }
+                    EqTarget::Side => {
+                        let side = (x[0] - x[1]) / 2.0;
+                        let d = self.bands[i][0].process(side) - side;
+                        x[0] += d;
+                        x[1] -= d;
+                    }
+                }
+            }
+            x[0] *= eq_out;
+            x[1] *= eq_out;
+        }
+        x
+    }
+
+    fn unit_stereo(&mut self, s: &MasterRackSettings, x: [f64; 2], width: f64) -> [f64; 2] {
+        if !s.stereo.enabled {
+            return x;
+        }
+        let m = (x[0] + x[1]) / 2.0;
+        let mut side = (x[0] - x[1]) / 2.0;
+        if s.stereo.bass_mono_enabled {
+            side -= self.bass_lp.process(side);
+        } else {
+            self.bass_lp.process(side);
+        }
+        side *= width;
+        [m + side, m - side]
+    }
+
+    fn unit_vinyl(&mut self, s: &MasterRackSettings, x: [f64; 2]) -> [f64; 2] {
+        if s.vinyl.enabled {
+            self.vinyl.process(&s.vinyl, x)
+        } else {
+            x
+        }
+    }
+
     /// Process one stereo block in place. A disabled rack is not
     /// entered by the frame; called directly it is the identity.
+    /// Trim first, then the four units in `s.patch.order`; the patch
+    /// LFO (sine, per sample) modulates trim/width/EQ output. The
+    /// default order with the LFO off is bit-exact vs the old fixed
+    /// chain.
     pub fn process(&mut self, s: &MasterRackSettings, l: &mut [f32], r: &mut [f32]) {
         if !s.enabled {
             return;
         }
         self.apply(s);
+        // An unsanitized order that is not a permutation falls back
+        // to the default instead of running a unit twice.
+        let order = if order_is_permutation(&s.patch.order) {
+            s.patch.order
+        } else {
+            RackUnit::ALL
+        };
+        let lfo = s.patch.lfo;
+        let lfo_rate = f64::from(finite(lfo.rate_hz, 0.01, 20.0));
+        let lfo_depth = f64::from(finite(lfo.depth, 0.0, 1.0));
         let trim_target = db_to_lin(f64::from(s.trim_db));
         let eq_out = if s.eq.enabled {
             db_to_lin(f64::from(s.eq.output_db))
         } else {
             1.0
         };
+        let width = f64::from(s.stereo.width);
         // ~10 ms one-pole on the trim, per sample: block-size independent.
         let k = 1.0 - (-1.0 / (0.010 * SR)).exp();
         for i in 0..l.len().min(r.len()) {
+            let lfo_val = if lfo.enabled {
+                let v = self.lfo_phase.sin();
+                self.lfo_phase += 2.0 * std::f64::consts::PI * lfo_rate / SR;
+                if self.lfo_phase >= 2.0 * std::f64::consts::PI {
+                    self.lfo_phase -= 2.0 * std::f64::consts::PI;
+                }
+                v
+            } else {
+                0.0
+            };
+            let trim_target = if lfo.enabled && lfo.target == LfoTarget::Trim {
+                db_to_lin(f64::from(s.trim_db) + lfo_val * lfo_depth * 12.0)
+            } else {
+                trim_target
+            };
+            let eq_out = if lfo.enabled && lfo.target == LfoTarget::EqOutput && s.eq.enabled {
+                db_to_lin(f64::from(s.eq.output_db) + lfo_val * lfo_depth * 12.0)
+            } else {
+                eq_out
+            };
+            let width = if lfo.enabled && lfo.target == LfoTarget::Width {
+                width + lfo_val * lfo_depth
+            } else {
+                width
+            };
             self.trim += (trim_target - self.trim) * k;
             let mut x = [f64::from(l[i]) * self.trim, f64::from(r[i]) * self.trim];
-            for ch in 0..2 {
-                let y = self.sub[ch][0].process(x[ch]);
-                let y = self.sub[ch][1].process(y);
-                let y = self.low_cut[ch][0].process(y);
-                let y = self.low_cut[ch][1].process(y);
-                let y = self.high_cut[ch][0].process(y);
-                x[ch] = self.high_cut[ch][1].process(y);
-            }
-            if s.eq.enabled {
-                for (i, band) in s.eq.bands.iter().enumerate() {
-                    if !band.enabled || band.gain_db == 0.0 {
-                        continue;
-                    }
-                    match band.target {
-                        EqTarget::Stereo => {
-                            x[0] = self.bands[i][0].process(x[0]);
-                            x[1] = self.bands[i][1].process(x[1]);
-                        }
-                        EqTarget::Mid => {
-                            let m = (x[0] + x[1]) / 2.0;
-                            let d = self.bands[i][0].process(m) - m;
-                            x[0] += d;
-                            x[1] += d;
-                        }
-                        EqTarget::Side => {
-                            let side = (x[0] - x[1]) / 2.0;
-                            let d = self.bands[i][0].process(side) - side;
-                            x[0] += d;
-                            x[1] -= d;
-                        }
-                    }
-                }
-                x[0] *= eq_out;
-                x[1] *= eq_out;
-            }
-            if s.stereo.enabled {
-                let m = (x[0] + x[1]) / 2.0;
-                let mut side = (x[0] - x[1]) / 2.0;
-                if s.stereo.bass_mono_enabled {
-                    side -= self.bass_lp.process(side);
-                } else {
-                    self.bass_lp.process(side);
-                }
-                side *= f64::from(s.stereo.width);
-                x = [m + side, m - side];
-            }
-            if s.vinyl.enabled {
-                x = self.vinyl.process(&s.vinyl, x);
+            for unit in order {
+                x = match unit {
+                    RackUnit::SubClean => self.unit_sub_clean(x),
+                    RackUnit::Eq => self.unit_eq(s, x, eq_out),
+                    RackUnit::Stereo => self.unit_stereo(s, x, width),
+                    RackUnit::Vinyl => self.unit_vinyl(s, x),
+                };
             }
             l[i] = clean(x[0]) as f32;
             r[i] = clean(x[1]) as f32;
@@ -855,6 +1185,79 @@ pub fn factory_presets() -> Vec<RackPreset> {
                 band(s, 5, 10_000.0, 1.0, 0.71);
             }),
             bus: bus_back(-12.0, 2.0, 10.0, 300.0, 2.5, 4.5, 0.85, 2.0, -0.2),
+        },
+        // Crossed with the famous mastering suites (Elton, 16/12/2026):
+        // character concepts adapted with our own values, nothing copied
+        // from Ozone/FabFilter/Waves/T-RackS/bx/LANDR presets.
+        RackPreset {
+            name: "Transparente Cirúrgico (estilo Ozone)",
+            description: "Cortes precisos, sem cor: sub limpo, presença contida, teto streaming.",
+            rack: on(|s| {
+                s.sub_clean.cutoff_hz = 28.0;
+                band(s, 1, 250.0, -1.0, 1.2);
+                band(s, 3, 3_500.0, 0.8, 1.0);
+                band(s, 5, 12_000.0, 1.0, 0.71);
+                s.stereo.width = 1.02;
+            }),
+            bus: bus_back(-12.0, 1.8, 20.0, 200.0, 1.0, 0.5, 0.2, 2.0, -1.0),
+        },
+        RackPreset {
+            name: "EQ Dinâmico Suave (estilo FabFilter)",
+            description: "Bandas estreitas só onde dói: ressonância do 303 domada sem apagar.",
+            rack: on(|s| {
+                s.sub_clean.cutoff_hz = 25.0;
+                band(s, 2, 900.0, -1.5, 2.0);
+                band(s, 3, 2_800.0, -2.0, 2.5);
+                band(s, 4, 6_000.0, 1.0, 1.5);
+            }),
+            bus: bus_back(-11.0, 2.0, 15.0, 180.0, 1.5, 1.0, 0.3, 2.5, -0.5),
+        },
+        RackPreset {
+            name: "Cola de Console (estilo SSL/Waves)",
+            description: "Bus comp lento colando tudo, grave redondo, agudo macio.",
+            rack: on(|s| {
+                s.sub_clean.cutoff_hz = 25.0;
+                band(s, 0, 90.0, 2.5, 0.6);
+                band(s, 5, 9_000.0, 1.5, 0.6);
+                s.stereo.width = 1.08;
+            }),
+            bus: bus_back(-13.0, 2.5, 30.0, 300.0, 2.5, 2.5, 0.5, 2.0, -0.3),
+        },
+        RackPreset {
+            name: "Fita e Válvula (estilo T-RackS)",
+            description: "Saturação quente, médios cheios, topo arredondado.",
+            rack: on(|s| {
+                s.sub_clean.cutoff_hz = 24.0;
+                band(s, 0, 70.0, 2.0, 0.71);
+                band(s, 2, 700.0, 1.0, 0.8);
+                band(s, 5, 10_000.0, -1.0, 0.71);
+            }),
+            bus: bus_back(-12.0, 2.0, 12.0, 280.0, 2.0, 5.0, 0.8, 2.0, -0.3),
+        },
+        RackPreset {
+            name: "Grave Mono Club (estilo bx_masterdesk)",
+            description: "Grave mono até 130 Hz, lados abertos, punch de pista.",
+            rack: on(|s| {
+                s.sub_clean.cutoff_hz = 30.0;
+                band(s, 0, 60.0, 3.0, 0.71);
+                band(s, 3, 4_500.0, 1.5, 0.8);
+                s.eq.bands[3].target = EqTarget::Side;
+                s.stereo.width = 1.2;
+                s.stereo.bass_mono_freq = 130.0;
+            }),
+            bus: bus_back(-14.0, 3.0, 8.0, 160.0, 3.0, 2.0, 0.5, 4.0, -0.3),
+        },
+        RackPreset {
+            name: "Alto Streaming (estilo LANDR)",
+            description: "Alto e brilhante com teto -1 dBTP para streaming.",
+            rack: on(|s| {
+                s.sub_clean.cutoff_hz = 30.0;
+                band(s, 0, 80.0, 2.0, 0.71);
+                band(s, 3, 3_000.0, 1.5, 0.9);
+                band(s, 5, 11_000.0, 2.5, 0.71);
+                s.stereo.width = 1.15;
+            }),
+            bus: bus_back(-15.0, 3.0, 6.0, 140.0, 3.5, 2.0, 0.5, 5.0, -1.0),
         },
     ]
 }
@@ -1172,7 +1575,8 @@ mod tests {
     #[test]
     fn factory_presets_sanitize_and_differ() {
         let presets = factory_presets();
-        assert_eq!(presets.len(), 7);
+        // his six + bypass + six crossed with the famous suites
+        assert_eq!(presets.len(), 13);
         assert!(!presets[0].rack.enabled && !presets[0].bus.enabled);
         for p in &presets[1..] {
             let mut rack = p.rack;
@@ -1186,6 +1590,157 @@ mod tests {
     }
 
     #[test]
+    fn patch_default_order_lfo_off_is_bit_exact_golden() {
+        // Golden bits captured from the fixed chain before the patch
+        // existed: default order + LFO off must not move a sample.
+        let s = on(|s| {
+            s.trim_db = 3.0;
+            band(s, 0, 80.0, 2.0, 0.71);
+            band(s, 3, 3_000.0, -1.5, 1.0);
+            s.eq.output_db = -2.0;
+            s.stereo.width = 1.2;
+        });
+        assert_eq!(s.patch, PatchSettings::default());
+        assert_eq!(s.patch.order, RackUnit::ALL);
+        assert!(!s.patch.lfo.enabled);
+        let mut l: Vec<f32> = (0..2048)
+            .map(|i| {
+                0.4 * (2.0 * std::f64::consts::PI * 110.0 * i as f64 / SR).sin() as f32
+                    + 0.2 * (2.0 * std::f64::consts::PI * 3_700.0 * i as f64 / SR).sin() as f32
+            })
+            .collect();
+        let mut r: Vec<f32> = (0..2048)
+            .map(|i| {
+                0.3 * (2.0 * std::f64::consts::PI * 220.0 * i as f64 / SR).cos() as f32
+                    - 0.15 * (2.0 * std::f64::consts::PI * 5_100.0 * i as f64 / SR).sin() as f32
+            })
+            .collect();
+        MasterRack::new().process(&s, &mut l, &mut r);
+        let golden: [(usize, u32, u32); 7] = [
+            (0, 0xbcbc_d962, 0x3e81_de8e),
+            (1, 0x3d9c_4605, 0x3e17_4c72),
+            (2, 0x3e12_7435, 0x3dc8_f91e),
+            (3, 0x3e26_7276, 0x3df7_237f),
+            (100, 0x3e91_cbd8, 0xbe47_1885),
+            (1000, 0xbf12_b42c, 0x3f38_5fb2),
+            (2047, 0x3eba_abe1, 0x3ced_bf8b),
+        ];
+        for (i, lb, rb) in golden {
+            assert_eq!(l[i].to_bits(), lb, "l[{i}]");
+            assert_eq!(r[i].to_bits(), rb, "r[{i}]");
+        }
+    }
+
+    #[test]
+    fn patch_order_changes_sound_vinyl_vs_stereo() {
+        // Width 0 (mono) last collapses the vinyl noise to mono;
+        // vinyl last keeps its per-channel noise stereo.
+        let base = on(|s| {
+            s.sub_clean.enabled = false;
+            s.eq.enabled = false;
+            s.stereo.width = 0.0;
+            s.vinyl.enabled = true;
+        });
+        let run = |order: [RackUnit; 4]| {
+            let mut s = base;
+            s.patch.order = order;
+            let (mut l, mut r) = (sine(440.0, 44_100, 0.5), sine(330.0, 44_100, 0.5));
+            MasterRack::new().process(&s, &mut l, &mut r);
+            (l, r)
+        };
+        let (la, ra) = run(RackUnit::ALL); // Stereo -> Vinyl
+        let (lb, rb) = run([
+            RackUnit::SubClean,
+            RackUnit::Eq,
+            RackUnit::Vinyl,
+            RackUnit::Stereo,
+        ]);
+        assert!(lb.iter().zip(&rb).all(|(a, b)| a == b), "mono last");
+        let spread = la
+            .iter()
+            .zip(&ra)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0f32, f32::max);
+        assert!(spread > 0.001, "vinyl last stays stereo: {spread}");
+        let diff = la
+            .iter()
+            .zip(&lb)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0f32, f32::max);
+        assert!(diff > 0.001, "order changes the sound: {diff}");
+    }
+
+    #[test]
+    fn patch_lfo_width_modulates_between_halves() {
+        // Constant side signal, width 1 +- depth 1 at 1 Hz: the
+        // first half (sine positive) is wide, the second narrow.
+        let s = on(|s| {
+            s.sub_clean.enabled = false;
+            s.eq.enabled = false;
+            s.stereo.bass_mono_enabled = false;
+            s.patch.lfo = PatchLfo {
+                enabled: true,
+                target: LfoTarget::Width,
+                rate_hz: 1.0,
+                depth: 1.0,
+            };
+        });
+        let (mut l, mut r) = (vec![0.5f32; 44_100], vec![-0.5f32; 44_100]);
+        MasterRack::new().process(&s, &mut l, &mut r);
+        let (first, second) = (rms(&l[..22_050]), rms(&l[22_050..]));
+        assert!(first > second * 2.0, "width LFO: {first} vs {second}");
+        // LFO off: the same signal is constant.
+        let mut off = s;
+        off.patch.lfo.enabled = false;
+        let (mut l, mut r) = (vec![0.5f32; 44_100], vec![-0.5f32; 44_100]);
+        MasterRack::new().process(&off, &mut l, &mut r);
+        assert!((rms(&l[..22_050]) - rms(&l[22_050..])).abs() < 1e-6);
+    }
+
+    #[test]
+    fn patch_sanitize_rejects_invalid_permutation() {
+        let mut s = MasterRackSettings::default();
+        s.patch.order = [
+            RackUnit::Eq,
+            RackUnit::Eq,
+            RackUnit::Stereo,
+            RackUnit::Vinyl,
+        ];
+        s.patch.lfo.rate_hz = 100.0;
+        s.patch.lfo.depth = 2.0;
+        s.sanitize();
+        assert_eq!(s.patch.order, RackUnit::ALL);
+        assert_eq!(s.patch.lfo.rate_hz, 20.0);
+        assert_eq!(s.patch.lfo.depth, 1.0);
+        // A valid permutation survives; out-of-range LFO clamps.
+        s.patch.order = [
+            RackUnit::Vinyl,
+            RackUnit::Stereo,
+            RackUnit::Eq,
+            RackUnit::SubClean,
+        ];
+        s.patch.lfo.rate_hz = 0.0;
+        s.patch.lfo.depth = -1.0;
+        s.sanitize();
+        assert_eq!(s.patch.order[0], RackUnit::Vinyl);
+        assert_eq!(s.patch.lfo.rate_hz, 0.01);
+        assert_eq!(s.patch.lfo.depth, 0.0);
+        s.patch.lfo.rate_hz = f32::NAN;
+        s.sanitize();
+        assert_eq!(s.patch.lfo.rate_hz, 0.01);
+        // The patch rides in JSON; an old body without it defaults.
+        let parsed: MasterRackSettings = serde_json::from_str(
+            "{\"patch\":{\"order\":[\"Vinyl\",\"Stereo\",\"Eq\",\"SubClean\"],\
+             \"lfo\":{\"enabled\":true,\"target\":\"Trim\",\"rate_hz\":2.0,\"depth\":0.25}}}",
+        )
+        .unwrap();
+        assert_eq!(parsed.patch.order[0], RackUnit::Vinyl);
+        assert_eq!(parsed.patch.lfo.target, LfoTarget::Trim);
+        let old: MasterRackSettings = serde_json::from_str("{\"enabled\":true}").unwrap();
+        assert_eq!(old.patch, PatchSettings::default());
+    }
+
+    #[test]
     fn settings_json_round_trips() {
         let s = factory_presets()[2].rack;
         let text = serde_json::to_string(&s).unwrap();
@@ -1195,5 +1750,44 @@ mod tests {
         let partial: MasterRackSettings =
             serde_json::from_str("{\"enabled\":true,\"trim_db\":-3.0}").unwrap();
         assert!(partial.enabled && partial.trim_db == -3.0 && partial.eq.enabled);
+    }
+
+    #[test]
+    fn param_bytes_round_trip() {
+        // byte -> plain -> byte is the identity for every parameter
+        // (the mastering pattern), and the defaults are the bytes the
+        // plugin's specs carry (switches there as 0/1).
+        let d = MasterRackSettings::default();
+        let defaults: [u8; MASTER_RACK_PARAMS] = [
+            0, 64, 127, 41, 127, 64, 64, 64, 64, 64, 64, 64, 127, 64, 127, 71, 0, 127, 0, 1, 77, 64,
+        ];
+        for p in 0..MASTER_RACK_PARAMS as u8 {
+            assert_eq!(
+                master_rack_param_byte(&d, p),
+                defaults[p as usize],
+                "default {p}"
+            );
+            let bytes: &[u8] = match p {
+                0 | 2 | 4 | 12 | 14 | 16 | 18 => &[0, 127],
+                19 => &[0, 1, 2],
+                _ => &[],
+            };
+            let all: Vec<u8> = if bytes.is_empty() {
+                (0..=127).collect()
+            } else {
+                bytes.to_vec()
+            };
+            for b in all {
+                let mut t = d;
+                set_master_rack_param(&mut t, p, b);
+                assert_eq!(master_rack_param_byte(&t, p), b, "rack param {p} byte {b}");
+            }
+        }
+        // an out-of-range byte clamps, an unknown parameter is a no-op
+        let mut t = d;
+        set_master_rack_param(&mut t, 1, 255);
+        assert_eq!(master_rack_param_byte(&t, 1), 127);
+        set_master_rack_param(&mut t, 22, 0);
+        assert_eq!(master_rack_param_byte(&t, 22), 0);
     }
 }

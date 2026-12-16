@@ -111,7 +111,7 @@ fn the_mode_is_a_host_parameter_appended_after_the_released_123() {
     assert!(p.param("g1").is_none());
     assert!(!p.ids().iter().any(|i| i == "g1"));
     assert!(!include_str!("param_ids.txt").contains("g1\t"));
-    assert_eq!(COUNT, 417);
+    assert_eq!(COUNT, 439);
     assert_eq!(SPECS[123].target, Target::Mode);
     assert_eq!(p.ids()[123], "mode");
     assert_eq!(p.param("mode").unwrap().value(), 0, "Song by default");
@@ -125,7 +125,11 @@ fn the_mode_is_a_host_parameter_appended_after_the_released_123() {
     assert_eq!(p.ids()[124], "707p");
     assert_eq!(p.ids()[249], "rv5");
     assert_eq!(p.ids()[250], "mb0");
-    assert_eq!(p.ids()[COUNT - 1], "vs7p6");
+    assert_eq!(p.ids()[416], "vs7p6");
+    // the Master Rack's 22 are appended after the 417, ids mr0..mr21
+    assert_eq!(p.ids()[417], "mr0");
+    assert_eq!(p.ids()[COUNT - 1], "mr21");
+    assert_eq!(SPECS[417].target, Target::MasterRack(0));
 }
 
 /// The defaults are the new song's values (`docs/song_load.md` section 4.9): a new instance's
@@ -194,4 +198,52 @@ fn no_orb_prefix_or_old_303_forms_in_names() {
         }
     }
     assert_eq!(orb_plugin::clip::SECTIONS, ["303-1", "303-2", "808", "909"]);
+}
+
+/// The Master Rack parameters round-trip through the engine bytes:
+/// every host value of an appended spec, set on the default rack
+/// settings, reads back as itself (the switches through 0/127, the
+/// LFO target as its index).
+#[test]
+fn the_master_rack_parameters_round_trip() {
+    use orb_engine::master_rack::{
+        MasterRackSettings, master_rack_param_byte, set_master_rack_param,
+    };
+    let d = MasterRackSettings::default();
+    for s in &SPECS[417..] {
+        let Target::MasterRack(p) = s.target else {
+            panic!("appended spec is not the rack: {:?}", s.target);
+        };
+        assert_eq!(
+            params::value_of(s, master_rack_param_byte(&d, p)),
+            s.default as i32,
+            "{}",
+            params::id(s.target)
+        );
+        for v in s.min as i32..=s.max as i32 {
+            let mut t = d;
+            set_master_rack_param(&mut t, p, v as u8);
+            assert_eq!(
+                params::value_of(s, master_rack_param_byte(&t, p)),
+                v,
+                "{} {v}",
+                params::id(s.target)
+            );
+        }
+        // the live command (automation / editor edit) and its inverse
+        // (the editor's panel message back to the host parameter)
+        let c = params::command(s, s.default as i32).expect("a rack command");
+        assert!(
+            matches!(
+                c,
+                orb_player::Command::MasterRack { param, value }
+                    if param == p && value == s.default
+            ),
+            "{c:?}"
+        );
+        assert_eq!(
+            params::of_command(&c),
+            Some((417 + p as usize, s.default as i32))
+        );
+    }
 }

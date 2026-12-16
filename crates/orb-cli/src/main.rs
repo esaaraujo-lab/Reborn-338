@@ -50,6 +50,9 @@ enum Cmd {
         /// The output file: .wav, .flac or .ogg.
         #[arg(short, long)]
         output: PathBuf,
+        /// Write the .wav output 24-bit (Master Rack F38) instead of 16-bit.
+        #[arg(long)]
+        wav24: bool,
         /// Ogg Vorbis quality, -0.2 (smallest) to 1.0 (best). Ignored for other formats.
         #[arg(long, default_value_t = 0.5, allow_hyphen_values = true)]
         quality: f32,
@@ -443,6 +446,7 @@ fn main() -> ExitCode {
             input,
             output,
             quality,
+            wav24,
             range,
             idle_blocks,
             mod_dir,
@@ -452,6 +456,7 @@ fn main() -> ExitCode {
             &input,
             &output,
             quality,
+            wav24,
             range.as_deref(),
             idle_blocks,
             ModOpts {
@@ -758,6 +763,7 @@ fn render(
     input: &Path,
     output: &Path,
     quality: f32,
+    wav24: bool,
     range: Option<&str>,
     idle_blocks: u32,
     mods: ModOpts,
@@ -772,6 +778,16 @@ fn render(
                 ),
             )
         })?;
+    let format = match (format, wav24) {
+        (Format::Wav, true) => Format::Wav24,
+        (_, true) => {
+            return Err(fail(
+                2,
+                "--wav24: only a .wav output can be 24-bit".to_string(),
+            ));
+        }
+        (f, false) => f,
+    };
     if !(-0.2..=1.0).contains(&quality) {
         return Err(fail(
             2,

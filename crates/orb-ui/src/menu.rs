@@ -27,6 +27,10 @@
 //!   skin (task-267, [`App::set_theme`]), kept in the UI settings.
 //! - **Options**: the Vintage ReBirth Synth Sound flag (GLOB byte 482; Edit menu item 323 of the
 //!   original) and the keyboard mode (Ctrl/Cmd+F, Ctrl/Cmd+G; docs/ui_spec.md section 10).
+//! - **Master Rack**: the Master Rack's window and its factory presets, in the bar itself
+//!   (deenbee's layout; Elton, 16/12/2026 — buried in Options he never found it).
+//! - **Live PA** (never in a plugin's editor): opens the Live PA — the sibling `live` binary
+//!   natively, the `live/` page on the web.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -110,9 +114,21 @@ pub enum Cmd {
     KeyHelp,
     /// Options > Audio Output... (the standalone app only, task-191).
     AudioOutput,
-    /// Options > Master... (best-of-three P0-7/P0-8): the Master Rack's window
-    /// — the bitcrusher and the peak meters.
+    /// Master Rack > Abrir painel Master Rack... (best-of-three P0-7/P0-8):
+    /// the Master Rack's window — the rack, the bitcrusher and the peak meters.
     Master,
+    /// Master Rack > Presets do rack: the factory preset at this index in
+    /// `orb_engine::master_rack::factory_presets()`, applied rack + bus
+    /// together, as the window's own preset selector does.
+    MasterRackPreset(usize),
+    /// Master Rack > Presets nossos (estilo): our genre preset at this
+    /// index in `MasterBusSettings::PRESETS`, listed before his rack presets
+    /// (Elton, 16/12/2026: ours first).
+    MasterGenrePreset(usize),
+    /// Live PA > Abrir Live PA (never in a plugin's editor): the sibling
+    /// `live` binary natively; on the web `menu_bar` opens `live/` instead
+    /// (`command` has no context to open a URL with).
+    OpenLivePa,
     /// Options > Sync to MIDI Clock (the standalone app only, task-184): the engine follows an
     /// external MIDI Clock; the tempo knob locks and the Sync LED lights while on.
     ToggleMidiSync,
@@ -1651,13 +1667,19 @@ impl App {
     /// the song as saved is rendered by `orb render`'s code (`orb_cli::render`), so the file is
     /// the one `orb render` writes for the saved song.
     pub fn export_to(&mut self, path: &Path) {
+        self.export_to_format(path, None);
+    }
+
+    /// [`App::export_to`] with the Export browser's chosen format, which the path alone
+    /// cannot tell for the 24-bit WAV (the same `.wav` extension as the 16-bit one).
+    pub fn export_to_format(&mut self, path: &Path, chosen: Option<ExportFormat>) {
         #[cfg(not(target_arch = "wasm32"))]
-        self.action(|s| s.export_to_inner(path));
+        self.action(|s| s.export_to_inner(path, chosen));
         #[cfg(target_arch = "wasm32")]
         {
             let name = path.file_name().unwrap_or_default().to_string_lossy();
             let target = crate::web::SaveTarget::download(&name);
-            self.action(|s| s.export_to_inner(path, target));
+            self.action(|s| s.export_to_inner(path, target, chosen));
         }
     }
 
@@ -1665,12 +1687,24 @@ impl App {
         &mut self,
         path: &Path,
         #[cfg(target_arch = "wasm32")] target: crate::web::SaveTarget,
+        chosen: Option<ExportFormat>,
     ) {
-        let Some(format) = ExportFormat::of_path(path).map(|f| match f {
-            ExportFormat::Wav => Format::Wav,
-            ExportFormat::Flac => Format::Flac,
-            ExportFormat::Ogg => Format::Ogg,
-        }) else {
+        // the browser's choice wins when it fits the path's extension (wav 24-bit);
+        // otherwise the extension decides, as before
+        let chosen = chosen.filter(|f| {
+            path.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case(f.extension()))
+        });
+        let Some(format) = chosen
+            .or_else(|| ExportFormat::of_path(path))
+            .map(|f| match f {
+                ExportFormat::Wav => Format::Wav,
+                ExportFormat::Wav24 => Format::Wav24,
+                ExportFormat::Flac => Format::Flac,
+                ExportFormat::Ogg => Format::Ogg,
+            })
+        else {
             self.fail(format!(
                 "{}: a extensão da exportação precisa ser .wav, .flac ou .ogg",
                 path.display()
@@ -1901,7 +1935,7 @@ impl App {
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn web_export_to(&mut self, target: crate::web::SaveTarget) {
         let path = Path::new(crate::web::SONGS_DIR).join(target.file_name());
-        self.action(|s| s.export_to_inner(&path, target));
+        self.action(|s| s.export_to_inner(&path, target, None));
     }
 
     /// The browser's save picker was closed without a choice.
@@ -2463,6 +2497,83 @@ impl App {
 
     // ---- commands -----------------------------------------------------------------------
 
+    /// Live PA > Abrir Live PA: natively the Live PA binary beside this
+    /// executable (`live`, `live.exe`, `Live PA`, `Live PA.exe` — the first
+    /// that is there) is spawned detached; on macOS the separate
+    /// `Live PA.app` bundle `package-dmg.sh` ships beside the main app is
+    /// tried too (`../../Live PA.app/Contents/MacOS/live` and, from the
+    /// executable's `Contents/MacOS` folder, `../../../Live PA.app/...`).
+    /// A missing binary or a failed spawn is the error banner, never
+    /// silence. On the web this is not
+    /// reached from the menu (`menu_bar` opens `live/` with its context);
+    /// any other caller gets the banner saying where it lives.
+    fn open_live_pa(&mut self) {
+        let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.fail(if pt {
+                "O Live PA da web fica em live/, ao lado desta página."
+            } else {
+                "The web Live PA lives at live/, beside this page."
+            });
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let dir = std::env::current_exe()
+                .ok()
+                .and_then(|exe| exe.parent().map(Path::to_path_buf));
+            // macOS: `package-dmg.sh` ships Live PA as its own bundle beside
+            // the main app, so also look inside that sibling bundle. The
+            // executable sits in `<main>.app/Contents/MacOS`, making the
+            // sibling `../../../Live PA.app/...` from its folder;
+            // `../../Live PA.app/...` is tried as well.
+            let bundle: &[&str] = if cfg!(target_os = "macos") {
+                &[
+                    "../../../Live PA.app/Contents/MacOS/live",
+                    "../../Live PA.app/Contents/MacOS/live",
+                ]
+            } else {
+                &[]
+            };
+            let found = dir.as_ref().and_then(|dir| {
+                ["live", "live.exe", "Live PA", "Live PA.exe"]
+                    .iter()
+                    .copied()
+                    .chain(bundle.iter().copied())
+                    .map(|name| dir.join(name))
+                    .find(|path| path.is_file())
+            });
+            match found {
+                Some(path) => match std::process::Command::new(&path).spawn() {
+                    Ok(_) => {
+                        self.status = Some(if pt {
+                            "Live PA aberto.".into()
+                        } else {
+                            "Live PA opened.".into()
+                        });
+                    }
+                    Err(e) => self.fail(if pt {
+                        format!("Não consegui abrir o Live PA ({}): {e}", path.display())
+                    } else {
+                        format!("Could not open Live PA ({}): {e}", path.display())
+                    }),
+                },
+                None => self.fail(match (&dir, pt) {
+                    (Some(dir), true) => format!(
+                        "Não achei o Live PA (live) ao lado do Reborn 338 em {}.",
+                        dir.display()
+                    ),
+                    (Some(dir), false) => format!(
+                        "Live PA (live) not found beside Reborn 338 in {}.",
+                        dir.display()
+                    ),
+                    (None, true) => "Não achei o Live PA (live) ao lado do Reborn 338.".into(),
+                    (None, false) => "Live PA (live) not found beside Reborn 338.".into(),
+                }),
+            }
+        }
+    }
+
     /// Runs a menu command.
     pub fn command(&mut self, cmd: Cmd) {
         // a mod of the web's picked folder is read from the computer first (task-172)
@@ -2484,6 +2595,7 @@ impl App {
                     | Cmd::ExportStandardRbs
                     | Cmd::KeyHelp
                     | Cmd::AudioOutput
+                    | Cmd::OpenLivePa
                     | Cmd::SetKeyMode(_)
             )
         {
@@ -2549,6 +2661,42 @@ impl App {
             Cmd::Info => self.show_info(),
             Cmd::KeyHelp => self.show_key_help(),
             Cmd::Master => self.show_master(),
+            Cmd::MasterRackPreset(i) => {
+                if let Some(preset) = orb_engine::master_rack::factory_presets()
+                    .into_iter()
+                    .nth(i)
+                {
+                    let name = preset.name;
+                    self.master_rack = preset.rack;
+                    self.master_bus = preset.bus;
+                    self.master_preset_name.clear();
+                    self.doc.modified = true;
+                    self.studio_start();
+                    let pt =
+                        crate::locale::device_language() == crate::locale::Language::Portuguese;
+                    self.status = Some(if pt {
+                        format!("Preset do Master Rack aplicado: {name}")
+                    } else {
+                        format!("Master Rack preset applied: {name}")
+                    });
+                }
+            }
+            Cmd::MasterGenrePreset(i) => {
+                if let Some(preset) = orb_engine::mastering::MasterBusSettings::PRESETS.get(i) {
+                    self.master_bus = orb_engine::mastering::MasterBusSettings::preset(*preset);
+                    self.master_preset_name.clear();
+                    self.doc.modified = true;
+                    self.studio_start();
+                    let pt =
+                        crate::locale::device_language() == crate::locale::Language::Portuguese;
+                    self.status = Some(if pt {
+                        format!("Preset nosso aplicado: {}", preset.name())
+                    } else {
+                        format!("Our preset applied: {}", preset.name())
+                    });
+                }
+            }
+            Cmd::OpenLivePa => self.open_live_pa(),
             #[cfg(not(target_arch = "wasm32"))]
             Cmd::AudioOutput => self.show_audio(),
             #[cfg(target_arch = "wasm32")]
@@ -3223,6 +3371,12 @@ impl App {
 
     /// What a browser chose, by its mode (not an open: `open_song`).
     pub fn chosen(&mut self, mode: Mode, path: PathBuf) {
+        self.chosen_with_format(mode, path, None);
+    }
+
+    /// [`App::chosen`] with the browser's export format (the 24-bit WAV shares the
+    /// `.wav` extension, so the path alone cannot carry it).
+    pub fn chosen_with_format(&mut self, mode: Mode, path: PathBuf, format: Option<ExportFormat>) {
         match mode {
             #[cfg(not(target_arch = "wasm32"))]
             Mode::OpenSong => self.open_song(&path),
@@ -3231,7 +3385,7 @@ impl App {
             #[cfg(target_arch = "wasm32")]
             Mode::OpenSong => self.web_open_song(&path),
             Mode::SaveSong => self.save_to(&path),
-            Mode::Export => self.export_to(&path),
+            Mode::Export => self.export_to_format(&path, format),
             Mode::ExportMidi => self.export_midi_to(&path),
             Mode::ExportStandardRbs => self.export_standard_rbs_to(&path),
             Mode::ChooseMod => self.choose_mod(path),
@@ -3505,6 +3659,12 @@ impl App {
                 ui.ctx()
                     .send_viewport_cmd(egui::ViewportCommand::RequestPaste);
             }
+            // the web's Live PA is the `live/` page beside this one: only
+            // here is there a context to open it with (`command` has none)
+            #[cfg(target_arch = "wasm32")]
+            Some(Cmd::OpenLivePa) => {
+                ui.ctx().open_url(egui::OpenUrl::new_tab("live/"));
+            }
             Some(c) => {
                 self.command(c);
                 // the panel shows the change in the next frame, also with no audio stream
@@ -3574,12 +3734,14 @@ impl App {
         });
     }
 
-    /// The menus of the bar: File, Edit, View, Mods, Options and Help; what is chosen goes to `cmd`
+    /// The menus of the bar: File, Edit, View, Mods, Options, Master Rack, Live PA (not in a
+    /// plugin) and Help; what is chosen goes to `cmd`
     /// (Edit > Paste Pattern as [`Cmd::PastePattern`], which `menu_bar` turns into a paste of
     /// the system clipboard in the standalone app). A plugin's File menu has New, Open and Info
     /// only (task-201); its Edit menu is the standalone's without shortcut texts (task-274).
     fn menu_items(&mut self, ui: &mut Ui, cmd: &mut Option<Cmd>) {
         let plugin = self.is_plugin();
+        let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
         let has_routing = self.has_routing();
         // a plugin's editor has no keyboard shortcuts (task-201): no shortcut texts
         let key = |s| (!plugin).then_some(s);
@@ -3945,19 +4107,8 @@ impl App {
             // the keyboard modes: none in a plugin's editor (task-201); the plugin's mode is the
             // panel's selector only (task-231), not a menu item. Nor is Audio Output: a
             // plugin's audio is the host's (task-191). The plugin has its Output Routing
-            // instead (task-300) — and the Master window too: its master is the plugin's
-            // output (best-of-three P0-7/P0-8)
+            // instead (task-300). The Master Rack has its own menu in the bar.
             if plugin {
-                if item(
-                    ui,
-                    match crate::locale::device_language() {
-                        crate::locale::Language::Portuguese => "Masterização (Master)...",
-                        crate::locale::Language::English => "Mastering (Master)...",
-                    },
-                    None,
-                ) {
-                    *cmd = Some(Cmd::Master);
-                }
                 if let Some(settings) = self.embed().and_then(|e| e.live_midi()) {
                     let learn = self.embed().and_then(|e| e.learn_status());
                     ui.separator();
@@ -3982,19 +4133,6 @@ impl App {
             // the web page plays through the browser's default output: nothing to choose
             if !cfg!(target_arch = "wasm32") && item(ui, "Audio Output...", None) {
                 *cmd = Some(Cmd::AudioOutput);
-            }
-            // the Master Rack's window: the bitcrusher and the peak meters (best-of-three
-            // P0-7/P0-8). Every app has it, the plugin's editor too: its master is the
-            // plugin's output.
-            if item(
-                ui,
-                match crate::locale::device_language() {
-                    crate::locale::Language::Portuguese => "Masterização (Master)...",
-                    crate::locale::Language::English => "Mastering (Master)...",
-                },
-                None,
-            ) {
-                *cmd = Some(Cmd::Master);
             }
             // MIDI (the standalone app only, task-188/184): three live toggles. The port and
             // channel are set in the settings file's [midi] table (or aconnect for virtual ports).
@@ -4046,6 +4184,71 @@ impl App {
                 ui.close();
             }
         });
+        // The Master Rack in the bar itself (deenbee's layout; Elton,
+        // 16/12/2026): buried in Options as "Masterização" he never saw it.
+        // Every app has it, the plugin's editor too: its master is the
+        // plugin's output (best-of-three P0-7/P0-8).
+        ui.menu_button("Master Rack", |ui| {
+            if item(
+                ui,
+                if pt {
+                    "Abrir painel Master Rack..."
+                } else {
+                    "Open Master Rack panel..."
+                },
+                None,
+            ) {
+                *cmd = Some(Cmd::Master);
+            }
+            ui.separator();
+            // Ours first (Elton, 16/12/2026): the genre presets, then his
+            // rack character presets crossed with the famous suites.
+            let ours = egui::containers::menu::SubMenuButton::new(if pt {
+                "Presets nossos (estilo)"
+            } else {
+                "Our presets (genre)"
+            });
+            ours.ui(ui, |ui| {
+                for (i, preset) in orb_engine::mastering::MasterBusSettings::PRESETS
+                    .iter()
+                    .enumerate()
+                {
+                    if ui.selectable_label(false, preset.name()).clicked() {
+                        *cmd = Some(Cmd::MasterGenrePreset(i));
+                        ui.close();
+                    }
+                }
+            });
+            let b = egui::containers::menu::SubMenuButton::new(if pt {
+                "Presets do rack (Danubio + famosos)"
+            } else {
+                "Rack presets (Danubio + famous)"
+            });
+            b.ui(ui, |ui| {
+                for (i, preset) in orb_engine::master_rack::factory_presets()
+                    .iter()
+                    .enumerate()
+                {
+                    if ui
+                        .selectable_label(false, preset.name)
+                        .on_hover_text(preset.description)
+                        .clicked()
+                    {
+                        *cmd = Some(Cmd::MasterRackPreset(i));
+                        ui.close();
+                    }
+                }
+            });
+        });
+        // Live PA inside the Reborn (Elton, 16/12/2026), never in a
+        // plugin's editor: the sibling `live` binary, or `live/` on the web.
+        if !plugin {
+            ui.menu_button("Live PA", |ui| {
+                if item(ui, if pt { "Abrir Live PA" } else { "Open Live PA" }, None) {
+                    *cmd = Some(Cmd::OpenLivePa);
+                }
+            });
+        }
         // Last in the bar. An item is one line of `HELP_ITEMS`.
         ui.menu_button("Help", |ui| {
             // the plugin's guide (task-221); the standalone's menu is unchanged

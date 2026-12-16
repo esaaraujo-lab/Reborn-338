@@ -952,6 +952,64 @@ fn export_of_silence_is_zero() {
     assert_eq!(e.frame.state.master, 0.0);
 }
 
+/// The 24-bit export's render is `f32` all the way: a constant source through the
+/// Master Rack at -24 dB trim sits below one int16 step, so the int16 export is
+/// silence, while the `f32` export carries it and its 24-bit WAV has nonzero low
+/// bytes. And `to_i16` of the `f32` export is the int16 export sample for sample
+/// (loud engine too), so the 16-bit path is unchanged.
+#[test]
+fn export_f32_keeps_sub_16_bit_rack_signal() {
+    let quiet = || {
+        let mut d = Devices::placeholders();
+        d.channels[3] = Box::new(Const(0.0003));
+        let mut e = Engine::new(tables(), d);
+        for ch in &mut e.frame.state.channels {
+            ch.gain_l = ch.target_l;
+            ch.gain_r = ch.target_r;
+        }
+        let mut rack = crate::master_rack::MasterRackSettings {
+            enabled: true,
+            trim_db: -24.0,
+            ..Default::default()
+        };
+        rack.sub_clean.enabled = false;
+        rack.eq.enabled = false;
+        rack.stereo.enabled = false;
+        rack.vinyl.enabled = false;
+        e.frame.set_master_rack(rack);
+        e
+    };
+    let r = ExportRange {
+        tempo: 120_000,
+        loop_start: 0,
+        loop_end: 768,
+    };
+    let s16 = export::export(&mut quiet(), r, 160);
+    let s32 = export::export_f32(&mut quiet(), r, 160);
+    assert_eq!(s32.len(), s16.len());
+    assert!(
+        s16.iter().all(|&x| x == 0),
+        "the rack signal is not sub-16-bit: peak {}",
+        s16.iter().map(|x| x.unsigned_abs()).max().unwrap_or(0)
+    );
+    assert!(
+        s32.iter().any(|&x| x != 0.0 && x.abs() < 1.0 / 32768.0),
+        "no sub-16-bit f32 sample: peak {}",
+        s32.iter().fold(0.0f32, |m, x| m.max(x.abs()))
+    );
+    let wav24 = export::wav_bytes24(&s32);
+    assert!(
+        wav24[44..].iter().step_by(3).any(|&low| low != 0),
+        "every 24-bit low byte is zero"
+    );
+    // the f32 render is the int16 render before its conversion, loud or quiet
+    for (mut a, mut b) in [(quiet(), quiet()), (loud_engine(), loud_engine())] {
+        let i16s = export::export(&mut a, r, 160);
+        let f32s = export::export_f32(&mut b, r, 160);
+        assert_eq!(f32s.iter().map(|&x| to_i16(x)).collect::<Vec<_>>(), i16s);
+    }
+}
+
 #[test]
 fn the_live_message_entry_points() {
     let mut e = Engine::new(tables(), Devices::implemented(None));
