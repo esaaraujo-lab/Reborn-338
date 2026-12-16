@@ -171,7 +171,10 @@ jobs:
     # macOS .tar.gz packages are unchanged.
     name: dmg (universal)
     needs: [prepare, package]
-    runs-on: macos-15
+    # macos-15 (arm64) queue starved this job past the 15-minute queue
+    # cancellation repeatedly on 2026-12-16; the Intel pool serves and
+    # lipo/codesign/hdiutil handle both slices there.
+    runs-on: macos-15-intel
     env:
       SOURCE_DATE_EPOCH: ${{ needs.prepare.outputs.source_date_epoch }}
       ORB_BUILD_BRANCH: ${{ needs.prepare.outputs.build_branch }}
