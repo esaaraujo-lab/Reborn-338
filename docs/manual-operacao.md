@@ -131,8 +131,8 @@ Standard com aviso; trocar kit nunca deforma patterns, mix e efeitos.
 O seletor de kit do 808/909 tem faixa própria acima da placa da máquina
 (KIT 808/KIT 909, nome largo), alinhada à largura da placa da máquina, sem
 cobrir knobs nem labels; o rótulo KIT 808/KIT 909 é gravado a laser na
-madeira da faixa, em maiúsculas cursivas. A faixa é de madeira com veio e
-bisel no tom da borda (muda a madeira, ela acompanha), também no
+madeira da faixa, em maiúsculas cursivas. A faixa usa a mesma madeira da borda do rack — a própria arte da
+borda, sem veio novo (muda a madeira, ela acompanha), também no
 acabamento padrão. As placas de Pattern e Mixer se estendem pela
 faixa na mesma placa/cor de Pattern e Mixer (acompanha o tema), e Pattern,
 MIX e efeitos descem alinhados com a máquina
