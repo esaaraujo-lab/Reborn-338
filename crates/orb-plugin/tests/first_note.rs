@@ -128,7 +128,12 @@ fn three(
     [0, S, 2 * S].map(|at| {
         let p = match song {
             Some(s) => with_song(s),
-            None => OrbParams::new(),
+            None => {
+                let p = OrbParams::new();
+                p.set_dw303(false).unwrap();
+                p.set_dw303(false).unwrap();
+                p
+            }
         };
         p.set_mode(mode);
         let mut core = activate(&p, rate);
@@ -266,6 +271,7 @@ fn a_note_at_an_unaligned_realtime_start_sounds_whole() {
     for rate in [44_100, 48_000] {
         // the hit in an activation that starts with it: block-aligned, nothing early
         let p = OrbParams::new();
+        p.set_dw303(false).unwrap();
         p.set_mode(Mode::Note);
         let mut core = activate(&p, rate);
         let latency = core.latency() as usize;
@@ -274,6 +280,7 @@ fn a_note_at_an_unaligned_realtime_start_sounds_whole() {
         assert!(full > 0.1, "rate {rate}: {full}");
         for warm in [1_000, 7_777, 20_000, 20_001, 20_480] {
             let p = OrbParams::new();
+            p.set_dw303(false).unwrap();
             p.set_mode(Mode::Note);
             let mut core = activate(&p, rate);
             let out = host(&p, &mut core, rate, warm, LEN, &[(0, note_on(3, 36))]);

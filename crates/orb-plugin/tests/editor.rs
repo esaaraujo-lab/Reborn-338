@@ -1142,15 +1142,15 @@ fn the_panel_is_letterboxed_in_a_window_of_any_shape() {
     let m = MARGIN_X;
     for (w, h, dx, dy, scale) in [
         // wide: the height decides, bands left and right
-        (1100.0, 762.0, (1100.0 - PANEL_W) / 2.0, 0.0, 1.0),
+        (1100.0, 798.0, (1100.0 - PANEL_W) / 2.0, 0.0, 1.0),
         // REAPER's own size after a right-edge drag
-        (721.0, 762.0, (721.0 - PANEL_W) / 2.0, 0.0, 1.0),
+        (721.0, 798.0, (721.0 - PANEL_W) / 2.0, 0.0, 1.0),
         // tall: the width decides, bands above and below
         (656.0, 800.0, m, (800.0 - MENU_H - PANEL_H) / 2.0, 1.0),
         // larger and wide: scale 2 by the height
         (
             1600.0,
-            1480.0 + MENU_H,
+            1552.0 + MENU_H,
             (1600.0 - 2.0 * PANEL_W) / 2.0,
             0.0,
             2.0,
