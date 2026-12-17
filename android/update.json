@@ -1,6 +1,6 @@
 {
- "versionCode": 26,
- "versionName": "2.0.21",
+ "versionCode": 27,
+ "versionName": "2.0.22",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Kits 808/909: toque de dedo que desliza poucos pixels nas setas/nome/V agora conta (press+move+release no mesmo frame era perdido). / 808/909 kits: a finger tap that slides a few pixels on the arrows/name/list now counts."
+ "notes": "Kits 808/909: a escolha agora aplica de verdade (o evento era descartado no caminho ao player; nome mudava, som não). / 808/909 kits: the choice now really applies (the event was dropped on its way to the player; name changed, sound did not)."
 }

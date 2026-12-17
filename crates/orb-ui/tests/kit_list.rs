@@ -198,3 +198,29 @@ fn a_finger_tap_that_moves_still_steps_the_808_kit() {
     );
     assert!(h.app.status.is_some(), "and leave visible feedback");
 }
+
+/// Elton, 17/12 (APK 2.0.21): name changed, sound did not. The tap
+/// frame is the only frame (stopped, batched press+release): the
+/// choice must apply in that same frame — no extra frame may be
+/// needed for the status/download to start.
+#[test]
+fn a_batched_808_tap_applies_in_the_same_frame() {
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    let before = h.app.panel.drum_kit[0].clone();
+    let pos = h.center("tr808.kit_next");
+    let moved = pos + Vec2::new(18.0, 10.0);
+    h.frame(vec![
+        Event::PointerMoved(pos),
+        Harness::button(pos, true),
+        Event::PointerMoved(moved),
+        Harness::button(moved, false),
+    ]);
+    // no h.frame(vec![]) here: the phone draws nothing more stopped
+    assert_ne!(h.app.panel.drum_kit[0], before, "the arrow must step");
+    assert!(
+        h.app.status.is_some(),
+        "the choice must apply (status/download) in the tap frame itself"
+    );
+}
