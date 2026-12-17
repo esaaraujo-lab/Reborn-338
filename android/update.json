@@ -1,6 +1,6 @@
 {
- "versionCode": 27,
- "versionName": "2.0.22",
+ "versionCode": 28,
+ "versionName": "2.0.23",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Kits 808/909: a escolha agora aplica de verdade (o evento era descartado no caminho ao player; nome mudava, som não). / 808/909 kits: the choice now really applies (the event was dropped on its way to the player; name changed, sound did not)."
+ "notes": "Lista de kits: rolar com o dedo e soltar mantem a lista aberta na pagina rolada, sem escolher nem fechar; toque numa linha escolhe. / Kit list: scrolling with a finger and lifting it keeps the list open at the scrolled page, choosing nothing; a tap on a row chooses."
 }

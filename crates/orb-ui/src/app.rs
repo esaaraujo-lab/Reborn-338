@@ -1268,6 +1268,10 @@ impl App {
             egui::Id::unique(if focus { "focus_pan" } else { "panel_pan" }),
             egui::Sense::click_and_drag(),
         );
+        // with a kit list open, a finger drag on it scrolls the list:
+        // the rack must not pan along under it (Elton, 17/12 09:23)
+        let kit_list_open =
+            self.panel.drum_kit_list.is_some() || self.panel.sampler_kit_list;
         let (touch, any_touches) = ui.input(|i| (i.multi_touch(), i.any_touches()));
         self.pinching = touch.is_some() || (self.pinching && any_touches);
         let old = zoom.unwrap_or(cover);
@@ -1279,7 +1283,7 @@ impl App {
         if let Some(t) = &touch {
             times = (old * t.zoom_delta).clamp(1.0, zoom_max);
             anchor = Some(t.center_pos);
-        } else if allow_double && bg.double_clicked() {
+        } else if allow_double && !kit_list_open && bg.double_clicked() {
             times = if old > cover * 0.99 { 1.0 } else { cover };
             anchor = bg.interact_pointer_pos();
         }
@@ -1297,7 +1301,7 @@ impl App {
         }
         if let Some(t) = &touch {
             *pan -= t.translation_delta / scale;
-        } else if bg.dragged() && !self.pinching {
+        } else if bg.dragged() && !self.pinching && !kit_list_open {
             *pan -= bg.drag_delta() / scale;
         }
         *pan = pan.clamp(Vec2::ZERO, (size - avail.size() / scale).max(Vec2::ZERO));
