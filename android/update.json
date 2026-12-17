@@ -1,6 +1,6 @@
 {
- "versionCode": 25,
- "versionName": "2.0.20",
+ "versionCode": 26,
+ "versionName": "2.0.21",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Kits 808/909: setas/nome/V centrados e visíveis em pé, alvo maior, LCD com … e status que não some ao soltar o dedo. / 808/909 kits: arrows/name/list centered and visible in portrait, bigger touch target, LCD … while loading, status survives the tap."
+ "notes": "Kits 808/909: toque de dedo que desliza poucos pixels nas setas/nome/V agora conta (press+move+release no mesmo frame era perdido). / 808/909 kits: a finger tap that slides a few pixels on the arrows/name/list now counts."
 }

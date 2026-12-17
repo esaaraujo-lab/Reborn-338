@@ -171,3 +171,30 @@ fn the_808_arrow_gives_visible_feedback() {
     );
     assert!(h.app.status_rect().is_some(), "the status pill must be drawn");
 }
+
+/// Elton, 16/12 23:55 (APK 2.0.20): arrow tap on the phone still did
+/// nothing, no feedback. A real finger tap moves a few pixels and
+/// Android can batch press+move+release into one frame: egui then
+/// calls it a drag, `clicked()` never fires and the button is no
+/// longer down, so `first_press` lost the press entirely.
+#[test]
+fn a_finger_tap_that_moves_still_steps_the_808_kit() {
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    let before = h.app.panel.drum_kit[0].clone();
+    let pos = h.center("tr808.kit_next");
+    let moved = pos + Vec2::new(18.0, 10.0);
+    h.frame(vec![
+        Event::PointerMoved(pos),
+        Harness::button(pos, true),
+        Event::PointerMoved(moved),
+        Harness::button(moved, false),
+    ]);
+    h.frame(vec![]);
+    assert_ne!(
+        h.app.panel.drum_kit[0], before,
+        "a finger tap that moves must still step the kit"
+    );
+    assert!(h.app.status.is_some(), "and leave visible feedback");
+}
