@@ -135,6 +135,10 @@ fn kit_rows_click(
             } else {
                 panel.choose_sampler_kit(&name);
             }
+            // the choice is an event the next frame consumes: ask for
+            // that frame, or a stopped rack on Android may not redraw
+            // and the kit never starts loading
+            ui.ctx().request_repaint();
             return true;
         }
     }
@@ -164,6 +168,10 @@ fn kit_rows_click(
                 } else {
                     panel.choose_sampler_kit(&name);
                 }
+                // the choice is an event the next frame consumes: ask for
+                // that frame, or a stopped rack on Android may not redraw
+                // and the kit never starts loading
+                ui.ctx().request_repaint();
                 return true;
             }
         }
