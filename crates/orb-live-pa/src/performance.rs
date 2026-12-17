@@ -31,6 +31,10 @@ use orb_player::live_mix::LiveMix;
 #[cfg(not(target_arch = "wasm32"))]
 use orb_player::output::LiveSlot;
 use orb_player::{Command, Snapshot};
+
+/// One instance's boxed transport (the Live PA pair).
+#[cfg(target_arch = "wasm32")]
+type BoxedTransport = Box<dyn orb_player::remote::Transport>;
 use orb_ui::app::{View, flush_part_textures};
 use orb_ui::embed::Lit;
 use orb_ui::link::Link;
@@ -280,13 +284,7 @@ impl PerfAudio {
     pub fn rebuilt_transports(
         &mut self,
         mix: &LiveMix,
-    ) -> Result<
-        (
-            Box<dyn orb_player::remote::Transport>,
-            Box<dyn orb_player::remote::Transport>,
-        ),
-        String,
-    > {
+    ) -> Result<(BoxedTransport, BoxedTransport), String> {
         let o = self
             .output
             .as_mut()

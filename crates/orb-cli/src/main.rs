@@ -766,6 +766,7 @@ fn write_standard(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render(
     input: &Path,
     output: &Path,
