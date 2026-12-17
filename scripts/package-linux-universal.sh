@@ -29,6 +29,9 @@ case ${arm64##*/} in *-aarch64.AppImage) ;; *) echo "not the aarch64 AppImage: $
 version=$(basename "$x64" | sed -E 's/^OpenRB-338-([0-9]{4}\.[0-9]{4}\.[0-9]{4})-x86_64\.AppImage$/\1/')
 [ -n "$version" ] && [ "$version" != "$(basename "$x64")" ] || {
     echo "cannot read the version of $x64" >&2; exit 2; }
+arm_version=$(basename "$arm64" | sed -E 's/^OpenRB-338-([0-9]{4}\.[0-9]{4}\.[0-9]{4})-aarch64\.AppImage$/\1/')
+[ "$arm_version" = "$version" ] || {
+    echo "AppImage versions differ: x86_64 $version, aarch64 $arm_version" >&2; exit 2; }
 
 dist=${DIST:-$root/dist}
 out=$dist/universal-linux/OpenRB-338-$version-universal-linux.sh
@@ -60,8 +63,12 @@ app="\$dir/app-\$arch.AppImage"
 if [ ! -x "\$app" ]; then
     mkdir -p "\$dir"
     line=\$(awk '/^__PAYLOAD__\$/ { print NR + 1; exit }' "\$0")
-    tail -n +"\$line" "\$0" | tar -xzf - -C "\$dir" "app-\$arch.AppImage"
-    chmod +x "\$app"
+    tmp="\$dir/.app-\$arch.AppImage.tmp.\$\$"
+    trap 'rm -f "\$tmp"' EXIT INT TERM
+    tail -n +"\$line" "\$0" | tar -xzOf - "app-\$arch.AppImage" > "\$tmp"
+    chmod +x "\$tmp"
+    mv "\$tmp" "\$app"
+    trap - EXIT INT TERM
 fi
 if [ -n "\${ORB_UNIVERSAL_EXTRACT_ONLY:-}" ]; then
     echo "\$app"

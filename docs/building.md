@@ -857,7 +857,7 @@ git push origin v2026.1028.1930
      separate apk-latest home -- the native APK is not a tag-release asset: its signing
      key and build live in the APK front), then the grouped commit list;
   4. creates a draft release with `gh release create --draft --verify-tag`, titled
-     `OpenRB-338 <version>`, with the 13 files, `SHA256SUMS.txt` and `desktop-update.json` attached (15 assets).
+     `OpenRB-338 <version>`, with the 11 files, `SHA256SUMS.txt` and `desktop-update.json` attached (13 assets).
 - It never publishes. The release is a draft that only the user can see: read the body and the
   assets on the Releases page, then press "Publish release" (or `gh release edit TAG --draft=false`).
   Nothing is signed (Gatekeeper and SmartScreen: "What the system shows for an unsigned
@@ -1211,7 +1211,9 @@ With `SOURCE_DATE_EPOCH=1793215800` (version `2026.1028.1930`):
 
 One file per architecture, `OpenRB-338-<YYYY.MMDD.HHMM>-x86_64.AppImage` and `-aarch64.AppImage`
 (the version is the build time, `scripts/version.sh`), that runs on most distributions without
-installing: `chmod +x` it and run it. Not signed (decided 2026-10-28). The `.tar.gz` of task-108
+installing: `chmod +x` it and run it. Releases ship the one universal
+`OpenRB-338-<version>-universal-linux.sh` carrying both AppImages instead
+(`scripts/package-linux-universal.sh`); the per-architecture AppImages stay workflow artifacts. Not signed (decided 2026-10-28). The `.tar.gz` of task-108
 stays as the plain form.
 
 **Build.** `scripts/package-appimage.sh <target>` takes `dist/<target>/bin/` (the `dist`-profile
@@ -1549,7 +1551,7 @@ to delete it by hand: `/Library/Audio/Plug-Ins/CLAP` or `~/Library/Audio/Plug-In
 **The macOS pkg is gone.** The `.pkg` installer (task-238) was removed on 2026-12-08
 (Elton: deprecated and buggy): `scripts/package-pkg.sh`, `scripts/pkg/preinstall` and
 `scripts/test-pkg-scripts.sh` are deleted, `release.yml` no longer builds or uploads it,
-and `release-assets.sh` expects 13 files (one universal `.dmg`). The `.dmg` is now the macOS installer: standalone
+and `release-assets.sh` expects 11 files (universal `.dmg`, universal Windows setup, universal Linux `.sh`). The `.dmg` is now the macOS installer: standalone
 and the five plugins in the same image (the `VST3/` folder), so the plugins also come in the
 release archives (`plugins/` in every `.tar.gz`/`.zip`); install them by copying the bundle
 (above). The design and the 2026-11-17 verification of the removed installer stay in

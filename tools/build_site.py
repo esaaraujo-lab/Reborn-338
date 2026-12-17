@@ -69,14 +69,26 @@ def assets(version):
                              f"macOS, {MAC_LABEL[arch]}",
                              "standalone and plugins, .dmg",
                              f"OpenRB-338-{v}-{MAC[arch]}.dmg"))
-    for arch in ("x64", "arm64"):
-        out.append(asset(f"windows-{arch}-setup", "windows", arch, ["app", "plugin"],
-                         f"Windows, {ARCH_LABEL[arch]}", "standalone and plugins, .exe",
-                         f"OpenRB-338-{v}-{arch}-setup.exe"))
-    for arch in ("x64", "arm64"):
-        out.append(asset(f"linux-{arch}-appimage", "linux", arch, ["app"],
-                         f"Linux, {ARCH_LABEL[arch]}", "standalone, AppImage",
-                         f"OpenRB-338-{v}-{LINUX_APPIMAGE[arch]}.AppImage"))
+    # one universal Windows setup and one universal Linux file after 2026.1217.1423
+    # (the last release with per-arch setup/AppImage); older releases keep those names
+    if v > "2026.1217.1423":
+        out.append(asset("windows-universal-setup", "windows", "universal", ["app", "plugin"],
+                         "Windows, x64 and ARM64 (universal)",
+                         "standalone and plugins, .exe",
+                         f"OpenRB-338-{v}-universal-setup.exe"))
+        out.append(asset("linux-universal", "linux", "universal", ["app"],
+                         "Linux, x64 and ARM64 (universal)",
+                         "standalone, universal .sh (both AppImages)",
+                         f"OpenRB-338-{v}-universal-linux.sh"))
+    else:
+        for arch in ("x64", "arm64"):
+            out.append(asset(f"windows-{arch}-setup", "windows", arch, ["app", "plugin"],
+                             f"Windows, {ARCH_LABEL[arch]}", "standalone and plugins, .exe",
+                             f"OpenRB-338-{v}-{arch}-setup.exe"))
+        for arch in ("x64", "arm64"):
+            out.append(asset(f"linux-{arch}-appimage", "linux", arch, ["app"],
+                             f"Linux, {ARCH_LABEL[arch]}", "standalone, AppImage",
+                             f"OpenRB-338-{v}-{LINUX_APPIMAGE[arch]}.AppImage"))
     for arch in ("x64", "arm64"):
         out.append(asset(f"linux-{arch}-tar", "linux", arch, ["plugin", "archive"],
                          f"Linux, {ARCH_LABEL[arch]}", "archive, .tar.gz",
@@ -236,11 +248,13 @@ def panels(tag, items):
                                        (f"mac-{arch}-dmg", "Standalone and plugins"),
                                        (f"mac-{arch}-tar", "Standalone")]
         elif os_ == "windows":
-            candidates = lambda arch: [(f"windows-{arch}-setup", "Standalone and plugins"),
+            candidates = lambda arch: [("windows-universal-setup", "Standalone and plugins (universal)"),
+                                       (f"windows-{arch}-setup", "Standalone and plugins"),
                                        (f"windows-{arch}-zip", "Standalone"),
                                        (f"windows-{arch}-tar", "Standalone")]
         else:
-            candidates = lambda arch: [(f"linux-{arch}-appimage", "Standalone"),
+            candidates = lambda arch: [("linux-universal", "Standalone (universal)"),
+                                       (f"linux-{arch}-appimage", "Standalone"),
                                        (f"linux-{arch}-tar", "Standalone")]
         cells = []
         for arch in archs:

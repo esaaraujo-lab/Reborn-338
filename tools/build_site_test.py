@@ -15,15 +15,15 @@ TAG = "v2026.1117.1748"
 
 class Names(unittest.TestCase):
     def test_names_are_the_release_assets(self):
-        # the 13 files of scripts/release-assets.sh (one universal .dmg), read from the script
+        # the 11 files of scripts/release-assets.sh (universal dmg/setup/linux), read from the script
         sh = open(os.path.join(build_site.ROOT, "scripts", "release-assets.sh")).read()
         expected = set()
         for m in re.finditer(r'^\s+"([^"]+)"$', sh, re.M):
             name = m.group(1).replace("$p", "OpenRB-338-$version")
-            expected.add(name.replace("$version", "2026.1216.0000"))
-        ours = {a["name"] for a in build_site.assets("2026.1216.0000") if a["name"] != "SHA256SUMS.txt"}
+            expected.add(name.replace("$version", "2026.1218.0000"))
+        ours = {a["name"] for a in build_site.assets("2026.1218.0000") if a["name"] != "SHA256SUMS.txt"}
         self.assertEqual(ours, expected)
-        self.assertEqual(len(expected), 13)
+        self.assertEqual(len(expected), 11)
 
 
 class Rolling(unittest.TestCase):
