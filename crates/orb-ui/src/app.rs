@@ -3044,6 +3044,12 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         self.studio_drop(ui, &view, layout);
         let pressed = self.panel_input(ui, &view, layout);
+        // Drain what this input just emitted (kit choices above all)
+        // in the same frame: studio_frame ran before panel_input, and
+        // stopped on the phone no further frame is drawn, so a batched
+        // tap's choice sat in panel.events with no status, no download
+        // and no sound change (Elton, 17/12, APK 2.0.21).
+        self.studio_frame();
         let lit = self.note_lights(ui, now);
         if layout.logo.is_some() && self.logo_anim && self.logo_start.is_none() {
             // once per app start, from the first frame the logo is drawn
