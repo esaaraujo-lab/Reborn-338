@@ -339,6 +339,12 @@ pub struct App {
     pub status: Option<String>,
     /// Where the floating status pill was drawn last (tests).
     pub(crate) status_rect: Option<Rect>,
+    /// The status text last drawn and when it first appeared: a
+    /// click dismisses the pill only after a grace period, never
+    /// the release of the very tap that created it (choosing a
+    /// kit set "Carregando…" and lifting the finger erased it in
+    /// the same gesture — "nada aparece", Elton 16/12 22:56).
+    pub(crate) status_seen: Option<(String, f64)>,
     /// The live MIDI output's status line as last put on `status` (a plugin's
     /// editor): it returns under the panel's own messages while the output is on,
     /// and leaves with it when it turns off.
@@ -677,6 +683,7 @@ impl App {
             error_text: None,
             status: None,
             status_rect: None,
+            status_seen: None,
             midi_out_status: None,
             clipboard: crate::clipboard::Clipboard::memory(),
             clip_text: None,
@@ -1474,8 +1481,14 @@ impl App {
     fn status_bar(&mut self, ui: &Ui) {
         let Some(text) = self.status.clone() else {
             self.status_rect = None;
+            self.status_seen = None;
             return;
         };
+        let now = ui.input(|i| i.time);
+        if self.status_seen.as_ref().map(|(t, _)| t) != Some(&text) {
+            self.status_seen = Some((text.clone(), now));
+        }
+        let status_age = now - self.status_seen.as_ref().map_or(now, |(_, t)| *t);
         let avail = ui.ctx().content_rect();
         let max_w = (avail.width() - 24.0).max(80.0);
         // quebra manual por palavras, medida na fonte da pílula
@@ -1529,12 +1542,14 @@ impl App {
         let blocked = self.browser.is_some() || self.asking();
         let clicked = ui.input(|i| i.pointer.any_click().then(|| i.pointer.interact_pos()));
         if !blocked
+            && status_age > 2.5
             && self.export.is_none()
             && let Some(p) = clicked
             && p.is_none_or(|p| ui.ctx().layer_id_at(p).is_none_or(|l| l == ui.layer_id()))
         {
             self.status = None;
             self.status_rect = None;
+            self.status_seen = None;
         }
     }
 
@@ -3048,6 +3063,12 @@ impl App {
             (Some(fade), Some(classic)) => Some((fade.alpha(now), classic.clone())),
             _ => None,
         };
+        // the kit LCDs' "…" while a choice resolves/downloads
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.panel.drum_kit_loading =
+                [self.drum_kit_pending(0), self.drum_kit_pending(1)];
+        }
         {
             let hidden = |c: &crate::skin::Ctl| self.hidden(&c.id) || self.panel.hidden(c);
             let frame = Frame {

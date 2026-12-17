@@ -1,6 +1,6 @@
 {
- "versionCode": 19,
- "versionName": "2.0.14",
+ "versionCode": 25,
+ "versionName": "2.0.20",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Painel Master centrado e inteiro no vertical, sem deslocar/cortar. / Master panel centered and whole in portrait, no displacement or cut."
+ "notes": "Kits 808/909: setas/nome/V centrados e visíveis em pé, alvo maior, LCD com … e status que não some ao soltar o dedo. / 808/909 kits: arrows/name/list centered and visible in portrait, bigger touch target, LCD … while loading, status survives the tap."
 }

@@ -142,7 +142,12 @@ A lista só oferece mods que carregam (recifrados); os mods do ReBirth
 1.x ficam fora da lista de kits (continuam resolvendo para a música que
 os nomeia) e mods de subpasta da pasta de mods listam no fim da fila.
 Tocar no nome do kit ou na faixa de madeira abre a lista, igual ao botão
-V (no celular em pé o V pode ficar fora do corte da tela).
+V. As setas prev/next, o nome e o V ficam centrados na faixa (como no
+Classic), visíveis no celular em pé sem arrastar, com alvo de toque maior
+que o desenho. Ao escolher, o nome muda na hora, o LCD mostra "…" depois
+do nome enquanto o kit resolve/baixa e a pílula de status ("Carregando/
+Baixando kit…", depois "Kit X masterizado/cru" ou o erro no banner) fica
+na tela — soltar o dedo não apaga o aviso.
 Uma variante não
 recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
 mesmo kit de novo tenta de novo (retry se a carga/download falhou).

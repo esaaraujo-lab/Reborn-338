@@ -143,3 +143,31 @@ fn a_quick_tap_in_one_frame_opens_the_kit_list() {
     h.click("ondamoler.kit_list");
     assert!(!h.app.panel.sampler_kit_list);
 }
+
+/// Elton, 16/12 22:56 (APK 2.0.19): choosing an 808/909 kit showed
+/// nothing — the status pill ("Carregando kit…") was dismissed by
+/// the release of the very tap that created it, and in portrait
+/// cover the Modern cluster sat right-aligned with next/list off
+/// the crop (x 566/580 of 624). The cluster is centered now (like
+/// Classic) and the pill survives its own gesture.
+#[test]
+fn the_808_arrow_gives_visible_feedback() {
+    // geometry: the whole Modern cluster inside the portrait crop
+    for id in ["tr808.kit_prev", "tr808.kit_name", "tr808.kit_next", "tr808.kit_list",
+               "tr909.kit_prev", "tr909.kit_name", "tr909.kit_next", "tr909.kit_list"] {
+        let c = layout::controls().into_iter().find(|c| c.id == id).unwrap();
+        assert!(c.x >= 200.0 && c.x + c.w <= 460.0,
+            "{id} at x {}..{}: outside the portrait cover crop", c.x, c.x + c.w);
+    }
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    let before = h.app.panel.drum_kit[0].clone();
+    h.click("tr808.kit_next");
+    assert_ne!(h.app.panel.drum_kit[0], before, "the arrow must step the kit");
+    assert!(
+        h.app.status.is_some(),
+        "the kit choice must leave visible feedback after the tap is released"
+    );
+    assert!(h.app.status_rect().is_some(), "the status pill must be drawn");
+}
