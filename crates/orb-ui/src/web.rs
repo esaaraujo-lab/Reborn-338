@@ -1316,7 +1316,11 @@ impl BackgroundTick for crate::app::App {
             link.sync(&mut self.panel);
         }
         self.web_radio_frame();
-        // a play the radio pressed reaches the engine without a frame
+        // a play the radio pressed reaches the engine without a frame:
+        // sync again so the press event drains now, not next tick
+        if let Some(link) = &mut self.link {
+            link.sync(&mut self.panel);
+        }
         self.note_edits();
         repaint();
     }
