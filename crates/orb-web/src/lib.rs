@@ -9,9 +9,7 @@ use wasm_bindgen::prelude::*;
 /// page).
 #[wasm_bindgen]
 pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: String) -> Result<(), JsValue> {
-    orb_ui::web::start_wrapped(canvas, &worklet_url, |app| {
-        Box::new(orb_host::HostApp::new(app))
-    })
+    orb_ui::web::start_wrapped(canvas, &worklet_url, orb_host::HostApp::new)
     .await
 }
 

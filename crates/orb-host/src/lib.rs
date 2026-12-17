@@ -72,7 +72,23 @@ impl HostApp {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+impl orb_ui::web::BackgroundTick for HostApp {
+    fn background_tick(&mut self) {
+        // the studio's radio keeps advancing in the background; in Live PA
+        // the studio is suspended and its radio waits with it
+        if !self.in_live {
+            orb_ui::web::BackgroundTick::background_tick(&mut self.studio);
+        }
+    }
+}
+
 impl eframe::App for HostApp {
+    #[cfg(target_arch = "wasm32")]
+    fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(&mut *self)
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         if self.in_live {
             // Unsaved studio changes still guard the window close in Live:

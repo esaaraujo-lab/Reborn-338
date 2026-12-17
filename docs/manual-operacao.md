@@ -111,7 +111,7 @@ verificado), licença e crédito — a mesma lista e o mesmo carregamento da
 janela Controladora do standalone. O auto-update desktop acima vale igual
 no Live PA.
 ### Web
-`/web/` com catálogo e rádio. Autosave no navegador (IndexedDB) restaura ao
+`/web/` com catálogo e rádio. O Modo Rádio troca para a próxima música no fim do loop mesmo com a janela do navegador em segundo plano ou inativa (um relógio de 1s dirige a troca sem depender do desenho da tela). Autosave no navegador (IndexedDB) restaura ao
 recarregar; link `?song=`/`?mod=` e rádio vencem a restauração sem apagar o
 trabalho. Arquivo > Salvar no GitHub: repo próprio com token pessoal (só no seu
 navegador) ou contribuição via fork + PR com crédito e moderação.

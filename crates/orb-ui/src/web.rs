@@ -1286,19 +1286,53 @@ pub fn restore_live_audio(mut out: orb_player::web::WebOutput) {
 /// first frame on purpose (the error banner's test, as the native `--debug-panic-window`).
 #[cfg(feature = "app")]
 pub async fn start(canvas: web_sys::HtmlCanvasElement, worklet_url: &str) -> Result<(), JsValue> {
-    start_wrapped(canvas, worklet_url, |app| Box::new(app)).await
+    start_wrapped(canvas, worklet_url, |app| app).await
+}
+
+/// What the page's background watchdog drives once a second (Elton, 17/12): the
+/// radio must open the next song at the loop end even when the browser window
+/// is in the background and no egui frame is drawn (an occluded or inactive
+/// window pauses `requestAnimationFrame`, and the frame is where the loop end
+/// was noticed). A `setInterval` keeps firing while hidden (throttled to
+/// about once a second), so the tick runs the radio's frame logic directly.
+#[cfg(feature = "app")]
+pub trait BackgroundTick {
+    fn background_tick(&mut self);
+}
+
+#[cfg(feature = "app")]
+impl BackgroundTick for crate::app::App {
+    fn background_tick(&mut self) {
+        if !self.web_radio.on {
+            return;
+        }
+        // a radio download that landed while no frame drew opens now
+        for p in take_picked() {
+            self.web_picked(p);
+        }
+        // the panel follows the engine (transport, loop count) before the
+        // radio reads it, as in a drawn frame
+        if let Some(link) = &mut self.link {
+            link.sync(&mut self.panel);
+        }
+        self.web_radio_frame();
+        // a play the radio pressed reaches the engine without a frame
+        self.note_edits();
+        repaint();
+    }
 }
 
 /// Like [`start`], but the page's host wraps the studio app (orb-host:
 /// internal Live PA in this same page/process, Elton 16/12).
 #[cfg(feature = "app")]
-pub async fn start_wrapped<F>(
+pub async fn start_wrapped<F, A>(
     canvas: web_sys::HtmlCanvasElement,
     worklet_url: &str,
     wrap: F,
 ) -> Result<(), JsValue>
 where
-    F: FnOnce(crate::app::App) -> Box<dyn eframe::App> + 'static,
+    F: FnOnce(crate::app::App) -> A + 'static,
+    A: eframe::App + BackgroundTick + 'static,
 {
     use std::sync::Arc;
 
@@ -1444,10 +1478,26 @@ where
                 {
                     app.github_form = form;
                 }
-                Ok(wrap(app))
+                Ok(Box::new(wrap(app)) as Box<dyn eframe::App>)
             }),
         )
         .await?;
+    // the radio's background watchdog (Elton, 17/12): once a second, frame or
+    // no frame, so the next song opens at the loop end with the browser
+    // window in the background too
+    if let Some(w) = window() {
+        let tick_runner = runner.clone();
+        let tick = Closure::wrap(Box::new(move || {
+            if let Some(mut app) = tick_runner.app_mut::<A>() {
+                app.background_tick();
+            }
+        }) as Box<dyn FnMut()>);
+        let _ = w.set_interval_with_callback_and_timeout_and_arguments_0(
+            tick.as_ref().unchecked_ref(),
+            1_000,
+        );
+        tick.forget();
+    }
     RUNNER.with_borrow_mut(|r| *r = Some(runner));
     Ok(())
 }
