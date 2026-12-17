@@ -1,6 +1,6 @@
 {
- "versionCode": 23,
- "versionName": "2.0.18",
+ "versionCode": 24,
+ "versionName": "2.0.19",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Faixa dos kits com a mesma madeira da borda do rack. / Kit strip in the rack border's own wood."
+ "notes": "Kits 808/909: kit baixado aplica sobre o kit tocando; retry liberado. / Downloaded 808/909 kit applies over the kit playing; retry freed."
 }
