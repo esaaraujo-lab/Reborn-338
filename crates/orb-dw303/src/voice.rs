@@ -96,6 +96,24 @@ impl ConfiguredHalfBand2x {
     }
 }
 
+
+/// The decimator chain's group delay, in host (output) samples, for an
+/// oversampling `factor` (a power of two; 1 = no decimation, no delay).
+/// Each 63-tap half-band stage is linear-phase with its centre 31 input
+/// samples back; paired as `tick_over` pairs them, an impulse at the
+/// first circuit tick of a host sample comes out with centroid
+/// `30 * (1 - 1/factor)` host samples later (15 at 2x, 22.5 at 4x,
+/// measured by `decimator_latency_is_the_impulse_centroid`). Only the
+/// 303 path carries it, so the plugin declares it in its reported
+/// latency; the drums do not wait for it (declared skew, not aligned).
+pub fn decimator_latency_samples(factor: usize) -> f64 {
+    if factor <= 1 {
+        0.0
+    } else {
+        30.0 * (1.0 - 1.0 / factor as f64)
+    }
+}
+
 /// Preferred minimum internal circuit rate (4x at 44.1 kHz).
 pub const MIN_CIRCUIT_RATE: f64 = 176_400.0;
 /// Highest internal rate the circuit stages accept.
@@ -646,6 +664,39 @@ mod tests {
             reference.smooth_knobs();
             assert_eq!(bits(cached.knobs), bits(reference.knobs));
         }
+    }
+
+    #[test]
+    fn decimator_latency_is_the_impulse_centroid() {
+        // An impulse at the first circuit tick of host sample 0, paired
+        // exactly as `tick_over` pairs the stages: the output centroid
+        // is the declared group delay.
+        for factor in [2usize, 4, 8] {
+            let stages = factor.trailing_zeros() as usize;
+            let mut ds: Vec<ConfiguredHalfBand2x> = (0..stages)
+                .map(|_| ConfiguredHalfBand2x::new(HalfBandIirDesign, HalfBandIirDesign))
+                .collect();
+            let (mut num, mut den) = (0.0f64, 0.0f64);
+            for k in 0..120usize {
+                let mut x: Vec<f64> = (0..factor)
+                    .map(|j| if k * factor + j == 0 { 1.0 } else { 0.0 })
+                    .collect();
+                for d in &mut ds {
+                    x = (0..x.len() / 2)
+                        .map(|i| d.downsample([x[2 * i], x[2 * i + 1]]))
+                        .collect();
+                }
+                num += k as f64 * x[0];
+                den += x[0];
+            }
+            let centroid = num / den;
+            assert!(
+                (centroid - decimator_latency_samples(factor)).abs() < 1e-4,
+                "factor {factor}: centroid {centroid}"
+            );
+        }
+        assert_eq!(decimator_latency_samples(1), 0.0);
+        assert_eq!(decimator_latency_samples(4), 22.5);
     }
 
     #[test]

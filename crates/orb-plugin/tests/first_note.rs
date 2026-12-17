@@ -260,12 +260,14 @@ fn gate_notes_at_the_start_open_the_gates_at_once() {
 /// The user's live case (round 3, 2026-11-16: Reaper at 48 kHz, the 909's bass drum at 0, the
 /// first hit after pressing play "muffled", the same hit at the loop wrap right): the host
 /// starts after a stopped stretch that is not a whole number of engine blocks, with the note at
-/// frame 0 of its first playing call. The host compensates the reported latency and drops what
-/// the plugin outputs before the play start (the first `latency` frames of the play), so no
-/// part of the note may come out there: an event used to land in the block that held its frame,
-/// up to 63 engine frames before it, and that early attack was cut. The note now sounds whole,
-/// at or after its frame. In note mode: the note is a standalone drum hit (in Song mode the
-/// template song plays alongside it, and its start follows the host position).
+/// frame 0 of its first playing call. No part of the note may come out before the block delay
+/// (the first `block_latency` frames: the silence before the first engine frame): an event
+/// used to land in the block that held its frame, up to 63 engine frames before it, and that
+/// early attack was cut by the host's compensation. The note now sounds whole, at or after
+/// its frame. (The reported latency is longer — it also declares the DW-303 decimator's
+/// 22.5 samples on the 303 path — so a drum hit lands before it, by that declared skew;
+/// a drum single does not declare it.) In note mode: the note is a standalone drum hit (in
+/// Song mode the template song plays alongside it, and its start follows the host position).
 #[test]
 fn a_note_at_an_unaligned_realtime_start_sounds_whole() {
     for rate in [44_100, 48_000] {
@@ -274,7 +276,7 @@ fn a_note_at_an_unaligned_realtime_start_sounds_whole() {
         p.set_dw303(false).unwrap();
         p.set_mode(Mode::Note);
         let mut core = activate(&p, rate);
-        let latency = core.latency() as usize;
+        let latency = core.block_latency() as usize;
         let want = host(&p, &mut core, rate, 0, LEN, &[(0, note_on(3, 36))]);
         let full = peak(&want);
         assert!(full > 0.1, "rate {rate}: {full}");

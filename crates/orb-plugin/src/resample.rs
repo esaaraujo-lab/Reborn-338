@@ -133,6 +133,12 @@ impl Resampler {
         r
     }
 
+    /// The delay in engine frames (`64 + W`), before the host-rate scaling:
+    /// `Core::latency` adds the engine path delay to it and scales once.
+    pub fn delay_engine_frames(&self) -> f64 {
+        self.delay as f64
+    }
+
     /// The delay in host frames, rounded up: what the plugin adds to its reported latency.
     pub fn latency(&self) -> u32 {
         // rounded up, so the reported latency is never shorter than the delay

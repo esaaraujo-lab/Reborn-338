@@ -345,6 +345,25 @@ impl Default for MasterRackSettings {
     }
 }
 
+/// The vinyl unit's nominal audio delay, in engine samples: the wet path
+/// reads its delay line 1024 samples back (the wow/flutter wobble moves
+/// the tap around that centre, which is the effect itself). The GUI no
+/// longer shows the unit, but an old `MRCK` chunk or the `mr16`/`mr17`
+/// host parameters can still switch it on, so the plugin declares the
+/// delay in its reported latency whenever it can sound.
+pub const VINYL_LATENCY: usize = 1024;
+
+/// The rack's audio latency in engine samples: the vinyl wet delay when
+/// the rack and the unit are on and the mix lets the wet path sound
+/// (`mix > 0`); 0 otherwise (every other unit is zero-latency).
+pub fn latency_samples(s: &MasterRackSettings) -> usize {
+    if s.enabled && s.vinyl.enabled && s.vinyl.mix > 0.0 {
+        VINYL_LATENCY
+    } else {
+        0
+    }
+}
+
 impl MasterRackSettings {
     pub fn sanitize(&mut self) {
         self.trim_db = finite(self.trim_db, -24.0, 24.0);
@@ -990,9 +1009,9 @@ impl Vinyl {
             * ((2.0 * std::f64::consts::PI * 6.2 * t).sin()
                 + (2.0 * std::f64::consts::PI * 10.7 * t).sin())
             / 2.0;
-        // Base delay 1024 samples; the pitch wobble moves the read tap.
-        let depth = 1024.0 * (wow + flutter) * 8.0;
-        let read = 1024.0 + depth;
+        // Base delay VINYL_LATENCY samples; the pitch wobble moves the read tap.
+        let depth = VINYL_LATENCY as f64 * (wow + flutter) * 8.0;
+        let read = VINYL_LATENCY as f64 + depth;
         let mut wet = [0.0; 2];
         for ch in 0..2 {
             self.delay[ch][self.write] = x[ch];
