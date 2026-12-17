@@ -735,6 +735,26 @@ impl crate::app::App {
         }
     }
 
+    /// Whether this machine's chosen kit is still resolving or
+    /// downloading: the LCD's "…" and the status pill's subject.
+    /// Silent waiting read as "kit não carregou, nada aparece"
+    /// (Elton, 16/12 22:56).
+    pub(crate) fn drum_kit_pending(&self, machine: usize) -> bool {
+        let name = &self.doc.kit_names[machine];
+        if name == orb_cli::mods::STANDARD {
+            return false;
+        }
+        let applying = self
+            .drum_kit_apply
+            .as_ref()
+            .is_some_and(|a| &a.names[machine] == name);
+        let downloading = self.mod_downloads.song_mods.iter().any(|n| n == name)
+            || self.mod_downloads.song_mods_queued.iter().any(|n| n == name)
+            || self.mod_downloads.standard_pending.iter().any(|n| n == name)
+            || self.mod_downloads.style_pending.iter().any(|n| n == name);
+        applying || downloading
+    }
+
     pub(crate) fn mod_downloads_busy(&self) -> bool {
         matches!(self.mod_downloads.index, IndexState::Loading)
             || !self.mod_downloads.song_mods.is_empty()

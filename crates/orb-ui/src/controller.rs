@@ -132,15 +132,24 @@ fn gesture(ui: &Ui, p: Placed) -> (egui::Id, Gesture) {
 fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
     let c = p.c;
     // kit bar prev/next/list: 12-18x14 panel units is a fingertip
-    // miss on the phone; the hit rect grows vertically over the
-    // strip (paint unchanged), neighbours keep their own x range
-    let grow = if c.name().starts_with("kit_") && c.kind == "trigger" {
-        7.0
-    } else {
-        0.0
+    // miss on the phone; the hit rect grows over the strip on both
+    // axes (paint unchanged). The overlap into the LCD/list is
+    // settled by interact order: the later control wins its edge,
+    // so prev keeps its left growth and next/list theirs
+    // (Elton, 16/12 22:58: arrow tap, no feedback).
+    // growth is one-sided per button: expanding both sides put the
+    // next button's center on the list button's expanded edge, and
+    // egui gave the tap to the later widget (the list) — the arrow
+    // seemed dead. Prev/next grow left into the strip/LCD edge,
+    // list grows right; centers stay their own.
+    let (grow_l, grow_r, grow_y) = match c.name() {
+        "kit_prev" if c.kind == "trigger" => (10.0, 0.0, 7.0),
+        "kit_next" if c.kind == "trigger" => (6.0, 0.0, 7.0),
+        "kit_list" if c.kind == "trigger" => (0.0, 10.0, 7.0),
+        _ => (0.0, 0.0, 0.0),
     };
     ui.interact(
-        view.rect(c.x, c.y - grow, c.w, c.h + 2.0 * grow),
+        view.rect(c.x - grow_l, c.y - grow_y, c.w + grow_l + grow_r, c.h + 2.0 * grow_y),
         egui::Id::unique(("hit", &c.kind, &c.id, p.n)),
         Sense::click_and_drag(),
     )

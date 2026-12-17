@@ -512,8 +512,20 @@ impl SvgSkin {
         let panel = f.panel;
         let text = match c.name() {
             "kit_name" => match c.section.as_str() {
-                s if s.starts_with("tr808") => panel.drum_kit[0].clone(),
-                s if s.starts_with("tr909") => panel.drum_kit[1].clone(),
+                s if s.starts_with("tr808") => {
+                    let mut name = panel.drum_kit[0].clone();
+                    if panel.drum_kit_loading[0] {
+                        name.push_str(" …");
+                    }
+                    name
+                }
+                s if s.starts_with("tr909") => {
+                    let mut name = panel.drum_kit[1].clone();
+                    if panel.drum_kit_loading[1] {
+                        name.push_str(" …");
+                    }
+                    name
+                }
                 _ => panel.sampler_kit_name().to_string(),
             },
             "ptn_name" => format!("Pattern {}", panel.sampler_pattern + 1),
