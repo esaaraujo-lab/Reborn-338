@@ -29,7 +29,9 @@ use orb_live_pa::rec::Recorder;
 #[cfg(not(target_arch = "wasm32"))]
 use orb_player::live::{Destination, SourceConfig, SourceRole};
 use orb_player::live::{LiveInstrument, LiveMode, LiveSettings};
-use orb_ui::value_format::{bpm as bpm_text, percent, selectable, selectable_value_row};
+#[cfg(not(target_arch = "wasm32"))]
+use orb_ui::value_format::selectable_value_row;
+use orb_ui::value_format::{bpm as bpm_text, percent, selectable};
 use rbm::standard::builtin_samples;
 
 #[cfg(not(target_arch = "wasm32"))]
