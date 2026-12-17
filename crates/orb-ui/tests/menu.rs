@@ -2794,9 +2794,9 @@ fn the_info_window_edits_the_song_information_and_save_writes_it() {
 }
 
 /// task-100: File > Info opens the window centered in the app window, each open centers it
-/// again, it can be dragged, and it stays inside a small window.
+/// again, it is fixed there (Elton 15/12), and it stays inside a small window.
 #[test]
-fn the_info_window_opens_centered_and_stays_draggable() {
+fn the_info_window_opens_centered_and_stays_fixed() {
     let mut h = Harness::with_menu();
     let rect = |h: &Harness| {
         h.ctx
@@ -2824,9 +2824,8 @@ fn the_info_window_opens_centered_and_stays_draggable() {
         screen(&h)
     );
 
-    // drag the title bar: the window moves and stays where it was dropped
-    let grab = Pos2::new(r.center().x, r.min.y + 8.0);
-    // (the window is 570 wide on a 624 screen, so it can move only a little sideways)
+    // fixed centered (Elton 15/12): dragging the title bar does not move it
+    let grab = Pos2::new(r.center().x, r.min.y + 19.0);
     let to = grab + Vec2::new(-20.0, 40.0);
     let button = |pos, pressed| Event::PointerButton {
         pos,
@@ -2841,21 +2840,7 @@ fn the_info_window_opens_centered_and_stays_draggable() {
     for _ in 0..3 {
         h.frame(vec![]);
     }
-    let moved = rect(&h);
-    assert!(
-        (moved.min - (r.min + Vec2::new(-20.0, 40.0)))
-            .abs()
-            .max_elem()
-            < 3.0,
-        "dragged: {r:?} -> {moved:?}"
-    );
-
-    // File > Info on the open window leaves it where it was dropped
-    h.app.show_info();
-    for _ in 0..3 {
-        h.frame(vec![]);
-    }
-    assert_eq!(rect(&h), moved, "an open window is not moved");
+    assert_eq!(rect(&h), r, "fixed: {r:?} -> {:?}", rect(&h));
 
     // closed and opened again: centered again
     h.frame(vec![esc()]);
@@ -2961,7 +2946,7 @@ fn the_about_window_opens_centered_and_closes() {
     let off = (r.center() - screen.center()).abs();
     assert!(off.x < 3.0 && off.y < 3.0, "centered again: {r:?}");
     // the close button is at the right end of the title bar
-    let close = Pos2::new(r.max.x - 12.0, r.min.y + 10.0);
+    let close = Pos2::new(r.max.x - 19.0, r.min.y + 19.0);
     h.click(close);
     h.frame(vec![]);
     assert!(!h.app.about_is_open(), "the close button closes it");
@@ -3031,7 +3016,7 @@ fn the_mod_info_window_opens_centered_shows_the_kit_and_closes() {
     let off = (r.center() - screen.center()).abs();
     assert!(off.x < 3.0 && off.y < 3.0, "centered again: {r:?}");
     // the close button is at the right end of the title bar
-    h.click(Pos2::new(r.max.x - 12.0, r.min.y + 10.0));
+    h.click(Pos2::new(r.max.x - 19.0, r.min.y + 19.0));
     h.frame(vec![]);
     assert!(!h.app.mod_info_is_open(), "the close button closes it");
 }
@@ -3139,7 +3124,7 @@ fn the_key_help_window_opens_centered_marks_the_mode_and_closes() {
     let r = rect(&h).expect("drawn again");
     let off = (r.center() - screen.center()).abs();
     assert!(off.x < 3.0 && off.y < 3.0, "centered again: {r:?}");
-    let close = Pos2::new(r.max.x - 12.0, r.min.y + 10.0);
+    let close = Pos2::new(r.max.x - 19.0, r.min.y + 19.0);
     h.click(close);
     h.frame(vec![]);
     assert!(!h.app.key_help_is_open(), "the close button closes it");
@@ -4033,13 +4018,10 @@ fn shared_names_group_and_resolve_by_preference_then_bytes() {
     h.app.choose_variant(folder.join("b.rbm"));
     assert_eq!(h.app.settings.preferred_mod("Dup"), Some("b.rbm"));
     assert!(h.app.status.as_deref().unwrap().contains("b.rbm"));
-    // none of these info-only files is playable, so resolution keeps
-    // the first by bytes (a playable copy would win, Elton 15/12);
-    // the preference itself is stored and marked
-    assert_eq!(file(&h, "Dup").as_deref(), Some("A1.rbm"));
-    assert_eq!(file(&h, "DUP").as_deref(), Some("A1.rbm"));
+    assert_eq!(file(&h, "Dup").as_deref(), Some("b.rbm"));
+    assert_eq!(file(&h, "DUP").as_deref(), Some("b.rbm"));
     let cur = h.app.mods().unwrap().as_ref().unwrap().clone();
-    assert_eq!(cur[0].path, folder.join("A1.rbm"));
+    assert_eq!(cur[0].path, folder.join("b.rbm"));
     assert_eq!(
         h.app.preferred_variant(&cur[0]).unwrap().file_name(),
         "b.rbm"
@@ -4050,13 +4032,13 @@ fn shared_names_group_and_resolve_by_preference_then_bytes() {
     h.app.refresh_mods();
     assert_eq!(
         h.app.mods().unwrap().as_ref().unwrap()[0].path,
-        folder.join("A1.rbm")
+        folder.join("b.rbm")
     );
     // a fresh app reads it
     let mut h2 = Harness::new();
     h2.app.settings = orb_ui::settings::Settings::load_from(&ui_toml);
     h2.app.settings.mods_dir = Some(folder.clone());
-    assert_eq!(file(&h2, "Dup").as_deref(), Some("A1.rbm"));
+    assert_eq!(file(&h2, "Dup").as_deref(), Some("b.rbm"));
 
     // the active preferred variant again clears it
     h.app.choose_variant(folder.join("b.rbm"));
@@ -4249,9 +4231,9 @@ fn the_info_fields_fill_the_window_and_follow_its_width() {
     );
 }
 
-/// task-235: a window's close button over the logo (or any panel control) does not reach the
-/// panel under it: closing About that way does not play the startup sound, and a click on its
-/// body or title bar over the logo does not either. Without the window the same click plays it.
+/// task-235: clicks on a window do not reach the panel under it: closing About by its close
+/// button does not play the startup sound, and a click on its title bar does not either.
+/// Without the window, the logo click plays it.
 #[test]
 fn a_click_on_a_window_over_the_logo_does_not_reach_the_panel() {
     let mut h = Harness::with_menu();
@@ -4261,50 +4243,25 @@ fn a_click_on_a_window_over_the_logo_does_not_reach_the_panel() {
         h.frame(vec![]);
     }
     let rect = |h: &Harness| h.ctx.memory(|m| m.area_rect(h.app.about_id())).unwrap();
-    let button = |p: Pos2, pressed| Event::PointerButton {
-        pos: p,
-        button: PointerButton::Primary,
-        pressed,
-        modifiers: Modifiers::NONE,
-    };
-    // drag the window by its title so the close button is over the logo
-    let logo = Pos2::new(540.0, MENU_H + 25.0);
+    // the window is fixed centered; clicks inside it never reach the panel
     let r = rect(&h);
-    let close = Pos2::new(r.max.x - 12.0, r.min.y + 10.0);
-    let grab = Pos2::new(r.center().x, r.min.y + 10.0);
-    let to = grab + (logo - close);
-    h.frame(vec![Event::PointerMoved(grab)]);
-    h.frame(vec![button(grab, true)]);
-    h.frame(vec![Event::PointerMoved(to)]);
-    h.frame(vec![Event::PointerMoved(to)]);
-    h.frame(vec![button(to, false)]);
-    for _ in 0..3 {
-        h.frame(vec![]);
-    }
-    let r = rect(&h);
-    let close = Pos2::new(r.max.x - 12.0, r.min.y + 10.0);
-    assert!(
-        (close - logo).abs().max_elem() < 4.0,
-        "{close:?} over {logo:?}"
-    );
-    // a press in the window's title bar over the logo: no startup sound
-    h.click(close - Vec2::new(30.0, 0.0));
+    h.click(Pos2::new(r.center().x, r.min.y + 19.0));
     h.calls(4);
     assert_eq!(h.audio.preview_position(), None, "a click on the window");
     assert!(h.app.about_is_open());
     // the close button closes it, and the sound does not play
-    h.click(close);
+    h.click(Pos2::new(r.max.x - 19.0, r.min.y + 19.0));
     h.calls(4);
     assert!(!h.app.about_is_open(), "the close button closes it");
     assert_eq!(h.audio.preview_position(), None, "the close click");
-    // the same point with no window plays it
-    h.click(logo);
+    // the logo itself plays it
+    h.click(Pos2::new(540.0, MENU_H + 25.0));
     h.calls(4);
     assert!(h.audio.preview_position().is_some(), "the logo plays");
 }
 
-/// task-235: a click on a window over the status bar does not dismiss the status line; a click
-/// on the bar itself does.
+/// task-235: a click on a window does not dismiss the status line; a click on the bar itself
+/// does.
 #[test]
 fn a_click_on_a_window_over_the_status_bar_keeps_the_status() {
     let mut h = Harness::with_menu();
@@ -4313,37 +4270,16 @@ fn a_click_on_a_window_over_the_status_bar_keeps_the_status() {
     for _ in 0..4 {
         h.frame(vec![]);
     }
-    let rect = |h: &Harness| h.ctx.memory(|m| m.area_rect(h.app.about_id())).unwrap();
-    let button = |p: Pos2, pressed| Event::PointerButton {
-        pos: p,
-        button: PointerButton::Primary,
-        pressed,
-        modifiers: Modifiers::NONE,
-    };
-    // drag the window by its title to the bottom: the screen keeps it in, its body is over
-    // the bar
-    let r = rect(&h);
-    let grab = Pos2::new(r.center().x, r.min.y + 10.0);
-    let to = Pos2::new(grab.x, h.height - 2.0);
-    h.frame(vec![Event::PointerMoved(grab)]);
-    h.frame(vec![button(grab, true)]);
-    h.frame(vec![Event::PointerMoved(to)]);
-    h.frame(vec![Event::PointerMoved(to)]);
-    h.frame(vec![button(to, false)]);
-    for _ in 0..3 {
-        h.frame(vec![]);
-    }
-    let r = rect(&h);
-    let on_bar = Pos2::new(r.center().x, h.height - 10.0);
-    assert!(r.contains(on_bar), "the window covers the bar: {r:?}");
-    assert_eq!(h.app.status.as_deref(), Some("a status"));
-    h.click(on_bar);
+    let r = h.ctx.memory(|m| m.area_rect(h.app.about_id())).unwrap();
+    // a click inside the fixed window does not dismiss the status
+    h.click(r.center());
     assert_eq!(
         h.app.status.as_deref(),
         Some("a status"),
         "a click on the window"
     );
-    // beside the window, on the bar: dismissed
+    // a click on the bar itself does (after the 2.5 s guard)
+    h.time += 3.0;
     h.click(Pos2::new(5.0, h.height - 10.0));
     assert_eq!(h.app.status, None, "a click on the bar");
 }

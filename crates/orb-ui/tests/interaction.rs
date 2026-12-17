@@ -502,11 +502,11 @@ fn tr909_step_click_cycles_and_modifiers_pick_the_value() {
 fn instrument_legends_select_and_drag_keeps_selecting() {
     let mut h = Harness::new();
     // The 808 legend: 12 cells of 36.1 px from x 102.2 (layout.tsv).
-    let legend = Harness::center("tr808.legend");
-    h.move_to(Pos2::new(102.2 + 36.1 * 9.0 + 5.0, legend.y));
+    // the legend row is a select hit area, not a control: y from layout.tsv
+    h.move_to(Pos2::new(102.2 + 36.1 * 9.0 + 5.0, 491.0));
     h.down(Modifiers::NONE);
     assert_eq!(h.app.panel.inst808, 9);
-    h.move_to(Pos2::new(102.2 + 36.1 * 11.0 + 5.0, legend.y));
+    h.move_to(Pos2::new(102.2 + 36.1 * 11.0 + 5.0, 491.0));
     assert_eq!(h.app.panel.inst808, 11);
     h.up();
     // The 909 legend, AC included; the area under AC's level knob no longer selects.

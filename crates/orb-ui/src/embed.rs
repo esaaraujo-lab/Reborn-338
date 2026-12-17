@@ -1230,7 +1230,7 @@ mod tests {
         );
         assert_eq!(
             corner_size(Vec2::new(700.0, 1042.0)),
-            Vec2::new(892.0, 1042.0)
+            Vec2::new(852.0, 1042.0)
         );
         // never below half the panel
         assert_eq!(

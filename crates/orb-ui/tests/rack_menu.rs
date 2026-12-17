@@ -212,7 +212,7 @@ fn remove_takes_the_module() {
 fn a_fixed_rows_menu_neither_duplicates_nor_removes() {
     let mut h = Harness::new();
     // the 909 row's free right margin: no control there, inside its focus area
-    h.secondary_click_at(Pos2::new(490.0, 575.0));
+    h.secondary_click_at(Pos2::new(490.0, 655.0));
     h.frame(vec![]);
     for item in MODULE_ITEMS {
         assert!(h.app.rack_menu_hit(item).is_some(), "{item}");
@@ -220,7 +220,7 @@ fn a_fixed_rows_menu_neither_duplicates_nor_removes() {
     h.click_menu_item("Remove");
     assert!(h.app.modules.is_empty());
     if h.app.rack_menu_hit("Duplicate").is_none() {
-        h.secondary_click_at(Pos2::new(490.0, 575.0));
+        h.secondary_click_at(Pos2::new(490.0, 655.0));
         h.frame(vec![]);
     }
     h.click_menu_item("Duplicate");

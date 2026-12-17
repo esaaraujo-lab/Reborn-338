@@ -330,7 +330,7 @@ impl ModEntry {
         let pick = self
             .variants
             .iter()
-            .find(|v| Some(v.file_name().as_str()) == preferred && mods::playable(&v.path))
+            .find(|v| Some(v.file_name().as_str()) == preferred)
             .or_else(|| self.variants.iter().find(|v| mods::playable(&v.path)))
             .or(self.variants.first());
         if let Some(v) = pick {
@@ -934,9 +934,7 @@ impl App {
             let paths = e.paths();
             let pick = paths
                 .iter()
-                .find(|p| {
-                    pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)) && mods::playable(p)
-                })
+                .find(|p| pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)))
                 .or_else(|| paths.iter().find(|p| mods::playable(p)))
                 .or(paths.first());
             if let Some(p) = pick

@@ -379,6 +379,11 @@ fn pattern(b: &mut Builder, r: usize) {
 fn pattern_named(b: &mut Builder, r: usize, section: &str) {
     let oy = row_content_top(r);
     b.section(section, &format!("bg_pattern_{}", r + 1), 16.0, oy);
+    if r >= 2 {
+        // the Pattern column extends up through the kit strip band
+        b.rect("ext", "plateext", 0.0, -18.0, 70.0, 18.0);
+        b.params("color=2e3438".into());
+    }
     let on = if r == 1 { "off" } else { "on" };
     b.part("on", "toggle", &format!("power_pat_{on}"), 5.0, 4.0);
     let lit = if r == 3 { 1 } else { 0 };
@@ -833,34 +838,35 @@ fn tr808(b: &mut Builder) {
     kit_bar(b);
 }
 
-/// The drum kit strip (Elton 14/12, own band 15/12): the plate across
-/// Pattern, machine and MIX, KIT prev/name/next/list at its right,
-/// the 707's parts at 14 high — above the machine's plate, covering
-/// no knob or label. The same in the 808 and the 909.
+/// The drum kit strip (Elton 14/12, own band 15/12): aligned to the
+/// machine's plate, KIT prev/name/next/list centered in it (the
+/// portrait cover crop, 16/12), the 707's parts at 14 high — above
+/// the machine's plate, covering no knob or label. The same in the
+/// 808 and the 909.
 fn kit_bar(b: &mut Builder) {
     b.rect(
         "kit_strip",
         "kitstrip",
-        -74.0,
+        0.0,
         -KIT_STRIP_H,
-        592.0,
+        518.0,
         KIT_STRIP_H,
     );
     b.part_rect(
         "kit_prev",
         "trigger",
         "btn707_prev_rest",
-        320.0,
+        162.0,
         -16.0,
         12.0,
         14.0,
     );
-    b.rect("kit_name", "lcd", 334.0, -16.0, 140.0, 14.0);
+    b.rect("kit_name", "lcd", 176.0, -16.0, 140.0, 14.0);
     b.part_rect(
         "kit_next",
         "trigger",
         "btn707_next_rest",
-        476.0,
+        318.0,
         -16.0,
         12.0,
         14.0,
@@ -869,7 +875,7 @@ fn kit_bar(b: &mut Builder) {
         "kit_list",
         "trigger",
         "btn707_list_rest",
-        490.0,
+        332.0,
         -16.0,
         18.0,
         14.0,
@@ -2076,6 +2082,8 @@ pub fn compose(parts: &[Part], l: &Layout) -> String {
                 // and `slider` are painted by the skin, no part either
                 if c.kind == "kitstrip" {
                     s.rect(c.x, c.y, c.w, c.h, 0.0, "#3a3f3d");
+                } else if c.kind == "plateext" {
+                    s.rect(c.x, c.y, c.w, c.h, 0.0, "#2e3438");
                 } else if c.kind != "area" && c.kind != "lcd" && c.kind != "slider" {
                     s.g_at(c.x, c.y).raw(&get(&c.part).body).end_g();
                 }
