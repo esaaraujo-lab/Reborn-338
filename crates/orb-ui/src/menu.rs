@@ -468,7 +468,8 @@ pub(crate) struct DrumKitApply {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-#[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+// Android-only callers
 // One channel message per kit load, never in a hot path: boxing the
 // Ready payload would only add an allocation to that load.
 #[allow(clippy::large_enum_variant)]

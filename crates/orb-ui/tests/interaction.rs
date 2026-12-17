@@ -329,14 +329,15 @@ fn fader_jumps_to_the_pointer_and_drags() {
 #[test]
 fn two_position_switch_flips_on_a_click_anywhere() {
     let mut h = Harness::new();
-    // The 303 waveform switch is horizontal, 24 x 11 at (200, 205.5). A click
-    // on the half that is already selected flips it too.
-    let left = Pos2::new(200.0 + 3.0, 211.0);
+    // The 303 waveform switch is horizontal. A click on the half that is
+    // already selected flips it too.
+    let wave = Harness::center("tb303_1.wave");
+    let left = Pos2::new(wave.x - 9.0, wave.y);
     h.move_to(left);
     h.down(Modifiers::NONE);
     assert_eq!(h.app.panel.switch("tb303_1.wave"), 1);
     // Dragging does not flip it back.
-    h.move_to(Pos2::new(200.0 + 21.0, 211.0));
+    h.move_to(Pos2::new(wave.x + 9.0, wave.y));
     assert_eq!(h.app.panel.switch("tb303_1.wave"), 1);
     h.up();
     h.move_to(left);
@@ -438,20 +439,19 @@ fn pattern_buttons_select_and_give_the_row_the_focus() {
 fn tr808_steps_paint_across_a_drag_and_erase_from_a_lit_step() {
     let mut h = Harness::new();
     assert_eq!(h.app.panel.inst808, 1);
-    // Steps 1-4 at x = 101.6 + 26.9 i, y = 485 + 8.
-    let step = |i: f32| Pos2::new(101.6 + 26.9 * i + 10.4, 493.0);
-    h.move_to(step(0.0));
+    let step = |i: usize| Harness::center(&format!("tr808.step{}", i + 1));
+    h.move_to(step(0));
     h.down(Modifiers::NONE);
-    h.move_to(step(3.0));
+    h.move_to(step(3));
     h.up();
     assert_eq!(
         &h.app.panel.steps808[1][..5],
         &[true, true, true, true, false]
     );
     // Starting on a lit step erases every step crossed.
-    h.move_to(step(3.0));
+    h.move_to(step(3));
     h.down(Modifiers::NONE);
-    h.move_to(step(1.0));
+    h.move_to(step(1));
     h.up();
     assert_eq!(
         &h.app.panel.steps808[1][..5],
@@ -462,7 +462,7 @@ fn tr808_steps_paint_across_a_drag_and_erase_from_a_lit_step() {
 #[test]
 fn tr909_step_click_cycles_and_modifiers_pick_the_value() {
     let mut h = Harness::new();
-    let step = |i: usize| Pos2::new(125.5 + 25.7 * i as f32 + 10.0, 595.4 + 8.0);
+    let step = |i: usize| Harness::center(&format!("tr909.step{}", i + 1));
     h.move_to(step(0));
     h.down(Modifiers::NONE);
     h.up();
@@ -501,23 +501,24 @@ fn tr909_step_click_cycles_and_modifiers_pick_the_value() {
 #[test]
 fn instrument_legends_select_and_drag_keeps_selecting() {
     let mut h = Harness::new();
-    // The 808 legend: 12 cells of 36.1 px from x 102.2, y 466..480.
-    h.move_to(Pos2::new(102.2 + 36.1 * 9.0 + 5.0, 473.0));
+    // The 808 legend: 12 cells of 36.1 px from x 102.2 (layout.tsv).
+    let legend = Harness::center("tr808.legend");
+    h.move_to(Pos2::new(102.2 + 36.1 * 9.0 + 5.0, legend.y));
     h.down(Modifiers::NONE);
     assert_eq!(h.app.panel.inst808, 9);
-    h.move_to(Pos2::new(102.2 + 36.1 * 11.0 + 5.0, 473.0));
+    h.move_to(Pos2::new(102.2 + 36.1 * 11.0 + 5.0, legend.y));
     assert_eq!(h.app.panel.inst808, 11);
     h.up();
     // The 909 legend, AC included; the area under AC's level knob no longer selects.
-    h.move_to(Pos2::new(90.0 + 15.0, 510.0 + 50.0));
+    h.move_to(Pos2::new(90.0 + 15.0, 546.0 + 50.0));
     h.down(Modifiers::NONE);
     h.up();
     assert_eq!(h.app.panel.inst909, 1);
-    h.move_to(Pos2::new(90.0 + 10.0, 510.0 + 10.0));
+    h.move_to(Pos2::new(90.0 + 10.0, 546.0 + 10.0));
     h.down(Modifiers::NONE);
     h.up();
     assert_eq!(h.app.panel.inst909, 0);
-    h.move_to(Pos2::new(90.0 + 31.8 + 51.4 * 2.0 + 5.0, 510.0 + 10.0));
+    h.move_to(Pos2::new(90.0 + 31.8 + 51.4 * 2.0 + 5.0, 546.0 + 10.0));
     h.down(Modifiers::NONE);
     h.up();
     assert_eq!(h.app.panel.inst909, 3);
@@ -740,9 +741,9 @@ fn the_window_draws_at_any_size_and_density() {
 #[test]
 fn view_keeps_the_aspect_ratio_and_letterboxes() {
     use orb_ui::app::View;
-    // the panel is 624 x 740 (the wood rails reach the rack's row)
+    // the panel is 624 x 776 (the kit strips included)
     let wide = View::fit(
-        Rect::from_min_size(Pos2::ZERO, Vec2::new(1248.0, 740.0)),
+        Rect::from_min_size(Pos2::ZERO, Vec2::new(1248.0, 776.0)),
         1.0,
     );
     assert_eq!(wide.scale, 1.0);
@@ -753,7 +754,7 @@ fn view_keeps_the_aspect_ratio_and_letterboxes() {
     );
     assert_eq!(tall.scale, 0.5);
     assert_eq!(tall.origin.x, 0.0);
-    assert_eq!(tall.origin.y, ((600.0_f32 - 370.0) / 2.0).round());
+    assert_eq!(tall.origin.y, ((600.0_f32 - 388.0) / 2.0).round());
     let p = wide.to_panel(wide.origin + Vec2::new(100.0, 50.0));
     assert_eq!(p, Pos2::new(100.0, 50.0));
 }

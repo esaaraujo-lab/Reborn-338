@@ -130,7 +130,8 @@ fn duplicating_a_module_puts_the_copy_after_it() {
     assert!(h.layout_has("tr808_3.step1"));
     assert!(h.layout_has("pattern5.pattern1"));
     assert!(h.layout_has("pattern6.pattern1"));
-    assert_eq!(h.panel_height(), PANEL_H + 230.0);
+    // two drum bands: 133 each (115 + the kit strip)
+    assert_eq!(h.panel_height(), PANEL_H + 266.0);
 }
 
 #[test]
@@ -139,13 +140,14 @@ fn removing_a_module_restores_the_base_rack() {
     present_module(&mut h, ModuleKind::Tb303, 1);
     present_module(&mut h, ModuleKind::Tr909, 2);
     h.frame(vec![]);
-    assert_eq!(h.panel_height(), PANEL_H + 230.0);
+    // a 303 band (115) and a drum band (133, kit strip included)
+    assert_eq!(h.panel_height(), PANEL_H + 248.0);
     h.app.command(Cmd::RemoveModule(1));
     h.frame(vec![]);
     // the remaining 909 renumbers to the first extra 909
     assert!(!h.layout_has("tb303_3.cutoff"));
     assert!(h.layout_has("tr909_2.step1"));
-    assert_eq!(h.panel_height(), PANEL_H + 115.0);
+    assert_eq!(h.panel_height(), PANEL_H + 133.0);
     h.app.command(Cmd::RemoveModule(2));
     h.frame(vec![]);
     assert_eq!(h.panel_height(), PANEL_H);
@@ -239,14 +241,14 @@ fn the_samplers_dedicated_rack_is_dist_and_comp_only() {
         .layout()
         .control("s3m_dist.amount")
         .expect("the sampler's dist amount knob");
-    assert_eq!((amount.x, amount.y), (292.0, 788.0));
+    assert_eq!((amount.x, amount.y), (292.0, 824.0));
     let ratio = h
         .app
         .skin()
         .layout()
         .control("s3m_comp.ratio")
         .expect("the sampler's comp ratio knob");
-    assert_eq!((ratio.x, ratio.y), (374.0, 797.0));
+    assert_eq!((ratio.x, ratio.y), (374.0, 833.0));
     // its DIST/COMP knobs reach the sampler bus's own inserts
     h.app.panel.set_knob("s3m_dist.amount", 750);
     h.app.panel.set_knob("s3m_comp.ratio", 250);

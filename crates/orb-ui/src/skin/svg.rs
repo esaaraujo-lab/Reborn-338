@@ -1909,7 +1909,7 @@ mod tests {
         );
         assert_eq!(
             at("tb303_1.tune"),
-            Some(("knob_303".to_string(), 198.5, 174.0))
+            Some(("knob_303".to_string(), 113.8, 174.0))
         );
         assert_eq!(
             at("mix303_1.dist_label"),

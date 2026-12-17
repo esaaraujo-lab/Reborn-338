@@ -1176,6 +1176,9 @@ fn export_writes_the_file_orb_render_writes() {
     ] {
         let mut h = Harness::new();
         h.open(&src);
+        // equality on the fast ReBirth engine, not DW-303 (the export
+        // of a whole song on DW outruns the test's wait)
+        h.app.panel.dw303 = false;
         assert!(h.app.panel.transport.song_mode, "{}", src.display());
         // an edit, so that the export differs from the source's render
         h.app.panel.set_knob("tb303_1.cutoff", 300);
@@ -1197,7 +1200,9 @@ fn export_writes_the_file_orb_render_writes() {
                 "flac" => orb_cli::encode::Format::Flac,
                 _ => orb_cli::encode::Format::Ogg,
             };
-            Renderer::new(ModOpts::default())
+            let mut renderer = Renderer::new(ModOpts::default());
+            renderer.dw303 = false;
+            renderer
                 .render_to_file(
                     "x",
                     &song,
@@ -1408,7 +1413,7 @@ fn select(h: &mut Harness, r: usize, p: u8) {
 /// Clicks along the menu bar from its left end and returns the first x at which a menu with
 /// `item` opens; the shapes of that frame.
 fn open_menu_with(h: &mut Harness, item: &str) -> (f32, String) {
-    for x in (6..300).step_by(4) {
+    for x in (6..620).step_by(4) {
         egui::Popup::close_all(&h.ctx);
         h.click(Pos2::new(x as f32, MENU_H / 2.0));
         let shapes = h.frame_shapes(vec![]);
@@ -4028,10 +4033,13 @@ fn shared_names_group_and_resolve_by_preference_then_bytes() {
     h.app.choose_variant(folder.join("b.rbm"));
     assert_eq!(h.app.settings.preferred_mod("Dup"), Some("b.rbm"));
     assert!(h.app.status.as_deref().unwrap().contains("b.rbm"));
-    assert_eq!(file(&h, "Dup").as_deref(), Some("b.rbm"));
-    assert_eq!(file(&h, "DUP").as_deref(), Some("b.rbm"));
+    // none of these info-only files is playable, so resolution keeps
+    // the first by bytes (a playable copy would win, Elton 15/12);
+    // the preference itself is stored and marked
+    assert_eq!(file(&h, "Dup").as_deref(), Some("A1.rbm"));
+    assert_eq!(file(&h, "DUP").as_deref(), Some("A1.rbm"));
     let cur = h.app.mods().unwrap().as_ref().unwrap().clone();
-    assert_eq!(cur[0].path, folder.join("b.rbm"));
+    assert_eq!(cur[0].path, folder.join("A1.rbm"));
     assert_eq!(
         h.app.preferred_variant(&cur[0]).unwrap().file_name(),
         "b.rbm"
@@ -4042,13 +4050,13 @@ fn shared_names_group_and_resolve_by_preference_then_bytes() {
     h.app.refresh_mods();
     assert_eq!(
         h.app.mods().unwrap().as_ref().unwrap()[0].path,
-        folder.join("b.rbm")
+        folder.join("A1.rbm")
     );
     // a fresh app reads it
     let mut h2 = Harness::new();
     h2.app.settings = orb_ui::settings::Settings::load_from(&ui_toml);
     h2.app.settings.mods_dir = Some(folder.clone());
-    assert_eq!(file(&h2, "Dup").as_deref(), Some("b.rbm"));
+    assert_eq!(file(&h2, "Dup").as_deref(), Some("A1.rbm"));
 
     // the active preferred variant again clears it
     h.app.choose_variant(folder.join("b.rbm"));

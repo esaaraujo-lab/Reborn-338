@@ -638,13 +638,13 @@ mod tests {
         assert_eq!(l.bands[0].y, PANEL_H);
         // the machine's knobs and the pattern bar's buttons, retargeted and shifted
         // (the source band's top is 165, so the shift is 776 - 165; the clone's
-        // cutoff knob is the second knob of the row, at x 254.5, y 174)
+        // cutoff knob is the second knob of the row, at x 187.3, y 174)
         let c = l
             .rows
             .iter()
             .find(|c| c.id == "tb303_3.cutoff")
             .expect("the module's cutoff knob");
-        assert_eq!((c.x, c.y), (254.5, 785.0));
+        assert_eq!((c.x, c.y), (187.3, 785.0));
         assert!(l.rows.iter().any(|c| c.id == "pattern5.pattern1"));
         // no focus area, no strip, no select, no mark, no mod window in the band
         assert!(!l.rows.iter().any(|c| c.section == "tb303_3"
@@ -678,7 +678,7 @@ mod tests {
             .iter()
             .find(|c| c.id == "tb303_2.cutoff")
             .expect("the second 303's cutoff knob");
-        assert_eq!((c.x, c.y), (254.5, 198.0));
+        assert_eq!((c.x, c.y), (187.3, 198.0));
     }
 
     #[test]

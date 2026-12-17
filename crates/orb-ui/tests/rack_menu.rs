@@ -262,7 +262,7 @@ fn the_dedicated_item_adds_the_rack_from_the_menu() {
         // classic: the fixed 808's rack, no band, but it still sounds and persists
         if theme == Theme::Modern {
             assert_eq!(dedicated[0].owner, DedicatedOwner::Module(1), "{theme:?}");
-            assert_eq!(h.app.skin().layout().size.y, PANEL_H + 230.0);
+            assert_eq!(h.app.skin().layout().size.y, PANEL_H + 248.0);
         } else {
             assert_eq!(dedicated[0].owner, DedicatedOwner::Fixed(2), "{theme:?}");
             assert_eq!(h.app.skin().layout().size.y, 546.0);
@@ -287,7 +287,7 @@ fn the_dedicated_item_toggles_to_remove() {
     assert!(h.app.rack_menu_hit("Remove dedicated FX rack").is_some());
     h.click_menu_item("Remove dedicated FX rack");
     assert!(h.app.sampler_settings().dedicated.is_empty());
-    assert_eq!(h.app.skin().layout().size.y, PANEL_H + 115.0);
+    assert_eq!(h.app.skin().layout().size.y, PANEL_H + 133.0);
 }
 
 /// A right-click on a dedicated band opens its owner's menu.

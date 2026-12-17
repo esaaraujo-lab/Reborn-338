@@ -1226,7 +1226,7 @@ mod tests {
         // the larger scale wins
         assert_eq!(
             corner_size(Vec2::new(1248.0 + g, 600.0)),
-            Vec2::new(1248.0 + g, 1480.0 + m)
+            Vec2::new(1248.0 + g, 1552.0 + m)
         );
         assert_eq!(
             corner_size(Vec2::new(700.0, 1042.0)),
@@ -1235,7 +1235,7 @@ mod tests {
         // never below half the panel
         assert_eq!(
             corner_size(Vec2::new(10.0, 10.0)),
-            Vec2::new(312.0 + g, 370.0 + m)
+            Vec2::new(312.0 + g, 388.0 + m)
         );
         // an odd width: the panel's height rounded, the bar added
         assert_eq!(

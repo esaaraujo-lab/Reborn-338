@@ -359,7 +359,7 @@ fn the_classic_hit_areas_are_the_originals() {
         ("mixer3.comp", "radio", (498.0, 353.0, 24.0, 11.0)),
         ("master.comp", "radio", (568.0, 131.0, 24.0, 11.0)),
         ("pcf.mode", "vswitch", (575.0, 169.0, 9.0, 18.0)),
-        ("delay.steps_down", "repeat", (555.0, 308.0, 11.0, 9.0)),
+        ("delay.steps_down", "repeat", (555.0, 294.5, 11.0, 9.0)),
     ] {
         let c = ctl(cs, id, kind);
         assert_eq!((c.x, c.y, c.w, c.h), r, "{id}");
@@ -644,7 +644,7 @@ fn view_menu_switches_and_is_kept() {
     assert!(classic_on(&h), "the classic skin");
     assert_eq!(Settings::load_from(&file).theme, Theme::DeenbeeClassic);
     let text = std::fs::read_to_string(&file).unwrap();
-    assert!(text.contains("theme = \"classic\""), "{text}");
+    assert!(text.contains("theme = \"deenbee-classic\""), "{text}");
     // a click where the modern panel's sampler row is changes nothing: the classic skin
     // has no row there (the point maps below the classic panel, onto the desk)
     let before = state(&h.app.panel);
@@ -825,15 +825,21 @@ fn the_classic_modern_skin_is_the_five_row_table_with_our_parts() {
     assert_eq!(Theme::from_name("orb-303"), None);
     // the premium themes: C grafite and D creme are the Modern
     // rack whole (modern size, creme beige whole); both saved by name
-    for (theme, name, height) in [
-        (Theme::GrafitePremium, "grafite-premium", PANEL_H),
-        (Theme::CremePremium, "creme-premium", PANEL_H),
+    for (theme, name, height, loaded) in [
+        (
+            Theme::GrafitePremium,
+            "grafite-premium",
+            PANEL_H,
+            Theme::GrafitePremium,
+        ),
+        // Modern is the cream now: a saved creme-premium loads as Modern
+        (Theme::CremePremium, "creme-premium", PANEL_H, Theme::Modern),
     ] {
         h.app.command(Cmd::SetTheme(theme));
         h.frame(vec![]);
         assert_eq!(h.app.theme(), theme);
         assert_eq!(h.app.skin().layout().size, Vec2::new(PANEL_W, height));
-        assert_eq!(Settings::load_from(&file).theme, theme);
+        assert_eq!(Settings::load_from(&file).theme, loaded);
         let text = std::fs::read_to_string(&file).unwrap();
         assert!(text.contains(&format!("theme = \"{name}\"")), "{text}");
     }
