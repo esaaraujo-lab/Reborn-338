@@ -347,14 +347,18 @@ impl MidiRuntime {
                     // reads back; panel-only focus reverted the
                     // routing focus every frame.
                     let instrument = match inst {
-                        orb_controllers::Instrument::Tb303_2 =>
-                            orb_player::live::LiveInstrument::Tb303_2,
-                        orb_controllers::Instrument::Tr808 =>
-                            orb_player::live::LiveInstrument::Tr808,
-                        orb_controllers::Instrument::Tr909 =>
-                            orb_player::live::LiveInstrument::Tr909,
-                        orb_controllers::Instrument::Tr707 =>
-                            orb_player::live::LiveInstrument::Tr707,
+                        orb_controllers::Instrument::Tb303_2 => {
+                            orb_player::live::LiveInstrument::Tb303_2
+                        }
+                        orb_controllers::Instrument::Tr808 => {
+                            orb_player::live::LiveInstrument::Tr808
+                        }
+                        orb_controllers::Instrument::Tr909 => {
+                            orb_player::live::LiveInstrument::Tr909
+                        }
+                        orb_controllers::Instrument::Tr707 => {
+                            orb_player::live::LiveInstrument::Tr707
+                        }
                         _ => orb_player::live::LiveInstrument::Tb303_1,
                     };
                     self.rig.set_focus(0, instrument, &mut effects);

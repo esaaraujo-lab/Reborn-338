@@ -770,7 +770,8 @@ impl MapRuntime {
     /// (after a load, a panel edit, automation): a takeover control
     /// must cross it again before it acts — no jump.
     pub fn set_software_value(&mut self, control: &str, value: u8) {
-        self.takeover.insert(control.to_string(), (value, false, None));
+        self.takeover
+            .insert(control.to_string(), (value, false, None));
     }
 
     /// Scaled pickup, same as the compiled table: before crossing,
@@ -800,15 +801,17 @@ impl MapRuntime {
                     return None;
                 }
                 let (room, physical) = if delta > 0 {
-                    (127 - i32::from(*software), 127 - i32::from(previous.unwrap()))
+                    (
+                        127 - i32::from(*software),
+                        127 - i32::from(previous.unwrap()),
+                    )
                 } else {
                     (i32::from(*software), i32::from(previous.unwrap()))
                 };
                 if physical <= 0 {
                     return None;
                 }
-                let effective = (i32::from(*software)
-                    + (delta * room + physical / 2) / physical)
+                let effective = (i32::from(*software) + (delta * room + physical / 2) / physical)
                     .clamp(0, 127) as u8;
                 if effective == *software {
                     return None;
@@ -991,12 +994,10 @@ impl MapRuntime {
                 _ => continue,
             };
             let kind = match kind {
-                ActionKind::Absolute(value) => {
-                    match self.takeover_value(&control, value) {
-                        Some(effective) => ActionKind::Absolute(effective),
-                        None => continue,
-                    }
-                }
+                ActionKind::Absolute(value) => match self.takeover_value(&control, value) {
+                    Some(effective) => ActionKind::Absolute(effective),
+                    None => continue,
+                },
                 other => other,
             };
             out.push((

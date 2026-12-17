@@ -29,8 +29,8 @@
 //!   original) and the keyboard mode (Ctrl/Cmd+F, Ctrl/Cmd+G; docs/ui_spec.md section 10).
 //! - **Master Rack**: the Master Rack's window and its factory presets, in the bar itself
 //!   (deenbee's layout; Elton, 16/12/2026 — buried in Options he never found it).
-//! - **Live PA** (never in a plugin's editor): opens the internal Live PA
-//!   natively, the `live/` page on the web.
+//! - **Live PA** (never in a plugin's editor): opens the internal Live PA natively, the `live/`
+//!   page on the web.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -385,7 +385,12 @@ impl WebExport {
     /// in the worklet and is not held up).
     const SLICE: std::time::Duration = std::time::Duration::from_millis(12);
 
-    fn start(mods: ModOpts, label: &str, song: &orb_engine::song::Song, dw303: bool) -> Result<Self, String> {
+    fn start(
+        mods: ModOpts,
+        label: &str,
+        song: &orb_engine::song::Song,
+        dw303: bool,
+    ) -> Result<Self, String> {
         let mut r = Renderer::new(mods);
         r.dw303 = dw303;
         let samples = r.samples(label, song).map_err(|orb_cli::Fail(_, m)| m)?;
@@ -3811,7 +3816,11 @@ impl App {
             if item_if(
                 ui,
                 plugin || self.link.is_some(),
-                if pt { "Info da música..." } else { "Song Info..." },
+                if pt {
+                    "Info da música..."
+                } else {
+                    "Song Info..."
+                },
                 key(&shortcuts::INFO),
             )
             .clicked()
@@ -4099,7 +4108,10 @@ impl App {
                 ui.close();
             }
             let mut dw = self.panel.dw303;
-            if ui.checkbox(&mut dw, "DW-303 Circuit Engine (303)").clicked() {
+            if ui
+                .checkbox(&mut dw, "DW-303 Circuit Engine (303)")
+                .clicked()
+            {
                 *cmd = Some(Cmd::ToggleDw303);
                 ui.close();
             }

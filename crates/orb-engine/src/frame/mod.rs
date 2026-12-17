@@ -1780,7 +1780,11 @@ impl Frame {
             state: MixerState::default(),
             vintage: false,
             dw303: true,
-            dw_factor: if cfg!(any(target_os = "android", target_arch = "wasm32")) { 2 } else { 4 },
+            dw_factor: if cfg!(any(target_os = "android", target_arch = "wasm32")) {
+                2
+            } else {
+                4
+            },
             studio: None,
             modules: Vec::new(),
             // capacity for the 12 racks up front: creating one under

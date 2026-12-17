@@ -360,12 +360,15 @@ mod tests {
         snap.live[1] = orb_player::LiveBlock::from_bytes(&[0, 0, 0, 10]);
         dev.sync_software([Some(state(&snap)), None]);
         assert!(dev.feed(&[0xB0 | ch, cc, 60], |_| false).is_some());
-        assert!(dev.tick(1000.0)[0].iter().any(|r| matches!(
-            r,
-            Routed::Command(orb_player::Command::DeviceParam {
-                ctrl: 3, value, ..
-            }) if *value < 10
-        )), "scaled move after panel edit, no jump");
+        assert!(
+            dev.tick(1000.0)[0].iter().any(|r| matches!(
+                r,
+                Routed::Command(orb_player::Command::DeviceParam {
+                    ctrl: 3, value, ..
+                }) if *value < 10
+            )),
+            "scaled move after panel edit, no jump"
+        );
         assert!(dev.feed(&[0xB0 | ch, cc, 12], |_| false).is_some());
         assert!(
             dev.tick(1000.0)[0].iter().any(|r| matches!(
