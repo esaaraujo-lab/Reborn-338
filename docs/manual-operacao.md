@@ -134,8 +134,8 @@ cobrir knobs nem labels; o rótulo KIT 808/KIT 909 é gravado a laser na
 madeira da faixa, em maiúsculas cursivas. As placas de Pattern e Mixer se estendem pela
 faixa com respiro na mesma placa/cor de Pattern e Mixer (acompanha o tema),
 e Pattern, MIX e efeitos descem alinhados com a máquina
-em todas as skins e apps. A faixa é de madeira com veio e bisel no tom da
-borda (muda a madeira, ela acompanha), também no acabamento padrão. Variante no menu
+em todas as skins e apps. A faixa usa a mesma madeira da borda do rack — a própria arte da borda,
+sem veio novo (muda a madeira, ela acompanha), também no acabamento padrão. Variante no menu
 View > Faixa de madeira estendida: a madeira se estende sobre Pattern e
 Mixer, com textos e troca de kit sob a máquina. No celular em pé a barra
 de menus compacta para todos os menus caberem na largura. No Classic, o display de steps do DELAY fica na

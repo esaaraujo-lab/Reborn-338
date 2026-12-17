@@ -1,6 +1,6 @@
 {
- "versionCode": 22,
- "versionName": "2.0.17",
+ "versionCode": 23,
+ "versionName": "2.0.18",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Faixa de madeira dos kits com veio e bisel, no tom da borda. / Kit wood strip with grain and bevel, following the border tone."
+ "notes": "Faixa dos kits com a mesma madeira da borda do rack. / Kit strip in the rack border's own wood."
 }
