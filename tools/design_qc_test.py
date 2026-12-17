@@ -117,7 +117,11 @@ class DesignQc(unittest.TestCase):
         m = re.search(r'((?:"\w+"\s*\|\s*)+"\w+")\s*=> false,', src)
         self.assertIsNotNone(m, "braço display-only não achado em controller.rs")
         display_only = set(re.findall(r'"(\w+)"', m.group(1)))
-        self.assertEqual(design_qc.INDICATOR_KINDS, display_only)
+        # kitstrip está no braço display-only só como fallback: a faixa
+        # kit_strip é clicável (braço anterior, abre a lista de kits) e
+        # conta como geometria no design_qc, não como indicador.
+        self.assertEqual(design_qc.INDICATOR_KINDS,
+                         display_only - {"kitstrip"})
         # select é hit area e conta por célula: 808 legend 12 + upper 5
         # (slots 3..7) + 909 legend 12 + names 12 (open=1) = 41.
         # wind/chanled/sololed/stepled são clicáveis apesar da cara de
@@ -182,7 +186,7 @@ class DesignQc(unittest.TestCase):
         _, failures = design_qc.check(design_qc.ROOT, shots)
         text = " | ".join(failures)
         self.assertIn("branco", text)
-        self.assertIn("esperado 624x762", text)
+        self.assertIn("esperado 624x798", text)
         self.assertIn("ausente", text)
 
 
