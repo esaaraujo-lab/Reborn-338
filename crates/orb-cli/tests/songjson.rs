@@ -215,6 +215,8 @@ fn run_all(songs: &[PathBuf], render: bool) -> (Vec<String>, BTreeMap<String, us
         for _ in 0..threads {
             s.spawn(|| {
                 let mut r = Renderer::new(ModOpts::default());
+                // round-trip equality on the fast ReBirth engine, not DW-303
+                r.dw303 = false;
                 loop {
                     let i = {
                         let mut n = next.lock().unwrap();
