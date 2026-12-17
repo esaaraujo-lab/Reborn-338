@@ -299,8 +299,15 @@ impl crate::app::App {
                         Err(e) => {
                             self.mod_downloads.index = IndexState::Failed;
                             // a failed fresh fetch must not latch:
-                            // choosing the kit again retries fresh
+                            // choosing the kit again retries fresh.
+                            // The queued names leave the queue too:
+                            // left there, download_mod answered "already
+                            // queued" forever and the chosen 808/909 kit
+                            // never downloaded again (Elton, 16/12 20:44;
+                            // the 707 has no such queue).
                             self.mod_downloads.index_refreshed = false;
+                            let queued =
+                                std::mem::take(&mut self.mod_downloads.song_mods_queued);
                             if std::mem::take(&mut self.mod_downloads.song_dialog_pending) {
                                 self.fail(format!(
                                     "As músicas por estilo não puderam ser listadas: {e}."
@@ -314,6 +321,12 @@ impl crate::app::App {
                                 self.fail(format!(
                                     "Os mods padrão não puderam ser baixados: {e}. O kit embutido \
                                      toca; será tentado de novo na próxima abertura do app."
+                                ));
+                            } else if !queued.is_empty() {
+                                self.fail(format!(
+                                    "O kit \"{}\" não pôde ser baixado: {e}. Escolha o kit \
+                                     de novo para tentar outra vez.",
+                                    queued.join("\", \"")
                                 ));
                             } else {
                                 self.fail(format!(
@@ -421,6 +434,11 @@ impl crate::app::App {
                 .song_mods_queued
                 .iter()
                 .any(|n| n == name)
+            // already coming as a standard/style download: its landing
+            // applies the waiting kit choice (adopt_mod_download), so a
+            // second fetch of the same mod only races the first
+            || self.mod_downloads.standard_pending.iter().any(|n| n == name)
+            || self.mod_downloads.style_pending.iter().any(|n| n == name)
         {
             return true;
         }
@@ -777,10 +795,33 @@ impl crate::app::App {
             }
             (standard, queued, missing)
         };
-        for name in missing {
-            self.fail(format!(
-                "O mod \"{name}\" não está na coleção; o kit embutido toca."
-            ));
+        if !missing.is_empty() && !self.mod_downloads.index_refreshed {
+            // queued while a cached (stale) index was still loading and
+            // absent from it: one fresh fetch, the names stay queued —
+            // failing here left the chosen kit on Standard with no
+            // retry (the direct download_mod path already refreshed)
+            self.mod_downloads.index_refreshed = true;
+            self.mod_downloads.song_mods_queued.extend(missing);
+            self.mod_downloads.index_gen += 1;
+            let epoch = self.mod_downloads.index_gen;
+            self.mod_downloads.index = IndexState::Loading;
+            if !fetch_index_mode(self.mod_downloads.tx.clone(), epoch, true) {
+                self.mod_downloads.index = IndexState::Failed;
+                self.mod_downloads.index_refreshed = false;
+                let queued = std::mem::take(&mut self.mod_downloads.song_mods_queued);
+                for name in queued {
+                    self.fail(format!(
+                        "O mod \"{name}\" não pôde ser baixado; escolha o kit de novo \
+                         para tentar outra vez."
+                    ));
+                }
+            }
+        } else {
+            for name in missing {
+                self.fail(format!(
+                    "O mod \"{name}\" não está na coleção; o kit embutido toca."
+                ));
+            }
         }
         if !standard.is_empty() {
             self.mod_downloads.standard_total = standard.len();
@@ -843,12 +884,13 @@ impl crate::app::App {
         // padrão/estilo que o seletor não espera: só progresso, sem
         // cair no match geral (status/fail duplo, use_kit apagando a
         // escolha per-machine da outra máquina)
-        let waiting = self
-            .doc
-            .kit_names
-            .iter()
-            .zip(self.doc.kits.iter())
-            .any(|(n, k)| n == &done.name && *k == Kit::Standard);
+        // Waiting is the choice naming this mod — whatever kit plays
+        // meanwhile. Requiring Kit::Standard here meant switching from
+        // one loaded kit to an absent one downloaded the new mod and
+        // never applied it: the old kit kept sounding and the choice
+        // looked ignored (Elton, 16/12 20:44; the 707 applies its
+        // download unconditionally, which is why only 808/909 broke).
+        let waiting = self.doc.kit_names.iter().any(|n| n == &done.name);
         if (done.standard || self.mod_downloads.style_pending.contains(&done.name)) && !waiting {
             if done.standard {
                 self.adopt_standard_done(&done.name, done.result);
@@ -889,14 +931,7 @@ impl crate::app::App {
                 // a kit bar choice waiting on this mod applies to its
                 // machine(s) now (Elton, 14/12) — nas duas quando as
                 // duas escolheram o mesmo kit também (15/12)
-                if self.doc.kit_names.contains(&done.name)
-                    && self
-                        .doc
-                        .kit_names
-                        .iter()
-                        .zip(self.doc.kits.iter())
-                        .any(|(n, k)| n == &done.name && *k == Kit::Standard)
-                {
+                if self.doc.kit_names.contains(&done.name) {
                     let mut kits = self.doc.kits.clone();
                     for (m, slot) in kits.iter_mut().enumerate() {
                         if self.doc.kit_names[m] == done.name {
@@ -1068,5 +1103,74 @@ mod tests {
         std::fs::write(dir.join("Test.rbm"), b"abc").unwrap();
         assert!(already_have(&dir, &file));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn make_app() -> crate::app::App {
+        use std::sync::{Arc, OnceLock};
+        static DIR: OnceLock<tempfile::TempDir> = OnceLock::new();
+        let dir = DIR.get_or_init(|| tempfile::tempdir().unwrap());
+        // SAFETY: set once for this test binary; the Reborn mods folder
+        // is the empty temp dir, so no real settings or mods are read.
+        unsafe { std::env::set_var("ORB_UI_CONFIG", dir.path().join("ui.toml")) };
+        static T: OnceLock<Arc<orb_engine::tables::Tables>> = OnceLock::new();
+        let tables = T
+            .get_or_init(|| Arc::new(orb_engine::tables::Tables::new()))
+            .clone();
+        let samples = rbm::standard::builtin_samples();
+        let (link, audio) = crate::link::Link::new(tables, Some(samples.clone()));
+        std::mem::forget(audio);
+        let mut app = crate::app::App::with_link(crate::model::Panel::new(), link, None);
+        app.disable_kit_library();
+        app.samples = Some(samples);
+        app.mod_downloads.checked = true;
+        app
+    }
+
+    /// Elton, 16/12 20:44: 707 loads, 808/909 do not. Switching from a
+    /// loaded kit to an absent one downloaded the mod but never
+    /// applied it, because adoption required the machine to still be
+    /// on Standard while the old kit was playing.
+    #[test]
+    fn a_downloaded_kit_applies_over_the_kit_already_playing() {
+        let mut app = make_app();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let downloaded = root.join("assets/Standard.rbm");
+        // a kit is already playing on the 808; the choice names the
+        // absent one whose download now lands (as a standard download)
+        app.doc.kit_names = ["Kit Novo".into(), orb_cli::mods::STANDARD.into()];
+        app.doc.kits = [Kit::Mod(root.join("assets/Standard.rbm")), Kit::Standard];
+        app.mod_downloads.standard_pending = vec!["Kit Novo".into()];
+        app.mod_downloads.standard_total = 1;
+        app.adopt_mod_download(ModDone {
+            name: "Kit Novo".into(),
+            standard: true,
+            result: Ok(downloaded.clone()),
+        });
+        for _ in 0..1200 {
+            if !app.drum_kit_loading() {
+                break;
+            }
+            app.pump_drum_kit_apply();
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert_eq!(app.doc.kits[0], Kit::Mod(downloaded));
+        assert_eq!(app.doc.kit_names[0], "Kit Novo");
+    }
+
+    /// A failed collection index must free the queued kit names:
+    /// left queued, choosing the kit again answered "already queued"
+    /// and never retried the download.
+    #[test]
+    fn a_failed_index_frees_the_queued_kits_for_a_retry() {
+        let mut app = make_app();
+        app.mod_downloads.song_mods_queued = vec!["Kit Novo".into()];
+        let epoch = app.mod_downloads.index_gen;
+        app.mod_downloads
+            .tx
+            .send(Msg::Index(epoch, Err("sem rede".into())))
+            .unwrap();
+        app.mod_download_frame();
+        assert!(app.mod_downloads.song_mods_queued.is_empty());
+        assert!(matches!(app.mod_downloads.index, IndexState::Failed));
     }
 }
