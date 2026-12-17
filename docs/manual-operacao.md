@@ -147,7 +147,8 @@ Classic), visíveis no celular em pé sem arrastar, com alvo de toque maior
 que o desenho. Ao escolher, o nome muda na hora, o LCD mostra "…" depois
 do nome enquanto o kit resolve/baixa e a pílula de status ("Carregando/
 Baixando kit…", depois "Kit X masterizado/cru" ou o erro no banner) fica
-na tela — soltar o dedo não apaga o aviso.
+na tela — soltar o dedo não apaga o aviso. Toque de dedo que desliza
+poucos pixels sobre a seta/nome/V também conta como toque.
 Uma variante não
 recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
 mesmo kit de novo tenta de novo (retry se a carga/download falhou).

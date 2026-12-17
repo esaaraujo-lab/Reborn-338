@@ -611,7 +611,34 @@ fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
     // (the kit list's V, Elton 14/12) — the click still counts, once:
     // a normal press already fired on its down frame (`g.down`), so its
     // release click must not fire again
-    let first = (down || r.clicked()) && !g.down;
+    // a finger tap that moves a few pixels is a drag to egui:
+    // `clicked()` never fires, and when Android batches press+move+
+    // release into one frame `down` is already false too, so the
+    // press was lost and the kit arrows seemed dead with no feedback
+    // (Elton, 16/12 23:55, APK 2.0.20). A short drag that stops on
+    // the control still counts as its tap; a long one is a pan.
+    // egui registers no drag either when press and release batch
+    // into one frame, so the press origin is the only witness left.
+    // Scoped to the kit bar (the strip under it is excluded: it
+    // overlaps the whole cluster and would fire with the arrow).
+    let batched_tap = p.c.name().starts_with("kit_")
+        && p.c.name() != "kit_strip"
+        && ui.input(|i| {
+            // `press_origin` is already cleared by the batched
+            // release; the raw events still carry the press
+            i.events.iter().any(|e| {
+                matches!(
+                    e,
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed: true,
+                        ..
+                    } if r.rect.contains(*pos)
+                )
+            })
+        });
+    let first = (down || r.clicked() || batched_tap) && !g.down;
     g.down = down;
     ui.data_mut(|d| d.insert_temp(id, g));
     first
