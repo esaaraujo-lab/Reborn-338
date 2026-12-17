@@ -1137,8 +1137,15 @@ impl AdaptiveDw {
 impl Audio {
     /// Apply the adaptive DW level to current + pending engines.
     fn apply_dw_level(&mut self) {
+        // level 0 is the platform ceiling: 2x on Android/web (CPU),
+        // 4x on desktop — toggling DW must not drop desktop to 2x
+        let ceiling = if cfg!(any(target_os = "android", target_arch = "wasm32")) {
+            2
+        } else {
+            4
+        };
         let (on, factor) = match self.dw_adaptive.level {
-            0 => (self.dw303, 2),
+            0 => (self.dw303, ceiling),
             1 => (self.dw303, 1),
             _ => (false, 1),
         };

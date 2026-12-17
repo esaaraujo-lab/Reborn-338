@@ -856,7 +856,7 @@ impl App {
         if mr != self.master_rack {
             // opening alone (vinyl/patch neutralization) is not an edit:
             // it silences the invisible fields in the session without
-            // marking the song modified or rewriting its MRCK on save
+            // marking the song modified (a later save migrates the MRCK)
             let mut neutral = self.master_rack;
             neutral.vinyl.enabled = false;
             neutral.patch = orb_engine::master_rack::PatchSettings::default();
