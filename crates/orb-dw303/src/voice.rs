@@ -110,6 +110,16 @@ pub fn oversampling_for(host_rate: f64) -> Option<RateRatio> {
         return None;
     }
     let valid = |rate: f64| (STAGE_MIN_RATE..=MAX_CIRCUIT_RATE).contains(&rate);
+    // Android and web (Elton 16/12 APK travando; 17/12 webapp com
+    // travadinhas): 4x circuit on both 303s starves the phone CPU /
+    // the AudioWorklet thread; 2x keeps the circuit model at half the
+    // cost. Desktop/plugin keep full 4x quality. Android also adapts
+    // down live under load (`AdaptiveDw` in orb-player); the worklet
+    // has no clock to measure load with, so the web stays at 2x.
+    #[cfg(any(target_os = "android", target_arch = "wasm32"))]
+    if host_rate >= 44_100.0 {
+        return Some(RateRatio::Over(2));
+    }
     let factors = [1, 2, 4, 8, 16, 32, 64];
     if let Some(&f) = factors
         .iter()
@@ -261,10 +271,31 @@ impl Voice {
     }
 
     pub fn prepare(&mut self, host_sample_rate: f64) -> Result<(), VoiceError> {
+        self.prepare_ratio(host_sample_rate, None, true)
+    }
+
+    /// Change oversampling live (adaptive CPU on Android): circuit state is
+    /// kept, only coefficients/decimators re-derive, so no reset click.
+    pub fn set_oversampling(&mut self, host_sample_rate: f64, factor: usize) -> bool {
+        matches!(factor, 1 | 2 | 4)
+            && self
+                .prepare_ratio(host_sample_rate, Some(RateRatio::Over(factor)), false)
+                .is_ok()
+    }
+
+    fn prepare_ratio(
+        &mut self,
+        host_sample_rate: f64,
+        forced: Option<RateRatio>,
+        reset: bool,
+    ) -> Result<(), VoiceError> {
         if !host_sample_rate.is_finite() {
             return Err(VoiceError::InvalidSampleRate);
         }
-        let ratio = oversampling_for(host_sample_rate).ok_or(VoiceError::InvalidSampleRate)?;
+        let ratio = match forced {
+            Some(r) => r,
+            None => oversampling_for(host_sample_rate).ok_or(VoiceError::InvalidSampleRate)?,
+        };
         let rate = match ratio {
             RateRatio::Over(n) => host_sample_rate * n as f64,
             RateRatio::Under(n) => host_sample_rate / n as f64,
@@ -288,7 +319,13 @@ impl Voice {
         self.vco
             .set_band_limit(Some((0.45 * host_sample_rate).min(VCO_BAND_LIMIT_HZ)));
         self.knob_coefficient = 1.0 - (-1.0 / (KNOB_SMOOTHING_SECONDS * rate)).exp();
-        self.reset();
+        if reset {
+            self.reset();
+        } else {
+            for d in &mut self.decimators {
+                d.reset();
+            }
+        }
         Ok(())
     }
 

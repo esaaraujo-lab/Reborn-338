@@ -18,7 +18,10 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   Options > "DW-303 Circuit Engine (303)" desmarcado, para renders de
   corpus/compatibilidade. A escolha é da sessão/estado do plugin, nunca
   gravada no .rbs — o ReBirth original abre o arquivo igual. Vale em
-  standalone, web, Live PA, VST3 (rack e singles) e APK.
+  standalone, web, Live PA, VST3 (rack e singles) e APK. Oversampling do
+  circuito: 4x no desktop/plugin; 2x na web e no Android (metade do custo,
+  sem travadinhas no AudioWorklet/celular), e no Android desce sozinho
+  2x → 1x → motor ReBirth sob carga ou tela apagada, voltando ao dar Play.
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
   ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
   mode só com a música parada. Vale em standalone, web, plugin e Live PA,
@@ -89,9 +92,10 @@ manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
 publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
 servida) e o plugin também não (quem atualiza é o host/standalone).
 ### Live PA
-Abre de dentro do Reborn: menu **Live PA > Abrir Live PA** na barra superior
-— interno, na mesma janela/processo no desktop, Android e web (nunca um
-binário ao lado nem outra página). **← Reborn** na faixa superior volta ao
+Abre de dentro do Reborn: botão **Live PA** direto na barra superior
+(File Edit View Mods Options Master Live PA Help) — interno, na mesma
+janela/processo no desktop e na web (nunca um binário ao lado nem outra
+página). Fora do APK Android (sanitização) e do editor do plugin. **← Reborn** na faixa superior volta ao
 studio; os dois lados mantêm o estado e o lado que sai para e libera
 áudio/MIDI.
 Duas instâncias completas lado a lado (A/B), mesmo tempo/sync, tocar junto com

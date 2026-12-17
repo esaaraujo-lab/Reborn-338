@@ -279,6 +279,8 @@ pub trait SongDevice: Send {
     /// Not a slot: select the 303 engine — DW-303 circuit (main) or
     /// ReBirth (corpus/compatibility). Only the 303s read it.
     fn set_engine303(&mut self, _dw303: bool) {}
+    /// Adaptive DW oversampling factor (Android CPU guard); 303s only.
+    fn set_dw_factor(&mut self, _factor: usize) {}
     /// Slots 7 and 8, called once on every device by the song ctor (0x10011941, 0x10011985,
     /// slot 8 with tick 0) with the device's own track: [`SongDevice::quantise`], then
     /// [`SongDevice::insert_pattern`] at tick 0.
@@ -1271,6 +1273,8 @@ pub struct Frame {
     /// The 303 engine selection: DW-303 circuit (main, default) or
     /// ReBirth. Session state, never a song byte.
     pub dw303: bool,
+    /// DW oversampling factor (adaptive CPU guard on Android).
+    pub dw_factor: usize,
     /// Optional Studio instruments (the 3-M4T1C sampler); `None` keeps the original
     /// rendering exactly. Prepared outside the audio callback and swapped in whole.
     pub studio: Option<Box<crate::studio::Studio>>,
@@ -1487,6 +1491,7 @@ impl Frame {
         for instance in &mut built {
             if let crate::rack::ModuleDevice::Channel(d) = &mut instance.device {
                 d.set_engine303(self.dw303);
+                d.set_dw_factor(self.dw_factor);
             }
         }
         let tables = self.tables.clone();
@@ -1775,6 +1780,7 @@ impl Frame {
             state: MixerState::default(),
             vintage: false,
             dw303: true,
+            dw_factor: if cfg!(target_os = "android") { 2 } else { 4 },
             studio: None,
             modules: Vec::new(),
             // capacity for the 12 racks up front: creating one under
@@ -3032,6 +3038,17 @@ impl Engine {
     /// Select the 303 engine on both 303s: DW-303 circuit (main, default)
     /// or ReBirth (corpus/compatibility). Not a song byte: the .rbs keeps
     /// only the Vintage flag, so stock ReBirth opens the file unchanged.
+    /// Adaptive CPU guard: DW oversampling on both 303s + modules.
+    pub fn set_dw_factor(&mut self, factor: usize) {
+        self.frame.dw_factor = factor;
+        self.frame.devices.for_each(|d| d.set_dw_factor(factor));
+        for slot in &mut self.frame.modules {
+            if let crate::rack::ModuleDevice::Channel(d) = &mut slot.instance.device {
+                d.set_dw_factor(factor);
+            }
+        }
+    }
+
     pub fn set_dw303(&mut self, on: bool) {
         self.frame.dw303 = on;
         self.frame.devices.for_each(|d| d.set_engine303(on));

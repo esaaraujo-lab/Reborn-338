@@ -1109,6 +1109,10 @@ impl SongDevice for Tb303 {
         self.set_engine303(if dw303 { Engine303::Dw303 } else { Engine303::Rebirth });
     }
 
+    fn set_dw_factor(&mut self, factor: usize) {
+        self.dw.voice.set_oversampling(44_100.0, factor);
+    }
+
     /// Slot 7 (0x10026C40): controllers 0 and 1 of the track are quantised to 32 * 24 ticks (a
     /// bar, `sub_10021560` → `sub_10014600`).
     fn quantise(&mut self, track: &mut TrackMut) {

@@ -2687,9 +2687,9 @@ impl App {
                     let pt =
                         crate::locale::device_language() == crate::locale::Language::Portuguese;
                     self.status = Some(if pt {
-                        format!("Preset do Master Rack aplicado: {name}")
+                        format!("Preset do Master aplicado: {name}")
                     } else {
-                        format!("Master Rack preset applied: {name}")
+                        format!("Master preset applied: {name}")
                     });
                 }
             }
@@ -3735,6 +3735,7 @@ impl App {
         let (label, w) = match form {
             RadioForm::Full => (full_text.as_str(), full),
             RadioForm::Short => (short_text.as_str(), short),
+            RadioForm::Icon => ("", icon.x),
         };
         let rect =
             egui::Rect::from_min_max(egui::pos2(row.right() - w, row.top()), row.right_bottom());
@@ -3746,10 +3747,12 @@ impl App {
             if skip_icon(ui, icon).on_hover_text("Next song").clicked() {
                 *cmd = Some(Cmd::NextRadio);
             }
-            let on = selectable(ui, true, label)
-                .on_hover_text("Radio Mode is on. Click to turn it off.");
-            if on.clicked() {
-                *cmd = Some(Cmd::ToggleRadio);
+            if !label.is_empty() {
+                let on = selectable(ui, true, label)
+                    .on_hover_text("Radio Mode is on. Click to turn it off.");
+                if on.clicked() {
+                    *cmd = Some(Cmd::ToggleRadio);
+                }
             }
         });
     }
@@ -3808,7 +3811,7 @@ impl App {
             if item_if(
                 ui,
                 plugin || self.link.is_some(),
-                "Info...",
+                if pt { "Info da música..." } else { "Song Info..." },
                 key(&shortcuts::INFO),
             )
             .clicked()
@@ -4081,7 +4084,11 @@ impl App {
                 ui.close();
             }
             // Ctrl/Cmd+Shift+I (task-336)
-            if item(ui, "Info...", key(&shortcuts::MODS_INFO)) {
+            if item(
+                ui,
+                if pt { "Info do mod..." } else { "Mod Info..." },
+                key(&shortcuts::MODS_INFO),
+            ) {
                 *cmd = Some(Cmd::ModInfo);
             }
         });
@@ -4245,9 +4252,9 @@ impl App {
                 }
             });
             let b = egui::containers::menu::SubMenuButton::new(if pt {
-                "Presets do rack (Danubio + famosos)"
+                "Presets do rack"
             } else {
-                "Rack presets (Danubio + famous)"
+                "Rack presets"
             });
             b.ui(ui, |ui| {
                 for (i, preset) in orb_engine::master_rack::factory_presets()
@@ -4268,12 +4275,14 @@ impl App {
         // Live PA inside the Reborn (Elton, 16/12/2026), never in a
         // plugin's editor and out of the Android APK (15:37): internal
         // switch, same window/process, desktop/web only.
-        if !plugin && !cfg!(target_os = "android") {
-            ui.menu_button("Live PA", |ui| {
-                if item(ui, if pt { "Abrir Live PA" } else { "Open Live PA" }, None) {
-                    *cmd = Some(Cmd::OpenLivePa);
-                }
-            });
+        if !plugin
+            && !cfg!(target_os = "android")
+            && ui
+                .button("Live PA")
+                .on_hover_text(if pt { "Abrir Live PA" } else { "Open Live PA" })
+                .clicked()
+        {
+            *cmd = Some(Cmd::OpenLivePa);
         }
         // Last in the bar. An item is one line of `HELP_ITEMS`.
         ui.menu_button("Help", |ui| {
@@ -4492,16 +4501,20 @@ pub(crate) enum RadioForm {
     Full,
     /// "Radio" and the skip icon, where the menus leave no room for the full label.
     Short,
+    /// The skip icon alone, where even "Radio" would paint over the menus
+    /// (portrait phone, Elton 17/12: the indicator covered Live PA/Help).
+    Icon,
 }
 
 /// The form of the indicator in a bar `bar_w` wide whose menus take `menus_w`: the full one when
 /// it fits in what they leave (`full_w`, its label, gap and icon), else the short one (`short_w`).
 pub(crate) fn radio_form(bar_w: f32, menus_w: f32, full_w: f32, short_w: f32) -> RadioForm {
-    let _ = short_w;
     if menus_w + full_w <= bar_w {
         RadioForm::Full
-    } else {
+    } else if menus_w + short_w <= bar_w {
         RadioForm::Short
+    } else {
+        RadioForm::Icon
     }
 }
 
@@ -4582,6 +4595,8 @@ mod tests {
         // exactly what is left
         assert_eq!(radio_form(400.0, 250.0, 150.0, 100.0), RadioForm::Full);
         assert_eq!(radio_form(399.0, 250.0, 150.0, 100.0), RadioForm::Short);
+        // even "Radio" would paint over the menus: skip icon alone
+        assert_eq!(radio_form(349.0, 250.0, 150.0, 100.0), RadioForm::Icon);
     }
 
     /// Where the menus end is the layout's cursor: a menu bar's `min_rect` is as wide as the bar
@@ -4616,7 +4631,7 @@ mod tests {
         assert!(min_rect_w > 0.9 * bar, "{min_rect_w}");
         assert!(cursor_w > 100.0 && cursor_w < 0.5 * bar, "{cursor_w}");
         assert_eq!(radio_form(bar, cursor_w, 150.0, 100.0), RadioForm::Full);
-        assert_eq!(radio_form(bar, min_rect_w, 150.0, 100.0), RadioForm::Short);
+        assert_eq!(radio_form(bar, min_rect_w, 150.0, 100.0), RadioForm::Icon);
     }
 
     #[test]
