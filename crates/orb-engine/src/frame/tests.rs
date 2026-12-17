@@ -1519,7 +1519,8 @@ fn the_snap_window_is_5_ms_and_at_most_a_quarter_step() {
         (999_000, 11.5, true),
         (999_000, 13.5, false),
     ] {
-        let mut e = Engine::new(tables(), Devices::implemented(None));
+        let mut e = Engine::new(tables(), Devices::implemented_rebirth(None));
+        e.set_dw303(false);
         let mut pat = [0u8; 98];
         pat[1] = 16;
         e.pattern(D::Tb303_1, 0, &pat);

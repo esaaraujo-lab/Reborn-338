@@ -38,10 +38,12 @@ fn a_song_equals_its_flac_and_its_wav() {
     assert!(out(&o).contains("808_snare.rbs: EQUAL"), "{}", out(&o));
 
     // the WAV orb render writes is the reference for itself, byte for byte
+    // (compare renders the ReBirth engine, so the WAV must too, not DW-303)
     let dir = tempfile::tempdir().unwrap();
     let wav = dir.path().join("s.wav");
     let r = Command::new(env!("CARGO_BIN_EXE_orb"))
         .arg("render")
+        .arg("--rebirth-303")
         .arg(&song)
         .arg("-o")
         .arg(&wav)

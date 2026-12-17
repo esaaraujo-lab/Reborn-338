@@ -22,7 +22,8 @@ const REST: [u8; 6] = [0, 0, 0, 0, 0, 1];
 const SLIDE: [u8; 6] = [0, 1, 0, 0, 0, 0];
 
 fn device(steps: &[[u8; 6]]) -> Tb303 {
-    let mut d = Tb303::new();
+    // legacy 2.0/Vintage behaviour: the ReBirth engine, not the DW-303 default
+    let mut d = Tb303::rebirth();
     d.data(&payload(DEFAULT_PARAMS, steps), false);
     d.relocate(0, 0);
     d
@@ -267,7 +268,7 @@ fn idle_output_is_zero_and_the_phase_runs() {
         stack_word: None,
     };
     for vintage in [false, true] {
-        let mut d = Tb303::new();
+        let mut d = Tb303::rebirth();
         d.vintage = vintage;
         let mut bus = [1.0f32; BLOCK];
         d.process(&mut bus, &ctx);
