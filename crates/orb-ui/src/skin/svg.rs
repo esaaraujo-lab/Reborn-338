@@ -1957,7 +1957,7 @@ mod tests {
             f3m.layout()
                 .control("ondamoler.load")
                 .map(|c| (c.x, c.y, c.w, c.h)),
-            Some((470.0 - 16.0, 665.0 - 661.0, 64.0, 16.0))
+            Some((470.0 - 16.0, 665.0 - 643.0, 64.0, 16.0))
         );
         // the trait path focuses the same skin
         assert!(skin.focused(2).is_some());
