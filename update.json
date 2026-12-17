@@ -1,26 +1,26 @@
 {
- "version": "2026.1216.1327",
- "tag": "v2026.1216.1327",
- "notes_pt": "Nesta versão: motor DW-303 (circuito modelado, mo0kid GPL-3.0) como motor principal dos 303 em todos os apps — standalone, web, Live PA, VST3 e APK; o motor ReBirth continua selecionável em Opções (DW-303 Circuit Engine) e é o dos renders de referência. Inclui tudo da 0618: temas/acabamento, Master Rack, Live PA interno, kits 808/909 corrigidos. APK Android 2.0.6 em apk-latest, mesma assinatura.",
- "notes_en": "In this version: DW-303 circuit-modeled engine (mo0kid, GPL-3.0) as the main 303 engine in every app — standalone, web, Live PA, VST3 and APK; the ReBirth engine stays selectable in Options (DW-303 Circuit Engine) and remains the reference-render engine. Includes everything from 0618: themes/finish, Master Rack, internal Live PA, fixed 808/909 kits. Android APK 2.0.6 at apk-latest, same signature.",
+ "version": "2026.1217.1423",
+ "tag": "v2026.1217.1423",
+ "notes_pt": "Nesta versão: kits 808/909 trocando em todos os apps (lista rola com o dedo e soltar mantém aberta; toque escolhe; kit baixado aplica sobre o que toca), Master sanitizado (menu só Master, sem vinil nem traseira; 71 presets por estilo), Live PA um clique na faixa superior e fora do APK Android, DW-303 web 2x sem travadinhas, faixa superior organizada, controladoras 206 mapas/BCD direto. APK Android 2.0.23 em apk-latest, mesma assinatura.",
+ "notes_en": "In this version: 808/909 kits switching in every app (finger-scroll the list and lift to keep it open; tap to choose; a downloaded kit applies over the one playing), sanitized Master (Master menu only, no Vinyl or rear patch; 71 style presets), Live PA one click in the top bar and out of the Android APK, DW-303 web 2x without stutter, organized top bar, 206 controller maps/BCD direct. Android APK 2.0.23 at apk-latest, same signature.",
  "platforms": {
   "macos-aarch64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.1327/OpenRB-338-2026.1216.1327-universal-apple-darwin.dmg"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1217.1423/OpenRB-338-2026.1217.1423-universal-apple-darwin.dmg"
   },
   "macos-x86_64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.1327/OpenRB-338-2026.1216.1327-universal-apple-darwin.dmg"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1217.1423/OpenRB-338-2026.1217.1423-universal-apple-darwin.dmg"
   },
   "windows-x86_64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.1327/OpenRB-338-2026.1216.1327-x64-setup.exe"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1217.1423/OpenRB-338-2026.1217.1423-x64-setup.exe"
   },
   "windows-aarch64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.1327/OpenRB-338-2026.1216.1327-arm64-setup.exe"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1217.1423/OpenRB-338-2026.1217.1423-arm64-setup.exe"
   },
   "linux-x86_64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.1327/OpenRB-338-2026.1216.1327-x86_64.AppImage"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1217.1423/OpenRB-338-2026.1217.1423-x86_64.AppImage"
   },
   "linux-aarch64": {
-   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1216.1327/OpenRB-338-2026.1216.1327-aarch64.AppImage"
+   "url": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/v2026.1217.1423/OpenRB-338-2026.1217.1423-aarch64.AppImage"
   }
  }
 }
