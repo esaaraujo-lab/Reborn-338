@@ -38,11 +38,12 @@ pub fn set(p: &OrbParams, id: &str, v: i32) {
 /// Latch Pattern Mode.
 pub fn with_song(name: &str) -> OrbParams {
     let p = OrbParams::new();
-    // the corpus references are the ReBirth engine, not DW-303
-    p.set_dw303(false).unwrap();
     for (id, v) in p.load_song(song_bytes(name)).unwrap() {
         set(&p, &id, v);
     }
+    // the corpus references are the ReBirth engine, not DW-303
+    // (after the load: loading replaces the document, DW default included)
+    p.set_dw303(false).unwrap();
     p.set_mode(Mode::Latch);
     p
 }
