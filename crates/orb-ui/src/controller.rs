@@ -131,15 +131,32 @@ fn gesture(ui: &Ui, p: Placed) -> (egui::Id, Gesture) {
 
 fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
     let c = p.c;
+    // kit bar prev/next/list: 12-18x14 panel units is a fingertip
+    // miss on the phone; the hit rect grows over the strip on both
+    // axes (paint unchanged). The overlap into the LCD/list is
+    // settled by interact order: the later control wins its edge,
+    // so prev keeps its left growth and next/list theirs
+    // (Elton, 16/12 22:58: arrow tap, no feedback).
+    // growth is one-sided per button: expanding both sides put the
+    // next button's center on the list button's expanded edge, and
+    // egui gave the tap to the later widget (the list) — the arrow
+    // seemed dead. Prev/next grow left into the strip/LCD edge,
+    // list grows right; centers stay their own.
+    let (grow_l, grow_r, grow_y) = match c.name() {
+        "kit_prev" if c.kind == "trigger" => (10.0, 0.0, 7.0),
+        "kit_next" if c.kind == "trigger" => (6.0, 0.0, 7.0),
+        "kit_list" if c.kind == "trigger" => (0.0, 10.0, 7.0),
+        _ => (0.0, 0.0, 0.0),
+    };
     ui.interact(
-        view.rect(c.x, c.y, c.w, c.h),
+        view.rect(c.x - grow_l, c.y - grow_y, c.w + grow_l + grow_r, c.h + 2.0 * grow_y),
         egui::Id::unique(("hit", &c.kind, &c.id, p.n)),
         Sense::click_and_drag(),
     )
 }
 
 /// True on the frame the mouse goes down on the control (the action runs at mouse down).
-fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
+fn first_press(ui: &Ui, view: &View, p: Placed, r: &Response) -> bool {
     let (id, mut g) = gesture(ui, p);
     let down = r.is_pointer_button_down_on();
     // a quick touch tap can press and release inside one frame (the web
@@ -148,7 +165,37 @@ fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
     // (the kit list's V, Elton 14/12) — the click still counts, once:
     // a normal press already fired on its down frame (`g.down`), so its
     // release click must not fire again
-    let first = (down || r.clicked()) && !g.down;
+    // a finger tap that moves a few pixels is a drag to egui:
+    // `clicked()` never fires, and when Android batches press+move+
+    // release into one frame `down` is already false too, so the
+    // press was lost and the kit arrows seemed dead with no feedback
+    // (Elton, 16/12 23:55, APK 2.0.20). A short drag that stops on
+    // the control still counts as its tap; a long one is a pan.
+    // egui registers no drag either when press and release batch
+    // into one frame, so the press origin is the only witness left.
+    // Scoped to the kit bar (the strip under it is excluded: it
+    // overlaps the whole cluster and would fire with the arrow).
+    let batched_tap = p.c.name().starts_with("kit_")
+        && p.c.name() != "kit_strip"
+        && ui.input(|i| {
+            // `press_origin` is already cleared by the batched
+            // release; the raw events still carry the press
+            i.events.iter().any(|e| {
+                matches!(
+                    e,
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed: true,
+                        ..
+                    // the control's own rect, not the grown hit rect:
+                    // the grown edge overlaps the kit LCD, and a batched
+                    // tap there fired both the arrow and the list
+                    } if view.rect(p.c.x, p.c.y, p.c.w, p.c.h).contains(*pos)
+                )
+            })
+        });
+    let first = (down || r.clicked() || batched_tap) && !g.down;
     g.down = down;
     ui.data_mut(|d| d.insert_temp(id, g));
     first
@@ -312,10 +359,21 @@ impl App {
     fn control(&mut self, ui: &mut Ui, view: &View, p: Placed, now: f64) -> bool {
         let c = p.c;
         match c.kind.as_str() {
+            // o nome do kit (LCD) e a faixa de madeira abrem a lista
+            // ao toque, igual ao botão V: no APK retrato (cover) o V
+            // fica fora do corte e tocar no nome não fazia nada —
+            // kits 808/909 "não abrindo" (Elton, 16/12 19:09)
+            "lcd" | "kitstrip" if c.name().starts_with("kit_") => {
+                let r = hit(ui, p, view);
+                if first_press(ui, view, p, &r) {
+                    self.panel.press(&c.id, now);
+                }
+                r.is_pointer_button_down_on()
+            }
             // display only; the 808's mod window takes no input of its own (its press gives the
             // row the focus, as any press in a row does)
             "area" | "steps" | "display" | "led" | "meter" | "modview" | "label" | "kit"
-            | "lcd" => false,
+            | "lcd" | "kitstrip" => false,
             "knob" | "lfoknob" | "slider" => {
                 self.knob(ui, view, p);
                 false
@@ -349,7 +407,7 @@ impl App {
                     // The MIX column's activity LED mutes its channel, the C key flips
                     // its dedicated compressor (the ORB-338X fork's).
                     "chanled" | "ccompkey" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             // The RNDM button opens the GENERATE menu, not a panel control:
                             // `Panel::press` has nothing for it. Works as soon as the button
                             // exists in the layout (post-merge); until then the menu anchors
@@ -364,14 +422,14 @@ impl App {
                     // A sound's SOLO or MUTE lamp: a click flips it (the ORB-338X
                     // fork's drum lamps).
                     "sololed" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             self.panel.press(&c.id, now);
                         }
                     }
                     // The LFO mode button's left half toggles the tempo sync, the right
                     // half flips the wave (the ORB-338X fork's `lfo.rs`).
                     "lfomode" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             let half = u8::from(
                                 r.interact_pointer_pos()
                                     .map(|pos| view.to_panel(pos).x)
@@ -383,7 +441,7 @@ impl App {
                     }
                     // A step LED chooses the edit step (the ORB-338X fork's `model.rs`).
                     "stepled" => {
-                        if first_press(ui, p, &r)
+                        if first_press(ui, view, p, &r)
                             && let Some(i) = c
                                 .name()
                                 .strip_prefix("stepled")
@@ -397,7 +455,7 @@ impl App {
                         }
                     }
                     "switch" | "toggle" | "radio" | "trigger" | "grid" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             // RNDM opens the GENERATE menu of its 303 (the hook; the
                             // menu is the other front's — here the state only flips).
                             if c.name() == "generate" {
@@ -412,7 +470,7 @@ impl App {
                         }
                     }
                     // A click anywhere on a two-position switch flips the position it shows.
-                    "hswitch" | "vswitch" if first_press(ui, p, &r) => {
+                    "hswitch" | "vswitch" if first_press(ui, view, p, &r) => {
                         let v = 1 - self.panel.switch_position(&c.id);
                         self.panel.set_switch(&c.id, v);
                     }

@@ -18,7 +18,10 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   Options > "DW-303 Circuit Engine (303)" desmarcado, para renders de
   corpus/compatibilidade. A escolha é da sessão/estado do plugin, nunca
   gravada no .rbs — o ReBirth original abre o arquivo igual. Vale em
-  standalone, web, Live PA, VST3 (rack e singles) e APK.
+  standalone, web, Live PA, VST3 (rack e singles) e APK. Oversampling do
+  circuito: 4x no desktop/plugin; 2x na web e no Android (metade do custo,
+  sem travadinhas no AudioWorklet/celular), e no Android desce sozinho
+  2x → 1x → motor ReBirth sob carga ou tela apagada, voltando ao dar Play.
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
   ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
   mode só com a música parada. Vale em standalone, web, plugin e Live PA,
@@ -89,9 +92,10 @@ manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
 publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
 servida) e o plugin também não (quem atualiza é o host/standalone).
 ### Live PA
-Abre de dentro do Reborn: menu **Live PA > Abrir Live PA** na barra superior
-— interno, na mesma janela/processo no desktop, Android e web (nunca um
-binário ao lado nem outra página). **← Reborn** na faixa superior volta ao
+Abre de dentro do Reborn: botão **Live PA** direto na barra superior
+(File Edit View Mods Options Master Live PA Help) — interno, na mesma
+janela/processo no desktop e na web (nunca um binário ao lado nem outra
+página). Fora do APK Android (sanitização) e do editor do plugin. **← Reborn** na faixa superior volta ao
 studio; os dois lados mantêm o estado e o lado que sai para e libera
 áudio/MIDI.
 Duas instâncias completas lado a lado (A/B), mesmo tempo/sync, tocar junto com
@@ -141,6 +145,19 @@ janela impressa da placa, legível sobre o rótulo STEP.
 A lista só oferece mods que carregam (recifrados); os mods do ReBirth
 1.x ficam fora da lista de kits (continuam resolvendo para a música que
 os nomeia) e mods de subpasta da pasta de mods listam no fim da fila.
+Tocar no nome do kit ou na faixa de madeira abre a lista, igual ao botão
+V. As setas prev/next, o nome e o V ficam centrados na faixa (como no
+Classic), visíveis no celular em pé sem arrastar, com alvo de toque maior
+que o desenho. Ao escolher, o nome muda na hora, o LCD mostra "…" depois
+do nome enquanto o kit resolve/baixa e a pílula de status ("Carregando/
+Baixando kit…", depois "Kit X masterizado/cru" ou o erro no banner) fica
+na tela — soltar o dedo não apaga o aviso. Toque de dedo que desliza
+poucos pixels sobre a seta/nome/V também conta como toque, e a escolha
+aplica no mesmo toque: status, download (se ausente) e troca de som
+começam na hora, mesmo com o transporte parado. Na lista aberta, arrastar
+com o dedo rola os kits e soltar o dedo mantém a lista aberta na página
+rolada (sem escolher nem fechar); um toque numa linha escolhe o kit, e
+tocar fora fecha sem escolher.
 Uma variante não
 recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
 mesmo kit de novo tenta de novo (retry se a carga/download falhou).
@@ -197,8 +214,8 @@ Live PA, plugins VST3 e APK Android onde couber; correção numa é correção
 em todas na mesma fase, com manual atualizado.
 
 ## 7. Masterização
-Onde: menu **Master Rack** na barra superior (ao lado de Options) >
-**Abrir painel Master Rack...** — janela centrada intitulada Master Rack,
+Onde: menu **Master** na barra superior (ao lado de Options) >
+**Abrir painel...** — janela centrada intitulada Master,
 presets no topo em "Preset de masterização" (Barramento de masterização);
 o submenu **Presets nossos (estilo)** vem primeiro e o **Presets do rack
 (Danubio + famosos)** depois, aplicando sem abrir a janela — os dele mais
@@ -210,23 +227,22 @@ de entrada calibrado por estilo (a coleção crua já clipa), tetos club/streami
 strips por máquina e por voz 808/909. Presets no índice ao vivo do GitHub —
 preset novo entra sozinho. Preset escolhido salva dentro do `.rbs`; música
 antiga abre igual, masterização desligada.
-**Master Rack** (mesma janela, seção no topo; conceito de Danubio/deenbee,
+**Master Rack** (mesma janela Master, seção no topo; conceito de Danubio/deenbee,
 GPL-3.0, adaptado): camada frontal Trim → Sub Clean → EQ 6 bandas
-stereo/mid/side → largura/grave mono → Vinil, antes do bitcrusher BCSH e do
+stereo/mid/side → largura/grave mono, antes do bitcrusher BCSH e do
 barramento (saturação/comp/limiter/meter são os do barramento, sem duplicar).
 Presets de fábrica dele (Console Glue, Acid Club Punch, 90s Warehouse Rave,
 Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
-presets de EQ (12) e de Vinil (9) trocam só a unidade. Somam aos 38 por
+presets de EQ (12) trocam só a unidade. Somam aos 38 por
 estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
 som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
-**Patch (traseira)**, na mesma janela: os cabos são de verdade — a ordem das
-unidades (Sub Clean, EQ, Estéreo, Vinil) muda com ↑/↓ e o som segue a ordem
-plugada (Vinil antes do Estéreo ≠ depois), e um LFO senoidal modula Trim,
-Largura ou Saída do EQ (taxa e profundidade ajustáveis) para criar sons
-novos. Ordem padrão + LFO desligado = som idêntico ao de antes do patch.
-Na janela, o rack é completo: EQ de 6 bandas editável banda a banda
-(freq/ganho/Q/alvo stereo-mid-side, cortes), Vinil completo (cápsula,
-crackle/hiss/rumble/wow/flutter/wear/mix), medidor de correlação e
+No celular em vertical a janela Master abre centrada e inteira na
+tela, sem deslocar nem cortar à esquerda (rótulos curtos dos sliders;
+gate de render em retrato 360/412pt). Na janela, o rack é simples (16/12/2026: Vinil e traseira/patch saíram
+da GUI — os presets por estilo já cobrem a masterização; os campos
+seguem no chunk MRCK para músicas antigas, neutralizados ao abrir o
+painel): EQ de 6 bandas editável banda a banda
+(freq/ganho/Q/alvo stereo-mid-side, cortes), medidor de correlação e
 export **WAV 24-bit** (menu de exportação; `orb render --wav24`). No
 VST3, 22 parâmetros do rack apensados após os 417 (ids `mr0..mr21`).
 No **Live PA**, a gaveta do topo tem a textura da mesa e **1 Master Rack na

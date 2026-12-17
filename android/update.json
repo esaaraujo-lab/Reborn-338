@@ -1,6 +1,6 @@
 {
- "versionCode": 7,
- "versionName": "2.0.2",
+ "versionCode": 28,
+ "versionName": "2.0.23",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Colecao sem deslocar, janelas contidas, auto-update mesma assinatura."
+ "notes": "Lista de kits: rolar com o dedo e soltar mantem a lista aberta na pagina rolada, sem escolher nem fechar; toque numa linha escolhe. / Kit list: scrolling with a finger and lifting it keeps the list open at the scrolled page, choosing nothing; a tap on a row chooses."
 }

@@ -1267,13 +1267,17 @@ impl Link {
     pub fn forward(&mut self, panel: &mut Panel) {
         let mut events = std::mem::take(&mut panel.events);
         // The 3-M4T1C row's events are the app's (its dialog, its decode thread and its
-        // envelopes): hand them back for the frame to drain.
+        // envelopes), and so is an 808/909 kit choice (its download and
+        // adoption): hand them back for the frame to drain. Dropping
+        // DrumKit here ate every kit choice in the real app — the name
+        // changed, the sound never did (Elton, 17/12, APK 2.0.21; the
+        // 707's Kit is a Studio event, which is why only 808/909 broke).
         for e in events.iter() {
-            if matches!(e, Event::Studio(_)) {
+            if matches!(e, Event::Studio(_) | Event::DrumKit { .. }) {
                 panel.events.push(e.clone());
             }
         }
-        events.retain(|e| !matches!(e, Event::Studio(_)));
+        events.retain(|e| !matches!(e, Event::Studio(_) | Event::DrumKit { .. }));
         if events.is_empty() && self.backlog.is_empty() {
             return;
         }

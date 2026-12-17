@@ -198,6 +198,16 @@ fn kit_bar_cycles_and_lists_like_the_707() {
     );
     panel.press("tr909.kit_list", 0.0);
     assert_eq!(panel.drum_kit_list, Some(1));
+    // tocar no nome/faixa abre a lista igual ao V (APK retrato: o V
+    // fica fora do corte do cover; Elton, 16/12 19:09)
+    panel.press("tr909.kit_name", 0.0);
+    assert_eq!(panel.drum_kit_list, None);
+    panel.press("tr808.kit_strip", 0.0);
+    assert_eq!(panel.drum_kit_list, Some(0));
+    panel.press("tr808.kit_name", 0.0);
+    assert_eq!(panel.drum_kit_list, None);
+    panel.press("ondamoler.kit_name", 0.0);
+    assert!(panel.sampler_kit_list);
     panel.choose_drum_kit(1, STANDARD);
     assert_eq!(panel.drum_kit_list, None);
     // every skin carries both bars (parity: Modern, Classic Modern,

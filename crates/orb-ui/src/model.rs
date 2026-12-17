@@ -513,6 +513,10 @@ pub struct Panel {
     pub drum_kit_list: Option<usize>,
     pub drum_kit_list_scroll: usize,
     pub drum_kit_list_drag: f32,
+    /// A kit choice still resolving/downloading per machine: the
+    /// LCD shows "…" after the name until the kit actually plays
+    /// (Elton, 16/12 22:56: chose a kit, nothing appeared).
+    pub drum_kit_loading: [bool; 2],
     /// The row's own PCF's pattern step (1..=25), the S·PCF plate's display.
     pub s3m_pcf_pattern: u8,
     /// The row's own delay's length in sixteenth steps (1..=16), the S·DLY plate's display.
@@ -969,6 +973,7 @@ impl Panel {
             drum_kit_list: None,
             drum_kit_list_scroll: 0,
             drum_kit_list_drag: 0.0,
+            drum_kit_loading: [false, false],
             s3m_pcf_pattern: 25,
             s3m_delay_steps: 3,
             meters: HashMap::new(),
@@ -2241,7 +2246,11 @@ impl Panel {
                 match name {
                     "kit_prev" => self.step_drum_kit(machine, -1),
                     "kit_next" => self.step_drum_kit(machine, 1),
-                    "kit_list" => {
+                    // tocar no nome/faixa abre a lista: no APK retrato
+                    // (cover) o botão V fica fora do corte e o LCD é o
+                    // alvo visível — só o V abria, kit "não abria"
+                    // (Elton, 16/12 19:09)
+                    "kit_list" | "kit_name" | "kit_strip" => {
                         if self.drum_kit_list == Some(machine) {
                             self.drum_kit_list = None;
                         } else {
@@ -2322,7 +2331,7 @@ impl Panel {
                 }
                 "kit_prev" => self.step_sampler_kit(-1),
                 "kit_next" => self.step_sampler_kit(1),
-                "kit_list" => {
+                "kit_list" | "kit_name" => {
                     self.sampler_kit_list = !self.sampler_kit_list;
                     if self.sampler_kit_list {
                         // open with the current kit in view

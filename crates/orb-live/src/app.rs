@@ -848,7 +848,7 @@ impl LiveApp {
                     inst.send(orb_player::Command::Dw303(self.dw303));
                 }
             }
-            ui.label("Master Rack (soma):");
+            ui.label("Master (soma):");
             let presets = orb_engine::master_rack::factory_presets();
             let shown = if self.perf.state.rack_preset == 0 {
                 "Desligado".to_string()

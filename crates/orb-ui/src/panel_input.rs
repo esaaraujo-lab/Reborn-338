@@ -114,16 +114,66 @@ fn kit_rows_click(
         scroll_kit_rows(panel, catalog.len(), visible, -rows, drum);
         return true;
     }
-    let r = ui.interact(
-        rect,
-        egui::Id::unique(("kit_list", x as i32, y as i32)),
-        Sense::click_and_drag(),
-    );
+    let list_id = egui::Id::unique(("kit_list", x as i32, y as i32));
+    let r = ui.interact(rect, list_id, Sense::click_and_drag());
+    // How far the finger travelled in this gesture, tracked here:
+    // egui's `total_drag_delta` is None on the release frame (the
+    // widget is no longer dragged and the press origin is cleared),
+    // so reading it there always gave zero and EVERY scroll release
+    // chose the row under the finger and closed the list — only the
+    // first page could ever be chosen from (Elton, 17/12 09:23).
+    let gid = list_id.with("travel");
+    let mut gesture: (Pos2, f32, bool) = ui
+        .data(|d| d.get_temp(gid))
+        .unwrap_or((Pos2::ZERO, 0.0, false));
+    ui.input(|i| {
+        for e in &i.events {
+            match e {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    ..
+                } if rect.contains(*pos) => gesture = (*pos, 0.0, false),
+                egui::Event::PointerMoved(pos)
+                | egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } => gesture.1 = gesture.1.max(gesture.0.distance(*pos)),
+                _ => {}
+            }
+        }
+    });
+    if r.dragged() {
+        let total = ui
+            .input(|i| i.pointer.total_drag_delta())
+            .map(|d| d.length())
+            .unwrap_or(0.0);
+        gesture.1 = gesture.1.max(total);
+        gesture.2 = true;
+    }
+    ui.data_mut(|d| d.insert_temp(gid, gesture));
+    let travel = gesture.1;
     // a phone tap often moves a few pixels: egui calls it a drag and
     // clicked() never fires, so the kit choice did nothing (Elton,
-    // 15/12). A short drag that stops chooses the row under the finger.
+    // 15/12). A short drag that stops chooses the row under the finger;
+    // a long one was a scroll: lifting the finger keeps the list open
+    // at the scrolled page, choosing nothing.
+    if r.drag_stopped() && travel >= item_h * view.scale.max(0.1) {
+        // a scroll batched into one frame (press+move+release) never
+        // had a dragged frame to scroll in: apply it now, once
+        if !gesture.2
+            && let Some(pos) = r.interact_pointer_pos()
+        {
+            let rows =
+                (-(pos.y - gesture.0.y) / view.scale.max(0.1) / item_h).round() as i32;
+            scroll_kit_rows(panel, catalog.len(), visible, rows, drum);
+        }
+        return true;
+    }
     if r.drag_stopped()
-        && r.total_drag_delta().unwrap_or_default().length() < item_h * view.scale.max(0.1)
         && let Some(pos) = r.interact_pointer_pos()
     {
         let p = view.to_panel(pos);
@@ -261,9 +311,19 @@ fn deck_control(
 ) -> bool {
     let c = p.c;
     match c.kind.as_str() {
-        "area" | "steps" | "display" | "led" | "meter" | "modview" | "label" | "kit" | "lcd" => {
-            false
+        // o nome do kit (LCD) e a faixa de madeira abrem a lista ao
+        // toque, igual ao botão V: no APK retrato o V fica fora do
+        // corte do cover e tocar no nome não fazia nada (Elton,
+        // 16/12 19:09, kits 808/909 "não abrindo")
+        "lcd" | "kitstrip" if c.name().starts_with("kit_") => {
+            let r = hit(ui, p, view);
+            if first_press(ui, view, p, &r) {
+                panel.press(&c.id, now);
+            }
+            r.is_pointer_button_down_on()
         }
+        "area" | "steps" | "display" | "led" | "meter" | "modview" | "label" | "kit" | "lcd"
+        | "kitstrip" => false,
         "knob" | "lfoknob" | "slider" => {
             deck_knob(ui, view, p, panel, link);
             false
@@ -282,14 +342,14 @@ fn deck_control(
                 // the MIX column's activity LED mutes its channel, the C
                 // key flips its dedicated compressor (the ORB-338X fork's)
                 "chanled" | "ccompkey" | "sololed" => {
-                    if first_press(ui, p, &r) {
+                    if first_press(ui, view, p, &r) {
                         panel.press(&c.id, now);
                     }
                 }
                 // the LFO mode button's left half toggles the tempo sync,
                 // the right half flips the wave (the ORB-338X fork's `lfo.rs`)
                 "lfomode" => {
-                    if first_press(ui, p, &r) {
+                    if first_press(ui, view, p, &r) {
                         let half = u8::from(
                             r.interact_pointer_pos()
                                 .map(|pos| view.to_panel(pos).x)
@@ -301,7 +361,7 @@ fn deck_control(
                 }
                 // a step LED chooses the edit step (the ORB-338X fork's `model.rs`)
                 "stepled" => {
-                    if first_press(ui, p, &r)
+                    if first_press(ui, view, p, &r)
                         && let Some(i) = c
                             .name()
                             .strip_prefix("stepled")
@@ -315,7 +375,7 @@ fn deck_control(
                     }
                 }
                 "switch" | "toggle" | "radio" | "trigger" | "grid" => {
-                    if first_press(ui, p, &r) {
+                    if first_press(ui, view, p, &r) {
                         // the GENERATE menu stays with the main rack: here
                         // the button only flips the panel state
                         panel.press(&c.id, now);
@@ -323,7 +383,7 @@ fn deck_control(
                 }
                 // a click anywhere on a two-position switch flips the
                 // position it shows
-                "hswitch" | "vswitch" if first_press(ui, p, &r) => {
+                "hswitch" | "vswitch" if first_press(ui, view, p, &r) => {
                     let v = 1 - panel.switch_position(&c.id);
                     panel.set_switch(&c.id, v);
                 }
@@ -575,8 +635,16 @@ fn gesture(ui: &Ui, p: Placed) -> (egui::Id, Gesture) {
 
 fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
     let c = p.c;
+    // kit bar prev/next/list: 12-18x14 panel units is a fingertip
+    // miss on the phone; the hit rect grows vertically over the
+    // strip (paint unchanged), neighbours keep their own x range
+    let grow = if c.name().starts_with("kit_") && c.kind == "trigger" {
+        7.0
+    } else {
+        0.0
+    };
     ui.interact(
-        view.rect(c.x, c.y, c.w, c.h),
+        view.rect(c.x, c.y - grow, c.w, c.h + 2.0 * grow),
         egui::Id::unique(("dj-hit", id_name(p.deck), &c.kind, &c.id, p.n)),
         Sense::click_and_drag(),
     )
@@ -584,7 +652,7 @@ fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
 
 /// True on the frame the mouse goes down on the control (the action runs
 /// at mouse down).
-fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
+fn first_press(ui: &Ui, view: &View, p: Placed, r: &Response) -> bool {
     let (id, mut g) = gesture(ui, p);
     let down = r.is_pointer_button_down_on();
     // a quick touch tap can press and release inside one frame (the web
@@ -593,7 +661,37 @@ fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
     // (the kit list's V, Elton 14/12) — the click still counts, once:
     // a normal press already fired on its down frame (`g.down`), so its
     // release click must not fire again
-    let first = (down || r.clicked()) && !g.down;
+    // a finger tap that moves a few pixels is a drag to egui:
+    // `clicked()` never fires, and when Android batches press+move+
+    // release into one frame `down` is already false too, so the
+    // press was lost and the kit arrows seemed dead with no feedback
+    // (Elton, 16/12 23:55, APK 2.0.20). A short drag that stops on
+    // the control still counts as its tap; a long one is a pan.
+    // egui registers no drag either when press and release batch
+    // into one frame, so the press origin is the only witness left.
+    // Scoped to the kit bar (the strip under it is excluded: it
+    // overlaps the whole cluster and would fire with the arrow).
+    let batched_tap = p.c.name().starts_with("kit_")
+        && p.c.name() != "kit_strip"
+        && ui.input(|i| {
+            // `press_origin` is already cleared by the batched
+            // release; the raw events still carry the press
+            i.events.iter().any(|e| {
+                matches!(
+                    e,
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed: true,
+                        ..
+                    // the control's own rect, not the grown hit rect:
+                    // the grown edge overlaps the kit LCD, and a batched
+                    // tap there fired both the arrow and the list
+                    } if view.rect(p.c.x, p.c.y, p.c.w, p.c.h).contains(*pos)
+                )
+            })
+        });
+    let first = (down || r.clicked() || batched_tap) && !g.down;
     g.down = down;
     ui.data_mut(|d| d.insert_temp(id, g));
     first

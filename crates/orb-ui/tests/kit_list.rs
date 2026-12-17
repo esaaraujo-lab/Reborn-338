@@ -70,6 +70,20 @@ impl Harness {
             .center()
     }
 
+    fn panel_pos(&self, x: f32, y: f32) -> Pos2 {
+        let win = Rect::from_min_size(Pos2::ZERO, Vec2::new(PANEL_W + 16.0, PANEL_H + 16.0));
+        let (_, area) = rack_areas(
+            win,
+            self.app.menu,
+            false,
+            self.app.status.is_some(),
+            self.app.error_open(),
+        );
+        View::fit_size_margined(area, 1.0, Vec2::new(PANEL_W, PANEL_H))
+            .rect(x, y, 0.0, 0.0)
+            .min
+    }
+
     fn button(pos: Pos2, pressed: bool) -> Event {
         Event::PointerButton {
             pos,
@@ -142,4 +156,131 @@ fn a_quick_tap_in_one_frame_opens_the_kit_list() {
     assert!(h.app.panel.sampler_kit_list);
     h.click("ondamoler.kit_list");
     assert!(!h.app.panel.sampler_kit_list);
+}
+
+/// Elton, 16/12 22:56 (APK 2.0.19): choosing an 808/909 kit showed
+/// nothing — the status pill ("Carregando kit…") was dismissed by
+/// the release of the very tap that created it, and in portrait
+/// cover the Modern cluster sat right-aligned with next/list off
+/// the crop (x 566/580 of 624). The cluster is centered now (like
+/// Classic) and the pill survives its own gesture.
+#[test]
+fn the_808_arrow_gives_visible_feedback() {
+    // geometry: the whole Modern cluster inside the portrait crop
+    for id in ["tr808.kit_prev", "tr808.kit_name", "tr808.kit_next", "tr808.kit_list",
+               "tr909.kit_prev", "tr909.kit_name", "tr909.kit_next", "tr909.kit_list"] {
+        let c = layout::controls().into_iter().find(|c| c.id == id).unwrap();
+        assert!(c.x >= 200.0 && c.x + c.w <= 460.0,
+            "{id} at x {}..{}: outside the portrait cover crop", c.x, c.x + c.w);
+    }
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    let before = h.app.panel.drum_kit[0].clone();
+    h.click("tr808.kit_next");
+    assert_ne!(h.app.panel.drum_kit[0], before, "the arrow must step the kit");
+    assert!(
+        h.app.status.is_some(),
+        "the kit choice must leave visible feedback after the tap is released"
+    );
+    assert!(h.app.status_rect().is_some(), "the status pill must be drawn");
+}
+
+/// Elton, 16/12 23:55 (APK 2.0.20): arrow tap on the phone still did
+/// nothing, no feedback. A real finger tap moves a few pixels and
+/// Android can batch press+move+release into one frame: egui then
+/// calls it a drag, `clicked()` never fires and the button is no
+/// longer down, so `first_press` lost the press entirely.
+#[test]
+fn a_finger_tap_that_moves_still_steps_the_808_kit() {
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    let before = h.app.panel.drum_kit[0].clone();
+    let pos = h.center("tr808.kit_next");
+    let moved = pos + Vec2::new(18.0, 10.0);
+    h.frame(vec![
+        Event::PointerMoved(pos),
+        Harness::button(pos, true),
+        Event::PointerMoved(moved),
+        Harness::button(moved, false),
+    ]);
+    h.frame(vec![]);
+    assert_ne!(
+        h.app.panel.drum_kit[0], before,
+        "a finger tap that moves must still step the kit"
+    );
+    assert!(h.app.status.is_some(), "and leave visible feedback");
+}
+
+/// Elton, 17/12 (APK 2.0.21): name changed, sound did not. The tap
+/// frame is the only frame (stopped, batched press+release): the
+/// choice must apply in that same frame — no extra frame may be
+/// needed for the status/download to start.
+#[test]
+fn a_batched_808_tap_applies_in_the_same_frame() {
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    let before = h.app.panel.drum_kit[0].clone();
+    let pos = h.center("tr808.kit_next");
+    let moved = pos + Vec2::new(18.0, 10.0);
+    h.frame(vec![
+        Event::PointerMoved(pos),
+        Harness::button(pos, true),
+        Event::PointerMoved(moved),
+        Harness::button(moved, false),
+    ]);
+    // no h.frame(vec![]) here: the phone draws nothing more stopped
+    assert_ne!(h.app.panel.drum_kit[0], before, "the arrow must step");
+    assert!(
+        h.app.status.is_some(),
+        "the choice must apply (status/download) in the tap frame itself"
+    );
+}
+
+/// Elton, 17/12 09:23 (APK 2.0.22): kits swap now, but scrolling the
+/// dropdown with a finger and lifting it closed the list (choosing
+/// the row under the finger), so only the first page could ever be
+/// chosen from. A scroll release must keep the list open at the
+/// scrolled page; a tap after that chooses.
+#[test]
+fn scrolling_the_kit_list_and_lifting_the_finger_keeps_it_open() {
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    h.click("tr808.kit_list");
+    assert_eq!(h.app.panel.drum_kit_list, Some(0), "the list must open");
+    let scroll0 = h.app.panel.drum_kit_list_scroll;
+    // finger down in the middle of the list, drag up in steps
+    // (scrolling down the catalog), then lift
+    let start = h.panel_pos(336.0, 525.0);
+    h.frame(vec![Event::PointerMoved(start), Harness::button(start, true)]);
+    for i in 1..=6 {
+        h.frame(vec![Event::PointerMoved(
+            start + Vec2::new(0.0, -20.0 * i as f32),
+        )]);
+    }
+    let end = start + Vec2::new(0.0, -120.0);
+    h.frame(vec![Harness::button(end, false)]);
+    h.frame(vec![]);
+    assert_eq!(
+        h.app.panel.drum_kit_list,
+        Some(0),
+        "lifting the finger after scrolling must not close the list"
+    );
+    assert!(
+        h.app.panel.drum_kit_list_scroll > scroll0,
+        "the drag must have scrolled the list ({} -> {})",
+        scroll0,
+        h.app.panel.drum_kit_list_scroll
+    );
+    // a tap on a row of the scrolled page chooses it and closes
+    let before = h.app.panel.drum_kit[0].clone();
+    let row = h.panel_pos(336.0, 445.0);
+    h.frame(vec![Event::PointerMoved(row), Harness::button(row, true)]);
+    h.frame(vec![Harness::button(row, false)]);
+    h.frame(vec![]);
+    assert_eq!(h.app.panel.drum_kit_list, None, "choosing closes the list");
+    assert_ne!(h.app.panel.drum_kit[0], before, "the tapped kit is chosen");
 }

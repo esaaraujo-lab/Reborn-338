@@ -513,10 +513,10 @@ tr808.step14	tr808	steps	step808_white_off	451.3	503.2	20.8	19
 tr808.step15	tr808	steps	step808_white_off	478.2	503.2	20.8	19
 tr808.step16	tr808	steps	step808_white_off	505.1	503.2	20.8	19
 tr808.kit_strip	tr808	kitstrip	-	90	395	518	18
-tr808.kit_prev	tr808	trigger	btn707_prev_rest	410	397	12	14
-tr808.kit_name	tr808	lcd	-	424	397	140	14
-tr808.kit_next	tr808	trigger	btn707_next_rest	566	397	12	14
-tr808.kit_list	tr808	trigger	btn707_list_rest	580	397	18	14
+tr808.kit_prev	tr808	trigger	btn707_prev_rest	252	397	12	14
+tr808.kit_name	tr808	lcd	-	266	397	140	14
+tr808.kit_next	tr808	trigger	btn707_next_rest	408	397	12	14
+tr808.kit_list	tr808	trigger	btn707_list_rest	422	397	18	14
 tr808f.kit	tr808f	kit	sel_22x14	101.9	414	22	14
 tr808f.pan1	tr808f	knob	knob_808_red	143.2	422	13	13	span=64
 tr808f.fx1_0	tr808f	toggle	flip808lamp_on	134.6	445.5	24	7
@@ -651,10 +651,10 @@ tr909.step14	tr909	steps	step909r_0	459.6	631.4	16.4	16.8
 tr909.step15	tr909	steps	step909r_1	485.3	631.4	16.4	16.8
 tr909.step16	tr909	steps	step909r_0	511	631.4	16.4	16.8
 tr909.kit_strip	tr909	kitstrip	-	90	528	518	18
-tr909.kit_prev	tr909	trigger	btn707_prev_rest	410	530	12	14
-tr909.kit_name	tr909	lcd	-	424	530	140	14
-tr909.kit_next	tr909	trigger	btn707_next_rest	566	530	12	14
-tr909.kit_list	tr909	trigger	btn707_list_rest	580	530	18	14
+tr909.kit_prev	tr909	trigger	btn707_prev_rest	252	530	12	14
+tr909.kit_name	tr909	lcd	-	266	530	140	14
+tr909.kit_next	tr909	trigger	btn707_next_rest	408	530	12	14
+tr909.kit_list	tr909	trigger	btn707_list_rest	422	530	18	14
 tr909f.kit	tr909f	kit	sel_22x14	94.9	548	22	14
 tr909f.pan1	tr909f	knob	knob_909o	140.3	574	12	12	span=64
 tr909f.fx1_0	tr909f	toggle	flip909lamp_on	134.3	587.5	24	7

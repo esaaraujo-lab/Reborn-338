@@ -722,6 +722,9 @@ pub struct Snapshot {
     pub tempo: u32,
     pub shuffle: u8,
     pub vintage: bool,
+    /// Adaptive DW level (Android CPU guard): 0 = DW 2x, 1 = DW 1x,
+    /// 2 = ReBirth fallback until next Play retries DW.
+    pub dw_level: u8,
     /// The mixer's live parameters (what the mixer update reads, automation included).
     pub mixer: MixerParams,
     /// The channel meter bytes (0..127) of the last mixer update.
@@ -832,6 +835,8 @@ pub struct Audio {
     /// The 303 engine selection of the session (DW-303 main by default);
     /// applied to every engine a load brings.
     dw303: bool,
+    /// Adaptive DW CPU guard state (Android; see `AdaptiveDw`).
+    dw_adaptive: AdaptiveDw,
     /// The frames of `buf` already handed out.
     pos: usize,
     frames: u64,
@@ -911,6 +916,7 @@ impl Player {
             taps: None,
             routing: OutputRouting::default(),
             dw303: true,
+            dw_adaptive: AdaptiveDw::default(),
             pos: call_frames,
             frames: 0,
             generation: 0,
@@ -1061,7 +1067,110 @@ impl Player {
     }
 }
 
+/// Adaptive DW CPU guard (Elton 16/12: DW froze his phone even at 2x;
+/// unchecking DW stopped it). The callback measures each engine call
+/// against its real-time budget; sustained overload steps DW down
+/// 2x -> 1x -> ReBirth fallback, so the app never freezes or crackles
+/// because of the circuit engine. Play retries one step up.
+#[derive(Default)]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+struct AdaptiveDw {
+    level: u8,
+    over: u32,
+    /// Last starvation step-down (cooldown between gap events).
+    last_starve_step: Option<std::time::Instant>,
+}
+
+impl AdaptiveDw {
+    /// Feed one call's load (render time / budget). Returns the new level
+    /// when sustained overload forces a step down. Overload accumulates
+    /// with decay instead of resetting on one light call: in the
+    /// background (screen off / minimized, Elton 16/12) heavy and light
+    /// calls alternate as the CPU governor throttles, and the old
+    /// reset-on-light rule never reached the threshold, so DW stayed at
+    /// 2x and crackled until unchecked.
+    #[cfg(any(target_os = "android", test))]
+    fn observe(&mut self, load: f64, call_frames: usize) -> Option<u8> {
+        if self.level >= 2 {
+            self.over = 0;
+            return None;
+        }
+        if load >= 0.6 {
+            self.over += 2;
+        } else {
+            self.over = self.over.saturating_sub(1);
+        }
+        // ~0.25 s of overloaded engine calls at 44.1 kHz
+        if self.over * call_frames.max(1) as u32 >= 22_050 {
+            self.over = 0;
+            self.level += 1;
+            return Some(self.level);
+        }
+        None
+    }
+
+    /// The audio callback arrived far later than the frames it last
+    /// handed out last (process frozen/throttled in the background):
+    /// the render-time measure cannot see this starvation, because the
+    /// render itself is fast once the CPU wakes. Step DW down at once
+    /// (one level per event, 1 s cooldown); ReBirth is the floor and
+    /// plays clean in the background.
+    #[cfg(any(target_os = "android", test))]
+    fn starved(&mut self, gap: std::time::Duration, expected: std::time::Duration) -> Option<u8> {
+        if self.level >= 2 || gap <= expected * 2 + std::time::Duration::from_millis(50) {
+            return None;
+        }
+        let now = std::time::Instant::now();
+        if self
+            .last_starve_step
+            .is_some_and(|t| now.duration_since(t) < std::time::Duration::from_secs(1))
+        {
+            return None;
+        }
+        self.last_starve_step = Some(now);
+        self.over = 0;
+        self.level += 1;
+        Some(self.level)
+    }
+}
+
 impl Audio {
+    /// Apply the adaptive DW level to current + pending engines.
+    fn apply_dw_level(&mut self) {
+        // level 0 is the platform ceiling: 2x on Android/web (CPU),
+        // 4x on desktop — toggling DW must not drop desktop to 2x
+        let ceiling = if cfg!(any(target_os = "android", target_arch = "wasm32")) {
+            2
+        } else {
+            4
+        };
+        let (on, factor) = match self.dw_adaptive.level {
+            0 => (self.dw303, ceiling),
+            1 => (self.dw303, 1),
+            _ => (false, 1),
+        };
+        self.current.set_dw_factor(factor);
+        self.current.set_dw303(on);
+        if let Some(p) = &mut self.pending {
+            p.set_dw_factor(factor);
+            p.set_dw303(on);
+        }
+    }
+
+    /// Android background starvation (see `AdaptiveDw::starved`):
+    /// called by the output callback with the gap since the last one.
+    #[cfg(target_os = "android")]
+    #[allow(dead_code)] // caller is the Android output (APK branch)
+    pub(crate) fn dw_callback_starved(
+        &mut self,
+        gap: std::time::Duration,
+        expected: std::time::Duration,
+    ) {
+        if self.dw303 && self.dw_adaptive.starved(gap, expected).is_some() {
+            self.apply_dw_level();
+        }
+    }
+
     /// Fills `out` (interleaved stereo int16 at 44.1 kHz, `out.len() / 2` frames) with the
     /// engine's output, running an engine call whenever the last one is used up.
     pub fn render_i16(&mut self, out: &mut [i16]) {
@@ -1172,6 +1281,8 @@ impl Audio {
     /// int16, `2 * call_frames` samples). A caller that renders this way does not also use
     /// [`Audio::render_i16`] or [`Audio::render_f32`], which would hand the call out again.
     pub fn render_call(&mut self) -> &[i16] {
+        #[cfg(target_os = "android")]
+        let t0 = std::time::Instant::now();
         // a faulting call writes nothing (`Engine::fault`): silence rather than the last call
         self.buf.fill(0);
         let faults = self.faults();
@@ -1201,6 +1312,14 @@ impl Audio {
         }
         self.pos = 0;
         self.frames += self.call_frames as u64;
+        #[cfg(target_os = "android")]
+        if self.dw303 {
+            let budget = self.call_frames as f64 / 44_100.0;
+            let load = t0.elapsed().as_secs_f64() / budget;
+            if self.dw_adaptive.observe(load, self.call_frames).is_some() {
+                self.apply_dw_level();
+            }
+        }
         self.publish();
         &self.buf
     }
@@ -1240,6 +1359,10 @@ impl Audio {
     fn apply(&mut self, c: Command) {
         match c {
             Command::Play => {
+                if self.dw_adaptive.level > 0 {
+                    self.dw_adaptive.level -= 1;
+                    self.apply_dw_level();
+                }
                 if let Some(new) = self.pending.take() {
                     self.switch(new);
                 } else {
@@ -1274,10 +1397,8 @@ impl Audio {
             Command::Vintage(on) => self.target().set_vintage(on as u8),
             Command::Dw303(on) => {
                 self.dw303 = on;
-                self.current.set_dw303(on);
-                if let Some(p) = &mut self.pending {
-                    p.set_dw303(on);
-                }
+                self.dw_adaptive = AdaptiveDw::default();
+                self.apply_dw_level();
             }
             Command::InitSong(snapshot) => {
                 if let Some(old) = self.target().keep_undo(snapshot) {
@@ -1593,6 +1714,9 @@ impl Audio {
         let old = std::mem::replace(&mut self.current, new);
         self.throw(Garbage::Engine(old));
         self.generation += 1;
+        // a loaded engine starts at platform defaults; the adaptive level wins
+        #[cfg(target_os = "android")]
+        self.apply_dw_level();
     }
 
     fn publish(&mut self) {
@@ -1614,6 +1738,7 @@ impl Audio {
         s.tempo = g.tempo;
         s.shuffle = g.shuffle;
         s.vintage = f.vintage;
+        s.dw_level = self.dw_adaptive.level;
         s.mixer = f.devices.mixer.live;
         for (m, ch) in s.channel_meters.iter_mut().zip(&f.state.channels) {
             *m = ch.meter;
@@ -1814,5 +1939,45 @@ mod tests {
         // at the end: nothing
         assert_eq!(mix_preview(&mut buf, &audio, 5), 5);
         assert_eq!(mix_preview(&mut buf, &[], 0), 0);
+    }
+    #[test]
+    fn adaptive_dw_steps_down_only_on_sustained_overload() {
+        let mut a = super::AdaptiveDw::default();
+        // light load never steps down
+        for _ in 0..100 {
+            assert_eq!(a.observe(0.3, 1024), None);
+        }
+        // alternating heavy/light (background throttling) still steps down
+        let mut b = super::AdaptiveDw::default();
+        let mut stepped = None;
+        for _ in 0..40 {
+            stepped = stepped.or(b.observe(0.95, 1024));
+            stepped = stepped.or(b.observe(0.2, 1024));
+        }
+        assert_eq!(stepped, Some(1));
+        // sustained overload steps down fast
+        let mut stepped = None;
+        for _ in 0..12 {
+            stepped = stepped.or(a.observe(0.95, 1024));
+        }
+        assert_eq!(stepped, Some(1));
+        // and again to the ReBirth fallback, then stops
+        let mut stepped = None;
+        for _ in 0..60 {
+            stepped = stepped.or(a.observe(0.95, 1024));
+        }
+        assert_eq!(stepped, Some(2));
+        assert_eq!(a.observe(0.95, 1024), None);
+    }
+    #[test]
+    fn adaptive_dw_steps_down_on_callback_starvation() {
+        use std::time::Duration;
+        let mut a = super::AdaptiveDw::default();
+        let expected = Duration::from_millis(46);
+        // on-time callbacks never step down
+        assert_eq!(a.starved(Duration::from_millis(50), expected), None);
+        // a frozen background callback steps down at once, then cools down
+        assert_eq!(a.starved(Duration::from_millis(400), expected), Some(1));
+        assert_eq!(a.starved(Duration::from_millis(400), expected), None);
     }
 }
