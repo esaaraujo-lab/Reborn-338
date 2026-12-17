@@ -179,6 +179,9 @@ Teclados/pads/superfícies ganham o melhor patch Reborn (fileiras completas
 das duas 303 primeiro); BCD3000/BCD2000 reconhecem direto no patch Reborn
 completo (94 controles). Knob absoluto fora da posição do software usa
 pickup escalonado: move na hora, proporcional, sem salto, e converge ao cruzar.
+Botão de FX liga/desliga alternando a cada aperto (soltar não faz nada);
+grade de pads numerada 0–31 seleciona o pattern direto pelo número
+(0–7 dentro do banco atual, que o `pattern.bank` move).
 
 Downloads da coleção (música, mod, kit, preset) vão pelo CDN
 jsDelivr primeiro, com o raw do GitHub de reserva, duas tentativas em cada

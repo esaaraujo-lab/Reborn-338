@@ -115,6 +115,10 @@ pattern_on_off/param`, `pattern.bank/select`, `voice.select`,
 while playing live over the patterns), kept by Elton's decision
 (11/12 22:22 -03: "Mantém o nudge como função de performance") —
 it is not a DJ mode.
+`fx.toggle` alternates its unit on each press (release is silent,
+state seeded from the snapshot); `pattern.select` index 0–7 selects
+inside the current bank, index 8–31 is the pattern itself and
+re-aims the bank.
 A target may carry `instance`, `instrument`, a named `param`
 ("cutoff", "resonance", "low", "level", "pan", ...) and an `index`
 (FX data slot, pattern bank). Adding a function is compatible (old

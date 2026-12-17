@@ -22,7 +22,7 @@ use std::sync::mpsc::{Receiver, channel};
 use orb_controllers::compiled::CompiledMap;
 use orb_controllers::targets::resolve;
 use orb_controllers::{ControllerMap, MidiMessage};
-use orb_player::controllers::{InstanceMaps, Routed, RoutedBuf, software_value};
+use orb_player::controllers::{InstanceMaps, Routed, RoutedBuf, fx_on, software_value};
 use orb_player::live::LiveInstrument;
 
 /// Where downloaded maps are cached (shared with the plugin).
@@ -122,6 +122,7 @@ impl ActiveDevice {
                 let routing = self.maps.routing(i);
                 routing.set_context(s.snap.tempo, s.snap.playing, s.snap.tick);
                 routing.set_loop_on(s.snap.loop_on);
+                routing.set_fx_on(fx_on(s.snap));
             }
         }
         let value_of =
@@ -229,7 +230,7 @@ mod tests {
             .find(|c| {
                 c.target.as_ref().is_some_and(|t| {
                     t.function == "instrument.param"
-                        && t.param.as_deref() == Some("cutoff")
+                        && t.param.as_deref() == Some("high")
                         && t.instance == instance
                         && c.modifier.is_none()
                 })
@@ -340,14 +341,15 @@ mod tests {
                 ctrl: 3, value, ..
             }) if *value > 64 && *value < 80
         )));
-        // Crossing 64 engages.
-        assert!(dev.feed(&[0xB0 | ch, cc, 70], |_| false).is_some());
+        // Crossing the (scaled) software value engages: the
+        // scaled move above already took it to ~70, so 75 crosses.
+        assert!(dev.feed(&[0xB0 | ch, cc, 75], |_| false).is_some());
         assert!(
             dev.tick(1000.0)[0].iter().any(|r| matches!(
                 r,
                 Routed::Command(orb_player::Command::DeviceParam {
                     ctrl: 3,
-                    value: 70,
+                    value: 75,
                     ..
                 })
             )),

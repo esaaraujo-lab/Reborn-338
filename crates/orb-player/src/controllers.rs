@@ -166,6 +166,38 @@ fn fx_device(unit: FxUnit) -> Option<Device> {
     })
 }
 
+/// The `fx.toggle` slot of a master FX unit (the index order
+/// `targets::resolve` assigns), `None` for the studio units.
+fn fx_slot(unit: FxUnit) -> Option<usize> {
+    Some(match unit {
+        FxUnit::Pcf => 0,
+        FxUnit::Delay => 1,
+        FxUnit::Distortion => 2,
+        FxUnit::Compressor => 3,
+        FxUnit::Bitcrusher | FxUnit::Reverb => return None,
+    })
+}
+
+/// The master FX units' on/off bytes from a snapshot, in
+/// `fx.toggle` slot order — what the apps seed
+/// [`ControllerRouting::set_fx_on`] with, beside `set_loop_on`.
+pub fn fx_on(snap: &crate::Snapshot) -> [bool; 4] {
+    [
+        Device::Pcf,
+        Device::Delay,
+        Device::Distortion,
+        Device::Compressor,
+    ]
+    .map(|dev| {
+        snap.live[dev.id() as usize]
+            .as_slice()
+            .first()
+            .copied()
+            .unwrap_or(0)
+            != 0
+    })
+}
+
 fn dedicated_owner(instrument: Instrument) -> Option<DedicatedOwner> {
     // The fixed instruments' channels: 303-1, 303-2, 808, 909.
     let channel = orb_controllers::targets::mixer_channel(instrument)?;
@@ -200,6 +232,11 @@ pub struct ControllerRouting {
     pattern_on: [bool; 5],
     transpose_latch: bool,
     loop_on: bool,
+    /// Master FX on/off by `fx.toggle` slot (0 PCF, 1 Delay,
+    /// 2 Distortion, 3 Compressor), so a toggle button alternates
+    /// instead of only switching on. Seeded from the snapshot
+    /// ([`Self::set_fx_on`]) like `loop_on`.
+    fx_on: [bool; 4],
     smoothed: Vec<Smoothed>,
 }
 
@@ -221,6 +258,7 @@ impl ControllerRouting {
             pattern_on: [true; 5],
             transpose_latch: false,
             loop_on: false,
+            fx_on: [false; 4],
             // reserved up front: a knob's first move must not
             // allocate on the audio thread (task-409)
             smoothed: Vec::with_capacity(256),
@@ -249,6 +287,13 @@ impl ControllerRouting {
     /// the truth instead of always switching on.
     pub fn set_loop_on(&mut self, on: bool) {
         self.loop_on = on;
+    }
+
+    /// The app's master FX on/off state (slot order as
+    /// `fx.toggle`'s index), so `fx.toggle` alternates from the
+    /// truth instead of always switching on.
+    pub fn set_fx_on(&mut self, on: [bool; 4]) {
+        self.fx_on = on;
     }
 
     fn smooth(
@@ -328,6 +373,36 @@ impl ControllerRouting {
                 min,
                 max,
             } => {
+                // A master FX unit's on/off byte (ctrl 0, 0..=1 —
+                // `fx.toggle`, or `fx.data` param "on"): a button
+                // press alternates the unit, an absolute switch
+                // sets it; the release does nothing. Without this
+                // a press only ever scaled to 1 (on).
+                if let Some(unit) = fx
+                    && ctrl == 0
+                    && max == 1
+                    && let Some(slot) = fx_slot(unit)
+                {
+                    let on = match kind {
+                        ActionKind::Press(_) => {
+                            self.fx_on[slot] = !self.fx_on[slot];
+                            self.fx_on[slot]
+                        }
+                        ActionKind::Absolute(v) => {
+                            self.fx_on[slot] = v >= 64;
+                            self.fx_on[slot]
+                        }
+                        _ => return,
+                    };
+                    if let Some(dev) = fx_device(unit) {
+                        out.push(Routed::Command(Command::DeviceParam {
+                            device: dev,
+                            ctrl: 0,
+                            value: on as u8,
+                        }));
+                    }
+                    return;
+                }
                 let Some(v) = value else { return };
                 let v = scale(v, min, max);
                 if instrument == Instrument::Tr707 && fx.is_none() {
@@ -602,7 +677,20 @@ impl ControllerRouting {
                 }
             }
             "pattern.select" if pressed => {
-                let pattern = self.bank * 8 + index.unwrap_or(0).min(7);
+                // Index 0..=7 selects inside the current bank
+                // (`pattern.bank` moves it); index 8..=31 is the
+                // pattern itself (the best-patch queue numbers a
+                // pad grid 0..=31) and re-aims the bank at it, so
+                // a later 0..=7 press stays in that bank. Clamping
+                // 8..=31 to 7 collapsed ~1,100 bindings onto
+                // pattern 7.
+                let index = index.unwrap_or(0);
+                let pattern = if index >= 8 {
+                    index.min(31)
+                } else {
+                    self.bank * 8 + index
+                };
+                self.bank = pattern / 8;
                 if instrument == Instrument::Tr707 {
                     out.push(Routed::StudioPattern(pattern));
                 } else if let Some(dev) = device(instrument) {
@@ -1056,6 +1144,92 @@ mod tests {
             [Routed::Command(Command::LoopOn(true))]
         ));
     }
+
+    #[test]
+    fn fx_toggle_alternates_and_release_is_silent() {
+        // Slot 1 = Delay. Seeded on (the snapshot truth), so the
+        // first press switches it off, the next back on; the
+        // release between presses emits nothing.
+        let mut r = ControllerRouting::new();
+        r.set_fx_on([false, true, false, false]);
+        let mut out = RoutedBuf::new();
+        let t = Target {
+            function: "fx.toggle".into(),
+            instance: Instance::A,
+            instrument: Some(Instrument::Focused),
+            param: None,
+            index: Some(1),
+        };
+        let res = resolve(&t, r.focused()).unwrap();
+        for want in [0u8, 1] {
+            r.apply(res, ActionKind::Press(127), &mut out);
+            assert!(
+                matches!(
+                    out.as_slice().as_slice(),
+                    [Routed::Command(Command::DeviceParam {
+                        device: Device::Delay,
+                        ctrl: 0,
+                        value
+                    })] if *value == want
+                ),
+                "want {want}: {:?}",
+                out.as_slice().len()
+            );
+            out.drain().for_each(drop);
+            r.apply(res, ActionKind::Release, &mut out);
+            assert!(out.is_empty(), "release is silent");
+        }
+        // Another slot alternates independently (0 = PCF, seeded
+        // off, so its first press switches it on).
+        let t = Target {
+            index: Some(0),
+            ..t
+        };
+        let res = resolve(&t, r.focused()).unwrap();
+        r.apply(res, ActionKind::Press(127), &mut out);
+        assert!(matches!(
+            out.as_slice().as_slice(),
+            [Routed::Command(Command::DeviceParam {
+                device: Device::Pcf,
+                ctrl: 0,
+                value: 1
+            })]
+        ));
+    }
+
+    #[test]
+    fn pattern_select_index_past_7_is_the_pattern_itself() {
+        // A pad grid numbered 0..=31: index 20 selects pattern
+        // 20 (not bank*8+7), re-aims the bank at 2, so the next
+        // in-bank index 2 selects 18; index past 31 clamps.
+        let mut r = ControllerRouting::new();
+        let mut out = RoutedBuf::new();
+        let select = |r: &mut ControllerRouting, out: &mut RoutedBuf, index: u8| {
+            let t = Target {
+                function: "pattern.select".into(),
+                instance: Instance::A,
+                instrument: Some(Instrument::Tb303_1),
+                param: None,
+                index: Some(index),
+            };
+            r.apply(
+                resolve(&t, r.focused()).unwrap(),
+                ActionKind::Press(127),
+                out,
+            );
+            let value = match out.as_slice().as_slice() {
+                [Routed::Command(Command::DeviceParam { ctrl: 1, value, .. })] => *value,
+                _ => panic!("one pattern command"),
+            };
+            out.drain().for_each(drop);
+            value
+        };
+        assert_eq!(select(&mut r, &mut out, 20), 20);
+        assert_eq!(select(&mut r, &mut out, 2), 18);
+        assert_eq!(select(&mut r, &mut out, 31), 31);
+        assert_eq!(select(&mut r, &mut out, 40), 31);
+        assert_eq!(select(&mut r, &mut out, 0), 24);
+    }
 }
 
 /// One device's compiled map with a routing per instance: the
@@ -1224,7 +1398,7 @@ mod instance_maps_tests {
                 .find(|c| {
                     c.target.as_ref().is_some_and(|t| {
                         t.function == "instrument.param"
-                            && t.param.as_deref() == Some("cutoff")
+                            && t.param.as_deref() == Some("high")
                             && t.instance == inst
                             && c.modifier.is_none()
                     })
@@ -1297,7 +1471,7 @@ mod instance_maps_tests {
             .find(|c| {
                 c.target.as_ref().is_some_and(|t| {
                     t.function == "instrument.param"
-                        && t.param.as_deref() == Some("cutoff")
+                        && t.param.as_deref() == Some("high")
                         && t.instance == orb_controllers::Instance::A
                         && c.modifier.is_none()
                 })
