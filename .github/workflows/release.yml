@@ -4,13 +4,14 @@
 # mod is in the repository (assets/Standard.rbm). The draft release, the installers, the .dmg
 # and the AppImages build on this file (tasks 110 to 113): `bin-<target>` holds the binaries
 # they pack. The installers are the release's deliverables, one per operating system with
-# standalone and plugins together: the Windows .exe (NSIS, x64 and arm64, the Reborn phoenix
-# as its icon) and the macOS .dmg (ONE universal image, x86_64 + arm64 by lipo, the apps
+# standalone and plugins together: the Windows .exe (NSIS, ONE universal setup carrying
+# x64 and arm64 and installing the build of the PC, the Reborn phoenix as its icon) and the
+# macOS .dmg (ONE universal image, x86_64 + arm64 by lipo, the apps
 # plus the five VST3 bundles in a VST3 folder; the macOS .tar.gz stay per architecture). The plugin .pkg installer is gone, removed 2026-12-08 (deprecated and
 # buggy). The Linux plugin tarball is the Linux release asset next to them.
 #
 # Trigger: pushing a tag v<YYYY.MMDD.HHMM> builds every desktop asset (macOS universal
-# .dmg, Windows setup.exe x64+arm64, Linux AppImage x86_64+aarch64, archives and plugin
+# .dmg, Windows universal setup.exe, Linux universal .sh of both AppImages, archives and plugin
 # tarballs, SHA256SUMS.txt, desktop-update.json) and creates the DRAFT release with
 # PT+EN build notes (scripts/changelog.sh); publishing stays manual. The Android native
 # APK is deliberately not built here: its build/signing (same key as its auto-update)
@@ -220,18 +221,15 @@ jobs:
           if-no-files-found: error
 
   installer:
-    # The Windows installers (task-111): NSIS, one per architecture, from the Windows `bin-`
-    # and `plugins-` artifacts of the package jobs. makensis runs on Linux (apt install nsis),
-    # so the job needs no Windows runner and no Rust. The installers are not signed.
-    name: installer (${{ matrix.arch }})
+    # The Windows installer (task-111): NSIS, ONE universal setup.exe carrying both
+    # architectures and installing the build of the PC (the 32-bit NSIS stub runs on x64
+    # and emulated on Windows on Arm; it reads the native architecture from the registry),
+    # from the Windows `bin-` and `plugins-` artifacts of both package jobs -- the Windows
+    # counterpart of the universal .dmg. makensis runs on Linux (apt install nsis), so the
+    # job needs no Windows runner and no Rust. The installer is not signed.
+    name: installer (universal)
     needs: [prepare, package]
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { target: x86_64-pc-windows-msvc, arch: x64 }
-          - { target: aarch64-pc-windows-msvc, arch: arm64 }
     env:
       SOURCE_DATE_EPOCH: ${{ needs.prepare.outputs.source_date_epoch }}
       # Ubuntu's apt NSIS is 3.08 (windows-latest ships none: NSIS is not in the runner-images
@@ -248,19 +246,27 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: bin-${{ matrix.target }}
-          path: dist/${{ matrix.target }}/bin
+          name: bin-x86_64-pc-windows-msvc
+          path: dist/x86_64-pc-windows-msvc/bin
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: bin-aarch64-pc-windows-msvc
+          path: dist/aarch64-pc-windows-msvc/bin
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           # the optional VST3 component (task-237)
-          name: plugins-${{ matrix.target }}
-          path: dist/${{ matrix.target }}/plugins
-      - name: Build the installer
-        run: SKIP_BUILD=1 scripts/package-installer.sh "${{ matrix.target }}"
+          name: plugins-x86_64-pc-windows-msvc
+          path: dist/x86_64-pc-windows-msvc/plugins
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: plugins-aarch64-pc-windows-msvc
+          path: dist/aarch64-pc-windows-msvc/plugins
+      - name: Build the universal installer
+        run: SKIP_BUILD=1 scripts/package-installer.sh universal
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installer-${{ matrix.arch }}
-          path: dist/${{ matrix.target }}/OpenRB-338-*-setup.exe
+          name: installer-universal
+          path: dist/universal/OpenRB-338-*-universal-setup.exe
           if-no-files-found: error
 
   appimage:
@@ -309,6 +315,47 @@ jobs:
         with:
           name: appimage-${{ matrix.arch }}
           path: dist/${{ matrix.target }}/OpenRB-338-*.AppImage
+          if-no-files-found: error
+
+  linux-universal:
+    # The ONE Linux download: a self-extracting .sh carrying both AppImages and running
+    # the one of the machine (Linux has no fat binary, so no single AppImage runs on
+    # x86_64 and aarch64). The per-architecture AppImages stay artifacts of the appimage
+    # jobs; the release ships only this file (scripts/package-linux-universal.sh).
+    name: linux (universal)
+    needs: [prepare, appimage]
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_DATE_EPOCH: ${{ needs.prepare.outputs.source_date_epoch }}
+    steps:
+      - name: Refuse an empty build time
+        run: '[ -n "$SOURCE_DATE_EPOCH" ] || { echo "empty SOURCE_DATE_EPOCH from prepare" >&2; exit 1; }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BUILD_REF }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: appimage-x86_64
+          path: dist/appimage-x86_64
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: appimage-aarch64
+          path: dist/appimage-aarch64
+      - name: Build the universal Linux file
+        run: |
+          scripts/package-linux-universal.sh \
+            dist/appimage-x86_64/OpenRB-338-*-x86_64.AppImage \
+            dist/appimage-aarch64/OpenRB-338-*-aarch64.AppImage
+      - name: Smoke test the extraction
+        run: |
+          app=$(ORB_UNIVERSAL_EXTRACT_ONLY=1 XDG_CACHE_HOME="$RUNNER_TEMP/cache" \
+            dist/universal-linux/OpenRB-338-*-universal-linux.sh)
+          test -x "$app"
+          echo "extracted $app"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-universal
+          path: dist/universal-linux/OpenRB-338-*-universal-linux.sh
           if-no-files-found: error
 
   plugins-tarball:
@@ -405,7 +452,7 @@ jobs:
     # release already published is not touched.
     name: draft release
     if: github.ref_type == 'tag' && github.event_name != 'pull_request' && !inputs.pr
-    needs: [prepare, package, dmg, installer, appimage, plugins-tarball, validate]
+    needs: [prepare, package, dmg, installer, appimage, linux-universal, plugins-tarball, validate]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -421,7 +468,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          pattern: "{package-*,dmg-*,installer-*,appimage-*,plugins-tarball-*}"
+          pattern: "{package-*,dmg-*,installer-*,linux-universal,plugins-tarball-*}"
           path: release-in
           merge-multiple: true
       - name: Check the packages and write SHA256SUMS.txt

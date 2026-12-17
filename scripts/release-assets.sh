@@ -3,7 +3,7 @@
 #
 #   scripts/release-assets.sh DIR v2026.1028.1930
 #
-# DIR holds the downloaded artifacts of release.yml, flat. The 13 files that a release has
+# DIR holds the downloaded artifacts of release.yml, flat. The 11 files that a release has
 # must all be there, and nothing else (a missing package fails the release instead of
 # shipping without it):
 #   OpenRB-338-<version>-<target>.tar.gz   x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu,
@@ -11,8 +11,8 @@
 #   OpenRB-338-<version>-<target>.zip      x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
 #   OpenRB-338-<version>-universal-apple-darwin.dmg   the one macOS image (x86_64 + arm64)
 #   OpenRB-338-Plugins-<version>-<target>.tar.gz   the Linux plugin tarballs (Fase 5)
-#   OpenRB-338-<version>-<x64|arm64>-setup.exe
-#   OpenRB-338-<version>-<x86_64|aarch64>.AppImage
+#   OpenRB-338-<version>-universal-setup.exe   the one Windows installer (x64 + arm64)
+#   OpenRB-338-<version>-universal-linux.sh    the one Linux file (both AppImages)
 # The plugin .pkg installer is gone, removed 2026-12-08 (deprecated and buggy): the macOS
 # .dmg carries the five VST3 bundles in a VST3 folder instead.
 # SHA256SUMS.txt lists them by name, sorted, in the format of `sha256sum -c`.
@@ -44,10 +44,8 @@ expected=(
     "$p-universal-apple-darwin.dmg"
     "OpenRB-338-Plugins-$version-x86_64-unknown-linux-gnu.tar.gz"
     "OpenRB-338-Plugins-$version-aarch64-unknown-linux-gnu.tar.gz"
-    "$p-x64-setup.exe"
-    "$p-arm64-setup.exe"
-    "$p-x86_64.AppImage"
-    "$p-aarch64.AppImage"
+    "$p-universal-setup.exe"
+    "$p-universal-linux.sh"
 )
 
 fail=0
@@ -83,7 +81,9 @@ while read -r f; do sum "$f" >>SHA256SUMS.txt; done <<<"$sorted"
 echo "wrote $dir/SHA256SUMS.txt: $(wc -l <SHA256SUMS.txt | tr -d ' ') files"
 
 # desktop-update.json: one entry per installable desktop asset (the archives are in
-# SHA256SUMS.txt; a self-update installs the .dmg / setup.exe / AppImage). The sha256 is
+# SHA256SUMS.txt; a self-update installs the .dmg / universal setup.exe / universal Linux
+# .sh). The per-architecture keys stay, pointing at the universal file, so an installed
+# build of an earlier release still finds its update. The sha256 is
 # read back from SHA256SUMS.txt, so the two files cannot disagree.
 sha_of() { awk -v f="$1" '$2 == f { print $1 }' SHA256SUMS.txt; }
 entry() { # KEY FILE
@@ -97,10 +97,12 @@ entry() { # KEY FILE
 {
     printf '{\n  "version": "%s",\n  "tag": "%s",\n  "assets": {\n' "$version" "$tag"
     entry macos-universal-dmg "$p-universal-apple-darwin.dmg"; printf ',\n'
-    entry windows-x64-setup "$p-x64-setup.exe"; printf ',\n'
-    entry windows-arm64-setup "$p-arm64-setup.exe"; printf ',\n'
-    entry linux-x86_64-appimage "$p-x86_64.AppImage"; printf ',\n'
-    entry linux-aarch64-appimage "$p-aarch64.AppImage"; printf '\n'
+    entry windows-universal-setup "$p-universal-setup.exe"; printf ',\n'
+    entry windows-x64-setup "$p-universal-setup.exe"; printf ',\n'
+    entry windows-arm64-setup "$p-universal-setup.exe"; printf ',\n'
+    entry linux-universal "$p-universal-linux.sh"; printf ',\n'
+    entry linux-x86_64-appimage "$p-universal-linux.sh"; printf ',\n'
+    entry linux-aarch64-appimage "$p-universal-linux.sh"; printf '\n'
     printf '  }\n}\n'
 } >desktop-update.json
 echo "wrote $dir/desktop-update.json"

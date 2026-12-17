@@ -186,7 +186,8 @@ The Windows build of OpenRB-338 is a GUI-subsystem exe (task-111), see "The Wind
 | `scripts/build-web.sh [--index FILE] [--serve [PORT]]` | builds OpenRB-338 as a web page into `dist/web/` (with the collection index FILE) and serves it at `http://localhost:PORT/OpenRB-338/web/` (below, "The web page") |
 | `scripts/build-all.sh [TARGET...]` | packages every target practical from this machine, and lists the skipped and failed ones |
 | `scripts/package-dmg.sh` | `scripts/package-dmg.sh universal` (or one macOS target) builds it, then `dist/universal-apple-darwin/OpenRB-338-<YYYY.MMDD.HHMM>-universal-apple-darwin.dmg` (`SKIP_BUILD=1` uses the existing `bin/` and `plugins/` folders of both macOS targets) |
-| `scripts/package-installer.sh TARGET` | `build.sh` for a Windows target, then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x64\|arm64>-setup.exe` with NSIS (`SKIP_BUILD=1` uses the existing `bin/`; `MAKENSIS` names makensis) |
+| `scripts/package-installer.sh TARGET\|universal` | `build.sh` for a Windows target (both, for `universal`), then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x64\|arm64>-setup.exe` -- or the one `dist/universal/OpenRB-338-<YYYY.MMDD.HHMM>-universal-setup.exe` carrying both architectures and installing the build of the PC -- with NSIS (`SKIP_BUILD=1` uses the existing `bin/`; `MAKENSIS` names makensis) |
+| `scripts/package-linux-universal.sh X86_64.AppImage AARCH64.AppImage` | the one Linux download, `dist/universal-linux/OpenRB-338-<YYYY.MMDD.HHMM>-universal-linux.sh`: a self-extracting script carrying both AppImages and running the one of the machine (Linux has no fat binary) |
 | `scripts/installer/openrb.nsi`, `scripts/installer/path.ps1` | the installer's script, and the helper that edits the user's PATH |
 | `scripts/package-appimage.sh TARGET` | `build.sh` for a Linux target, then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x86_64\|aarch64>.AppImage` with appimagetool (`SKIP_BUILD=1` uses the existing `bin/`) |
 | `scripts/appimage-pack.sh TOOL APPDIR OUT` | runs appimagetool (called by `package-appimage.sh`, in the build image off Linux; unpacks the tool with `unsquashfs` where the AppImage cannot be exec-ed) |
@@ -762,12 +763,12 @@ Actions are pinned to a commit SHA (the version in a comment). No workflow uses 
     installer: standalone and the five plugins in the same, single image for Intel and
     Apple silicon. It reuses the package builds and the `prepare` build time, so the
     app's version string is theirs.
-  - `installer` (task-111), one job per Windows architecture on `ubuntu-latest` after the package
-    jobs: installs NSIS (`apt-get install nsis`), downloads `bin-x86_64-pc-windows-msvc` or
-    `bin-aarch64-pc-windows-msvc` and the matching `plugins-<target>` (the optional plugin
-    components, task-237), runs `SKIP_BUILD=1 scripts/package-installer.sh <target>` and
-    uploads the artifact `installer-x64` or `installer-arm64`
-    (`OpenRB-338-<YYYY.MMDD.HHMM>-<x64|arm64>-setup.exe`). It needs no Windows runner and no
+  - `installer` (task-111), one job on `ubuntu-latest` after the package jobs: installs NSIS
+    (`apt-get install nsis`), downloads both Windows `bin-<target>` and `plugins-<target>`
+    artifacts (the optional plugin components, task-237), runs
+    `SKIP_BUILD=1 scripts/package-installer.sh universal` and uploads the artifact
+    `installer-universal` (`OpenRB-338-<YYYY.MMDD.HHMM>-universal-setup.exe`, both
+    architectures in one setup, installing the build of the PC). It needs no Windows runner and no
     Rust, and takes the `prepare` build time, so the installer's version is the exe's. Not run
     yet: only `actionlint` and a local run of the same script checked it (see "The CI job and
     old NSIS" below; the first release run is the check, task for it is separate).
@@ -777,6 +778,10 @@ Actions are pinned to a commit SHA (the version in a comment). No workflow uses 
     result (a stock `ubuntu:22.04` container), and uploads the artifact `appimage-x86_64` or
     `appimage-aarch64` (`OpenRB-338-<YYYY.MMDD.HHMM>-<x86_64|aarch64>.AppImage`). It takes the
     `prepare` build time. Not run yet (the first release run is the check, task-134).
+  - `linux-universal`, after `appimage`: downloads both AppImage artifacts and runs
+    `scripts/package-linux-universal.sh`, uploading `linux-universal`
+    (`OpenRB-338-<YYYY.MMDD.HHMM>-universal-linux.sh`, the one Linux download: a
+    self-extracting script with both AppImages, running the one of the machine).
   - `release` (task-113), "draft release", only on a tag, after all the jobs above: see "Cutting a
     release" below. It is the one job with `contents: write`; the workflow's own permission is
     `contents: read`.
@@ -837,11 +842,11 @@ git push origin v2026.1028.1930
 - The push starts `release.yml`. `prepare` checks the tag against
   `^v[0-9]{4}\.[0-9]{4}\.[0-9]{4}$` (and that the date exists); another tag (`v1`, `vfoo`) fails
   there with a message, the other jobs are skipped and no release is created.
-- When `package`, `dmg`, `installer`, `appimage` and `plugins-tarball` all pass, the `release` job:
-  1. downloads `package-*`, `dmg-*`, `installer-*`, `appimage-*` and `plugins-tarball-*`;
-  2. `scripts/release-assets.sh` checks that exactly the 13 files of a release are there (four
-     `.tar.gz`, two `.zip`, the one universal `.dmg`, the two Linux plugin tarballs, the two `-setup.exe`,
-     the two `.AppImage`, all named with the tag's version), writes `SHA256SUMS.txt` over them (`sha256sum -c` form, sorted)
+- When `package`, `dmg`, `installer`, `appimage`, `linux-universal` and `plugins-tarball` all pass, the `release` job:
+  1. downloads `package-*`, `dmg-*`, `installer-*`, `linux-universal` and `plugins-tarball-*`;
+  2. `scripts/release-assets.sh` checks that exactly the 11 files of a release are there (four
+     `.tar.gz`, two `.zip`, the one universal `.dmg`, the two Linux plugin tarballs, the one
+     universal `-setup.exe`, the one universal Linux `.sh`, all named with the tag's version), writes `SHA256SUMS.txt` over them (`sha256sum -c` form, sorted)
      and `desktop-update.json`, the desktop update manifest (version, tag, and per platform
      the installer's file, download URL and sha256; fetched by a desktop self-update check
      from `releases/latest/download/desktop-update.json`, the desktop counterpart of
@@ -983,6 +988,13 @@ same version string as the `.tar.gz` packages.
 `scripts/package-installer.sh x86_64-pc-windows-msvc|aarch64-pc-windows-msvc` builds
 `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-x64-setup.exe` or `...-arm64-setup.exe` (names as the
 user decided, 2026-10-28; task-133 for the version) with NSIS: `scripts/installer/openrb.nsi`.
+`scripts/package-installer.sh universal` builds the one installer a release ships,
+`dist/universal/OpenRB-338-<YYYY.MMDD.HHMM>-universal-setup.exe`, carrying both architectures:
+`.onInit` reads the native architecture from the registry
+(`HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`, `PROCESSOR_ARCHITECTURE`:
+`AMD64` or `ARM64` -- not the stub's own, which reports x86 under emulation) and the sections
+install only the matching binaries and VST3 bundles, recording `Arch` in `HKLM\Software\OpenRB-338`.
+The Windows counterpart of the universal `.dmg`.
 NSIS rather than Inno Setup because `makensis` runs on macOS, Linux and Windows, so the same
 script builds on this Mac and on a CI runner (Inno Setup needs Windows or Wine). The installer
 itself is a 32-bit x86 program (the NSIS stub), which Windows on Arm runs under emulation; what

@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # Builds dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x64|arm64>-setup.exe, the NSIS installer of
 # OpenRB-338, orb and live (Live PA, the live performance app) for a Windows target (task-111; the version is the UTC build time,
-# scripts/version.sh).
+# scripts/version.sh). With `universal` it builds ONE
+# dist/universal/OpenRB-338-<YYYY.MMDD.HHMM>-universal-setup.exe carrying both architectures:
+# the NSIS stub is 32-bit x86, so it runs on x64 and on Windows on Arm (emulated), reads the
+# native architecture from the registry and installs only the matching binaries and plugins --
+# the Windows counterpart of the universal .dmg, so a release ships one setup.exe, not two.
 #
-#   scripts/package-installer.sh x86_64-pc-windows-msvc|aarch64-pc-windows-msvc
+#   scripts/package-installer.sh x86_64-pc-windows-msvc|aarch64-pc-windows-msvc|universal
 #
 # Builds the target with scripts/build.sh first; SKIP_BUILD=1 uses the binaries already in
 # dist/<target>/bin/ and the plugin bundles in dist/<target>/plugins/ (release.yml downloads
@@ -17,13 +21,15 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-target=${1:?usage: scripts/package-installer.sh x86_64-pc-windows-msvc|aarch64-pc-windows-msvc}
+target=${1:?usage: scripts/package-installer.sh x86_64-pc-windows-msvc|aarch64-pc-windows-msvc|universal}
 dist=${DIST:-$root/dist}
 case $target in
-    x86_64-pc-windows-msvc) arch=x64 ;;
-    aarch64-pc-windows-msvc) arch=arm64 ;;
+    x86_64-pc-windows-msvc) arch=x64; targets=$target ;;
+    aarch64-pc-windows-msvc) arch=arm64; targets=$target ;;
+    universal) arch=universal; targets="x86_64-pc-windows-msvc aarch64-pc-windows-msvc" ;;
     *) echo "not a Windows target: $target" >&2; exit 2 ;;
 esac
+arch_of() { case $1 in x86_64-*) echo x64 ;; *) echo arm64 ;; esac; }
 makensis=${MAKENSIS:-makensis}
 command -v "$makensis" >/dev/null || {
     echo "makensis is missing (brew install makensis; apt install nsis; choco install nsis)" >&2
@@ -32,33 +38,37 @@ command -v "$makensis" >/dev/null || {
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(date +%s)}
 version=$("$root/scripts/version.sh")
 
-[ -n "${SKIP_BUILD:-}" ] || "$root/scripts/build.sh" "$target"
-bin=$dist/$target/bin
-for f in OpenRB-338.exe orb.exe orb-play.exe live.exe; do
-    [ -f "$bin/$f" ] || { echo "missing $bin/$f (run scripts/build.sh $target)" >&2; exit 1; }
-done
-plugins=$dist/$target/plugins
-# the suite's five bundles (Fase 5): the rack and the four singles
-for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
-    [ -e "$plugins/$p" ] || { echo "missing $plugins/$p (run scripts/build.sh $target)" >&2; exit 1; }
+for t in $targets; do
+    [ -n "${SKIP_BUILD:-}" ] || "$root/scripts/build.sh" "$t"
+    for f in OpenRB-338.exe orb.exe orb-play.exe live.exe; do
+        [ -f "$dist/$t/bin/$f" ] || { echo "missing $dist/$t/bin/$f (run scripts/build.sh $t)" >&2; exit 1; }
+    done
+    # the suite's five bundles (Fase 5): the rack and the four singles
+    for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+        [ -e "$dist/$t/plugins/$p" ] || { echo "missing $dist/$t/plugins/$p (run scripts/build.sh $t)" >&2; exit 1; }
+    done
 done
 
 # The license page and the readme are shown by Windows programs: CRLF line ends.
 stage=$dist/$target/installer-stage
 rm -rf "$stage"
 mkdir -p "$stage"
+# the readme names the architecture; the universal one says what it does instead
+arch_label=$arch
+[ "$arch" = universal ] && arch_label="universal: x64 + arm64, installs the build for this PC"
 crlf() { awk '{ printf "%s\r\n", $0 }' "$1" > "$2"; }
 crlf "$root/LICENSE" "$stage/LICENSE.txt"
-# the x86_64 build carries ASIO: its SDK's license and notices (task-193)
+# the x86_64 build carries ASIO: its SDK's license and notices (task-193); the universal
+# installer carries that build too, so it carries the notices
 notices=
-if [ "$arch" = x64 ]; then
+if [ "$arch" != arm64 ]; then
     "$root/scripts/asio-notices.sh" "$stage/notices.in"
     crlf "$stage/notices.in" "$stage/THIRD-PARTY-NOTICES.txt"
     rm "$stage/notices.in"
     notices=1
 fi
 cat > "$stage/readme.in" <<EOF
-OpenRB-338 $version ($arch)
+OpenRB-338 $version ($arch_label)
 
 A reimplementation of the audio engine of Propellerhead ReBirth RB-338 2.01.
 It needs no file of the original program: the standard drum kit is built in.
@@ -103,12 +113,19 @@ crlf "$stage/readme.in" "$stage/README.txt"
 rm "$stage/readme.in"
 # NSIS stores the time of every file it packs: copy all of them here and give them the build
 # time, so two runs of one build make the same installer (BSD date -r, GNU date -d)
-cp "$bin/OpenRB-338.exe" "$bin/orb.exe" "$bin/orb-play.exe" "$bin/live.exe" "$root/scripts/installer/path.ps1" "$stage/"
-# the plugin bundles (Fase 5): five .vst3 folders on Windows
-mkdir "$stage/plugins"
-for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
-    cp -R "$plugins/$p" "$stage/plugins/"
-    [ -d "$stage/plugins/$p" ] || { echo "$p must be a folder" >&2; exit 1; }
+cp "$root/scripts/installer/path.ps1" "$stage/"
+# one payload folder per architecture ($stage/<arch>/ with its exes and plugins/); a
+# single-architecture installer stages just its own, the universal one both
+for t in $targets; do
+    a=$(arch_of "$t")
+    mkdir -p "$stage/$a/plugins"
+    cp "$dist/$t/bin/OpenRB-338.exe" "$dist/$t/bin/orb.exe" "$dist/$t/bin/orb-play.exe" \
+        "$dist/$t/bin/live.exe" "$stage/$a/"
+    # the plugin bundles (Fase 5): five .vst3 folders on Windows
+    for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+        cp -R "$dist/$t/plugins/$p" "$stage/$a/plugins/"
+        [ -d "$stage/$a/plugins/$p" ] || { echo "$p must be a folder" >&2; exit 1; }
+    done
 done
 stamp=$(TZ=UTC date -r "$SOURCE_DATE_EPOCH" +%Y%m%d%H%M.%S 2>/dev/null \
     || TZ=UTC date -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M.%S)
@@ -118,10 +135,16 @@ out=$dist/$target/OpenRB-338-$version-$arch-setup.exe
 rm -f "$out"
 # shellcheck disable=SC2086  # the flags are words on purpose
 # -WX (the default of MAKENSIS_FLAGS; set it empty to drop it): a warning fails the build. The time inside the file comes from SOURCE_DATE_EPOCH.
-"$makensis" -V2 ${MAKENSIS_FLAGS--WX} "-DICON=$root/scripts/installer/phoenix.ico" \
-    "-DVERSION=$version" "-DARCH=$arch" "-DBINDIR=$stage" "-DSTAGEDIR=$stage" \
-    ${notices:+"-DNOTICES=$stage/THIRD-PARTY-NOTICES.txt"} \
-    "-DPATHPS1=$stage/path.ps1" "-DPLUGINDIR=$stage/plugins" "-DOUTFILE=$out" \
-    "$root/scripts/installer/openrb.nsi"
+defines=("-DICON=$root/scripts/installer/phoenix.ico" "-DVERSION=$version" "-DARCH=$arch"
+    "-DSTAGEDIR=$stage" "-DPATHPS1=$stage/path.ps1" "-DOUTFILE=$out")
+[ -n "$notices" ] && defines+=("-DNOTICES=$stage/THIRD-PARTY-NOTICES.txt")
+if [ "$arch" = universal ]; then
+    defines+=("-DBINDIR_X64=$stage/x64" "-DBINDIR_ARM64=$stage/arm64"
+        "-DPLUGINDIR_X64=$stage/x64/plugins" "-DPLUGINDIR_ARM64=$stage/arm64/plugins")
+else
+    defines+=("-DBINDIR=$stage/$arch" "-DPLUGINDIR=$stage/$arch/plugins")
+fi
+# shellcheck disable=SC2086  # the flags are words on purpose
+"$makensis" -V2 ${MAKENSIS_FLAGS--WX} "${defines[@]}" "$root/scripts/installer/openrb.nsi"
 rm -rf "$stage"
 ls -l "$out"

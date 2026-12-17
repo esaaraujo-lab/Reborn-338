@@ -2,12 +2,17 @@
 ; which passes the defines below; docs/building.md ("The Windows installer") describes it.
 ;
 ;   VERSION   YYYY.MMDD.HHMM, the build time (scripts/version.sh)
-;   ARCH      x64 or arm64 (names the file, the title and the registry entry; the binaries
-;             are those of the target the script was given)
-;   BINDIR    the folder with OpenRB-338.exe, orb.exe, orb-play.exe and live.exe (dist/<target>/bin)
+;   ARCH      x64, arm64 or universal (names the file, the title and the registry entry).
+;             universal carries BOTH architectures and installs the one of this PC, read
+;             from the registry in .onInit (the NSIS stub is 32-bit x86: it runs on x64 and
+;             emulated on Windows on Arm, so one setup.exe serves every Windows PC, like
+;             the universal .dmg serves every Mac)
+;   BINDIR    the folder with OpenRB-338.exe, orb.exe, orb-play.exe and live.exe
+;             (BINDIR_X64 and BINDIR_ARM64 instead, when ARCH is universal)
 ;   STAGEDIR  the folder with LICENSE.txt and README.txt (CRLF)
 ;   PATHPS1   scripts/installer/path.ps1
 ;   PLUGINDIR the folder with the five .vst3 bundles (folders)
+;             (PLUGINDIR_X64 and PLUGINDIR_ARM64 instead, when ARCH is universal)
 ;   ICON      scripts/installer/phoenix.ico (the Reborn phoenix: the icon of the installer
 ;             and the uninstaller; generated from site/img/icon-fenix.png)
 ;   OUTFILE   the installer to write
@@ -42,8 +47,15 @@ SetCompressor /SOLID lzma
 RequestExecutionLevel admin
 ManifestDPIAware true
 
-!ifndef VERSION | ARCH | BINDIR | STAGEDIR | PATHPS1 | PLUGINDIR | ICON | OUTFILE
-  !error "VERSION, ARCH, BINDIR, STAGEDIR, PATHPS1, PLUGINDIR, ICON and OUTFILE must be defined (-D)"
+!if "${ARCH}" == "universal"
+  !define UNIVERSAL
+  !ifndef VERSION | BINDIR_X64 | BINDIR_ARM64 | STAGEDIR | PATHPS1 | PLUGINDIR_X64 | PLUGINDIR_ARM64 | ICON | OUTFILE
+    !error "a universal installer needs VERSION, BINDIR_X64, BINDIR_ARM64, STAGEDIR, PATHPS1, PLUGINDIR_X64, PLUGINDIR_ARM64, ICON and OUTFILE (-D)"
+  !endif
+!else
+  !ifndef VERSION | BINDIR | STAGEDIR | PATHPS1 | PLUGINDIR | ICON | OUTFILE
+    !error "VERSION, ARCH, BINDIR, STAGEDIR, PATHPS1, PLUGINDIR, ICON and OUTFILE must be defined (-D)"
+  !endif
 !endif
 
 !define NAME "OpenRB-338"
@@ -58,6 +70,9 @@ ManifestDPIAware true
 
 ; the plugin folder (set by .onInit; /VST3DIR= changes it)
 Var Vst3Dir
+; the architecture being installed: x64 or arm64 (set by .onInit; of a universal
+; installer it is this PC's native one, of a single-architecture one it is ARCH)
+Var NativeArch
 
 Name "${NAME}"
 OutFile "${OUTFILE}"
@@ -203,10 +218,24 @@ Section "${NAME} and orb" SecApp
     SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
   ${EndIf}
   SetOutPath "$INSTDIR"
-  File "${BINDIR}\${NAME}.exe"
-  File "${BINDIR}\orb.exe"
-  File "${BINDIR}\orb-play.exe"
-  File "${BINDIR}\live.exe"
+  !ifdef UNIVERSAL
+    ${If} $NativeArch == "arm64"
+      File "${BINDIR_ARM64}\${NAME}.exe"
+      File "${BINDIR_ARM64}\orb.exe"
+      File "${BINDIR_ARM64}\orb-play.exe"
+      File "${BINDIR_ARM64}\live.exe"
+    ${Else}
+      File "${BINDIR_X64}\${NAME}.exe"
+      File "${BINDIR_X64}\orb.exe"
+      File "${BINDIR_X64}\orb-play.exe"
+      File "${BINDIR_X64}\live.exe"
+    ${EndIf}
+  !else
+    File "${BINDIR}\${NAME}.exe"
+    File "${BINDIR}\orb.exe"
+    File "${BINDIR}\orb-play.exe"
+    File "${BINDIR}\live.exe"
+  !endif
   File "${STAGEDIR}\LICENSE.txt"
   File "${STAGEDIR}\README.txt"
   !ifdef NOTICES
@@ -216,6 +245,7 @@ Section "${NAME} and orb" SecApp
 
   WriteRegStr HKLM "${APP_KEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${APP_KEY}" "Version" "${VERSION}"
+  WriteRegStr HKLM "${APP_KEY}" "Arch" "$NativeArch"
 
   ; Settings > Apps > Installed apps (Add or remove programs)
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${NAME}"
@@ -243,14 +273,14 @@ SectionEnd
 ; One bundle of the suite, in the plugin folder: remove the old folder first (a folder that is
 ; not ours is never touched), then copy the staged one. A host that holds the old folder open
 ; keeps it, and the installer says so (a message, then it aborts).
-!macro InstallVst3Bundle NAME
+!macro InstallVst3Bundle DIR NAME
   RMDir /r "$Vst3Dir\${NAME}"
   ${If} ${FileExists} "$Vst3Dir\${NAME}"
     MessageBox MB_OK|MB_ICONEXCLAMATION "The old $Vst3Dir\${NAME} could not be removed: a host may have it open. Close the host and install again." /SD IDOK
     Abort "The old ${NAME} could not be removed."
   ${EndIf}
   SetOutPath "$Vst3Dir\${NAME}"
-  File /r "${PLUGINDIR}\${NAME}\*.*"
+  File /r "${DIR}\${NAME}\*.*"
 !macroend
 
 ; One bundle of the suite, from a folder the installer wrote down: remove it, and say so in
@@ -277,11 +307,27 @@ Section "VST3 plugins" SecVst3
     !insertmacro RemoveVst3Bundle $2 "${VST3_SMPL}"
   ${EndIf}
   CreateDirectory "$Vst3Dir"
-  !insertmacro InstallVst3Bundle "${VST3_NAME}"
-  !insertmacro InstallVst3Bundle "${VST3_303}"
-  !insertmacro InstallVst3Bundle "${VST3_808}"
-  !insertmacro InstallVst3Bundle "${VST3_909}"
-  !insertmacro InstallVst3Bundle "${VST3_SMPL}"
+  !ifdef UNIVERSAL
+    ${If} $NativeArch == "arm64"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_ARM64}" "${VST3_NAME}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_ARM64}" "${VST3_303}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_ARM64}" "${VST3_808}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_ARM64}" "${VST3_909}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_ARM64}" "${VST3_SMPL}"
+    ${Else}
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_X64}" "${VST3_NAME}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_X64}" "${VST3_303}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_X64}" "${VST3_808}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_X64}" "${VST3_909}"
+      !insertmacro InstallVst3Bundle "${PLUGINDIR_X64}" "${VST3_SMPL}"
+    ${EndIf}
+  !else
+    !insertmacro InstallVst3Bundle "${PLUGINDIR}" "${VST3_NAME}"
+    !insertmacro InstallVst3Bundle "${PLUGINDIR}" "${VST3_303}"
+    !insertmacro InstallVst3Bundle "${PLUGINDIR}" "${VST3_808}"
+    !insertmacro InstallVst3Bundle "${PLUGINDIR}" "${VST3_909}"
+    !insertmacro InstallVst3Bundle "${PLUGINDIR}" "${VST3_SMPL}"
+  !endif
   WriteRegStr HKLM "${APP_KEY}" "Vst3Dir" "$Vst3Dir"
 SectionEnd
 
@@ -323,6 +369,21 @@ SectionEnd
 Function .onInit
   ; the 64-bit registry view and folders, also for the 32-bit installer stub on Windows on Arm
   SetRegView 64
+  !ifdef UNIVERSAL
+    ; the native architecture: the registry value, not the stub's own (a 32-bit x86 stub
+    ; under emulation reports x86 in its environment; the machine value says AMD64 or ARM64)
+    ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "PROCESSOR_ARCHITECTURE"
+    ${If} $0 == "ARM64"
+      StrCpy $NativeArch "arm64"
+    ${ElseIf} $0 == "AMD64"
+      StrCpy $NativeArch "x64"
+    ${Else}
+      MessageBox MB_OK|MB_ICONSTOP "${NAME} needs a 64-bit Windows (x64 or arm64); this PC reports $0." /SD IDOK
+      Abort "${NAME} needs a 64-bit Windows (x64 or arm64); this PC reports $0."
+    ${EndIf}
+  !else
+    StrCpy $NativeArch "${ARCH}"
+  !endif
   ; the Start menu and desktop of all users
   SetShellVarContext all
   ${GetParameters} $0

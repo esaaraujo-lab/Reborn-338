@@ -10,7 +10,8 @@
 # the same text as BUILD_NOTES_PT/EN in crates/orb-ui/src/about.rs.
 #
 # Asset names are the release ones (scripts/release-assets.sh):
-# Mac DMG, Windows setup.exe, Linux AppImage, per architecture.
+# Mac universal DMG, Windows universal setup.exe, Linux universal .sh: one file per
+# operating system, both architecture keys pointing at it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -36,10 +37,10 @@ manifest = {
     "platforms": {
         "macos-aarch64": {"url": f"{base}/{p}-universal-apple-darwin.dmg"},
         "macos-x86_64": {"url": f"{base}/{p}-universal-apple-darwin.dmg"},
-        "windows-x86_64": {"url": f"{base}/{p}-x64-setup.exe"},
-        "windows-aarch64": {"url": f"{base}/{p}-arm64-setup.exe"},
-        "linux-x86_64": {"url": f"{base}/{p}-x86_64.AppImage"},
-        "linux-aarch64": {"url": f"{base}/{p}-aarch64.AppImage"},
+        "windows-x86_64": {"url": f"{base}/{p}-universal-setup.exe"},
+        "windows-aarch64": {"url": f"{base}/{p}-universal-setup.exe"},
+        "linux-x86_64": {"url": f"{base}/{p}-universal-linux.sh"},
+        "linux-aarch64": {"url": f"{base}/{p}-universal-linux.sh"},
     },
 }
 with open("update.json", "w") as f:

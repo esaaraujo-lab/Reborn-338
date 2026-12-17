@@ -86,7 +86,7 @@ MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
 (jsDelivr, raw de reserva, com retry); havendo versão mais nova que a do
 build (`AAAA.MMDD.HHMM`), mostra o aviso centrado "Atualização disponível"
 (PT/EN pelo idioma do aparelho) e o botão abre o download do instalador da
-plataforma — DMG no Mac, setup.exe no Windows, AppImage no Linux. Nada
+plataforma — DMG universal no Mac, setup.exe universal no Windows (x64+arm64, instala a build do PC), arquivo universal no Linux (os dois AppImages, roda o da máquina). Nada
 instala sozinho; músicas e ajustes ficam. A fase de release regenera o
 manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
 publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
@@ -250,7 +250,7 @@ soma** das duas instâncias (preset de fábrica ou desligado; nativo — na web
 o rack da soma ainda não soa).
 
 ## 8. Instalação
-Releases: DMG macOS, instalador Windows, tarballs/AppImages Linux, plugins
+Releases: DMG universal macOS, instalador universal Windows, arquivo universal Linux + tarballs, plugins
 junto. Assinatura ad-hoc/não notarizado: abrir mesmo assim na primeira vez.
 
 ## 9. Problemas conhecidos
