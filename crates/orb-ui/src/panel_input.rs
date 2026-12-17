@@ -114,16 +114,66 @@ fn kit_rows_click(
         scroll_kit_rows(panel, catalog.len(), visible, -rows, drum);
         return true;
     }
-    let r = ui.interact(
-        rect,
-        egui::Id::unique(("kit_list", x as i32, y as i32)),
-        Sense::click_and_drag(),
-    );
+    let list_id = egui::Id::unique(("kit_list", x as i32, y as i32));
+    let r = ui.interact(rect, list_id, Sense::click_and_drag());
+    // How far the finger travelled in this gesture, tracked here:
+    // egui's `total_drag_delta` is None on the release frame (the
+    // widget is no longer dragged and the press origin is cleared),
+    // so reading it there always gave zero and EVERY scroll release
+    // chose the row under the finger and closed the list — only the
+    // first page could ever be chosen from (Elton, 17/12 09:23).
+    let gid = list_id.with("travel");
+    let mut gesture: (Pos2, f32, bool) = ui
+        .data(|d| d.get_temp(gid))
+        .unwrap_or((Pos2::ZERO, 0.0, false));
+    ui.input(|i| {
+        for e in &i.events {
+            match e {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    ..
+                } if rect.contains(*pos) => gesture = (*pos, 0.0, false),
+                egui::Event::PointerMoved(pos)
+                | egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } => gesture.1 = gesture.1.max(gesture.0.distance(*pos)),
+                _ => {}
+            }
+        }
+    });
+    if r.dragged() {
+        let total = ui
+            .input(|i| i.pointer.total_drag_delta())
+            .map(|d| d.length())
+            .unwrap_or(0.0);
+        gesture.1 = gesture.1.max(total);
+        gesture.2 = true;
+    }
+    ui.data_mut(|d| d.insert_temp(gid, gesture));
+    let travel = gesture.1;
     // a phone tap often moves a few pixels: egui calls it a drag and
     // clicked() never fires, so the kit choice did nothing (Elton,
-    // 15/12). A short drag that stops chooses the row under the finger.
+    // 15/12). A short drag that stops chooses the row under the finger;
+    // a long one was a scroll: lifting the finger keeps the list open
+    // at the scrolled page, choosing nothing.
+    if r.drag_stopped() && travel >= item_h * view.scale.max(0.1) {
+        // a scroll batched into one frame (press+move+release) never
+        // had a dragged frame to scroll in: apply it now, once
+        if !gesture.2
+            && let Some(pos) = r.interact_pointer_pos()
+        {
+            let rows =
+                (-(pos.y - gesture.0.y) / view.scale.max(0.1) / item_h).round() as i32;
+            scroll_kit_rows(panel, catalog.len(), visible, rows, drum);
+        }
+        return true;
+    }
     if r.drag_stopped()
-        && r.total_drag_delta().unwrap_or_default().length() < item_h * view.scale.max(0.1)
         && let Some(pos) = r.interact_pointer_pos()
     {
         let p = view.to_panel(pos);

@@ -70,6 +70,20 @@ impl Harness {
             .center()
     }
 
+    fn panel_pos(&self, x: f32, y: f32) -> Pos2 {
+        let win = Rect::from_min_size(Pos2::ZERO, Vec2::new(PANEL_W + 16.0, PANEL_H + 16.0));
+        let (_, area) = rack_areas(
+            win,
+            self.app.menu,
+            false,
+            self.app.status.is_some(),
+            self.app.error_open(),
+        );
+        View::fit_size_margined(area, 1.0, Vec2::new(PANEL_W, PANEL_H))
+            .rect(x, y, 0.0, 0.0)
+            .min
+    }
+
     fn button(pos: Pos2, pressed: bool) -> Event {
         Event::PointerButton {
             pos,
@@ -223,4 +237,50 @@ fn a_batched_808_tap_applies_in_the_same_frame() {
         h.app.status.is_some(),
         "the choice must apply (status/download) in the tap frame itself"
     );
+}
+
+/// Elton, 17/12 09:23 (APK 2.0.22): kits swap now, but scrolling the
+/// dropdown with a finger and lifting it closed the list (choosing
+/// the row under the finger), so only the first page could ever be
+/// chosen from. A scroll release must keep the list open at the
+/// scrolled page; a tap after that chooses.
+#[test]
+fn scrolling_the_kit_list_and_lifting_the_finger_keeps_it_open() {
+    let mut h = Harness::new();
+    h.app.disable_mod_downloads();
+    h.app.disable_kit_library();
+    h.click("tr808.kit_list");
+    assert_eq!(h.app.panel.drum_kit_list, Some(0), "the list must open");
+    let scroll0 = h.app.panel.drum_kit_list_scroll;
+    // finger down in the middle of the list, drag up in steps
+    // (scrolling down the catalog), then lift
+    let start = h.panel_pos(336.0, 525.0);
+    h.frame(vec![Event::PointerMoved(start), Harness::button(start, true)]);
+    for i in 1..=6 {
+        h.frame(vec![Event::PointerMoved(
+            start + Vec2::new(0.0, -20.0 * i as f32),
+        )]);
+    }
+    let end = start + Vec2::new(0.0, -120.0);
+    h.frame(vec![Harness::button(end, false)]);
+    h.frame(vec![]);
+    assert_eq!(
+        h.app.panel.drum_kit_list,
+        Some(0),
+        "lifting the finger after scrolling must not close the list"
+    );
+    assert!(
+        h.app.panel.drum_kit_list_scroll > scroll0,
+        "the drag must have scrolled the list ({} -> {})",
+        scroll0,
+        h.app.panel.drum_kit_list_scroll
+    );
+    // a tap on a row of the scrolled page chooses it and closes
+    let before = h.app.panel.drum_kit[0].clone();
+    let row = h.panel_pos(336.0, 445.0);
+    h.frame(vec![Event::PointerMoved(row), Harness::button(row, true)]);
+    h.frame(vec![Harness::button(row, false)]);
+    h.frame(vec![]);
+    assert_eq!(h.app.panel.drum_kit_list, None, "choosing closes the list");
+    assert_ne!(h.app.panel.drum_kit[0], before, "the tapped kit is chosen");
 }
