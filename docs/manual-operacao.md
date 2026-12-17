@@ -148,6 +148,10 @@ V (no celular em pé o V pode ficar fora do corte da tela).
 Uma variante não
 recifrada do mesmo nome nunca entra no lugar da recifrada. Escolher o
 mesmo kit de novo tenta de novo (retry se a carga/download falhou).
+Trocar de um kit já carregado para um ausente aplica o novo assim que o
+download pousa, nas duas máquinas se as duas o escolheram; se o índice
+da coleção falhar, a fila é liberada e escolher o kit de novo tenta
+download outra vez, sem ficar preso esperando.
 **Kit tratado por voz:** os mods jogáveis foram extraídos e medidos slot a
 slot (763 kits de 845 mods; 81 não jogáveis fora); o índice
 `drum-kits/index.json` do repositório de samples traz
