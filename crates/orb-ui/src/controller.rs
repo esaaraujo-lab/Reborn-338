@@ -156,7 +156,7 @@ fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
 }
 
 /// True on the frame the mouse goes down on the control (the action runs at mouse down).
-fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
+fn first_press(ui: &Ui, view: &View, p: Placed, r: &Response) -> bool {
     let (id, mut g) = gesture(ui, p);
     let down = r.is_pointer_button_down_on();
     // a quick touch tap can press and release inside one frame (the web
@@ -188,7 +188,10 @@ fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
                         button: egui::PointerButton::Primary,
                         pressed: true,
                         ..
-                    } if r.rect.contains(*pos)
+                    // the control's own rect, not the grown hit rect:
+                    // the grown edge overlaps the kit LCD, and a batched
+                    // tap there fired both the arrow and the list
+                    } if view.rect(p.c.x, p.c.y, p.c.w, p.c.h).contains(*pos)
                 )
             })
         });
@@ -362,7 +365,7 @@ impl App {
             // kits 808/909 "não abrindo" (Elton, 16/12 19:09)
             "lcd" | "kitstrip" if c.name().starts_with("kit_") => {
                 let r = hit(ui, p, view);
-                if first_press(ui, p, &r) {
+                if first_press(ui, view, p, &r) {
                     self.panel.press(&c.id, now);
                 }
                 r.is_pointer_button_down_on()
@@ -404,7 +407,7 @@ impl App {
                     // The MIX column's activity LED mutes its channel, the C key flips
                     // its dedicated compressor (the ORB-338X fork's).
                     "chanled" | "ccompkey" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             // The RNDM button opens the GENERATE menu, not a panel control:
                             // `Panel::press` has nothing for it. Works as soon as the button
                             // exists in the layout (post-merge); until then the menu anchors
@@ -419,14 +422,14 @@ impl App {
                     // A sound's SOLO or MUTE lamp: a click flips it (the ORB-338X
                     // fork's drum lamps).
                     "sololed" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             self.panel.press(&c.id, now);
                         }
                     }
                     // The LFO mode button's left half toggles the tempo sync, the right
                     // half flips the wave (the ORB-338X fork's `lfo.rs`).
                     "lfomode" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             let half = u8::from(
                                 r.interact_pointer_pos()
                                     .map(|pos| view.to_panel(pos).x)
@@ -438,7 +441,7 @@ impl App {
                     }
                     // A step LED chooses the edit step (the ORB-338X fork's `model.rs`).
                     "stepled" => {
-                        if first_press(ui, p, &r)
+                        if first_press(ui, view, p, &r)
                             && let Some(i) = c
                                 .name()
                                 .strip_prefix("stepled")
@@ -452,7 +455,7 @@ impl App {
                         }
                     }
                     "switch" | "toggle" | "radio" | "trigger" | "grid" => {
-                        if first_press(ui, p, &r) {
+                        if first_press(ui, view, p, &r) {
                             // RNDM opens the GENERATE menu of its 303 (the hook; the
                             // menu is the other front's — here the state only flips).
                             if c.name() == "generate" {
@@ -467,7 +470,7 @@ impl App {
                         }
                     }
                     // A click anywhere on a two-position switch flips the position it shows.
-                    "hswitch" | "vswitch" if first_press(ui, p, &r) => {
+                    "hswitch" | "vswitch" if first_press(ui, view, p, &r) => {
                         let v = 1 - self.panel.switch_position(&c.id);
                         self.panel.set_switch(&c.id, v);
                     }

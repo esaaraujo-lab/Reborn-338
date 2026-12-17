@@ -1153,6 +1153,7 @@ impl Audio {
     /// Android background starvation (see `AdaptiveDw::starved`):
     /// called by the output callback with the gap since the last one.
     #[cfg(target_os = "android")]
+    #[allow(dead_code)] // caller is the Android output (APK branch)
     pub(crate) fn dw_callback_starved(
         &mut self,
         gap: std::time::Duration,
@@ -1390,10 +1391,7 @@ impl Audio {
             Command::Dw303(on) => {
                 self.dw303 = on;
                 self.dw_adaptive = AdaptiveDw::default();
-                self.current.set_dw303(on);
-                if let Some(p) = &mut self.pending {
-                    p.set_dw303(on);
-                }
+                self.apply_dw_level();
             }
             Command::InitSong(snapshot) => {
                 if let Some(old) = self.target().keep_undo(snapshot) {

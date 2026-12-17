@@ -3070,6 +3070,7 @@ impl App {
             _ => None,
         };
         // the kit LCDs' "…" while a choice resolves/downloads
+        // (native only: the web download path has no pending state yet)
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.panel.drum_kit_loading =

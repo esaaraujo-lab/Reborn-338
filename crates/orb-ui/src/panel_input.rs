@@ -317,7 +317,7 @@ fn deck_control(
         // 16/12 19:09, kits 808/909 "não abrindo")
         "lcd" | "kitstrip" if c.name().starts_with("kit_") => {
             let r = hit(ui, p, view);
-            if first_press(ui, p, &r) {
+            if first_press(ui, view, p, &r) {
                 panel.press(&c.id, now);
             }
             r.is_pointer_button_down_on()
@@ -342,14 +342,14 @@ fn deck_control(
                 // the MIX column's activity LED mutes its channel, the C
                 // key flips its dedicated compressor (the ORB-338X fork's)
                 "chanled" | "ccompkey" | "sololed" => {
-                    if first_press(ui, p, &r) {
+                    if first_press(ui, view, p, &r) {
                         panel.press(&c.id, now);
                     }
                 }
                 // the LFO mode button's left half toggles the tempo sync,
                 // the right half flips the wave (the ORB-338X fork's `lfo.rs`)
                 "lfomode" => {
-                    if first_press(ui, p, &r) {
+                    if first_press(ui, view, p, &r) {
                         let half = u8::from(
                             r.interact_pointer_pos()
                                 .map(|pos| view.to_panel(pos).x)
@@ -361,7 +361,7 @@ fn deck_control(
                 }
                 // a step LED chooses the edit step (the ORB-338X fork's `model.rs`)
                 "stepled" => {
-                    if first_press(ui, p, &r)
+                    if first_press(ui, view, p, &r)
                         && let Some(i) = c
                             .name()
                             .strip_prefix("stepled")
@@ -375,7 +375,7 @@ fn deck_control(
                     }
                 }
                 "switch" | "toggle" | "radio" | "trigger" | "grid" => {
-                    if first_press(ui, p, &r) {
+                    if first_press(ui, view, p, &r) {
                         // the GENERATE menu stays with the main rack: here
                         // the button only flips the panel state
                         panel.press(&c.id, now);
@@ -383,7 +383,7 @@ fn deck_control(
                 }
                 // a click anywhere on a two-position switch flips the
                 // position it shows
-                "hswitch" | "vswitch" if first_press(ui, p, &r) => {
+                "hswitch" | "vswitch" if first_press(ui, view, p, &r) => {
                     let v = 1 - panel.switch_position(&c.id);
                     panel.set_switch(&c.id, v);
                 }
@@ -652,7 +652,7 @@ fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
 
 /// True on the frame the mouse goes down on the control (the action runs
 /// at mouse down).
-fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
+fn first_press(ui: &Ui, view: &View, p: Placed, r: &Response) -> bool {
     let (id, mut g) = gesture(ui, p);
     let down = r.is_pointer_button_down_on();
     // a quick touch tap can press and release inside one frame (the web
@@ -684,7 +684,10 @@ fn first_press(ui: &Ui, p: Placed, r: &Response) -> bool {
                         button: egui::PointerButton::Primary,
                         pressed: true,
                         ..
-                    } if r.rect.contains(*pos)
+                    // the control's own rect, not the grown hit rect:
+                    // the grown edge overlaps the kit LCD, and a batched
+                    // tap there fired both the arrow and the list
+                    } if view.rect(p.c.x, p.c.y, p.c.w, p.c.h).contains(*pos)
                 )
             })
         });

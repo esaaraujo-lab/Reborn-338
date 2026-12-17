@@ -1389,8 +1389,14 @@ where
     loading("Drawing the panel", None);
     let tables = Arc::new(orb_engine::tables::Tables::new());
     let samples = Some(rbm::standard::builtin_samples());
-    let player =
-        orb_player::remote::Player::new(tables.clone(), samples.clone(), Box::new(out.transport()));
+    // 256-frame engine calls on the web: a 1024 call lands whole in one
+    // 128-frame AudioWorklet quantum (DW spike = travadinha, Elton 17/12)
+    let player = orb_player::remote::Player::with_call_frames(
+        tables.clone(),
+        samples.clone(),
+        256,
+        Box::new(out.transport()),
+    );
     OUTPUT.with_borrow_mut(|o| *o = Some(out));
     let link = crate::link::Link::with_port(Box::new(WebPort(player)), tables, samples.clone());
     let options = eframe::WebOptions::default();
