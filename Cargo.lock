@@ -3738,7 +3738,9 @@ dependencies = [
  "orb-player",
  "orb-ui",
  "rbm",
+ "rbs",
  "rfd",
+ "tempfile",
 ]
 
 [[package]]
