@@ -939,6 +939,7 @@ pub fn modern() -> Arc<SvgSkin> {
 /// Grain Tone + Wood Border (+ Desk Texture around the rack) apply
 /// over every theme's plates, geometry never moving. Cached per
 /// (theme, grain, hue, wood).
+#[allow(clippy::too_many_arguments)]
 fn finish_skin(
     tag: &str,
     table: &str,
@@ -950,9 +951,9 @@ fn finish_skin(
     base: impl FnOnce() -> PartSet,
 ) -> Arc<SvgSkin> {
     use crate::settings::{GrainTone as G, WoodBorder as W};
-    static CACHE: OnceLock<
-        std::sync::Mutex<std::collections::HashMap<(&'static str, G, i32, W), Arc<SvgSkin>>>,
-    > = OnceLock::new();
+    type Cache =
+        std::sync::Mutex<std::collections::HashMap<(&'static str, G, i32, W), Arc<SvgSkin>>>;
+    static CACHE: OnceLock<Cache> = OnceLock::new();
     let tag: &'static str = match tag {
         "modern" => "modern",
         "grafite-premium" => "grafite-premium",
@@ -1158,9 +1159,8 @@ pub fn rack_parts_finish(
     wood: crate::settings::WoodBorder,
 ) -> Arc<PartSet> {
     use crate::settings::{GrainTone as G, WoodBorder as W};
-    static CACHE: OnceLock<
-        std::sync::Mutex<std::collections::HashMap<(bool, G, i32, W), Arc<PartSet>>>,
-    > = OnceLock::new();
+    type Cache = std::sync::Mutex<std::collections::HashMap<(bool, G, i32, W), Arc<PartSet>>>;
+    static CACHE: OnceLock<Cache> = OnceLock::new();
     let cache = CACHE.get_or_init(Default::default);
     let key = (grafite, grain, hue.rem_euclid(360), wood);
     if let Some(parts) = cache.lock().unwrap().get(&key) {

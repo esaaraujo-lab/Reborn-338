@@ -182,27 +182,6 @@ fn blurred_rect(m: &mut Mesh, r: Rect, sigma: f32, opacity: f32) {
     grid(m, base, xs.len() as u32, ys.len() as u32);
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_blurred_band() {
-        // the middle of a wide band is full, its edges half, far outside nothing
-        assert!((band(50.0, 0.0, 100.0, 5.0) - 1.0).abs() < 1e-4);
-        assert!((band(0.0, 0.0, 100.0, 5.0) - 0.5).abs() < 1e-4);
-        assert!(band(-20.0, 0.0, 100.0, 5.0) < 1e-4);
-        assert!((erf(1.0) - 0.842_700_8).abs() < 1e-5);
-    }
-
-    #[test]
-    fn the_tile_is_the_art_generators() {
-        assert_eq!(TILE, orb_ui_art::parts::DESK_TILE);
-        let p = art::part("desk_tile").unwrap();
-        assert_eq!((p.w, p.h, p.bleed), (TILE, TILE, 0.0));
-    }
-}
-
 /// The desk texture pattern over `avail` (the finish axis, concept
 /// Danubio/deenbee; no Houndstooth, Elton 15/12/2026): the tile for
 /// Fine/Coarse, procedural shapes for Brushed/Carbon/Dots, nothing
@@ -287,5 +266,26 @@ fn pattern(ui: &Ui, avail: Rect, desk: crate::settings::DeskTexture) {
             }
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_blurred_band() {
+        // the middle of a wide band is full, its edges half, far outside nothing
+        assert!((band(50.0, 0.0, 100.0, 5.0) - 1.0).abs() < 1e-4);
+        assert!((band(0.0, 0.0, 100.0, 5.0) - 0.5).abs() < 1e-4);
+        assert!(band(-20.0, 0.0, 100.0, 5.0) < 1e-4);
+        assert!((erf(1.0) - 0.842_700_8).abs() < 1e-5);
+    }
+
+    #[test]
+    fn the_tile_is_the_art_generators() {
+        assert_eq!(TILE, orb_ui_art::parts::DESK_TILE);
+        let p = art::part("desk_tile").unwrap();
+        assert_eq!((p.w, p.h, p.bleed), (TILE, TILE, 0.0));
     }
 }

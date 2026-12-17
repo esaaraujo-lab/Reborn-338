@@ -175,7 +175,7 @@ fn start_check() {
     // Android first (its own manifest/versionCode); desktop next.
     // Anywhere else (unknown platform) there is no check at all.
     type Parse = Box<dyn Fn(&[u8]) -> Option<Update> + Send>;
-    let job: Option<(&str, Parse)> = if VERSION_CODE > 0 {
+    let job: Option<(&str, Parse)> = if VERSION_CODE != 0 {
         Some((
             ANDROID_MANIFEST_URL,
             Box::new(|b| parse_android_manifest(b, VERSION_CODE)),
@@ -222,7 +222,7 @@ pub fn update_ui(ctx: &egui::Context) {
     };
     let screen = ctx.content_rect();
     let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
-    let android = VERSION_CODE > 0;
+    let android = VERSION_CODE != 0;
     let current = CURRENT_VERSION.split_whitespace().next().unwrap_or("");
     let mut open = true;
     let mut act: Option<bool> = None; // Some(true) = update now
