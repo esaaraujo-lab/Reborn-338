@@ -934,7 +934,7 @@ impl App {
             let paths = e.paths();
             let pick = paths
                 .iter()
-                .find(|p| pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)))
+                .find(|p| p.exists() && pref.is_some_and(|f| p.file_name().is_some_and(|n| n == f)))
                 .or_else(|| paths.iter().find(|p| mods::playable(p)))
                 .or(paths.first());
             if let Some(p) = pick

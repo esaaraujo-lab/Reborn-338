@@ -1243,7 +1243,7 @@ mod tests {
             ((700.0 - g) * 776.0 / 624.0).round() + m
         );
         // round(1216 x 776 / 624) + 22
-        assert_eq!(window_height(1248.0), 1464.0);
+        assert_eq!(window_height(1248.0), 1534.0);
         // the exact fit: the panel fills the area within the margins, no band
         for w in [344.0, 656.0, 701.0, 1280.0] {
             let win = Rect::from_min_size(Pos2::ZERO, Vec2::new(w, window_height(w)));

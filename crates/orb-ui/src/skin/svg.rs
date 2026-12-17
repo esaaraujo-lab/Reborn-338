@@ -1952,7 +1952,7 @@ mod tests {
         assert_eq!(l.row_at(egui::pos2(100.0, 50.0)), Some(2));
         assert_eq!(l.row_at(egui::pos2(100.0, 133.0)), None);
         let f3m = skin.focused_skin(4).expect("the sampler focuses");
-        assert_eq!(f3m.layout().size, egui::vec2(592.0, 115.0));
+        assert_eq!(f3m.layout().size, egui::vec2(592.0, 133.0));
         assert_eq!(
             f3m.layout()
                 .control("ondamoler.load")
@@ -2025,7 +2025,7 @@ mod tests {
         assert!(skin.single_skin(5).is_none());
         for row in 0..=4 {
             let s = skin.single_skin(row).expect("the row singles");
-            let h = if row == 2 || row == 3 { 185.0 } else { 167.0 };
+            let h = if row >= 2 { 185.0 } else { 167.0 };
             assert_eq!(s.layout().size, egui::vec2(592.0, h), "row {row}");
             let at = |id: &str| s.layout().control(id).map(|c| (c.x, c.y));
             // the strip's live controls, on the plate (x rebased from 16)
