@@ -28,6 +28,10 @@ use serde::{Deserialize, Serialize};
 use crate::mastering::{MasterBusSettings, MasterPreset};
 
 const SR: f64 = 44_100.0;
+/// Butterworth Q of the rack cuts/vinyl filters, as tuned (not the
+/// exact 1/sqrt(2): changing it would move every preset render).
+#[allow(clippy::approx_constant)]
+const Q_BUTTER: f64 = 0.7071;
 /// Highest frequency an EQ filter is placed at (stability near Nyquist).
 const EQ_MAX_HZ: f64 = 19_800.0;
 /// Bands of the parametric EQ: low shelf, four bells, high shelf.
@@ -687,7 +691,7 @@ impl MasterRack {
         let cut = |filters: &mut [[Biquad; 2]; 2], on: bool, kind: u8, freq: f32, steep: bool| {
             for ch in filters.iter_mut() {
                 if on {
-                    let (b, a) = coeffs(kind, f64::from(freq), 0.0, 0.7071);
+                    let (b, a) = coeffs(kind, f64::from(freq), 0.0, Q_BUTTER);
                     ch[0].set(b, a);
                     if steep {
                         ch[1].set(b, a);
@@ -742,7 +746,7 @@ impl MasterRack {
                 }
             }
         }
-        let (b, a) = coeffs(0, f64::from(s.stereo.bass_mono_freq), 0.0, 0.7071);
+        let (b, a) = coeffs(0, f64::from(s.stereo.bass_mono_freq), 0.0, Q_BUTTER);
         self.bass_lp.set(b, a);
         self.vinyl.apply(&s.vinyl);
     }
@@ -751,19 +755,19 @@ impl MasterRack {
         // Identity coefficients when disabled, as before the patch:
         // the samples still pass the filters (and their denormal
         // clean), so the default order stays bit-exact.
-        for ch in 0..2 {
-            let y = self.sub[ch][0].process(x[ch]);
-            x[ch] = self.sub[ch][1].process(y);
+        for (ch, sample) in x.iter_mut().enumerate() {
+            let y = self.sub[ch][0].process(*sample);
+            *sample = self.sub[ch][1].process(y);
         }
         x
     }
 
     fn unit_eq(&mut self, s: &MasterRackSettings, mut x: [f64; 2], eq_out: f64) -> [f64; 2] {
-        for ch in 0..2 {
-            let y = self.low_cut[ch][0].process(x[ch]);
+        for (ch, sample) in x.iter_mut().enumerate() {
+            let y = self.low_cut[ch][0].process(*sample);
             let y = self.low_cut[ch][1].process(y);
             let y = self.high_cut[ch][0].process(y);
-            x[ch] = self.high_cut[ch][1].process(y);
+            *sample = self.high_cut[ch][1].process(y);
         }
         if s.eq.enabled {
             for (i, band) in s.eq.bands.iter().enumerate() {
@@ -950,16 +954,16 @@ impl Vinyl {
         // Wear closes the top: the cartridge LP slides down with it.
         let lp = lp * (1.0 - 0.6 * f64::from(s.wear));
         for ch in 0..2 {
-            let (b, a) = coeffs(1, hp, 0.0, 0.7071);
+            let (b, a) = coeffs(1, hp, 0.0, Q_BUTTER);
             self.voice[ch][0].set(b, a);
             let (b, a) = coeffs(2, peak, peak_db, peak_q);
             self.voice[ch][1].set(b, a);
-            let (b, a) = coeffs(0, lp, 0.0, 0.7071);
+            let (b, a) = coeffs(0, lp, 0.0, Q_BUTTER);
             self.voice[ch][2].set(b, a);
-            let (b, a) = coeffs(0, 6_000.0, 0.0, 0.7071);
+            let (b, a) = coeffs(0, 6_000.0, 0.0, Q_BUTTER);
             self.hiss_lp[ch].set(b, a);
         }
-        let (b, a) = coeffs(0, 60.0, 0.0, 0.7071);
+        let (b, a) = coeffs(0, 60.0, 0.0, Q_BUTTER);
         self.rumble_lp.set(b, a);
     }
     fn noise(&mut self) -> f64 {
@@ -1015,11 +1019,11 @@ impl Vinyl {
         let crackle = self.crackle_env * crackle_noise * f64::from(s.crackle) * 0.25;
         let rumble_noise = self.noise();
         let rumble = self.rumble_lp.process(rumble_noise) * f64::from(s.rumble) * 0.5;
-        for ch in 0..2 {
+        for (ch, sample) in wet.iter_mut().enumerate() {
             let hiss_noise = self.noise();
             let hiss =
                 self.hiss_lp[ch].process(hiss_noise) * f64::from(s.hiss) * 0.02 * (1.0 + wear);
-            wet[ch] += (crackle + hiss + rumble) * noise_gain * (1.0 + 0.5 * wear);
+            *sample += (crackle + hiss + rumble) * noise_gain * (1.0 + 0.5 * wear);
         }
         let mix = f64::from(s.mix);
         if mix == 1.0 {
