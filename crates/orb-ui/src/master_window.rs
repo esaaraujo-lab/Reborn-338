@@ -74,6 +74,33 @@ fn lufs_text(v: f64) -> String {
 /// One channel strip's controls (the mastering suite's machine and voice
 /// strips): EQ, compressor and saturator, each with its bypass. The labels
 /// are built before the slider borrows the setting mutably.
+/// Named strip preset selector (303/voice/707 library, 18/12/2026):
+/// choosing one copies its settings onto this strip; manual edits after
+/// that are just the strip's values and save with the song (MSTR/VSTR).
+fn strip_preset_ui(
+    ui: &mut egui::Ui,
+    salt: &str,
+    role: orb_engine::mastering::StripRole,
+    s: &mut orb_engine::mastering::ChannelStripSettings,
+) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Preset");
+        egui::ComboBox::from_id_salt(salt)
+            .selected_text("Escolher\u{2026}")
+            .show_ui(ui, |ui| {
+                for preset in orb_engine::mastering::strip_presets(role) {
+                    if ui
+                        .selectable_label(false, preset.name)
+                        .on_hover_text(preset.description)
+                        .clicked()
+                    {
+                        *s = preset.settings;
+                    }
+                }
+            });
+    });
+}
+
 fn strip_ui(ui: &mut egui::Ui, s: &mut orb_engine::mastering::ChannelStripSettings) {
     ui.checkbox(&mut s.enabled, "Ligado");
     ui.label("EQ");
@@ -313,8 +340,14 @@ impl App {
             match result {
                 Ok(got) => {
                     // o preset online aplica os valores; o nome grava no
-                    // chunk MBUS v2 e a música soa sem rede depois
-                    self.master_bus = got.master_bus;
+                    // chunk MBUS v2 e a música soa sem rede depois. O
+                    // caráter do rack (deenbee) reaplica por cima: o
+                    // estilo online não apaga o glue/sat escolhido.
+                    self.master_bus = orb_engine::master_rack::reapply_character(
+                        self.master_rack,
+                        got.master_bus,
+                        true,
+                    );
                     self.master_bus.preset = orb_engine::mastering::MasterPreset::None;
                     if let Some(ms) = got.machine_strips {
                         self.machine_strips = ms;
@@ -388,8 +421,9 @@ impl App {
                         // 22:01; concept Danubio/deenbee, GPL-3.0):
                         // Trim/Sub Clean/EQ6/Stereo/Vinyl before the
                         // BCSH below and the master bus. His factory
-                        // presets apply rack + bus together; the EQ
-                        // and vinyl presets replace only their unit.
+                        // presets set rack + character, interconnecting
+                        // with the style axis instead of erasing it; the
+                        // EQ and vinyl presets replace only their unit.
                         ui.heading("Master");
                         ui.checkbox(&mut mr.enabled, if pt { "Ligado" } else { "On" });
                         ui.horizontal_wrapped(|ui| {
@@ -398,21 +432,41 @@ impl App {
                             } else {
                                 "Rack preset (deenbee)"
                             });
+                            // o caráter atual (eixo persistido no MRCK);
+                            // escolher um preset não apaga o estilo
+                            // nosso/online: ele fica e recebe o overlay
+                            // glue+sat do caráter (apply_factory_preset)
+                            let character_name = orb_engine::master_rack::factory_presets()
+                                .get(usize::from(mr.character))
+                                .map(|preset| preset.name)
+                                .unwrap_or(if pt { "Escolher…" } else { "Choose…" });
                             egui::ComboBox::from_id_salt("rack_preset")
-                                .selected_text(if pt { "Escolher…" } else { "Choose…" })
+                                .selected_text(character_name)
                                 .show_ui(ui, |ui| {
-                                    for preset in orb_engine::master_rack::factory_presets() {
+                                    for (i, preset) in orb_engine::master_rack::factory_presets()
+                                        .into_iter()
+                                        .enumerate()
+                                    {
                                         if ui
                                             .selectable_label(false, preset.name)
                                             .on_hover_text(preset.description)
                                             .clicked()
                                         {
-                                            mr = preset.rack;
+                                            // estilo escolhido mas desligado também
+                                            // é preservado (enabled fica como está)
+                                            let preserve_style = mb.preset
+                                                != orb_engine::mastering::MasterPreset::None
+                                                || !self.master_preset_name.is_empty();
+                                            (mr, mb) =
+                                                orb_engine::master_rack::apply_factory_preset(
+                                                    mr,
+                                                    mb,
+                                                    i,
+                                                    preserve_style,
+                                                );
                                             mr.vinyl.enabled = false;
                                             mr.patch =
                                                 orb_engine::master_rack::PatchSettings::default();
-                                            mb = preset.bus;
-                                            self.master_preset_name.clear();
                                         }
                                     }
                                 });
@@ -643,8 +697,38 @@ impl App {
                                 self.preset_error = Some(format!("{name} não está mais no índice"));
                             }
                         }
+                        if mb.preset != orb_engine::mastering::MasterPreset::None {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label("Variante");
+                                for (variant, label) in [
+                                    (
+                                        orb_engine::mastering::StyleVariant::Transparente,
+                                        "Transparente",
+                                    ),
+                                    (orb_engine::mastering::StyleVariant::Quente, "Quente"),
+                                    (orb_engine::mastering::StyleVariant::Alto, "Alto"),
+                                ] {
+                                    if ui.button(label).clicked() {
+                                        mb = orb_engine::master_rack::reapply_character(
+                                            mr,
+                                            orb_engine::mastering::preset_variant(
+                                                mb.preset, variant,
+                                            ),
+                                            true,
+                                        );
+                                    }
+                                }
+                            });
+                        }
                         if preset != mb.preset {
-                            mb = orb_engine::mastering::MasterBusSettings::preset(preset);
+                            // o estilo novo entra e o caráter do rack
+                            // reaplica por cima (estilo None + caráter
+                            // ativo = bus do caráter)
+                            mb = orb_engine::master_rack::reapply_character(
+                                mr,
+                                orb_engine::mastering::MasterBusSettings::preset(preset),
+                                preset != orb_engine::mastering::MasterPreset::None,
+                            );
                             self.master_preset_name.clear();
                         }
                         ui.label("EQ");
@@ -824,6 +908,17 @@ impl App {
                             .enumerate()
                         {
                             ui.collapsing(*name, |ui| {
+                                let role = match m {
+                                    0 | 1 => orb_engine::mastering::StripRole::Tb303,
+                                    4 => orb_engine::mastering::StripRole::Sampler707,
+                                    _ => orb_engine::mastering::StripRole::Percussion,
+                                };
+                                strip_preset_ui(
+                                    ui,
+                                    &format!("machine_strip_preset_{m}"),
+                                    role,
+                                    &mut ms.strips[m],
+                                );
                                 strip_ui(ui, &mut ms.strips[m]);
                             });
                         }
@@ -843,6 +938,18 @@ impl App {
                         .enumerate()
                         {
                             ui.collapsing(*name, |ui| {
+                                let role = match v % 4 {
+                                    0 => orb_engine::mastering::StripRole::Kick,
+                                    1 => orb_engine::mastering::StripRole::Snare,
+                                    2 => orb_engine::mastering::StripRole::Clap,
+                                    _ => orb_engine::mastering::StripRole::Hats,
+                                };
+                                strip_preset_ui(
+                                    ui,
+                                    &format!("voice_strip_preset_{v}"),
+                                    role,
+                                    &mut vs.strips[v],
+                                );
                                 strip_ui(ui, &mut vs.strips[v]);
                             });
                         }

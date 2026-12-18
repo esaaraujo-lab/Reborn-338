@@ -330,6 +330,14 @@ pub struct MasterRackSettings {
     /// order, LFO off, sounds exactly as the fixed chain did.
     #[serde(default)]
     pub patch: PatchSettings,
+    /// The character axis: the [`factory_presets`] index whose
+    /// glue/saturation character overlays the master bus (0 = none,
+    /// the bypass preset). Persisted in `MRCK` next to the rack (the
+    /// style axis rides in `MBUS`), so style, rack and character
+    /// survive independently in any choosing order. Absent in old
+    /// `MRCK` bodies: 0, no character, sounds exactly as before.
+    #[serde(default)]
+    pub character: u8,
 }
 impl Default for MasterRackSettings {
     fn default() -> Self {
@@ -341,6 +349,7 @@ impl Default for MasterRackSettings {
             stereo: StereoSettings::default(),
             vinyl: VinylSettings::default(),
             patch: PatchSettings::default(),
+            character: 0,
         }
     }
 }
@@ -396,6 +405,7 @@ impl MasterRackSettings {
         }
         self.patch.lfo.rate_hz = finite(self.patch.lfo.rate_hz, 0.01, 20.0);
         self.patch.lfo.depth = finite(self.patch.lfo.depth, 0.0, 1.0);
+        self.character = self.character.min(FACTORY_PRESET_COUNT as u8 - 1);
     }
 }
 
@@ -1126,11 +1136,19 @@ fn on(f: impl FnOnce(&mut MasterRackSettings)) -> MasterRackSettings {
     s
 }
 
+/// How many [`factory_presets`] there are (bypass + twelve): the
+/// valid range of [`MasterRackSettings::character`] is
+/// `0..FACTORY_PRESET_COUNT`, and `sanitize` clamps to it without
+/// building the list. A test pins this to the list's real length.
+pub const FACTORY_PRESET_COUNT: usize = 13;
+
 /// His six factory presets (+ bypass), translated. Credit: Danubio
 /// (deenbee), GPL-3.0. They add a character axis to our 38 genre
-/// presets; the overlap analysis is in `docs/master-rack.md`.
+/// presets; the overlap analysis is in `docs/master-rack.md`. Each
+/// preset's rack carries its own index in `character`, so applying
+/// one records the character axis with the rack.
 pub fn factory_presets() -> Vec<RackPreset> {
-    vec![
+    let mut presets = vec![
         RackPreset {
             name: "Default (Bypass: classic ReBirth)",
             description: "No processing: the 1998 ReBirth sound, bit for bit.",
@@ -1284,7 +1302,103 @@ pub fn factory_presets() -> Vec<RackPreset> {
             }),
             bus: bus_back(-15.0, 3.0, 6.0, 140.0, 3.5, 2.0, 0.5, 5.0, -1.0),
         },
-    ]
+    ];
+    for (i, preset) in presets.iter_mut().enumerate() {
+        preset.rack.character = i as u8;
+    }
+    presets
+}
+
+/// The character overlay: `style` keeps its identity — enabled,
+/// preset, EQ, multiband, clipper, imager and the limiter's target/
+/// release/true-peak — and takes the character's glue and saturation
+/// wholesale. One limiter serves both: its input drive is the louder
+/// of the two (`max`), each ceiling the safer of the two (`min` per
+/// destination, so the style's ceiling is never raised), and
+/// glue/saturation/limiter all sound (`bypass = false`).
+fn overlay_character(style: MasterBusSettings, character: MasterBusSettings) -> MasterBusSettings {
+    MasterBusSettings {
+        glue_threshold_db: character.glue_threshold_db,
+        glue_ratio: character.glue_ratio,
+        glue_attack_ms: character.glue_attack_ms,
+        glue_release_ms: character.glue_release_ms,
+        glue_makeup_db: character.glue_makeup_db,
+        glue_bypass: false,
+        sat_drive_db: character.sat_drive_db,
+        sat_mix: character.sat_mix,
+        sat_bypass: false,
+        lim_input_db: style.lim_input_db.max(character.lim_input_db),
+        lim_ceiling_club_db: style.lim_ceiling_club_db.min(character.lim_ceiling_club_db),
+        lim_ceiling_stream_db: style
+            .lim_ceiling_stream_db
+            .min(character.lim_ceiling_stream_db),
+        lim_bypass: false,
+        ..style
+    }
+}
+
+/// Applies factory preset `index` (clamped to the list) over the
+/// current rack + bus: the three axes — style (`MBUS`), rack and
+/// character (`MRCK`) — interconnect instead of overwriting.
+///
+/// - Bypass (index 0) zeroes rack and character; the bus survives untouched when `preserve_style`,
+///   else it returns to default.
+/// - A normal preset replaces the rack (its `character` records the index). With `preserve_style`
+///   the bus keeps the style's eq/multiband/clipper/imager/preset/enabled and receives the
+///   character's glue + saturation overlay (see `overlay_character`); without it the bus becomes
+///   the preset's own bus, the historic behavior when no style is chosen.
+///
+/// The incoming `rack` is replaced either way; it is taken so call
+/// sites read as a transition of the pair.
+pub fn apply_factory_preset(
+    _rack: MasterRackSettings,
+    bus: MasterBusSettings,
+    index: usize,
+    preserve_style: bool,
+) -> (MasterRackSettings, MasterBusSettings) {
+    let presets = factory_presets();
+    let preset = &presets[index.min(presets.len() - 1)];
+    if preset.rack.character == 0 {
+        let bus = if preserve_style {
+            bus
+        } else {
+            MasterBusSettings::default()
+        };
+        return (MasterRackSettings::default(), bus);
+    }
+    let bus = if preserve_style {
+        overlay_character(bus, preset.bus)
+    } else {
+        preset.bus
+    };
+    (preset.rack, bus)
+}
+
+/// Re-applies the rack's recorded character over a bus that just
+/// changed underneath it (a new style preset, embedded or online):
+/// the character's glue/saturation survive the style change. With
+/// `preserve_style` the new bus keeps its identity under the overlay
+/// (see `overlay_character`); without it — the style was switched
+/// off while a character is active — the bus becomes the character's
+/// own bus. No character (0, or out of range before `sanitize`):
+/// the bus passes through when preserving, default otherwise.
+pub fn reapply_character(
+    rack: MasterRackSettings,
+    bus: MasterBusSettings,
+    preserve_style: bool,
+) -> MasterBusSettings {
+    let presets = factory_presets();
+    match presets.get(usize::from(rack.character)) {
+        Some(preset) if rack.character != 0 => {
+            if preserve_style {
+                overlay_character(bus, preset.bus)
+            } else {
+                preset.bus
+            }
+        }
+        _ if preserve_style => bus,
+        _ => MasterBusSettings::default(),
+    }
 }
 
 /// An EQ-only factory preset (his twelve): replaces the rack EQ,
@@ -1612,6 +1726,119 @@ mod tests {
         }
         assert_eq!(eq_presets().len(), 12);
         assert_eq!(vinyl_presets().len(), 9);
+        assert_eq!(presets.len(), FACTORY_PRESET_COUNT);
+        for (i, p) in presets.iter().enumerate() {
+            assert_eq!(usize::from(p.rack.character), i, "{}", p.name);
+        }
+    }
+
+    #[test]
+    fn character_interconnects_with_style_in_both_orders() {
+        use crate::mastering::MasterPreset;
+        let character = factory_presets()[2].bus; // Acid Club Punch
+        // Style first, then the deenbee character over it: the style
+        // keeps eq/multiband/clipper/imager/preset/enabled and its
+        // ceilings, the character brings glue + saturation.
+        let mut style = MasterBusSettings::preset(MasterPreset::HardTechno);
+        style.glue_bypass = true;
+        style.sat_bypass = true;
+        style.lim_bypass = true;
+        style.lim_input_db = 1.0;
+        let (rack, bus) = apply_factory_preset(MasterRackSettings::default(), style, 2, true);
+        assert_eq!(rack, factory_presets()[2].rack);
+        assert_eq!(rack.character, 2);
+        assert!(bus.enabled);
+        assert_eq!(bus.preset, MasterPreset::HardTechno);
+        assert_eq!(bus.eq_hpf_hz, style.eq_hpf_hz);
+        assert_eq!(bus.eq_peak_gain_db, style.eq_peak_gain_db);
+        assert_eq!(bus.eq_shelf_gain_db, style.eq_shelf_gain_db);
+        assert_eq!(bus.eq_bypass, style.eq_bypass);
+        assert_eq!(bus.mb_ratio, style.mb_ratio);
+        assert_eq!(bus.mb_bypass, style.mb_bypass);
+        assert_eq!(bus.clip_drive_db, style.clip_drive_db);
+        assert_eq!(bus.clip_bypass, style.clip_bypass);
+        assert_eq!(bus.img_width, style.img_width);
+        assert_eq!(bus.img_bypass, style.img_bypass);
+        assert_eq!(bus.glue_threshold_db, character.glue_threshold_db);
+        assert_eq!(bus.glue_ratio, character.glue_ratio);
+        assert_eq!(bus.glue_attack_ms, character.glue_attack_ms);
+        assert_eq!(bus.glue_release_ms, character.glue_release_ms);
+        assert_eq!(bus.glue_makeup_db, character.glue_makeup_db);
+        assert_eq!(bus.sat_drive_db, character.sat_drive_db);
+        assert_eq!(bus.sat_mix, character.sat_mix);
+        assert!(!bus.glue_bypass && !bus.sat_bypass && !bus.lim_bypass);
+        // One limiter: louder input drive, safer ceiling per target.
+        assert_eq!(
+            bus.lim_input_db,
+            style.lim_input_db.max(character.lim_input_db)
+        );
+        assert_eq!(
+            bus.lim_ceiling_club_db,
+            style.lim_ceiling_club_db.min(character.lim_ceiling_club_db)
+        );
+        assert_eq!(
+            bus.lim_ceiling_stream_db,
+            style
+                .lim_ceiling_stream_db
+                .min(character.lim_ceiling_stream_db)
+        );
+        assert!(bus.lim_ceiling_stream_db < character.lim_ceiling_stream_db);
+
+        // Character first (no style: the historic bus replacement),
+        // then a new style with the character re-applied over it.
+        let (rack, bus) = apply_factory_preset(
+            MasterRackSettings::default(),
+            MasterBusSettings::default(),
+            2,
+            false,
+        );
+        assert_eq!(bus, character);
+        let techno = MasterBusSettings::preset(MasterPreset::Techno);
+        let bus = reapply_character(rack, techno, true);
+        assert_eq!(bus.preset, MasterPreset::Techno);
+        assert_eq!(bus.eq_peak_gain_db, techno.eq_peak_gain_db);
+        assert_eq!(bus.mb_ratio, techno.mb_ratio);
+        assert_eq!(bus.glue_ratio, character.glue_ratio);
+        assert_eq!(bus.sat_drive_db, character.sat_drive_db);
+        assert_eq!(bus.lim_input_db, character.lim_input_db);
+        assert_eq!(bus.lim_ceiling_club_db, techno.lim_ceiling_club_db);
+        assert_eq!(bus.lim_ceiling_stream_db, techno.lim_ceiling_stream_db);
+        // Style switched off with a character active: its own bus.
+        let none = MasterBusSettings::preset(MasterPreset::None);
+        assert_eq!(reapply_character(rack, none, false), character);
+        // No character: re-applying is a pass-through / default.
+        let plain = MasterRackSettings::default();
+        assert_eq!(reapply_character(plain, techno, true), techno);
+        assert_eq!(
+            reapply_character(plain, techno, false),
+            MasterBusSettings::default()
+        );
+
+        // Bypass zeroes rack + character and preserves the style;
+        // without a style it also defaults the bus.
+        let (rack, kept) = apply_factory_preset(rack, bus, 0, true);
+        assert_eq!(rack, MasterRackSettings::default());
+        assert_eq!(kept, bus);
+        let (rack, bus) = apply_factory_preset(rack, bus, 0, false);
+        assert_eq!(rack, MasterRackSettings::default());
+        assert_eq!(bus, MasterBusSettings::default());
+    }
+
+    #[test]
+    fn character_persists_and_old_mrck_defaults_to_none() {
+        let rack = factory_presets()[2].rack;
+        let text = serde_json::to_string(&rack).unwrap();
+        let back: MasterRackSettings = serde_json::from_str(&text).unwrap();
+        assert_eq!(back, rack);
+        assert_eq!(back.character, 2);
+        // An old MRCK body has no character field: 0, opens as before.
+        let old: MasterRackSettings = serde_json::from_str("{\"enabled\":true}").unwrap();
+        assert_eq!(old.character, 0);
+        // Out-of-range clamps to the last preset on sanitize.
+        let mut wild = rack;
+        wild.character = u8::MAX;
+        wild.sanitize();
+        assert_eq!(usize::from(wild.character), FACTORY_PRESET_COUNT - 1);
     }
 
     #[test]

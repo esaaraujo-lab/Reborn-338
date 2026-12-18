@@ -2681,14 +2681,20 @@ impl App {
             Cmd::KeyHelp => self.show_key_help(),
             Cmd::Master => self.show_master(),
             Cmd::MasterRackPreset(i) => {
-                if let Some(preset) = orb_engine::master_rack::factory_presets()
-                    .into_iter()
-                    .nth(i)
-                {
+                if let Some(preset) = orb_engine::master_rack::factory_presets().get(i) {
                     let name = preset.name;
-                    self.master_rack = preset.rack;
-                    self.master_bus = preset.bus;
-                    self.master_preset_name.clear();
+                    // o caráter não apaga o estilo nosso/online: ele
+                    // fica (nome inclusive) e recebe o overlay glue+sat
+                    let preserve_style = self.master_bus.preset
+                        != orb_engine::mastering::MasterPreset::None
+                        || !self.master_preset_name.is_empty();
+                    (self.master_rack, self.master_bus) =
+                        orb_engine::master_rack::apply_factory_preset(
+                            self.master_rack,
+                            self.master_bus,
+                            i,
+                            preserve_style,
+                        );
                     self.doc.modified = true;
                     self.studio_start();
                     let pt =
@@ -2702,7 +2708,13 @@ impl App {
             }
             Cmd::MasterGenrePreset(i) => {
                 if let Some(preset) = orb_engine::mastering::MasterBusSettings::PRESETS.get(i) {
-                    self.master_bus = orb_engine::mastering::MasterBusSettings::preset(*preset);
+                    // o estilo novo entra e o caráter do rack reaplica
+                    // por cima, sem perder o glue/sat do deenbee
+                    self.master_bus = orb_engine::master_rack::reapply_character(
+                        self.master_rack,
+                        orb_engine::mastering::MasterBusSettings::preset(*preset),
+                        *preset != orb_engine::mastering::MasterPreset::None,
+                    );
                     self.master_preset_name.clear();
                     self.doc.modified = true;
                     self.studio_start();
