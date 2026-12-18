@@ -231,6 +231,29 @@ static HANDLING: AtomicBool = AtomicBool::new(false);
 thread_local! {
     /// This thread is inside the hook (a panic in the hook itself returns at once).
     static IN_HOOK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// This thread is inside [`catch_recoverable`]: its panic is an error the
+    /// caller reports in the banner, not a fatal crash.
+    static RECOVERABLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Runs `f` so a panic in it comes back as an error instead of ending the
+/// process through the crash hook (2026-12-18: a radio download error on
+/// Windows closed the whole app). For background workers whose failure the
+/// UI can report and carry on from -- downloads, index fetches. The panic
+/// message still goes to stderr through the default hook.
+pub fn catch_recoverable<T>(f: impl FnOnce() -> T) -> Result<T, String> {
+    RECOVERABLE.with(|c| c.set(true));
+    let r = std::panic::catch_unwind(AssertUnwindSafe(f));
+    RECOVERABLE.with(|c| c.set(false));
+    r.map_err(|payload| {
+        if let Some(s) = payload.downcast_ref::<&str>() {
+            (*s).to_string()
+        } else if let Some(s) = payload.downcast_ref::<String>() {
+            s.clone()
+        } else {
+            "erro interno sem mensagem".to_string()
+        }
+    })
 }
 
 /// Ends the process with `code`, after the caller's own work (the error message, the crash log
@@ -274,6 +297,9 @@ pub fn install(version: &'static str) {
     std::panic::set_hook(Box::new(move |info| {
         // stderr first: the default hook's text
         default(info);
+        if RECOVERABLE.with(|c| c.get()) {
+            return;
+        }
         if IN_HOOK.with(|c| c.replace(true)) {
             return;
         }
@@ -490,5 +516,13 @@ mod tests {
         assert!(t.contains("As alterações não salvas foram perdidas."));
         let t = box_text("boom", None, &Err("denied".into()));
         assert!(t.contains("não pôde ser salvo: denied"));
+    }
+    #[test]
+    fn a_recoverable_panic_comes_back_as_an_error() {
+        assert_eq!(catch_recoverable(|| 7), Ok(7));
+        let e = catch_recoverable(|| panic!("download quebrou")).unwrap_err();
+        assert_eq!(e, "download quebrou");
+        // the flag is cleared: the next panic is fatal again (the hook sees it)
+        assert!(!RECOVERABLE.with(|c| c.get()));
     }
 }

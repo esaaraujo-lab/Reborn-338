@@ -6,3 +6,17 @@ xtask = "run --package xtask --release --"
 # third_party/asiosdk, so the build downloads nothing.
 [env]
 CPAL_ASIO_DIR = { value = "third_party/asiosdk", relative = true }
+
+# Windows executables (2026-12-18, Elton's machine): the release build is
+# opt-level 0 (rustc OOM at higher levels, scripts/build.sh), and its heavy
+# startup frames overflowed the PE default 1 MB main-thread stack before any
+# window opened ("thread 'main' has overflowed its stack"; --demo, which
+# skips the audio start, opened). Reserve 32 MiB like the other desktops'
+# main stacks, and link the CRT statically so no Visual C++ Redistributable
+# is needed on the user's PC. The windows-smoke CI job reads both back from
+# the built exe and runs it without --demo.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/STACK:33554432"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/STACK:33554432"]

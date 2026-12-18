@@ -28,6 +28,12 @@ pub const INDEX_URL: &str = "https://esaaraujo-lab.github.io/Reborn-338/web/inde
 /// waits for the next loop end (the web's RADIO_PICK_MS, task-338).
 const PICK_TIMEOUT: Duration = Duration::from_secs(60);
 
+// The radio threads' stack: the Windows release build is opt-level 0 and its
+// TLS/download/index-parse frames overflow a default thread stack, which
+// closed the whole app on a download error (2026-12-18). 32 MiB, like the
+// main thread's reserve (.cargo/config.toml), and every radio worker runs
+// under `crash::catch_recoverable`, so a panic there is a banner error.
+
 /// A download's timeout, whole request (the pick's, so a slow song cannot stall the
 /// next pick past it).
 const FETCH_TIMEOUT: Duration = Duration::from_secs(60);
@@ -46,17 +52,21 @@ pub(crate) fn cached_index() -> Option<Index> {
     let index = Index::parse(&text).ok()?;
     std::thread::Builder::new()
         .name("index-refresh".into())
+        .stack_size(32 << 20)
         .spawn(|| {
-            if let Ok(bytes) = fetch(INDEX_URL)
-                && let Ok(t) = String::from_utf8(bytes)
-                && Index::parse(&t).is_ok()
-                && let Some(c) = index_cache_path()
-            {
-                if let Some(d) = c.parent() {
-                    let _ = std::fs::create_dir_all(d);
+            // a panic here must never close the app (crash::catch_recoverable)
+            let _ = crate::crash::catch_recoverable(|| {
+                if let Ok(bytes) = fetch(INDEX_URL)
+                    && let Ok(t) = String::from_utf8(bytes)
+                    && Index::parse(&t).is_ok()
+                    && let Some(c) = index_cache_path()
+                {
+                    if let Some(d) = c.parent() {
+                        let _ = std::fs::create_dir_all(d);
+                    }
+                    let _ = std::fs::write(c, t);
                 }
-                let _ = std::fs::write(c, t);
-            }
+            });
         })
         .ok();
     Some(index)
@@ -384,18 +394,22 @@ impl Default for Radio {
 fn fetch_index(tx: Sender<Msg>, epoch: u64) -> bool {
     std::thread::Builder::new()
         .name("radio-index".into())
+        .stack_size(32 << 20)
         .spawn(move || {
             // cache first: radio/list open instantly and offline; the
             // network only refreshes the cache for next time
-            let r = match cached_index() {
-                Some(index) => Ok(index),
-                None => fetch_and_cache_index(),
-            }
-            .map(|index| {
-                let styles = index.radio_styles();
-                let base = Arc::new(BrowserBase::of(&index));
-                (Arc::new(index), styles, base)
-            });
+            let r = crate::crash::catch_recoverable(|| {
+                match cached_index() {
+                    Some(index) => Ok(index),
+                    None => fetch_and_cache_index(),
+                }
+                .map(|index| {
+                    let styles = index.radio_styles();
+                    let base = Arc::new(BrowserBase::of(&index));
+                    (Arc::new(index), styles, base)
+                })
+            })
+            .unwrap_or_else(|e| Err(format!("o download da coleção falhou: {e}")));
             let _ = tx.send(Msg::Index(epoch, r));
         })
         .is_ok()
@@ -414,8 +428,11 @@ fn fetch_song(
 ) -> bool {
     std::thread::Builder::new()
         .name("radio-song".into())
+        .stack_size(32 << 20)
         .spawn(move || {
-            let answer = download_song(&song, mod_file.as_ref(), pick);
+            let answer =
+                crate::crash::catch_recoverable(|| download_song(&song, mod_file.as_ref(), pick))
+                    .unwrap_or_else(|e| Err((pick, format!("o download da música falhou: {e}"))));
             let _ = tx.send(Msg::Song(answer));
         })
         .is_ok()
@@ -493,19 +510,23 @@ fn fetch_pick(
 ) -> bool {
     std::thread::Builder::new()
         .name("radio-pick".into())
+        .stack_size(32 << 20)
         .spawn(move || {
-            let answer = match pick_song(&index, style, current.as_deref(), r, &local_names) {
-                Some((song, mod_file)) => download_song(&song, mod_file.as_ref(), pick),
-                None => Err((
-                    pick,
-                    match style {
-                        collection::Style::All => {
-                            "Nenhuma música da coleção pode ser aberta".into()
-                        }
-                        s => format!("Nenhuma música {} da coleção pode ser aberta", s.name()),
-                    },
-                )),
-            };
+            let answer = crate::crash::catch_recoverable(|| {
+                match pick_song(&index, style, current.as_deref(), r, &local_names) {
+                    Some((song, mod_file)) => download_song(&song, mod_file.as_ref(), pick),
+                    None => Err((
+                        pick,
+                        match style {
+                            collection::Style::All => {
+                                "Nenhuma música da coleção pode ser aberta".into()
+                            }
+                            s => format!("Nenhuma música {} da coleção pode ser aberta", s.name()),
+                        },
+                    )),
+                }
+            })
+            .unwrap_or_else(|e| Err((pick, format!("o download da música falhou: {e}"))));
             let _ = tx.send(Msg::Song(answer));
         })
         .is_ok()

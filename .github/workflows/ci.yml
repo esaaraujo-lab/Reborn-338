@@ -266,3 +266,72 @@ jobs:
             *) echo "captura de screenshots falhou (exit $status)" >&2
                exit "$status" ;;
           esac
+
+  windows-smoke:
+    # The packaged Windows exe must actually open (2026-12-18: on Elton's PC the
+    # installed and portable builds died before any window -- "thread 'main' has
+    # overflowed its stack" -- while --demo opened; CI compiled but never ran
+    # the GUI). Build orb-host exactly as scripts/build.sh builds it natively on
+    # Windows (dist profile, opt-level 0, no fat LTO, one job), read the PE
+    # back (32 MiB stack reserve, no VCRUNTIME/MSVCP import: .cargo/config.toml)
+    # and run it: --help, --demo screenshot, and the real start (audio path)
+    # screenshot. A stack overflow or a hang fails the job.
+    name: windows exe smoke (opens, audio start)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install LLVM (bindgen of asio-sys, the ASIO build; task-193)
+        shell: bash
+        run: scripts/install-llvm-windows.sh
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: windows-smoke
+      - name: Build OpenRB-338 as the Windows release does
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "1"
+          CARGO_PROFILE_DIST_LTO: "off"
+          CARGO_PROFILE_DIST_OPT_LEVEL: "0"
+        run: cargo build --locked --profile dist -p orb-host --bin OpenRB-338
+      - name: PE stack reserve and CRT imports
+        shell: pwsh
+        run: |
+          $exe = "target/dist/OpenRB-338.exe"
+          python -c @"
+          import struct, sys
+          data = open(r'$exe', 'rb').read()
+          pe = struct.unpack_from('<I', data, 0x3c)[0]
+          assert data[pe:pe+4] == b'PE\0\0', 'not a PE'
+          opt = pe + 24
+          magic = struct.unpack_from('<H', data, opt)[0]
+          assert magic == 0x20b, hex(magic)
+          stack = struct.unpack_from('<Q', data, opt + 72)[0]
+          print(f'SizeOfStackReserve = {stack}')
+          assert stack >= 33554432, stack
+          low = data.lower()
+          for dll in (b'vcruntime140', b'msvcp140'):
+              assert dll not in low, dll
+          print('no VCRUNTIME/MSVCP import (static CRT)')
+          "@
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Run --help, --demo and the real (audio) start
+        shell: pwsh
+        env:
+          ORB_UI_NO_CRASH_DIALOG: "1"
+          ORB_UI_LOG_DIR: ${{ runner.temp }}\orb-logs
+          ORB_UI_CONFIG: ${{ runner.temp }}\orb-ui.toml
+        run: |
+          $exe = (Resolve-Path "target/dist/OpenRB-338.exe").Path
+          function Run-Exe($name, $argsList, $shot) {
+            $p = Start-Process -FilePath $exe -ArgumentList $argsList -PassThru
+            if (-not $p.WaitForExit(180000)) {
+              $p.Kill(); throw "$name did not exit in 180 s"
+            }
+            Write-Host "$name exit $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { throw "$name exit $($p.ExitCode)" }
+            if ($shot -and -not (Test-Path $shot)) { throw "$name wrote no $shot" }
+            if ($shot -and (Get-Item $shot).Length -eq 0) { throw "$name wrote an empty $shot" }
+          }
+          Run-Exe "help" @("--help") $null
+          Run-Exe "demo" @("--demo", "--size", "900x700", "--screenshot", "$env:RUNNER_TEMP\demo.png") "$env:RUNNER_TEMP\demo.png"
+          Run-Exe "audio start" @("--size", "900x700", "--screenshot", "$env:RUNNER_TEMP\audio.png") "$env:RUNNER_TEMP\audio.png"
