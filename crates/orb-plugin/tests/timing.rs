@@ -71,6 +71,7 @@ fn the_latency_is_the_block_plus_the_dw_decimator_and_more_when_resampled() {
     // samples at 4x (declared, not aligned: the drums are not delayed
     // to match), so the report is the block plus 22.5, rounded up.
     let p = with_song("full_mix");
+    p.set_dw303(true).unwrap(); // with_song pins ReBirth for the corpus
     assert_eq!(activate(&p, 44_100).latency(), 87); // ceil(64 + 22.5)
     // (64 + 32 + 22.5) engine frames at 48 kHz: 128.98 host frames
     assert_eq!(activate(&p, 48_000).latency(), 129);
@@ -90,6 +91,7 @@ fn mastering_and_vinyl_add_their_delay_to_the_report() {
         (48_000, 129, 200, 1244, 1315),
     ] {
         let p = with_song("full_mix");
+        p.set_dw303(true).unwrap(); // with_song pins ReBirth for the corpus
         let mut core = activate(&p, rate);
         assert_eq!(core.latency(), plain, "{rate} plain");
         let toggle = |p: &_, core: &mut _, changes: &[Change]| {

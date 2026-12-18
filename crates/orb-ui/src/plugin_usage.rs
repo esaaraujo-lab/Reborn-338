@@ -533,7 +533,7 @@ mod tests {
             "general midi",
             "112 to 127",
             "host parameter",
-            "64 samples",
+            "87 samples",
             "drag a pattern out",
             "recipes",
         ] {
