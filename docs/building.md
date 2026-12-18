@@ -172,6 +172,25 @@ empty `WAYLAND_DISPLAY` (`WAYLAND_DISPLAY= ./OpenRB-338`); the `.tar.gz` then ne
 
 The Windows build of OpenRB-338 is a GUI-subsystem exe (task-111), see "The Windows installer".
 
+Windows executables reserve a 32 MiB main-thread stack and link the CRT statically
+(`.cargo/config.toml`, both Windows targets; 2026-12-18). The release build is opt-level 0
+(rustc OOM at higher levels), and its heavy startup frames overflowed the PE default 1 MB
+stack before any window opened on a user's PC -- `--demo` (no audio start) opened, the real
+start died with "thread 'main' has overflowed its stack", installed and portable alike, and
+installing the Visual C++ Redistributable changed nothing. The player/audio now also start
+inside the app creator, after eframe has made the window. The `windows-smoke` CI job builds
+`OpenRB-338.exe` as `scripts/build.sh` does natively on Windows, reads the stack reserve and
+CRT imports back from the PE, and runs `--help`, a `--demo` screenshot and a real-start
+(audio path) screenshot.
+Bisect against the last release that opened on that PC (v2026.1212.1137, 175 commits
+before v2026.1217.1635): the Windows opt-level 0 build and the audio start before
+`run_native` are identical in both, so the regression is startup frame growth crossing
+1 MB, from the player/engine work in between -- the mastering suite (0b0188c), the
+Master Rack (f6c8c12, e3bda3b; its vinyl delay already needed boxing for the Windows
+validator stack, 9709778), DW-303 as the main engine (cf1dc4a) and Live PA in the same
+process (9669a8f). The radio download threads get the same 32 MiB stack and run under
+`crash::catch_recoverable`, so a download panic is a banner error, not a closed app.
+
 ## Scripts (`scripts/`)
 
 | Script | Does |

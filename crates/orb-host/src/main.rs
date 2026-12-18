@@ -274,66 +274,13 @@ fn main() -> eframe::Result {
     }
 
     let panel = if demo { Panel::demo() } else { Panel::new() };
-    let mut link = None;
-    let mut app_samples = None;
-    let mut startup = None;
-    // errors of the start, shown in the error banner once the app is up (task-130)
-    let mut start_errors: Vec<String> = Vec::new();
     // the settings, read before the audio opens: the saved Audio Output choice (task-191)
     let settings = Settings::load();
-    // owns the audio stream for the whole run
-    let mut controller = None;
-    // what the start tells in the status line
-    let mut start_notes: Vec<String> = Vec::new();
-    if !demo {
-        let samples = Some(rbm::standard::builtin_samples());
-        app_samples = samples.clone();
-        let (l, audio) = Link::new(Arc::new(Tables::new()), samples.clone());
-        // The song named on the command line is opened by the app (with its mod).
-        if let Some(path) = &song {
-            match session::open_song(path) {
-                Ok(o) => startup = Some((path.clone(), o)),
-                // the app starts on the new song, with the error in its error banner
-                Err(e) => {
-                    eprintln!("Reborn 338: {e}");
-                    start_errors.push(e);
-                }
-            }
-        }
-        let (c, events) = orb_player::control::Controller::start(audio, settings.audio.request());
-        for e in events {
-            match e {
-                orb_player::control::Event::Note(n) => {
-                    eprintln!("Reborn 338: {n}");
-                    start_notes.push(n);
-                }
-                // the one failure at the launch is an error the user expects to hear of: the
-                // box. Later audio errors repeat: `App::notify`.
-                orb_player::control::Event::Error(e) => {
-                    eprintln!("Reborn 338: {e}");
-                    start_errors.push(e);
-                }
-            }
-        }
-        if let Some(s) = c.stream() {
-            eprintln!(
-                "Reborn 338: audio on {} {} ({} Hz{}, {} channels, {}, {})",
-                s.driver,
-                s.device,
-                s.config.sample_rate,
-                if s.resampled {
-                    ", resampled from 44100"
-                } else {
-                    ""
-                },
-                s.config.channels,
-                s.format,
-                s.buffer_text()
-            );
-        }
-        controller = Some(c);
-        link = Some(l);
-    }
+    // The player and the audio start inside the app creator below, after eframe has made
+    // the window (2026-12-18): starting them here, before any window, meant a slow or
+    // crashing audio driver (or the heavy opt-level 0 startup frames on Windows' 1 MB
+    // main stack) killed the process with nothing on screen. --demo opened, the real
+    // start did not.
 
     // The app is made by the first window that opens. It sits in a cell the attempts share: a
     // renderer that fails before eframe calls it leaves it there for the next one (task-328).
@@ -364,6 +311,66 @@ fn main() -> eframe::Result {
                         .expect("spawn the debug thread");
                 }
                 Some(DebugPanic::Start) | None => {}
+            }
+            let mut link = None;
+            let mut app_samples = None;
+            let mut startup = None;
+            // errors of the start, shown in the error banner once the app is up (task-130)
+            let mut start_errors: Vec<String> = Vec::new();
+            // owns the audio stream for the whole run
+            let mut controller = None;
+            // what the start tells in the status line
+            let mut start_notes: Vec<String> = Vec::new();
+            if !demo {
+                let samples = Some(rbm::standard::builtin_samples());
+                app_samples = samples.clone();
+                let (l, audio) = Link::new(Arc::new(Tables::new()), samples.clone());
+                // The song named on the command line is opened by the app (with its mod).
+                if let Some(path) = &song {
+                    match session::open_song(path) {
+                        Ok(o) => startup = Some((path.clone(), o)),
+                        // the app starts on the new song, with the error in its error banner
+                        Err(e) => {
+                            eprintln!("Reborn 338: {e}");
+                            start_errors.push(e);
+                        }
+                    }
+                }
+                let (c, events) =
+                    orb_player::control::Controller::start(audio, settings.audio.request());
+                for e in events {
+                    match e {
+                        orb_player::control::Event::Note(n) => {
+                            eprintln!("Reborn 338: {n}");
+                            start_notes.push(n);
+                        }
+                        // the one failure at the launch is an error the user expects to hear of:
+                        // the box. Later audio errors repeat:
+                        // `App::notify`.
+                        orb_player::control::Event::Error(e) => {
+                            eprintln!("Reborn 338: {e}");
+                            start_errors.push(e);
+                        }
+                    }
+                }
+                if let Some(s) = c.stream() {
+                    eprintln!(
+                        "Reborn 338: audio on {} {} ({} Hz{}, {} channels, {}, {})",
+                        s.driver,
+                        s.device,
+                        s.config.sample_rate,
+                        if s.resampled {
+                            ", resampled from 44100"
+                        } else {
+                            ""
+                        },
+                        s.config.channels,
+                        s.format,
+                        s.buffer_text()
+                    );
+                }
+                controller = Some(c);
+                link = Some(l);
             }
             let shot = shot.map(Shot::new);
             let mut app = match link {

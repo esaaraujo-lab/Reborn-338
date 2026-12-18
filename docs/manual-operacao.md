@@ -91,6 +91,7 @@ instala sozinho; músicas e ajustes ficam. A fase de release regenera o
 manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
 publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
 servida) e o plugin também não (quem atualiza é o host/standalone).
+**Windows:** o executável não precisa do Visual C++ Redistributable (CRT estático) e reserva 32 MiB de stack da thread principal; o áudio só abre depois que a janela é criada, então driver lento ou com erro mostra a janela e o aviso, em vez de fechar sem nada (correção de 18/12/2026, quando a build instalada e a portátil morriam com stack overflow antes de abrir e só o `--demo` abria). Erro de download da rádio também não fecha mais o app: vira aviso no banner e a rádio para de baixar aquela música.
 ### Live PA
 Abre de dentro do Reborn: botão **Live PA** direto na barra superior
 (File Edit View Mods Options Master Live PA Help) — interno, na mesma
