@@ -638,7 +638,10 @@ impl Output {
         }
     }
 
-    fn with(audio: Audio, channels: usize, rate: u32, resampler: Option<Resample>) -> Self {
+    fn with(mut audio: Audio, channels: usize, rate: u32, resampler: Option<Resample>) -> Self {
+        // a realtime output: the DW guard may step oversampling down
+        // under sustained load (desktop 4x included, Elton 18/12)
+        audio.enable_dw_adaptive();
         Output {
             audio,
             deck_b: None,
@@ -697,7 +700,10 @@ impl Output {
     /// caller builds the instance's [`Audio`] from its engine and hands it over;
     /// the callback renders it next to instance A from the next block on. A
     /// device that resamples gets a second resampler for the instance.
-    pub fn set_deck_b(&mut self, deck_b: Option<Audio>) {
+    pub fn set_deck_b(&mut self, mut deck_b: Option<Audio>) {
+        if let Some(b) = &mut deck_b {
+            b.enable_dw_adaptive();
+        }
         if deck_b.is_some() && self.resampler.is_some() {
             self.resampler_b = Resample::new(self.rate).ok();
         } else {

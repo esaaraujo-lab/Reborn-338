@@ -722,8 +722,9 @@ pub struct Snapshot {
     pub tempo: u32,
     pub shuffle: u8,
     pub vintage: bool,
-    /// Adaptive DW level (Android CPU guard): 0 = DW 2x, 1 = DW 1x,
-    /// 2 = ReBirth fallback until next Play retries DW.
+    /// Adaptive DW level (realtime CPU guard): 0 = the platform ceiling
+    /// (4x desktop, 2x Android), each step halves the oversampling, and
+    /// the last is the ReBirth fallback until next Play retries DW.
     pub dw_level: u8,
     /// The mixer's live parameters (what the mixer update reads, automation included).
     pub mixer: MixerParams,
@@ -840,8 +841,13 @@ pub struct Audio {
     /// The 303 engine selection of the session (DW-303 main by default);
     /// applied to every engine a load brings.
     dw303: bool,
-    /// Adaptive DW CPU guard state (Android; see `AdaptiveDw`).
+    /// Adaptive DW CPU guard state (see `AdaptiveDw`).
     dw_adaptive: AdaptiveDw,
+    /// The guard measures only a realtime output (`Output` enables it):
+    /// an offline render (plugin bounce, radio, tests) runs as fast as
+    /// it can, so its render time says nothing about the CPU budget.
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    dw_adaptive_on: bool,
     /// The frames of `buf` already handed out.
     pos: usize,
     frames: u64,
@@ -936,6 +942,7 @@ impl Player {
             routing: OutputRouting::default(),
             dw303: true,
             dw_adaptive: AdaptiveDw::default(),
+            dw_adaptive_on: false,
             pos: call_frames,
             frames: 0,
             generation: 0,
@@ -1108,20 +1115,44 @@ impl Player {
 }
 
 /// Adaptive DW CPU guard (Elton 16/12: DW froze his phone even at 2x;
-/// unchecking DW stopped it). The callback measures each engine call
-/// against its real-time budget; sustained overload steps DW down
-/// 2x -> 1x -> ReBirth fallback, so the app never freezes or crackles
-/// because of the circuit engine. Play retries one step up.
+/// unchecking DW stopped it; 18/12: the same on desktop at 4x — the
+/// other machines crackled/crashed and the 303s did not sound). The
+/// realtime callback measures each engine call against its real-time
+/// budget; sustained overload steps DW down (desktop 4x -> 2x -> 1x,
+/// Android 2x -> 1x) to the ReBirth fallback, so the app never freezes
+/// or crackles because of the circuit engine. Play retries one step up.
+/// Only a realtime `Output` enables the measurement
+/// (`Audio::enable_dw_adaptive`): offline renders keep full quality.
 #[derive(Default)]
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 struct AdaptiveDw {
     level: u8,
     over: u32,
-    /// Last starvation step-down (cooldown between gap events).
+    /// Last starvation step-down (cooldown between gap events; the
+    /// starvation caller is Android-only).
+    #[cfg_attr(not(any(target_os = "android", test)), allow(dead_code))]
     last_starve_step: Option<std::time::Instant>,
 }
 
+/// The DW oversampling ceiling of this platform: 2x on Android/web
+/// (CPU), 4x on desktop/plugin.
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+fn dw_ceiling() -> usize {
+    if cfg!(any(target_os = "android", target_arch = "wasm32")) {
+        2
+    } else {
+        4
+    }
+}
+
 impl AdaptiveDw {
+    /// The last level: the ReBirth fallback (desktop 4x/2x/1x/off is
+    /// levels 0..3, Android 2x/1x/off is 0..2).
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    fn max_level() -> u8 {
+        if dw_ceiling() >= 4 { 3 } else { 2 }
+    }
+
     /// Feed one call's load (render time / budget). Returns the new level
     /// when sustained overload forces a step down. Overload accumulates
     /// with decay instead of resetting on one light call: in the
@@ -1129,9 +1160,9 @@ impl AdaptiveDw {
     /// calls alternate as the CPU governor throttles, and the old
     /// reset-on-light rule never reached the threshold, so DW stayed at
     /// 2x and crackled until unchecked.
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(not(target_arch = "wasm32"), test))]
     fn observe(&mut self, load: f64, call_frames: usize) -> Option<u8> {
-        if self.level >= 2 {
+        if self.level >= Self::max_level() {
             self.over = 0;
             return None;
         }
@@ -1157,7 +1188,9 @@ impl AdaptiveDw {
     /// plays clean in the background.
     #[cfg(any(target_os = "android", test))]
     fn starved(&mut self, gap: std::time::Duration, expected: std::time::Duration) -> Option<u8> {
-        if self.level >= 2 || gap <= expected * 2 + std::time::Duration::from_millis(50) {
+        if self.level >= Self::max_level()
+            || gap <= expected * 2 + std::time::Duration::from_millis(50)
+        {
             return None;
         }
         let now = std::time::Instant::now();
@@ -1175,18 +1208,24 @@ impl AdaptiveDw {
 }
 
 impl Audio {
+    /// This audio feeds a realtime output: the adaptive DW guard may
+    /// measure render load and step the oversampling down (see
+    /// `AdaptiveDw`). Offline renders never enable it.
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    pub(crate) fn enable_dw_adaptive(&mut self) {
+        self.dw_adaptive_on = true;
+    }
+
     /// Apply the adaptive DW level to current + pending engines.
     fn apply_dw_level(&mut self) {
-        // level 0 is the platform ceiling: 2x on Android/web (CPU),
-        // 4x on desktop — toggling DW must not drop desktop to 2x
-        let ceiling = if cfg!(any(target_os = "android", target_arch = "wasm32")) {
-            2
-        } else {
-            4
-        };
+        // level 0 is the platform ceiling (4x desktop, 2x Android/web);
+        // each step halves it, the last level is the ReBirth fallback.
+        // Toggling DW resets the level, so it must not drop the ceiling.
+        let ceiling = dw_ceiling();
         let (on, factor) = match self.dw_adaptive.level {
             0 => (self.dw303, ceiling),
-            1 => (self.dw303, 1),
+            1 => (self.dw303, (ceiling / 2).max(1)),
+            2 if ceiling >= 4 => (self.dw303, 1),
             _ => (false, 1),
         };
         self.current.set_dw_factor(factor);
@@ -1321,8 +1360,8 @@ impl Audio {
     /// int16, `2 * call_frames` samples). A caller that renders this way does not also use
     /// [`Audio::render_i16`] or [`Audio::render_f32`], which would hand the call out again.
     pub fn render_call(&mut self) -> &[i16] {
-        #[cfg(target_os = "android")]
-        let t0 = std::time::Instant::now();
+        #[cfg(not(target_arch = "wasm32"))]
+        let t0 = (self.dw_adaptive_on && self.dw303).then(std::time::Instant::now);
         // a faulting call writes nothing (`Engine::fault`): silence rather than the last call
         self.buf.fill(0);
         let faults = self.faults();
@@ -1352,8 +1391,8 @@ impl Audio {
         }
         self.pos = 0;
         self.frames += self.call_frames as u64;
-        #[cfg(target_os = "android")]
-        if self.dw303 {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(t0) = t0 {
             let budget = self.call_frames as f64 / 44_100.0;
             let load = t0.elapsed().as_secs_f64() / budget;
             if self.dw_adaptive.observe(load, self.call_frames).is_some() {
@@ -1755,7 +1794,7 @@ impl Audio {
         self.throw(Garbage::Engine(old));
         self.generation += 1;
         // a loaded engine starts at platform defaults; the adaptive level wins
-        #[cfg(target_os = "android")]
+        #[cfg(not(target_arch = "wasm32"))]
         self.apply_dw_level();
     }
 
@@ -2001,12 +2040,15 @@ mod tests {
             stepped = stepped.or(a.observe(0.95, 1024));
         }
         assert_eq!(stepped, Some(1));
-        // and again to the ReBirth fallback, then stops
+        // and on down to the ReBirth fallback, then stops (desktop
+        // 4x -> 2x -> 1x -> off; Android 2x -> 1x -> off)
         let mut stepped = None;
-        for _ in 0..60 {
-            stepped = stepped.or(a.observe(0.95, 1024));
+        for _ in 0..120 {
+            if let Some(level) = a.observe(0.95, 1024) {
+                stepped = Some(level);
+            }
         }
-        assert_eq!(stepped, Some(2));
+        assert_eq!(stepped, Some(super::AdaptiveDw::max_level()));
         assert_eq!(a.observe(0.95, 1024), None);
     }
     #[test]

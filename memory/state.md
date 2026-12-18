@@ -1,3 +1,10 @@
+## 2026-12-18 (DW desktop — guarda adaptativa também no desktop)
+
+- Reporte do Elton (08:40): modo DW na versão desktop crashava/engasgava as outras máquinas e os 303 não tocavam. Reprodução: pelo player o DW toca (full_mix, taps 303-1/303-2/808/909 RMS > 0), mas o custo é alto — render de 4,64 s de áudio em 3,79 s nesta VM no perfil release opt-level 0 do Windows (dw303 opt3), contra 0,58 s com DW off; a guarda adaptativa que salvou o Android (16/12) só media carga no Android, desktop ficava em 4x sem saída.
+- Correção: `AdaptiveDw` vale para toda saída em tempo real (`Output` habilita, decks A/B; bounce/export/radio offline não medem e mantêm qualidade cheia). Níveis desktop 4x → 2x → 1x → ReBirth, Android 2x → 1x → ReBirth; Play volta um degrau; engine carregada respeita o nível (antes só Android). Nesta VM a guarda desceu 4x → 2x sob carga e continuou tocando.
+- Prova: teste novo `crates/orb-player/tests/dw_desktop.rs` (player + Output realtime, DW on, 303s e baterias soando), unitários adaptativos atualizados, suíte orb-player verde, clippy orb-player limpo, fmt nightly limpo. Docs: `docs/dw303.md` + manual de operação.
+- Falta: teste do Elton no desktop dele.
+
 ## 2026-12-14 (Kits 808/909 dos mods — MERGEADO na main, gates finais verdes)
 
 - Ordem do Elton (10:05-10:08): barra de kit igual 707 nas fileiras 808/909 usando kits dos mods; salvar carrega junto o kit do mod (persistência 808/909/707, autosave incluso, baixando se preciso); abrir outra .rbs carrega pelo mod dela ou Standard, sem herdar, ausente cai Standard com aviso; troca sem deformar patterns/mix/efeitos; paridade skins/Live/plugin/single; índice coordenado com a frente de kits nova onda (não sobrescrever).
