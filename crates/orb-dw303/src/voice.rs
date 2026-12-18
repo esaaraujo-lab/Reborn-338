@@ -383,8 +383,13 @@ impl Voice {
     }
 
     pub fn set_knobs(&mut self, knobs: Knobs) {
-        self.target = knobs;
-        self.knobs_settled = false;
+        // The host re-sends the same knobs every block; an unchanged
+        // target must not restart the per-tick smoothing work. NaN
+        // never compares equal, so invalid targets keep the old path.
+        if knobs != self.target {
+            self.target = knobs;
+            self.knobs_settled = false;
+        }
     }
 
     pub fn set_quality(&mut self, quality: Quality) {
@@ -663,6 +668,25 @@ mod tests {
             reference.smooth_knobs();
             assert_eq!(bits(cached.knobs), bits(reference.knobs));
         }
+    }
+
+    #[test]
+    fn unchanged_knobs_do_not_restart_smoothing() {
+        let mut v = Voice::new();
+        assert!(v.knobs_settled);
+        v.set_knobs(v.target);
+        assert!(v.knobs_settled);
+        v.set_knobs(Knobs {
+            cutoff: 0.25,
+            ..Knobs::default()
+        });
+        assert!(!v.knobs_settled);
+        v.knobs_settled = true;
+        v.set_knobs(Knobs {
+            cutoff: f64::NAN,
+            ..Knobs::default()
+        });
+        assert!(!v.knobs_settled);
     }
 
     #[test]

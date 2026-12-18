@@ -19,13 +19,16 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   corpus/compatibilidade. A escolha é da sessão/estado do plugin, nunca
   gravada no .rbs — o ReBirth original abre o arquivo igual. Vale em
   standalone, web, Live PA, VST3 (rack e singles) e APK. Oversampling do
-  circuito: 4x no desktop/plugin; 2x na web e no Android (metade do custo,
-  sem travadinhas no AudioWorklet/celular). Na saída em tempo real
+  circuito: 4x no macOS/Linux e no plugin/export; na saída em tempo
+  real do Windows, na web e no Android o teto é 2x (metade do custo;
+  no Windows o rack da release é compilado sem otimização e 4x
+  estourava o callback). Na saída em tempo real
   (desktop/Live PA/Android) o oversampling desce sozinho sob carga
-  sustentada (desktop 4x → 2x → 1x → motor ReBirth; Android 2x → 1x →
-  ReBirth, também com a tela apagada), voltando um degrau ao dar Play —
-  em vez de travar/engasgar as outras máquinas. Render offline (bounce
-  do plugin, export) mantém a qualidade cheia.
+  sustentada (macOS/Linux 4x → 2x → 1x → motor ReBirth;
+  Windows/Android 2x → 1x → ReBirth, no Android também com a tela
+  apagada), voltando um degrau ao dar Play — em vez de chiar/travar as
+  outras máquinas ou sumir os 303 em dropouts. Render offline (bounce
+  do plugin, export) não usa a guarda adaptativa e mantém 4x.
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
   ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
   mode só com a música parada. Vale em standalone, web, plugin e Live PA,
