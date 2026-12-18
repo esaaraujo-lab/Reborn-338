@@ -1014,7 +1014,7 @@ per user (no UAC prompt, `%LOCALAPPDATA%\Programs\OpenRB-338`, HKCU).
 | Registry (64-bit view) | `HKLM\Software\OpenRB-338`, `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenRB-338` |
 | Shortcuts | the common Start menu and desktop (`SetShellVarContext all`) |
 | PATH | the machine's: `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment\Path` |
-| VST3 | `$COMMONFILES64\VST3` (`C:\Program Files\Common Files\VST3`): the five bundles `OpenRB-338.vst3`, `Reborn 303.vst3`, `Reborn 808.vst3`, `Reborn 909.vst3`, `Reborn 3-M4T1C.vst3` |
+| VST3 | `$COMMONFILES64\VST3` (`C:\Program Files\Common Files\VST3`): the five bundles `OpenRB-338.vst3`, `Reborn 303.vst3`, `Reborn 808.vst3`, `Reborn 909.vst3`, `Reborn 707.vst3` |
 
 **What it installs.** `OpenRB-338.exe`, `orb.exe`, `live.exe` (Live PA, the live performance
 app: two Reborn instances, MIDI Clock Sync, MIDI Learn, the BCD3000/BCD2000 map; its learned
@@ -1504,7 +1504,7 @@ No framework, no build tool beyond `tools/build_site.py`.
 
 The VST® 3 instrument (`crates/orb-plugin`, docs/plugin.md) ships as five bundles: the rack
 `OpenRB-338.vst3` and the four singles (`Reborn 303.vst3`, `Reborn 808.vst3`, `Reborn 909.vst3`,
-`Reborn 3-M4T1C.vst3`), one machine each (CLAP was dropped, task-278; docs/plugin.md section 7.2). VST is a registered trademark of Steinberg Media Technologies GmbH.
+`Reborn 707.vst3`), one machine each (CLAP was dropped, task-278; docs/plugin.md section 7.2). VST is a registered trademark of Steinberg Media Technologies GmbH.
 The attribution (Steinberg's logo and the trademark line) is in Help > Plugin Usage only, the VST3
 plugin's page (docs/plugin_usage.md, task-239): no README, package text or release note carries it.
 
