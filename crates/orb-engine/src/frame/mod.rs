@@ -1850,7 +1850,13 @@ impl Frame {
             state: MixerState::default(),
             vintage: false,
             dw303: true,
-            dw_factor: if cfg!(any(target_os = "android", target_arch = "wasm32")) {
+            // Windows dist builds the engine at opt-level 0: 4x DW plus
+            // the rack overran the callback there (Elton 18/12)
+            dw_factor: if cfg!(any(
+                target_os = "android",
+                target_os = "windows",
+                target_arch = "wasm32"
+            )) {
                 2
             } else {
                 4

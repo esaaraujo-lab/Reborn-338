@@ -414,7 +414,7 @@ fn dw303_sounds_through_the_desktop_player() {
     // Elton 18/12: desktop DW crackled the other machines and the 303s
     // vanished in dropouts. The circuit itself sounds through the
     // player; the adaptive guard (unit-tested) now also runs on
-    // desktop, stepping 4x -> 2x -> 1x -> ReBirth under sustained
+    // desktop, stepping down to 1x -> ReBirth under sustained
     // overload instead of overrunning every callback.
     let (mut p, mut a) = player(&diag("303_slide_accent"));
     a.set_dw_guard(true); // as the real-time output does

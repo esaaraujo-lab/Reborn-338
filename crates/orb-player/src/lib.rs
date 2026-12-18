@@ -722,8 +722,8 @@ pub struct Snapshot {
     pub tempo: u32,
     pub shuffle: u8,
     pub vintage: bool,
-    /// Adaptive DW level (CPU guard): 0 = platform ceiling (desktop
-    /// 4x, Android/web 2x), each step halves the oversampling and the
+    /// Adaptive DW level (CPU guard): 0 = platform ceiling (macOS/Linux
+    /// 4x, Windows/Android/web 2x), each step halves the oversampling and the
     /// last level is the ReBirth fallback until next Play retries DW.
     pub dw_level: u8,
     /// The mixer's live parameters (what the mixer update reads, automation included).
@@ -1121,8 +1121,8 @@ impl Player {
 /// rest of the rack overran the callback, crackling every machine and
 /// burying the 303s in dropouts). The callback measures each engine
 /// call against its real-time budget; sustained overload steps DW down
-/// from the platform ceiling (desktop 4x -> 2x -> 1x, Android/web
-/// 2x -> 1x) to the ReBirth fallback, so the app never freezes or
+/// from the platform ceiling (macOS/Linux 4x -> 2x -> 1x,
+/// Windows/Android/web 2x -> 1x) to the ReBirth fallback, so the app never freezes or
 /// crackles because of the circuit engine. Play retries one step up.
 #[derive(Default)]
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
@@ -1135,10 +1135,15 @@ struct AdaptiveDw {
 }
 
 impl AdaptiveDw {
-    /// The platform oversampling ceiling: 2x on Android/web (CPU),
-    /// 4x on desktop.
+    /// The platform oversampling ceiling: 2x on Android/web (CPU) and
+    /// Windows (the dist engine builds at opt-level 0 there, so 4x plus
+    /// the rack overran Elton's callback), 4x on macOS/Linux.
     fn ceiling() -> usize {
-        if cfg!(any(target_os = "android", target_arch = "wasm32")) {
+        if cfg!(any(
+            target_os = "android",
+            target_os = "windows",
+            target_arch = "wasm32"
+        )) {
             2
         } else {
             4
@@ -1163,7 +1168,13 @@ impl AdaptiveDw {
             self.over = 0;
             return None;
         }
-        if load >= 0.6 {
+        if load >= 1.0 {
+            // the deadline is already missed: two such calls step down,
+            // instead of crackling for ~0.25 s per level first
+            self.over += 12;
+        } else if load >= 0.85 {
+            self.over += 6;
+        } else if load >= 0.6 {
             self.over += 2;
         } else {
             self.over = self.over.saturating_sub(1);
@@ -1217,8 +1228,8 @@ impl Audio {
 
     /// Apply the adaptive DW level to current + pending engines.
     fn apply_dw_level(&mut self) {
-        // level 0 is the platform ceiling — toggling DW must not drop
-        // desktop below 4x; each step halves the oversampling and the
+        // level 0 is the platform ceiling; each step halves the
+        // oversampling and the
         // last level is the ReBirth fallback
         let level = self.dw_adaptive.level;
         let (on, factor) = if level >= AdaptiveDw::max_level() {
@@ -2018,6 +2029,10 @@ mod tests {
     }
     #[test]
     fn adaptive_dw_steps_down_only_on_sustained_overload() {
+        // a missed deadline steps down after two calls, not ~0.25 s
+        let mut severe = super::AdaptiveDw::default();
+        assert_eq!(severe.observe(1.2, 1024), None);
+        assert_eq!(severe.observe(1.2, 1024), Some(1));
         let mut a = super::AdaptiveDw::default();
         // light load never steps down
         for _ in 0..100 {
@@ -2033,12 +2048,12 @@ mod tests {
         assert_eq!(stepped, Some(1));
         // sustained overload steps down fast
         let mut stepped = None;
-        for _ in 0..12 {
+        for _ in 0..4 {
             stepped = stepped.or(a.observe(0.95, 1024));
         }
         assert_eq!(stepped, Some(1));
         // and again through every oversampling step to the ReBirth
-        // fallback (desktop 4x -> 2x -> 1x -> ReBirth), then stops
+        // fallback, then stops
         let mut stepped = None;
         for _ in 0..120 {
             stepped = a.observe(0.95, 1024).or(stepped);
