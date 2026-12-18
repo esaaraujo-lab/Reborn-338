@@ -251,9 +251,25 @@ GPL-3.0, adaptado): camada frontal Trim → Sub Clean → EQ 6 bandas
 stereo/mid/side → largura/grave mono, antes do bitcrusher BCSH e do
 barramento (saturação/comp/limiter/meter são os do barramento, sem duplicar).
 Presets de fábrica dele (Console Glue, Acid Club Punch, 90s Warehouse Rave,
-Wide & Loud, Clean & Transparent, Warm Analog Tape) aplicam rack+barramento;
-presets de EQ (12) trocam só a unidade. Somam aos 38 por
-estilo: os dele são caráter, os nossos são gênero calibrado. Desligado =
+Wide & Loud, Clean & Transparent, Warm Analog Tape) e os conceitos de
+suítes famosas são o eixo **caráter**; os nossos por estilo são o eixo
+**gênero**; o rack frontal é o terceiro eixo. Os três são independentes e
+simultâneos em qualquer ordem (18/12/2026): escolher caráter depois do
+estilo preserva EQ/multibanda/clip/imager/tetos do estilo e sobrepõe só
+cola+saturação do caráter (um limiter só, teto mais baixo manda); trocar
+de estilo reaplica o caráter guardado no chunk MRCK sobre o novo estilo;
+bypass do rack não apaga o estilo. Mexer no Master e salvar a música salva
+tudo no `.rbs` (MRCK + MBUS + strips MSTR/VSTR + BCSH; o ReBirth original
+ignora os chunks). Variantes Transparente/Quente/Alto derivam de cada
+estilo embutido sem subir o teto do estilo (Transparente pode baixar). Presets de EQ (12) trocam só
+a unidade. Strips têm presets nomeados: 12 para cada 303 (Limpa, Chicago
+86, Acid Bite, Warehouse, Hard Acid, Dub/Deep, Liquid, Neuro, Trance/Psy,
+Lo-Fi Fita, Sub Bass, Lead Cortante), por voz BD/SD/CP/chimbais da
+808/909 e para a 707 inteira na janela Master, em "Canais das
+máquinas"/"Canais das vozes" — aplicam no strip escolhido e salvam com a
+música; os kits 808/909 já trazem mastering por sample e os kits 707 são
+afinados por lane. Toms/pratos/lanes 707 ainda não têm strip próprio no
+formato atual (presets de papel existem na biblioteca, sem seletor). Desligado =
 som original bit a bit; ligado salva na música (chunk MRCK, original ignora).
 No celular em vertical a janela Master abre centrada e inteira na
 tela, sem deslocar nem cortar à esquerda (rótulos curtos dos sliders;

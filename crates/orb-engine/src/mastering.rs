@@ -2275,6 +2275,494 @@ impl ChannelStripSettings {
     }
 }
 
+/// A named channel-strip preset: a starting point for one strip role,
+/// applied whole (the user then dials from there). The values are our own,
+/// from the same EQ/compressor/saturation concepts as `for_machine` and
+/// `for_voice` — no proprietary preset is copied.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StripPreset {
+    pub name: &'static str,
+    pub description: &'static str,
+    pub settings: ChannelStripSettings,
+}
+
+/// What a channel strip is treating, for the preset library: the 303 machine
+/// strip, the drum-voice strips (kick/snare/clap/hats cover both the 808 and
+/// the 909 voices; toms, percussion and cymbals are the remaining kit
+/// voices), and the 707/sampler machine strip.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StripRole {
+    Tb303,
+    Kick,
+    Snare,
+    Clap,
+    Hats,
+    Toms,
+    Percussion,
+    Cymbals,
+    Sampler707,
+}
+
+impl StripRole {
+    /// Every role, in library order (for the UI's selector and the tests).
+    pub const ALL: [StripRole; 9] = [
+        StripRole::Tb303,
+        StripRole::Kick,
+        StripRole::Snare,
+        StripRole::Clap,
+        StripRole::Hats,
+        StripRole::Toms,
+        StripRole::Percussion,
+        StripRole::Cymbals,
+        StripRole::Sampler707,
+    ];
+}
+
+/// One library entry, from the strip's plain values in field order: HPF,
+/// peak 1 (freq, gain), peak 2 (freq, gain), shelf gain, LPF, compressor
+/// (threshold, ratio, attack, release), saturator (drive, mix). Every entry
+/// is enabled and inside `ChannelStripSettings::sanitize`'s ranges.
+#[allow(clippy::too_many_arguments)]
+fn strip_preset(
+    name: &'static str,
+    description: &'static str,
+    eq: [f32; 7],
+    comp: [f32; 4],
+    sat: [f32; 2],
+) -> StripPreset {
+    StripPreset {
+        name,
+        description,
+        settings: ChannelStripSettings {
+            enabled: true,
+            eq_hpf_hz: eq[0],
+            eq_peak1_freq_hz: eq[1],
+            eq_peak1_gain_db: eq[2],
+            eq_peak2_freq_hz: eq[3],
+            eq_peak2_gain_db: eq[4],
+            eq_shelf_gain_db: eq[5],
+            eq_lpf_hz: eq[6],
+            eq_bypass: false,
+            comp_threshold_db: comp[0],
+            comp_ratio: comp[1],
+            comp_attack_ms: comp[2],
+            comp_release_ms: comp[3],
+            comp_bypass: false,
+            sat_drive_db: sat[0],
+            sat_mix: sat[1],
+            sat_bypass: false,
+        },
+    }
+}
+
+/// The named strip presets for a role: twelve for the 303 (the strip that
+/// does the most work), four for each other role. Every preset is enabled,
+/// already inside the sanitize ranges, and distinct from its siblings.
+pub fn strip_presets(role: StripRole) -> Vec<StripPreset> {
+    match role {
+        StripRole::Tb303 => vec![
+            strip_preset(
+                "Limpa",
+                "Quase transparente: só contém a ressonância e limpa o sub.",
+                [30.0, 2000.0, -2.0, 400.0, 0.0, 0.5, 12000.0],
+                [-14.0, 2.5, 5.0, 80.0],
+                [0.5, 0.25],
+            ),
+            strip_preset(
+                "Chicago 86",
+                "O acid clássico: corpo médio, drive moderado, topo contido.",
+                [35.0, 1800.0, -3.0, 300.0, 1.0, 0.0, 9000.0],
+                [-16.0, 4.0, 2.0, 60.0],
+                [3.0, 0.55],
+            ),
+            strip_preset(
+                "Acid Bite",
+                "Mordida na presença com a ressonância sob controle.",
+                [40.0, 2500.0, -2.0, 4500.0, 2.5, 1.5, 14000.0],
+                [-18.0, 6.0, 1.0, 45.0],
+                [5.0, 0.7],
+            ),
+            strip_preset(
+                "Warehouse",
+                "Escura e pesada: médio-grave cheio, topo fechado.",
+                [35.0, 1200.0, -2.5, 250.0, 2.0, -0.5, 8000.0],
+                [-17.0, 5.0, 3.0, 70.0],
+                [4.0, 0.65],
+            ),
+            strip_preset(
+                "Hard Acid",
+                "Drive e compressão no limite, presença cortante.",
+                [45.0, 3000.0, -3.0, 5000.0, 3.0, 2.0, 16000.0],
+                [-20.0, 8.0, 0.5, 40.0],
+                [7.5, 0.8],
+            ),
+            strip_preset(
+                "Dub/Deep",
+                "Redonda e profunda: grave cheio, topo bem fechado.",
+                [25.0, 800.0, -2.0, 150.0, 2.5, -1.5, 6000.0],
+                [-15.0, 3.0, 10.0, 150.0],
+                [1.5, 0.4],
+            ),
+            strip_preset(
+                "Liquid",
+                "Suave e fluida: ressonância domada, compressão lenta.",
+                [30.0, 2000.0, -3.5, 600.0, 1.0, 1.0, 11000.0],
+                [-14.0, 3.0, 8.0, 120.0],
+                [1.0, 0.35],
+            ),
+            strip_preset(
+                "Neuro",
+                "Corte no congestionamento grave-médio, ataque preciso.",
+                [50.0, 350.0, -3.0, 2800.0, 2.0, 0.5, 13000.0],
+                [-18.0, 6.0, 1.5, 55.0],
+                [4.5, 0.6],
+            ),
+            strip_preset(
+                "Trance/Psy",
+                "Brilhante e aberta, com a ressonância contida.",
+                [40.0, 2500.0, -3.0, 4000.0, 2.0, 2.0, 15000.0],
+                [-16.0, 4.0, 2.0, 60.0],
+                [2.5, 0.5],
+            ),
+            strip_preset(
+                "Lo-Fi Fita",
+                "Banda estreita e saturação de fita: suja de propósito.",
+                [60.0, 500.0, 2.0, 3000.0, -3.0, -3.0, 5500.0],
+                [-16.0, 4.0, 5.0, 90.0],
+                [3.5, 0.75],
+            ),
+            strip_preset(
+                "Sub Bass",
+                "A 303 como baixo: sub reforçado, harmônicos da saturação.",
+                [20.0, 60.0, 3.0, 300.0, -2.5, -2.0, 5000.0],
+                [-15.0, 3.0, 10.0, 140.0],
+                [1.5, 0.45],
+            ),
+            strip_preset(
+                "Lead Cortante",
+                "Sem grave para brigar com o kick: só presença e topo.",
+                [80.0, 1200.0, 2.0, 3500.0, 3.0, 2.5, 16000.0],
+                [-17.0, 5.0, 1.0, 50.0],
+                [3.0, 0.55],
+            ),
+        ],
+        StripRole::Kick => vec![
+            strip_preset(
+                "Limpa",
+                "Só o HPF e um toque de corpo: o kick como ele é.",
+                [25.0, 60.0, 1.0, 300.0, -1.0, 0.0, 0.0],
+                [-14.0, 2.5, 15.0, 120.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Punch",
+                "Attack lento para o transiente passar, click reforçado.",
+                [30.0, 65.0, 2.5, 3500.0, 2.0, 0.5, 0.0],
+                [-16.0, 4.0, 30.0, 100.0],
+                [1.5, 0.5],
+            ),
+            strip_preset(
+                "Sub Quente",
+                "Sub cheio e saturação leve para ouvir em caixa pequena.",
+                [22.0, 50.0, 3.0, 220.0, -2.0, -1.0, 9000.0],
+                [-15.0, 3.0, 20.0, 160.0],
+                [2.5, 0.6],
+            ),
+            strip_preset(
+                "Agressiva",
+                "Compressão rápida e drive: o kick vira parede.",
+                [35.0, 70.0, 2.0, 400.0, -3.0, 1.0, 0.0],
+                [-18.0, 6.0, 3.0, 80.0],
+                [4.0, 0.7],
+            ),
+        ],
+        StripRole::Snare => vec![
+            strip_preset(
+                "Limpa",
+                "HPF e corpo leve, sem mexer no snap.",
+                [85.0, 200.0, 1.5, 4000.0, 1.0, 0.5, 0.0],
+                [-14.0, 2.5, 15.0, 120.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Corpo",
+                "Médio-grave cheio para a caixa não soar fina.",
+                [90.0, 180.0, 3.5, 500.0, -2.0, 0.0, 12000.0],
+                [-15.0, 3.5, 12.0, 140.0],
+                [1.0, 0.45],
+            ),
+            strip_preset(
+                "Snap",
+                "Presença e ar na frente: corta a mix.",
+                [100.0, 220.0, 2.0, 4500.0, 3.0, 2.0, 0.0],
+                [-16.0, 4.0, 8.0, 100.0],
+                [1.5, 0.5],
+            ),
+            strip_preset(
+                "Agressiva",
+                "Esmagada e saturada, estilo caixa de parede.",
+                [110.0, 200.0, 2.5, 3500.0, 2.5, 1.5, 14000.0],
+                [-19.0, 7.0, 2.0, 70.0],
+                [3.5, 0.7],
+            ),
+        ],
+        StripRole::Clap => vec![
+            strip_preset(
+                "Limpa",
+                "HPF e brilho leve: a palma como ela é.",
+                [160.0, 300.0, 1.0, 1200.0, 1.0, 0.5, 0.0],
+                [-14.0, 2.5, 15.0, 110.0],
+                [0.0, 0.0],
+            ),
+            strip_preset(
+                "Corpo",
+                "Médio reforçado para a palma não sumir atrás do kick.",
+                [150.0, 320.0, 3.0, 900.0, -1.5, 0.0, 12000.0],
+                [-15.0, 3.0, 12.0, 130.0],
+                [0.75, 0.35],
+            ),
+            strip_preset(
+                "Brilhante",
+                "Snap e ar: a palma estala na frente.",
+                [200.0, 350.0, 1.5, 2600.0, 2.5, 2.0, 0.0],
+                [-16.0, 3.5, 8.0, 90.0],
+                [1.0, 0.4],
+            ),
+            strip_preset(
+                "Agressiva",
+                "Compressão forte e drive: palma de warehouse.",
+                [220.0, 300.0, 2.5, 1500.0, 2.5, 1.5, 14000.0],
+                [-18.0, 6.0, 3.0, 70.0],
+                [3.0, 0.65],
+            ),
+        ],
+        StripRole::Hats => vec![
+            strip_preset(
+                "Limpa",
+                "HPF e um corte no áspero: o hat como ele é.",
+                [320.0, 6500.0, -1.5, 3000.0, 0.0, 0.5, 0.0],
+                [-14.0, 2.0, 8.0, 90.0],
+                [0.0, 0.0],
+            ),
+            strip_preset(
+                "Suave",
+                "Topo fechado e dip no perfurante: hat de fundo.",
+                [400.0, 6000.0, -3.0, 2500.0, -1.0, -1.5, 12000.0],
+                [-13.0, 1.8, 12.0, 120.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Brilhante",
+                "Ar aberto e presença: o hat na frente do groove.",
+                [300.0, 5000.0, 1.5, 7000.0, -1.0, 2.5, 0.0],
+                [-15.0, 2.5, 5.0, 80.0],
+                [0.75, 0.35],
+            ),
+            strip_preset(
+                "Agressiva",
+                "Drive leve e compressão rápida: hat que morde.",
+                [350.0, 4500.0, 2.5, 8000.0, -2.0, 1.5, 16000.0],
+                [-17.0, 4.0, 2.0, 60.0],
+                [2.5, 0.6],
+            ),
+        ],
+        StripRole::Toms => vec![
+            strip_preset(
+                "Limpa",
+                "HPF e corpo leve: o tom como ele é.",
+                [55.0, 140.0, 1.5, 450.0, -1.0, 0.0, 0.0],
+                [-14.0, 2.5, 15.0, 150.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Corpo",
+                "Fundamental reforçada, caixa contida.",
+                [50.0, 120.0, 3.5, 400.0, -2.5, -0.5, 10000.0],
+                [-15.0, 3.0, 12.0, 180.0],
+                [1.25, 0.5],
+            ),
+            strip_preset(
+                "Punch",
+                "Ataque da pele na frente, compressão que deixa passar.",
+                [65.0, 160.0, 2.0, 3000.0, 2.5, 1.0, 0.0],
+                [-16.0, 4.0, 25.0, 130.0],
+                [1.5, 0.5],
+            ),
+            strip_preset(
+                "Quente",
+                "Saturação e topo fechado: tom de fita.",
+                [60.0, 130.0, 2.5, 600.0, -2.0, -1.5, 8000.0],
+                [-16.0, 3.5, 8.0, 160.0],
+                [3.0, 0.65],
+            ),
+        ],
+        StripRole::Percussion => vec![
+            strip_preset(
+                "Limpa",
+                "HPF e presença leve: a percussão como ela é.",
+                [120.0, 800.0, 1.0, 3500.0, 1.0, 0.5, 0.0],
+                [-14.0, 2.5, 10.0, 110.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Presença",
+                "Médio-alto na frente para o groove aparecer.",
+                [150.0, 1000.0, 2.5, 4000.0, 2.0, 1.5, 0.0],
+                [-15.0, 3.0, 6.0, 90.0],
+                [1.0, 0.4],
+            ),
+            strip_preset(
+                "Quente",
+                "Corpo médio e saturação: percussão de fita.",
+                [100.0, 500.0, 2.0, 3000.0, -2.0, -1.0, 9000.0],
+                [-15.0, 3.0, 10.0, 140.0],
+                [2.5, 0.6],
+            ),
+            strip_preset(
+                "Agressiva",
+                "Esmagada e brilhante: percussão que empurra a track.",
+                [180.0, 1200.0, 2.5, 5000.0, 2.5, 2.0, 15000.0],
+                [-18.0, 6.0, 2.0, 70.0],
+                [3.5, 0.7],
+            ),
+        ],
+        StripRole::Cymbals => vec![
+            strip_preset(
+                "Limpa",
+                "HPF alto e áspero contido: o prato como ele é.",
+                [380.0, 6500.0, -2.0, 3000.0, 0.0, 0.5, 0.0],
+                [-14.0, 2.0, 10.0, 160.0],
+                [0.0, 0.0],
+            ),
+            strip_preset(
+                "Suave",
+                "Topo fechado e dip no perfurante: prato de fundo.",
+                [450.0, 6000.0, -3.5, 2500.0, -1.5, -2.0, 11000.0],
+                [-13.0, 1.8, 15.0, 220.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Ar",
+                "Shelf aberto: o prato respira por cima da mix.",
+                [350.0, 7000.0, -1.5, 4000.0, 1.0, 3.0, 0.0],
+                [-14.0, 2.2, 8.0, 180.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Brilhante",
+                "Presença e ar com compressão que segura o decay.",
+                [400.0, 5000.0, 2.0, 8000.0, -2.0, 2.5, 16000.0],
+                [-16.0, 3.5, 5.0, 140.0],
+                [1.5, 0.5],
+            ),
+        ],
+        StripRole::Sampler707 => vec![
+            strip_preset(
+                "Limpa",
+                "Só o HPF: o caráter do sample intacto.",
+                [28.0, 300.0, 0.0, 3000.0, 0.0, 0.5, 0.0],
+                [-14.0, 2.0, 20.0, 110.0],
+                [0.5, 0.3],
+            ),
+            strip_preset(
+                "Glue",
+                "Compressão lenta que cola a bateria inteira.",
+                [30.0, 250.0, -1.5, 3500.0, 1.0, 0.5, 14000.0],
+                [-16.0, 2.5, 30.0, 180.0],
+                [1.0, 0.45],
+            ),
+            strip_preset(
+                "Quente",
+                "Saturação de fita e topo contido sobre o kit.",
+                [32.0, 200.0, 1.5, 3000.0, -2.0, -1.0, 10000.0],
+                [-15.0, 3.0, 12.0, 140.0],
+                [2.5, 0.6],
+            ),
+            strip_preset(
+                "Punch",
+                "Corpo grave e presença: o kit empurra junto.",
+                [35.0, 70.0, 2.0, 4000.0, 2.0, 1.0, 0.0],
+                [-17.0, 4.0, 20.0, 100.0],
+                [2.0, 0.55],
+            ),
+        ],
+    }
+}
+
+/// A flavour of a style preset: the same chain, nudged in a declared
+/// direction (see `preset_variant`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StyleVariant {
+    /// Less colour, streaming-safe ceiling.
+    Transparente,
+    /// More saturation, contained top.
+    Quente,
+    /// Louder into the same ceiling.
+    Alto,
+}
+
+impl StyleVariant {
+    /// Every variant, in selector order (for the UI and the tests).
+    pub const ALL: [StyleVariant; 3] = [
+        StyleVariant::Transparente,
+        StyleVariant::Quente,
+        StyleVariant::Alto,
+    ];
+}
+
+/// A style preset in one of its variants, derived from
+/// `MasterBusSettings::preset(style)` with declared adjustments only — the
+/// `preset` field is preserved and no ceiling ever rises above the style's:
+///
+/// - `Transparente`: saturator drive halved and mix at 60%, clipper drive halved, glue ratio pulled
+///   40% toward 1:1 with half the makeup, multiband ratios pulled 30% toward 1:1, and both ceilings
+///   capped at −1 dBTP (the streaming ceiling; a style already lower stays lower).
+/// - `Quente`: saturator mix +0.15 (capped at 1) and drive +0.75 dB, the air shelf capped at +1 dB;
+///   ceilings untouched.
+/// - `Alto`: limiter input +1.5 dB and clipper drive +0.75 dB; the style's ceilings are kept
+///   exactly (louder into the same ceiling, never a higher one).
+///
+/// `MasterPreset::None` has no style to vary: it returns the disabled
+/// default for every variant.
+pub fn preset_variant(style: MasterPreset, variant: StyleVariant) -> MasterBusSettings {
+    if style == MasterPreset::None {
+        return MasterBusSettings::default();
+    }
+    let mut s = MasterBusSettings::preset(style);
+    match variant {
+        StyleVariant::Transparente => {
+            s.sat_drive_db *= 0.5;
+            s.sat_mix *= 0.6;
+            s.clip_drive_db *= 0.5;
+            s.glue_ratio = 1.0 + (s.glue_ratio - 1.0) * 0.6;
+            s.glue_makeup_db *= 0.5;
+            for r in &mut s.mb_ratio {
+                *r = 1.0 + (*r - 1.0) * 0.7;
+            }
+            s.lim_ceiling_club_db = s.lim_ceiling_club_db.min(-1.0);
+            s.lim_ceiling_stream_db = s.lim_ceiling_stream_db.min(-1.0);
+        }
+        StyleVariant::Quente => {
+            s.sat_mix = (s.sat_mix + 0.15).min(1.0);
+            s.sat_drive_db += 0.75;
+            s.eq_shelf_gain_db = s.eq_shelf_gain_db.min(1.0);
+        }
+        StyleVariant::Alto => {
+            s.lim_input_db += 1.5;
+            s.clip_drive_db += 0.75;
+        }
+    }
+    s.sanitize();
+    s
+}
+
+impl MasterBusSettings {
+    /// `preset_variant` as a constructor beside `preset`.
+    pub fn preset_variant(style: MasterPreset, variant: StyleVariant) -> Self {
+        preset_variant(style, variant)
+    }
+}
+
 /// A host parameter's curve (the byte 0..127 to the plain value, skill §6):
 /// the preset stores plain values, never normalised 0..1 or bytes 0..127 —
 /// the conversion lives here, in the engine.
@@ -3600,6 +4088,104 @@ mod tests {
             let mut s = ChannelStripSettings::for_voice(v);
             s.sanitize();
             assert!(s.enabled);
+        }
+    }
+
+    #[test]
+    fn strip_presets_library_counts_names_and_ranges() {
+        // Twelve named 303 presets, at least four for every other role.
+        let tb303 = strip_presets(StripRole::Tb303);
+        assert_eq!(tb303.len(), 12);
+        let names: Vec<&str> = tb303.iter().map(|p| p.name).collect();
+        assert_eq!(
+            names,
+            [
+                "Limpa",
+                "Chicago 86",
+                "Acid Bite",
+                "Warehouse",
+                "Hard Acid",
+                "Dub/Deep",
+                "Liquid",
+                "Neuro",
+                "Trance/Psy",
+                "Lo-Fi Fita",
+                "Sub Bass",
+                "Lead Cortante",
+            ]
+        );
+        for role in StripRole::ALL {
+            let presets = strip_presets(role);
+            let min = if role == StripRole::Tb303 { 12 } else { 4 };
+            assert!(presets.len() >= min, "{role:?} has {}", presets.len());
+            for (i, p) in presets.iter().enumerate() {
+                assert!(!p.name.is_empty() && !p.description.is_empty());
+                assert!(p.settings.enabled, "{role:?} {} disabled", p.name);
+                // Already inside the sanitize ranges: sanitize is a no-op.
+                let mut s = p.settings;
+                s.sanitize();
+                assert_eq!(s, p.settings, "{role:?} {} out of range", p.name);
+                for q in &presets[..i] {
+                    assert_ne!(p.name, q.name, "{role:?} duplicate name {}", p.name);
+                    assert_ne!(p.settings, q.settings, "{role:?} {} == {}", p.name, q.name);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn style_variant_derives_from_preset_without_raising_ceiling() {
+        for &style in &MasterBusSettings::PRESETS {
+            let base = MasterBusSettings::preset(style);
+            let variants: Vec<MasterBusSettings> = StyleVariant::ALL
+                .iter()
+                .map(|&v| preset_variant(style, v))
+                .collect();
+            for (i, s) in variants.iter().enumerate() {
+                assert!(s.enabled, "{style:?} variant {i} disabled");
+                assert_eq!(s.preset, style, "{style:?} variant {i} lost preset");
+                assert_ne!(*s, base, "{style:?} variant {i} == base");
+                // No ceiling ever rises above the style's own.
+                assert!(s.lim_ceiling_club_db <= base.lim_ceiling_club_db);
+                assert!(s.lim_ceiling_stream_db <= base.lim_ceiling_stream_db);
+                let mut t = *s;
+                t.sanitize();
+                assert_eq!(t, *s, "{style:?} variant {i} out of range");
+                for q in &variants[..i] {
+                    assert_ne!(s, q, "{style:?} variants {i} duplicated");
+                }
+            }
+            let (transparente, quente, alto) = (variants[0], variants[1], variants[2]);
+            // Transparente: less colour, streaming-safe ceiling.
+            assert!(transparente.sat_drive_db < base.sat_drive_db);
+            assert!(transparente.sat_mix < base.sat_mix);
+            assert!(transparente.clip_drive_db < base.clip_drive_db);
+            assert!(transparente.glue_ratio < base.glue_ratio);
+            assert!(transparente.lim_ceiling_stream_db <= -1.0);
+            assert!(transparente.lim_ceiling_club_db <= -1.0);
+            // Quente: more saturation, shelf contained, ceilings untouched.
+            assert!(quente.sat_mix > base.sat_mix);
+            assert!(quente.sat_drive_db > base.sat_drive_db);
+            assert!(quente.eq_shelf_gain_db <= 1.0);
+            assert_eq!(quente.lim_ceiling_club_db, base.lim_ceiling_club_db);
+            assert_eq!(quente.lim_ceiling_stream_db, base.lim_ceiling_stream_db);
+            // Alto: louder into the style's exact ceiling.
+            assert!(alto.lim_input_db > base.lim_input_db);
+            assert!(alto.clip_drive_db > base.clip_drive_db);
+            assert_eq!(alto.lim_ceiling_club_db, base.lim_ceiling_club_db);
+            assert_eq!(alto.lim_ceiling_stream_db, base.lim_ceiling_stream_db);
+            // The constructor beside `preset` agrees with the free function.
+            assert_eq!(
+                MasterBusSettings::preset_variant(style, StyleVariant::Alto),
+                alto
+            );
+        }
+        // None has no style to vary: the disabled default, every variant.
+        for variant in StyleVariant::ALL {
+            let s = preset_variant(MasterPreset::None, variant);
+            assert_eq!(s, MasterBusSettings::default());
+            assert!(!s.enabled);
+            assert_eq!(s.preset, MasterPreset::None);
         }
     }
 
