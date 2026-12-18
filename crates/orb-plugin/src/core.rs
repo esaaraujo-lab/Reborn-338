@@ -9,13 +9,14 @@
 //! `j - 64`: one block is rendered ahead. The reported latency ([`Core::latency`]) adds the
 //! engine path delays to that block (DW decimator, vinyl, mastering limiter), so after the
 //! host's compensation the longest path lands on the grid and block `m`'s drums play early
-//! by the declared DW skew. A host event at frame `t` (a parameter change, a MIDI message) reaches the first block with `64m >= t`, never
-//! an earlier one (task-227, the user's decision of 2026-11-16): before applying it the blocks
-//! that start before `t` are rendered, ahead of their time if need be (at most one beyond the
-//! one being handed out); a block is otherwise rendered when its first frame is due. An event
-//! sounds 0 to 63 frames late, never early (an early one lost its start at a realtime start off
-//! the block grid, where the host drops what comes before the play position), and the output is
-//! a function of the events' times alone, not of the host's buffer sizes.
+//! by the declared DW skew. A host event at frame `t` (a parameter change, a MIDI message) reaches
+//! the first block with `64m >= t`, never an earlier one (task-227, the user's decision of
+//! 2026-11-16): before applying it the blocks that start before `t` are rendered, ahead of their
+//! time if need be (at most one beyond the one being handed out); a block is otherwise rendered
+//! when its first frame is due. An event sounds 0 to 63 frames late, never early (an early one lost
+//! its start at a realtime start off the block grid, where the host drops what comes before the
+//! play position), and the output is a function of the events' times alone, not of the host's
+//! buffer sizes.
 //!
 //! With a resampler ([`Resampler`]) host frame `j` plays the engine at
 //! `j * 44100 / rate - (64 + W)`; the blocks whose first frame plays at or before host frame

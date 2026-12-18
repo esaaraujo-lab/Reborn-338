@@ -96,7 +96,6 @@ impl ConfiguredHalfBand2x {
     }
 }
 
-
 /// The decimator chain's group delay, in host (output) samples, for an
 /// oversampling `factor` (a power of two; 1 = no decimation, no delay).
 /// Each 63-tap half-band stage is linear-phase with its centre 31 input

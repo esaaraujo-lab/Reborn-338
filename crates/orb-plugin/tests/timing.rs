@@ -95,31 +95,87 @@ fn mastering_and_vinyl_add_their_delay_to_the_report() {
         let toggle = |p: &_, core: &mut _, changes: &[Change]| {
             host(p, core, 4_096, 512, changes);
         };
-        toggle(&p, &mut core, &[Change { at: 0, id: "mb0", value: 1 }]);
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb0",
+                value: 1,
+            }],
+        );
         assert_eq!(core.latency(), mastered, "{rate} mastering on");
-        toggle(&p, &mut core, &[Change { at: 0, id: "mb45", value: 1 }]);
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb45",
+                value: 1,
+            }],
+        );
         assert_eq!(core.latency(), plain, "{rate} limiter bypassed");
-        toggle(&p, &mut core, &[Change { at: 0, id: "mb45", value: 0 }]);
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb45",
+                value: 0,
+            }],
+        );
         assert_eq!(core.latency(), mastered, "{rate} limiter back");
         toggle(
             &p,
             &mut core,
             &[
-                Change { at: 0, id: "mr0", value: 1 },
-                Change { at: 0, id: "mr16", value: 1 },
+                Change {
+                    at: 0,
+                    id: "mr0",
+                    value: 1,
+                },
+                Change {
+                    at: 0,
+                    id: "mr16",
+                    value: 1,
+                },
             ],
         );
         assert_eq!(core.latency(), both, "{rate} mastering + vinyl");
-        toggle(&p, &mut core, &[Change { at: 0, id: "mb0", value: 0 }]);
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb0",
+                value: 0,
+            }],
+        );
         assert_eq!(core.latency(), vinyl, "{rate} vinyl only");
-        toggle(&p, &mut core, &[Change { at: 0, id: "mr17", value: 0 }]);
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mr17",
+                value: 0,
+            }],
+        );
         assert_eq!(core.latency(), plain, "{rate} vinyl mix 0 is dry");
         toggle(
             &p,
             &mut core,
             &[
-                Change { at: 0, id: "mr17", value: 127 },
-                Change { at: 0, id: "mr16", value: 0 },
+                Change {
+                    at: 0,
+                    id: "mr17",
+                    value: 127,
+                },
+                Change {
+                    at: 0,
+                    id: "mr16",
+                    value: 0,
+                },
             ],
         );
         assert_eq!(core.latency(), plain, "{rate} vinyl off");
