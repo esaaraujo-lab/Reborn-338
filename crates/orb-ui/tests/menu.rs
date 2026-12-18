@@ -4389,8 +4389,12 @@ fn the_mod_info_says_no_splash_picture_for_mods_without_one() {
         h.app.use_kit(Kit::Mod(path.clone()));
         let mut shapes = String::new();
         h.app.command(Cmd::ModInfo);
-        for _ in 0..8 {
+        // the splash picture loads off-thread: give it frames to land
+        for _ in 0..60 {
             shapes = h.frame_shapes(vec![]);
+            if shapes.contains("splash picture") || h.app.mod_info_splash().is_some() {
+                break;
+            }
         }
         assert_eq!(
             h.app.splash_in_frame_size(),

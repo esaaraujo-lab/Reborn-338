@@ -1801,6 +1801,13 @@ impl Main {
     pub fn activate(&mut self, values: &[i32; COUNT]) -> Audio {
         let (mut player, audio) = Player::with_call_frames(tables(), None, BLOCK);
         let e = self.build_doc(&player, values);
+        // the player's DW switch defaults on and a Load applies it over
+        // the engine's: seed it from the document first, or a song with
+        // DW off (or a state restore) plays DW anyway
+        assert!(
+            player.send(Command::Dw303(self.doc.dw303)).is_ok(),
+            "an empty queue"
+        );
         assert!(player.send(Command::Load(e)).is_ok(), "an empty queue");
         self.player = Some(player);
         self.send_studio(Some(values));
