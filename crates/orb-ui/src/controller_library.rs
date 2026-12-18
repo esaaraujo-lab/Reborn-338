@@ -83,24 +83,13 @@ pub fn spawn_load_index() -> Receiver<Option<Index>> {
 }
 
 /// The list widget state (one per app/panel).
+#[derive(Default)]
 pub struct LibraryList {
     search: String,
     index: Option<Index>,
     loading: Option<Receiver<Option<Index>>>,
     failed: bool,
     selected: Option<String>,
-}
-
-impl Default for LibraryList {
-    fn default() -> Self {
-        Self {
-            search: String::new(),
-            index: None,
-            loading: None,
-            failed: false,
-            selected: None,
-        }
-    }
 }
 
 impl LibraryList {

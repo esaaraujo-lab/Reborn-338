@@ -240,6 +240,7 @@ pub fn find_preferring(
     Ok(pref
         .filter(|p| playable(p))
         .or(first_playable)
+        .or(pref)
         .or(found.first())
         .cloned())
 }

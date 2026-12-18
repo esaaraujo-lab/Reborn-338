@@ -939,6 +939,7 @@ pub fn modern() -> Arc<SvgSkin> {
 /// Grain Tone + Wood Border (+ Desk Texture around the rack) apply
 /// over every theme's plates, geometry never moving. Cached per
 /// (theme, grain, hue, wood).
+#[allow(clippy::too_many_arguments)]
 fn finish_skin(
     tag: &str,
     table: &str,
@@ -950,9 +951,9 @@ fn finish_skin(
     base: impl FnOnce() -> PartSet,
 ) -> Arc<SvgSkin> {
     use crate::settings::{GrainTone as G, WoodBorder as W};
-    static CACHE: OnceLock<
-        std::sync::Mutex<std::collections::HashMap<(&'static str, G, i32, W), Arc<SvgSkin>>>,
-    > = OnceLock::new();
+    type Cache =
+        std::sync::Mutex<std::collections::HashMap<(&'static str, G, i32, W), Arc<SvgSkin>>>;
+    static CACHE: OnceLock<Cache> = OnceLock::new();
     let tag: &'static str = match tag {
         "modern" => "modern",
         "grafite-premium" => "grafite-premium",
@@ -1158,9 +1159,8 @@ pub fn rack_parts_finish(
     wood: crate::settings::WoodBorder,
 ) -> Arc<PartSet> {
     use crate::settings::{GrainTone as G, WoodBorder as W};
-    static CACHE: OnceLock<
-        std::sync::Mutex<std::collections::HashMap<(bool, G, i32, W), Arc<PartSet>>>,
-    > = OnceLock::new();
+    type Cache = std::sync::Mutex<std::collections::HashMap<(bool, G, i32, W), Arc<PartSet>>>;
+    static CACHE: OnceLock<Cache> = OnceLock::new();
     let cache = CACHE.get_or_init(Default::default);
     let key = (grafite, grain, hue.rem_euclid(360), wood);
     if let Some(parts) = cache.lock().unwrap().get(&key) {
@@ -1909,7 +1909,7 @@ mod tests {
         );
         assert_eq!(
             at("tb303_1.tune"),
-            Some(("knob_303".to_string(), 198.5, 174.0))
+            Some(("knob_303".to_string(), 113.8, 174.0))
         );
         assert_eq!(
             at("mix303_1.dist_label"),
@@ -1952,12 +1952,12 @@ mod tests {
         assert_eq!(l.row_at(egui::pos2(100.0, 50.0)), Some(2));
         assert_eq!(l.row_at(egui::pos2(100.0, 133.0)), None);
         let f3m = skin.focused_skin(4).expect("the sampler focuses");
-        assert_eq!(f3m.layout().size, egui::vec2(592.0, 115.0));
+        assert_eq!(f3m.layout().size, egui::vec2(592.0, 133.0));
         assert_eq!(
             f3m.layout()
                 .control("ondamoler.load")
                 .map(|c| (c.x, c.y, c.w, c.h)),
-            Some((470.0 - 16.0, 665.0 - 661.0, 64.0, 16.0))
+            Some((470.0 - 16.0, 665.0 - 643.0, 64.0, 16.0))
         );
         // the trait path focuses the same skin
         assert!(skin.focused(2).is_some());
@@ -2025,7 +2025,7 @@ mod tests {
         assert!(skin.single_skin(5).is_none());
         for row in 0..=4 {
             let s = skin.single_skin(row).expect("the row singles");
-            let h = if row == 2 || row == 3 { 185.0 } else { 167.0 };
+            let h = if row >= 2 { 185.0 } else { 167.0 };
             assert_eq!(s.layout().size, egui::vec2(592.0, h), "row {row}");
             let at = |id: &str| s.layout().control(id).map(|c| (c.x, c.y));
             // the strip's live controls, on the plate (x rebased from 16)

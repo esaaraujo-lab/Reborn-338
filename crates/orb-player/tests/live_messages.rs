@@ -703,6 +703,8 @@ fn render_with_tracks(
         rblv.extend_from_slice(&r);
     }
     let (mut p, mut a) = Player::new(tables(), Some(samples()));
+    // rbhost is the original DLL: the ReBirth engine, not DW-303
+    send(&mut p, Command::Dw303(false));
     assert!(p.load(s, Some(kit)).is_ok());
     let mut out = vec![0i16; 2 * CALL_FRAMES * calls as usize];
     let mut it = events.into_iter().peekable();

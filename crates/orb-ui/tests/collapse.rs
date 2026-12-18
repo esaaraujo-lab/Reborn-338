@@ -177,7 +177,7 @@ fn collapse_a_fixed_row_hides_its_controls_and_expands_back() {
 
     h.open_fixed_menu(0);
     h.click_menu_item("Collapse");
-    assert_eq!(h.height(), 649.0);
+    assert_eq!(h.height(), 685.0);
     assert!(h.app.skin_control_rect("tb303_1.cutoff").is_none());
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_some());
     assert!(h.app.skin_control_rect("tb303_1.level").is_some());
@@ -212,7 +212,7 @@ fn collapse_a_fixed_row_hides_its_controls_and_expands_back() {
     // and so does the menu's Expand, from the bar's own menu
     h.open_fixed_menu(0);
     h.click_menu_item("Collapse");
-    assert_eq!(h.height(), 649.0);
+    assert_eq!(h.height(), 685.0);
     h.open_fixed_menu(0);
     h.click_menu_item("Expand");
     assert_eq!(h.height(), 776.0);
@@ -232,11 +232,11 @@ fn collapse_a_module_band_shrinks_it_to_its_bar() {
     });
     h.app.reset_next_module_id();
     h.frame(vec![]);
-    assert_eq!(h.height(), 855.0);
+    assert_eq!(h.height(), 891.0);
 
     h.open_band_menu(797.0);
     h.click_menu_item("Collapse");
-    assert_eq!(h.height(), 764.0);
+    assert_eq!(h.height(), 800.0);
     assert!(h.app.skin_control_rect("tb303_3.cutoff").is_none());
     assert!(h.app.skin_control_rect("tb303_3.collapse").is_some());
     assert!(h.app.skin_control_rect("tb303_3.index").is_some());
@@ -245,7 +245,7 @@ fn collapse_a_module_band_shrinks_it_to_its_bar() {
 
     h.click_at(h.skin_center("tb303_3.collapse"));
     h.frame(vec![]);
-    assert_eq!(h.height(), 855.0);
+    assert_eq!(h.height(), 891.0);
     assert!(h.app.skin_control_rect("tb303_3.cutoff").is_some());
 }
 
@@ -279,7 +279,7 @@ fn collapse_is_session_only_and_survives_a_theme_switch() {
     let mut h = Harness::new();
     h.open_fixed_menu(0);
     h.click_menu_item("Collapse");
-    assert_eq!(h.height(), 649.0);
+    assert_eq!(h.height(), 685.0);
     assert!(!h.app.doc.modified);
 
     h.set_theme(Theme::DeenbeeClassic);
@@ -287,7 +287,7 @@ fn collapse_is_session_only_and_survives_a_theme_switch() {
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_none());
 
     h.set_theme(Theme::Modern);
-    assert_eq!(h.height(), 649.0);
+    assert_eq!(h.height(), 685.0);
     assert!(h.app.skin_control_rect("tb303_1.collapse").is_some());
 
     h.app.command(Cmd::New);
@@ -434,7 +434,7 @@ fn a_tall_window_does_not_stretch_a_collapsed_rack() {
     h.secondary_click_at(Pos2::new(490.0, 222.0));
     h.frame(vec![]);
     h.click_menu_item("Collapse");
-    assert_eq!(h.app.skin_size().y, 649.0);
+    assert_eq!(h.app.skin_size().y, 685.0);
 
     let base = center(h.app.skin().as_ref(), "tr909.step1");
     // another row's step, at its collapsed place: no 909 step toggles there

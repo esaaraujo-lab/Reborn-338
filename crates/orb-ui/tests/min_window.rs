@@ -168,8 +168,14 @@ fn the_minimum_is_the_widest_and_highest_window_plus_the_margins() {
         highest + 2.0 * DIALOG_MARGIN >= MIN_WINDOW_H - 1.0,
         "{highest}"
     );
-    // in a large window no window is smaller than at the minimum (the file dialogs grow)
-    for ((name, b), (_, s)) in big.iter().zip(&small) {
+    // in a large window no fixed window is smaller than at the minimum
+    // (the file dialogs are excluded: narrow, their Places become a chip
+    // row, so at the minimum they are taller than in a large window)
+    for ((name, b), (_, s)) in big
+        .iter()
+        .zip(&small)
+        .filter(|((n, _), _)| !["open song", "save song", "choose mod", "export"].contains(n))
+    {
         assert!(
             b.width() >= s.width() - 0.5 && b.height() >= s.height() - 0.5,
             "{name}"

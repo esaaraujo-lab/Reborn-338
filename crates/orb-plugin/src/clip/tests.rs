@@ -382,12 +382,12 @@ fn play_303(bytes: &[u8], shuffle: u8, blocks: usize, vintage: bool) -> (Vec<f32
         }
         b
     };
-    let mut a = Tb303::new();
+    let mut a = Tb303::rebirth();
     a.data(&payload(bytes), false);
     a.set_sound_model(vintage);
     a.relocate(0, 0);
     a.start(0);
-    let mut b = Tb303::new();
+    let mut b = Tb303::rebirth();
     b.data(&payload(&pattern_303(false, &[])), false);
     b.set_sound_model(vintage);
     let c = Controls {

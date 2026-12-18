@@ -212,7 +212,7 @@ fn remove_takes_the_module() {
 fn a_fixed_rows_menu_neither_duplicates_nor_removes() {
     let mut h = Harness::new();
     // the 909 row's free right margin: no control there, inside its focus area
-    h.secondary_click_at(Pos2::new(490.0, 575.0));
+    h.secondary_click_at(Pos2::new(490.0, 655.0));
     h.frame(vec![]);
     for item in MODULE_ITEMS {
         assert!(h.app.rack_menu_hit(item).is_some(), "{item}");
@@ -220,7 +220,7 @@ fn a_fixed_rows_menu_neither_duplicates_nor_removes() {
     h.click_menu_item("Remove");
     assert!(h.app.modules.is_empty());
     if h.app.rack_menu_hit("Duplicate").is_none() {
-        h.secondary_click_at(Pos2::new(490.0, 575.0));
+        h.secondary_click_at(Pos2::new(490.0, 655.0));
         h.frame(vec![]);
     }
     h.click_menu_item("Duplicate");
@@ -262,7 +262,7 @@ fn the_dedicated_item_adds_the_rack_from_the_menu() {
         // classic: the fixed 808's rack, no band, but it still sounds and persists
         if theme == Theme::Modern {
             assert_eq!(dedicated[0].owner, DedicatedOwner::Module(1), "{theme:?}");
-            assert_eq!(h.app.skin().layout().size.y, PANEL_H + 230.0);
+            assert_eq!(h.app.skin().layout().size.y, PANEL_H + 248.0);
         } else {
             assert_eq!(dedicated[0].owner, DedicatedOwner::Fixed(2), "{theme:?}");
             assert_eq!(h.app.skin().layout().size.y, 546.0);
@@ -287,7 +287,7 @@ fn the_dedicated_item_toggles_to_remove() {
     assert!(h.app.rack_menu_hit("Remove dedicated FX rack").is_some());
     h.click_menu_item("Remove dedicated FX rack");
     assert!(h.app.sampler_settings().dedicated.is_empty());
-    assert_eq!(h.app.skin().layout().size.y, PANEL_H + 115.0);
+    assert_eq!(h.app.skin().layout().size.y, PANEL_H + 133.0);
 }
 
 /// A right-click on a dedicated band opens its owner's menu.

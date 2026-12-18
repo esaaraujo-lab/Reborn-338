@@ -38,5 +38,5 @@ run() {
 }
 # --size é o tamanho do painel em pontos; a janela soma a barra de menu (22).
 run menor 536x558
-run medio 624x740
-run maior 1248x1480
+run medio 624x776
+run maior 1248x1552

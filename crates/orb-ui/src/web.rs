@@ -1246,15 +1246,16 @@ thread_local! {
 /// Internal Live PA (web): lend this page's one output to Live PA — same
 /// context/worklet, second node for instance B. The studio is suspended
 /// (not polling its transport) while Live PA runs.
+/// The two Live PA transports plus the web output they ride on.
 #[cfg(feature = "app")]
-pub fn take_live_audio() -> Result<
-    (
-        Box<dyn orb_player::remote::Transport>,
-        Box<dyn orb_player::remote::Transport>,
-        orb_player::web::WebOutput,
-    ),
-    String,
-> {
+pub type LiveAudio = (
+    Box<dyn orb_player::remote::Transport>,
+    Box<dyn orb_player::remote::Transport>,
+    orb_player::web::WebOutput,
+);
+
+#[cfg(feature = "app")]
+pub fn take_live_audio() -> Result<LiveAudio, String> {
     let mut out = OUTPUT
         .with_borrow_mut(|o| o.take())
         .ok_or_else(|| "saída de áudio da página não está pronta".to_string())?;
@@ -2107,7 +2108,7 @@ fn load_index() {
             let mut last = String::new();
             for attempt in 0..3 {
                 if attempt > 0 {
-                    sleep_ms(400 * attempt as i32).await;
+                    sleep_ms(400 * attempt).await;
                 }
                 let resp = match wasm_bindgen_futures::JsFuture::from(
                     w.fetch_with_str_and_init(INDEX_URL, &init),

@@ -23,12 +23,10 @@ pattern2.bg	pattern2	bg	bg_pattern_303	16	280	70	115
 tb303_2.bg	tb303_2	bg	bg_tb303_orb_303	90	280	448	115
 mix303_2.bg	mix303_2	bg	bg_mix303_303	538	280	70	115
 pattern3.bg	pattern3	bg	bg_pattern_808	16	413	70	115
-pattern3.ext	pattern3	plateext	-	16	395	70	18	color=2e3438
 tr808.bg	tr808	bg	bg_tr808_808	90	413	518	115
 tr808f.bg	tr808f	bg	bg_tr808_flip_808	90	413	518	115
 mix808.bg	mix808	bg	bg_mix808_808	538	413	70	115
 pattern4.bg	pattern4	bg	bg_pattern_909	16	546	70	115
-pattern4.ext	pattern4	plateext	-	16	528	70	18	color=2e3438
 tr909.bg	tr909	bg	bg_tr909_909	90	546	518	115
 tr909f.bg	tr909f	bg	bg_tr909_flip_909	90	546	518	115
 mix909.bg	mix909	bg	bg_mix909_909	538	546	70	115
@@ -171,6 +169,7 @@ pattern2.shuffle	pattern2	toggle	toggle_shuffle_on	20.5	374.7	15	15
 pattern2.steps	pattern2	display	lcd303_0..9,lcd303_blank	52	375	19	16
 pattern2.steps_up	pattern2	repeat	arrow_inc_rest	72	374	11	9
 pattern2.steps_down	pattern2	repeat	arrow_dec_rest	72	383	11	9
+pattern3.ext	pattern3	plateext	-	16	395	70	18	color=2e3438
 pattern3.on	pattern3	toggle	power_pat_on	21	417	13	13.6
 pattern3.pattern1	pattern3	grid	pat808_1_on	20.3	436.6	14.6	14.6
 pattern3.pattern2	pattern3	grid	pat808_2_off	35.9	436.6	14.6	14.6
@@ -188,6 +187,7 @@ pattern3.shuffle	pattern3	toggle	toggle_shuffle_off	20.5	507.7	15	15
 pattern3.steps	pattern3	display	lcd808_0..9,lcd808_blank	52	508	19	16
 pattern3.steps_up	pattern3	repeat	arrow_inc_rest	72	507	11	9
 pattern3.steps_down	pattern3	repeat	arrow_dec_rest	72	516	11	9
+pattern4.ext	pattern4	plateext	-	16	528	70	18	color=2e3438
 pattern4.on	pattern4	toggle	power_pat_on	21	550	13	13.6
 pattern4.pattern1	pattern4	grid	pat909_1_off	20.3	569.6	14.6	14.6
 pattern4.pattern2	pattern4	grid	pat909_2_on	35.9	569.6	14.6	14.6
@@ -752,6 +752,7 @@ mix909.pcf_b_label	mix909	label	mixlbl909_pcf	569.5	630	20	4
 mix909.pcf_b	mix909	knob	knob_small	572.5	615	14	14	span=64
 mix909.comp_b_label	mix909	label	mixlbl909_comp	569.5	652	20	4
 mix909.comp_b	mix909	knob	knob_small	572.5	637	14	14	span=64
+pattern_s3m.ext	pattern_s3m	plateext	-	16	643	70	18	color=2e3438
 pattern_s3m.on	pattern_s3m	toggle	power_pat_on	21	665	13	13.6
 pattern_s3m.pattern1	pattern_s3m	grid	pat707_1_on	20.3	684.6	14.6	14.6
 pattern_s3m.pattern2	pattern_s3m	grid	pat707_2_off	35.9	684.6	14.6	14.6

@@ -209,10 +209,7 @@ impl CompiledMap {
     pub fn rearm_focused(&mut self, i: usize) {
         for e in &mut self.entries {
             let Some(target) = &e.target else { continue };
-            let focused_target = matches!(
-                target.instrument,
-                None | Some(Instrument::Focused)
-            );
+            let focused_target = matches!(target.instrument, None | Some(Instrument::Focused));
             let instance_matches = match target.instance {
                 super::Instance::A => i == 0,
                 super::Instance::B => i == 1,
@@ -285,11 +282,9 @@ impl CompiledMap {
                     // re-seeds the estimate.
                     let own_glide = e.sent.is_some_and(|sent| {
                         sent.abs_diff(value) <= 4
-                            || e.glide
-                                .is_some_and(|(lo, hi)| (lo..=hi).contains(&value))
-                                && e.prev_software.is_some_and(|prev| {
-                                    sent.abs_diff(value) <= sent.abs_diff(prev)
-                                })
+                            || e.glide.is_some_and(|(lo, hi)| (lo..=hi).contains(&value))
+                                && e.prev_software
+                                    .is_some_and(|prev| sent.abs_diff(value) <= sent.abs_diff(prev))
                     });
                     if !own_glide && value != estimate {
                         e.software = Some((value, false));

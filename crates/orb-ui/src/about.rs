@@ -297,7 +297,7 @@ mod tests {
         assert!(BUILD_NOTES_PT.starts_with("Nesta versão"));
         assert!(BUILD_NOTES_EN.starts_with("In this version"));
         // both rows end inside the content area
-        assert!(ROW0 + 92.0 + 42.0 + 40.0 <= CONTENT_H);
+        const _: () = assert!(ROW0 + 92.0 + 42.0 + 40.0 <= CONTENT_H);
     }
 
     /// The wordmark's plate (task-179) is the art generator's, under the logo at 2x, and the

@@ -123,14 +123,14 @@ fn focus_center(id: &str) -> Pos2 {
     Pos2::new(c.x + c.w / 2.0, c.y + c.h / 2.0)
 }
 
-/// The focused sampler row is 592 x 115: the pattern column, the 3-M4T1C panel and
-/// the MIX column, no void at either end.
+/// The focused sampler row is 592 x 133 (its band, kit strip included): the pattern
+/// column, the 3-M4T1C panel and the MIX column, no void at either end.
 #[test]
-fn the_focused_sampler_row_is_592_by_115() {
+fn the_focused_sampler_row_is_592_by_133() {
     let focused = orb_ui::skin::svg::modern()
         .focused_skin(SAMPLER)
         .expect("the modern skin focuses the sampler row");
-    assert_eq!(focused.layout().size, Vec2::new(592.0, 115.0));
+    assert_eq!(focused.layout().size, Vec2::new(592.0, 133.0));
 }
 
 /// A landscape phone fits the focused sampler whole: the module's rect stays inside

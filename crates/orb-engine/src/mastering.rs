@@ -1760,7 +1760,7 @@ impl MasterBus {
             return;
         }
         self.apply(s);
-        for pair in buf.chunks_exact_mut(2) {
+        for pair in buf.as_chunks_mut::<2>().0 {
             let (a, b) = self.sample(s, f64::from(pair[0]), f64::from(pair[1]));
             pair[0] = st(a);
             pair[1] = st(b);

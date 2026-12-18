@@ -50,11 +50,14 @@ fn check(name: &str, entry: &serde_json::Value) -> Outcome {
         "{name}: idle_blocks {idle} is not a whole number of calls"
     );
     // the offline export
-    let mut eng = Engine::new(tables(), Devices::implemented(Some(samples())));
+    let mut eng = Engine::new(tables(), Devices::implemented_rebirth(Some(samples())));
+    eng.set_dw303(false);
     let want = export::export_song(&mut eng, &s, idle).unwrap();
     let faulted = eng.fault().is_some();
     // the player
     let (mut p, mut a) = Player::new(tables(), Some(samples()));
+    // reference hashes are stock-ReBirth renders, not the DW-303 default
+    send(&mut p, Command::Dw303(false));
     assert!(p.load(&s, Some(samples())).is_ok());
     run(&mut a, (idle / 16) as usize);
     send(&mut p, Command::Stop);

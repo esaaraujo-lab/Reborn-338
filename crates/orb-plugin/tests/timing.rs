@@ -132,6 +132,8 @@ fn the_plugin_plays_as_the_player_one_block_later() {
     let song = orb_plugin::instance::parse_song(&song_bytes("full_mix")).unwrap();
     let tables = Arc::new(orb_engine::tables::Tables::new());
     let (mut p, mut a) = Player::with_call_frames(tables, None, BLOCK);
+    // with_song plays the ReBirth engine: the player too
+    assert!(p.send(Command::Dw303(false)).is_ok());
     assert!(
         p.load(&song, Some(rbm::standard::builtin_samples()))
             .is_ok()

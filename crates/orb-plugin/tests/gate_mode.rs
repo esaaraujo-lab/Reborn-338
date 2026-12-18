@@ -108,6 +108,7 @@ fn pattern_drums() -> Box<[u8]> {
 /// pattern (the 303s each pattern on its own note), activated at 44.1 kHz.
 fn instance() -> (OrbParams, Core) {
     let p = OrbParams::new();
+    p.set_dw303(false).unwrap();
     p.set_mode(Mode::Gate);
     // the edits reach the engine of the activation, at its first block
     let core = activate(&p, RATE);

@@ -230,6 +230,8 @@ impl Renderer {
             Devices::implemented_rebirth(samples)
         };
         let mut engine = Engine::new(self.tables.clone(), devices);
+        // the frame's selection (module 303s follow it) matches the devices'
+        engine.set_dw303(self.dw303);
         let samples = export_song(&mut engine, song, idle_blocks)
             .map_err(|r| fail(1, format!("{label}: {r}")))?;
         // A render call that faults in the original (a divide by zero: the PCF's, or a step

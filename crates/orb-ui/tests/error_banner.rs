@@ -365,8 +365,10 @@ fn information_stays_on_the_status_line() {
     );
     assert!(!h.app.error_open(), "sem banner");
     assert!(h.app.error_close_rect().is_none());
-    // a click dismisses the information, as before
+    // a click dismisses the information once it has been up a while
+    // (a fresh status survives the tap, Elton 16/12)
     h.settle();
+    h.time += 3.0;
     h.click(Pos2::new(PANEL_W / 2.0, MENU_H + 3.0));
     assert_eq!(h.app.status, None);
 
@@ -375,6 +377,7 @@ fn information_stays_on_the_status_line() {
     h.app.status = Some("kept".into());
     h.app.fail("an error");
     h.settle();
+    h.time += 3.0;
     h.click(Pos2::new(PANEL_W / 2.0, PANEL_H / 2.0));
     assert_eq!(h.app.status, None);
     assert!(h.app.error_open());

@@ -425,7 +425,9 @@ fn the_callback_crates_hold_no_lock() {
                     "RwLock",
                     "Condvar",
                     "Barrier",
-                    "Once",
+                    "Once::",
+                    "OnceLock",
+                    "OnceCell",
                     "mpsc",
                     "parking_lot",
                 ] {

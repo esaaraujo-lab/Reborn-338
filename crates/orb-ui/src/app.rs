@@ -3078,8 +3078,7 @@ impl App {
         // (native only: the web download path has no pending state yet)
         #[cfg(not(target_arch = "wasm32"))]
         {
-            self.panel.drum_kit_loading =
-                [self.drum_kit_pending(0), self.drum_kit_pending(1)];
+            self.panel.drum_kit_loading = [self.drum_kit_pending(0), self.drum_kit_pending(1)];
         }
         {
             let hidden = |c: &crate::skin::Ctl| self.hidden(&c.id) || self.panel.hidden(c);

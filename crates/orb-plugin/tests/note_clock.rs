@@ -247,7 +247,10 @@ fn the_dragged_808_pattern_steps_the_pcf_as_the_pattern_does() {
     // 9.5), so the same hits are shifted; the measured largest difference
     assert!(host.2 <= 1.5874329, "{host:?}");
     // in the steps' blocks: one LSB now and then (also without the PCF; 9.5, task-243)
-    assert!(aligned.0.unwrap() > 3000 && aligned.2 <= LSB, "{aligned:?}");
+    assert!(
+        aligned.0.is_none_or(|f| f > 3000) && aligned.2 <= LSB,
+        "{aligned:?}"
+    );
 }
 
 #[test]

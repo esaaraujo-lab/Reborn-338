@@ -1226,16 +1226,16 @@ mod tests {
         // the larger scale wins
         assert_eq!(
             corner_size(Vec2::new(1248.0 + g, 600.0)),
-            Vec2::new(1248.0 + g, 1480.0 + m)
+            Vec2::new(1248.0 + g, 1552.0 + m)
         );
         assert_eq!(
             corner_size(Vec2::new(700.0, 1042.0)),
-            Vec2::new(892.0, 1042.0)
+            Vec2::new(852.0, 1042.0)
         );
         // never below half the panel
         assert_eq!(
             corner_size(Vec2::new(10.0, 10.0)),
-            Vec2::new(312.0 + g, 370.0 + m)
+            Vec2::new(312.0 + g, 388.0 + m)
         );
         // an odd width: the panel's height rounded, the bar added
         assert_eq!(
@@ -1243,7 +1243,7 @@ mod tests {
             ((700.0 - g) * 776.0 / 624.0).round() + m
         );
         // round(1216 x 776 / 624) + 22
-        assert_eq!(window_height(1248.0), 1464.0);
+        assert_eq!(window_height(1248.0), 1534.0);
         // the exact fit: the panel fills the area within the margins, no band
         for w in [344.0, 656.0, 701.0, 1280.0] {
             let win = Rect::from_min_size(Pos2::ZERO, Vec2::new(w, window_height(w)));

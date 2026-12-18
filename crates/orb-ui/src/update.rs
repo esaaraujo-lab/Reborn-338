@@ -4,19 +4,15 @@
 //! prompt (PT/EN by device language) whose button opens the
 //! download. Nothing installs silently.
 //!
-//! - Android: `android/update.json`, compared by `versionCode`
-//!   (stamped by android/build-native-apk.sh); the button opens the
-//!   APK and the system installer confirms — the signing key is the
-//!   same for every build, so it installs over the old one.
-//! - Desktop standalone + Live PA (macOS/Windows/Linux):
-//!   `update.json` at the repo root, compared by the build version
-//!   stamp (`YYYY.MMDD.HHMM`, scripts/version.sh, embedded by
-//!   build.rs as `ORB_UI_VERSION`); the button opens this
-//!   platform's release asset (Mac DMG, Windows setup.exe, Linux
-//!   AppImage). `scripts/update-manifest.sh` regenerates the
-//!   manifest for a release tag.
-//! - Web: no prompt (always the served build; this module is not
-//!   compiled for wasm32). Plugin: the caller never shows it.
+//! - Android: `android/update.json`, compared by `versionCode` (stamped by
+//!   android/build-native-apk.sh); the button opens the APK and the system installer confirms — the
+//!   signing key is the same for every build, so it installs over the old one.
+//! - Desktop standalone + Live PA (macOS/Windows/Linux): `update.json` at the repo root, compared
+//!   by the build version stamp (`YYYY.MMDD.HHMM`, scripts/version.sh, embedded by build.rs as
+//!   `ORB_UI_VERSION`); the button opens this platform's release asset (Mac DMG, Windows setup.exe,
+//!   Linux AppImage). `scripts/update-manifest.sh` regenerates the manifest for a release tag.
+//! - Web: no prompt (always the served build; this module is not compiled for wasm32). Plugin: the
+//!   caller never shows it.
 
 use std::sync::Mutex;
 
@@ -104,12 +100,7 @@ struct Update {
 }
 
 fn notes_of(v: &serde_json::Value) -> (String, String) {
-    let get = |k: &str| {
-        v.get(k)
-            .and_then(|n| n.as_str())
-            .unwrap_or("")
-            .to_string()
-    };
+    let get = |k: &str| v.get(k).and_then(|n| n.as_str()).unwrap_or("").to_string();
     let plain = get("notes");
     let pt = get("notes_pt");
     let en = get("notes_en");
@@ -184,7 +175,7 @@ fn start_check() {
     // Android first (its own manifest/versionCode); desktop next.
     // Anywhere else (unknown platform) there is no check at all.
     type Parse = Box<dyn Fn(&[u8]) -> Option<Update> + Send>;
-    let job: Option<(&str, Parse)> = if VERSION_CODE > 0 {
+    let job: Option<(&str, Parse)> = if VERSION_CODE != 0 {
         Some((
             ANDROID_MANIFEST_URL,
             Box::new(|b| parse_android_manifest(b, VERSION_CODE)),
@@ -231,7 +222,7 @@ pub fn update_ui(ctx: &egui::Context) {
     };
     let screen = ctx.content_rect();
     let pt = crate::locale::device_language() == crate::locale::Language::Portuguese;
-    let android = VERSION_CODE > 0;
+    let android = VERSION_CODE != 0;
     let current = CURRENT_VERSION.split_whitespace().next().unwrap_or("");
     let mut open = true;
     let mut act: Option<bool> = None; // Some(true) = update now
@@ -274,7 +265,11 @@ pub fn update_ui(ctx: &egui::Context) {
                 update.version_name
             ),
         });
-        let notes = if pt { &update.notes_pt } else { &update.notes_en };
+        let notes = if pt {
+            &update.notes_pt
+        } else {
+            &update.notes_en
+        };
         if !notes.is_empty() {
             ui.label(notes);
         }
@@ -349,9 +344,8 @@ mod tests {
 
     #[test]
     fn desktop_manifest_picks_this_platform_only_when_newer() {
-        let up =
-            parse_desktop_manifest(MANIFEST.as_bytes(), "linux-x86_64", "2026.1215.1200 (x)")
-                .unwrap();
+        let up = parse_desktop_manifest(MANIFEST.as_bytes(), "linux-x86_64", "2026.1215.1200 (x)")
+            .unwrap();
         assert_eq!(up.version_name, "2026.1216.0900");
         assert!(up.url.ends_with("-x86_64.AppImage"));
         assert_eq!(up.notes_pt, "notas em português");
@@ -430,6 +424,9 @@ mod tests {
             assert!(key.starts_with(std::env::consts::OS));
         }
         // the embedded stamp always parses (build.rs writes it)
-        assert!(parse_version(CURRENT_VERSION).is_some(), "{CURRENT_VERSION}");
+        assert!(
+            parse_version(CURRENT_VERSION).is_some(),
+            "{CURRENT_VERSION}"
+        );
     }
 }

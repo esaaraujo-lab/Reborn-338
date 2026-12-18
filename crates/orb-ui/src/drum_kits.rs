@@ -198,7 +198,10 @@ fn catalog_from(
         push(name, None, false);
     }
     // subdirectory mods at the end of the queue (Elton, 15/12)
-    mods.sort_by(|a, b| a.2.cmp(&b.2).then_with(|| crate::menu::mod_name_order(&a.0, &b.0)));
+    mods.sort_by(|a, b| {
+        a.2.cmp(&b.2)
+            .then_with(|| crate::menu::mod_name_order(&a.0, &b.0))
+    });
     let mut out = vec![entry(STANDARD, None)];
     out.extend(mods.into_iter().map(|(n, s, _)| entry(&n, s)));
     out

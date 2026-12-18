@@ -113,7 +113,9 @@ fn render(ctx: &Ctx, e: &Value) -> Result<(usize, String), String> {
     let idle = e["idle_blocks"]
         .as_u64()
         .ok_or("entry without idle_blocks")? as u32;
-    let mut eng = Engine::new(ctx.tables.clone(), Devices::implemented(Some(set)));
+    // the manifest's references are stock-ReBirth renders
+    let mut eng = Engine::new(ctx.tables.clone(), Devices::implemented_rebirth(Some(set)));
+    eng.set_dw303(false);
     let got = export::export_song(&mut eng, &song, idle).map_err(|e| format!("{e:?}"))?;
     Ok((got.len() / 2, sha256_hex(&export::wav_bytes(&got))))
 }
