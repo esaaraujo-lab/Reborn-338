@@ -1826,7 +1826,7 @@ impl Main {
     /// A new player for an activation, its engine built from the document and `values`: the
     /// callback half, with the song queued (it becomes current at the first block).
     pub fn activate(&mut self, values: &[i32; COUNT]) -> Audio {
-        let (mut player, audio) = Player::with_call_frames_single(
+        let (mut player, mut audio) = Player::with_call_frames_single(
             tables(),
             None,
             BLOCK,
@@ -1841,6 +1841,9 @@ impl Main {
             "an empty queue"
         );
         assert!(player.send(Command::Load(e)).is_ok(), "an empty queue");
+        // no adaptive DW guard in the plugin: bounce must be
+        // deterministic and settle must not pre-step the circuit
+        audio.set_dw_guard(false);
         self.player = Some(player);
         self.send_studio(Some(values));
         audio
@@ -2212,6 +2215,7 @@ impl OrbParams {
             }
         };
         assert!(player.send(Command::Load(e)).is_ok(), "an empty queue");
+        audio.set_dw_guard(false);
         audio.drain();
         audio.render_call();
         let snapshot = *audio.last_snapshot();

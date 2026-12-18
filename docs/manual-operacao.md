@@ -20,8 +20,11 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   gravada no .rbs — o ReBirth original abre o arquivo igual. Vale em
   standalone, web, Live PA, VST3 (rack e singles) e APK. Oversampling do
   circuito: 4x no desktop/plugin; 2x na web e no Android (metade do custo,
-  sem travadinhas no AudioWorklet/celular), e no Android desce sozinho
-  2x → 1x → motor ReBirth sob carga ou tela apagada, voltando ao dar Play.
+  sem travadinhas no AudioWorklet/celular). Sob carga sustentada de CPU o
+  oversampling desce sozinho no standalone/Live PA/Android (desktop 4x → 2x → 1x → motor ReBirth;
+  Android 2x → 1x → ReBirth, também com tela apagada), para o circuito
+  nunca chiar as outras máquinas nem sumir em dropouts; volta um passo ao
+  dar Play e ao teto ao remarcar o DW.
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
   ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
   mode só com a música parada. Vale em standalone, web, plugin e Live PA,

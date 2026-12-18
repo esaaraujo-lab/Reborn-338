@@ -638,7 +638,10 @@ impl Output {
         }
     }
 
-    fn with(audio: Audio, channels: usize, rate: u32, resampler: Option<Resample>) -> Self {
+    fn with(mut audio: Audio, channels: usize, rate: u32, resampler: Option<Resample>) -> Self {
+        // the real-time callback is the one place the adaptive DW
+        // guard may step the circuit down under load
+        audio.set_dw_guard(true);
         Output {
             audio,
             deck_b: None,
@@ -698,6 +701,10 @@ impl Output {
     /// the callback renders it next to instance A from the next block on. A
     /// device that resamples gets a second resampler for the instance.
     pub fn set_deck_b(&mut self, deck_b: Option<Audio>) {
+        let deck_b = deck_b.map(|mut a| {
+            a.set_dw_guard(true);
+            a
+        });
         if deck_b.is_some() && self.resampler.is_some() {
             self.resampler_b = Resample::new(self.rate).ok();
         } else {

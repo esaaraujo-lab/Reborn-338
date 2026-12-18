@@ -383,8 +383,12 @@ impl Voice {
     }
 
     pub fn set_knobs(&mut self, knobs: Knobs) {
-        self.target = knobs;
-        self.knobs_settled = false;
+        // The host re-sends the same knobs every block; an unchanged
+        // target must not restart the per-tick smoothing work.
+        if knobs != self.target {
+            self.target = knobs;
+            self.knobs_settled = false;
+        }
     }
 
     pub fn set_quality(&mut self, quality: Quality) {

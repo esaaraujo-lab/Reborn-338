@@ -408,3 +408,27 @@ fn the_resampled_output_follows_the_engine() {
     let got = rms(&mut buf.iter().map(|&v| v as f64));
     assert!((got - want).abs() < 0.05 * want, "rms {got} against {want}");
 }
+
+#[test]
+fn dw303_sounds_through_the_desktop_player() {
+    // Elton 18/12: desktop DW crackled the other machines and the 303s
+    // vanished in dropouts. The circuit itself sounds through the
+    // player; the adaptive guard (unit-tested) now also runs on
+    // desktop, stepping 4x -> 2x -> 1x -> ReBirth under sustained
+    // overload instead of overrunning every callback.
+    let (mut p, mut a) = player(&diag("303_slide_accent"));
+    a.set_dw_guard(true); // as the real-time output does
+    send(&mut p, Command::Play);
+    let out = run(&mut a, 200);
+    assert!(peak(&out) > 1000, "DW 303 silent through the player");
+    assert!(p.snapshot().dw_level <= 3);
+    // guard off (the default: plugin bounce/settle, offline, tests):
+    // the level never
+    // moves, whatever the machine load
+    let (mut p, mut a) = player(&diag("303_slide_accent"));
+    a.set_dw_guard(false);
+    send(&mut p, Command::Play);
+    let out = run(&mut a, 200);
+    assert!(peak(&out) > 1000);
+    assert_eq!(p.snapshot().dw_level, 0);
+}
