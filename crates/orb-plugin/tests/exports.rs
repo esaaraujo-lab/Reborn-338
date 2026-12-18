@@ -228,7 +228,9 @@ impl FirstNote {
             );
             pos += n;
         }
-        let latency = core.latency() as usize;
+        // the block delay, not the reported latency (which also declares
+        // the DW decimator on the 303 path): a drum attack lands here
+        let latency = core.block_latency() as usize;
         let out = l.into_iter().zip(r).flat_map(|(a, b)| [a, b]).collect();
         (out, latency)
     }

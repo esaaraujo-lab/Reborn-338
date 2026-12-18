@@ -564,14 +564,18 @@ impl TpDetector {
 }
 
 /// The lookahead window for the limiter (1.5 ms at 44.1 kHz). The audio delay
-/// is `W - 1` samples; the total reported latency adds the true-peak
-/// detector's group delay (~6 samples), as the skill's §2.5 counts it.
+/// is `W - 1` samples. The true-peak detector's group delay (~6 samples,
+/// the 48-tap filter's centre at 23.5/4) is sidechain-only: it delays the
+/// gain decision, which the lookahead window absorbs, never the audio —
+/// so it is not part of the reported latency (the skill's §2.5 counted
+/// 65 + 6 = 71; reporting 71 would misalign the bus by 6 samples against
+/// the host's compensation, measured by `limiter_brickwall_and_delay`:
+/// an impulse comes out exactly 65 samples late).
 const LIMITER_W: usize = 66;
 /// The audio delay of the limiter (W - 1 samples).
 const LIMITER_DELAY: usize = LIMITER_W - 1;
-/// The limiter's total reported latency: the audio delay plus the true-peak
-/// detector's group delay (~6 samples, the 48-tap filter's centre at 23.5/4).
-pub const LIMITER_LATENCY: usize = LIMITER_DELAY + 6;
+/// The limiter's reported latency: its audio delay, 65 samples.
+pub const LIMITER_LATENCY: usize = LIMITER_DELAY;
 
 /// A true-peak brickwall limiter (skill §2.5): the gain target is
 /// `min(1, ceiling / true_peak)` per sample, held at its minimum over a
@@ -1773,14 +1777,11 @@ impl MasterBus {
     }
 
     /// The audio latency the bus adds, in samples: the limiter's lookahead
-    /// (65) plus the true-peak detector's group delay (~6), when the bus is on
-    /// and the limiter is not bypassed; 0 otherwise (every other block is
-    /// zero-latency). FOLLOW-UP: the plugin does not report this yet — it
-    /// reports a fixed 64 frames (`orb-plugin/src/core.rs::latency`, set once
-    /// at activation), so a bus that is on plays 71 samples late against the
-    /// host's compensation. Reporting it needs a dynamic latency path
-    /// (`restartComponent(kLatencyChanged)` when the bus toggles), which the
-    /// plugin does not have.
+    /// delay (65) when the bus is on and the limiter is not bypassed; 0
+    /// otherwise (every other block is zero-latency; a bypassed limiter
+    /// blends the undelayed dry path). The plugin reports it dynamically
+    /// (`Core::latency` + `process_host` re-reporting on change, which
+    /// nice-plug turns into `restartComponent(kLatencyChanged)`).
     pub fn latency_samples(&self, s: &MasterBusSettings) -> usize {
         if s.enabled && !s.lim_bypass {
             LIMITER_LATENCY

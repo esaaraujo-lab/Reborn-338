@@ -6,15 +6,17 @@
 //!
 //! The engine runs in calls of one block ([`BLOCK`] frames, `orb_player::Audio` made with
 //! `Player::with_call_frames`). Host frame `j` (counted from the activation) plays engine frame
-//! `j - 64`: one block is rendered ahead, and the plugin reports 64 frames of latency. After the
-//! host's latency compensation block `m` plays at host frames `[64m, 64m + 64)`. A host event at
-//! frame `t` (a parameter change, a MIDI message) reaches the first block with `64m >= t`, never
-//! an earlier one (task-227, the user's decision of 2026-11-16): before applying it the blocks
-//! that start before `t` are rendered, ahead of their time if need be (at most one beyond the
-//! one being handed out); a block is otherwise rendered when its first frame is due. An event
-//! sounds 0 to 63 frames late, never early (an early one lost its start at a realtime start off
-//! the block grid, where the host drops what comes before the play position), and the output is
-//! a function of the events' times alone, not of the host's buffer sizes.
+//! `j - 64`: one block is rendered ahead. The reported latency ([`Core::latency`]) adds the
+//! engine path delays to that block (DW decimator, vinyl, mastering limiter), so after the
+//! host's compensation the longest path lands on the grid and block `m`'s drums play early
+//! by the declared DW skew. A host event at frame `t` (a parameter change, a MIDI message) reaches
+//! the first block with `64m >= t`, never an earlier one (task-227, the user's decision of
+//! 2026-11-16): before applying it the blocks that start before `t` are rendered, ahead of their
+//! time if need be (at most one beyond the one being handed out); a block is otherwise rendered
+//! when its first frame is due. An event sounds 0 to 63 frames late, never early (an early one lost
+//! its start at a realtime start off the block grid, where the host drops what comes before the
+//! play position), and the output is a function of the events' times alone, not of the host's
+//! buffer sizes.
 //!
 //! With a resampler ([`Resampler`]) host frame `j` plays the engine at
 //! `j * 44100 / rate - (64 + W)`; the blocks whose first frame plays at or before host frame
@@ -1779,12 +1781,50 @@ impl Core {
         self.rate
     }
 
-    /// The latency the plugin reports, in host frames.
+    /// The latency the plugin reports, in host frames: the block (44.1 kHz)
+    /// or block+resampler delay, plus the engine's longest path delay
+    /// (DW-303 decimator 22.5 engine samples at 4x on the 303 path,
+    /// declared so the 303 lands on the host grid while the drums play
+    /// that much early against it; Master Rack vinyl 1024 when an old
+    /// chunk or `mr16`/`mr17` switches it on; mastering limiter 65),
+    /// scaled to the host rate and rounded up so the report is never
+    /// shorter than the delay. At 44.1 kHz: 87 by default, 152 with
+    /// mastering on, 1111 with vinyl, 1176 with both. At 48 kHz: 129 /
+    /// 200 / 1244 / 1315. `process_host` re-reports it when it changes
+    /// (a mastering/vinyl/engine toggle), which nice-plug turns into
+    /// `restartComponent(kLatencyChanged)`. The aux taps do not pass
+    /// the Master Rack/mastering, so a DAW compensating by this number
+    /// hears a drum tap early by the master-path part; the Mix is exact.
     pub fn latency(&self) -> u32 {
+        let frame = &self.engine.audio.newest().frame;
+        // A drum/sampler single (section channel 2..=4) has no 303
+        // sounding — its song is filtered to the one machine — so it
+        // does not declare the DW decimator delay; the rack, a 303
+        // single and a module single (which may be a 303) do.
+        let dw = match self.engine.shared.single_channel() {
+            Some(2..=4) => 0.0,
+            _ => frame.dw_latency_samples(),
+        };
+        let engine = self.block_delay_engine_frames() + dw + frame.master_path_latency_samples();
+        (engine * f64::from(self.rate) / f64::from(ENGINE_RATE)).ceil() as u32
+    }
+
+    /// The block/resampler delay alone, in engine frames: the silence
+    /// before the first engine frame sounds (64 at 44.1 kHz, 64 + W
+    /// resampled), without the engine path delays [`Core::latency`]
+    /// adds. A drum hit's attack lands here, before the reported
+    /// latency when the DW delay is declared.
+    fn block_delay_engine_frames(&self) -> f64 {
         match &self.out {
-            Out::Direct { .. } => BLOCK as u32,
-            Out::Resampled(r) => r.latency(),
+            Out::Direct { .. } => BLOCK as f64,
+            Out::Resampled(r) => r.delay_engine_frames(),
         }
+    }
+
+    /// [`Core::block_delay_engine_frames`] in host frames, rounded up.
+    pub fn block_latency(&self) -> u32 {
+        (self.block_delay_engine_frames() * f64::from(self.rate) / f64::from(ENGINE_RATE)).ceil()
+            as u32
     }
 
     /// The callback side of the player (for tests and diagnostics).

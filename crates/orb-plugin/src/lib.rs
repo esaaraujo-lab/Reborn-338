@@ -78,6 +78,12 @@ pub struct OrbPlugin {
     /// longer trusted, so every call is silence until the host reactivates
     /// the instance ([`OrbPlugin::activate_guarded`] clears it).
     faulted: bool,
+    /// The latency last reported to the host, in host frames (`None` before
+    /// the first activation). When the engine's path delay changes (the
+    /// mastering bus, the vinyl unit or the 303 engine toggles),
+    /// `process_host` reports the new value, which nice-plug turns into
+    /// `restartComponent(kLatencyChanged)`.
+    reported_latency: Option<u32>,
     /// The host's MIDI messages of one call ([`MAX_EVENTS`] reserved).
     events: Vec<HostEvent>,
     /// The live MIDI output's due events of one call, reused
@@ -126,6 +132,7 @@ impl Default for OrbPlugin {
             params: params_on_big_stack(None),
             core: None,
             faulted: false,
+            reported_latency: None,
             events: Vec::with_capacity(MAX_EVENTS),
             out_events: Vec::with_capacity(1024),
         }
@@ -205,6 +212,7 @@ impl OrbPlugin {
             params: params_on_big_stack(Some(kind)),
             core: None,
             faulted: false,
+            reported_latency: None,
             events: Vec::with_capacity(MAX_EVENTS),
             out_events: Vec::with_capacity(1024),
         }
@@ -288,7 +296,7 @@ impl OrbPlugin {
                 // stay silent: the contained panic left the state untrusted
                 let _ = collect_events(&mut self.events, context);
                 silence(buffer, aux);
-                return ProcessStatus::KeepAlive;
+                return (ProcessStatus::KeepAlive, None);
             }
             // the host's MIDI, into the buffer made at construction (no
             // allocation: a message past its capacity is dropped). The buffer
@@ -302,10 +310,21 @@ impl OrbPlugin {
             let status = self.process_events(buffer, aux, &transport, &events);
             self.events = events;
             self.send_midi_out(context, call_start, call_len);
-            status
+            // the latency is read inside the guard, with the rest of the
+            // engine access; only the host call below stays outside it
+            let latency = self.core.as_ref().map(|core| core.latency());
+            (status, latency)
         });
         match status {
-            Some(status) => status,
+            Some((status, latency)) => {
+                if let Some(latency) = latency
+                    && self.reported_latency != Some(latency)
+                {
+                    self.reported_latency = Some(latency);
+                    context.set_latency_samples(latency);
+                }
+                status
+            }
             None => {
                 self.faulted = true;
                 self.params.shared().note_process_fault();
@@ -326,6 +345,7 @@ impl OrbPlugin {
         self.core = None;
         let core = instance::core(&self.params, rate);
         let latency = core.latency();
+        self.reported_latency = Some(latency);
         self.core = Some(core);
         latency
     }

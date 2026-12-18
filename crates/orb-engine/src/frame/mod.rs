@@ -1737,10 +1737,44 @@ impl Frame {
     }
 
     /// The master bus's audio latency in samples (the limiter's lookahead
-    /// plus the true-peak detector's group delay, 0 when the bus or the
-    /// limiter is off).
+    /// delay, 65; 0 when the bus or the limiter is off).
     pub fn mastering_latency(&self) -> usize {
         self.master_bus.latency_samples(&self.master_bus_settings)
+    }
+
+    /// The longest audio path's delay inside the engine, in engine
+    /// samples (fractional: the DW decimator's group delay is 22.5 at
+    /// the desktop/plugin 4x): the DW-303 decimator on the 303 path
+    /// (only that path — the drums are not delayed to match, a declared
+    /// skew of 22.5 samples / 0.51 ms at 44.1 kHz, so the plugin
+    /// declares it and the 303 lands on the host grid), plus the Master
+    /// Rack vinyl wet delay when it can sound (an old `MRCK` chunk or
+    /// `mr16`/`mr17` can switch it on although the GUI hides it), plus
+    /// the mastering limiter's lookahead. Everything else in the fixed
+    /// chain is zero-latency. The plugin adds its block/resampler delay
+    /// and reports the sum to the host, re-reporting on change.
+    pub fn path_latency_samples(&self) -> f64 {
+        self.dw_latency_samples() + self.master_path_latency_samples()
+    }
+
+    /// The DW-303 decimator's part of [`Frame::path_latency_samples`]
+    /// (0 with the ReBirth engine selected). Split out because a
+    /// drum/sampler single-machine plugin has no 303 sounding, so it
+    /// must not declare a delay its output does not carry.
+    pub fn dw_latency_samples(&self) -> f64 {
+        if self.dw303 {
+            crate::dw303::decimator_latency_samples(self.dw_factor)
+        } else {
+            0.0
+        }
+    }
+
+    /// The master path's part of [`Frame::path_latency_samples`]: the
+    /// vinyl wet delay plus the mastering limiter, which every
+    /// instrument in the Mix passes.
+    pub fn master_path_latency_samples(&self) -> f64 {
+        crate::master_rack::latency_samples(&self.master_rack_settings) as f64
+            + self.mastering_latency() as f64
     }
 
     /// The Master Rack's peak-meter readings of the last block (best-of-three

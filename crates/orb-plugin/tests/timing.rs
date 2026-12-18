@@ -1,6 +1,7 @@
 //! task-197 AC #2, #3 and #4: the plugin plays a loaded song's patterns, its output does not
-//! depend on the host's buffer sizes, it reports 64 frames of latency at 44.1 kHz, and at 48 kHz
-//! it resamples deterministically with the resampler's latency added.
+//! depend on the host's buffer sizes, it reports its whole path latency (the block, the DW-303
+//! decimator, the mastering limiter and the Master Rack vinyl when they can sound), and at
+//! 48 kHz it resamples deterministically with the resampler's latency added.
 
 mod common;
 
@@ -65,12 +66,122 @@ fn run(rate: u32, buf: usize, changes: &[Change]) -> Vec<f32> {
 }
 
 #[test]
-fn the_latency_is_one_block_at_44100_and_more_when_resampled() {
+fn the_latency_is_the_block_plus_the_dw_decimator_and_more_when_resampled() {
+    // The DW-303 decimator delays only the 303 path by 22.5 engine
+    // samples at 4x (declared, not aligned: the drums are not delayed
+    // to match), so the report is the block plus 22.5, rounded up.
     let p = with_song("full_mix");
-    assert_eq!(activate(&p, 44_100).latency(), 64);
-    // (64 + 32) engine frames at 48 kHz: 104.49 host frames, rounded up
-    assert_eq!(activate(&p, 48_000).latency(), 105);
-    assert_eq!(activate(&p, 96_000).latency(), 209);
+    p.set_dw303(true).unwrap(); // with_song pins ReBirth for the corpus
+    assert_eq!(activate(&p, 44_100).latency(), 87); // ceil(64 + 22.5)
+    // (64 + 32 + 22.5) engine frames at 48 kHz: 128.98 host frames
+    assert_eq!(activate(&p, 48_000).latency(), 129);
+    // (64 + 32 + 22.5) at 96 kHz: 257.96 host frames
+    assert_eq!(activate(&p, 96_000).latency(), 258);
+}
+
+#[test]
+fn mastering_and_vinyl_add_their_delay_to_the_report() {
+    // The mastering limiter delays the audio 65 engine samples (its
+    // true-peak detector's ~6 are sidechain-only); the Master Rack
+    // vinyl wet path 1024, reachable from an old MRCK chunk or mr16
+    // although the GUI hides the unit. Toggling either re-reports
+    // (`process_host`), so the core's latency follows the settings.
+    for (rate, plain, mastered, vinyl, both) in [
+        (44_100, 87, 152, 1111, 1176),
+        (48_000, 129, 200, 1244, 1315),
+    ] {
+        let p = with_song("full_mix");
+        p.set_dw303(true).unwrap(); // with_song pins ReBirth for the corpus
+        let mut core = activate(&p, rate);
+        assert_eq!(core.latency(), plain, "{rate} plain");
+        let toggle = |p: &_, core: &mut _, changes: &[Change]| {
+            host(p, core, 4_096, 512, changes);
+        };
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb0",
+                value: 1,
+            }],
+        );
+        assert_eq!(core.latency(), mastered, "{rate} mastering on");
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb45",
+                value: 1,
+            }],
+        );
+        assert_eq!(core.latency(), plain, "{rate} limiter bypassed");
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb45",
+                value: 0,
+            }],
+        );
+        assert_eq!(core.latency(), mastered, "{rate} limiter back");
+        toggle(
+            &p,
+            &mut core,
+            &[
+                Change {
+                    at: 0,
+                    id: "mr0",
+                    value: 1,
+                },
+                Change {
+                    at: 0,
+                    id: "mr16",
+                    value: 1,
+                },
+            ],
+        );
+        assert_eq!(core.latency(), both, "{rate} mastering + vinyl");
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mb0",
+                value: 0,
+            }],
+        );
+        assert_eq!(core.latency(), vinyl, "{rate} vinyl only");
+        toggle(
+            &p,
+            &mut core,
+            &[Change {
+                at: 0,
+                id: "mr17",
+                value: 0,
+            }],
+        );
+        assert_eq!(core.latency(), plain, "{rate} vinyl mix 0 is dry");
+        toggle(
+            &p,
+            &mut core,
+            &[
+                Change {
+                    at: 0,
+                    id: "mr17",
+                    value: 127,
+                },
+                Change {
+                    at: 0,
+                    id: "mr16",
+                    value: 0,
+                },
+            ],
+        );
+        assert_eq!(core.latency(), plain, "{rate} vinyl off");
+    }
 }
 
 #[test]

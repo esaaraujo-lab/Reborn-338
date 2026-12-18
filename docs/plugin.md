@@ -137,10 +137,15 @@ and a Master window edit apply live (`Command::MasterRack`, as the mastering sui
 commands do); a state saved before `mr*` existed is seeded from the song's `MRCK`
 chunk on restore (`migrate_state`), so its saved rack is not erased by the defaults.
 All off by default, so a song without the mastering chunks (MBUS/MSTR/VSTR/MRCK)
-renders byte-identically. With the master bus on, its limiter adds 71 samples of latency
-(lookahead plus the true-peak detector); the plugin does not report it yet (the reported
-latency is fixed at activation), so a mastered bus plays 71 samples late against the
-host's compensation — a follow-up, declared here and in `mastering.rs`. Hidden in the
+renders byte-identically. With the master bus on, its limiter adds 65 samples of audio
+latency (the lookahead delay; the true-peak detector's ~6 samples are sidechain-only and
+absorbed by the lookahead window, so they are not reported — an impulse comes out exactly
+65 late). The plugin reports its whole path delay dynamically (`Core::latency`,
+`process_host` re-reporting on change inside the crash guard's read, nice-plug turning it
+into `restartComponent(kLatencyChanged)`): block/resampler + DW-303 decimator 22.5 on the
+303 path only (declared skew, drums not delayed to match; a drum/sampler single does not
+declare it) + vinyl 1024 when an old `MRCK` chunk or `mr16`/`mr17` switches it on (the
+GUI hides the unit) + mastering 65. 44.1 kHz: 87/152/1111/1176; 48 kHz: 129/200/1244/1315. Hidden in the
 plugin and not parameters: the
 pattern/song switch, the loop switch and range, Rewind, Record, the tempo buttons (task-185).
 Not a parameter either since task-217: orb's Play/Stop (the preview, section 4.2); the mode
@@ -225,8 +230,9 @@ state (section 5), not parameters.
 The engine runs only at 44.1 kHz, in blocks of 64 frames; the host's buffers can be any size.
 
 - **One block ahead.** Host frame `j` (counted from the activation) plays engine frame
-  `j - 64`; the first 64 frames after an activation are silence, and the plugin reports 64
-  frames of latency. A block is rendered when its first frame is due, or earlier when an event
+  `j - 64`; the first 64 frames after an activation are silence. The reported latency adds
+  the engine path delays (DW decimator 22.5 on the 303 path, vinyl 1024 and mastering
+  limiter 65 when they can sound; section 3), so it is 87 frames by default at 44.1 kHz. A block is rendered when its first frame is due, or earlier when an event
   after its start comes first (below).
 - **Events.** A host event at frame `t` (a parameter change; with
   `SAMPLE_ACCURATE_AUTOMATION` nice-plug splits the host's buffer at each change, so a change is
@@ -310,9 +316,10 @@ computed per frame otherwise. Everything is f64 and depends on the frame index o
 output is again independent of the buffer sizes and identical between runs.
 
 The block a host frame needs ends 64 engine frames before `j * 44100 / rate`, so it is rendered
-after the events before that host frame, as at 44.1 kHz. The reported latency is the delay
-`64 + W` engine frames in host frames, rounded up so that it is never shorter than the delay:
-105 at 48 kHz (104.49), 209 at 96 kHz (208.98), 64 at 22.05 kHz (exact).
+after the events before that host frame, as at 44.1 kHz. The block/resampler delay is
+`64 + W` engine frames in host frames, rounded up: 105 at 48 kHz (104.49), 209 at 96 kHz
+(208.98), 64 at 22.05 kHz (exact); the reported latency adds the engine path delays
+(section 3) before scaling: 129 at 48 kHz and 258 at 96 kHz by default.
 The resampled output is not bit-exact with the engine's (task-185: resample and report the
 latency).
 

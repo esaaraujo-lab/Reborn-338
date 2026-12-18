@@ -8,4 +8,4 @@ pub mod osc;
 pub mod vcf;
 pub mod voice;
 
-pub use voice::{Knobs, Voice, VoiceInput};
+pub use voice::{Knobs, Voice, VoiceInput, decimator_latency_samples};

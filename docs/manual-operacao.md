@@ -120,6 +120,15 @@ Rack completo + singles 303/808/909/sampler, mesmo motor. Single mostra só a
 máquina, transporte compacto, placa com nome e status, Bar `--` sem host.
 Um track por máquina no Ableton = singles. Enviar notas grava as notas da música
 no DAW com o transporte do host tocando; export MIDI tipo 1 com automações CC.
+**Latência reportada à DAW** (compensação automática, re-reportada ao ligar/
+desligar): bloco 64 + decimador do DW-303 22,5 samples (só caminho 303,
+declarado — bateria não é atrasada p/ acompanhar, skew interno 22,5/0,51ms;
+single de bateria/sampler não declara) + limiter da masterização 65 quando
+ligada + vinil do Master Rack 1024 quando uma música antiga (chunk MRCK) ou
+automação `mr16` o liga (GUI não mostra mais). A 44,1kHz: 87 padrão, 152 com
+masterização, 1111 com vinil, 1176 com ambos. A 48kHz: 129/200/1244/1315.
+Saídas aux não passam pelo Master Rack/masterização: compensando pelo Mix,
+um tap de bateria soa adiantado pela parte do master; o Mix é exato.
 ### CLI `orb`
 render/info/to-json/from-json/mod, sem saída de áudio.
 
