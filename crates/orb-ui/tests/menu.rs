@@ -4389,8 +4389,9 @@ fn the_mod_info_says_no_splash_picture_for_mods_without_one() {
         h.app.use_kit(Kit::Mod(path.clone()));
         let mut shapes = String::new();
         h.app.command(Cmd::ModInfo);
-        // the splash picture loads off-thread: give it frames to land
-        for _ in 0..60 {
+        // the kit applies off-thread: give it real time and frames to land
+        for _ in 0..100 {
+            std::thread::sleep(std::time::Duration::from_millis(10));
             shapes = h.frame_shapes(vec![]);
             if shapes.contains("splash picture") || h.app.mod_info_splash().is_some() {
                 break;
