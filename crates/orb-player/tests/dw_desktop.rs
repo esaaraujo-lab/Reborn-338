@@ -36,6 +36,8 @@ fn dw_on_desktop_player_sounds_303s_and_drums() {
         }
     }
     assert!(p.snapshot().playing);
+    // No realtime Output enabled the guard in this offline render.
+    assert_eq!(p.snapshot().dw_level, 0);
     assert!(rms(&chan[0][4410..]) > 0.001, "303-1 silent with DW on");
     assert!(rms(&chan[1][4410..]) > 0.001, "303-2 silent with DW on");
     assert!(rms(&chan[2][4410..]) > 0.001, "808 silent with DW on");

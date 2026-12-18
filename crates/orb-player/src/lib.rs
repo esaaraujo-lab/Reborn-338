@@ -723,8 +723,8 @@ pub struct Snapshot {
     pub shuffle: u8,
     pub vintage: bool,
     /// Adaptive DW level (realtime CPU guard): 0 = the platform ceiling
-    /// (4x desktop, 2x Android), each step halves the oversampling, and
-    /// the last is the ReBirth fallback until next Play retries DW.
+    /// (4x macOS/Linux, 2x Windows/Android/web), each step halves the
+    /// oversampling, and the last is the ReBirth fallback until Play.
     pub dw_level: u8,
     /// The mixer's live parameters (what the mixer update reads, automation included).
     pub mixer: MixerParams,
@@ -1118,9 +1118,10 @@ impl Player {
 /// unchecking DW stopped it; 18/12: the same on desktop at 4x — the
 /// other machines crackled/crashed and the 303s did not sound). The
 /// realtime callback measures each engine call against its real-time
-/// budget; sustained overload steps DW down (desktop 4x -> 2x -> 1x,
-/// Android 2x -> 1x) to the ReBirth fallback, so the app never freezes
-/// or crackles because of the circuit engine. Play retries one step up.
+/// budget; sustained overload steps DW down from the platform ceiling
+/// (macOS/Linux 4x -> 2x -> 1x, Windows/Android/web 2x -> 1x) to the
+/// ReBirth fallback, so the app never freezes or crackles because of
+/// the circuit engine. Play retries one step up.
 /// Only a realtime `Output` enables the measurement
 /// (`Audio::enable_dw_adaptive`): offline renders keep full quality.
 #[derive(Default)]
@@ -1134,11 +1135,34 @@ struct AdaptiveDw {
     last_starve_step: Option<std::time::Instant>,
 }
 
-/// The DW oversampling ceiling of this platform: 2x on Android/web
-/// (CPU), 4x on desktop/plugin.
+/// The realtime DW oversampling ceiling: 2x on Android/web (CPU) and
+/// Windows (its dist rack builds at opt-level 0, so 4x plus the rack
+/// overran Elton's callback), 4x on macOS/Linux. This is player-only:
+/// plugin bounce/export keep the engine's 4x desktop default.
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn dw_ceiling() -> usize {
-    if cfg!(any(target_os = "android", target_arch = "wasm32")) {
+    dw_ceiling_for(
+        cfg!(target_os = "windows"),
+        cfg!(target_os = "android"),
+        cfg!(target_arch = "wasm32"),
+    )
+}
+
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+fn dw_ceiling_for(windows: bool, android: bool, wasm: bool) -> usize {
+    if windows || android || wasm { 2 } else { 4 }
+}
+
+/// The ceiling actually applied to an engine: the realtime ceiling only
+/// when the adaptive guard is on. Plugin bounce, radio and other offline
+/// Audio paths keep the engine default (4x desktop, 2x Android/web), so
+/// a Windows bounce does not drop to the realtime 2x ceiling on load or
+/// on a DW toggle.
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+fn dw_applied_ceiling(adaptive_on: bool, windows: bool, android: bool, wasm: bool) -> usize {
+    if adaptive_on {
+        dw_ceiling_for(windows, android, wasm)
+    } else if android || wasm {
         2
     } else {
         4
@@ -1146,8 +1170,8 @@ fn dw_ceiling() -> usize {
 }
 
 impl AdaptiveDw {
-    /// The last level: the ReBirth fallback (desktop 4x/2x/1x/off is
-    /// levels 0..3, Android 2x/1x/off is 0..2).
+    /// The last level: the ReBirth fallback (4x/2x/1x/off is levels
+    /// 0..3; a 2x ceiling is 0..2).
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     fn max_level() -> u8 {
         if dw_ceiling() >= 4 { 3 } else { 2 }
@@ -1166,7 +1190,13 @@ impl AdaptiveDw {
             self.over = 0;
             return None;
         }
-        if load >= 0.6 {
+        if load >= 1.0 {
+            // The deadline is already missed: two such calls step down
+            // instead of crackling for ~0.25 s at each level first.
+            self.over += 12;
+        } else if load >= 0.85 {
+            self.over += 6;
+        } else if load >= 0.6 {
             self.over += 2;
         } else {
             self.over = self.over.saturating_sub(1);
@@ -1214,14 +1244,23 @@ impl Audio {
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub(crate) fn enable_dw_adaptive(&mut self) {
         self.dw_adaptive_on = true;
+        // Apply the realtime ceiling now: a Windows engine is born at
+        // the 4x desktop default and must not play its first song there
+        // while waiting for a load/toggle to apply the level.
+        self.apply_dw_level();
     }
 
     /// Apply the adaptive DW level to current + pending engines.
     fn apply_dw_level(&mut self) {
-        // level 0 is the platform ceiling (4x desktop, 2x Android/web);
+        // level 0 is the platform ceiling (see `dw_ceiling`);
         // each step halves it, the last level is the ReBirth fallback.
         // Toggling DW resets the level, so it must not drop the ceiling.
-        let ceiling = dw_ceiling();
+        let ceiling = dw_applied_ceiling(
+            self.dw_adaptive_on,
+            cfg!(target_os = "windows"),
+            cfg!(target_os = "android"),
+            cfg!(target_arch = "wasm32"),
+        );
         let (on, factor) = match self.dw_adaptive.level {
             0 => (self.dw303, ceiling),
             1 => (self.dw303, (ceiling / 2).max(1)),
@@ -2021,6 +2060,10 @@ mod tests {
     }
     #[test]
     fn adaptive_dw_steps_down_only_on_sustained_overload() {
+        // A missed deadline steps down after two calls, not ~0.25 s.
+        let mut severe = super::AdaptiveDw::default();
+        assert_eq!(severe.observe(1.2, 1024), None);
+        assert_eq!(severe.observe(1.2, 1024), Some(1));
         let mut a = super::AdaptiveDw::default();
         // light load never steps down
         for _ in 0..100 {
@@ -2036,20 +2079,29 @@ mod tests {
         assert_eq!(stepped, Some(1));
         // sustained overload steps down fast
         let mut stepped = None;
-        for _ in 0..12 {
+        for _ in 0..4 {
             stepped = stepped.or(a.observe(0.95, 1024));
         }
         assert_eq!(stepped, Some(1));
-        // and on down to the ReBirth fallback, then stops (desktop
-        // 4x -> 2x -> 1x -> off; Android 2x -> 1x -> off)
+        // And on down to the ReBirth fallback, then stops.
         let mut stepped = None;
         for _ in 0..120 {
-            if let Some(level) = a.observe(0.95, 1024) {
-                stepped = Some(level);
-            }
+            stepped = a.observe(0.95, 1024).or(stepped);
         }
         assert_eq!(stepped, Some(super::AdaptiveDw::max_level()));
         assert_eq!(a.observe(0.95, 1024), None);
+    }
+    #[test]
+    fn realtime_dw_ceiling_is_2x_on_windows_android_and_web() {
+        assert_eq!(super::dw_ceiling_for(true, false, false), 2);
+        assert_eq!(super::dw_ceiling_for(false, true, false), 2);
+        assert_eq!(super::dw_ceiling_for(false, false, true), 2);
+        assert_eq!(super::dw_ceiling_for(false, false, false), 4);
+        // Offline/plugin/radio on Windows keep the 4x engine default.
+        assert_eq!(super::dw_applied_ceiling(false, true, false, false), 4);
+        assert_eq!(super::dw_applied_ceiling(true, true, false, false), 2);
+        assert_eq!(super::dw_applied_ceiling(false, false, true, false), 2);
+        assert_eq!(super::dw_applied_ceiling(false, false, false, true), 2);
     }
     #[test]
     fn adaptive_dw_steps_down_on_callback_starvation() {

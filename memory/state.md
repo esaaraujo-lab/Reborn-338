@@ -1,3 +1,13 @@
+## 2026-12-18 (DW Windows — teto 2x e descida rápida)
+
+- A guarda desktop da main ainda deixava o Windows começar em 4x e
+  cracklar ~0,25 s por nível sob deadline estourado. Saída realtime
+  Windows agora aplica teto 2x ao ligar a guarda (rack dist opt-0),
+  carga >=100% desce em duas chamadas e >=85% também acelera;
+  macOS/Linux seguem 4x. Plugin/export offline não usam a guarda e
+  mantêm 4x/latência; knobs DW inalterados não reiniciam smoothing.
+  Falta prova no PC do Elton.
+
 ## 2026-12-18 (DW desktop — guarda adaptativa também no desktop)
 
 - Reporte do Elton (08:40): modo DW na versão desktop crashava/engasgava as outras máquinas e os 303 não tocavam. Reprodução: pelo player o DW toca (full_mix, taps 303-1/303-2/808/909 RMS > 0), mas o custo é alto — render de 4,64 s de áudio em 3,79 s nesta VM no perfil release opt-level 0 do Windows (dw303 opt3), contra 0,58 s com DW off; a guarda adaptativa que salvou o Android (16/12) só media carga no Android, desktop ficava em 4x sem saída.
