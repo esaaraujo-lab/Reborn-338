@@ -25,14 +25,14 @@ version=$("$root/scripts/version.sh")
 name=OpenRB-338-Plugins-$version-$target
 
 plugins=$dist/$target/plugins
-for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3"; do
     [ -e "$plugins/$p" ] || { echo "missing $plugins/$p" >&2; exit 1; }
 done
 
 stage=$dist/$target/plugins-stage/$name
 rm -rf "$dist/$target/plugins-stage"
 mkdir -p "$stage"
-for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3"; do
     cp -R "$plugins/$p" "$stage/$p"
 done
 cp "$root/LICENSE" "$stage/LICENSE"
@@ -41,7 +41,7 @@ OpenRB-338 plugins $version ($target)
 
 The VST 3 instruments of OpenRB-338, an engine that reimplements Propellerhead ReBirth
 RB-338 2.01: the rack (OpenRB-338.vst3, two TB-303s, TR-808, TR-909 and the 3-M4T1C) and
-the four singles (Reborn 303, Reborn 808, Reborn 909, Reborn 3-M4T1C), one machine each.
+the four singles (Reborn 303, Reborn 808, Reborn 909, Reborn 707), one machine each.
 
 Install: copy the bundles into a plugin folder, then rescan plugins in the host:
 

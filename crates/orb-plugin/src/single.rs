@@ -24,7 +24,7 @@ impl Kind {
             Kind::Tb303 => "303",
             Kind::Tr808 => "808",
             Kind::Tr909 => "909",
-            Kind::Sampler => "3-M4T1C",
+            Kind::Sampler => "707",
         }
     }
 

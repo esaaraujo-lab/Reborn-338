@@ -28,7 +28,7 @@ mkdir -p "$stage"
 cp "$dist/$target/bin/"* "$stage/"
 cp "$root/LICENSE" "$stage/LICENSE"
 # the plugin suite (task-204, Fase 5; scripts/build.sh made it): the rack and the four singles
-for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3"; do
     [ -e "$dist/$target/plugins/$p" ] || { echo "missing $dist/$target/plugins/$p" >&2; exit 1; }
 done
 p=OpenRB-338.vst3
@@ -40,7 +40,7 @@ case $target in
         # The singles' binaries carry the bundle's name: build.sh renames the
         # bundler's orb-plugin-single.vst3 inside Contents/<arch>-win/ too.
         cp "$dist/$target/plugins/$p"/Contents/*-win/"$p" "$stage/$p"
-        for s in "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+        for s in "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3"; do
             cp "$dist/$target/plugins/$s"/Contents/*-win/"$s" "$stage/$s"
         done
         printf '%s\n' 'Portable mode is on while this file exists (see README.txt). Its content is ignored.' \
@@ -52,7 +52,7 @@ case $target in
         ;;
     *)
         mkdir -p "$stage/plugins"
-        for b in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+        for b in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3"; do
             cp -R "$dist/$target/plugins/$b" "$stage/plugins/"
         done
         ;;
@@ -101,14 +101,14 @@ case $target in
     *-windows-*) ;;
     *) cat >> "$stage/README.txt" <<'EOF'
 plugins/ holds the five VST3 bundles: OpenRB-338.vst3 (the rack) and Reborn 303.vst3,
-Reborn 808.vst3, Reborn 909.vst3 and Reborn 3-M4T1C.vst3 (one machine each). Copy them
+Reborn 808.vst3, Reborn 909.vst3 and Reborn 707.vst3 (one machine each). Copy them
 into a plugin folder, then rescan plugins in the host:
 EOF
     ;;
 esac
 case $target in
     *-linux-*) plugin_dirs='  VST3: ~/.vst3/   (or /usr/lib/vst3)' ;;
-    *-windows-*) plugin_dirs='The plugins are the files OpenRB-338.vst3, Reborn 303.vst3, Reborn 808.vst3, Reborn 909.vst3 and Reborn 3-M4T1C.vst3 in this same folder as OpenRB-338.exe. Point the host'"'"'s VST3
+    *-windows-*) plugin_dirs='The plugins are the files OpenRB-338.vst3, Reborn 303.vst3, Reborn 808.vst3, Reborn 909.vst3 and Reborn 707.vst3 in this same folder as OpenRB-338.exe. Point the host'"'"'s VST3
 plugin path (its custom VST3 folder setting) at this folder and rescan plugins; the plugins are then
 portable (see below). Or copy the files into a plugin folder, where they are not portable:
 

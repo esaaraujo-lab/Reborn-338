@@ -44,7 +44,7 @@ for t in $targets; do
         [ -f "$dist/$t/bin/$f" ] || { echo "missing $dist/$t/bin/$f (run scripts/build.sh $t)" >&2; exit 1; }
     done
     # the suite's five bundles (Fase 5): the rack and the four singles
-    for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3"; do
         [ -e "$dist/$t/plugins/$p" ] || { echo "missing $dist/$t/plugins/$p (run scripts/build.sh $t)" >&2; exit 1; }
     done
 done
@@ -90,7 +90,7 @@ settings file (%APPDATA%\OpenRB-338) are kept.
 The installer is for all users and asks for administrator rights: the program goes to Program
 Files, the optional PATH entry to the machine's PATH. The VST3 plugins (component "VST3 plugins",
 on by default) go to the plugin folder every host scans: the five bundles (OpenRB-338.vst3, Reborn
-303.vst3, Reborn 808.vst3, Reborn 909.vst3, Reborn 3-M4T1C.vst3) to %COMMONPROGRAMFILES%\VST3.
+303.vst3, Reborn 808.vst3, Reborn 909.vst3, Reborn 707.vst3) to %COMMONPROGRAMFILES%\VST3.
 Rescan plugins in your host. The uninstaller removes the plugins and nothing else in that folder.
 
 An earlier per-user install (versions before the plugins) is not removed: take it out in
@@ -122,7 +122,7 @@ for t in $targets; do
     cp "$dist/$t/bin/OpenRB-338.exe" "$dist/$t/bin/orb.exe" "$dist/$t/bin/orb-play.exe" \
         "$dist/$t/bin/live.exe" "$stage/$a/"
     # the plugin bundles (Fase 5): five .vst3 folders on Windows
-    for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 3-M4T1C.vst3"; do
+    for p in "OpenRB-338.vst3" "Reborn 303.vst3" "Reborn 808.vst3" "Reborn 909.vst3" "Reborn 707.vst3"; do
         cp -R "$dist/$t/plugins/$p" "$stage/$a/plugins/"
         [ -d "$stage/$a/plugins/$p" ] || { echo "$p must be a folder" >&2; exit 1; }
     done

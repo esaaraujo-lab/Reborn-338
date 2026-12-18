@@ -2195,11 +2195,15 @@ and every bus pattern while playing.
 Five plugins: the rack (this document) and four singles — `orb-plugin-single`, one feature
 per plugin (`303`, `808`, `909`, `sampler`), one build each (`cargo xtask bundle
 orb-plugin-single --features 303`). Each single has its own name (Reborn 303, Reborn 808,
-Reborn 909, Reborn 3-M4T1C) and its own VST3 class id (fresh GUIDs, never the rack's
+Reborn 909, Reborn 707 — renamed from Reborn 3-M4T1C on 2026-12-15, same class id so
+saved projects still find it) and its own VST3 class id (fresh GUIDs, never the rack's
 `EFAB08AF-B39D-4399-8A80-3DC1F84ED3D6`), and delegates to the rack's instance and process
 side (`OrbPlugin::new_single`, `activate_core`, `process_events`, `collect_events`): the
-same 439 parameters, the same engine, the same editor, the same I/O layouts (the other
-machines' buses stay silent). The editor shows the full panel for now; the filtered
+same 439 parameters, the same editor, the same I/O layouts (the other machines' buses
+stay silent), but its own independent engine: only its machine's device is built
+(`Devices::single_with`, the other channels silent placeholders never constructed;
+the 707's voices live in the Studio), so loading a song loads one machine's motor,
+not the whole rack's. A module single keeps the rack engine (its module lives there). The editor shows the full panel for now; the filtered
 single-row editor is Phase 1b.
 
 **Loading a song (D7).** A single loads only its own machine from a song file: the other

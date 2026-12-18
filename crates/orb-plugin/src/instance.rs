@@ -1605,7 +1605,14 @@ pub fn build(
             set_value(&mut e, s, v);
         }
     }
-    doc.patterns = read_patterns(&mut e);
+    // a single's engine holds only its machine's patterns (the other
+    // channels are silent placeholders with none): keep the document's
+    // other rows as the file/edit left them instead of wiping them
+    for (row, held) in doc.patterns.iter_mut().zip(read_patterns(&mut e)) {
+        if !held.is_empty() {
+            *row = held;
+        }
+    }
     doc.vintage = Some(e.frame.vintage);
     Ok(e)
 }
@@ -1674,6 +1681,26 @@ fn single_channel_of(
         (Some(Kind::Tr808), Some(Single::Fixed(_))) => Some(2),
         (Some(Kind::Tr909), Some(Single::Fixed(_))) => Some(3),
         (Some(Kind::Sampler), Some(Single::Fixed(_))) => Some(4),
+        _ => None,
+    }
+}
+
+/// The one machine's motor a single builds its engines with (Elton
+/// 2026-12-15): `Some(Some(channel))` only that frame channel's device,
+/// `Some(None)` the 707 sampler (Studio voices, silent frame), `None`
+/// the whole rack — the rack plugin, and a module single, whose module
+/// lives in the rack engine.
+fn single_engine_of(
+    kind: Option<crate::single::Kind>,
+    instance: Option<crate::single::Single>,
+) -> Option<Option<usize>> {
+    use crate::single::{Kind, Single};
+    match (kind, instance) {
+        (Some(Kind::Tb303), Some(Single::Fixed(i))) => Some(Some(i.min(1))),
+        (Some(Kind::Tb303), None) => Some(Some(0)),
+        (Some(Kind::Tr808), Some(Single::Fixed(_)) | None) => Some(Some(2)),
+        (Some(Kind::Tr909), Some(Single::Fixed(_)) | None) => Some(Some(3)),
+        (Some(Kind::Sampler), Some(Single::Fixed(_)) | None) => Some(None),
         _ => None,
     }
 }
@@ -1799,7 +1826,12 @@ impl Main {
     /// A new player for an activation, its engine built from the document and `values`: the
     /// callback half, with the song queued (it becomes current at the first block).
     pub fn activate(&mut self, values: &[i32; COUNT]) -> Audio {
-        let (mut player, audio) = Player::with_call_frames(tables(), None, BLOCK);
+        let (mut player, audio) = Player::with_call_frames_single(
+            tables(),
+            None,
+            BLOCK,
+            single_engine_of(self.kind, self.instance),
+        );
         let e = self.build_doc(&player, values);
         // the player's DW switch defaults on and a Load applies it over
         // the engine's: seed it from the document first, or a song with
@@ -1863,7 +1895,8 @@ impl Main {
     /// Rebuilds the engine from the document after a state restore.
     fn reload(&mut self, values: &[i32; COUNT]) {
         self.samples = None;
-        if let Some(player) = self.player.take() {
+        if let Some(mut player) = self.player.take() {
+            player.set_single(single_engine_of(self.kind, self.instance));
             let e = self.build_doc(&player, values);
             self.player = Some(player);
             if let Err(err) = self.send(Command::Load(e)) {
@@ -1901,10 +1934,18 @@ impl Main {
             single_instance: self.instance,
         };
         let samples = self.samples();
+        if let Some(p) = &mut self.player {
+            p.set_single(single_engine_of(self.kind, self.instance));
+        }
         let e = match &self.player {
             Some(p) => build_filtered(self.kind, self.instance, p, &mut doc, &samples, None)?,
             None => {
-                let (p, _) = Player::new(tables(), None);
+                let (p, _) = Player::with_call_frames_single(
+                    tables(),
+                    None,
+                    BLOCK,
+                    single_engine_of(self.kind, self.instance),
+                );
                 build_filtered(self.kind, self.instance, &p, &mut doc, &samples, None)?
             }
         };
@@ -2158,8 +2199,10 @@ impl OrbParams {
         let mut doc = m.doc.clone();
         // the throwaway engine shows the song the plugin loads: filtered, for a single
         doc.song = engine_song_of(m.kind, m.instance, &doc.song);
+        let single = single_engine_of(m.kind, m.instance);
         drop(m);
-        let (mut player, mut audio) = Player::with_call_frames(tables(), None, BLOCK);
+        let (mut player, mut audio) =
+            Player::with_call_frames_single(tables(), None, BLOCK, single);
         let e = match build(&player, &mut doc, &samples, Some(values)) {
             Ok(e) => e,
             Err(_) => {

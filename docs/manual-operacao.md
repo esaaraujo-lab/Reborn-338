@@ -27,7 +27,7 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   mode só com a música parada. Vale em standalone, web, plugin e Live PA,
   com os knobs como estão; o pattern só muda na nota que o clique escreve.
 - RBR 808/909: sequencer 16 steps, nível/pan por voz, accent, shuffle.
-- RBR 707: sampler por lane (single = Reborn 3-M4T1C).
+- RBR 707: sampler por lane (single = Reborn 707).
 - Skins: Clássico (original, sem fileira 707); Clássico Modern e Moderno com
   303-1, 303-2, 808, 909 e 707 por último, abaixo do 909, FX/Mixer à direita.
   A 707 é idêntica nas duas skins modernas, steps criam beats. As fileiras
@@ -117,7 +117,9 @@ recarregar; link `?song=`/`?mod=` e rádio vencem a restauração sem apagar o
 trabalho. Arquivo > Salvar no GitHub: repo próprio com token pessoal (só no seu
 navegador) ou contribuição via fork + PR com crédito e moderação.
 ### Plugins VST3
-Rack completo + singles 303/808/909/sampler, mesmo motor. Single mostra só a
+Rack completo + singles Reborn 303/808/909/707, cada single com motor
+independente só da sua máquina (carregar faixa carrega só esse motor; visual
+igual). Single mostra só a
 máquina, transporte compacto, placa com nome e status, Bar `--` sem host.
 Um track por máquina no Ableton = singles. Enviar notas grava as notas da música
 no DAW com o transporte do host tocando; export MIDI tipo 1 com automações CC.

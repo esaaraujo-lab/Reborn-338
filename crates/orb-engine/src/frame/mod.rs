@@ -692,6 +692,42 @@ impl Devices {
         d
     }
 
+    /// One machine's own engine (Elton 2026-12-15, the VST singles): only
+    /// `channel`'s device is built (0/1 a TB-303, 2 the TR-808, 3 the
+    /// TR-909; `None` the 707 sampler, whose voices live in the Studio, so
+    /// every frame channel stays silent). The other channels are [`Silent`]
+    /// placeholders: never constructed, never stepped into sound, no
+    /// patterns held. The insert/send effects are real: they are the
+    /// single's dedicated FX and master chain. Loading a song into this
+    /// engine therefore loads one machine's motor, not the whole rack's.
+    pub fn single_with(
+        channel: Option<usize>,
+        samples: Option<Arc<SampleSet>>,
+        process: ProcessState,
+    ) -> Self {
+        let mut d = Self::placeholders();
+        d.process = process;
+        d.dist = Box::new(crate::dist::Distortion::new());
+        d.pcf = Box::new(crate::pcf::Pcf::new());
+        d.comp = Box::new(crate::comp::Compressor::new());
+        d.delay = Box::new(crate::delay::Delay::new(d.process.clone()));
+        match channel {
+            Some(c @ (0 | 1)) => d.channels[c] = Box::new(crate::tb303::Tb303::new()),
+            Some(2) => {
+                if let Some(s) = samples {
+                    d.channels[2] = Box::new(crate::tr808::Tr808::new(s, d.process.clone()));
+                }
+            }
+            Some(3) => {
+                if let Some(s) = samples {
+                    d.channels[3] = Box::new(crate::tr909::Tr909::new(s, d.process.clone()));
+                }
+            }
+            _ => {}
+        }
+        d
+    }
+
     /// The device with id `d` (`sub_10011E60`, `sub_10012B40`: the device list searched by id).
     pub fn device_mut(&mut self, d: song::Device) -> &mut dyn SongDevice {
         use song::Device as D;

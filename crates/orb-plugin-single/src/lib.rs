@@ -1,5 +1,5 @@
 //! One machine of Reborn 338 as a VST3 instrument plugin (suite plan §2): the 303, 808,
-//! 909 or 3-M4T1C alone, with its dedicated FX rack, on nice-plug. One feature builds one
+//! 909 or 707 alone, with its dedicated FX rack, on nice-plug. One feature builds one
 //! plugin (own name, own VST3 class id); the rack plugin stays orb-plugin's.
 //!
 //! The plugin delegates to orb-plugin's instance and process side ([`orb_plugin::OrbPlugin`]:
@@ -42,7 +42,7 @@ pub const NAME: &str = "Reborn 808";
 #[cfg(feature = "909")]
 pub const NAME: &str = "Reborn 909";
 #[cfg(feature = "sampler")]
-pub const NAME: &str = "Reborn 3-M4T1C";
+pub const NAME: &str = "Reborn 707";
 
 /// The VST3 class id, a fresh GUID per plugin (made with `uuidgen`, 2026-12-06). It never
 /// changes: hosts find the plugin in saved projects by it. None reuses the rack's

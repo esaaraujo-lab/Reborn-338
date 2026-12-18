@@ -55,7 +55,7 @@ vst3_bundles=("$bundles"/*.vst3)
     exit 1
 }
 if [ "${VALIDATE_ALLOW_PARTIAL:-0}" != 1 ]; then
-    for name in "OpenRB-338" "Reborn 303" "Reborn 808" "Reborn 909" "Reborn 3-M4T1C"; do
+    for name in "OpenRB-338" "Reborn 303" "Reborn 808" "Reborn 909" "Reborn 707"; do
         [ -e "$bundles/$name.vst3" ] || {
             echo "validators: missing bundle $name.vst3 in $bundles" >&2
             exit 1

@@ -65,7 +65,7 @@ ManifestDPIAware true
 !define VST3_303 "Reborn 303.vst3"
 !define VST3_808 "Reborn 808.vst3"
 !define VST3_909 "Reborn 909.vst3"
-!define VST3_SMPL "Reborn 3-M4T1C.vst3"
+!define VST3_SMPL "Reborn 707.vst3"
 !define CLAP_NAME "${NAME}.clap"
 
 ; the plugin folder (set by .onInit; /VST3DIR= changes it)
