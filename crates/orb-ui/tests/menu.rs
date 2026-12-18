@@ -4393,7 +4393,9 @@ fn the_mod_info_says_no_splash_picture_for_mods_without_one() {
         for _ in 0..100 {
             std::thread::sleep(std::time::Duration::from_millis(10));
             shapes = h.frame_shapes(vec![]);
-            if shapes.contains("splash picture") || h.app.mod_info_splash().is_some() {
+            if shapes.contains("This mod has no splash picture.") == info_says_none
+                && h.app.mod_info_splash().is_none() == info_says_none
+            {
                 break;
             }
         }
