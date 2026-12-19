@@ -1867,8 +1867,23 @@ impl App {
             std::thread::spawn(move || {
                 let mut r = Renderer::new(mods);
                 r.dw303 = dw303;
-                let result =
-                    composed_samples_off_ui(&kits, &kit_names, &builtin).and_then(|samples| {
+                // kit de pack (sem mod local) exporta o pack que
+                // toca, do cache sample a sample, nunca o Standard
+                let builtin_set = builtin
+                    .clone()
+                    .unwrap_or_else(rbm::standard::builtin_samples);
+                let pack: [Option<crate::drum_kit_pack::PackKit>; 2] = std::array::from_fn(|m| {
+                    if kit_names[m] != STANDARD
+                        && kits[m] == Kit::Standard
+                        && let Some(Ok(p)) =
+                            crate::drum_kit_pack::fetch_pack(&kit_names[m], m, &builtin_set)
+                    {
+                        return Some(p);
+                    }
+                    None
+                });
+                let result = composed_samples_off_ui(&kits, &kit_names, &builtin, &pack).and_then(
+                    |samples| {
                         r.drum_samples = samples;
                         r.render_to_file(
                             &label,
@@ -1879,7 +1894,8 @@ impl App {
                             &out,
                         )
                         .map_err(|orb_cli::Fail(_, m)| m)
-                    });
+                    },
+                );
                 let _ = tx.send(result);
             });
             Job {
@@ -2375,6 +2391,7 @@ impl App {
         samples: Option<Arc<SampleSet>>,
         pack: [Option<crate::drum_kit_pack::PackAssignment>; 2],
     ) {
+        self.drum_pack_current = pack.clone();
         if let Err(e) = self.embed_drum_kits_with_packs(&kits, &pack, &names) {
             self.fail(e);
             self.panel.drum_kit = self.doc.kit_names.clone();
@@ -2648,11 +2665,13 @@ impl App {
                     .clone()
                     .unwrap_or_else(rbm::standard::builtin_samples);
                 let pack: [Option<crate::drum_kit_pack::PackKit>; 2] = std::array::from_fn(|m| {
-                    if allow_pack && worker_names[m] != STANDARD && resolved[m] == Kit::Standard {
-                        match crate::drum_kit_pack::fetch_pack(&worker_names[m], m, &builtin_set) {
-                            Some(Ok(samples)) => return Some(samples),
-                            Some(Err(_)) | None => {}
-                        }
+                    if allow_pack
+                        && worker_names[m] != STANDARD
+                        && resolved[m] == Kit::Standard
+                        && let Some(Ok(samples)) =
+                            crate::drum_kit_pack::fetch_pack(&worker_names[m], m, &builtin_set)
+                    {
+                        return Some(samples);
                     }
                     None
                 });
@@ -2858,6 +2877,35 @@ impl App {
         let treat = |samples: Option<Arc<SampleSet>>, machine: usize| {
             samples.map(|s| Self::treated_if_mod(&kits[machine], &s, &names[machine], machine))
         };
+        // máquina tocando kit de pack: compõe dos slots aplicados
+        // (export web e síncrono renderizam o que toca)
+        let pack_half = |machine: usize| -> Option<Arc<SampleSet>> {
+            if kits[machine] != Kit::Standard {
+                return None;
+            }
+            let assignment = self.drum_pack_current[machine].as_ref()?;
+            if assignment.name != names[machine] {
+                return None;
+            }
+            let builtin = self
+                .samples
+                .clone()
+                .unwrap_or_else(rbm::standard::builtin_samples);
+            crate::drum_kit_pack::assignment_samples(assignment, machine, &builtin)
+                .map(|s| crate::drum_kit_mastering::treated(&s, &names[machine], machine))
+        };
+        if pack_half(0).is_some() || pack_half(1).is_some() {
+            let half = |machine: usize| -> Result<Option<Arc<SampleSet>>, String> {
+                if let Some(p) = pack_half(machine) {
+                    return Ok(Some(p));
+                }
+                Ok(treat(self.kit_samples(&kits[machine])?, machine))
+            };
+            return match (half(0)?, half(1)?) {
+                (Some(a), Some(b)) => Ok(Some(Arc::new(SampleSet::composed(&a, &b)))),
+                (a, b) => Ok(a.or(b)),
+            };
+        }
         if kits[0] == kits[1] {
             let whole = self.kit_samples(&kits[0])?;
             return Ok(treat(treat(whole, 0), 1));

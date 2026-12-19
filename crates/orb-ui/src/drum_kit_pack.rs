@@ -41,6 +41,23 @@ pub struct PackAssignment {
     pub slots: Vec<(String, Vec<u8>)>,
 }
 
+/// Os samples de uma atribuição de pack já aplicada (slots crus):
+/// o export compõe daqui o kit que toca, sem rebaixar nada.
+pub fn assignment_samples(
+    assignment: &PackAssignment,
+    machine: usize,
+    builtin: &Arc<SampleSet>,
+) -> Option<Arc<SampleSet>> {
+    let mut samples = Vec::with_capacity(assignment.slots.len());
+    for (slot, bytes) in &assignment.slots {
+        samples.push((slot.clone(), Sample::from_aiff(bytes).ok()?));
+    }
+    if samples.is_empty() {
+        return None;
+    }
+    Some(composed(builtin, machine, samples))
+}
+
 fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
