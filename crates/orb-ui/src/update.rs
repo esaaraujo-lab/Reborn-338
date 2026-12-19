@@ -1094,8 +1094,14 @@ pub fn update_ui(ctx: &egui::Context, in_live_pa: bool) {
         Some("install") => {
             if let View::Ready(update, path, true) = &view {
                 if std::env::consts::OS == "macos" {
-                    // open the DMG; the app stays open for the drag
-                    match launch_installer(path) {
+                    // open the DMG; the app stays open for the drag.
+                    // Re-verify first, like launch_pending_installer:
+                    // the file waited in Downloads since the
+                    // download-time check, so a swapped/tampered
+                    // package is deleted and refused (State::Failed
+                    // below) instead of opened.
+                    match reverify_before_launch(update, path).and_then(|()| launch_installer(path))
+                    {
                         Ok(()) => dismiss(&update.version_name),
                         Err(msg) => {
                             if let Ok(mut g) = STATE.lock() {
