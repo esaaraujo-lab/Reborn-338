@@ -3253,7 +3253,17 @@ impl App {
         // plugin editor (the host owns updates there), never web.
         #[cfg(not(target_arch = "wasm32"))]
         if !self.is_plugin() {
-            crate::update::update_ui(&ctx);
+            crate::update::update_ui(&ctx, false);
+            // Install clicked in the update prompt: close through
+            // the unsaved-song prompt; once closing is allowed
+            // (here, or in close_if_allowed after Salvar/Descartar)
+            // the verified installer launches first.
+            if crate::update::install_close_pending() && self.request_close() {
+                // on error the prompt shows it and the app stays open
+                if crate::update::launch_pending_installer().is_ok() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+            }
         }
         #[cfg(target_arch = "wasm32")]
         self.web_download_ui(&ctx);

@@ -3685,6 +3685,14 @@ impl App {
     /// Closes the window after an answer that allowed it.
     pub fn close_if_allowed(&mut self, ctx: &Context) {
         if self.allow_close {
+            // a pending self-update install launches its verified
+            // installer before the window closes; if that fails the
+            // app stays open and the update prompt shows why
+            #[cfg(not(target_arch = "wasm32"))]
+            if crate::update::launch_pending_installer().is_err() {
+                self.allow_close = false;
+                return;
+            }
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
