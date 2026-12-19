@@ -3267,7 +3267,9 @@ pub fn migrate_state(state: &mut PluginState) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Doc, LiveSettings, LiveTarget, Mode, OrbParams};
+    use std::sync::Arc;
+
+    use super::{Doc, Kit, LiveSettings, LiveTarget, Mode, OrbParams};
 
     /// The sampler does not leak into a single that is not the sampler: its
     /// patterns and waves stay out of the Studio settings; the sampler
