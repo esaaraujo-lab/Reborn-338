@@ -44,7 +44,10 @@ fn open(app: &mut App) {
 fn export(app: &mut App, path: &Path) -> Vec<u8> {
     let ctx = egui::Context::default();
     app.export_to(path);
-    for _ in 0..2400 {
+    // the drum_kits.rs deadline: a full-song DW-303 render in a debug
+    // test binary on a CI runner passes 60 s (experimental flags,
+    // 2026-12-19); 2400 polls was 10x too short
+    for _ in 0..24000 {
         if !app.exporting() {
             break;
         }
