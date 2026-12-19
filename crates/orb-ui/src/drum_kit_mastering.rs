@@ -287,7 +287,14 @@ fn publish_from(kits: HashMap<String, KitTreatment>, from_index: bool) {
     s.generation += 1;
     s.kits = kits;
     s.error = None;
-    if from_index {
+    // só um índice com pack (v2) conta como pousado: cache v1 antigo
+    // não pode encerrar a espera pelo v2 e mandar a música para o
+    // .rbm mesmo com o pack na Cache API (revisor, 19/12)
+    if from_index
+        && s.kits
+            .values()
+            .any(|t| !t.pack[0].is_empty() || !t.pack[1].is_empty())
+    {
         s.pack_index_landed = true;
     }
 }

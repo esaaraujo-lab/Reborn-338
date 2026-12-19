@@ -246,6 +246,16 @@ pub async fn load_catalog_song(
     })
 }
 
+#[cfg(target_arch = "wasm32")]
+async fn sleep_ms(ms: i32) {
+    if let Some(w) = web_sys::window() {
+        let p = js_sys::Promise::new(&mut |res, _| {
+            let _ = w.set_timeout_with_callback_and_timeout_and_arguments_0(&res, ms);
+        });
+        let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+    }
+}
+
 /// One machine's kit by name: Standard, the sample pack from GitHub
 /// (sample by sample, cache first — no `.rbm` needed, Elton 18/12),
 /// or the catalog mod (cached on disk native, cache first) as the
@@ -265,12 +275,14 @@ pub async fn load_mod_kit(
     // pouco antes de concluir que não há pack, senão o pack em cache
     // não serve e a música cai para o .rbm/Standard (revisor, 18/12)
     orb_ui::drum_kit_mastering::ensure_index();
-    #[cfg(not(target_arch = "wasm32"))]
     if !orb_ui::drum_kit_mastering::has_pack(mod_name)
         && !orb_ui::drum_kit_mastering::pack_index_landed()
     {
         for _ in 0..30 {
+            #[cfg(not(target_arch = "wasm32"))]
             std::thread::sleep(std::time::Duration::from_millis(100));
+            #[cfg(target_arch = "wasm32")]
+            sleep_ms(100).await;
             if orb_ui::drum_kit_mastering::has_pack(mod_name)
                 || orb_ui::drum_kit_mastering::pack_index_landed()
             {
