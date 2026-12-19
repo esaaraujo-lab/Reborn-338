@@ -201,6 +201,23 @@ masterizada nunca trava a tela. Kit listado carrega de onde o catálogo
 o achou — pasta Mods implícita (layout do DMG no Mac), `ORB_MOD_DIR`,
 pasta configurada ou pasta de downloads — sem depender de download
 quando o mod já está no computador.
+**Pack de samples sem mod (18/12):** com o índice v2, cada slot do
+kit também aponta o sample AIFF extraído, publicado sample a sample
+no GitHub (`drum-kits/pack/<sha256>.aif`). Música cujo kit não está
+instalado baixa só os samples da máquina que precisa, confere
+tamanho/SHA-256 de cada um e guarda no cache
+(`~/.cache/reborn-338/drum-kits/pack/`) — baixou uma vez, fica na
+pasta e a próxima abertura é offline, sem baixar de novo e sem
+precisar do arquivo `.rbm`. Vale em todas as versões: standalone/APK (seletor e abertura de
+música, cache em disco), web (Cache API do navegador, sample a
+sample, sem baixar o `.rbm` da coleção), Live PA (cache primeiro
+também para o mod de reserva: o já baixado carrega direto, download
+só se faltar) e VST (os AIFF crus do pack entram no estado do
+projeto, como os bytes do mod — reabre offline). A 707 já funciona
+assim: kits sample a sample do GitHub com cache (disco/Cache API),
+baixou uma vez, fica.
+Sem pack publicado ou com o download falhando, cai para o mod
+local/baixado e depois para o Standard com aviso, como antes.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.
