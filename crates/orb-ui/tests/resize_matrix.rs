@@ -259,6 +259,7 @@ impl Embed for LiveOut {
             song: None,
             kit: None,
             kits: [None, None],
+            kit_packs: [None, None],
             patterns: [
                 vec![0; 32 * 98],
                 vec![0; 32 * 98],

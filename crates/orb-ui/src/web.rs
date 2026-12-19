@@ -1742,6 +1742,9 @@ impl crate::app::App {
             names
                 .iter()
                 .filter(|n| n.as_str() != orb_cli::mods::STANDARD)
+                // kit com pack publicado não baixa o .rbm: abre já e
+                // o pack busca sample a sample (Cache API primeiro)
+                .filter(|n| !crate::drum_kit_mastering::has_pack(n))
                 .find_map(|n| {
                     self.resolve_mod_file(n)
                         .ok()

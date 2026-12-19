@@ -26,6 +26,7 @@ impl Embed for Fake {
             song: None,
             kit: None,
             kits: [None, None],
+            kit_packs: [None, None],
             // 32 patterns of 98 bytes (the 303s) or 194 (the drum machines), all zero
             patterns: [
                 vec![0; 32 * 98],
