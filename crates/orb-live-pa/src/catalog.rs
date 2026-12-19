@@ -283,26 +283,22 @@ pub async fn load_mod_kit(
     // o mesmo cache do app principal: pack baixado num lado serve no
     // outro, inclusive offline (revisor, 18/12)
     #[cfg(not(target_arch = "wasm32"))]
-    match orb_ui::drum_kit_pack::fetch_pack(mod_name, machine, builtin) {
-        Some(Ok(pack)) => {
-            return (
-                orb_ui::drum_kit_mastering::treated(&pack.samples, mod_name, machine),
-                None,
-            );
-        }
-        Some(Err(_)) | None => {}
+    if let Some(Ok(pack)) = orb_ui::drum_kit_pack::fetch_pack(mod_name, machine, builtin) {
+        return (
+            orb_ui::drum_kit_mastering::treated(&pack.samples, mod_name, machine),
+            None,
+        );
     }
     #[cfg(target_arch = "wasm32")]
     {
         let _ = cache_dir;
-        match orb_ui::drum_kit_pack::fetch_pack_web(mod_name, machine, builtin).await {
-            Some(Ok(pack)) => {
-                return (
-                    orb_ui::drum_kit_mastering::treated(&pack.samples, mod_name, machine),
-                    None,
-                );
-            }
-            Some(Err(_)) | None => {}
+        if let Some(Ok(pack)) =
+            orb_ui::drum_kit_pack::fetch_pack_web(mod_name, machine, builtin).await
+        {
+            return (
+                orb_ui::drum_kit_mastering::treated(&pack.samples, mod_name, machine),
+                None,
+            );
         }
     }
     // kit só-808 na 909 (pack publicado, máquina vazia): Standard

@@ -371,9 +371,10 @@ mod web {
 
     const CACHE_NAME: &str = "reborn-drum-kit-pack";
 
+    type PackResults = HashMap<u64, [Option<Result<PackKit, String>>; 2]>;
+
     thread_local! {
-        static RESULTS: RefCell<HashMap<u64, [Option<Result<PackKit, String>>; 2]>> =
-            RefCell::new(HashMap::new());
+        static RESULTS: RefCell<PackResults> = RefCell::new(HashMap::new());
     }
 
     fn js_text(e: JsValue) -> String {
