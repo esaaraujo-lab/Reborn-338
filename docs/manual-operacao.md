@@ -101,7 +101,10 @@ plataforma — DMG universal no Mac, setup.exe universal no Windows
 AppImages, roda o da máquina) — para a pasta Downloads, com barra de
 progresso (MB/total) e Cancelar, retry na mesma URL e conferência de
 SHA-256 + tamanho do manifest antes de qualquer instalação: hash errado
-apaga o arquivo e avisa. Manifest sem `sha256` nunca lança instalador
+apaga o arquivo e avisa; se o servidor enviar mais bytes que o tamanho
+do manifest, o download aborta e apaga o parcial. Na hora de instalar,
+o arquivo em Downloads é reconferido (tamanho + SHA-256): se mudou
+desde o download, é apagado e nada é lançado. Manifest sem `sha256` nunca lança instalador
 sozinho: o aviso explica e oferece abrir o download no navegador.
 Baixado e conferido, instalar é outro clique: Windows roda o setup e
 fecha o app, Linux dá chmod +x, roda o .sh (extrai e já abre a versão

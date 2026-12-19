@@ -348,11 +348,15 @@ fn verify(
 }
 
 /// Streams `reader` to `part`, updating progress and hashing as it
-/// goes. Cancel is checked per chunk. Returns (bytes, sha256).
+/// goes. Cancel is checked per chunk. When the manifest declares a
+/// `size`, receiving more than that aborts before the excess chunk
+/// is written (a server streaming past the manifest size is never
+/// trusted to fill the disk). Returns (bytes, sha256).
 fn stream_to_file(
     mut reader: impl Read,
     part: &Path,
     prog: &Progress,
+    max: Option<u64>,
 ) -> Result<(u64, String), StreamError> {
     let mut file = std::fs::File::create(part)
         .map_err(|e| StreamError::Io(format!("{}: {e}", part.display())))?;
@@ -369,6 +373,16 @@ fn stream_to_file(
         if n == 0 {
             break;
         }
+        if let Some(limit) = max
+            && got + n as u64 > limit
+        {
+            return Err(StreamError::TooLarge(format!(
+                "o servidor enviou mais que os {limit} bytes do manifest; \
+                 o download foi abortado e o arquivo parcial apagado / \
+                 the server sent more than the manifest's {limit} bytes; \
+                 the download was aborted and the partial file deleted"
+            )));
+        }
         file.write_all(&buf[..n])
             .map_err(|e| StreamError::Io(format!("{}: {e}", part.display())))?;
         hasher.update(&buf[..n]);
@@ -381,6 +395,9 @@ fn stream_to_file(
 
 enum StreamError {
     Cancelled,
+    /// More bytes arrived than the manifest size: an integrity
+    /// failure like a hash mismatch, so it never retries.
+    TooLarge(String),
     Io(String),
 }
 
@@ -471,7 +488,7 @@ fn download_package(
             {
                 prog.total.store(t, Ordering::Relaxed);
             }
-            match stream_to_file(reader, &part, prog) {
+            match stream_to_file(reader, &part, prog, update.size) {
                 Ok((got, got_sha)) => {
                     match verify(update.sha256.as_deref(), update.size, got, &got_sha) {
                         Ok(verified) => {
@@ -499,6 +516,10 @@ fn download_package(
                 Err(StreamError::Cancelled) => {
                     let _ = std::fs::remove_file(&part);
                     return DownloadOutcome::Cancelled;
+                }
+                Err(StreamError::TooLarge(msg)) => {
+                    let _ = std::fs::remove_file(&part);
+                    return DownloadOutcome::Failed(msg);
                 }
                 Err(StreamError::Io(e)) => last = format!("{url}: {e}"),
             }
@@ -670,6 +691,31 @@ pub fn install_close_pending() -> bool {
         .unwrap_or(false)
 }
 
+/// Re-checks the downloaded package on disk right before launch:
+/// it sat in Downloads since the download-time verification, so
+/// its size and SHA-256 must still match the manifest. A mismatch
+/// deletes the file and refuses; no manifest hash refuses too
+/// (the file stays for a manual install, never auto-launched).
+fn reverify_before_launch(update: &Update, path: &Path) -> Result<(), String> {
+    let Some(want) = update.sha256.as_deref() else {
+        return Err(
+            "o manifest não traz SHA-256; o instalador não será lançado \
+             automaticamente / the manifest carries no SHA-256; the \
+             installer will not be launched automatically"
+                .to_string(),
+        );
+    };
+    let len = std::fs::metadata(path)
+        .map(|m| m.len())
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    let got_sha = hash_file(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if let Err(msg) = verify(Some(want), update.size, len, &got_sha) {
+        let _ = std::fs::remove_file(path);
+        return Err(msg);
+    }
+    Ok(())
+}
+
 /// Launches the pending installer (Windows setup.exe, Linux
 /// universal .sh). Called by the close flow once closing is
 /// allowed; on failure the prompt shows the error and the app
@@ -684,7 +730,9 @@ pub fn launch_pending_installer() -> Result<(), String> {
             _ => return Ok(()),
         }
     };
-    match launch_installer(&path) {
+    // The file waited in Downloads since it was verified; check
+    // it again so a swapped/tampered package never launches.
+    match reverify_before_launch(&update, &path).and_then(|()| launch_installer(&path)) {
         Ok(()) => {
             dismiss(&update.version_name);
             Ok(())
@@ -1453,6 +1501,86 @@ mod tests {
             DownloadOutcome::Cancelled => panic!("cancelled"),
         }
         assert_eq!(prog.fraction(), Some(1.0));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn stream_aborts_past_manifest_size_without_retry() {
+        let dir = temp_dir("toolarge");
+        // manifest says 3 bytes, the server streams 10: abort,
+        // delete the partial, never retry the same URL
+        let update = test_update(
+            "https://example.invalid/pkg.sh",
+            Some(sha256_hex(b"abc")),
+            Some(3),
+        );
+        let calls = AtomicU64::new(0);
+        let open = |_: &str| -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
+            calls.fetch_add(1, Ordering::Relaxed);
+            Ok((Box::new(Cursor::new(b"abcdefghij".to_vec())), Some(10)))
+        };
+        match download_package(&update, &dir, &Progress::default(), &open) {
+            DownloadOutcome::Failed(msg) => assert!(msg.contains("3"), "{msg}"),
+            _ => panic!("expected Failed"),
+        }
+        assert_eq!(calls.load(Ordering::Relaxed), 1, "oversize never retries");
+        assert!(!dir.join("pkg.sh").exists());
+        assert!(!dir.join("pkg.sh.part").exists());
+        // exactly the manifest size still streams fine
+        let part = dir.join("exact.part");
+        let (got, _) = stream_to_file(
+            Cursor::new(b"abc".to_vec()),
+            &part,
+            &Progress::default(),
+            Some(3),
+        )
+        .ok()
+        .expect("exact size streams");
+        assert_eq!(got, 3);
+        // and one byte past the cap aborts before writing the excess
+        let part = dir.join("over.part");
+        assert!(matches!(
+            stream_to_file(
+                Cursor::new(b"abcd".to_vec()),
+                &part,
+                &Progress::default(),
+                Some(3),
+            ),
+            Err(StreamError::TooLarge(_))
+        ));
+        assert!(std::fs::metadata(&part).unwrap().len() <= 3);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn launch_reverify_refuses_tampered_package() {
+        let dir = temp_dir("reverify");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("pkg.sh");
+        let update = test_update(
+            "https://example.invalid/pkg.sh",
+            Some(sha256_hex(b"abc")),
+            Some(3),
+        );
+        // untouched package: re-verification passes, file stays
+        std::fs::write(&path, b"abc").unwrap();
+        assert!(reverify_before_launch(&update, &path).is_ok());
+        assert!(path.exists());
+        // same size, different bytes (swapped in Downloads):
+        // refused and deleted, never launched
+        std::fs::write(&path, b"xyz").unwrap();
+        let err = reverify_before_launch(&update, &path).unwrap_err();
+        assert!(err.contains("SHA-256"), "{err}");
+        assert!(!path.exists(), "tampered package is deleted");
+        // size drift is refused and deleted too
+        std::fs::write(&path, b"abcd").unwrap();
+        assert!(reverify_before_launch(&update, &path).is_err());
+        assert!(!path.exists());
+        // no manifest hash: refused, file kept for manual install
+        let no_hash = test_update("https://example.invalid/pkg.sh", None, None);
+        std::fs::write(&path, b"abc").unwrap();
+        assert!(reverify_before_launch(&no_hash, &path).is_err());
+        assert!(path.exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
