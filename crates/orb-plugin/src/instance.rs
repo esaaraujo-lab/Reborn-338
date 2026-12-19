@@ -1729,9 +1729,13 @@ fn engine_song_of(
     instance: Option<crate::single::Single>,
     song: &Option<Vec<u8>>,
 ) -> Option<Vec<u8>> {
-    let (Some(kind), Some(instance), Some(bytes)) = (kind, instance, song.as_ref()) else {
+    let (Some(kind), Some(bytes)) = (kind, song.as_ref()) else {
         return song.clone();
     };
+    // no pick yet (a fresh single, an old state, the env song): the
+    // kind's first fixed instance, the same default the engine motor
+    // and the focus row use — never the whole song
+    let instance = instance.unwrap_or(crate::single::Single::Fixed(0));
     let Ok(parsed) = rbs::Song::parse(bytes) else {
         return song.clone();
     };
@@ -2125,6 +2129,15 @@ impl OrbParams {
         {
             let mut m = params.main();
             m.kind = Some(kind);
+            // a fresh single's template is only its own machine (Elton
+            // 2026-12-18): without this the document was born with every
+            // machine's template patterns and the panel's Play before any
+            // load/New sounded them all; File > New already filtered
+            m.doc.patterns = crate::single::filter_template(
+                std::mem::take(&mut m.doc.patterns),
+                Some(kind),
+                None,
+            );
             // a fresh single is an instrument: notes play it at once, on
             // whatever channel the track sends (omni). A restored state
             // replaces both choices exactly as saved.

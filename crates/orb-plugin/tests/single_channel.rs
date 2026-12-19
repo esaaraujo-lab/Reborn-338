@@ -129,3 +129,41 @@ fn new_song_template_is_filtered_to_the_808() {
         );
     }
 }
+
+/// A fresh single (just inserted, no song loaded, no File > New): its
+/// template is already only its own machine, so the panel's Play sounds
+/// that machine alone — the same audio as after File > New (Elton
+/// 2026-12-18: opening the 303 and pressing play played every machine
+/// until a song was loaded).
+#[test]
+fn a_fresh_single_plays_only_its_own_machine() {
+    for (kind, row) in [(Kind::Tb303, 0), (Kind::Tr808, 2), (Kind::Tr909, 3)] {
+        let p = OrbParams::new_single(kind);
+        let patterns = p.patterns();
+        assert!(
+            patterns[row].iter().any(|b| *b != 0),
+            "{kind:?}: its template row is kept"
+        );
+        for (r, pattern) in patterns.iter().enumerate() {
+            if r != row {
+                assert!(
+                    pattern.iter().all(|b| *b == 0),
+                    "{kind:?}: row {r} template emptied at birth"
+                );
+            }
+        }
+        // the panel's Play, fresh vs after File > New: identical audio
+        let render = |p: &OrbParams| {
+            let mut core = activate(p, 44_100);
+            let t = HostTransport::default();
+            call(p, &mut core, 4096, &t, &[]);
+            p.set_preview(true);
+            call(p, &mut core, 88_200, &t, &[])
+        };
+        let fresh = render(&p);
+        assert!(peak(&fresh) > 0.01, "{kind:?}: the fresh single sounds");
+        let q = OrbParams::new_single(kind);
+        q.new_song().unwrap();
+        assert_eq!(fresh, render(&q), "{kind:?}: fresh play = New play");
+    }
+}
