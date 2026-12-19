@@ -263,6 +263,7 @@ mod io {
 
     use midir::{MidiInput, MidiInputConnection, MidiOutput, MidiOutputConnection};
     use orb_player::live::{BcdLeds, SourceRole};
+    use orb_player::midi_io::unique_port_labels;
 
     /// One raw message with its source port name and time.
     pub struct MidiEvent {
@@ -339,11 +340,16 @@ mod io {
             // inputs
             match MidiInput::new("Live PA in") {
                 Ok(probe) => {
-                    let ports = probe.ports();
-                    let names: Vec<String> = ports
-                        .iter()
-                        .filter_map(|p| probe.port_name(p).ok())
+                    let ports: Vec<_> = probe
+                        .ports()
+                        .into_iter()
+                        .filter_map(|p| probe.port_name(&p).ok().map(|name| (p, name)))
                         .collect();
+                    // Windows gives several ports of one controller the
+                    // same name: unique labels keep every port open
+                    // instead of reopening only the first by name.
+                    let raw: Vec<String> = ports.iter().map(|(_, name)| name.clone()).collect();
+                    let names = unique_port_labels(&raw);
                     self.inputs.retain(|(name, _)| {
                         let keep = names.contains(name);
                         if !keep {
@@ -351,10 +357,8 @@ mod io {
                         }
                         keep
                     });
-                    for port in &ports {
-                        let Ok(name) = probe.port_name(port) else {
-                            continue;
-                        };
+                    for ((port, _raw), name) in ports.iter().zip(&names) {
+                        let name = name.clone();
                         if self.inputs.iter().any(|(n, _)| *n == name) {
                             continue;
                         }
@@ -390,16 +394,16 @@ mod io {
             }
             // outputs (BCD LEDs only)
             if let Ok(probe) = MidiOutput::new("Live PA out") {
-                let ports = probe.ports();
-                let names: Vec<String> = ports
-                    .iter()
-                    .filter_map(|p| probe.port_name(p).ok())
+                let ports: Vec<_> = probe
+                    .ports()
+                    .into_iter()
+                    .filter_map(|p| probe.port_name(&p).ok().map(|name| (p, name)))
                     .collect();
+                let raw: Vec<String> = ports.iter().map(|(_, name)| name.clone()).collect();
+                let names = unique_port_labels(&raw);
                 self.outputs.retain(|(name, _)| names.contains(name));
-                for port in &ports {
-                    let Ok(name) = probe.port_name(port) else {
-                        continue;
-                    };
+                for ((port, raw_name), name) in ports.iter().zip(&names) {
+                    let name = name.clone();
                     if self.outputs.iter().any(|(n, _)| *n == name) {
                         continue;
                     }
@@ -408,7 +412,7 @@ mod io {
                     };
                     match output.connect(port, "live-pa") {
                         Ok(mut conn) => {
-                            if SourceRole::detect(&name).is_bcd() {
+                            if SourceRole::detect(raw_name).is_bcd() {
                                 // BCD connect: jog accel on, data request
                                 let _ = conn.send(&[0xB0, 99, 127]);
                                 let _ = conn.send(&[0xB0, 100, 127]);

@@ -18,7 +18,7 @@ use orb_player::live::{
     LiveRig, SourceConfig, SourceRole, compute_leds,
 };
 use orb_player::midi::ClockMaster;
-use orb_player::midi_io::{MidiInputPort, MidiOutputPort};
+use orb_player::midi_io::{MidiInputPort, MidiOutputPort, MidiPortInfo, VIRTUAL_PORTS_SUPPORTED};
 use orb_player::{Command, Snapshot};
 
 use crate::model::Panel;
@@ -26,6 +26,60 @@ use crate::settings::MidiSettings;
 
 pub const VIRTUAL_IN: &str = "Reborn 338 Virtual In";
 pub const VIRTUAL_OUT: &str = "Reborn 338 Virtual Out";
+
+/// One input the rescan wants open: a real enumerated port, or the virtual
+/// port (macOS/Linux only).
+enum WantedInput {
+    Real(MidiPortInfo),
+    Virtual,
+}
+
+impl WantedInput {
+    fn label(&self) -> &str {
+        match self {
+            WantedInput::Real(info) => &info.label,
+            WantedInput::Virtual => VIRTUAL_IN,
+        }
+    }
+}
+
+/// Which inputs to open. On Windows (no virtual ports) a chosen port that
+/// is absent — renamed by the OS, unplugged, or a name saved on the Mac —
+/// falls back to **all real ports**, so the plugged-in controller opens and
+/// is recognized instead of the old impossible virtual fallback that
+/// demanded a third-party MIDI driver. Where virtual ports exist
+/// (macOS/Linux) an explicit "only this port" choice stays explicit: absent
+/// means the virtual port, not every real source. With no choice, all real
+/// ports open; with no real ports, the virtual port where supported, else
+/// the runtime waits and the rescan picks the controller up when it appears.
+/// A chosen label matches exactly one port; a legacy raw name with no exact
+/// label match opens its first occurrence only.
+fn wanted_inputs(
+    chosen: Option<&str>,
+    listed: &[MidiPortInfo],
+    virtual_supported: bool,
+) -> Vec<WantedInput> {
+    if let Some(wanted) = chosen {
+        if let Some(info) = listed.iter().find(|info| info.label == wanted) {
+            return vec![WantedInput::Real(info.clone())];
+        }
+        if let Some(info) = listed.iter().find(|info| info.name == wanted) {
+            return vec![WantedInput::Real(info.clone())];
+        }
+        if virtual_supported {
+            return vec![WantedInput::Virtual];
+        }
+        // Windows: fall through to all real ports.
+    }
+    if listed.is_empty() {
+        return if virtual_supported {
+            vec![WantedInput::Virtual]
+        } else {
+            Vec::new()
+        };
+    }
+    listed.iter().cloned().map(WantedInput::Real).collect()
+}
 
 /// What one runtime tick produced for the App.
 #[derive(Default)]
@@ -42,7 +96,9 @@ pub struct MidiTick {
 pub struct MidiRuntime {
     inputs: Vec<(String, MidiInputPort)>,
     chosen_input: Option<String>,
+    chosen_output: Option<String>,
     output: Option<MidiOutputPort>,
+    output_label: Option<String>,
     led_outputs: Vec<(String, MidiOutputPort)>,
     leds: BcdLeds,
     pub rig: LiveRig,
@@ -81,7 +137,9 @@ impl Default for MidiRuntime {
         Self {
             inputs: Vec::new(),
             chosen_input: None,
+            chosen_output: None,
             output: None,
+            output_label: None,
             led_outputs: Vec::new(),
             leds: BcdLeds::default(),
             rig: LiveRig::new(1),
@@ -157,30 +215,30 @@ impl MidiRuntime {
             return false;
         }
         self.last_rescan = Some(Instant::now());
-        let listed = MidiInputPort::list();
-        let wanted: Vec<String> = match &self.chosen_input {
-            Some(name) if listed.contains(name) => vec![name.clone()],
-            Some(_) => vec![VIRTUAL_IN.to_string()],
-            None if listed.is_empty() => vec![VIRTUAL_IN.to_string()],
-            None => listed,
-        };
+        let listed = MidiInputPort::list_info();
+        let wanted = wanted_inputs(
+            self.chosen_input.as_deref(),
+            &listed,
+            VIRTUAL_PORTS_SUPPORTED,
+        );
+        let wanted_labels: Vec<&str> = wanted.iter().map(|w| w.label()).collect();
         let mut i = 0;
         while i < self.inputs.len() {
-            if wanted.contains(&self.inputs[i].0) {
+            if wanted_labels.contains(&self.inputs[i].0.as_str()) {
                 i += 1;
             } else {
                 let (name, _) = self.inputs.remove(i);
                 effects.extend(self.rig.source_removed(&name));
             }
         }
-        for name in wanted {
+        for want in wanted {
+            let name = want.label().to_string();
             if self.inputs.iter().any(|(n, _)| n == &name) {
                 continue;
             }
-            let opened = if name == VIRTUAL_IN {
-                MidiInputPort::open(None, VIRTUAL_IN)
-            } else {
-                MidiInputPort::open(Some(&name), VIRTUAL_IN)
+            let opened = match want {
+                WantedInput::Virtual => MidiInputPort::open(None, VIRTUAL_IN),
+                WantedInput::Real(info) => MidiInputPort::open_index(info.index, VIRTUAL_IN),
             };
             match opened {
                 Ok(port) => self.inputs.push((name, port)),
@@ -191,17 +249,18 @@ impl MidiRuntime {
     }
 
     fn rescan_led_outputs(&mut self) {
-        let listed = MidiOutputPort::list();
-        let wanted: Vec<String> = listed
+        let wanted: Vec<MidiPortInfo> = MidiOutputPort::list_info()
             .into_iter()
-            .filter(|n| SourceRole::detect(n).is_bcd())
+            .filter(|info| SourceRole::detect(&info.name).is_bcd())
             .collect();
-        self.led_outputs.retain(|(n, _)| wanted.contains(n));
-        for name in wanted {
+        self.led_outputs
+            .retain(|(n, _)| wanted.iter().any(|info| &info.label == n));
+        for info in wanted {
+            let name = info.label.clone();
             if self.led_outputs.iter().any(|(n, _)| n == &name) {
                 continue;
             }
-            match MidiOutputPort::open(Some(&name), VIRTUAL_OUT) {
+            match MidiOutputPort::open_index(info.index, VIRTUAL_OUT) {
                 Ok(mut port) => {
                     let _ = port.send(&[0xB0, 99, 127]);
                     let _ = port.send(&[0xB0, 100, 127]);
@@ -211,6 +270,56 @@ impl MidiRuntime {
                 Err(e) => self.report(format!("Saída MIDI {name}: {e}")),
             }
         }
+    }
+
+    /// Open the clock-master output: the chosen real port, or the virtual
+    /// output where supported. On Windows with no choice it waits — never
+    /// a third-party loopback demand. Retried on each rescan, so a chosen
+    /// output that appears later opens without touching the settings.
+    fn try_open_clock_output(&mut self) {
+        if !self.send_clock || self.output.is_some() {
+            return;
+        }
+        let opened = match &self.chosen_output {
+            Some(wanted) => {
+                let Some(info) = MidiOutputPort::list_info()
+                    .into_iter()
+                    .find(|info| &info.label == wanted)
+                    .or_else(|| {
+                        MidiOutputPort::list_info()
+                            .into_iter()
+                            .find(|info| &info.name == wanted)
+                    })
+                else {
+                    return; // Absent for now: the rescan retries.
+                };
+                MidiOutputPort::open_index(info.index, VIRTUAL_OUT)
+                    .map(|port| (port, Some(info.label)))
+            }
+            None if VIRTUAL_PORTS_SUPPORTED => {
+                MidiOutputPort::open(None, VIRTUAL_OUT).map(|port| (port, None))
+            }
+            None => return,
+        };
+        match opened {
+            Ok((port, label)) => {
+                self.output = Some(port);
+                self.output_label = label;
+            }
+            Err(e) => self.report(format!("Saída MIDI: {e}")),
+        }
+    }
+
+    /// Drop a clock output whose port disappeared, then retry opening.
+    fn rescan_clock_output(&mut self) {
+        if let Some(label) = &self.output_label
+            && !MidiOutputPort::list().contains(label)
+        {
+            self.output = None;
+            self.output_label = None;
+            self.master.reset();
+        }
+        self.try_open_clock_output();
     }
 
     pub fn configure(&mut self, s: &MidiSettings) {
@@ -226,16 +335,13 @@ impl MidiRuntime {
         }
         self.rig.set_clock_enabled(s.sync_to_clock);
         self.send_clock = s.send_clock;
-        match (s.send_clock, self.output.is_some()) {
-            (true, false) => match MidiOutputPort::open(s.output_port.as_deref(), VIRTUAL_OUT) {
-                Ok(p) => self.output = Some(p),
-                Err(e) => self.report(format!("Saída MIDI: {e}")),
-            },
-            (false, true) => {
-                self.output = None;
-                self.master.reset();
-            }
-            _ => {}
+        self.chosen_output = s.output_port.clone();
+        if !s.send_clock {
+            self.output = None;
+            self.output_label = None;
+            self.master.reset();
+        } else if self.output.is_none() {
+            self.try_open_clock_output();
         }
         self.input_offset_us = s.input_offset_us;
         self.output_delay_us = s.output_delay_us;
@@ -540,6 +646,9 @@ impl MidiRuntime {
         let ctx = self.context(panel, snap);
         let mut effects = Vec::new();
         let rescanned = self.rescan_inputs(&mut effects);
+        if rescanned {
+            self.rescan_clock_output();
+        }
         let mut packets: Vec<(String, u64, Vec<u8>)> = Vec::new();
         for (name, input) in &self.inputs {
             let mut drained = Vec::new();
@@ -845,5 +954,46 @@ mod tests {
                 value: 10
             }
         ));
+    }
+    fn info(index: usize, name: &str, label: &str) -> MidiPortInfo {
+        MidiPortInfo {
+            index,
+            name: name.to_string(),
+            label: label.to_string(),
+        }
+    }
+
+    #[test]
+    fn windows_missing_chosen_port_opens_real_controller_not_virtual() {
+        let listed = vec![info(0, "BCD3000", "BCD3000")];
+        let wanted = wanted_inputs(Some("Nome salvo no Mac"), &listed, false);
+        assert_eq!(wanted.len(), 1);
+        assert_eq!(wanted[0].label(), "BCD3000");
+    }
+
+    #[test]
+    fn windows_without_ports_waits_instead_of_demanding_third_party_midi() {
+        assert!(wanted_inputs(None, &[], false).is_empty());
+        assert!(wanted_inputs(Some("BCD3000"), &[], false).is_empty());
+        let wanted = wanted_inputs(None, &[], true);
+        assert_eq!(wanted[0].label(), VIRTUAL_IN);
+    }
+
+    #[test]
+    fn duplicate_named_ports_all_open() {
+        let listed = vec![
+            info(0, "USB Audio Device", "USB Audio Device"),
+            info(1, "USB Audio Device", "USB Audio Device (2)"),
+        ];
+        assert_eq!(wanted_inputs(None, &listed, false).len(), 2);
+        // "Only this one" isolates even the first duplicate (its label is
+        // the raw name); a legacy raw name opens the first occurrence only.
+        assert_eq!(
+            wanted_inputs(Some("USB Audio Device"), &listed, false).len(),
+            1
+        );
+        let one = wanted_inputs(Some("USB Audio Device (2)"), &listed, false);
+        assert_eq!(one.len(), 1);
+        assert_eq!(one[0].label(), "USB Audio Device (2)");
     }
 }
