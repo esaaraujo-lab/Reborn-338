@@ -2299,7 +2299,7 @@ impl eframe::App for LiveApp {
         #[cfg(not(target_arch = "wasm32"))]
         self.generator_window(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
-        orb_ui::update::update_ui(&ctx);
+        orb_ui::update::update_ui(&ctx, true);
         self.open_collection_dialog(&ctx, InstanceId::A);
         self.open_collection_dialog(&ctx, InstanceId::B);
         // Linux screenshot hook for the test evidence.
