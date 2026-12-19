@@ -1824,6 +1824,40 @@ impl App {
             self.fail("Uma exportação ainda está em andamento.");
             return;
         }
+        // export nunca entrega Standard calado no lugar do pack que
+        // toca/foi escolhido: pendente ou falho nomeia o kit e para
+        // (revisor, 19/12)
+        #[cfg(target_arch = "wasm32")]
+        if let Some(pending) = &self.drum_pack_pending {
+            let name = pending
+                .names
+                .iter()
+                .find(|n| *n != STANDARD)
+                .cloned()
+                .unwrap_or_else(|| STANDARD.to_string());
+            self.fail(format!(
+                "O pack de samples do kit {name} ainda está baixando; exporte quando ele pousar."
+            ));
+            return;
+        }
+        #[cfg(target_arch = "wasm32")]
+        for machine in 0..2 {
+            let name = &self.doc.kit_names[machine];
+            if name != STANDARD
+                && self.doc.kits[machine] == Kit::Standard
+                && crate::drum_kit_mastering::has_pack(name)
+                && !crate::drum_kit_mastering::pack_settled_empty(name, machine)
+                && self.drum_pack_current[machine]
+                    .as_ref()
+                    .is_none_or(|a| a.name != *name)
+            {
+                self.fail(format!(
+                    "O pack de samples do kit {name} não está carregado na {}; escolha o kit de novo antes de exportar.",
+                    ["808", "909"][machine]
+                ));
+                return;
+            }
+        }
         // the web exports FLAC only, whatever the name says (the user's decision of 2026-11-27)
         #[cfg(target_arch = "wasm32")]
         let _ = format;
@@ -1862,6 +1896,7 @@ impl App {
             // the export thread, never on the UI thread.
             let kits = self.doc.kits.clone();
             let kit_names = self.doc.kit_names.clone();
+            let pack_current = self.drum_pack_current.clone();
             let builtin = self.samples.clone();
             let (tx, rx) = std::sync::mpsc::channel();
             std::thread::spawn(move || {
@@ -1872,18 +1907,66 @@ impl App {
                 let builtin_set = builtin
                     .clone()
                     .unwrap_or_else(rbm::standard::builtin_samples);
-                let pack: [Option<crate::drum_kit_pack::PackKit>; 2] = std::array::from_fn(|m| {
-                    if kit_names[m] != STANDARD
-                        && kits[m] == Kit::Standard
-                        && let Some(Ok(p)) =
-                            crate::drum_kit_pack::fetch_pack(&kit_names[m], m, &builtin_set)
-                    {
-                        return Some(p);
-                    }
-                    None
-                });
-                let result = composed_samples_off_ui(&kits, &kit_names, &builtin, &pack).and_then(
-                    |samples| {
+                let pack_result: Result<[Option<crate::drum_kit_pack::PackKit>; 2], String> =
+                    (|| {
+                        let mut pack: [Option<crate::drum_kit_pack::PackKit>; 2] = [None, None];
+                        for m in 0..2 {
+                            if kit_names[m] == STANDARD || kits[m] != Kit::Standard {
+                                continue;
+                            }
+                            // o pack que já toca exporta como está, mesmo
+                            // offline/sem índice; falhar aqui nunca vira
+                            // Standard calado (revisor, 19/12)
+                            if let Some(assignment) = &pack_current[m]
+                                && assignment.name == kit_names[m]
+                            {
+                                let samples = crate::drum_kit_pack::assignment_samples(
+                                assignment,
+                                m,
+                                &builtin_set,
+                            )
+                            .ok_or_else(|| {
+                                format!(
+                                    "O pack de samples do kit {} não decodifica na {}; exportação cancelada.",
+                                    kit_names[m],
+                                    ["808", "909"][m]
+                                )
+                            })?;
+                                pack[m] = Some(crate::drum_kit_pack::PackKit {
+                                    samples,
+                                    slots: assignment.slots.clone(),
+                                });
+                                continue;
+                            }
+                            if crate::drum_kit_mastering::has_pack(&kit_names[m])
+                                && !crate::drum_kit_mastering::pack_settled_empty(&kit_names[m], m)
+                            {
+                                match crate::drum_kit_pack::fetch_pack(
+                                    &kit_names[m],
+                                    m,
+                                    &builtin_set,
+                                ) {
+                                    Some(Ok(p)) => pack[m] = Some(p),
+                                    Some(Err(e)) => {
+                                        return Err(format!(
+                                            "{e}; exportação cancelada para não entregar o kit Standard no lugar do pack."
+                                        ));
+                                    }
+                                    None => {
+                                        return Err(format!(
+                                            "O pack de samples do kit {} não está disponível na {}; exportação cancelada.",
+                                            kit_names[m],
+                                            ["808", "909"][m]
+                                        ));
+                                    }
+                                }
+                            }
+                        }
+                        Ok(pack)
+                    })();
+                let result = pack_result
+                    .and_then(|pack| composed_samples_off_ui(&kits, &kit_names, &builtin, &pack))
+                    .and_then(|samples| {
                         r.drum_samples = samples;
                         r.render_to_file(
                             &label,
@@ -1894,8 +1977,7 @@ impl App {
                             &out,
                         )
                         .map_err(|orb_cli::Fail(_, m)| m)
-                    },
-                );
+                    });
                 let _ = tx.send(result);
             });
             Job {
@@ -2362,6 +2444,14 @@ impl App {
         names: [String; 2],
         changed: Option<usize>,
     ) {
+        // escolha síncrona posterior vence um pack web ainda em voo:
+        // sem invalidar, o pack antigo pousava por cima dela
+        // (revisor, 19/12)
+        self.drum_kit_apply_token += 1;
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.drum_pack_pending = None;
+        }
         let samples = match self.composed_samples(&kits, &names) {
             Ok(s) => s,
             Err(e) => {
