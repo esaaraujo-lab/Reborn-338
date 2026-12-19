@@ -50,8 +50,8 @@ pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: exportar leva cada máquina com seu kit de mod (808 e 909 diferentes) e a masterização escolhida; controladora reconhecida direto no Windows e nos singles VST; single novo toca só a sua máquina.";
-pub const BUILD_NOTES_EN: &str = "In this version: export carries each machine with its own mod kit (different 808 and 909 kits) and the chosen mastering; controllers recognized directly on Windows and in the VST singles; a fresh single plays only its own machine.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: ao abrir, o app encontra a versão nova, baixa o pacote completo, confere e instala a atualização por um clique; controladora reconhecida direto no Windows, sem porta virtual.";
+pub const BUILD_NOTES_EN: &str = "In this version: on opening, the app finds the new version, downloads the complete package, verifies it and installs the update in one click; controllers recognized directly on Windows, no virtual port.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
