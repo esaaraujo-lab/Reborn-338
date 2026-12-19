@@ -386,9 +386,16 @@ impl WebExport {
     /// in the worklet and is not held up).
     const SLICE: std::time::Duration = std::time::Duration::from_millis(12);
 
-    fn start(mods: ModOpts, label: &str, song: &orb_engine::song::Song, dw303: bool) -> Result<Self, String> {
+    fn start(
+        mods: ModOpts,
+        label: &str,
+        song: &orb_engine::song::Song,
+        dw303: bool,
+        drum_samples: Option<std::sync::Arc<SampleSet>>,
+    ) -> Result<Self, String> {
         let mut r = Renderer::new(mods);
         r.dw303 = dw303;
+        r.drum_samples = drum_samples;
         let samples = r.samples(label, song).map_err(|orb_cli::Fail(_, m)| m)?;
         let mut engine = Box::new(orb_engine::frame::Engine::new(
             r.tables.clone(),
@@ -541,7 +548,6 @@ fn resolve_kit_off_ui(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-#[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
 fn kit_samples_off_ui(
     kit: &Kit,
     builtin: &Option<Arc<SampleSet>>,
@@ -560,7 +566,6 @@ fn kit_samples_off_ui(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-#[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
 fn composed_samples_off_ui(
     kits: &[Kit; 2],
     names: &[String; 2],
@@ -1704,8 +1709,9 @@ impl App {
     // ---- exporting ----------------------------------------------------------------------
 
     /// Starts the export of the loop to `path` (the format is its extension) on its own thread:
-    /// the song as saved is rendered by `orb render`'s code (`orb_cli::render`), so the file is
-    /// the one `orb render` writes for the saved song.
+    /// the song as saved is rendered by `orb render`'s code (`orb_cli::render`) with the drum
+    /// samples that play — each fixed machine's own kit, treated by voice (Elton, 18/12) —
+    /// where `orb render` on the saved file alone takes the single GLOB mod.
     pub fn export_to(&mut self, path: &Path) {
         self.export_to_format(path, None);
     }
@@ -1787,20 +1793,30 @@ impl App {
         let job = {
             let out = path.to_path_buf();
             let dw303 = self.panel.dw303;
+            // the export renders what plays: each machine's own kit,
+            // treated by voice, composed (Elton, 18/12: two different
+            // mod kits exported as the single GLOB mod). Composed on
+            // the export thread, never on the UI thread.
+            let kits = self.doc.kits.clone();
+            let kit_names = self.doc.kit_names.clone();
+            let builtin = self.samples.clone();
             let (tx, rx) = std::sync::mpsc::channel();
             std::thread::spawn(move || {
                 let mut r = Renderer::new(mods);
                 r.dw303 = dw303;
-                let result = r
-                    .render_to_file(
-                        &label,
-                        &song,
-                        DEFAULT_IDLE_BLOCKS,
-                        format,
-                        DEFAULT_QUALITY,
-                        &out,
-                    )
-                    .map_err(|orb_cli::Fail(_, m)| m);
+                let result =
+                    composed_samples_off_ui(&kits, &kit_names, &builtin).and_then(|samples| {
+                        r.drum_samples = samples;
+                        r.render_to_file(
+                            &label,
+                            &song,
+                            DEFAULT_IDLE_BLOCKS,
+                            format,
+                            DEFAULT_QUALITY,
+                            &out,
+                        )
+                        .map_err(|orb_cli::Fail(_, m)| m)
+                    });
                 let _ = tx.send(result);
             });
             Job {
@@ -1811,7 +1827,10 @@ impl App {
         // the web page has one thread: the export runs in slices, one per frame
         // (`poll_export`; task-170)
         #[cfg(target_arch = "wasm32")]
-        let job = match WebExport::start(mods, &label, &song, self.panel.dw303) {
+        let job = match self
+            .composed_samples(&self.doc.kits.clone(), &self.doc.kit_names.clone())
+            .and_then(|samples| WebExport::start(mods, &label, &song, self.panel.dw303, samples))
+        {
             Ok(web) => Job {
                 web,
                 target,

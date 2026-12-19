@@ -305,3 +305,69 @@ fn choosing_the_same_kit_again_retries() {
         .count();
     assert_eq!(n, 2);
 }
+
+/// Export renders what plays (Elton, 18/12): with a different mod kit
+/// on each machine, the exported file carries the 808 half of one kit
+/// and the 909 half of the other — not the single GLOB mod on both.
+/// `ORB_THIRDPARTY_MODS_DIR` plus `ORB_TEST_DRUM_KIT` /
+/// `ORB_TEST_DRUM_KIT2` name the two mods.
+#[test]
+fn export_carries_each_machines_own_kit() {
+    let Some(dir) = std::env::var_os("ORB_THIRDPARTY_MODS_DIR") else {
+        eprintln!("skipped: ORB_THIRDPARTY_MODS_DIR not set");
+        return;
+    };
+    let name_a = std::env::var("ORB_TEST_DRUM_KIT").unwrap_or_else(|_| "Anomaly 2.0".into());
+    let name_b = std::env::var("ORB_TEST_DRUM_KIT2").unwrap_or_else(|_| "AXIOM peace".into());
+    assert_ne!(name_a, name_b);
+    let mods_dir = PathBuf::from(dir);
+    let song = std::fs::read(root().join("tests/songs/shipped/A Taste of Haste.rbs")).unwrap();
+    let out_dir = tempfile::tempdir().unwrap();
+    let ctx = egui::Context::default();
+    let export = |kits: [&str; 2], file: &str| -> Vec<u8> {
+        let mut app = make_app();
+        app.settings.mods_dir = Some(mods_dir.clone());
+        open(&mut app, &song);
+        // a full mods folder scan under load outlasts `pump`
+        let pump_long = |app: &mut App| {
+            for _ in 0..12000 {
+                if !app.drum_kit_loading() {
+                    return;
+                }
+                app.pump_drum_kit_apply();
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            panic!("kit load never landed");
+        };
+        app.apply_drum_kit(0, kits[0]);
+        pump_long(&mut app);
+        app.apply_drum_kit(1, kits[1]);
+        pump_long(&mut app);
+        assert!(
+            app.doc
+                .kits
+                .iter()
+                .all(|k| matches!(k, orb_cli::mods::Kit::Mod(_))),
+            "kits did not load: {:?} status {:?}",
+            app.doc.kit_names,
+            app.status
+        );
+        let path = out_dir.path().join(file);
+        app.export_to(&path);
+        for _ in 0..24000 {
+            if !app.exporting() {
+                break;
+            }
+            app.poll_export(&ctx);
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert!(!app.exporting(), "export never landed: {:?}", app.status);
+        std::fs::read(&path).unwrap_or_else(|e| panic!("{file}: {e}, status {:?}", app.status))
+    };
+    let ab = export([&name_a, &name_b], "ab.wav");
+    let aa = export([&name_a, &name_a], "aa.wav");
+    let bb = export([&name_b, &name_b], "bb.wav");
+    assert_ne!(aa, bb, "the two kits render the same: pick other mods");
+    assert_ne!(ab, aa, "export used kit A on both machines");
+    assert_ne!(ab, bb, "export used kit B on both machines");
+}

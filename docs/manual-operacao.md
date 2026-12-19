@@ -168,7 +168,9 @@ slot (763 kits de 845 mods; 81 não jogáveis fora); o índice
 `drum-kits/index.json` do repositório de samples traz
 ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
 masterizado por voz (processado em memória; arquivo original intacto,
-303 fora). Índice novo chega sozinho; offline vale o cache e, sem
+303 fora). Exportar áudio renderiza o que toca: com um kit de mod
+na 808 e outro na 909, o arquivo leva a metade de cada kit,
+masterizada por voz — nunca um mod só nas duas máquinas. Índice novo chega sozinho; offline vale o cache e, sem
 cache nem rede, o índice embutido no programa (cópia do publicado) —
 o kit tratado toca desde a primeira abertura e falha de rede nunca
 vira banner de erro; a busca do índice novo repete em segundo plano

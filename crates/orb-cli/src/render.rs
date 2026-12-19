@@ -180,6 +180,11 @@ pub struct Renderer {
     /// The 303 engine of the render: DW-303 circuit (main, default) or
     /// ReBirth (corpus/compatibility, `orb render --rebirth-303`).
     pub dw303: bool,
+    /// The drum samples the caller already composed (the UI export: each
+    /// fixed machine's own kit, treated by voice, exactly as it plays —
+    /// Elton, 18/12: two different mod kits exported as one). When set,
+    /// the song's single GLOB mod is not resolved at all.
+    pub drum_samples: Option<Arc<SampleSet>>,
     mods: ModOpts,
     mod_sets: HashMap<PathBuf, Arc<SampleSet>>,
 }
@@ -189,6 +194,7 @@ impl Renderer {
         Renderer {
             tables: Arc::new(Tables::new()),
             dw303: true,
+            drum_samples: None,
             mods,
             mod_sets: HashMap::new(),
         }
@@ -249,6 +255,9 @@ impl Renderer {
     /// The drum samples `song` renders with: its mod's on top of the built-in kit, or the
     /// built-in kit, or none when no drum machine plays.
     pub fn samples(&mut self, label: &str, song: &Song) -> Result<Option<Arc<SampleSet>>, Fail> {
+        if let Some(samples) = &self.drum_samples {
+            return Ok(Some(samples.clone()));
+        }
         // The mod is resolved for every song, so that a missing one is an error even when no
         // drum machine plays (and then needs no key file: nothing of it is read).
         let kit = mods::resolve(&self.mods, label, &song.mod_name)?;
