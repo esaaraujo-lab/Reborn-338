@@ -3259,9 +3259,9 @@ impl App {
             // (here, or in close_if_allowed after Salvar/Descartar)
             // the verified installer launches first.
             if crate::update::install_close_pending() && self.request_close() {
-                match crate::update::launch_pending_installer() {
-                    Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-                    Err(_) => {} // the prompt shows the error; stay open
+                // on error the prompt shows it and the app stays open
+                if crate::update::launch_pending_installer().is_ok() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             }
         }

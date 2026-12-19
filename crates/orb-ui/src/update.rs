@@ -404,6 +404,9 @@ fn open_stream(url: &str) -> Result<(Box<dyn Read + Send>, Option<u64>), String>
     Ok((Box::new(body.into_reader()), total))
 }
 
+/// Opens a download URL as a stream plus its total size, when known.
+type PackageOpener<'a> = &'a dyn Fn(&str) -> Result<(Box<dyn Read + Send>, Option<u64>), String>;
+
 /// Downloads the complete package into `dir`: a file already there
 /// with the right hash is reused; otherwise each candidate URL
 /// (jsDelivr → raw for raw-GitHub URLs; a release asset URL is its
@@ -413,7 +416,7 @@ fn download_package(
     update: &Update,
     dir: &Path,
     prog: &Progress,
-    open: &dyn Fn(&str) -> Result<(Box<dyn Read + Send>, Option<u64>), String>,
+    open: PackageOpener<'_>,
 ) -> DownloadOutcome {
     let final_path = dir.join(package_file_name(&update.url));
     if let Some(want) = &update.sha256
