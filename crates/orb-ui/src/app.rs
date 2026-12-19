@@ -598,6 +598,9 @@ pub struct App {
     /// Web: pack de samples em voo (`menu::DrumPackPending`).
     #[cfg(target_arch = "wasm32")]
     pub(crate) drum_pack_pending: Option<crate::menu::DrumPackPending>,
+    /// O pack aplicado agora em cada máquina (nome + slots crus):
+    /// o export renderiza o kit que toca, não o Standard.
+    pub(crate) drum_pack_current: [Option<crate::drum_kit_pack::PackAssignment>; 2],
     /// Android: the Mods-folder scan running off the UI thread.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) mods_refresh: Option<crate::menu::ModsRefresh>,
@@ -816,6 +819,7 @@ impl App {
             drum_kit_apply_token: 0,
             #[cfg(target_arch = "wasm32")]
             drum_pack_pending: None,
+            drum_pack_current: [None, None],
             #[cfg(not(target_arch = "wasm32"))]
             mods_refresh: None,
             #[cfg(not(target_arch = "wasm32"))]
