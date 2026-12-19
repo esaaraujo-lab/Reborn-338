@@ -7,11 +7,12 @@
 
 mod common;
 
-use common::{PLAYING, activate, peak, root, with_song};
+use common::{PLAYING, activate, peak, root, song_bytes, with_song};
 use nice_plug::prelude::Params;
 use orb_player::midi::Message;
 use orb_plugin::core::{Core, HostEvent};
 use orb_plugin::instance::{ControllerChoice, OrbParams};
+use orb_plugin::single::{Kind, Single};
 
 fn ideal_choice() -> ControllerChoice {
     let json =
@@ -168,4 +169,36 @@ fn learn_overrides_the_map_on_the_same_channel_and_cc() {
     call(&p, &mut core, 512, &cc5(127));
     call(&p, &mut core, 8192, &[]);
     assert_eq!(cutoff(&core), 127, "map acts again after Learn clears");
+}
+
+#[test]
+fn the_map_works_in_a_single_on_the_controllers_own_channel() {
+    // A 303-2 single: the BCD map's CC 5 arrives on channel 1
+    // (index 0) and must reach the map as sent, not rewritten to
+    // the single's section channel, and "focused" is the 303-2.
+    let p = OrbParams::new_single(Kind::Tb303);
+    p.load_song_single(song_bytes("full_mix"), Single::Fixed(1))
+        .unwrap();
+    p.set_controller(Some(ideal_choice()));
+    let mut core = activate(&p, 44_100);
+    call(&p, &mut core, 4096, &[]);
+    // The single's engine builds only the 303-2: the 303-1 slot is
+    // a Silent placeholder with an empty live block.
+    assert!(
+        core.audio().last_snapshot().live[1].as_slice().is_empty(),
+        "no 303-1 motor in a 303-2 single"
+    );
+    let before_303_2 = core.audio().last_snapshot().live[2].as_slice()[3];
+    // Sweep across the software value (soft takeover), then top.
+    call(&p, &mut core, 512, &cc5(before_303_2));
+    call(&p, &mut core, 8192, &cc5(127));
+    assert_eq!(
+        core.audio().last_snapshot().live[2].as_slice()[3],
+        127,
+        "map knob drives the single's 303-2 cutoff"
+    );
+    assert!(
+        core.audio().last_snapshot().live[1].as_slice().is_empty(),
+        "303-1 slot stays silent"
+    );
 }
