@@ -48,14 +48,17 @@
       t.onclick = function () { show(os); };
       tabs.appendChild(t);
     });
-    // the detected architecture of each system, both when unsure
+    // the detected architecture of each system, both when unsure; a universal package
+    // (one file for both architectures) is always shown, never hidden as "the other arch"
     Array.prototype.forEach.call(panels.querySelectorAll(".os"), function (p) {
       var groups = p.querySelectorAll(".arch");
       if (!found.arch || found.os !== p.getAttribute("data-os")) return;
       var other = [];
       Array.prototype.forEach.call(groups, function (g) {
-        if (g.getAttribute("data-arch") !== found.arch) { g.hidden = true; other.push(g); }
+        var arch = g.getAttribute("data-arch");
+        if (arch !== "universal" && arch !== found.arch) { g.hidden = true; other.push(g); }
       });
+      if (!other.length) return;
       var more = el("p", "small");
       var b = el("button", "linklike", "Another processor?");
       b.type = "button";
