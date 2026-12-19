@@ -1,6 +1,6 @@
 {
- "versionCode": 29,
- "versionName": "2.0.24",
+ "versionCode": 30,
+ "versionName": "2.0.25",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Exportar abre em Downloads (visivel) e so anuncia sucesso com o arquivo gravado; janela de exportar inteira na tela em retrato. / Export opens in Downloads (visible) and only reports success with the file written; export window fully on screen in portrait."
+ "notes": "Exportar leva o kit de cada maquina: 808 de um mod e 909 de outro exportam cada um o seu, masterizado por voz. / Export carries each machine's own kit: an 808 kit from one mod and a 909 kit from another export as themselves, mastered by voice."
 }
