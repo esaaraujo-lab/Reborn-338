@@ -234,9 +234,11 @@ def button(tag, a, text):
 
 
 def panels(tag, items):
-    """One panel per system, in an arch group each, a button for every package the release
-    carries (the rolling release has plain archives, not installers; a system without any
-    package has no panel)."""
+    """One panel per system, a button for every package the release carries. A universal
+    package (one file for both architectures) gets a single group, never one button per
+    architecture pointing at the same file; per-arch packages keep their arch groups (the
+    rolling release has plain archives, not installers; a system without any package has
+    no panel)."""
     by = {a["id"]: a for a in items}
     h = []
     for os_, title, archs, arch_label in (
@@ -244,28 +246,33 @@ def panels(tag, items):
             ("windows", "Windows", ("x64", "arm64"), ARCH_LABEL),
             ("linux", "Linux", ("x64", "arm64"), ARCH_LABEL)):
         if os_ == "mac":
-            candidates = lambda arch: [("mac-universal-dmg", "Standalone and plugins (universal)"),
-                                       (f"mac-{arch}-dmg", "Standalone and plugins"),
+            universal = ("mac-universal-dmg", "Standalone and plugins (universal)",
+                         "Intel and Apple silicon")
+            candidates = lambda arch: [(f"mac-{arch}-dmg", "Standalone and plugins"),
                                        (f"mac-{arch}-tar", "Standalone")]
         elif os_ == "windows":
-            candidates = lambda arch: [("windows-universal-setup", "Standalone and plugins (universal)"),
-                                       (f"windows-{arch}-setup", "Standalone and plugins"),
+            universal = ("windows-universal-setup", "Standalone and plugins (universal)",
+                         "x64 and ARM64")
+            candidates = lambda arch: [(f"windows-{arch}-setup", "Standalone and plugins"),
                                        (f"windows-{arch}-zip", "Standalone"),
                                        (f"windows-{arch}-tar", "Standalone")]
         else:
-            candidates = lambda arch: [("linux-universal", "Standalone (universal)"),
-                                       (f"linux-{arch}-appimage", "Standalone"),
+            universal = ("linux-universal", "Standalone (universal)", "x64 and ARM64")
+            candidates = lambda arch: [(f"linux-{arch}-appimage", "Standalone"),
                                        (f"linux-{arch}-tar", "Standalone")]
         cells = []
-        for arch in archs:
-            cell = next(((by[i], text) for i, text in candidates(arch) if i in by), None)
-            if cell:
-                cells.append((arch, cell))
+        if universal[0] in by:
+            cells.append(("universal", universal[2], (by[universal[0]], universal[1])))
+        else:
+            for arch in archs:
+                cell = next(((by[i], text) for i, text in candidates(arch) if i in by), None)
+                if cell:
+                    cells.append((arch, arch_label[arch], cell))
         if not cells:
             continue
         h.append(f'<div class="os" id="os-{os_}" data-os="{os_}"><h3>{os_icon(os_)}{title}</h3>')
-        for arch, (a, text) in cells:
-            h.append(f'<div class="arch" data-arch="{arch}"><h4>{arch_label[arch]}</h4><p>')
+        for arch, heading, (a, text) in cells:
+            h.append(f'<div class="arch" data-arch="{arch}"><h4>{heading}</h4><p>')
             h.append(button(tag, a, text))
             h.append("</p></div>")
         h.append("</div>")

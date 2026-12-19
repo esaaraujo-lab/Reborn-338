@@ -26,6 +26,20 @@ class Names(unittest.TestCase):
         self.assertEqual(len(expected), 11)
 
 
+class UniversalPanels(unittest.TestCase):
+    def test_one_universal_button_per_system(self):
+        # one universal installer for x64 and ARM64: the panel shows it once, under a
+        # single "x64 and ARM64" group, not one button per architecture for the same file
+        page = build_site.panels("v2026.1218.1840", build_site.assets("2026.1218.1840"))
+        self.assertEqual(page.count("universal-setup.exe"), 1)
+        self.assertEqual(page.count("universal-apple-darwin.dmg"), 1)
+        self.assertEqual(page.count("universal-linux.sh"), 1)
+        self.assertEqual(page.count('data-arch="universal"'), 3)
+        self.assertNotIn('data-arch="x64"', page)
+        self.assertNotIn('data-arch="arm64"', page)
+        self.assertIn("<h4>x64 and ARM64</h4>", page)
+
+
 class Rolling(unittest.TestCase):
     # the rolling release's assets as of 2026-12-06: macOS and Linux at 1732, Windows at
     # 1733, plus an -experimental twin that must not shadow the plain package
