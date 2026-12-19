@@ -302,10 +302,17 @@ impl Browser {
             .find(|d| orb_cli::fs::is_dir(d))
             .cloned()
             .unwrap_or_else(settings::documents_dir);
-        // A sample LOAD starts where samples are downloaded to, not in
-        // the songs folder (Android; the grant button is in the dialog).
+        // A sample LOAD starts where samples are downloaded to, and an
+        // export starts in the shared Download folder, where the user can
+        // actually see the file: the songs folder lives under Android/data,
+        // which file managers hide, so an export there looked unsaved
+        // (Elton, 2026-12-18). The grant button is in the dialog when the
+        // shared folder is not accessible yet.
         #[cfg(target_os = "android")]
-        let dir = if mode == Mode::OpenSample {
+        let dir = if matches!(
+            mode,
+            Mode::OpenSample | Mode::Export | Mode::ExportMidi | Mode::ExportStandardRbs
+        ) {
             let downloads = PathBuf::from(ANDROID_SHARED).join("Download");
             if orb_cli::fs::is_dir(&downloads) {
                 downloads
@@ -822,8 +829,12 @@ impl Browser {
             settings.note_recent(dir);
             match self.mode {
                 Mode::ChooseMod => settings.set_last_mod_dir(Some(dir.to_path_buf())),
-                // a sample folder is not the songs folder
+                // a sample folder is not the songs folder; on Android the
+                // export folder is Downloads, also not the songs folder:
+                // Open/Save Song keep opening in Songs
                 Mode::OpenSample => {}
+                #[cfg(target_os = "android")]
+                Mode::Export | Mode::ExportMidi | Mode::ExportStandardRbs => {}
                 _ => settings.set_last_song_dir(Some(dir.to_path_buf())),
             }
             if let Err(e) = settings.save() {
@@ -994,29 +1005,43 @@ impl Browser {
             }
             ui.add_space(4.0);
             if self.mode.writes() {
+                // Narrow (portrait phone at zoom 1.3): the name field and the
+                // four format buttons cannot share a row — the row overflowed
+                // the fixed dialog width and egui shifted the modal left off
+                // the screen (Elton, 2026-12-18, same defect as the Master
+                // window). Formats get their own wrapped row.
+                let formats_inline = self.mode == Mode::Export && !narrow;
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Name").color(INK_DIM));
-                    let w = ui.available_width()
-                        - if self.mode == Mode::Export {
-                            // four format buttons since wav 24-bit
-                            245.0
-                        } else {
-                            0.0
-                        };
+                    let w = ui.available_width() - if formats_inline { 245.0 } else { 0.0 };
                     ui.add(
                         TextEdit::singleline(&mut self.name)
                             .id(name_id)
                             .desired_width(w.max(60.0)),
                     );
-                    if self.mode == Mode::Export {
+                    if formats_inline {
                         for &f in ExportFormat::OFFERED {
                             let on = self.format == f;
-                            if selectable(ui, on, f.label()).clicked() && !on {
+                            let r = selectable(ui, on, f.label());
+                            self.hits.push((format!("format:{}", f.label()), r.rect));
+                            if r.clicked() && !on {
                                 self.set_format(f);
                             }
                         }
                     }
                 });
+                if self.mode == Mode::Export && narrow {
+                    ui.horizontal_wrapped(|ui| {
+                        for &f in ExportFormat::OFFERED {
+                            let on = self.format == f;
+                            let r = selectable(ui, on, f.label());
+                            self.hits.push((format!("format:{}", f.label()), r.rect));
+                            if r.clicked() && !on {
+                                self.set_format(f);
+                            }
+                        }
+                    });
+                }
                 if first {
                     ui.memory_mut(|m| m.request_focus(name_id));
                 }

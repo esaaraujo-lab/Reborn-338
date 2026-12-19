@@ -987,3 +987,26 @@ fn wav_24_bit_shares_the_wav_extension() {
     #[cfg(not(target_arch = "wasm32"))]
     assert!(ExportFormat::OFFERED.contains(&ExportFormat::Wav24));
 }
+
+/// Elton, 2026-12-18: on the APK (portrait, zoom 1.3, so about 277 points
+/// wide) the Export window shifted left off the screen — the name field and
+/// the four format buttons shared one row wider than the dialog.
+#[test]
+fn the_export_dialog_fits_a_portrait_phone() {
+    let d = tree();
+    let (mut b, mut s) = browser(Mode::Export, d.path());
+    b.set_name("song.flac");
+    let mut h = Harness::new();
+    h.size = Vec2::new(277.0, 492.0);
+    for _ in 0..8 {
+        h.frame(&mut b, &mut s, vec![]);
+    }
+    let screen = Rect::from_min_size(Pos2::ZERO, h.size);
+    let dialog = b.hit("dialog").unwrap();
+    assert!(screen.contains_rect(dialog), "{dialog:?} in {screen:?}");
+    for label in ["wav", "wav 24-bit", "flac", "ogg"] {
+        let r = b.hit(&format!("format:{label}")).unwrap();
+        assert!(dialog.contains_rect(r), "format {label}: {r:?} in {dialog:?}");
+    }
+    assert!(dialog.contains_rect(b.hit("button:Export").unwrap()));
+}

@@ -280,6 +280,13 @@ Downloads/Documents (pastas compartilhadas). Na primeira vez, toque em
 navegar em Downloads/Documents; sem a concessão o seletor avisa em
 português, sem erro cru. Subir da pasta do app vai direto à raiz
 compartilhada — `Android/data` não é listável por nenhum app.
+Exportar áudio/MIDI/.rbs padrão no APK abre o seletor já na pasta
+compartilhada **Downloads**, onde o arquivo fica visível no gerenciador
+de arquivos (a pasta Songs do app fica em `Android/data`, escondida);
+sem a concessão de acesso o erro é mostrado, e o sucesso só é
+anunciado com o arquivo gravado e conferido em disco. No celular em pé
+os botões de formato (wav/wav 24-bit/flac/ogg) ficam em linha própria
+abaixo do nome, sem empurrar a janela para fora da tela.
 No celular em pé o seletor de arquivos põe os Places como botões acima
 da lista em largura total (nada cortado, com ou sem teclado). O **LOAD
 de sample da 707** abre esse mesmo seletor já em Downloads, só com

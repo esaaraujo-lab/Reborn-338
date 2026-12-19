@@ -2042,7 +2042,22 @@ impl App {
         };
         match job.rx.try_recv() {
             Ok(Ok(())) => {
-                self.status = Some(format!("Exported {}", job.path.display()));
+                // Success is only declared with the file on disk and
+                // non-empty (Elton, 2026-12-18: the APK said it exported
+                // the FLAC but no file was to be found).
+                match std::fs::metadata(&job.path) {
+                    Ok(m) if m.is_file() && m.len() > 0 => {
+                        self.status = Some(format!("Exported {}", job.path.display()));
+                    }
+                    _ => {
+                        self.status = None;
+                        self.fail(format!(
+                            "A exportação não gravou {}: confira o acesso à pasta \
+                             (no Android, conceda \"Permitir acesso às pastas\").",
+                            job.path.display()
+                        ));
+                    }
+                }
                 self.export = None;
             }
             Ok(Err(e)) => {
