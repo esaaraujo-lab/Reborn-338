@@ -1855,7 +1855,7 @@ impl App {
             let progress = Arc::new(AtomicU32::new(export_progress_pack("Exporting", 0, 1)));
             let thread_progress = progress.clone();
             std::thread::spawn(move || {
-                let report = |phase: &str, done: usize, total: usize| {
+                let mut report = |phase: &str, done: usize, total: usize| {
                     thread_progress
                         .store(export_progress_pack(phase, done, total), Ordering::Relaxed);
                 };
