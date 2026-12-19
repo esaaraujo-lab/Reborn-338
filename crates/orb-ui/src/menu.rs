@@ -35,6 +35,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
+use std::sync::atomic::{AtomicU32, Ordering};
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use egui::{
@@ -357,6 +359,11 @@ impl ModEntry {
 pub struct Job {
     #[cfg(not(target_arch = "wasm32"))]
     rx: Receiver<Result<(), String>>,
+    /// The export thread's progress, packed by [`export_progress_pack`]: the step and
+    /// its percentage, for the status line (Elton, 19/12: the percentage in each step
+    /// natively too, as the web already showed — the status stood still until the end).
+    #[cfg(not(target_arch = "wasm32"))]
+    progress: Arc<AtomicU32>,
     #[cfg(target_arch = "wasm32")]
     web: WebExport,
     /// Where the browser saves the file (the user's choice of `showSaveFilePicker`, or a
@@ -364,6 +371,31 @@ pub struct Job {
     #[cfg(target_arch = "wasm32")]
     target: crate::web::SaveTarget,
     path: PathBuf,
+}
+
+/// Packs an export step and its `(done, total)` into the one atomic the native
+/// export thread shares with the status line: the step's index times 101 plus the
+/// percentage. The steps are the web status line's words.
+#[cfg(not(target_arch = "wasm32"))]
+fn export_progress_pack(phase: &str, done: usize, total: usize) -> u32 {
+    let step = match phase {
+        "Encoding" => 1,
+        "Writing" => 2,
+        _ => 0,
+    };
+    step * 101 + (done * 100 / total.max(1)).min(100) as u32
+}
+
+/// The status line of a native export in flight, in the web's form:
+/// "Exporting nome.flac ... N%" (the file's name, never the whole path).
+#[cfg(not(target_arch = "wasm32"))]
+fn export_status(name: &str, packed: u32) -> String {
+    let what = match packed / 101 {
+        1 => "Encoding",
+        2 => "Writing",
+        _ => "Exporting",
+    };
+    format!("{what} {name} ... {}%", packed % 101)
 }
 
 /// The web's export (task-170: on the main thread, in slices per frame, the progress shown):
@@ -1820,20 +1852,29 @@ impl App {
             let builtin = self.samples.clone();
             let mastering = self.export_mastering();
             let (tx, rx) = std::sync::mpsc::channel();
+            let progress = Arc::new(AtomicU32::new(export_progress_pack("Exporting", 0, 1)));
+            let thread_progress = progress.clone();
             std::thread::spawn(move || {
+                let report = |phase: &str, done: usize, total: usize| {
+                    thread_progress
+                        .store(export_progress_pack(phase, done, total), Ordering::Relaxed);
+                };
+                // composing the kits is the render's first step: 0% until it is done
+                report("Exporting", 0, 1);
                 let mut r = Renderer::new(mods);
                 r.dw303 = dw303;
                 r.mastering = Some(mastering);
                 let result =
                     composed_samples_off_ui(&kits, &kit_names, &builtin).and_then(|samples| {
                         r.drum_samples = samples;
-                        r.render_to_file(
+                        r.render_to_file_progress(
                             &label,
                             &song,
                             DEFAULT_IDLE_BLOCKS,
                             format,
                             DEFAULT_QUALITY,
                             &out,
+                            &mut report,
                         )
                         .map_err(|orb_cli::Fail(_, m)| m)
                     });
@@ -1841,6 +1882,7 @@ impl App {
             });
             Job {
                 rx,
+                progress,
                 path: path.to_path_buf(),
             }
         };
@@ -1869,7 +1911,10 @@ impl App {
                 return;
             }
         };
-        self.status = Some(format!("Exporting {} ...", path.display()));
+        let name = path
+            .file_name()
+            .map_or_else(|| "export".into(), |n| n.to_string_lossy().into_owned());
+        self.status = Some(format!("Exporting {name} ... 0%"));
         self.export = Some(job);
     }
 
@@ -2098,6 +2143,13 @@ impl App {
                 self.export = None;
             }
             Err(TryRecvError::Empty) => {
+                // the step and its percentage, as the web shows (Elton, 19/12); the
+                // status floats over the skin and never moves it
+                let name = job
+                    .path
+                    .file_name()
+                    .map_or_else(|| "export".into(), |n| n.to_string_lossy().into_owned());
+                self.status = Some(export_status(&name, job.progress.load(Ordering::Relaxed)));
                 ctx.request_repaint_after(std::time::Duration::from_millis(50))
             }
             Err(TryRecvError::Disconnected) => {
@@ -4659,6 +4711,36 @@ pub fn mod_name_order(a: &str, b: &str) -> std::cmp::Ordering {
 #[cfg(test)]
 mod tests {
     use super::{RadioForm, mod_name_order, radio_form, skip_shapes};
+    #[cfg(not(target_arch = "wasm32"))]
+    use super::{export_progress_pack, export_status};
+
+    /// The native export's status (Elton, 19/12): each step with its percentage, in
+    /// the web's form, the file's name only.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_native_export_status_shows_each_step_percentage() {
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Exporting", 0, 10)),
+            "Exporting song.flac ... 0%"
+        );
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Exporting", 1, 3)),
+            "Exporting song.flac ... 33%"
+        );
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Encoding", 99, 100)),
+            "Encoding song.flac ... 99%"
+        );
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Writing", 1, 1)),
+            "Writing song.flac ... 100%"
+        );
+        // a total of 0 never divides by zero, and done past the total caps at 100%
+        assert_eq!(
+            export_status("song.wav", export_progress_pack("Encoding", 5, 0)),
+            "Encoding song.wav ... 100%"
+        );
+    }
 
     /// The indicator at 390 points (the widths are examples: the menus take 250, the full label
     /// with the icon 150, the short one 100): too wide for the full form, the short one fits; on
