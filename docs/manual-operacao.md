@@ -218,6 +218,11 @@ pickup escalonado: move na hora, proporcional, sem salto, e converge ao cruzar.
 Botão de FX liga/desliga alternando a cada aperto (soltar não faz nada);
 grade de pads numerada 0–31 seleciona o pattern direto pelo número
 (0–7 dentro do banco atual, que o `pattern.bank` move).
+No Windows a controladora física abre direto pelas portas reais do sistema,
+sem instalar MIDI de terceiros: porta salva ausente/renomeada cai para todas
+as portas reais no Windows, portas com o mesmo nome abrem todas (rótulo ` (2)`, ` (3)`),
+e sem porta o app aguarda a conexão. Porta virtual só existe no Mac/Linux;
+clock master no Windows usa uma saída real escolhida.
 
 Downloads da coleção (música, mod, kit, preset) vão pelo CDN
 jsDelivr primeiro, com o raw do GitHub de reserva, duas tentativas em cada

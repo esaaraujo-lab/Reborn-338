@@ -99,9 +99,15 @@ the defaults of the three shifted fields are [G]. On the test machine the MIDI s
   500 ms after the last clock activity (task-195). `ClockMaster` is the master: it emits the
   pulses and transport from the engine's own tempo. While the clock is followed the tempo knob
   locks (`Link::push` drops the panel's tempo message); the Sync LED lights while sync is on.
-  With no port chosen the runtime prefers the first real input port and only creates the
-  virtual one when there is none; it re-scans each tick, so a plugged-in keyboard is picked up
-  and a disappearing port falls back without hanging (task-195).
+  With no port chosen the runtime opens every real input port; a chosen port that is absent
+  (renamed, unplugged, saved on another machine) falls back to every real port on Windows,
+  never to the virtual one (where virtual ports exist, the explicit choice stays explicit) — on Windows WinMM has no virtual ports and the old fallback produced a
+  misleading "install a third-party loopback driver" banner while the controller sat unopened.
+  The virtual port is only the no-real-ports fallback on macOS/Linux; on Windows the runtime
+  waits and the rescan picks the controller up when it appears. Duplicate port names (common
+  on Windows) open by enumeration index with unique labels (` (2)`, ` (3)`), in the standalone
+  and Live PA alike. Clock master with no output chosen uses the virtual output where
+  supported and waits for a chosen real output on Windows.
 - **Not mapped yet.** The Program Synth notes (step programming;
   `docs/standard_midi_mapping.md` section 7): task-189.
 - **Differences from the original**: `docs/standard_midi_mapping.md` section 10.

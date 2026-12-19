@@ -307,7 +307,14 @@ fn ports_ui(
     }
     ui.label("Saída (clock master)");
     if ui
-        .radio(settings.output_port.is_none(), "Virtual Out")
+        .radio(
+            settings.output_port.is_none(),
+            if orb_player::midi_io::VIRTUAL_PORTS_SUPPORTED {
+                "Virtual Out"
+            } else {
+                "Nenhuma (escolha uma porta real abaixo)"
+            },
+        )
         .clicked()
     {
         settings.output_port = None;
