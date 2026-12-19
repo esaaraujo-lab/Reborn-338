@@ -71,6 +71,22 @@ pub enum Kit {
         sha256: String,
         bytes: Arc<Vec<u8>>,
     },
+    /// A sample pack (Elton, 18/12): the kit's raw AIFF slots from
+    /// GitHub, embedded in the state like a mod's bytes — the
+    /// project reopens offline, no `.rbm` and no network.
+    Pack {
+        name: String,
+        slots: Vec<(String, Arc<Vec<u8>>)>,
+    },
+}
+
+impl Kit {
+    pub fn name(&self) -> Option<&str> {
+        match self {
+            Kit::Standard => None,
+            Kit::Mod { name, .. } | Kit::Pack { name, .. } => Some(name),
+        }
+    }
 }
 
 /// What host notes on the section channels do and when the patterns play, outside the
@@ -804,6 +820,75 @@ struct SavedMod {
     name: String,
     sha256: String,
     data: String,
+    /// Sample-pack slots (Elton, 18/12): present instead of `data`
+    /// (empty then) when the machine plays the GitHub pack.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pack: Vec<SavedPackSlot>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct SavedPackSlot {
+    slot: String,
+    sha256: String,
+    data: String,
+}
+
+fn saved_of(kit: &Kit) -> Option<SavedMod> {
+    match kit {
+        Kit::Standard => None,
+        Kit::Mod {
+            name,
+            sha256,
+            bytes,
+        } => Some(SavedMod {
+            name: name.clone(),
+            sha256: sha256.clone(),
+            data: B64.encode(bytes.as_slice()),
+            pack: Vec::new(),
+        }),
+        Kit::Pack { name, slots } => Some(SavedMod {
+            name: name.clone(),
+            sha256: String::new(),
+            data: String::new(),
+            pack: slots
+                .iter()
+                .map(|(slot, bytes)| SavedPackSlot {
+                    slot: slot.clone(),
+                    sha256: sha256_hex(bytes),
+                    data: B64.encode(bytes.as_slice()),
+                })
+                .collect(),
+        }),
+    }
+}
+
+fn kit_of(m: SavedMod) -> Result<Kit, String> {
+    if !m.pack.is_empty() {
+        let mut slots = Vec::with_capacity(m.pack.len());
+        for s in m.pack {
+            let data = B64.decode(&s.data).map_err(|e| e.to_string())?;
+            if sha256_hex(&data) != s.sha256 {
+                return Err(format!(
+                    "the pack slot {:?} of {:?} does not match its SHA-256",
+                    s.slot, m.name
+                ));
+            }
+            slots.push((s.slot, Arc::new(data)));
+        }
+        return Ok(Kit::Pack {
+            name: m.name,
+            slots,
+        });
+    }
+    let data = B64.decode(&m.data).map_err(|e| e.to_string())?;
+    if sha256_hex(&data) != m.sha256 {
+        return Err(format!("the mod {:?} does not match its SHA-256", m.name));
+    }
+    Ok(Kit::Mod {
+        name: m.name,
+        sha256: m.sha256,
+        bytes: Arc::new(data),
+    })
 }
 
 /// The 909's divergent kit in the state: `standard` true is the
@@ -898,35 +983,10 @@ impl Doc {
             patterns: self.patterns.iter().map(|p| B64.encode(p)).collect(),
             vintage: self.vintage,
             dw303: self.dw303,
-            kit: match &self.kit {
-                Kit::Standard => None,
-                Kit::Mod {
-                    name,
-                    sha256,
-                    bytes,
-                } => Some(SavedMod {
-                    name: name.clone(),
-                    sha256: sha256.clone(),
-                    data: B64.encode(bytes.as_slice()),
-                }),
-            },
-            mod909: self.kit909.as_ref().map(|k| match k {
-                Kit::Standard => SavedKit909 {
-                    standard: true,
-                    kit: None,
-                },
-                Kit::Mod {
-                    name,
-                    sha256,
-                    bytes,
-                } => SavedKit909 {
-                    standard: false,
-                    kit: Some(SavedMod {
-                        name: name.clone(),
-                        sha256: sha256.clone(),
-                        data: B64.encode(bytes.as_slice()),
-                    }),
-                },
+            kit: saved_of(&self.kit),
+            mod909: self.kit909.as_ref().map(|k| SavedKit909 {
+                standard: matches!(k, Kit::Standard),
+                kit: saved_of(k),
             }),
             editor_size: self.editor_size,
             remote_enabled: self.remote_enabled,
@@ -990,17 +1050,7 @@ impl Doc {
         }
         let kit = match s.kit {
             None => Kit::Standard,
-            Some(m) => {
-                let data = bytes(&m.data)?;
-                if sha256_hex(&data) != m.sha256 {
-                    return Err(format!("the mod {:?} does not match its SHA-256", m.name));
-                }
-                Kit::Mod {
-                    name: m.name,
-                    sha256: m.sha256,
-                    bytes: Arc::new(data),
-                }
-            }
+            Some(m) => kit_of(m)?,
         };
         let kit909 = match s.mod909 {
             None => None,
@@ -1008,20 +1058,7 @@ impl Doc {
             Some(SavedKit909 {
                 standard: false,
                 kit: Some(m),
-            }) => {
-                let data = bytes(&m.data)?;
-                if sha256_hex(&data) != m.sha256 {
-                    return Err(format!(
-                        "the 909 mod {:?} does not match its SHA-256",
-                        m.name
-                    ));
-                }
-                Some(Kit::Mod {
-                    name: m.name,
-                    sha256: m.sha256,
-                    bytes: Arc::new(data),
-                })
-            }
+            }) => Some(kit_of(m)?),
             Some(_) => return Err("the 909 kit in the state is incomplete".into()),
         };
         // a section's channel as the remote channel is checked by the restore, which keeps the
@@ -1769,7 +1806,7 @@ impl Main {
         }
         // (samples, carregou de verdade): falha cai Standard cru,
         // nunca tratado com o nome do mod que não carregou
-        let load = |kit: &Kit, this: &mut Self| match kit {
+        let load = |kit: &Kit, machine: usize, this: &mut Self| match kit {
             Kit::Standard => (rbm::standard::builtin_samples(), false),
             Kit::Mod { bytes, .. } => match load_kit(bytes.as_ref().clone()) {
                 Ok((_, s)) => (s, true),
@@ -1778,22 +1815,38 @@ impl Main {
                     (rbm::standard::builtin_samples(), false)
                 }
             },
+            Kit::Pack { slots, .. } => {
+                let raw: Vec<(String, Vec<u8>)> = slots
+                    .iter()
+                    .map(|(slot, b)| (slot.clone(), b.as_ref().clone()))
+                    .collect();
+                match orb_ui::drum_kit_pack::composed_from_bytes(
+                    &rbm::standard::builtin_samples(),
+                    machine,
+                    &raw,
+                ) {
+                    Ok(s) => (s, true),
+                    Err(e) => {
+                        this.last_error = Some(e);
+                        (rbm::standard::builtin_samples(), false)
+                    }
+                }
+            }
         };
         orb_ui::drum_kit_mastering::ensure_index();
-        let treat = |kit: &Kit, (s, loaded): (Arc<SampleSet>, bool), machine: usize| match kit {
-            Kit::Mod { name, .. } if loaded => {
-                orb_ui::drum_kit_mastering::treated(&s, name, machine)
-            }
-            _ => s,
-        };
+        let treat =
+            |kit: &Kit, (s, loaded): (Arc<SampleSet>, bool), machine: usize| match kit.name() {
+                Some(name) if loaded => orb_ui::drum_kit_mastering::treated(&s, name, machine),
+                _ => s,
+            };
         let kit808 = self.doc.kit.clone();
-        let loaded808 = load(&kit808, self);
+        let loaded808 = load(&kit808, 0, self);
         let ok808 = loaded808.1;
         let a = treat(&kit808, loaded808, 0);
         let s = match &self.doc.kit909.clone() {
             None => treat(&kit808, (a, ok808), 1),
             Some(kit909) => {
-                let b = treat(kit909, load(kit909, self), 1);
+                let b = treat(kit909, load(kit909, 1, self), 1);
                 Arc::new(SampleSet::composed(&a, &b))
             }
         };
@@ -2785,12 +2838,12 @@ impl OrbParams {
             Some(b) => load_kit(b)?,
         };
         // kit tratado por voz também no host (Elton, 15/12)
-        let samples = match &kit {
-            Kit::Mod { name, .. } => {
+        let samples = match kit.name() {
+            Some(name) => {
                 let s = orb_ui::drum_kit_mastering::treated(&samples, name, 0);
                 orb_ui::drum_kit_mastering::treated(&s, name, 1)
             }
-            Kit::Standard => samples,
+            None => samples,
         };
         let mut m = self.main();
         if let Some(p) = &mut m.player {
@@ -2820,9 +2873,9 @@ impl OrbParams {
         let (kit808, a) = load(rbm808)?;
         let (kit909, b) = load(rbm909)?;
         // tratado por voz por máquina, como no editor (Elton, 15/12)
-        let treat = |kit: &Kit, s: &Arc<SampleSet>, machine: usize| match kit {
-            Kit::Mod { name, .. } => orb_ui::drum_kit_mastering::treated(s, name, machine),
-            Kit::Standard => s.clone(),
+        let treat = |kit: &Kit, s: &Arc<SampleSet>, machine: usize| match kit.name() {
+            Some(name) => orb_ui::drum_kit_mastering::treated(s, name, machine),
+            None => s.clone(),
         };
         let a = treat(&kit808, &a, 0);
         let samples = if kit808 == kit909 {
@@ -2830,6 +2883,54 @@ impl OrbParams {
         } else {
             Arc::new(SampleSet::composed(&a, &treat(&kit909, &b, 1)))
         };
+        let mut m = self.main();
+        if let Some(p) = &mut m.player {
+            p.set_mod(samples.clone())
+                .map_err(|_| "the plugin's command queue is full".to_string())?;
+        }
+        m.doc.kit = kit808;
+        m.doc.kit909 = Some(kit909);
+        m.samples = Some(samples);
+        Ok(())
+    }
+
+    /// The assignment with sample packs (Elton, 18/12): each
+    /// machine's kit (mod bytes, pack slots or Standard) composed
+    /// and treated by voice; both embed in the state, so the
+    /// project reopens exactly, offline.
+    pub fn set_drum_kit_assignments(&self, kits: [Kit; 2]) -> Result<(), String> {
+        orb_ui::drum_kit_mastering::ensure_index();
+        // nome/sha do mod vêm do INFO (o editor pode mandar vazio)
+        let mut kits = kits;
+        for kit in kits.iter_mut() {
+            if let Kit::Mod { bytes, .. } = kit {
+                *kit = load_kit(bytes.as_ref().clone())?.0;
+            }
+        }
+        let builtin = rbm::standard::builtin_samples();
+        let mut halves: [Option<Arc<SampleSet>>; 2] = [None, None];
+        for (m, kit) in kits.iter().enumerate() {
+            let raw = match kit {
+                Kit::Standard => builtin.clone(),
+                Kit::Mod { bytes, .. } => load_kit(bytes.as_ref().clone())?.1,
+                Kit::Pack { slots, .. } => {
+                    let raw: Vec<(String, Vec<u8>)> = slots
+                        .iter()
+                        .map(|(slot, b)| (slot.clone(), b.as_ref().clone()))
+                        .collect();
+                    orb_ui::drum_kit_pack::composed_from_bytes(&builtin, m, &raw)?
+                }
+            };
+            halves[m] = Some(match kit.name() {
+                Some(name) => orb_ui::drum_kit_mastering::treated(&raw, name, m),
+                None => raw,
+            });
+        }
+        let samples = Arc::new(SampleSet::composed(
+            halves[0].as_ref().unwrap(),
+            halves[1].as_ref().unwrap(),
+        ));
+        let [kit808, kit909] = kits;
         let mut m = self.main();
         if let Some(p) = &mut m.player {
             p.set_mod(samples.clone())
@@ -3308,5 +3409,29 @@ mod tests {
         let back = Doc::from_json(&doc.to_json()).unwrap();
         assert_eq!(back.live, doc.live);
         assert_eq!(back.alt_samples, doc.alt_samples);
+    }
+
+    #[test]
+    fn a_pack_kit_round_trips_in_the_state_without_rbm() {
+        // pack nas duas máquinas (slots crus embutidos): o projeto
+        // reabre offline, sem .rbm e sem rede (Elton, 18/12)
+        let doc = Doc {
+            kit: Kit::Pack {
+                name: "Pack 808".into(),
+                slots: vec![("BD".into(), Arc::new(vec![1, 2, 3]))],
+            },
+            kit909: Some(Kit::Pack {
+                name: "Pack 909".into(),
+                slots: vec![("bd1".into(), Arc::new(vec![4, 5]))],
+            }),
+            ..Doc::default()
+        };
+        let back = Doc::from_json(&doc.to_json()).unwrap();
+        assert_eq!(back.kit, doc.kit);
+        assert_eq!(back.kit909, doc.kit909);
+        // slot adulterado não entra: SHA-256 por slot
+        let mut v: serde_json::Value = serde_json::from_str(&doc.to_json()).unwrap();
+        v["mod"]["pack"][0]["data"] = serde_json::json!("AAAA");
+        assert!(Doc::from_json(&v.to_string()).is_err());
     }
 }
