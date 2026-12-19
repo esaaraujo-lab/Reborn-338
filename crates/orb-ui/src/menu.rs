@@ -2564,7 +2564,15 @@ impl App {
         // pack falhou na web: cai para o caminho antigo, o .rbm lazy
         // da coleção (revisor, 19/12) — Standard só se nem ele houver
         let mut fell_back = false;
+        // mesmo kit nas duas máquinas: um download só do .rbm; a
+        // outra máquina encadeia em `web_picked` quando ele pousar
+        // (dois `web_load_then` do mesmo arquivo se cancelavam)
+        let mut fallback_names: Vec<String> = Vec::new();
         for m in failed_machines {
+            if fallback_names.contains(&self.doc.kit_names[m]) {
+                continue;
+            }
+            fallback_names.push(self.doc.kit_names[m].clone());
             let name = self.doc.kit_names[m].clone();
             if let Some(path) = crate::web::collection_mod_path(&name)
                 .or_else(|| self.resolve_mod_file(&name).ok().flatten())
@@ -2666,10 +2674,7 @@ impl App {
                         worker_names[m] != STANDARD
                             && resolved[m] == Kit::Standard
                             && pack[m].is_none()
-                            && !crate::drum_kit_mastering::pack_settled_empty(
-                                &worker_names[m],
-                                m,
-                            )
+                            && !crate::drum_kit_mastering::pack_settled_empty(&worker_names[m], m)
                     })
                     .collect();
                 let whole = whole_mod.map(|name| {
