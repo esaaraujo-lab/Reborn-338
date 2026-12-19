@@ -126,7 +126,8 @@ navegador) ou contribuição via fork + PR com crédito e moderação.
 ### Plugins VST3
 Rack completo + singles Reborn 303/808/909/707, cada single com motor
 independente só da sua máquina (carregar faixa carrega só esse motor; visual
-igual). Single mostra só a
+igual). Single recém-inserido, sem carregar música: o play do painel toca
+só a máquina dele (template filtrado desde o nascimento). Single mostra só a
 máquina, transporte compacto, placa com nome e status, Bar `--` sem host.
 Um track por máquina no Ableton = singles. Enviar notas grava as notas da música
 no DAW com o transporte do host tocando; export MIDI tipo 1 com automações CC.
