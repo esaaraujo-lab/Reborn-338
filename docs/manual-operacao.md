@@ -278,7 +278,13 @@ da GUI — os presets por estilo já cobrem a masterização; os campos
 seguem no chunk MRCK para músicas antigas, neutralizados ao abrir o
 painel): EQ de 6 bandas editável banda a banda
 (freq/ganho/Q/alvo stereo-mid-side, cortes), medidor de correlação e
-export **WAV 24-bit** (menu de exportação; `orb render --wav24`). No
+export **WAV 24-bit** (menu de exportação; `orb render --wav24`).
+Exportar áudio renderiza o que toca (desktop, APK e web): com um kit de
+mod na 808 e outro na 909, o arquivo leva a metade de cada kit,
+masterizada por voz — nunca um mod só nas duas máquinas — e sai com a
+masterização escolhida (estilo + rack + caráter, strips de máquina/voz
+e bitcrusher), nunca sem master. No VST3, o bounce do DAW já renderiza
+o motor ao vivo com os mesmos kits compostos e a mesma cadeia. No
 VST3, 22 parâmetros do rack apensados após os 417 (ids `mr0..mr21`).
 No **Live PA**, a gaveta do topo tem a textura da mesa e **1 Master Rack na
 soma** das duas instâncias (preset de fábrica ou desligado; nativo — na web

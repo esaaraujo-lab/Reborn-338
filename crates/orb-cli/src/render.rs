@@ -172,6 +172,31 @@ pub fn load_mod_bytes(bytes: Vec<u8>, builtin: &SampleSet, name: &str) -> Result
     load_mod_rbm(&rbm, builtin, name)
 }
 
+/// The mastering chain an export renders with (Elton, 18/12): the
+/// chosen style preset on the master bus (character already overlaid),
+/// the Master Rack (its `character` axis included), the machine and
+/// voice strips and the rack's bitcrusher — exactly as they play.
+/// `None` (the CLI/corpus default) is the suite off, byte-identical.
+#[derive(Clone, Copy, Default, PartialEq)]
+pub struct ExportMastering {
+    pub bus: orb_engine::mastering::MasterBusSettings,
+    pub machine_strips: orb_engine::mastering::MachineStripSettings,
+    pub voice_strips: orb_engine::mastering::VoiceStripSettings,
+    pub rack: orb_engine::master_rack::MasterRackSettings,
+    pub bitcrush: orb_engine::bitcrush::BitcrushSettings,
+}
+
+impl ExportMastering {
+    /// Lay the chain on a fresh export engine, in the live frame's order.
+    pub fn apply(&self, engine: &mut Engine) {
+        engine.frame.set_machine_strips(self.machine_strips);
+        engine.frame.set_voice_strips(self.voice_strips);
+        engine.frame.set_master_rack(self.rack);
+        engine.frame.set_bitcrush(self.bitcrush);
+        engine.frame.set_master_bus(self.bus);
+    }
+}
+
 /// Renders songs, each in a new engine with every device, sharing the tables and the sample
 /// sets: the built-in drum samples (the embedded standard mod's, `rbm::standard`) and one set
 /// per mod file used.
@@ -180,6 +205,13 @@ pub struct Renderer {
     /// The 303 engine of the render: DW-303 circuit (main, default) or
     /// ReBirth (corpus/compatibility, `orb render --rebirth-303`).
     pub dw303: bool,
+    /// The drum samples the caller already composed (the UI export:
+    /// each fixed machine's own kit, treated by voice, exactly as it
+    /// plays — Elton, 18/12: two different mod kits exported as the
+    /// single GLOB mod). When set, the song's GLOB mod is not resolved.
+    pub drum_samples: Option<Arc<SampleSet>>,
+    /// The mastering chain of the export; `None` renders unmastered.
+    pub mastering: Option<ExportMastering>,
     mods: ModOpts,
     mod_sets: HashMap<PathBuf, Arc<SampleSet>>,
 }
@@ -189,6 +221,8 @@ impl Renderer {
         Renderer {
             tables: Arc::new(Tables::new()),
             dw303: true,
+            drum_samples: None,
+            mastering: None,
             mods,
             mod_sets: HashMap::new(),
         }
@@ -232,6 +266,9 @@ impl Renderer {
         let mut engine = Engine::new(self.tables.clone(), devices);
         // the frame's selection (module 303s follow it) matches the devices'
         engine.set_dw303(self.dw303);
+        if let Some(mastering) = &self.mastering {
+            mastering.apply(&mut engine);
+        }
         let samples = export_song(&mut engine, song, idle_blocks)
             .map_err(|r| fail(1, format!("{label}: {r}")))?;
         // A render call that faults in the original (a divide by zero: the PCF's, or a step
@@ -251,6 +288,9 @@ impl Renderer {
     /// The drum samples `song` renders with: its mod's on top of the built-in kit, or the
     /// built-in kit, or none when no drum machine plays.
     pub fn samples(&mut self, label: &str, song: &Song) -> Result<Option<Arc<SampleSet>>, Fail> {
+        if let Some(samples) = &self.drum_samples {
+            return Ok(Some(samples.clone()));
+        }
         // The mod is resolved for every song, so that a missing one is an error even when no
         // drum machine plays (and then needs no key file: nothing of it is read).
         let kit = mods::resolve(&self.mods, label, &song.mod_name)?;
