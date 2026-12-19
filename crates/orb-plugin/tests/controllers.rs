@@ -182,7 +182,12 @@ fn the_map_works_in_a_single_on_the_controllers_own_channel() {
     p.set_controller(Some(ideal_choice()));
     let mut core = activate(&p, 44_100);
     call(&p, &mut core, 4096, &[]);
-    let before_303_1 = cutoff(&core);
+    // The single's engine builds only the 303-2: the 303-1 slot is
+    // a Silent placeholder with an empty live block.
+    assert!(
+        core.audio().last_snapshot().live[1].as_slice().is_empty(),
+        "no 303-1 motor in a 303-2 single"
+    );
     let before_303_2 = core.audio().last_snapshot().live[2].as_slice()[3];
     // Sweep across the software value (soft takeover), then top.
     call(&p, &mut core, 512, &cc5(before_303_2));
@@ -192,5 +197,8 @@ fn the_map_works_in_a_single_on_the_controllers_own_channel() {
         127,
         "map knob drives the single's 303-2 cutoff"
     );
-    assert_eq!(cutoff(&core), before_303_1, "303-1 untouched");
+    assert!(
+        core.audio().last_snapshot().live[1].as_slice().is_empty(),
+        "303-1 slot stays silent"
+    );
 }
