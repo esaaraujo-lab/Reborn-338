@@ -89,15 +89,31 @@ MIDI, plugin sem Save).
 ### Standalone (macOS/Windows/Linux)
 Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
 MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
-**Auto-update desktop:** ao abrir, confere `update.json` na raiz do repo
-(jsDelivr, raw de reserva, com retry); havendo versão mais nova que a do
-build (`AAAA.MMDD.HHMM`), mostra o aviso centrado "Atualização disponível"
-(PT/EN pelo idioma do aparelho) e o botão abre o download do instalador da
-plataforma — DMG universal no Mac, setup.exe universal no Windows (x64+arm64, instala a build do PC), arquivo universal no Linux (os dois AppImages, roda o da máquina). Nada
-instala sozinho; músicas e ajustes ficam. A fase de release regenera o
-manifest com `scripts/update-manifest.sh v<versão>` e commita; sem release
-publicada, nenhum aviso aparece. Web não tem aviso (é sempre a versão
-servida) e o plugin também não (quem atualiza é o host/standalone).
+**Auto-update desktop (pacote completo, 18/12/2026):** ao abrir, a cada
+6 h de sessão e 30 min depois de uma checagem que falhou na rede, confere
+`update.json` na raiz do repo (jsDelivr, raw de reserva, com retry);
+havendo versão mais nova que a do build (`AAAA.MMDD.HHMM`), mostra o aviso
+centrado "Atualização disponível" (PT/EN pelo idioma do aparelho).
+"Depois" cala aquela versão na sessão (uma ainda mais nova avisa de novo).
+"Baixar agora" baixa **dentro do app** o pacote universal completo da
+plataforma — DMG universal no Mac, setup.exe universal no Windows
+(x64+arm64, instala a build do PC), arquivo universal no Linux (os dois
+AppImages, roda o da máquina) — para a pasta Downloads, com barra de
+progresso (MB/total) e Cancelar, retry na mesma URL e conferência de
+SHA-256 + tamanho do manifest antes de qualquer instalação: hash errado
+apaga o arquivo e avisa. Manifest sem `sha256` nunca lança instalador
+sozinho: o aviso explica e oferece abrir o download no navegador.
+Baixado e conferido, instalar é outro clique: Windows roda o setup e
+fecha o app, Linux dá chmod +x, roda o .sh (extrai e já abre a versão
+nova) e fecha a antiga — nos dois, música com alterações não salvas
+passa antes pelo Salvar / Descartar / Cancelar; no Live PA o clique pede
+para voltar ao studio, onde esse fechamento acontece. Mac abre o DMG
+baixado e o app fica aberto para arrastar. Nada baixa nem instala
+sozinho; músicas e ajustes ficam. A fase de release regenera o manifest
+com `scripts/update-manifest.sh v<versão>` (sha256/tamanho lidos da
+release) e commita; sem release publicada, nenhum aviso aparece. Web não
+tem aviso (é sempre a versão servida) e o plugin também não (quem
+atualiza é o host/standalone).
 **Windows:** o executável não precisa do Visual C++ Redistributable (CRT estático) e reserva 32 MiB de stack da thread principal; o áudio só abre depois que a janela é criada, então driver lento ou com erro mostra a janela e o aviso, em vez de fechar sem nada (correção de 18/12/2026, quando a build instalada e a portátil morriam com stack overflow antes de abrir e só o `--demo` abria). Erro de download da rádio também não fecha mais o app: vira aviso no banner e a rádio para de baixar aquela música.
 ### Live PA
 Abre de dentro do Reborn: botão **Live PA** direto na barra superior
@@ -350,12 +366,16 @@ inglês e em qualquer outro idioma. Todas as janelas secundárias
 ficam centradas e contidas na tela, em pé ou deitado, com ou sem
 filtro de estilo: conteúdo largo quebra de linha, nunca empurra a
 janela para fora cortando nomes.
-**Auto-update:** ao abrir, o APK confere `android/update.json`
+**Auto-update:** ao abrir, a cada 6 h de sessão e 30 min depois de
+uma checagem que falhou na rede, o APK confere `android/update.json`
 (jsDelivr, raw de reserva); havendo versão nova, mostra
-"Atualização disponível" e o botão baixa o APK mais novo
-(release `apk-latest`) e instala por cima. A assinatura é sempre a
-mesma chave (secret no CI, nunca gerada de novo), então atualiza
-sem desinstalar e sem perder músicas nem ajustes.
+"Atualização disponível" e o botão abre o APK mais novo
+(release `apk-latest`) para o instalador do sistema confirmar por
+cima. Baixar o APK dentro do app e entregar o arquivo ao instalador
+exige FileProvider + ACTION_VIEW com content URI no lado do APK
+(pendência declarada 18/12/2026; o hook atual só abre URL). A
+assinatura é sempre a mesma chave (secret no CI, nunca gerada de
+novo), então atualiza sem desinstalar e sem perder músicas nem ajustes.
 
 
 ## Biblioteca RBS por estilos
