@@ -51,6 +51,10 @@ pub struct SongView {
     /// 909; `None` per machine is the built-in kit. A view that does
     /// not set them (an old test double) shows `kit` on both.
     pub kits: [Option<(String, PathBuf)>; 2],
+    /// Per-machine sample-pack kits (Elton, 18/12): the kit's name
+    /// when that machine plays the GitHub pack (no `.rbm` file);
+    /// `kits[m]` is then `None` and the name lives here.
+    pub kit_packs: [Option<String>; 2],
     /// The four pattern arrays as the plugin holds them.
     pub patterns: [Vec<u8>; 4],
     /// The engine's values of the song (a snapshot of it).
@@ -82,6 +86,22 @@ pub trait Embed: Send {
         } else {
             Err("kits diferentes na 808 e na 909 não são suportados aqui".into())
         }
+    }
+    /// The assignment with sample packs (Elton, 18/12): a machine
+    /// with a pack plays its raw AIFF slots, which the plugin embeds
+    /// in its state like a mod's bytes. The default refuses a pack
+    /// with the cause (a test double), never silently Standard.
+    fn set_drum_kits_with_packs(
+        &mut self,
+        files: [Option<&Path>; 2],
+        packs: [Option<&crate::drum_kit_pack::PackAssignment>; 2],
+        names: [&str; 2],
+    ) -> Result<(), String> {
+        let _ = names;
+        if packs.iter().any(|p| p.is_some()) {
+            return Err("pack de samples não suportado aqui".into());
+        }
+        self.set_drum_kits(files)
     }
     /// An error the plugin met on its own (a state that did not load), once.
     fn take_error(&mut self) -> Option<String> {
@@ -793,13 +813,17 @@ impl App {
         });
         let kit_names: [String; 2] = std::array::from_fn(|m| match &v.kits[m] {
             Some((name, _)) => name.clone(),
-            None => {
-                if v.kits.iter().all(|k| k.is_none()) {
-                    mod_name.clone()
-                } else {
-                    STANDARD.to_string()
+            None => match &v.kit_packs[m] {
+                Some(name) => name.clone(),
+                None => {
+                    if v.kits.iter().all(|k| k.is_none()) && v.kit_packs.iter().all(|k| k.is_none())
+                    {
+                        mod_name.clone()
+                    } else {
+                        STANDARD.to_string()
+                    }
                 }
-            }
+            },
         });
         // the drum samples, for the startup sound of the logo
         let samples = match self.composed_samples(&kits, &kit_names) {
@@ -912,13 +936,28 @@ impl App {
 
     /// The plugin takes the per-machine kit assignment (nothing in
     /// the standalone app).
-    pub(crate) fn embed_drum_kits(&mut self, kits: &[Kit; 2]) -> Result<(), String> {
+    pub(crate) fn embed_drum_kits(
+        &mut self,
+        kits: &[Kit; 2],
+        names: &[String; 2],
+    ) -> Result<(), String> {
+        self.embed_drum_kits_with_packs(kits, &[None, None], names)
+    }
+
+    pub(crate) fn embed_drum_kits_with_packs(
+        &mut self,
+        kits: &[Kit; 2],
+        packs: &[Option<crate::drum_kit_pack::PackAssignment>; 2],
+        names: &[String; 2],
+    ) -> Result<(), String> {
         let files: [Option<&Path>; 2] = std::array::from_fn(|m| match &kits[m] {
             Kit::Standard => None,
             Kit::Mod(p) => Some(p.as_path()),
         });
+        let pack_refs: [Option<&crate::drum_kit_pack::PackAssignment>; 2] =
+            std::array::from_fn(|m| packs[m].as_ref());
         match self.embed() {
-            Some(e) => e.set_drum_kits(files),
+            Some(e) => e.set_drum_kits_with_packs(files, pack_refs, [&names[0], &names[1]]),
             None => Ok(()),
         }
     }

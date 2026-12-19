@@ -23,7 +23,7 @@ kit entra se tiver >=1 slot mensuravel. Dedup por INFO name
 (case-insensitive), preferindo o mod com mais slots mensuraveis
 ("recifrado"), depois o arquivo maior. Ordenado por nome.
 """
-import argparse, concurrent.futures as cf, datetime, json, math, os
+import argparse, concurrent.futures as cf, datetime, hashlib, json, math, os
 import re, shutil, statistics, subprocess, sys, tempfile
 
 import numpy as np
@@ -87,6 +87,31 @@ def parse_aiff(data):
     return sr, x
 
 
+def engine_ok(data):
+    """O motor so aceita AIFF 16-bit com COMM/SSND e audio inteiro
+    (samples/aiff.rs); slot fora disso nao entra no pack (o app
+    cairia para o mod) mas mantem o tratamento no indice."""
+    if data[:4] != b"FORM" or len(data) < 12:
+        return False
+    pos, comm, ssnd = 12, None, None
+    while pos + 8 <= len(data):
+        cid, size = data[pos:pos + 4], int.from_bytes(data[pos + 4:pos + 8], "big")
+        if cid == b"COMM" and comm is None:
+            comm = data[pos + 8:pos + 8 + max(size, 18)]
+        elif cid == b"SSND" and ssnd is None:
+            ssnd = data[pos + 8:]
+        pos += 8 + size + (size & 1)
+    if not comm or len(comm) < 18 or not ssnd or len(ssnd) < 8:
+        return False
+    ch = int.from_bytes(comm[0:2], "big")
+    frames = int.from_bytes(comm[2:6], "big")
+    bits = int.from_bytes(comm[6:8], "big")
+    if ch == 0 or frames == 0 or bits != 16:
+        return False
+    offset = max(0, int.from_bytes(ssnd[0:4], "big", signed=True))
+    return len(ssnd) - 8 - offset >= frames * ch * 2
+
+
 def metrics(x, sr):
     peak = float(np.max(np.abs(x)))
     if peak <= 0:
@@ -135,7 +160,8 @@ def treatment(machine, slot, m):
 
 def process_mod(args):
     path, orb = args
-    rec = {"file": os.path.basename(path), "size": os.path.getsize(path)}
+    rec = {"file": os.path.basename(path), "size": os.path.getsize(path),
+           "_path": path}
     tmp = tempfile.mkdtemp(prefix="kitidx-")
     try:
         r = subprocess.run([orb, "mod", "unpack", "--output", tmp, path],
@@ -153,7 +179,8 @@ def process_mod(args):
                     p = os.path.join(tmp, f"TR{machine}{slot}{ext}")
                     if not os.path.exists(p):
                         continue
-                    parsed = parse_aiff(open(p, "rb").read())
+                    data = open(p, "rb").read()
+                    parsed = parse_aiff(data)
                     if parsed:
                         sr, x = parsed
                         mm = metrics(x, sr) if len(x) else None
@@ -161,6 +188,13 @@ def process_mod(args):
                             rec["slots"].setdefault(machine, {})[slot] = \
                                 treatment(machine, slot, mm)
                             rec["_m"].setdefault(machine, []).append(mm)
+                        elif engine_ok(data):
+                            # slot presente mas silencioso/quase mudo:
+                            # entra no pack com tratamento neutro, senao
+                            # o pack comporia o Standard por cima do
+                            # silencio intencional do mod (revisor 18/12)
+                            rec["slots"].setdefault(machine, {})[slot] = \
+                                [0.0, 0, 0.0]
                     break
     except Exception as e:  # noqa: BLE001 - censo: registra e segue
         rec["error"] = str(e)[:160]
@@ -178,6 +212,49 @@ def summarize(ms):
             "dc_max": round(max(abs(m["dc"]) for m in ms), 4)}
 
 
+
+def extract_pack(rec, orb, packs_out):
+    """Segunda passada so nos kits vencedores: copia o AIFF de cada
+    slot tratado para packs_out/<sha256>.aif e devolve os slots v2.
+    Sample igual em varios kits = um arquivo so."""
+    tmp = tempfile.mkdtemp(prefix="kitpack-")
+    try:
+        r = subprocess.run([orb, "mod", "unpack", "--output", tmp, rec["_path"]],
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            return None
+        out = {}
+        for machine, names in (("808", SLOTS_808), ("909", SLOTS_909)):
+            for slot, treat in rec["slots"].get(machine, {}).items():
+                data = None
+                for ext in (".aif", ".aiff"):
+                    p = os.path.join(tmp, f"TR{machine}{slot}{ext}")
+                    if os.path.exists(p):
+                        data = open(p, "rb").read()
+                        break
+                if not data or not engine_ok(data):
+                    # sem sample no pack: mantem so o tratamento (v1),
+                    # nunca descarta o slot inteiro
+                    out.setdefault(machine, {})[slot] = treat
+                    continue
+                sha = hashlib.sha256(data).hexdigest()
+                dest = os.path.join(packs_out, f"{sha}.aif")
+                if not os.path.exists(dest):
+                    part = f"{dest}.part-{os.getpid()}"
+                    with open(part, "wb") as f:
+                        f.write(data)
+                    os.rename(part, dest)
+                out.setdefault(machine, {})[slot] = {
+                    "treatment": treat,
+                    "file": f"pack/{sha}.aif",
+                    "sha256": sha,
+                    "size": len(data),
+                }
+        return out or None
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mods", default=f"{HOME}/workspace/src/rb-mods/mods")
@@ -190,6 +267,12 @@ def main():
     ap.add_argument("--camelot", default=f"{HOME}/workspace/src/rb-mods-camelot/"
                     "camelot-catalog.json")
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--packs-out", default=None,
+                    help="pasta do pack de samples (Elton 18/12): extrai "
+                         "cada slot AIFF dos kits vencedores para "
+                         "<sha256>.aif (enderecado pelo conteudo) e o "
+                         "indice sai v2, slot = {treatment, file, "
+                         "sha256, size}; a musica toca o kit sem .rbm")
     a = ap.parse_args()
 
     paths = []
@@ -221,13 +304,17 @@ def main():
         cam = camelot.get(r["file"], {}).get("camelot")
         if cam:
             kit["camelot"] = cam
-        kit["slots"] = r["slots"]
+        if a.packs_out:
+            os.makedirs(a.packs_out, exist_ok=True)
+            kit["slots"] = extract_pack(r, a.orb, a.packs_out) or r["slots"]
+        else:
+            kit["slots"] = r["slots"]
         kit["metrics"] = {mach: summarize(ms) for mach, ms in r["_m"].items()}
         kits.append(kit)
 
     index = {
         "format": "reborn-drum-kit-mastering-index",
-        "version": 1,
+        "version": 2 if a.packs_out else 1,
         "generated": datetime.datetime.now(datetime.timezone.utc)
                      .strftime("%Y-%m-%dT%H:%M:%SZ"),
         "algorithm": {
@@ -245,6 +332,11 @@ def main():
                        "media sub60, max |dc|",
             "dedup": "INFO name (case-insensitive), preferindo mais slots "
                      "mensuraveis, depois arquivo maior",
+            "pack": "v2: slot = {treatment, file, sha256, size}; sample "
+                    "AIFF extraido em drum-kits/pack/<sha256>.aif "
+                    "(conteudo enderecado, dedup entre kits); o app "
+                    "baixa so os samples da maquina, confere e cacheia, "
+                    "sem precisar do .rbm",
         },
         "counts": {"mods_total": len(recs),
                    "mods_playable": len(playable),

@@ -26,9 +26,23 @@ pub const INDEX_URL: &str =
 /// O tratamento de uma voz: `[gain_db, hpf_hz, drive]`.
 pub type VoiceTreatment = [f32; 3];
 
+/// Um sample do pack do kit (índice v2, Elton 18/12): o arquivo AIFF
+/// extraído do mod, publicado sample a sample no GitHub
+/// (`drum-kits/pack/<sha256>.aif`, endereçado pelo conteúdo — o mesmo
+/// sample em vários kits é um arquivo só). Com o pack, a música toca
+/// o kit sem precisar do mod `.rbm`: baixa só os samples da máquina,
+/// confere SHA-256/tamanho e guarda no cache para a próxima vez.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PackSlot {
+    pub file: String,
+    pub sha256: String,
+    pub size: u64,
+}
+
 #[derive(Clone, Default)]
 struct KitTreatment {
     slots: [HashMap<String, VoiceTreatment>; 2],
+    pack: [HashMap<String, PackSlot>; 2],
 }
 
 #[derive(Default)]
@@ -37,6 +51,9 @@ struct State {
     started: bool,
     generation: u64,
     error: Option<String>,
+    /// Um índice publicado (cache ou rede) já pousou, não só o
+    /// embutido: quem espera o pack sabe que a ausência é definitiva.
+    pack_index_landed: bool,
 }
 
 fn state() -> &'static RwLock<State> {
@@ -87,6 +104,44 @@ pub fn has_machine(name: &str, machine: usize) -> bool {
         .is_some_and(|t| !t.slots[machine].is_empty())
 }
 
+/// Se o kit tem pack de samples publicado (índice v2) em alguma
+/// máquina: com pack, a música não precisa do mod `.rbm`.
+pub fn has_pack(name: &str) -> bool {
+    state()
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .kits
+        .get(&key(name))
+        .is_some_and(|t| !t.pack[0].is_empty() || !t.pack[1].is_empty())
+}
+
+/// Kit com pack publicado mas máquina vazia (sem sample e sem
+/// tratamento nela — kit só-808 na 909): o Standard dessa máquina é
+/// definitivo, não "missing" — não baixa o `.rbm` por ela
+/// (revisor, 19/12).
+pub fn pack_settled_empty(name: &str, machine: usize) -> bool {
+    has_pack(name) && pack_slots(name, machine).is_empty() && !has_machine(name, machine)
+}
+
+/// Os samples do pack de uma máquina (slot, arquivo), em ordem de
+/// slot; vazio quando o índice ainda é v1 (só tratamento) ou o kit
+/// não tem pack nessa máquina.
+pub fn pack_slots(name: &str, machine: usize) -> Vec<(String, PackSlot)> {
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    let Some(t) = s.kits.get(&key(name)) else {
+        return Vec::new();
+    };
+    let names: &[&str] = if machine == 0 { &NAMES_808 } else { &NAMES_909 };
+    names
+        .iter()
+        .filter_map(|slot| {
+            t.pack[machine]
+                .get(&slot.to_ascii_lowercase())
+                .map(|p| (slot.to_string(), p.clone()))
+        })
+        .collect()
+}
+
 fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
     let v: serde_json::Value =
         serde_json::from_str(text).map_err(|e| format!("índice de kits tratados: {e}"))?;
@@ -113,7 +168,37 @@ fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
                 continue;
             };
             for (slot, params) in slots {
-                let Some(a) = params.as_array() else { continue };
+                // v1: [gain, hpf, drive]; v2 (pack): objeto com o
+                // tratamento e o sample extraído (file/sha256/size)
+                let (a, pack) = match params.as_array() {
+                    Some(a) => (Some(a.clone()), None),
+                    None => {
+                        let a = params.get("treatment").and_then(|x| x.as_array()).cloned();
+                        let pack = (|| {
+                            let file = params.get("file")?.as_str()?.to_string();
+                            let sha256 = params.get("sha256")?.as_str()?.to_ascii_lowercase();
+                            let size = params.get("size")?.as_u64()?;
+                            let safe = !file.is_empty()
+                                && !file.starts_with('/')
+                                && !file.contains("://")
+                                && !file.contains('\\')
+                                && file
+                                    .split('/')
+                                    .all(|p| !p.is_empty() && p != "." && p != "..");
+                            (safe
+                                && sha256.len() == 64
+                                && sha256.chars().all(|c| c.is_ascii_hexdigit())
+                                && size > 0
+                                && size <= 16 * 1024 * 1024)
+                                .then_some(PackSlot { file, sha256, size })
+                        })();
+                        (a, pack)
+                    }
+                };
+                if let Some(pack) = pack {
+                    t.pack[machine].insert(slot.to_ascii_lowercase(), pack);
+                }
+                let Some(a) = a else { continue };
                 let get = |i: usize| {
                     a.get(i)
                         .and_then(|x| x.as_f64())
@@ -130,7 +215,11 @@ fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
                 );
             }
         }
-        if !t.slots[0].is_empty() || !t.slots[1].is_empty() {
+        if !t.slots[0].is_empty()
+            || !t.slots[1].is_empty()
+            || !t.pack[0].is_empty()
+            || !t.pack[1].is_empty()
+        {
             out.insert(key(name), t);
         }
     }
@@ -190,10 +279,25 @@ fn parse_embedded(text: &str) -> HashMap<String, KitTreatment> {
 }
 
 fn publish(kits: HashMap<String, KitTreatment>) {
+    publish_from(kits, true);
+}
+
+fn publish_from(kits: HashMap<String, KitTreatment>, from_index: bool) {
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
     s.generation += 1;
     s.kits = kits;
     s.error = None;
+    if from_index {
+        s.pack_index_landed = true;
+    }
+}
+
+/// Se um índice publicado (cache/rede) já pousou além do embutido.
+pub fn pack_index_landed() -> bool {
+    state()
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .pack_index_landed
 }
 
 fn publish_error(e: String) {
@@ -227,7 +331,7 @@ pub fn ensure_index() {
     if known() == 0 {
         let embedded = parse_embedded(EMBEDDED_INDEX);
         if !embedded.is_empty() {
-            publish(embedded);
+            publish_from(embedded, false);
         }
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -518,6 +622,9 @@ mod web {
 mod tests {
     use super::*;
 
+    /// O estado do índice é global: testes que publicam serializam.
+    static PUBLISH_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     fn set_with(slot_audio: &[i16]) -> Arc<SampleSet> {
         let samples = (0..COUNT)
             .map(|i| {
@@ -566,6 +673,7 @@ mod tests {
 
     #[test]
     fn index_parses_and_treated_only_touches_its_machine() {
+        let _guard = PUBLISH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let text = r#"{"format":"reborn-drum-kit-mastering-index","version":1,"kits":[
             {"name":"Anomaly 2.0","slots":{"808":{"BD":[6.0,25.0,0.2]},
              "909":{"bd1":[-3.0,30.0,0.0]}}}
@@ -582,5 +690,30 @@ mod tests {
         );
         let raw = treated(&set, "Mod Sem Índice", 0);
         assert!(Arc::ptr_eq(&raw, &set));
+    }
+
+    #[test]
+    fn index_v2_pack_slots_parse_and_unsafe_paths_drop() {
+        let _guard = PUBLISH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let sha = "a".repeat(64);
+        let text = format!(
+            r#"{{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[
+            {{"name":"Pack Kit","slots":{{"808":{{
+              "BD":{{"treatment":[6.0,25.0,0.2],"file":"pack/{sha}.aif",
+                     "sha256":"{sha}","size":1234}},
+              "SD1":{{"treatment":[0.0,80.0,0.0],"file":"../evil.aif",
+                      "sha256":"{sha}","size":10}}}}}}}}]}}"#
+        );
+        publish_for_test(&text).unwrap();
+        assert!(has_pack("pack kit"));
+        assert!(has_machine("Pack Kit", 0));
+        let slots = pack_slots("Pack Kit", 0);
+        assert_eq!(slots.len(), 1, "só o BD seguro entra no pack");
+        assert_eq!(slots[0].0, "BD");
+        assert_eq!(slots[0].1.size, 1234);
+        assert!(pack_slots("Pack Kit", 1).is_empty());
+        // kit só-808: a 909 vazia é Standard definitivo, sem .rbm
+        assert!(pack_settled_empty("Pack Kit", 1));
+        assert!(!pack_settled_empty("Pack Kit", 0));
     }
 }

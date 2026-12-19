@@ -1709,6 +1709,10 @@ impl Embed for EditorEmbed {
             song: self.params.song(),
             kit: self.kit_file(),
             kits: self.params.kits().map(|k| Self::kit_file_of(&k)),
+            kit_packs: self.params.kits().map(|k| match k {
+                Kit::Pack { name, .. } => Some(name),
+                _ => None,
+            }),
             patterns,
             snapshot,
         }
@@ -1840,6 +1844,57 @@ impl Embed for EditorEmbed {
             }
         }
         Ok(())
+    }
+
+    fn set_drum_kits_with_packs(
+        &mut self,
+        files: [Option<&std::path::Path>; 2],
+        packs: [Option<&orb_ui::drum_kit_pack::PackAssignment>; 2],
+        names: [&str; 2],
+    ) -> Result<(), String> {
+        // reaplicação do mesmo kit sem pack novo (fetch falhou,
+        // offline): o pack embutido no estado fica, não vira
+        // Standard (revisor, 19/12)
+        let existing = self.params.kits();
+        let preserve = |m: usize| match &existing[m] {
+            Kit::Pack { name, .. } if name == names[m] => Some(existing[m].clone()),
+            _ => None,
+        };
+        if packs.iter().all(|p| p.is_none())
+            && (0..2).all(|m| files[m].is_some() || preserve(m).is_none())
+        {
+            return self.set_drum_kits(files);
+        }
+        let mut kits: [Kit; 2] = [Kit::Standard, Kit::Standard];
+        for m in 0..2 {
+            kits[m] = if let Some(pack) = packs[m] {
+                Kit::Pack {
+                    name: pack.name.clone(),
+                    slots: pack
+                        .slots
+                        .iter()
+                        .map(|(slot, b)| (slot.clone(), std::sync::Arc::new(b.clone())))
+                        .collect(),
+                }
+            } else if let Some(path) = files[m] {
+                let bytes = std::fs::read(path)
+                    .map_err(|e| format!("{}: cannot read: {e}", path.display()))?;
+                // o nome/sha do mod, como em set_mod
+                let sha256 = instance::sha256_hex(&bytes);
+                mod_files().insert(sha256.clone(), path.to_path_buf());
+                Kit::Mod {
+                    name: String::new(),
+                    sha256,
+                    bytes: std::sync::Arc::new(bytes),
+                }
+            } else if let Some(kept) = preserve(m) {
+                kept
+            } else {
+                Kit::Standard
+            };
+        }
+        // nome do mod vem do INFO ao carregar; aqui só o pack nomeia
+        self.params.set_drum_kit_assignments(kits)
     }
 
     fn take_error(&mut self) -> Option<String> {
