@@ -210,7 +210,8 @@ atribuíveis, sustain segura gate. MIDI Learn com soft takeover, persistente,
 precedência Learn > mapa > Standard. Biblioteca de **206 controladoras**:
 standalone/Live reconhecem e baixam o mapa (SHA-256, cache offline); no plugin
 a seleção é manual (VST3 não revela o dispositivo) e o mapa vai embutido no
-estado. Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
+estado; vale no rack e nos singles (o mapa ouve o canal da própria
+controladora, e "focado" no single é a máquina dele). Scanner testa mapa controle a controle; gerador guiado cria mapa novo.
 Teclados/pads/superfícies ganham o melhor patch Reborn (fileiras completas
 das duas 303 primeiro); BCD3000/BCD2000 reconhecem direto no patch Reborn
 completo (94 controles). Knob absoluto fora da posição do software usa

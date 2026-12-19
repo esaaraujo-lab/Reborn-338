@@ -1161,7 +1161,13 @@ impl Engine {
     /// parameter commands for the block's real duration.
     fn controller_block(&mut self) {
         let snap = *self.audio.last_snapshot();
-        let focused = match self.shared.focus_section() {
+        // In a single, "focused" is the single's machine, not
+        // the panel row (which starts at 303-1 in every single).
+        let focused = match self
+            .shared
+            .single_channel()
+            .unwrap_or_else(|| self.shared.focus_section())
+        {
             1 => orb_controllers::Instrument::Tb303_2,
             2 => orb_controllers::Instrument::Tr808,
             3 => orb_controllers::Instrument::Tr909,
@@ -1440,6 +1446,45 @@ impl Engine {
                 _ => {}
             }
         }
+        // The controller map (and the scanner capture) see the
+        // message on the controller's own channel, before a
+        // single rewrites it to its section channel or drops
+        // another section's channel: map bindings are
+        // channel-exact, so the rewrite made every map dead in
+        // the singles (audit 2026-12-18).
+        // Options > Controladora: the manually chosen map claims
+        // its controls before section routing and the Standard
+        // Mapping. Precedence Learn > map > Standard/aliases:
+        // the P2 Learn already checked its (channel, CC) bindings
+        // at the top of this function, before the map sees the
+        // message. No allocation: the compiled table writes into
+        // a stack buffer, and the swap lock is only try-locked.
+        if self
+            .shared
+            .capture_armed
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            let bytes = match *m {
+                Message::NoteOn {
+                    channel,
+                    note,
+                    velocity,
+                } => [0x90 | channel, note, velocity],
+                Message::NoteOff { channel, note, .. } => [0x80 | channel, note, 0],
+                Message::ControlChange {
+                    channel,
+                    controller,
+                    value,
+                } => [0xb0 | channel, controller, value],
+                _ => [0, 0, 0],
+            };
+            if bytes[0] != 0 {
+                self.shared.captured.push(bytes);
+            }
+        }
+        if self.controller_message(m) {
+            return;
+        }
         // a single-machine plugin hears its channel as its section channel
         let Some(m) = self.single_message(*m) else {
             return;
@@ -1475,39 +1520,6 @@ impl Engine {
                 }
                 _ => {}
             }
-        }
-        // Options > Controladora: the manually chosen map claims
-        // its controls before section routing and the Standard
-        // Mapping. Precedence Learn > map > Standard/aliases:
-        // the P2 Learn already checked its (channel, CC) bindings
-        // at the top of this function, before the map sees the
-        // message. No allocation: the compiled table writes into
-        // a stack buffer, and the swap lock is only try-locked.
-        if self
-            .shared
-            .capture_armed
-            .load(std::sync::atomic::Ordering::Relaxed)
-        {
-            let bytes = match *m {
-                Message::NoteOn {
-                    channel,
-                    note,
-                    velocity,
-                } => [0x90 | channel, note, velocity],
-                Message::NoteOff { channel, note, .. } => [0x80 | channel, note, 0],
-                Message::ControlChange {
-                    channel,
-                    controller,
-                    value,
-                } => [0xb0 | channel, controller, value],
-                _ => [0, 0, 0],
-            };
-            if bytes[0] != 0 {
-                self.shared.captured.push(bytes);
-            }
-        }
-        if self.controller_message(m) {
-            return;
         }
         match self.route(m) {
             c @ 0..=3 => {
