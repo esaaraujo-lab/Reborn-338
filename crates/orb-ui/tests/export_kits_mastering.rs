@@ -119,7 +119,7 @@ fn export_carries_each_machines_own_kit() {
     assert_ne!(name_a, name_b);
     let mods_dir = PathBuf::from(dir);
     let out_dir = tempfile::tempdir().unwrap();
-    let mut run = |kits: [&str; 2], file: &str| -> Vec<u8> {
+    let run = |kits: [&str; 2], file: &str| -> Vec<u8> {
         let mut app = make_app();
         app.settings.mods_dir = Some(mods_dir.clone());
         open(&mut app);
