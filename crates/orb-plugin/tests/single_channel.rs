@@ -144,10 +144,10 @@ fn a_fresh_single_plays_only_its_own_machine() {
             patterns[row].iter().any(|b| *b != 0),
             "{kind:?}: its template row is kept"
         );
-        for r in 0..4 {
+        for (r, pattern) in patterns.iter().enumerate() {
             if r != row {
                 assert!(
-                    patterns[r].iter().all(|b| *b == 0),
+                    pattern.iter().all(|b| *b == 0),
                     "{kind:?}: row {r} template emptied at birth"
                 );
             }
