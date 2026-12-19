@@ -50,8 +50,8 @@ pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: motor DW-303 (circuito, mo0kid GPL-3.0) como motor principal dos dois 303; ReBirth selecionável em Options. Classic, Classic Modern e Modern com o mesmo acabamento.";
-pub const BUILD_NOTES_EN: &str = "In this version: DW-303 circuit engine (mo0kid, GPL-3.0) as the main engine of both 303s; ReBirth selectable in Options. Classic, Classic Modern and Modern with the same finish.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: exportar leva cada máquina com seu kit de mod (808 e 909 diferentes) e a masterização escolhida; controladora reconhecida direto no Windows e nos singles VST; single novo toca só a sua máquina.";
+pub const BUILD_NOTES_EN: &str = "In this version: export carries each machine with its own mod kit (different 808 and 909 kits) and the chosen mastering; controllers recognized directly on Windows and in the VST singles; a fresh single plays only its own machine.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
