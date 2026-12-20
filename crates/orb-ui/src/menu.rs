@@ -2428,16 +2428,10 @@ impl App {
             // machine supersedes the pack; the other machine merges
             // into the pending snapshot so its landing keeps this
             // choice instead of overwriting it
-            if self
-                .drum_pack_pending
-                .as_ref()
-                .is_some_and(|pending| pending.want[machine])
-            {
-                self.drum_kit_apply_token += 1;
-                self.drum_pack_pending = None;
-            } else if let Some(pending) = &mut self.drum_pack_pending {
+            if let Some(pending) = &mut self.drum_pack_pending {
                 pending.names[machine] = name.to_string();
                 pending.kits[machine] = Kit::Standard;
+                pending.want[machine] = false;
             }
             self.web_load_then(path, crate::web::Picked::DrumKit(machine, name.to_string()));
             return;
@@ -2479,16 +2473,12 @@ impl App {
             // a sync choice on the machine the pack is NOT for merges
             // into the pending snapshot; cancelling it lost that
             // machine's pack (reviewer, 19/12)
-            let keep = changed.is_some_and(|machine| {
-                self.drum_pack_pending
-                    .as_ref()
-                    .is_some_and(|pending| !pending.want[machine])
-            });
-            if keep {
+            if changed.is_some() && self.drum_pack_pending.is_some() {
                 let machine = changed.unwrap();
                 if let Some(pending) = &mut self.drum_pack_pending {
                     pending.kits[machine] = kits[machine].clone();
                     pending.names[machine] = names[machine].clone();
+                    pending.want[machine] = false;
                 }
             } else {
                 self.drum_kit_apply_token += 1;
@@ -2670,6 +2660,9 @@ impl App {
         let mut failed: Vec<String> = Vec::new();
         let mut failed_machines: Vec<usize> = Vec::new();
         for (m, r) in results.into_iter().enumerate() {
+            if !pending.want[m] {
+                continue;
+            }
             match r {
                 Some(Ok(p)) => pack[m] = Some(p),
                 Some(Err(e)) => {
