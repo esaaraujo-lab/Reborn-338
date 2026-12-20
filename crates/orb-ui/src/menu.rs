@@ -488,12 +488,28 @@ enum DrumKitApplyDone {
         whole_mod: Option<(String, String, String)>,
         samples: Option<Arc<SampleSet>>,
         missing: Vec<usize>,
+        /// Machines whose kit came from the sample pack (no .rbm):
+        /// the status must say the pack plays, not "Standard", and
+        /// the plugin embeds the raw slots in its state.
+        pack: [Option<crate::drum_kit_pack::PackAssignment>; 2],
     },
     Failed {
         token: u64,
         doc_serial: u64,
         error: String,
     },
+}
+
+/// Web: um pack de samples em voo (Cache API/fetch assíncrono); o
+/// frame adota quando pousa, token velho é descartado.
+#[cfg(target_arch = "wasm32")]
+pub(crate) struct DrumPackPending {
+    pub(crate) token: u64,
+    pub(crate) doc_serial: u64,
+    pub(crate) kits: [Kit; 2],
+    pub(crate) names: [String; 2],
+    pub(crate) changed: Option<usize>,
+    pub(crate) want: [bool; 2],
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -578,17 +594,29 @@ fn composed_samples_off_ui(
     kits: &[Kit; 2],
     names: &[String; 2],
     builtin: &Option<Arc<SampleSet>>,
+    pack: &[Option<crate::drum_kit_pack::PackKit>; 2],
 ) -> Result<Option<Arc<SampleSet>>, String> {
-    let treat = |samples: Option<Arc<SampleSet>>, machine: usize| {
-        samples.map(|s| App::treated_if_mod(&kits[machine], &s, &names[machine], machine))
+    // metade do pack (samples do GitHub, sem .rbm) trata como kit de
+    // mod de verdade: masterização por voz por cima
+    let half = |machine: usize| -> Result<Option<Arc<SampleSet>>, String> {
+        if let Some(pack) = &pack[machine] {
+            return Ok(Some(crate::drum_kit_mastering::treated(
+                &pack.samples,
+                &names[machine],
+                machine,
+            )));
+        }
+        Ok(kit_samples_off_ui(&kits[machine], builtin)?
+            .map(|s| App::treated_if_mod(&kits[machine], &s, &names[machine], machine)))
     };
-    if kits[0] == kits[1] {
+    if kits[0] == kits[1] && pack[0].is_none() && pack[1].is_none() {
         let whole = kit_samples_off_ui(&kits[0], builtin)?;
+        let treat = |samples: Option<Arc<SampleSet>>, machine: usize| {
+            samples.map(|s| App::treated_if_mod(&kits[machine], &s, &names[machine], machine))
+        };
         return Ok(treat(treat(whole, 0), 1));
     }
-    let a = treat(kit_samples_off_ui(&kits[0], builtin)?, 0);
-    let b = treat(kit_samples_off_ui(&kits[1], builtin)?, 1);
-    match (a, b) {
+    match (half(0)?, half(1)?) {
         (Some(a), Some(b)) => Ok(Some(Arc::new(SampleSet::composed(&a, &b)))),
         (a, b) => Ok(a.or(b)),
     }
@@ -1008,6 +1036,17 @@ impl App {
             // the download brings the recrypted one (Elton, 15/12)
             Ok(Some(p)) if mods::playable(&p) => Kit::Mod(p),
             Ok(Some(_)) | Ok(None) => {
+                // pack de samples publicado: a música toca o kit sem
+                // baixar o .rbm (Elton, 18/12); o apply assíncrono
+                // busca o pack (cache primeiro) e só cai para o mod
+                // se o pack falhar
+                if crate::drum_kit_mastering::has_pack(mod_name) {
+                    self.status = Some(format!(
+                        "Kit \"{mod_name}\": baixando o pack de samples (sem mod). \
+                         O kit embutido toca enquanto isso."
+                    ));
+                    return Kit::Standard;
+                }
                 // the mod is not installed: the standalone app downloads it in the
                 // background; the web page and the plugin have no downloads
                 #[cfg(not(target_arch = "wasm32"))]
@@ -1246,13 +1285,22 @@ impl App {
             // the plugin's song (task-201): the mod first (the song is built with it), then
             // the song; the panel shows it at the next refresh, now
             let before = self.doc.kit.clone();
-            if let Err(e) = self.embed_drum_kits(&kits) {
+            if let Err(e) = self.embed_drum_kits(&kits, &kit_names) {
                 self.fail(e);
             }
             let file = opened.file.clone();
             match self.embed().map(|e| e.load_song(Some(file))) {
                 Some(Ok(())) => {
                     self.embed_refresh();
+                    // kit da música sem mod local mas com pack: busca
+                    // o pack (cache primeiro) e embute no estado
+                    if kit_names.iter().zip(kits.iter()).any(|(n, k)| {
+                        n != STANDARD
+                            && *k == Kit::Standard
+                            && crate::drum_kit_mastering::has_pack(n)
+                    }) {
+                        self.apply_drum_kits_maybe_async(kits.clone(), kit_names.clone(), None);
+                    }
                     if self.doc.kit != before {
                         self.mod_opened();
                     }
@@ -1283,6 +1331,14 @@ impl App {
             }
             return;
         }
+        // whole-mod choice supersedes any pack/async kit in flight
+        // (reviewer, 19/12): its landing must not overwrite this
+        self.drum_kit_apply_token += 1;
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.drum_pack_pending = None;
+        }
+        self.drum_pack_current = [None, None];
         let Some(link) = &mut self.link else {
             return;
         };
@@ -1337,6 +1393,22 @@ impl App {
             kits,
             kit_names,
         );
+        // kit nomeado sem mod local mas com pack publicado: busca o
+        // pack fora da UI (cache primeiro); se falhar, o frame cai
+        // para o download do .rbm, como antes
+        if self
+            .doc
+            .kit_names
+            .iter()
+            .zip(self.doc.kits.iter())
+            .any(|(n, k)| {
+                n != STANDARD && *k == Kit::Standard && crate::drum_kit_mastering::has_pack(n)
+            })
+        {
+            let kits = self.doc.kits.clone();
+            let names = self.doc.kit_names.clone();
+            self.apply_drum_kits_maybe_async(kits, names, None);
+        }
         // the GENERATE menu comes with the song: an `.rbsx`'s OGEN chunk first (its
         // settings win over the RGEN chunk), else the RGEN chunk; a song with neither
         // starts with the menu empty. The OGEN chunk's other lines stay in `ogen` for
@@ -1779,6 +1851,53 @@ impl App {
             self.fail("Uma exportação ainda está em andamento.");
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(pending) = &self.drum_kit_apply {
+            let name = pending
+                .names
+                .iter()
+                .find(|n| *n != STANDARD)
+                .cloned()
+                .unwrap_or_else(|| STANDARD.to_string());
+            self.fail(format!(
+                "O kit {name} ainda está carregando; exporte quando ele pousar."
+            ));
+            return;
+        }
+        // export nunca entrega Standard calado no lugar do pack que
+        // toca/foi escolhido: pendente ou falho nomeia o kit e para
+        // (revisor, 19/12)
+        #[cfg(target_arch = "wasm32")]
+        if let Some(pending) = &self.drum_pack_pending {
+            let name = pending
+                .names
+                .iter()
+                .find(|n| *n != STANDARD)
+                .cloned()
+                .unwrap_or_else(|| STANDARD.to_string());
+            self.fail(format!(
+                "O pack de samples do kit {name} ainda está baixando; exporte quando ele pousar."
+            ));
+            return;
+        }
+        #[cfg(target_arch = "wasm32")]
+        for machine in 0..2 {
+            let name = &self.doc.kit_names[machine];
+            if name != STANDARD
+                && self.doc.kits[machine] == Kit::Standard
+                && crate::drum_kit_mastering::has_pack(name)
+                && !crate::drum_kit_mastering::pack_settled_empty(name, machine)
+                && self.drum_pack_current[machine]
+                    .as_ref()
+                    .is_none_or(|a| a.name != *name)
+            {
+                self.fail(format!(
+                    "O pack de samples do kit {name} não está carregado na {}; escolha o kit de novo antes de exportar.",
+                    ["808", "909"][machine]
+                ));
+                return;
+            }
+        }
         // the web exports FLAC only, whatever the name says (the user's decision of 2026-11-27)
         #[cfg(target_arch = "wasm32")]
         let _ = format;
@@ -1817,6 +1936,7 @@ impl App {
             // 18/12). Kits compose on the export thread, not the UI's.
             let kits = self.doc.kits.clone();
             let kit_names = self.doc.kit_names.clone();
+            let pack_current = self.drum_pack_current.clone();
             let builtin = self.samples.clone();
             let mastering = self.export_mastering();
             let (tx, rx) = std::sync::mpsc::channel();
@@ -1824,8 +1944,71 @@ impl App {
                 let mut r = Renderer::new(mods);
                 r.dw303 = dw303;
                 r.mastering = Some(mastering);
-                let result =
-                    composed_samples_off_ui(&kits, &kit_names, &builtin).and_then(|samples| {
+                // kit de pack (sem mod local) exporta o pack que
+                // toca, do cache sample a sample, nunca o Standard
+                let builtin_set = builtin
+                    .clone()
+                    .unwrap_or_else(rbm::standard::builtin_samples);
+                let pack_result: Result<[Option<crate::drum_kit_pack::PackKit>; 2], String> =
+                    (|| {
+                        let mut pack: [Option<crate::drum_kit_pack::PackKit>; 2] = [None, None];
+                        for m in 0..2 {
+                            if kit_names[m] == STANDARD || kits[m] != Kit::Standard {
+                                continue;
+                            }
+                            // o pack que já toca exporta como está, mesmo
+                            // offline/sem índice; falhar aqui nunca vira
+                            // Standard calado (revisor, 19/12)
+                            if let Some(assignment) = &pack_current[m]
+                                && assignment.name == kit_names[m]
+                            {
+                                let samples = crate::drum_kit_pack::assignment_samples(
+                                assignment,
+                                m,
+                                &builtin_set,
+                            )
+                            .ok_or_else(|| {
+                                format!(
+                                    "O pack de samples do kit {} não decodifica na {}; exportação cancelada.",
+                                    kit_names[m],
+                                    ["808", "909"][m]
+                                )
+                            })?;
+                                pack[m] = Some(crate::drum_kit_pack::PackKit {
+                                    samples,
+                                    slots: assignment.slots.clone(),
+                                });
+                                continue;
+                            }
+                            if crate::drum_kit_mastering::has_pack(&kit_names[m])
+                                && !crate::drum_kit_mastering::pack_settled_empty(&kit_names[m], m)
+                            {
+                                match crate::drum_kit_pack::fetch_pack(
+                                    &kit_names[m],
+                                    m,
+                                    &builtin_set,
+                                ) {
+                                    Some(Ok(p)) => pack[m] = Some(p),
+                                    Some(Err(e)) => {
+                                        return Err(format!(
+                                            "{e}; exportação cancelada para não entregar o kit Standard no lugar do pack."
+                                        ));
+                                    }
+                                    None => {
+                                        return Err(format!(
+                                            "O pack de samples do kit {} não está disponível na {}; exportação cancelada.",
+                                            kit_names[m],
+                                            ["808", "909"][m]
+                                        ));
+                                    }
+                                }
+                            }
+                        }
+                        Ok(pack)
+                    })();
+                let result = pack_result
+                    .and_then(|pack| composed_samples_off_ui(&kits, &kit_names, &builtin, &pack))
+                    .and_then(|samples| {
                         r.drum_samples = samples;
                         r.render_to_file(
                             &label,
@@ -2235,6 +2418,24 @@ impl App {
     }
 
     fn apply_drum_kit_inner(&mut self, machine: usize, name: &str) {
+        // web: pack publicado vence o download do .rbm da coleção
+        // (mod já lido na memória continua vencendo, como o local)
+        #[cfg(target_arch = "wasm32")]
+        if name != STANDARD
+            && crate::drum_kit_mastering::has_pack(name)
+            && self
+                .resolve_mod_file(name)
+                .ok()
+                .flatten()
+                .is_none_or(|p| orb_cli::fs::is_lazy(&p))
+        {
+            let mut kits = self.doc.kits.clone();
+            kits[machine] = Kit::Standard;
+            let mut names = self.doc.kit_names.clone();
+            names[machine] = name.to_string();
+            self.apply_drum_kits_maybe_async(kits, names, Some(machine));
+            return;
+        }
         // the web page: a collection mod is a lazy file, read first
         #[cfg(target_arch = "wasm32")]
         if name != STANDARD
@@ -2243,9 +2444,16 @@ impl App {
             && orb_cli::fs::is_lazy(&path)
         {
             self.panel.drum_kit[machine] = name.to_string();
-            // a intenção fica no documento: se a outra máquina pousar
-            // primeiro, ela encadeia esta escolha (fetch único)
             self.doc.kit_names[machine] = name.to_string();
+            // lazy choice vs pack in flight (reviewer, 19/12): same
+            // machine supersedes the pack; the other machine merges
+            // into the pending snapshot so its landing keeps this
+            // choice instead of overwriting it
+            if let Some(pending) = &mut self.drum_pack_pending {
+                pending.names[machine] = name.to_string();
+                pending.kits[machine] = Kit::Standard;
+                pending.want[machine] = false;
+            }
             self.web_load_then(path, crate::web::Picked::DrumKit(machine, name.to_string()));
             return;
         }
@@ -2278,6 +2486,31 @@ impl App {
         names: [String; 2],
         changed: Option<usize>,
     ) {
+        // escolha síncrona posterior vence um pack web ainda em voo:
+        // sem invalidar, o pack antigo pousava por cima dela
+        // (revisor, 19/12)
+        #[cfg(target_arch = "wasm32")]
+        {
+            // a sync choice on the machine the pack is NOT for merges
+            // into the pending snapshot; cancelling it lost that
+            // machine's pack (reviewer, 19/12)
+            if let Some(machine) = changed
+                && self.drum_pack_pending.is_some()
+            {
+                if let Some(pending) = &mut self.drum_pack_pending {
+                    pending.kits[machine] = kits[machine].clone();
+                    pending.names[machine] = names[machine].clone();
+                    pending.want[machine] = false;
+                }
+            } else {
+                self.drum_kit_apply_token += 1;
+                self.drum_pack_pending = None;
+            }
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.drum_kit_apply_token += 1;
+        }
         let samples = match self.composed_samples(&kits, &names) {
             Ok(s) => s,
             Err(e) => {
@@ -2296,7 +2529,33 @@ impl App {
         changed: Option<usize>,
         samples: Option<Arc<SampleSet>>,
     ) {
-        if let Err(e) = self.embed_drum_kits(&kits) {
+        self.apply_drum_kits_with_pack(kits, names, changed, samples, [None, None]);
+    }
+
+    fn apply_drum_kits_with_pack(
+        &mut self,
+        kits: [Kit; 2],
+        names: [String; 2],
+        changed: Option<usize>,
+        samples: Option<Arc<SampleSet>>,
+        pack: [Option<crate::drum_kit_pack::PackAssignment>; 2],
+    ) {
+        // preserve a pack still playing on a machine this assignment
+        // did not change; clearing both made the next sync change
+        // compose that machine as silent Standard (reviewer, 19/12)
+        let mut pack = pack;
+        for machine in 0..2 {
+            if pack[machine].is_none()
+                && kits[machine] == Kit::Standard
+                && self.drum_pack_current[machine]
+                    .as_ref()
+                    .is_some_and(|a| a.name == names[machine])
+            {
+                pack[machine] = self.drum_pack_current[machine].clone();
+            }
+        }
+        self.drum_pack_current = pack.clone();
+        if let Err(e) = self.embed_drum_kits_with_packs(&kits, &pack, &names) {
             self.fail(e);
             self.panel.drum_kit = self.doc.kit_names.clone();
             return;
@@ -2324,26 +2583,33 @@ impl App {
         if assignment_changed {
             self.doc.modified = true;
         }
+        // pack aplicado sem máquina "changed" (abertura de música):
+        // o status sai do "Carregando kit…" e diz que o pack toca
+        let changed = changed.or_else(|| pack.iter().position(|p| p.is_some()));
         if let Some(machine) = changed {
             let label = ["808", "909"][machine];
             // a named kit still downloading/absent: Standard plays
-            // that machine meanwhile, and the status says so
-            self.status = Some(
-                if names[machine] != STANDARD && self.doc.kits[machine] == Kit::Standard {
-                    format!(
-                        "Kit {} na {label}: mod ausente, Standard tocando (baixando se der)",
-                        names[machine]
-                    )
-                } else if crate::drum_kit_mastering::has_machine(&names[machine], machine) {
-                    format!("Kit {} masterizado por voz na {label}", names[machine])
-                } else if names[machine] != STANDARD {
-                    // sem tratamento no índice (ou índice ainda não
-                    // chegou): o kit cru toca e o status diz
-                    format!("Kit {} cru na {label}", names[machine])
-                } else {
-                    format!("Kit {} na {label}", names[machine])
-                },
-            );
+            // that machine meanwhile, and the status says so; a pack
+            // kit keeps Kit::Standard but its samples play
+            self.status = Some(if pack[machine].is_some() {
+                format!(
+                    "Kit {} (pack de samples, sem mod) masterizado por voz na {label}",
+                    names[machine]
+                )
+            } else if names[machine] != STANDARD && self.doc.kits[machine] == Kit::Standard {
+                format!(
+                    "Kit {} na {label}: mod ausente, Standard tocando (baixando se der)",
+                    names[machine]
+                )
+            } else if crate::drum_kit_mastering::has_machine(&names[machine], machine) {
+                format!("Kit {} masterizado por voz na {label}", names[machine])
+            } else if names[machine] != STANDARD {
+                // sem tratamento no índice (ou índice ainda não
+                // chegou): o kit cru toca e o status diz
+                format!("Kit {} cru na {label}", names[machine])
+            } else {
+                format!("Kit {} na {label}", names[machine])
+            });
         }
     }
 
@@ -2361,7 +2627,139 @@ impl App {
         if self.apply_drum_kits_async(kits.clone(), names.clone(), changed, None) {
             return;
         }
+        // web: kit nomeado sem mod local mas com pack publicado busca
+        // o pack (Cache API primeiro, sample a sample); o resto da
+        // atribuição compõe quando pousar (`drum_pack_poll`)
+        #[cfg(target_arch = "wasm32")]
+        {
+            let want: [bool; 2] = std::array::from_fn(|m| {
+                names[m] != STANDARD
+                    && kits[m] == Kit::Standard
+                    && crate::drum_kit_mastering::has_pack(&names[m])
+                    && !crate::drum_kit_mastering::pack_settled_empty(&names[m], m)
+            });
+            if want.iter().any(|w| *w) {
+                self.drum_kit_apply_token += 1;
+                let token = self.drum_kit_apply_token;
+                let builtin = self
+                    .samples
+                    .clone()
+                    .unwrap_or_else(rbm::standard::builtin_samples);
+                crate::drum_kit_pack::request_packs(token, names.clone(), want, builtin);
+                self.drum_pack_pending = Some(DrumPackPending {
+                    token,
+                    doc_serial: self.doc_serial,
+                    kits,
+                    names: names.clone(),
+                    changed,
+                    want,
+                });
+                self.doc.kit_names = names.clone();
+                self.panel.drum_kit = names;
+                self.status = Some("Baixando o pack de samples do kit (sem mod)…".to_string());
+                return;
+            }
+        }
         self.apply_drum_kits(kits, names, changed);
+    }
+
+    /// Web: o pack pousou — compõe as duas máquinas (pack tratado por
+    /// voz, a outra como estava) e aplica; pack que falhou cai para
+    /// o caminho antigo com aviso, a música nunca morre pelo kit.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn drum_pack_poll(&mut self) {
+        let Some(pending) = &self.drum_pack_pending else {
+            return;
+        };
+        let Some(results) = crate::drum_kit_pack::poll_packs(pending.token) else {
+            return;
+        };
+        let pending = self.drum_pack_pending.take().unwrap();
+        if pending.token != self.drum_kit_apply_token || pending.doc_serial != self.doc_serial {
+            return;
+        }
+        let mut pack: [Option<crate::drum_kit_pack::PackKit>; 2] = [None, None];
+        let mut failed: Vec<String> = Vec::new();
+        let mut failed_machines: Vec<usize> = Vec::new();
+        for (m, r) in results.into_iter().enumerate() {
+            if !pending.want[m] {
+                continue;
+            }
+            match r {
+                Some(Ok(p)) => pack[m] = Some(p),
+                Some(Err(e)) => {
+                    failed.push(e);
+                    failed_machines.push(m);
+                }
+                None => {}
+            }
+        }
+        // compõe: metade do pack tratada, metade do kit como no
+        // caminho síncrono
+        let half = |app: &Self, m: usize| -> Result<Option<Arc<SampleSet>>, String> {
+            if let Some(p) = &pack[m] {
+                return Ok(Some(crate::drum_kit_mastering::treated(
+                    &p.samples,
+                    &pending.names[m],
+                    m,
+                )));
+            }
+            Ok(app
+                .kit_samples(&pending.kits[m])?
+                .map(|s| Self::treated_if_mod(&pending.kits[m], &s, &pending.names[m], m)))
+        };
+        let samples = match (half(self, 0), half(self, 1)) {
+            (Ok(Some(a)), Ok(Some(b))) => Some(Arc::new(SampleSet::composed(&a, &b))),
+            (Ok(a), Ok(b)) => a.or(b),
+            (Err(e), _) | (_, Err(e)) => {
+                self.fail(e);
+                return;
+            }
+        };
+        let assignment: [Option<crate::drum_kit_pack::PackAssignment>; 2] =
+            std::array::from_fn(|m| {
+                pack[m]
+                    .as_ref()
+                    .map(|p| crate::drum_kit_pack::PackAssignment {
+                        name: pending.names[m].clone(),
+                        slots: p.slots.clone(),
+                    })
+            });
+        self.apply_drum_kits_with_pack(
+            pending.kits,
+            pending.names,
+            pending.changed,
+            samples,
+            assignment,
+        );
+        // pack falhou na web: cai para o caminho antigo, o .rbm lazy
+        // da coleção (revisor, 19/12) — Standard só se nem ele houver
+        let mut fell_back = false;
+        // mesmo kit nas duas máquinas: um download só do .rbm; a
+        // outra máquina encadeia em `web_picked` quando ele pousar
+        // (dois `web_load_then` do mesmo arquivo se cancelavam)
+        let mut fallback_names: Vec<String> = Vec::new();
+        for m in failed_machines {
+            if fallback_names.contains(&self.doc.kit_names[m]) {
+                continue;
+            }
+            fallback_names.push(self.doc.kit_names[m].clone());
+            let name = self.doc.kit_names[m].clone();
+            if let Some(path) = crate::web::collection_mod_path(&name)
+                .or_else(|| self.resolve_mod_file(&name).ok().flatten())
+                && orb_cli::fs::is_lazy(&path)
+            {
+                self.web_load_then(path, crate::web::Picked::DrumKit(m, name));
+                fell_back = true;
+            }
+        }
+        if let Some(e) = failed.into_iter().next() {
+            if fell_back {
+                self.status = Some(format!("{e}; baixando o mod da coleção…"));
+            } else {
+                self.fail(format!("{e}; o kit embutido toca nessa máquina."));
+            }
+        }
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -2402,6 +2800,9 @@ impl App {
             self.settings.preferred_mod(&names[1]).map(str::to_owned),
         ];
         let builtin = self.samples.clone();
+        // pack em todas as versões (Elton, 18/12): no plugin os
+        // bytes crus entram no estado, como os do mod
+        let allow_pack = true;
         let (tx, rx) = std::sync::mpsc::channel();
         let worker_names = names.clone();
         let started = std::thread::Builder::new()
@@ -2423,8 +2824,31 @@ impl App {
                         preferred[1].as_deref(),
                     ),
                 ];
+                // sem mod local: o pack de samples do GitHub (sample a
+                // sample, cache primeiro) toca sem precisar do .rbm
+                // (Elton, 18/12); só quem nem pack tem fica "missing"
+                // e cai para o download do mod, como antes
+                let builtin_set = builtin
+                    .clone()
+                    .unwrap_or_else(rbm::standard::builtin_samples);
+                let pack: [Option<crate::drum_kit_pack::PackKit>; 2] = std::array::from_fn(|m| {
+                    if allow_pack
+                        && worker_names[m] != STANDARD
+                        && resolved[m] == Kit::Standard
+                        && let Some(Ok(samples)) =
+                            crate::drum_kit_pack::fetch_pack(&worker_names[m], m, &builtin_set)
+                    {
+                        return Some(samples);
+                    }
+                    None
+                });
                 let missing: Vec<usize> = (0..2)
-                    .filter(|&m| worker_names[m] != STANDARD && resolved[m] == Kit::Standard)
+                    .filter(|&m| {
+                        worker_names[m] != STANDARD
+                            && resolved[m] == Kit::Standard
+                            && pack[m].is_none()
+                            && !crate::drum_kit_mastering::pack_settled_empty(&worker_names[m], m)
+                    })
                     .collect();
                 let whole = whole_mod.map(|name| {
                     let (ftp, web) = match &resolved[0] {
@@ -2435,16 +2859,25 @@ impl App {
                     };
                     (name, ftp, web)
                 });
-                let done = match composed_samples_off_ui(&resolved, &worker_names, &builtin) {
+                let done = match composed_samples_off_ui(&resolved, &worker_names, &builtin, &pack)
+                {
                     Ok(samples) => DrumKitApplyDone::Ready {
                         token,
                         doc_serial,
                         kits: resolved,
-                        names: worker_names,
+                        names: worker_names.clone(),
                         changed,
                         whole_mod: whole,
                         samples,
                         missing,
+                        pack: std::array::from_fn(|m| {
+                            pack[m]
+                                .as_ref()
+                                .map(|p| crate::drum_kit_pack::PackAssignment {
+                                    name: worker_names[m].clone(),
+                                    slots: p.slots.clone(),
+                                })
+                        }),
                     },
                     Err(error) => DrumKitApplyDone::Failed {
                         token,
@@ -2517,6 +2950,7 @@ impl App {
                         whole_mod,
                         samples,
                         missing,
+                        pack,
                     } => {
                         if token != pending.token
                             || token != self.drum_kit_apply_token
@@ -2546,11 +2980,12 @@ impl App {
                                 ));
                             }
                         } else {
-                            self.apply_drum_kits_with_samples(
+                            self.apply_drum_kits_with_pack(
                                 kits,
                                 names.clone(),
                                 changed,
                                 samples,
+                                pack,
                             );
                         }
                         for machine in missing {
@@ -2609,6 +3044,35 @@ impl App {
         let treat = |samples: Option<Arc<SampleSet>>, machine: usize| {
             samples.map(|s| Self::treated_if_mod(&kits[machine], &s, &names[machine], machine))
         };
+        // máquina tocando kit de pack: compõe dos slots aplicados
+        // (export web e síncrono renderizam o que toca)
+        let pack_half = |machine: usize| -> Option<Arc<SampleSet>> {
+            if kits[machine] != Kit::Standard {
+                return None;
+            }
+            let assignment = self.drum_pack_current[machine].as_ref()?;
+            if assignment.name != names[machine] {
+                return None;
+            }
+            let builtin = self
+                .samples
+                .clone()
+                .unwrap_or_else(rbm::standard::builtin_samples);
+            crate::drum_kit_pack::assignment_samples(assignment, machine, &builtin)
+                .map(|s| crate::drum_kit_mastering::treated(&s, &names[machine], machine))
+        };
+        if pack_half(0).is_some() || pack_half(1).is_some() {
+            let half = |machine: usize| -> Result<Option<Arc<SampleSet>>, String> {
+                if let Some(p) = pack_half(machine) {
+                    return Ok(Some(p));
+                }
+                Ok(treat(self.kit_samples(&kits[machine])?, machine))
+            };
+            return match (half(0)?, half(1)?) {
+                (Some(a), Some(b)) => Ok(Some(Arc::new(SampleSet::composed(&a, &b)))),
+                (a, b) => Ok(a.or(b)),
+            };
+        }
         if kits[0] == kits[1] {
             let whole = self.kit_samples(&kits[0])?;
             return Ok(treat(treat(whole, 0), 1));

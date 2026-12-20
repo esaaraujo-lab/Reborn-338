@@ -594,8 +594,13 @@ pub struct App {
     /// thread (menu.rs `DrumKitApply`); the frame adopts it when it lands.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) drum_kit_apply: Option<crate::menu::DrumKitApply>,
-    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) drum_kit_apply_token: u64,
+    /// Web: pack de samples em voo (`menu::DrumPackPending`).
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) drum_pack_pending: Option<crate::menu::DrumPackPending>,
+    /// O pack aplicado agora em cada máquina (nome + slots crus):
+    /// o export renderiza o kit que toca, não o Standard.
+    pub(crate) drum_pack_current: [Option<crate::drum_kit_pack::PackAssignment>; 2],
     /// Android: the Mods-folder scan running off the UI thread.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) mods_refresh: Option<crate::menu::ModsRefresh>,
@@ -811,8 +816,10 @@ impl App {
             mod_downloads: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
             drum_kit_apply: None,
-            #[cfg(not(target_arch = "wasm32"))]
             drum_kit_apply_token: 0,
+            #[cfg(target_arch = "wasm32")]
+            drum_pack_pending: None,
+            drum_pack_current: [None, None],
             #[cfg(not(target_arch = "wasm32"))]
             mods_refresh: None,
             #[cfg(not(target_arch = "wasm32"))]
@@ -1618,7 +1625,11 @@ impl App {
                     .iter()
                     .zip(self.doc.kits.iter())
                     .position(|(n, k)| {
-                        n != orb_cli::mods::STANDARD && matches!(k, orb_cli::mods::Kit::Mod(_))
+                        n != orb_cli::mods::STANDARD
+                            && (matches!(k, orb_cli::mods::Kit::Mod(_))
+                                // índice com pack pousou depois da música:
+                                // o kit nomeado sem mod busca o pack agora
+                                || crate::drum_kit_mastering::has_pack(n))
                     });
                 if generation > 0
                     && let Some(machine) = changed
@@ -1685,6 +1696,8 @@ impl App {
             self.apply_drum_kit(machine, &name);
         }
         self.kit_poll();
+        #[cfg(target_arch = "wasm32")]
+        self.drum_pack_poll();
         self.studio_poll();
     }
 
