@@ -50,8 +50,8 @@ pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: ao abrir, o app encontra a versão nova, baixa o pacote completo, confere e instala a atualização por um clique; controladora reconhecida direto no Windows, sem porta virtual.";
-pub const BUILD_NOTES_EN: &str = "In this version: on opening, the app finds the new version, downloads the complete package, verifies it and installs the update in one click; controllers recognized directly on Windows, no virtual port.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: o kit de bateria toca sem precisar do arquivo .rbm — o app baixa só os samples da máquina, um a um, confere e guarda em cache; vale no app, na web, no Live PA e no plugin, e o export renderiza o kit que toca.";
+pub const BUILD_NOTES_EN: &str = "In this version: drum kits play without the .rbm file — the app downloads only that machine's samples, one by one, verifies and caches them; works in the app, web, Live PA and plugin, and export renders the kit that plays.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
