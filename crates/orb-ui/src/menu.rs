@@ -509,6 +509,7 @@ pub(crate) struct DrumPackPending {
     pub(crate) kits: [Kit; 2],
     pub(crate) names: [String; 2],
     pub(crate) changed: Option<usize>,
+    pub(crate) want: [bool; 2],
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -1842,6 +1843,19 @@ impl App {
             self.fail("Uma exportação ainda está em andamento.");
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(pending) = &self.drum_kit_apply {
+            let name = pending
+                .names
+                .iter()
+                .find(|n| *n != STANDARD)
+                .cloned()
+                .unwrap_or_else(|| STANDARD.to_string());
+            self.fail(format!(
+                "O kit {name} ainda está carregando; exporte quando ele pousar."
+            ));
+            return;
+        }
         // export nunca entrega Standard calado no lugar do pack que
         // toca/foi escolhido: pendente ou falho nomeia o kit e para
         // (revisor, 19/12)
@@ -2422,9 +2436,22 @@ impl App {
             && orb_cli::fs::is_lazy(&path)
         {
             self.panel.drum_kit[machine] = name.to_string();
-            // a intenção fica no documento: se a outra máquina pousar
-            // primeiro, ela encadeia esta escolha (fetch único)
             self.doc.kit_names[machine] = name.to_string();
+            // lazy choice vs pack in flight (reviewer, 19/12): same
+            // machine supersedes the pack; the other machine merges
+            // into the pending snapshot so its landing keeps this
+            // choice instead of overwriting it
+            if self
+                .drum_pack_pending
+                .as_ref()
+                .is_some_and(|pending| pending.want[machine])
+            {
+                self.drum_kit_apply_token += 1;
+                self.drum_pack_pending = None;
+            } else if let Some(pending) = &mut self.drum_pack_pending {
+                pending.names[machine] = name.to_string();
+                pending.kits[machine] = Kit::Standard;
+            }
             self.web_load_then(path, crate::web::Picked::DrumKit(machine, name.to_string()));
             return;
         }
@@ -2494,6 +2521,20 @@ impl App {
         samples: Option<Arc<SampleSet>>,
         pack: [Option<crate::drum_kit_pack::PackAssignment>; 2],
     ) {
+        // preserve a pack still playing on a machine this assignment
+        // did not change; clearing both made the next sync change
+        // compose that machine as silent Standard (reviewer, 19/12)
+        let mut pack = pack;
+        for machine in 0..2 {
+            if pack[machine].is_none()
+                && kits[machine] == Kit::Standard
+                && self.drum_pack_current[machine]
+                    .as_ref()
+                    .is_some_and(|a| a.name == names[machine])
+            {
+                pack[machine] = self.drum_pack_current[machine].clone();
+            }
+        }
         self.drum_pack_current = pack.clone();
         if let Err(e) = self.embed_drum_kits_with_packs(&kits, &pack, &names) {
             self.fail(e);
@@ -2592,6 +2633,7 @@ impl App {
                     kits,
                     names: names.clone(),
                     changed,
+                    want,
                 });
                 self.doc.kit_names = names.clone();
                 self.panel.drum_kit = names;
