@@ -1331,6 +1331,14 @@ impl App {
             }
             return;
         }
+        // whole-mod choice supersedes any pack/async kit in flight
+        // (reviewer, 19/12): its landing must not overwrite this
+        self.drum_kit_apply_token += 1;
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.drum_pack_pending = None;
+        }
+        self.drum_pack_current = [None, None];
         let Some(link) = &mut self.link else {
             return;
         };
