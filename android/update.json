@@ -1,6 +1,6 @@
 {
- "versionCode": 30,
- "versionName": "2.0.25",
+ "versionCode": 31,
+ "versionName": "2.0.26",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Exportar leva o kit de cada maquina: 808 de um mod e 909 de outro exportam cada um o seu, masterizado por voz. / Export carries each machine's own kit: an 808 kit from one mod and a 909 kit from another export as themselves, mastered by voice."
+ "notes": "Kits 808/909 sem mod: a musica baixa so os samples do kit (pack sample a sample, conferido e em cache), sem precisar do .rbm; segunda abertura offline. Export leva o kit de cada maquina. / 808/909 kits without a mod: the song downloads only the kit samples (sample-by-sample pack, verified and cached), no .rbm needed; second open works offline. Export carries each machine's own kit."
 }
