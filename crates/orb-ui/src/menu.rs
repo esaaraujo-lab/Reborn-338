@@ -2487,10 +2487,30 @@ impl App {
         // escolha síncrona posterior vence um pack web ainda em voo:
         // sem invalidar, o pack antigo pousava por cima dela
         // (revisor, 19/12)
-        self.drum_kit_apply_token += 1;
         #[cfg(target_arch = "wasm32")]
         {
-            self.drum_pack_pending = None;
+            // a sync choice on the machine the pack is NOT for merges
+            // into the pending snapshot; cancelling it lost that
+            // machine's pack (reviewer, 19/12)
+            let keep = changed.is_some_and(|machine| {
+                self.drum_pack_pending
+                    .as_ref()
+                    .is_some_and(|pending| !pending.want[machine])
+            });
+            if keep {
+                let machine = changed.unwrap();
+                if let Some(pending) = &mut self.drum_pack_pending {
+                    pending.kits[machine] = kits[machine].clone();
+                    pending.names[machine] = names[machine].clone();
+                }
+            } else {
+                self.drum_kit_apply_token += 1;
+                self.drum_pack_pending = None;
+            }
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.drum_kit_apply_token += 1;
         }
         let samples = match self.composed_samples(&kits, &names) {
             Ok(s) => s,
