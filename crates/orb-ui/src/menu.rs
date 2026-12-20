@@ -2486,8 +2486,9 @@ impl App {
             // a sync choice on the machine the pack is NOT for merges
             // into the pending snapshot; cancelling it lost that
             // machine's pack (reviewer, 19/12)
-            if changed.is_some() && self.drum_pack_pending.is_some() {
-                let machine = changed.unwrap();
+            if let Some(machine) = changed
+                && self.drum_pack_pending.is_some()
+            {
                 if let Some(pending) = &mut self.drum_pack_pending {
                     pending.kits[machine] = kits[machine].clone();
                     pending.names[machine] = names[machine].clone();
