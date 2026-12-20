@@ -198,6 +198,8 @@ assim: kits sample a sample do GitHub com cache (disco/Cache API),
 baixou uma vez, fica.
 Sem pack publicado ou com o download falhando, cai para o mod
 local/baixado e depois para o Standard com aviso, como antes.
+Exportar com pack/kit ainda baixando ou falho para nomeando o kit:
+nunca entrega Standard calado no lugar do kit escolhido.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.
