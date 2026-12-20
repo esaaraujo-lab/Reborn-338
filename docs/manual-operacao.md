@@ -282,15 +282,19 @@ tela cheia imersiva com cutout nas duas orientações. O rack abre
 preenchendo a tela toda (vertical ou horizontal) sem deformar: mesma
 escala nos dois eixos, só o excedente é cortado e alcançado arrastando
 a placa ou com dois dedos; pinça abre até o rack inteiro ou aproxima
-mais, dois toques no fundo alternam tela cheia/rack inteiro, e girar
-o celular reenquadra. Dois toques num módulo abrem o foco: em
+mais, dois toques no fundo (fora dos módulos) alternam tela cheia/rack
+inteiro, e girar o celular reenquadra. Ao soltar a pinça, a imagem
+refina sozinha até a qualidade cheia do zoom (uma parte por vez, sem
+travar nem estourar a memória). Dois toques na placa de um módulo
+(espaços entre os controles, título, faixa do kit ou coluna MIX —
+não num knob, botão ou step, que operam com o toque) abrem o foco: em
 horizontal o instrumento cobre a tela toda, sem menu por cima, com o
 mesmo arrastar/pinça; voltar (gesto ou botão) ou dois toques saem do
 foco. É o desenho do ReBirth de iPhone: interface escalável, dois
 toques no aparelho para aproximar, pinça e arrastar com dois dedos. Pacote `lab.esaaraujo.reborn338`, arm64, Android 10+ (MIDI nativo libamidi).
 O som continua sem estalo com a tela desligada ou o app minimizado:
 o APK segura um wake lock parcial e o foco de áudio enquanto está
-aberto (gasta mais bateria com o app aberto; feche o app para parar). No Android o DW-303 e adaptativo: comeca em 2x e, se o callback de audio ficar sobrecarregado ou o Android atrasar/congelar o callback com a tela apagada ou o app minimizado, desce sozinho para 1x e, em ultimo caso, para o motor ReBirth ate o proximo Play tentar subir de novo -- em segundo plano toca limpo no nivel que o aparelho aguenta, sem precisar desmarcar o DW e as texturas nao fazem a passada de refinamento em tamanho cheio, para nao travar nem estourar a memoria do celular; troca de rota de audio se recupera em silencio, sem aviso, quando o dispositivo padrao assume.
+aberto (gasta mais bateria com o app aberto; feche o app para parar). No Android o DW-303 e adaptativo: comeca em 2x e, se o callback de audio ficar sobrecarregado ou o Android atrasar/congelar o callback com a tela apagada ou o app minimizado, desce sozinho para 1x e, em ultimo caso, para o motor ReBirth ate o proximo Play tentar subir de novo -- em segundo plano toca limpo no nivel que o aparelho aguenta, sem precisar desmarcar o DW e as texturas refinam em tamanho cheio uma parte por vez em segundo plano, para nao travar nem estourar a memoria do celular; troca de rota de audio se recupera em silencio, sem aviso, quando o dispositivo padrao assume.
 Build no GitHub Actions (workflow `apk`, artefato
 `reborn-338-apk-nativo`) ou local com `sh android/build-native-apk.sh`
 (ver `android/README.md`). Instalação por sideload, permitindo

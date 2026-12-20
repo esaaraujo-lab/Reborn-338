@@ -789,3 +789,54 @@ fn the_pattern_commands_do_nothing_on_the_panel_without_a_song() {
     assert_eq!(h.app.status, None);
     assert!(!h.app.doc.modified);
 }
+
+/// The cover framing of the harness window (640 x 792) with pan/zoom on:
+/// fit scale 1, cover 640/624, crop centered. Panel point -> the point
+/// `double_click` takes (it adds the 8-point desk margin itself).
+fn cover_point(panel: Pos2) -> Pos2 {
+    let scale = 640.0 / PANEL_W;
+    let origin = Pos2::new(0.0, -((PANEL_H - 792.0 / scale) / 2.0) * scale);
+    origin + panel.to_vec2() * scale - Vec2::splat(8.0)
+}
+
+#[test]
+fn double_tap_on_a_module_opens_focus_without_toggling_zoom() {
+    // Elton 20/12 (APK): the background zoom toggle ran first and stole
+    // the double-tap, so the focus never opened on the phone.
+    let mut h = Harness::new();
+    h.app.pan_zoom = true;
+    h.wait(2);
+    let zoom_before = h.app.zoom.expect("cover zoom set");
+    assert!(zoom_before > 1.0);
+    h.double_click(cover_point(Harness::focus_background_point(2)));
+    assert_eq!(h.app.focus, Some(2));
+    assert_eq!(h.app.zoom, Some(zoom_before), "the zoom did not toggle");
+}
+
+#[test]
+fn double_tap_on_the_background_toggles_zoom_and_opens_no_focus() {
+    let mut h = Harness::new();
+    h.app.pan_zoom = true;
+    h.wait(2);
+    // the header band: no row under it, so it is background
+    h.double_click(cover_point(Pos2::new(312.0, 40.0)));
+    assert_eq!(h.app.focus, None);
+    assert_eq!(h.app.zoom, Some(1.0), "cover -> whole rack");
+}
+
+#[test]
+fn a_finger_slow_double_tap_still_opens_the_focus() {
+    // 0.32 s between taps: past egui's 0.3 s mouse double-click, inside
+    // a finger's double-tap (Elton 20/12).
+    let mut h = Harness::new();
+    h.app.pan_zoom = true;
+    h.wait(2);
+    let p = cover_point(Harness::focus_background_point(3));
+    h.move_to(p);
+    h.down(Modifiers::NONE);
+    h.up();
+    h.wait(20);
+    h.down(Modifiers::NONE);
+    h.up();
+    assert_eq!(h.app.focus, Some(3));
+}

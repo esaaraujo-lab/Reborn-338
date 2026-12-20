@@ -1,6 +1,6 @@
 {
- "versionCode": 31,
- "versionName": "2.0.26",
+ "versionCode": 32,
+ "versionName": "2.0.27",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Kits 808/909 sem mod: a musica baixa so os samples do kit (pack sample a sample, conferido e em cache), sem precisar do .rbm; segunda abertura offline. Export leva o kit de cada maquina. / 808/909 kits without a mod: the song downloads only the kit samples (sample-by-sample pack, verified and cached), no .rbm needed; second open works offline. Export carries each machine's own kit."
+ "notes": "Zoom com qualidade: ao soltar a pinca a placa refina ate o tamanho cheio (uma parte por vez, sem travar). Dois toques na placa de um modulo abrem o foco (o zoom do fundo nao rouba mais o gesto); dois toques no fundo alternam tela cheia/rack inteiro. / Sharp zoom: after a pinch the plate refines to full size (one part at a time, no freeze). Double-tap a module plate to open its focus (the background zoom no longer steals the gesture); double-tap the background toggles cover/whole rack."
 }

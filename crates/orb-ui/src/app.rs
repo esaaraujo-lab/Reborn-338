@@ -52,6 +52,14 @@ pub struct View {
 /// stays uniform, so the module never deforms.
 pub const FOCUS_MARGIN: f32 = 16.0;
 
+/// A tap: press to release at most this long and this far (points); a
+/// double-tap: two taps at most this far apart in time and place. Wider
+/// than egui's mouse double-click (0.3 s), for a finger (Elton 20/12).
+pub const TAP_MAX_S: f64 = 0.4;
+pub const TAP_MAX_DIST: f32 = 24.0;
+pub const DOUBLE_TAP_S: f64 = 0.45;
+pub const DOUBLE_TAP_DIST: f32 = 48.0;
+
 /// The desk around a single-machine plugin's row (points): much less than
 /// the standalone focus mode's [`FOCUS_MARGIN`], so the single's header
 /// (menu bar, transport strip and desk) is a smaller share of its window
@@ -404,7 +412,7 @@ pub struct App {
     /// Design after KazMace/afterbirth-km41 (GPL-3.0), adapted to our skins.
     pub pan_zoom: bool,
     pub(crate) pan: Vec2,
-    pub(crate) zoom: Option<f32>,
+    pub zoom: Option<f32>,
     /// The focused row's own pan/zoom on touch, so entering focus does
     /// not disturb the rack's framing (and vice versa).
     pub(crate) focus_pan: Vec2,
@@ -413,6 +421,16 @@ pub struct App {
     /// re-frames to cover instead of keeping the other orientation's zoom.
     pub(crate) pan_zoom_landscape: Option<bool>,
     pub(crate) pinching: bool,
+    /// Double-tap detection of our own (Elton 20/12: egui's 0.3 s double-click
+    /// is too tight for a finger, and its background response stole the
+    /// gesture from the focus mode): the press a tap may start from, the
+    /// last completed tap, and this frame's double-tap, if any.
+    tap_down: Option<(f64, Pos2)>,
+    last_tap: Option<(f64, Pos2)>,
+    double_tap: Option<Pos2>,
+    /// The rack view of the last frame drawn, so a double-tap is judged
+    /// against the framing the finger actually saw, before any zoom toggle.
+    last_rack_view: Option<View>,
     /// Menu Live PA > Abrir: host switches same window/process to internal
     /// Live PA. Never spawn sibling binary/page (Elton, 16/12: /system/bin).
     pub live_pa_requested: bool,
@@ -739,6 +757,10 @@ impl App {
             focus_zoom: None,
             pan_zoom_landscape: None,
             pinching: false,
+            tap_down: None,
+            last_tap: None,
+            double_tap: None,
+            last_rack_view: None,
             live_pa_requested: false,
             prompt: None,
             confirm_init: false,
@@ -1233,6 +1255,85 @@ impl App {
         ((size - avail.size() / scale) / 2.0).max(Vec2::ZERO)
     }
 
+    /// This frame's double-tap, from the raw pointer events: two short,
+    /// nearly still primary taps within `DOUBLE_TAP_S` and
+    /// `DOUBLE_TAP_DIST` points. A drag (pan), a long press or a pinch
+    /// never counts: the release must land near its press, quickly.
+    fn detect_double_tap(&mut self, ui: &Ui) {
+        self.double_tap = None;
+        let (time, events, multi) = ui.input(|i| {
+            (
+                i.time,
+                i.events.clone(),
+                i.multi_touch().is_some() || i.any_touches() && self.pinching,
+            )
+        });
+        if multi {
+            self.tap_down = None;
+            self.last_tap = None;
+            return;
+        }
+        for e in &events {
+            let egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                ..
+            } = e
+            else {
+                continue;
+            };
+            if *pressed {
+                self.tap_down = Some((time, *pos));
+            } else if let Some((t0, p0)) = self.tap_down.take()
+                && time - t0 <= TAP_MAX_S
+                && p0.distance(*pos) <= TAP_MAX_DIST
+            {
+                if self.last_tap.is_some_and(|(t1, p1)| {
+                    time - t1 <= DOUBLE_TAP_S && p1.distance(*pos) <= DOUBLE_TAP_DIST
+                }) {
+                    self.double_tap = Some(*pos);
+                    self.last_tap = None;
+                } else {
+                    self.last_tap = Some((time, *pos));
+                }
+            }
+        }
+    }
+
+    /// The row a double-tap at screen point `p` would focus, judged in
+    /// `view`: the row's whole band across the panel (the MIX column
+    /// included, not only the table's focus area), but not a control, a
+    /// step strip or an instrument select -- those operate instead (the
+    /// 909's steps cycle on rapid taps, a knob resets on double-click).
+    /// `None` is the background: there the double-tap toggles the zoom.
+    fn focus_row_at(
+        &mut self,
+        view: &View,
+        layout: &Layout,
+        skin: &Arc<dyn Skin>,
+        p: Pos2,
+    ) -> Option<usize> {
+        let q = view.to_panel(p);
+        if q.x < 0.0 || q.x > layout.size.x {
+            return None;
+        }
+        // the row band: row_at knows the y cuts; widen its x to the panel
+        let r = layout.row_at(Pos2::new(q.x.clamp(16.0, 525.0), q.y))?;
+        #[cfg(feature = "rack-modular")]
+        if self.is_collapsed_row(r) {
+            return None;
+        }
+        if layout.controls.iter().any(|c| c.contains(q))
+            || layout.strips.iter().any(|c| c.contains(q))
+            || layout.selects.iter().any(|c| c.contains(q))
+            || self.focus_skin(skin, r).is_none()
+        {
+            return None;
+        }
+        Some(r)
+    }
+
     /// The touch view (Android): opens covering the whole screen in
     /// portrait and landscape alike (Elton's test 15/12: framing the
     /// whole square rack left empty desk above/below in portrait and
@@ -1277,8 +1378,7 @@ impl App {
         );
         // with a kit list open, a finger drag on it scrolls the list:
         // the rack must not pan along under it (Elton, 17/12 09:23)
-        let kit_list_open =
-            self.panel.drum_kit_list.is_some() || self.panel.sampler_kit_list;
+        let kit_list_open = self.panel.drum_kit_list.is_some() || self.panel.sampler_kit_list;
         let (touch, any_touches) = ui.input(|i| (i.multi_touch(), i.any_touches()));
         self.pinching = touch.is_some() || (self.pinching && any_touches);
         let old = zoom.unwrap_or(cover);
@@ -1290,9 +1390,11 @@ impl App {
         if let Some(t) = &touch {
             times = (old * t.zoom_delta).clamp(1.0, zoom_max);
             anchor = Some(t.center_pos);
-        } else if allow_double && !kit_list_open && bg.double_clicked() {
+        } else if allow_double && !kit_list_open && self.double_tap.is_some() {
+            // only a double-tap on the background reaches here: one on a
+            // module is the focus mode's (decided in `show`, before this)
             times = if old > cover * 0.99 { 1.0 } else { cover };
-            anchor = bg.interact_pointer_pos();
+            anchor = self.double_tap;
         }
         if times != old {
             *zoom = Some(times);
@@ -1328,16 +1430,15 @@ impl App {
     /// must not yank the row into focus. A double-click is also two clicks: the row
     /// takes the focus and the controls under it act as usual.
     fn focus_toggle(&mut self, ui: &Ui, view: &View, layout: &Layout, skin: &Arc<dyn Skin>) {
-        if self.is_plugin() || self.browser.is_some() || self.asking() {
+        if self.is_plugin()
+            || self.browser.is_some()
+            || self.asking()
+            || self.panel.drum_kit_list.is_some()
+            || self.panel.sampler_kit_list
+        {
             return;
         }
-        let double = ui.input(|i| {
-            i.pointer
-                .button_double_clicked(egui::PointerButton::Primary)
-                .then(|| i.pointer.latest_pos())
-                .flatten()
-        });
-        let Some(p) = double else {
+        let Some(p) = self.double_tap else {
             return;
         };
         // A double-click on a window, a menu or any other layer over the panel is not the
@@ -1364,19 +1465,9 @@ impl App {
             self.studio_load(lane);
             return;
         }
-        // a collapsed row does not open in focus: its bar has no plate to edit
-        // (Module 5, Passo 3; without the flag no row collapses)
-        #[cfg(feature = "rack-modular")]
-        let collapsed = layout.row_at(p).is_some_and(|r| self.is_collapsed_row(r));
-        #[cfg(not(feature = "rack-modular"))]
-        let collapsed = false;
-        if let Some(r) = layout.row_at(p)
-            && !collapsed
-            && !layout.controls.iter().any(|c| c.contains(p))
-            && !layout.strips.iter().any(|c| c.contains(p))
-            && !layout.selects.iter().any(|c| c.contains(p))
-            && self.focus_skin(skin, r).is_some()
-        {
+        // a collapsed row does not open in focus: its bar has no plate to
+        // edit (`focus_row_at`); the whole row band is the target
+        if let Some(r) = self.focus_row_at(view, layout, skin, self.double_tap.unwrap()) {
             self.focus = Some(r);
             // enter focus covering the screen again, not at the zoom
             // the last focus visit ended with
@@ -2754,13 +2845,40 @@ fn flush_slice(ctx: &egui::Context, mut pending: Vec<PendingTexture>) {
     }
 }
 
+/// The newest full-size refinement's generation (`flush_threads`): a
+/// refinement whose generation is no longer the newest is stale (the zoom
+/// moved again) and stops at the next part.
+static REFINE_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// The full-size refinement one part at a time, biggest first, each image
+/// set into its texture and dropped before the next is rasterized: at
+/// most one full-size image is alive, so the memory spike that killed
+/// the app on the phone (16/12) cannot repeat, and the plate sharpens
+/// part by part after a pinch zoom settles (Elton 20/12). Android's
+/// refinement; compiled everywhere so the tests drive the same code.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn refine_sequential(ctx: &egui::Context, mut later: Vec<PendingTexture>, generation: u64) {
+    later.sort_by_key(|p| std::cmp::Reverse(p.size[0] as u64 * p.size[1] as u64));
+    for mut p in later {
+        if REFINE_GENERATION.load(std::sync::atomic::Ordering::SeqCst) != generation {
+            return;
+        }
+        if let Some(image) = raster(p.svg, p.size) {
+            p.handle.set(image, p.options);
+        }
+        ctx.request_repaint();
+    }
+}
+
 /// [`flush_part_textures`] on all the CPU's cores, with previews (`PREVIEW_DENSITY`).
 #[cfg(not(target_arch = "wasm32"))]
 fn flush_threads(ctx: &egui::Context, pending: Vec<PendingTexture>) {
     // Android: rasterizing on every core at once spikes memory (all part
     // images alive together) and the phone kills/throttles the app
-    // (Elton 16/12). Two threads and no full-size refinement pass there:
-    // the preview density stays, which is what the portrait rack shows.
+    // (Elton 16/12). Two threads for the previews there, and the full-size
+    // refinement runs one part at a time on one background thread
+    // (`refine_sequential`): without it a pinch zoom stayed at the preview
+    // density forever, stretched and soft (Elton 20/12).
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
     #[cfg(target_os = "android")]
     let threads = threads.min(2);
@@ -2780,22 +2898,32 @@ fn flush_threads(ctx: &egui::Context, pending: Vec<PendingTexture>) {
         if let Some(image) = image {
             p.handle.set(image, p.options);
         }
-        if preview && p.preview.is_some() && !cfg!(target_os = "android") {
+        if preview && p.preview.is_some() {
             later.push(p);
         }
     }
     if later.is_empty() {
         return;
     }
-    // the full sizes, on a background thread; a texture dropped meanwhile is set for nothing
+    // the full sizes, on a background thread; a texture dropped meanwhile
+    // is set for nothing. A newer flush (the zoom moved again) supersedes
+    // this one: the generation check stops the stale refinement instead
+    // of rasterizing sizes nobody shows any more.
+    let generation = REFINE_GENERATION.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
     let ctx = ctx.clone();
     std::thread::spawn(move || {
-        let jobs: Vec<_> = later.iter().map(|p| (p.svg, p.size)).collect();
-        let images = raster_all(&jobs, threads);
-        for (mut p, image) in later.into_iter().zip(images) {
-            if let Some(image) = image {
-                p.handle.set(image, p.options);
+        #[cfg(target_os = "android")]
+        refine_sequential(&ctx, later, generation);
+        #[cfg(not(target_os = "android"))]
+        {
+            let jobs: Vec<_> = later.iter().map(|p| (p.svg, p.size)).collect();
+            let images = raster_all(&jobs, threads);
+            for (mut p, image) in later.into_iter().zip(images) {
+                if let Some(image) = image {
+                    p.handle.set(image, p.options);
+                }
             }
+            let _ = generation;
         }
         start_stats("all parts at full resolution");
         ctx.request_repaint();
@@ -3025,6 +3153,7 @@ impl App {
             self.status = Some(n);
         }
         self.check_audio(ui.ctx());
+        self.detect_double_tap(ui);
         // The theme is always dark (task-127): the colors of the windows assume it. Set on
         // every frame, so a system theme that changes at run time cannot switch it back.
         if ui.ctx().options(|o| o.theme_preference) != egui::ThemePreference::Dark {
@@ -3092,17 +3221,43 @@ impl App {
         // so no row touches the window's edge; the plugin's area already
         // carries the host window's margins (`embed::panel_area`)
         let was_focus = self.focus.is_some();
+        // A double-tap on a module opens its focus and must not also
+        // toggle the cover zoom (Elton 20/12: the zoom ran first, the
+        // framing moved under the finger and the focus never opened).
+        // Judged against last frame's view -- what the finger saw; a
+        // double-tap anywhere else (the background) toggles the zoom.
+        // anywhere on a module's band -- plate, knob, step, lane pad --
+        // is not background: the control operates (a knob resets, a step
+        // cycles, a lane LOADs) or the plate opens the focus; only the
+        // desk and the header toggle the zoom
+        let double_on_module = self.double_tap.is_some_and(|p| {
+            self.last_rack_view.is_some_and(|v| {
+                let q = v.to_panel(p);
+                q.x >= 0.0
+                    && q.x <= layout.size.x
+                    && layout
+                        .row_at(Pos2::new(q.x.clamp(16.0, 525.0), q.y))
+                        .is_some()
+            })
+        });
+        let zoom_consumed =
+            self.pan_zoom && !was_focus && self.double_tap.is_some() && !double_on_module;
         let view = if self.is_plugin() {
             View::fit_size(area, ppp, layout.size)
         } else if self.pan_zoom && !was_focus {
             // touch: cover the whole screen, crop panned (no deform)
-            self.pan_zoom_view(ui, area, ppp, layout.size, false, true)
+            self.pan_zoom_view(ui, area, ppp, layout.size, false, !double_on_module)
         } else {
             View::fit_size_margined(area, ppp, layout.size)
         };
+        if !was_focus {
+            self.last_rack_view = Some(view);
+        }
         // The focus mode's double-click: a row opens alone (its skin is built from the
         // rack's), a double-click again closes it.
-        self.focus_toggle(ui, &view, layout, &skin);
+        if !zoom_consumed {
+            self.focus_toggle(ui, &view, layout, &skin);
+        }
         // The focus mode: only the focused row is shown, big, on the desk; the rack
         // returns as it was. A skin that cannot focus (the classic's bitmaps, after a
         // theme switch while focused) leaves the focus and the rack shows instead.
@@ -3282,8 +3437,7 @@ impl App {
         // the kit LCDs' "…" while a choice resolves/downloads
         #[cfg(not(target_arch = "wasm32"))]
         {
-            self.panel.drum_kit_loading =
-                [self.drum_kit_pending(0), self.drum_kit_pending(1)];
+            self.panel.drum_kit_loading = [self.drum_kit_pending(0), self.drum_kit_pending(1)];
         }
         {
             let hidden = |c: &crate::skin::Ctl| self.hidden(&c.id) || self.panel.hidden(c);
@@ -3625,4 +3779,47 @@ pub fn save_png(path: &PathBuf, image: &egui::ColorImage) -> Result<(), image::I
         raw.extend_from_slice(&p.to_array());
     }
     image::save_buffer(path, &raw, w as u32, h as u32, image::ColorType::Rgba8)
+}
+
+#[cfg(test)]
+mod refine_tests {
+    use super::*;
+
+    fn pending(ctx: &egui::Context, size: [u32; 2]) -> PendingTexture {
+        let part = art::PartSet::embedded().part("bg_tr909_909").expect("part");
+        PendingTexture {
+            #[cfg(target_arch = "wasm32")]
+            key: (0, size[0], size[1]),
+            #[cfg(target_arch = "wasm32")]
+            fresh: false,
+            svg: part.svg,
+            size,
+            preview: Some([size[0] / 4, size[1] / 4]),
+            handle: ctx.load_texture(
+                "refine-test",
+                egui::ColorImage::filled([1, 1], Color32::TRANSPARENT),
+                egui::TextureOptions::LINEAR,
+            ),
+            options: egui::TextureOptions::LINEAR,
+        }
+    }
+
+    /// The Android refinement (Elton 20/12): after a zoom settles every
+    /// preview part reaches its full size, one image at a time; a stale
+    /// generation (the zoom moved again) refines nothing.
+    #[test]
+    fn sequential_refinement_reaches_full_size_and_stale_stops() {
+        let ctx = egui::Context::default();
+        let generation = REFINE_GENERATION.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+        let a = pending(&ctx, [800, 200]);
+        let b = pending(&ctx, [400, 100]);
+        let (ha, hb) = (a.handle.clone(), b.handle.clone());
+        refine_sequential(&ctx, vec![b, a], generation);
+        assert_eq!(ha.size(), [800, 200]);
+        assert_eq!(hb.size(), [400, 100]);
+        let stale = pending(&ctx, [800, 200]);
+        let hs = stale.handle.clone();
+        refine_sequential(&ctx, vec![stale], generation - 1);
+        assert_eq!(hs.size(), [1, 1], "a superseded refinement does nothing");
+    }
 }
