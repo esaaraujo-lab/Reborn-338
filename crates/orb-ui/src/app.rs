@@ -1497,31 +1497,27 @@ impl App {
         }
         let status_age = now - self.status_seen.as_ref().map_or(now, |(_, t)| *t);
         let avail = ui.ctx().content_rect();
-        let max_w = (avail.width() - 24.0).max(80.0);
-        // quebra manual por palavras, medida na fonte da pílula
+        // contida na tela mesmo estreita: sem piso que estoure (B4)
+        let max_w = (avail.width() - 24.0).clamp(40.0, avail.width().max(40.0));
+        // quebra manual por palavras, medida na fonte da pílula;
+        // palavra maior que a pílula (caminho/URL) parte no meio
         let font = egui::FontId::proportional(12.0);
-        let measure = |ui: &Ui, t: &str| {
+        let measure = |t: &str| {
             ui.ctx()
                 .fonts_mut(|f| f.layout_no_wrap(t.to_owned(), font.clone(), Color32::WHITE))
                 .size()
                 .x
         };
-        let mut lines: Vec<String> = Vec::new();
-        for word in text.split_whitespace() {
-            match lines.last_mut() {
-                Some(line) if measure(ui, &format!("{line} {word}")) <= max_w - 20.0 => {
-                    line.push(' ');
-                    line.push_str(word);
-                }
-                _ => lines.push(word.to_owned()),
-            }
-        }
-        if lines.is_empty() {
-            lines.push(String::new());
-        }
-        let text_w = lines.iter().map(|l| measure(ui, l)).fold(0.0f32, f32::max);
-        let size = Vec2::new(text_w + 20.0, lines.len() as f32 * 15.0 + 9.0);
-        let pos = Pos2::new(avail.min.x + 12.0, avail.max.y - 12.0 - size.y);
+        let lines = wrap_status(&text, (max_w - 20.0).max(10.0), &measure);
+        let text_w = lines.iter().map(|l| measure(l)).fold(0.0f32, f32::max);
+        let size = Vec2::new(
+            (text_w + 20.0).min(max_w),
+            lines.len() as f32 * 15.0 + 9.0,
+        );
+        let pos = Pos2::new(
+            (avail.min.x + 12.0).min(avail.max.x - size.x),
+            avail.max.y - 12.0 - size.y,
+        );
         // desenhada por último sobre a skin (overlay flutuante, sem
         // área/camada própria: clique atravessa, nada se move)
         let r = Rect::from_min_size(pos, size);
@@ -3442,4 +3438,64 @@ pub fn save_png(path: &PathBuf, image: &egui::ColorImage) -> Result<(), image::I
         raw.extend_from_slice(&p.to_array());
     }
     image::save_buffer(path, &raw, w as u32, h as u32, image::ColorType::Rgba8)
+}
+
+/// Quebra o texto da pílula de status em linhas de no máximo
+/// `max_text_w` (medido por `measure`): por palavras, e palavra
+/// maior que a linha (caminho/URL sem espaço) é partida por
+/// caractere — a pílula nunca estoura a tela (auditoria 20/12, B4).
+pub(crate) fn wrap_status(
+    text: &str,
+    max_text_w: f32,
+    measure: &dyn Fn(&str) -> f32,
+) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        // parte a palavra longa em pedaços que cabem numa linha
+        let mut rest = word;
+        while measure(rest) > max_text_w {
+            let mut cut = rest.len();
+            while cut > 0 && measure(&rest[..cut]) > max_text_w {
+                cut = rest[..cut].char_indices().next_back().map_or(0, |(i, _)| i);
+            }
+            if cut == 0 {
+                // um caractere só já estoura: ele vai sozinho
+                cut = rest.char_indices().nth(1).map_or(rest.len(), |(i, _)| i);
+            }
+            lines.push(rest[..cut].to_owned());
+            rest = &rest[cut..];
+        }
+        match lines.last_mut() {
+            Some(line) if measure(&format!("{line} {rest}")) <= max_text_w => {
+                line.push(' ');
+                line.push_str(rest);
+            }
+            _ => lines.push(rest.to_owned()),
+        }
+    }
+    if lines.is_empty() {
+        lines.push(String::new());
+    }
+    lines
+}
+
+#[cfg(test)]
+mod wrap_status_tests {
+    use super::wrap_status;
+
+    #[test]
+    fn palavra_longa_parte_e_nada_estoura() {
+        // cada caractere mede 10: linha cabe 5
+        let m = |t: &str| t.chars().count() as f32 * 10.0;
+        let lines = wrap_status(
+            "salvo em /home/elton/Downloads/musica-muito-longa.rbs ok",
+            50.0,
+            &m,
+        );
+        assert!(lines.iter().all(|l| m(l) <= 50.0), "{lines:?}");
+        assert!(lines.len() > 3, "{lines:?}");
+        // texto curto fica numa linha; vazio vira uma linha vazia
+        assert_eq!(wrap_status("oi", 50.0, &m), ["oi"]);
+        assert_eq!(wrap_status("", 50.0, &m), [""]);
+    }
 }

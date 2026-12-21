@@ -2130,7 +2130,7 @@ impl eframe::App for LiveApp {
                 .fade_in(false)
                 .interactable(false)
                 .show(ui.ctx(), |ui| {
-                    ui.set_width((content.width() - 24.0).max(120.0));
+                    ui.set_width((content.width() - 24.0).clamp(40.0, content.width().max(40.0)));
                     outcome = orb_ui::error_banner::draw_banner(ui, &message, queued);
                 });
             orb_ui::error_banner::consume_banner_buttons(ui.ctx(), &outcome, "live");
@@ -2160,12 +2160,15 @@ impl eframe::App for LiveApp {
                         .corner_radius(11.0)
                         .show(ui, |ui| {
                             ui.set_max_width(
-                                (ui.ctx().content_rect().width() - 44.0).clamp(160.0, 640.0),
+                                (ui.ctx().content_rect().width() - 44.0).clamp(40.0, 640.0),
                             );
-                            ui.label(
-                                RichText::new(status)
-                                    .size(12.0)
-                                    .color(egui::Color32::from_rgb(0xb8, 0xd8, 0xc0)),
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(status)
+                                        .size(12.0)
+                                        .color(egui::Color32::from_rgb(0xb8, 0xd8, 0xc0)),
+                                )
+                                .wrap(),
                             );
                         });
                 });
