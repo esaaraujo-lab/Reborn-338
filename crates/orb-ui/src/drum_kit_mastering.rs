@@ -43,6 +43,23 @@ pub struct PackSlot {
 struct KitTreatment {
     slots: [HashMap<String, VoiceTreatment>; 2],
     pack: [HashMap<String, PackSlot>; 2],
+    /// Aparece na lista/picker de kits (Elton, 20/12): kits da
+    /// comunidade têm `listed: false` no índice — fora da lista, mas
+    /// resolvem e baixam sob demanda quando a música pede. `None`
+    /// num índice antigo sem o campo: classifica pelo nome.
+    listed: Option<bool>,
+}
+
+/// Prefixos dos kits nossos (Black Tie/DnB/Hard Drum & Bass e os
+/// especiais): o resto do índice é comunidade. Só classifica quando
+/// o índice não traz o campo `listed` (índice antigo/embutido).
+pub fn ours_by_name(name: &str) -> bool {
+    // caixa-insensível: a chave resolvida do índice já vem em
+    // minúsculas (revisor, 20/12)
+    let lower = name.to_ascii_lowercase();
+    ["black tie", "dnb", "hard drum & bass", "especial"]
+        .iter()
+        .any(|p| lower.starts_with(p))
 }
 
 #[derive(Default)]
@@ -63,6 +80,38 @@ fn state() -> &'static RwLock<State> {
 
 fn key(name: &str) -> String {
     name.to_ascii_lowercase()
+}
+
+/// A chave do kit no índice para `name`: exata, ou tolerante a
+/// prefixo — a música guarda o nome curto ("Storm Sound") e o kit
+/// chama "Black Tie - Storm Sound" (Elton, 20/12). Só resolve por
+/// sufixo quando o candidato é único, nunca chuta entre dois.
+fn resolve_key(kits: &HashMap<String, KitTreatment>, name: &str) -> Option<String> {
+    let k = key(name);
+    if kits.contains_key(&k) {
+        return Some(k);
+    }
+    let suffix = format!(" - {k}");
+    let mut found: Option<&String> = None;
+    for candidate in kits.keys() {
+        if candidate.ends_with(&suffix) {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(candidate);
+        }
+    }
+    found.cloned()
+}
+
+/// Se o kit aparece na lista/picker: `listed` do índice manda;
+/// sem o campo, classifica pelo nome. Kit desconhecido: `None`
+/// (quem lista decide — mod local/original fica na lista).
+pub fn listed(name: &str) -> Option<bool> {
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    let k = resolve_key(&s.kits, name)?;
+    let t = s.kits.get(&k)?;
+    Some(t.listed.unwrap_or_else(|| ours_by_name(&k)))
 }
 
 /// Quantos kits tratados o índice conhece agora.
@@ -86,32 +135,25 @@ pub fn index_error() -> Option<String> {
 
 /// Se o mod `name` tem tratamento no índice.
 pub fn has(name: &str) -> bool {
-    state()
-        .read()
-        .unwrap_or_else(|e| e.into_inner())
-        .kits
-        .contains_key(&key(name))
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    resolve_key(&s.kits, name).is_some()
 }
 
 /// Se a máquina (0 = 808, 1 = 909) tem voz tratada neste mod: 51
 /// kits só têm 808, e escolher um deles na 909 toca cru.
 pub fn has_machine(name: &str, machine: usize) -> bool {
-    state()
-        .read()
-        .unwrap_or_else(|e| e.into_inner())
-        .kits
-        .get(&key(name))
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    resolve_key(&s.kits, name)
+        .and_then(|k| s.kits.get(&k))
         .is_some_and(|t| !t.slots[machine].is_empty())
 }
 
 /// Se o kit tem pack de samples publicado (índice v2) em alguma
 /// máquina: com pack, a música não precisa do mod `.rbm`.
 pub fn has_pack(name: &str) -> bool {
-    state()
-        .read()
-        .unwrap_or_else(|e| e.into_inner())
-        .kits
-        .get(&key(name))
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    resolve_key(&s.kits, name)
+        .and_then(|k| s.kits.get(&k))
         .is_some_and(|t| !t.pack[0].is_empty() || !t.pack[1].is_empty())
 }
 
@@ -128,7 +170,7 @@ pub fn pack_settled_empty(name: &str, machine: usize) -> bool {
 /// não tem pack nessa máquina.
 pub fn pack_slots(name: &str, machine: usize) -> Vec<(String, PackSlot)> {
     let s = state().read().unwrap_or_else(|e| e.into_inner());
-    let Some(t) = s.kits.get(&key(name)) else {
+    let Some(t) = resolve_key(&s.kits, name).and_then(|k| s.kits.get(&k)) else {
         return Vec::new();
     };
     let names: &[&str] = if machine == 0 { &NAMES_808 } else { &NAMES_909 };
@@ -158,7 +200,10 @@ fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
         let Some(name) = kit.get("name").and_then(|n| n.as_str()) else {
             continue;
         };
-        let mut t = KitTreatment::default();
+        let mut t = KitTreatment {
+            listed: kit.get("listed").and_then(|l| l.as_bool()),
+            ..KitTreatment::default()
+        };
         for (machine, mkey) in [(0usize, "808"), (1usize, "909")] {
             let Some(slots) = kit
                 .get("slots")
@@ -215,7 +260,8 @@ fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
                 );
             }
         }
-        if !t.slots[0].is_empty()
+        if t.listed.is_some()
+            || !t.slots[0].is_empty()
             || !t.slots[1].is_empty()
             || !t.pack[0].is_empty()
             || !t.pack[1].is_empty()
@@ -244,7 +290,10 @@ fn parse_embedded(text: &str) -> HashMap<String, KitTreatment> {
         else {
             continue;
         };
-        let mut t = KitTreatment::default();
+        let mut t = KitTreatment {
+            listed: Some(ours_by_name(name)),
+            ..KitTreatment::default()
+        };
         for (machine, entries, names) in [
             (0usize, s808, NAMES_808.as_slice()),
             (1usize, s909, NAMES_909.as_slice()),
@@ -405,7 +454,7 @@ fn treat_audio(audio: &[i16], [gain_db, hpf_hz, drive]: VoiceTreatment) -> Vec<i
 pub fn treated(samples: &Arc<SampleSet>, mod_name: &str, machine: usize) -> Arc<SampleSet> {
     let treatment = {
         let s = state().read().unwrap_or_else(|e| e.into_inner());
-        s.kits.get(&key(mod_name)).cloned()
+        resolve_key(&s.kits, mod_name).and_then(|k| s.kits.get(&k).cloned())
     };
     let Some(t) = treatment else {
         return samples.clone();
@@ -722,5 +771,33 @@ mod tests {
         // kit só-808: a 909 vazia é Standard definitivo, sem .rbm
         assert!(pack_settled_empty("Pack Kit", 1));
         assert!(!pack_settled_empty("Pack Kit", 0));
+    }
+
+    #[test]
+    fn listed_field_and_prefix_tolerant_resolver() {
+        // Elton, 20/12: comunidade fora da lista (listed:false) mas
+        // resolve sob demanda; nome curto da música acha o kit com
+        // prefixo quando o candidato é único, nunca entre dois
+        let _guard = PUBLISH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let text = r#"{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[
+            {"name":"Black Tie - Storm Sound","listed":true,
+             "slots":{"808":{"BD":[6.0,25.0,0.2]}}},
+            {"name":"Kit Comunidade","listed":false,
+             "slots":{"808":{"BD":[6.0,25.0,0.2]}}},
+            {"name":"DnB - Sem Campo","slots":{"808":{"BD":[6.0,25.0,0.2]}}},
+            {"name":"Outro - Ambiguo","slots":{"808":{"BD":[6.0,25.0,0.2]}}},
+            {"name":"Mais - Ambiguo","slots":{"808":{"BD":[6.0,25.0,0.2]}}}
+        ]}"#;
+        publish_for_test(text).unwrap();
+        assert_eq!(listed("Black Tie - Storm Sound"), Some(true));
+        assert_eq!(listed("Kit Comunidade"), Some(false));
+        // sem o campo: classifica pelo nome
+        assert_eq!(listed("DnB - Sem Campo"), Some(true));
+        assert_eq!(listed("Desconhecido"), None);
+        // nome curto resolve pelo sufixo único
+        assert!(has("Storm Sound"));
+        assert_eq!(listed("Storm Sound"), Some(true));
+        // sufixo ambíguo não chuta
+        assert!(!has("Ambiguo"));
     }
 }

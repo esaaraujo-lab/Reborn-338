@@ -9,7 +9,12 @@
 //! GitHub collection index's recrypted mods ([`publish_index`], the
 //! same index `mod_download` fetches; choosing one not installed
 //! downloads it through that path, verified by SHA-256, cached in the
-//! Reborn mods folder for offline use). A mod's style (the index's
+//! Reborn mods folder for offline use). Community kits stay out of
+//! the picker (Elton, 20/12): the drum-kits index marks them
+//! `listed: false`, the list shows only our kits (Black Tie/DnB/Hard
+//! Drum & Bass/specials), the original mods and locally installed
+//! ones — a song naming a community kit still resolves and
+//! downloads it on demand, it just is not offered in the list. A mod's style (the index's
 //! catalog style) and a Camelot code carried in its name show in the
 //! list label; nothing is invented when the index has neither.
 
@@ -100,6 +105,10 @@ fn entry(name: &str, style: Option<String>) -> DrumKitEntry {
     }
 }
 
+/// Catálogo construído, chaveado pelas gerações (coleção, índice de
+/// kits tratados).
+type CachedCatalog = ((u64, u64), Arc<Vec<DrumKitEntry>>);
+
 #[derive(Default)]
 struct State {
     /// Mods from the GitHub collection index (name, style, in a
@@ -111,7 +120,7 @@ struct State {
     /// Rebuilding 763 entries (dedup + labels) on every frame while the
     /// list is open froze the phone (Elton, 15/12).
     generation: u64,
-    cached: Option<(u64, Arc<Vec<DrumKitEntry>>)>,
+    cached: Option<CachedCatalog>,
 }
 
 fn state() -> &'static RwLock<State> {
@@ -124,14 +133,27 @@ fn state() -> &'static RwLock<State> {
 /// song whose mod is unknown to the catalog is added by the caller
 /// ([`catalog_with`]) so the bar always shows what plays.
 pub fn catalog() -> Arc<Vec<DrumKitEntry>> {
+    // the mastering index carries `listed`: when it lands (or a new
+    // one replaces it) the picker rebuilds without community kits
+    let mastering = crate::drum_kit_mastering::generation();
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
     if let Some((generation, cached)) = &s.cached
-        && *generation == s.generation
+        && *generation == (s.generation, mastering)
     {
         return Arc::clone(cached);
     }
-    let built = Arc::new(catalog_from(&s.index, &s.local, &[]));
-    s.cached = Some((s.generation, Arc::clone(&built)));
+    let hidden: Vec<String> = s
+        .index
+        .iter()
+        .map(|(name, _, _)| name)
+        .filter(|name| {
+            !STANDARD_MODS.iter().any(|m| m.eq_ignore_ascii_case(name))
+                && crate::drum_kit_mastering::listed(name) == Some(false)
+        })
+        .map(|name| name.to_ascii_lowercase())
+        .collect();
+    let built = Arc::new(catalog_from(&s.index, &s.local, &[], &hidden));
+    s.cached = Some(((s.generation, mastering), Arc::clone(&built)));
     built
 }
 
@@ -161,6 +183,10 @@ fn catalog_from(
     index: &[(String, Option<String>, bool)],
     local: &[String],
     extra: &[&str],
+    // community kits (`listed: false`, lowercased): out of the picker,
+    // still resolved on demand by the song that names one. Local and
+    // extra (current) kits always list: original mods stay in the app.
+    hidden: &[String],
 ) -> Vec<DrumKitEntry> {
     // (name, style, lists last: a subdirectory mod, Elton 15/12)
     let mut mods: Vec<(String, Option<String>, bool)> = Vec::new();
@@ -184,6 +210,9 @@ fn catalog_from(
         }
     };
     for (name, style, late) in index {
+        if hidden.contains(&name.to_ascii_lowercase()) {
+            continue;
+        }
         push(name, style.clone(), *late);
     }
     for name in local {
@@ -278,6 +307,27 @@ mod tests {
     }
 
     #[test]
+    fn community_kits_out_of_picker_but_local_and_current_stay() {
+        // Elton, 20/12: community kits are not offered in the list;
+        // original/local mods and the song's current kit still list
+        let index = vec![
+            ("Black Tie - Nosso".to_string(), None, false),
+            ("Kit Comunidade".to_string(), None, false),
+        ];
+        let local = vec!["Kit Comunidade".to_string()];
+        let hidden = vec!["kit comunidade".to_string()];
+        let cat = catalog_from(&index, &local, &[], &hidden);
+        let names: Vec<&str> = cat.iter().map(|e| e.name.as_str()).collect();
+        assert!(names.contains(&"Black Tie - Nosso"));
+        // installed locally: the original mod stays in the app
+        assert!(names.contains(&"Kit Comunidade"));
+        let cat = catalog_from(&index, &[], &["Kit Comunidade"], &hidden);
+        assert!(cat.iter().any(|e| e.name == "Kit Comunidade"));
+        let cat = catalog_from(&index, &[], &[], &hidden);
+        assert!(!cat.iter().any(|e| e.name == "Kit Comunidade"));
+    }
+
+    #[test]
     fn catalog_is_standard_first_deduped_and_labelled() {
         let index = vec![
             (
@@ -289,7 +339,7 @@ mod tests {
             ("Aaa Subdir".to_string(), None, true),
         ];
         let local = vec!["trancer".to_string(), "Meu Mod".to_string()];
-        let cat = catalog_from(&index, &local, &["Kit da Música"]);
+        let cat = catalog_from(&index, &local, &["Kit da Música"], &[]);
         assert_eq!(cat[0].name, STANDARD);
         let names: Vec<&str> = cat.iter().map(|e| e.name.as_str()).collect();
         assert!(names.contains(&"Meu Mod") && names.contains(&"Kit da Música"));
