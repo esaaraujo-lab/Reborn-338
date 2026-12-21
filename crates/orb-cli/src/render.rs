@@ -22,6 +22,28 @@ pub const DEFAULT_IDLE_BLOCKS: u32 = 9088;
 /// The default Ogg Vorbis quality.
 pub const DEFAULT_QUALITY: f32 = 0.5;
 
+/// An export's progress as it runs: the step's name (the web status line's words,
+/// "Exporting" the render, "Encoding" the file's encoding, "Writing" the write) and
+/// its `(done, total)`. The native export shows the percentage in each step, as the
+/// web already did (Elton, 19/12).
+pub type ExportProgress<'a> = &'a mut dyn FnMut(&'static str, usize, usize);
+
+/// Runs a stepped export to the end, reporting `(done, total)` every few rendering
+/// calls: the same engine calls in the same order as the whole export, so the samples
+/// are the whole export's.
+fn stepped<T: export::ExportSample>(
+    mut e: export::Export<T>,
+    engine: &mut Engine,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Vec<T> {
+    progress(e.done(), e.total().max(1));
+    while !e.step(engine, 4) {
+        progress(e.done(), e.total().max(1));
+    }
+    progress(e.done(), e.total().max(1));
+    e.into_samples()
+}
+
 /// A song file as parsed, before the engine converts it.
 pub enum Parsed {
     /// An RBS 4.x file.
@@ -468,7 +490,34 @@ impl Renderer {
     /// The export of `song` after `idle_blocks` idle blocks: interleaved int16 stereo.
     /// `label` names the song in a warning.
     pub fn render(&mut self, label: &str, song: &Song, idle_blocks: u32) -> Result<Vec<i16>, Fail> {
-        self.render_as(label, song, idle_blocks, export::export_song)
+        self.render_as(
+            label,
+            song,
+            idle_blocks,
+            &mut |_, _, _| {},
+            |engine, song, idle, _| export::export_song(engine, song, idle),
+        )
+    }
+
+    /// [`Renderer::render`] in steps, reporting `("Exporting", done, total)` as the
+    /// rendering calls go (the native export's status line): the same samples.
+    pub fn render_progress(
+        &mut self,
+        label: &str,
+        song: &Song,
+        idle_blocks: u32,
+        progress: ExportProgress,
+    ) -> Result<Vec<i16>, Fail> {
+        self.render_as(
+            label,
+            song,
+            idle_blocks,
+            progress,
+            |engine, song, idle, report| {
+                let e = export::export_song_steps(engine, song, idle)?;
+                Ok(stepped(e, engine, &mut |d, t| report("Exporting", d, t)))
+            },
+        )
     }
 
     /// [`Renderer::render`] as interleaved `f32` stereo, without the int16 conversion:
@@ -480,7 +529,33 @@ impl Renderer {
         song: &Song,
         idle_blocks: u32,
     ) -> Result<Vec<f32>, Fail> {
-        self.render_as(label, song, idle_blocks, export::export_song_f32)
+        self.render_as(
+            label,
+            song,
+            idle_blocks,
+            &mut |_, _, _| {},
+            |engine, song, idle, _| export::export_song_f32(engine, song, idle),
+        )
+    }
+
+    /// [`Renderer::render_f32`] in steps, reporting `("Exporting", done, total)`.
+    pub fn render_f32_progress(
+        &mut self,
+        label: &str,
+        song: &Song,
+        idle_blocks: u32,
+        progress: ExportProgress,
+    ) -> Result<Vec<f32>, Fail> {
+        self.render_as(
+            label,
+            song,
+            idle_blocks,
+            progress,
+            |engine, song, idle, report| {
+                let e = export::export_song_steps_f32(engine, song, idle)?;
+                Ok(stepped(e, engine, &mut |d, t| report("Exporting", d, t)))
+            },
+        )
     }
 
     fn render_as<T>(
@@ -488,10 +563,12 @@ impl Renderer {
         label: &str,
         song: &Song,
         idle_blocks: u32,
+        progress: ExportProgress,
         export_song: impl FnOnce(
             &mut Engine,
             &Song,
             u32,
+            ExportProgress,
         ) -> Result<Vec<T>, orb_engine::frame::LoadRefused>,
     ) -> Result<Vec<T>, Fail> {
         let samples = self.samples(label, song)?;
@@ -547,7 +624,7 @@ impl Renderer {
         if let Some(mastering) = &mastering {
             mastering.apply(&mut engine);
         }
-        let samples = export_song(&mut engine, song, idle_blocks)
+        let samples = export_song(&mut engine, song, idle_blocks, progress)
             .map_err(|r| fail(1, format!("{label}: {r}")))?;
         // A render call that faults in the original (a divide by zero: the PCF's, or a step
         // function's on a pattern of length 0) writes nothing; the output is what the original
@@ -745,6 +822,40 @@ impl Renderer {
         crate::fs::write(output, &bytes)
             .map_err(|e| fail(1, format!("{}: cannot write: {e}", output.display())))
     }
+
+    /// [`Renderer::render_to_file`] reporting each step's progress — "Exporting" the
+    /// render, "Encoding" the encoding, "Writing" the file's write — for the native
+    /// export's status line (desktop and APK, Elton 19/12: the percentage in each
+    /// step, as the web already showed). The file is [`Renderer::render_to_file`]'s,
+    /// byte for byte: the render is the web's stepped export and the FLAC the web's
+    /// stepped encoder.
+    #[allow(clippy::too_many_arguments)]
+    pub fn render_to_file_progress(
+        &mut self,
+        label: &str,
+        song: &Song,
+        idle_blocks: u32,
+        format: Format,
+        quality: f32,
+        output: &Path,
+        progress: ExportProgress,
+    ) -> Result<(), Fail> {
+        let bytes = if format == Format::Wav24 {
+            let samples = self.render_f32_progress(label, song, idle_blocks, progress)?;
+            encode::encode24_progress(&samples, &mut |d, t| progress("Encoding", d, t))
+        } else {
+            let samples = self.render_progress(label, song, idle_blocks, progress)?;
+            encode::encode_progress(format, &samples, quality, &mut |d, t| {
+                progress("Encoding", d, t)
+            })
+            .map_err(|e| fail(1, format!("encoding failed: {e}")))?
+        };
+        progress("Writing", 0, 1);
+        crate::fs::write(output, &bytes)
+            .map_err(|e| fail(1, format!("{}: cannot write: {e}", output.display())))?;
+        progress("Writing", 1, 1);
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -792,6 +903,63 @@ mod tests {
             ["808"],
             "length 20 enabled plays past the 16th"
         );
+    }
+
+    /// The native export's progress (Elton 19/12): each step reports an advancing
+    /// percentage, and neither the samples nor the file change for it.
+    #[test]
+    fn render_to_file_progress_advances_each_step_same_file() {
+        let song = orb_engine::load::convert(&rbs::Song::empty()).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let plain = dir.path().join("plain.flac");
+        let stepped_path = dir.path().join("stepped.flac");
+        let mut r = Renderer::new(ModOpts::default());
+        r.render_to_file("empty", &song, 160, Format::Flac, DEFAULT_QUALITY, &plain)
+            .unwrap();
+        let mut seen: Vec<(&'static str, usize, usize)> = Vec::new();
+        r.render_to_file_progress(
+            "empty",
+            &song,
+            160,
+            Format::Flac,
+            DEFAULT_QUALITY,
+            &stepped_path,
+            &mut |phase, d, t| seen.push((phase, d, t)),
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read(&plain).unwrap(),
+            std::fs::read(&stepped_path).unwrap(),
+            "the stepped export's file differs"
+        );
+        for phase in ["Exporting", "Encoding", "Writing"] {
+            let steps: Vec<(usize, usize)> = seen
+                .iter()
+                .filter(|(p, _, _)| *p == phase)
+                .map(|&(_, d, t)| (d, t))
+                .collect();
+            assert!(!steps.is_empty(), "{phase} never reported: {seen:?}");
+            assert_eq!(steps.first().unwrap().0, 0, "{phase} starts at 0");
+            let (done, total) = *steps.last().unwrap();
+            assert_eq!(done, total, "{phase} ends at its total: {steps:?}");
+            assert!(
+                steps.windows(2).all(|w| w[1].0 >= w[0].0),
+                "{phase} goes backwards: {steps:?}"
+            );
+        }
+        // the render itself has intermediate steps, not just 0 and 100%
+        assert!(
+            seen.iter()
+                .any(|&(p, d, t)| p == "Exporting" && d > 0 && d < t),
+            "no intermediate Exporting step: {seen:?}"
+        );
+        // phases run in order
+        let order: Vec<&str> = seen.iter().map(|(p, _, _)| *p).collect();
+        let last_exporting = order.iter().rposition(|p| *p == "Exporting").unwrap();
+        let first_encoding = order.iter().position(|p| *p == "Encoding").unwrap();
+        let last_encoding = order.iter().rposition(|p| *p == "Encoding").unwrap();
+        let first_writing = order.iter().position(|p| *p == "Writing").unwrap();
+        assert!(last_exporting < first_encoding && last_encoding < first_writing);
     }
 
     /// The app chain from the chunks: no mastering chunk renders
