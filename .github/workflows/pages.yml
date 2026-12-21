@@ -30,9 +30,11 @@ on:
     types: [published]
   # The collections move on their own: check their HEADs against the published index
   # and redeploy only when one is ahead (the check job below). At most one deploy per
-  # interval, however many commits landed in it.
+  # interval, however many commits landed in it. The minutes are offset from the
+  # quarter hour: GitHub delays or drops scheduled runs at peak minutes, and no tick
+  # of "*/15" fired in the first 90 minutes (2026-12-21).
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       tag:
