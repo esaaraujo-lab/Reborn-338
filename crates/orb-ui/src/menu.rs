@@ -2401,6 +2401,7 @@ impl App {
             },
         };
         if kit == self.doc.kit && name == self.doc.mod_name {
+            self.whole_mod_explicit = Some(self.doc_serial);
             return;
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -2412,6 +2413,7 @@ impl App {
                 Some(name.clone()),
             )
         {
+            self.whole_mod_explicit = Some(self.doc_serial);
             return;
         }
         let samples = match self.kit_samples(&kit) {
@@ -2453,6 +2455,15 @@ impl App {
             crate::drum_kit_mastering::has_machine(&name, 0),
             crate::drum_kit_mastering::has_machine(&name, 1),
         ];
+        // mod inteiro explícito vence pack web em voo: cancela o
+        // pending para o pouso não sobrescrever a escolha
+        self.drum_kit_apply_token += 1;
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.drum_pack_pending = None;
+        }
+        self.drum_pack_current = [None, None];
+        self.whole_mod_explicit = Some(self.doc_serial);
         self.set_song_mod(kit, name.clone(), ftp, web);
         if name != STANDARD {
             let word = |t: bool| if t { "masterizado por voz" } else { "cru" };
@@ -2502,6 +2513,7 @@ impl App {
     }
 
     fn apply_drum_kit_inner(&mut self, machine: usize, name: &str) {
+        self.whole_mod_explicit = None;
         // web: pack publicado vence sempre (prioridade do kit
         // baixado, Elton 20/12), mesmo com o mod já lido na memória;
         // o mod resolvido fica só como fallback se o pack falhar
@@ -2825,7 +2837,13 @@ impl App {
         // outra máquina encadeia em `web_picked` quando ele pousar
         // (dois `web_load_then` do mesmo arquivo se cancelavam)
         let mut fallback_names: Vec<String> = Vec::new();
+        let mut downloading = false;
         for m in failed_machines {
+            // mod fallback já tocando: não baixa a variante lazy da
+            // coleção por cima dela
+            if matches!(self.doc.kits[m], Kit::Mod(_)) {
+                continue;
+            }
             if fallback_names.contains(&self.doc.kit_names[m]) {
                 continue;
             }
@@ -2837,11 +2855,14 @@ impl App {
             {
                 self.web_load_then(path, crate::web::Picked::DrumKit(m, name));
                 fell_back = true;
+                downloading = true;
             }
         }
         if let Some(e) = failed.into_iter().next() {
-            if fell_back {
+            if downloading {
                 self.status = Some(format!("{e}; baixando o mod da coleção…"));
+            } else if fell_back {
+                self.status = Some(format!("{e}; o mod instalado toca nessa máquina."));
             } else {
                 self.fail(format!("{e}; o kit embutido toca nessa máquina."));
             }
