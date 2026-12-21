@@ -41,11 +41,14 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   303 são a face ORB (fork ORB-338X/Minikod): na Clássica Modern sobre a
   placa clássica, mesma cor de fundo; na Moderno larga, mantendo as cores
   da identidade Modern. Não há tema ORB avulso.
-- Temas (View): Moderno é o creme (bege quente inteiro, bronze, vinho)
-  padrão; Grafite premium (grafite escovado, prata quente, âmbar) é a
-  alternativa, os dois no rack inteiro; mesma geometria, 707 por
-  último; na web, `?skin=modern` ou `?skin=grafite-premium`
-  (`creme-premium` antigo cai no Moderno).
+- Temas (View): Classic, Classic Modern, Modern e **Modern Grafite**
+  direto no menu View (standalone/APK). Moderno é o creme (bege quente
+  inteiro, bronze, vinho) padrão; Modern Grafite (grafite escovado,
+  prata quente, âmbar) é a alternativa, os dois no rack inteiro; mesma
+  geometria, 707 por último; na web, `?skin=modern` ou
+  `?skin=grafite-premium` (`creme-premium` antigo cai no Moderno).
+  Double-tap de foco só nas skins Modern/Modern Grafite: no Classic/
+  Classic Modern ele avisa no status em vez de não fazer nada.
 - Textura da mesa (View > Textura da mesa): Fina, Grossa, Escovada,
   Carbon, Pontos ou Limpa ao redor do rack, em todos os temas; escolha
   salva nas configurações. Conceito de Danubio (deenbee, GPL-3.0).
@@ -61,7 +64,12 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   salvas nas configurações (`grain_tone`/`grain_hue`/`wood_border`/
   `desk_texture`), fora do .rbs. Crédito no Sobre/About.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
-  banner com Copiar/Fechar.
+  banner com Copiar/Fechar — clicar Copiar/Fechar consome o clique e não
+  aciona o controle da skin embaixo do botão (fora dos botões, o clique
+  atravessa). A pílula de status e o banner ficam contidos na tela:
+  caminho/URL longo quebra no meio em vez de estourar pela direita.
+- Help > About traz os links GitHub, Web e Manual (PT) — este manual só
+  existe em português; a landing em inglês declara isso no botão.
 
 ## 3. Músicas, mods e compatibilidade
 Abre `.rbs` 4.0–4.2 e 1.x; salva RBS 4.2 que o ReBirth original abre sem erro.
@@ -305,7 +313,10 @@ cola+saturação do caráter (um limiter só, teto mais baixo manda); trocar
 de estilo reaplica o caráter guardado no chunk MRCK sobre o novo estilo;
 bypass do rack não apaga o estilo. Mexer no Master e salvar a música salva
 tudo no `.rbs` (MRCK + MBUS + strips MSTR/VSTR + BCSH; o ReBirth original
-ignora os chunks). Variantes Transparente/Quente/Alto derivam de cada
+ignora os chunks). Na carga, esses chunks e o preset online são
+sanitizados na fronteira: valor NaN/extremo (música ou preset adulterado)
+clampa na faixa do controle e nunca chega cru ao DSP; música sem os
+chunks abre/salva byte-idêntica. Variantes Transparente/Quente/Alto derivam de cada
 estilo embutido sem subir o teto do estilo (Transparente pode baixar). Presets de EQ (12) trocam só
 a unidade. Strips têm presets nomeados: 12 para cada 303 (Limpa, Chicago
 86, Acid Bite, Warehouse, Hard Acid, Dub/Deep, Liquid, Neuro, Trance/Psy,
