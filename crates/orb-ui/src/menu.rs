@@ -23,8 +23,8 @@
 //!   ([`crate::settings::Settings::startup_sound`]) the new mod's startup sound plays, as it does
 //!   when a song is opened and at the start ([`App::start`]), but only when the kit changes
 //!   (task-099). "Demo Song" opens the `Demo.rbs` of the current mod as an unsaved song (task-094).
-//! - **View** (the standalone app's only): Classic, Classic Modern or Modern, the main window's
-//!   skin (task-267, [`App::set_theme`]), kept in the UI settings.
+//! - **View** (the standalone app's only): Classic, Classic Modern, Modern or Modern Grafite, the
+//!   main window's skin (task-267, [`App::set_theme`]), kept in the UI settings.
 //! - **Options**: the Vintage ReBirth Synth Sound flag (GLOB byte 482; Edit menu item 323 of the
 //!   original) and the keyboard mode (Ctrl/Cmd+F, Ctrl/Cmd+G; docs/ui_spec.md section 10).
 //! - **Master Rack**: the Master Rack's window and its factory presets, in the bar itself
@@ -34,6 +34,8 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::atomic::{AtomicU32, Ordering};
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{Receiver, TryRecvError};
 
@@ -202,7 +204,7 @@ pub enum Cmd {
     DownloadSongsByStyle,
     /// "Info" of the Mods menu: the current mod's splash and details (task-106).
     ModInfo,
-    /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
+    /// View > Classic / Classic Modern / Modern / Modern Grafite: the main window's skin
     /// (task-267, [`App::set_theme`]; nothing in a plugin's editor).
     SetTheme(Theme),
     SetDesk(crate::settings::DeskTexture),
@@ -357,6 +359,11 @@ impl ModEntry {
 pub struct Job {
     #[cfg(not(target_arch = "wasm32"))]
     rx: Receiver<Result<(), String>>,
+    /// The export thread's progress, packed by [`export_progress_pack`]: the step and
+    /// its percentage, for the status line (Elton, 19/12: the percentage in each step
+    /// natively too, as the web already showed — the status stood still until the end).
+    #[cfg(not(target_arch = "wasm32"))]
+    progress: Arc<AtomicU32>,
     #[cfg(target_arch = "wasm32")]
     web: WebExport,
     /// Where the browser saves the file (the user's choice of `showSaveFilePicker`, or a
@@ -364,6 +371,43 @@ pub struct Job {
     #[cfg(target_arch = "wasm32")]
     target: crate::web::SaveTarget,
     path: PathBuf,
+}
+
+/// Packs an export step and its `(done, total)` into the one atomic the native
+/// export thread shares with the status line: the step's index times 101 plus the
+/// percentage. The steps are the web status line's words.
+#[cfg(not(target_arch = "wasm32"))]
+fn export_progress_pack(phase: &str, done: usize, total: usize) -> u32 {
+    let step = match phase {
+        "Encoding" => 1,
+        "Writing" => 2,
+        _ => 0,
+    };
+    step * 101 + (done * 100 / total.max(1)).min(100) as u32
+}
+
+/// The status line of a native export in flight, in the web's form:
+/// "Exporting nome.flac ... N%" (the file's name, never the whole path).
+#[cfg(not(target_arch = "wasm32"))]
+fn export_status(name: &str, packed: u32) -> String {
+    let what = match packed / 101 {
+        1 => "Encoding",
+        2 => "Writing",
+        _ => "Exporting",
+    };
+    format!("{what} {name} ... {}%", packed % 101)
+}
+
+/// The automatic file name an export dialog opens with (Elton, 19/12: the
+/// export lost the track's automatic name): the song's own name with the
+/// export's extension — "Atomic Cannon.rbs" exports as "Atomic Cannon.wav"
+/// (the dialog's default format; its format buttons swap the extension).
+/// The web already suggested the same stem (`.flac`, its only format).
+fn export_default_name(song_name: &str, extension: &str) -> String {
+    let stem = Path::new(song_name)
+        .file_stem()
+        .map_or_else(|| "Untitled".into(), |s| s.to_string_lossy().into_owned());
+    format!("{stem}.{extension}")
 }
 
 /// The web's export (task-170: on the main thread, in slices per frame, the progress shown):
@@ -1048,8 +1092,14 @@ impl App {
         }
         match self.resolve_mod_file(mod_name) {
             // a file that cannot play (not recrypted) is as absent:
-            // the download brings the recrypted one (Elton, 15/12)
-            Ok(Some(p)) if mods::playable(&p) => Kit::Mod(p),
+            // the download brings the recrypted one (Elton, 15/12).
+            // A lazy file (web collection, not read yet) is as absent
+            // too: with a published pack the .rbm is never downloaded
+            // (web_fetch_and_open skips it), so reading it here failed
+            // with "not read from the computer yet" (Elton, 21/12,
+            // Savage Hurricane); the pack branch below plays Standard
+            // meanwhile and the async apply brings the pack samples.
+            Ok(Some(p)) if mods::playable(&p) && !orb_cli::fs::is_lazy(&p) => Kit::Mod(p),
             Ok(Some(_)) | Ok(None) => {
                 // pack de samples publicado: a música toca o kit sem
                 // baixar o .rbm (Elton, 18/12); o apply assíncrono
@@ -1953,7 +2003,15 @@ impl App {
             let builtin = self.samples.clone();
             let mastering = self.export_mastering();
             let (tx, rx) = std::sync::mpsc::channel();
+            let progress = Arc::new(AtomicU32::new(export_progress_pack("Exporting", 0, 1)));
+            let thread_progress = progress.clone();
             std::thread::spawn(move || {
+                let mut report = |phase: &str, done: usize, total: usize| {
+                    thread_progress
+                        .store(export_progress_pack(phase, done, total), Ordering::Relaxed);
+                };
+                // composing the kits is the render's first step: 0% until it is done
+                report("Exporting", 0, 1);
                 let mut r = Renderer::new(mods);
                 r.dw303 = dw303;
                 r.mastering = Some(mastering);
@@ -2023,13 +2081,14 @@ impl App {
                     .and_then(|pack| composed_samples_off_ui(&kits, &kit_names, &builtin, &pack))
                     .and_then(|samples| {
                         r.drum_samples = samples;
-                        r.render_to_file(
+                        r.render_to_file_progress(
                             &label,
                             &song,
                             DEFAULT_IDLE_BLOCKS,
                             format,
                             DEFAULT_QUALITY,
                             &out,
+                            &mut report,
                         )
                         .map_err(|orb_cli::Fail(_, m)| m)
                     });
@@ -2037,6 +2096,7 @@ impl App {
             });
             Job {
                 rx,
+                progress,
                 path: path.to_path_buf(),
             }
         };
@@ -2065,7 +2125,10 @@ impl App {
                 return;
             }
         };
-        self.status = Some(format!("Exporting {} ...", path.display()));
+        let name = path
+            .file_name()
+            .map_or_else(|| "export".into(), |n| n.to_string_lossy().into_owned());
+        self.status = Some(format!("Exporting {name} ... 0%"));
         self.export = Some(job);
     }
 
@@ -2163,7 +2226,8 @@ impl App {
         // is opened from the plugin window)
         self.midi_export = Some(bytes);
         self.open_browser(Mode::ExportMidi);
-        self.set_browser_name("Reborn-338-full.mid");
+        let name = export_default_name(&self.doc.name(), "mid");
+        self.set_browser_name(&name);
     }
 
     /// Writes the converted MIDI bytes (the browser's answer to Export MIDI) to
@@ -2294,6 +2358,13 @@ impl App {
                 self.export = None;
             }
             Err(TryRecvError::Empty) => {
+                // the step and its percentage, as the web shows (Elton, 19/12); the
+                // status floats over the skin and never moves it
+                let name = job
+                    .path
+                    .file_name()
+                    .map_or_else(|| "export".into(), |n| n.to_string_lossy().into_owned());
+                self.status = Some(export_status(&name, job.progress.load(Ordering::Relaxed)));
                 ctx.request_repaint_after(std::time::Duration::from_millis(50))
             }
             Err(TryRecvError::Disconnected) => {
@@ -2431,19 +2502,13 @@ impl App {
     }
 
     fn apply_drum_kit_inner(&mut self, machine: usize, name: &str) {
-        // web: pack publicado vence o download do .rbm da coleção
-        // (mod já lido na memória continua vencendo, como o local)
+        // web: pack publicado vence sempre (prioridade do kit
+        // baixado, Elton 20/12), mesmo com o mod já lido na memória;
+        // o mod resolvido fica só como fallback se o pack falhar
         #[cfg(target_arch = "wasm32")]
-        if name != STANDARD
-            && crate::drum_kit_mastering::has_pack(name)
-            && self
-                .resolve_mod_file(name)
-                .ok()
-                .flatten()
-                .is_none_or(|p| orb_cli::fs::is_lazy(&p))
-        {
+        if name != STANDARD && crate::drum_kit_mastering::has_pack(name) {
             let mut kits = self.doc.kits.clone();
-            kits[machine] = Kit::Standard;
+            kits[machine] = self.kit_for(name);
             let mut names = self.doc.kit_names.clone();
             names[machine] = name.to_string();
             self.apply_drum_kits_maybe_async(kits, names, Some(machine));
@@ -2739,13 +2804,16 @@ impl App {
                         slots: p.slots.clone(),
                     })
             });
-        self.apply_drum_kits_with_pack(
-            pending.kits,
-            pending.names,
-            pending.changed,
-            samples,
-            assignment,
-        );
+        // pack pousado normaliza a máquina para Kit::Standard (como
+        // o nativo): composed_samples/export compõem do pack que
+        // toca, não do mod fallback; pack falho mantém o fallback
+        let mut kits = pending.kits;
+        for m in 0..2 {
+            if pack[m].is_some() {
+                kits[m] = Kit::Standard;
+            }
+        }
+        self.apply_drum_kits_with_pack(kits, pending.names, pending.changed, samples, assignment);
         // pack falhou na web: cai para o caminho antigo, o .rbm lazy
         // da coleção (revisor, 19/12) — Standard só se nem ele houver
         // mod já atribuído tocando é o fallback: pack falho não
@@ -3173,7 +3241,11 @@ impl App {
             Cmd::Export => {
                 if self.panel.transport.song_mode {
                     #[cfg(not(target_arch = "wasm32"))]
-                    self.open_browser(Mode::Export);
+                    {
+                        self.open_browser(Mode::Export);
+                        let name = export_default_name(&self.doc.name(), "wav");
+                        self.set_browser_name(&name);
+                    }
                     #[cfg(target_arch = "wasm32")]
                     self.web_export();
                 } else {
@@ -3185,7 +3257,11 @@ impl App {
             }
             Cmd::ExportStandardRbs => {
                 #[cfg(not(target_arch = "wasm32"))]
-                self.open_browser(Mode::ExportStandardRbs);
+                {
+                    self.open_browser(Mode::ExportStandardRbs);
+                    let name = export_default_name(&self.doc.name(), "rbs");
+                    self.set_browser_name(&name);
+                }
                 #[cfg(target_arch = "wasm32")]
                 self.web_export_standard_rbs();
             }
@@ -4467,14 +4543,17 @@ impl App {
         if !plugin {
             // the main window's look (task-267): the standalone app's only
             ui.menu_button("View", |ui| {
-                // three radio items directly in View, no submenu (the user's review, 2026-11-21)
-                // three themes (Elton 22:10): Classic in Danubio's
-                // style/palettes, our Classic Modern and Modern;
-                // the same finish axes combine with all three
+                // radio items directly in View, no submenu (the user's review, 2026-11-21)
+                // themes (Elton 22:10): Classic in Danubio's
+                // style/palettes, our Classic Modern, Modern (the cream)
+                // and Modern Grafite (the graphite alternative, reachable
+                // here and not only via ?skin=grafite-premium — auditoria
+                // 20/12, B2); the same finish axes combine with all
                 for (text, t) in [
                     ("Classic", Theme::DeenbeeClassic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
+                    ("Modern Grafite", Theme::GrafitePremium),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));
@@ -5137,8 +5216,55 @@ pub fn mod_name_order(a: &str, b: &str) -> std::cmp::Ordering {
 #[cfg(test)]
 mod tests {
     #[cfg(not(target_arch = "wasm32"))]
-    use super::{Kit, PathBuf, kit_priority};
-    use super::{RadioForm, mod_name_order, radio_form, skip_shapes};
+    use super::{Kit, PathBuf, export_progress_pack, export_status, kit_priority};
+    use super::{RadioForm, export_default_name, mod_name_order, radio_form, skip_shapes};
+
+    /// The native export's status (Elton, 19/12): each step with its percentage, in
+    /// the web's form, the file's name only.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_native_export_status_shows_each_step_percentage() {
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Exporting", 0, 10)),
+            "Exporting song.flac ... 0%"
+        );
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Exporting", 1, 3)),
+            "Exporting song.flac ... 33%"
+        );
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Encoding", 99, 100)),
+            "Encoding song.flac ... 99%"
+        );
+        assert_eq!(
+            export_status("song.flac", export_progress_pack("Writing", 1, 1)),
+            "Writing song.flac ... 100%"
+        );
+        // a total of 0 never divides by zero, and done past the total caps at 100%
+        assert_eq!(
+            export_status("song.wav", export_progress_pack("Encoding", 5, 0)),
+            "Encoding song.wav ... 100%"
+        );
+    }
+
+    /// The export dialog's automatic name (Elton, 19/12): the track's own
+    /// name with the export's extension, Untitled included.
+    #[test]
+    fn the_export_opens_named_after_the_track() {
+        assert_eq!(
+            export_default_name("Atomic Cannon.rbs", "wav"),
+            "Atomic Cannon.wav"
+        );
+        assert_eq!(export_default_name("Song.rbse", "rbs"), "Song.rbs");
+        assert_eq!(export_default_name("Untitled", "wav"), "Untitled.wav");
+        assert_eq!(
+            export_default_name(
+                "Elton Matic aka Black Tie - Atomic Cannon (DJ Mix).rbs",
+                "mid"
+            ),
+            "Elton Matic aka Black Tie - Atomic Cannon (DJ Mix).mid"
+        );
+    }
 
     /// The indicator at 390 points (the widths are examples: the menus take 250, the full label
     /// with the icon 150, the short one 100): too wide for the full form, the short one fits; on

@@ -22,7 +22,7 @@ use std::process::ExitCode;
 use clap::{CommandFactory, Parser, Subcommand};
 use orb_cli::encode::Format;
 use orb_cli::mods::ModOpts;
-use orb_cli::render::{Renderer, load_song, warn_unsupported};
+use orb_cli::render::{Renderer, read_song, warn_unsupported};
 use orb_cli::{Fail, fail};
 use orb_engine::song::{MAX_TICK, TICKS_PER_BAR};
 
@@ -75,7 +75,8 @@ enum Cmd {
         /// and fails with an error that says to run orb mod recrypt on it.
         #[arg(long, value_name = "DIR")]
         mod_dir: Option<PathBuf>,
-        /// Use this .rbm mod whatever mod the song names.
+        /// Use this .rbm mod for the song's mod machines (an RKIT
+        /// Standard machine stays Standard in the default render).
         #[arg(long = "mod", value_name = "FILE")]
         mod_file: Option<PathBuf>,
         /// When the song's mod is not found, render with the built-in kit (with a warning)
@@ -87,6 +88,31 @@ enum Cmd {
         /// render, byte-identical to the original.
         #[arg(long)]
         rebirth_303: bool,
+        /// Render the raw song only: the single GLOB mod, no kit
+        /// treatment, no dedicated FX, no mastering chunks — the
+        /// corpus render. By default the render composes the app
+        /// chain from the song's chunks (RKIT kit per machine treated
+        /// by voice, RFXD dedicated FX, MBUS/MRCK/MSTR/VSTR/BCSH
+        /// mastering), as the app plays and exports it; a kit that
+        /// only exists in the published sample pack (no local .rbm)
+        /// is the one exception: the CLI does not download packs, so
+        /// it needs the .rbm in --mod-dir or falls back with
+        /// --standard-kit.
+        #[arg(long)]
+        raw: bool,
+        /// A declared starting master preset for the render bus
+        /// (hard-techno, techno, drum-and-bass, liquid-dnb,
+        /// neurofunk, acid, house, minimal-deep, melodic-techno,
+        /// hardstyle, trance, psytrance, electro, dubstep): the
+        /// family targets of the production skills (hard/schranz
+        /// -6..-4 LUFS, TP -0.3 club; DnB -8..-5, TP -1.0; techno
+        /// peak-time -8..-6; liquid -8.5) — the chain aims at them,
+        /// the song decides how close it lands (measured proofs:
+        /// hard demo climax -7.2 LUFS, Hard DnB climax -9.8).
+        /// Announced on stderr,
+        /// never applied silently; the song file is not changed.
+        #[arg(long, value_name = "NAME")]
+        master_preset: Option<String>,
     },
     /// Play a song in the real-time player, for listening (no UI): runs the `orb-play` program
     /// from the folder of this `orb`, with every argument after `play` passed on unchanged,
@@ -205,7 +231,8 @@ enum Cmd {
         /// and fails with an error that says to run orb mod recrypt on it.
         #[arg(long, value_name = "DIR")]
         mod_dir: Option<PathBuf>,
-        /// Use this .rbm mod whatever mod the song names.
+        /// Use this .rbm mod for the song's mod machines (an RKIT
+        /// Standard machine stays Standard in the default render).
         #[arg(long = "mod", value_name = "FILE")]
         mod_file: Option<PathBuf>,
         /// When the song's mod is not found, render with the built-in kit (with a warning)
@@ -458,6 +485,8 @@ fn main() -> ExitCode {
             mod_file,
             standard_kit,
             rebirth_303,
+            raw,
+            master_preset,
         } => render(
             &input,
             &output,
@@ -471,6 +500,8 @@ fn main() -> ExitCode {
                 standard_kit,
             },
             !rebirth_303,
+            raw,
+            master_preset.as_deref(),
         ),
         Cmd::Play { args } => return play(&args),
         Cmd::Info {
@@ -776,6 +807,8 @@ fn render(
     idle_blocks: u32,
     mods: ModOpts,
     dw303: bool,
+    raw: bool,
+    master_preset: Option<&str>,
 ) -> Result<(), Fail> {
     let format =
         Format::from_extension(output.extension().and_then(|e| e.to_str())).ok_or_else(|| {
@@ -805,7 +838,12 @@ fn render(
     }
     let range = range.map(parse_range).transpose()?;
 
-    let mut song = load_song(input)?;
+    let loaded = read_song(input)?;
+    let mut song = loaded.song;
+    let source = match loaded.parsed {
+        orb_cli::render::Parsed::Rbs(parsed) => Some(std::sync::Arc::new(*parsed)),
+        orb_cli::render::Parsed::Rb1x(_) => None,
+    };
     if let Some((start, end)) = range {
         song.globals.loop_start = start;
         song.globals.loop_end = end;
@@ -814,6 +852,46 @@ fn render(
     let label = input.display().to_string();
     let mut renderer = Renderer::new(mods);
     renderer.dw303 = dw303;
+    if !raw {
+        renderer.source = source;
+    }
+    if raw && master_preset.is_some() {
+        return Err(fail(
+            2,
+            "--raw and --master-preset do not combine: raw is the unmastered corpus render"
+                .to_string(),
+        ));
+    }
+    if let Some(name) = master_preset {
+        use orb_engine::mastering::MasterPreset;
+        let preset = match name {
+            "hard-techno" => MasterPreset::HardTechno,
+            "techno" => MasterPreset::Techno,
+            "drum-and-bass" | "dnb" => MasterPreset::DrumAndBass,
+            "liquid-dnb" => MasterPreset::LiquidDnb,
+            "neurofunk" => MasterPreset::Neurofunk,
+            "acid" => MasterPreset::Acid,
+            "house" => MasterPreset::House,
+            "minimal-deep" => MasterPreset::MinimalDeep,
+            "melodic-techno" => MasterPreset::MelodicTechno,
+            "hardstyle" => MasterPreset::Hardstyle,
+            "trance" => MasterPreset::Trance,
+            "psytrance" => MasterPreset::Psytrance,
+            "electro" => MasterPreset::Electro,
+            "dubstep" => MasterPreset::Dubstep,
+            other => {
+                return Err(fail(
+                    2,
+                    format!("--master-preset {other}: unknown preset (see orb render --help)"),
+                ));
+            }
+        };
+        eprintln!(
+            "orb: render master preset {name:?} declared for this render only; \
+             the song file is not changed"
+        );
+        renderer.master_preset = Some(preset);
+    }
     renderer.render_to_file(&label, &song, idle_blocks, format, quality, output)
 }
 

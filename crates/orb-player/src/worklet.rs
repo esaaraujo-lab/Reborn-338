@@ -10,6 +10,12 @@
 //! At 44.1 kHz (the AudioContext the web output asks for, task-170) the engine's samples go out
 //! unchanged, `x / 32768` as f32 ([`Audio::render_f32`]); at another rate (a browser that
 //! refused 44.1 kHz) they go through the native output's resampler.
+//!
+//! The worklet is a realtime output, so the adaptive DW guard runs here as on
+//! the desktop: the processor script times each quantum and hands the
+//! previous one's render time and period to [`Host::render_measured`], and
+//! sustained overload steps DW 2x -> 1x -> ReBirth instead of crackling at
+//! 2x forever on a weak device. Without overload nothing changes.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
@@ -98,11 +104,18 @@ impl Host {
         match m {
             ToWorklet::Init { kit, call_frames } => {
                 let kit = kit.and_then(|k| self.kits.get(&k).cloned());
-                self.player = Some(Player::with_call_frames(
-                    self.tables.clone(),
-                    kit,
-                    call_frames as usize,
-                ));
+                let (p, mut a) =
+                    Player::with_call_frames(self.tables.clone(), kit, call_frames as usize);
+                // Only the real worklet (wasm) is a realtime output with
+                // script timings: enabling the guard also applies the
+                // realtime ceiling (2x on Windows), and the native
+                // loopback test must stay bit-equal to the native player
+                // (engine-default ceiling) on every platform.
+                #[cfg(target_arch = "wasm32")]
+                a.enable_dw_adaptive_external();
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = &mut a;
+                self.player = Some((p, a));
             }
             ToWorklet::Kit { id, samples } => {
                 self.kits.insert(id, samples);
@@ -172,7 +185,21 @@ impl Host {
     /// Renders `frames` frames (at most [`MAX_QUANTUM`]) and returns them planar: `frames`
     /// left samples, then `frames` right. Silence before the player starts and after a failure.
     pub fn render(&mut self, frames: usize) -> &[f32] {
+        self.render_measured(frames, u32::MAX, u32::MAX)
+    }
+
+    /// [`Host::render`] with the processor script's timing of the previous
+    /// quantum: its render time and its period, in microseconds (`u32::MAX`:
+    /// unknown), for a quantum of `frames` at this host's rate. The adaptive
+    /// DW guard judges it before this quantum renders, so a step down lands
+    /// between quanta.
+    pub fn render_measured(&mut self, frames: usize, render_us: u32, period_us: u32) -> &[f32] {
         let frames = frames.min(MAX_QUANTUM);
+        if let Some((_, a)) = &mut self.player
+            && !self.failed
+        {
+            a.dw_observe_quantum(render_us, period_us, frames, self.rate);
+        }
         self.flush();
         let received = self.received;
         let out = &mut self.interleaved[..2 * frames];

@@ -11,6 +11,13 @@
 // Every second the processor also posts {stats: {...}} (a plain object, not a wire message):
 // the quanta rendered and the longest gap between two process() calls by Date.now(), for the
 // test page (crates/orb-web-demo).
+//
+// Each process() call is also timed (performance.now() where the worklet
+// scope exposes it, else the Date.now() the stats already use) and the
+// previous quantum's render time and period go into orb_render, so the
+// adaptive DW guard in the module can step 2x -> 1x -> ReBirth under
+// sustained overload, as the desktop callback does. 0xffffffff: unknown
+// (the first quantum, or after the module died).
 
 class OrbProcessor extends AudioWorkletProcessor {
   constructor(options) {
@@ -22,6 +29,9 @@ class OrbProcessor extends AudioWorkletProcessor {
     this.stalled = false;
     this.quanta = 0;
     this.lastCall = 0;
+    this.lastStart = -1;
+    this.prevRenderUs = 0xffffffff;
+    this.prevPeriodUs = 0xffffffff;
     this.maxGap = 0;
     this.statsAt = 0;
     this.port.onmessage = (e) => this.onMessage(e.data);
@@ -114,8 +124,16 @@ class OrbProcessor extends AudioWorkletProcessor {
     const now = Date.now();
     if (this.lastCall > 0) this.maxGap = Math.max(this.maxGap, now - this.lastCall);
     this.lastCall = now;
+    const clock =
+      typeof performance !== "undefined" && performance.now ? () => performance.now() : Date.now;
+    const start = clock();
+    const periodUs =
+      this.lastStart >= 0 ? Math.round((start - this.lastStart) * 1000) : 0xffffffff;
+    this.lastStart = start;
     if (this.ex !== null && !this.dead) {
-      const p = this.call(() => this.ex.orb_render(frames));
+      const p = this.call(() =>
+        this.ex.orb_render(frames, this.prevRenderUs, this.prevPeriodUs),
+      );
       if (p) {
         const pcm = new Float32Array(this.ex.memory.buffer, p, 2 * frames);
         out[0].set(pcm.subarray(0, frames));
@@ -123,6 +141,13 @@ class OrbProcessor extends AudioWorkletProcessor {
         this.quanta++;
       }
       this.drain();
+      this.prevRenderUs = this.dead
+        ? 0xffffffff
+        : Math.min(0xfffffffe, Math.round((clock() - start) * 1000));
+      this.prevPeriodUs = this.dead ? 0xffffffff : periodUs;
+    } else {
+      this.prevRenderUs = 0xffffffff;
+      this.prevPeriodUs = 0xffffffff;
     }
     if (now - this.statsAt >= 1000) {
       this.statsAt = now;
