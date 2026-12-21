@@ -23,10 +23,12 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   real do Windows, na web e no Android o teto é 2x (metade do custo;
   no Windows o rack da release é compilado sem otimização e 4x
   estourava o callback). Na saída em tempo real
-  (desktop/Live PA/Android) o oversampling desce sozinho sob carga
+  (desktop/Live PA/Android/web) o oversampling desce sozinho sob carga
   sustentada (macOS/Linux 4x → 2x → 1x → motor ReBirth;
-  Windows/Android 2x → 1x → ReBirth, no Android também com a tela
-  apagada), voltando um degrau ao dar Play — em vez de chiar/travar as
+  Windows/Android/web 2x → 1x → ReBirth, no Android também com a tela
+  apagada; na web quem mede cada quantum é o AudioWorklet, e aparelho
+  fraco desce em vez de chiar/travadinhas em 2x para sempre), voltando
+  um degrau ao dar Play — em vez de chiar/travar as
   outras máquinas ou sumir os 303 em dropouts. Render offline (bounce
   do plugin, export) não usa a guarda adaptativa e mantém 4x.
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
@@ -41,11 +43,14 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   303 são a face ORB (fork ORB-338X/Minikod): na Clássica Modern sobre a
   placa clássica, mesma cor de fundo; na Moderno larga, mantendo as cores
   da identidade Modern. Não há tema ORB avulso.
-- Temas (View): Moderno é o creme (bege quente inteiro, bronze, vinho)
-  padrão; Grafite premium (grafite escovado, prata quente, âmbar) é a
-  alternativa, os dois no rack inteiro; mesma geometria, 707 por
-  último; na web, `?skin=modern` ou `?skin=grafite-premium`
-  (`creme-premium` antigo cai no Moderno).
+- Temas (View): Classic, Classic Modern, Modern e **Modern Grafite**
+  direto no menu View (standalone/APK). Moderno é o creme (bege quente
+  inteiro, bronze, vinho) padrão; Modern Grafite (grafite escovado,
+  prata quente, âmbar) é a alternativa, os dois no rack inteiro; mesma
+  geometria, 707 por último; na web, `?skin=modern` ou
+  `?skin=grafite-premium` (`creme-premium` antigo cai no Moderno).
+  Double-tap de foco só nas skins Modern/Modern Grafite: no Classic/
+  Classic Modern ele avisa no status em vez de não fazer nada.
 - Textura da mesa (View > Textura da mesa): Fina, Grossa, Escovada,
   Carbon, Pontos ou Limpa ao redor do rack, em todos os temas; escolha
   salva nas configurações. Conceito de Danubio (deenbee, GPL-3.0).
@@ -61,7 +66,12 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   salvas nas configurações (`grain_tone`/`grain_hue`/`wood_border`/
   `desk_texture`), fora do .rbs. Crédito no Sobre/About.
 - Mensagens de status/erro são flutuantes: nunca movem a skin. Erro único em
-  banner com Copiar/Fechar.
+  banner com Copiar/Fechar — clicar Copiar/Fechar consome o clique e não
+  aciona o controle da skin embaixo do botão (fora dos botões, o clique
+  atravessa). A pílula de status e o banner ficam contidos na tela:
+  caminho/URL longo quebra no meio em vez de estourar pela direita.
+- Help > About traz os links GitHub, Web e Manual (PT) — este manual só
+  existe em português; a landing em inglês declara isso no botão.
 
 ## 3. Músicas, mods e compatibilidade
 Abre `.rbs` 4.0–4.2 e 1.x; salva RBS 4.2 que o ReBirth original abre sem erro.
@@ -160,7 +170,17 @@ masterização, 1111 com vinil, 1176 com ambos. A 48kHz: 129/200/1244/1315.
 Saídas aux não passam pelo Master Rack/masterização: compensando pelo Mix,
 um tap de bateria soa adiantado pela parte do master; o Mix é exato.
 ### CLI `orb`
-render/info/to-json/from-json/mod, sem saída de áudio.
+render/info/to-json/from-json/mod, sem saída de áudio. O `orb render`
+compõe a mesma cadeia do app a partir dos chunks da música: kit de
+cada máquina (RKIT) tratado por voz, FX dedicado (RFXD) e a
+masterização salva (MBUS/MRCK/MSTR/VSTR/BCSH) — o arquivo soa como
+toca e como o export do app. `--raw` volta ao render cru do corpus
+(mod GLOB único, sem tratamento nem master). `--master-preset NOME`
+(hard-techno, techno, drum-and-bass, liquid-dnb etc.) declara um
+preset de partida da família só para aquele render, anunciado no
+terminal, sem alterar o arquivo da música. Limitação: kit que só
+existe no pack publicado (sem `.rbm` local) o CLI não baixa — precisa
+do `.rbm` no `--mod-dir` ou cai no Standard com `--standard-kit`.
 
 ## 5. Kits 707, 808 e 909
 Barra de kit da 707: **240 kits** no GitHub, 24 estilos afinados sample a sample
@@ -184,6 +204,15 @@ janela impressa da placa, legível sobre o rótulo STEP.
 A lista só oferece mods que carregam (recifrados); os mods do ReBirth
 1.x ficam fora da lista de kits (continuam resolvendo para a música que
 os nomeia) e mods de subpasta da pasta de mods listam no fim da fila.
+Os kits derivados dos mods da comunidade também ficam fora da lista
+(`listed: false` no índice de kits): a lista mostra os kits nossos
+(Black Tie, DnB, Hard Drum & Bass e especiais), os mods originais e os
+instalados localmente. Uma música que nomeia um kit da comunidade
+continua resolvendo — baixa só os samples dele sob demanda, guarda em
+cache para abrir offline, e sem rede procura nos mods instalados antes
+de cair para o Standard, com aviso na tela. Kit ou mod novo entra
+sozinho pelo índice online do repositório de samples/mods, sem
+atualizar o app.
 Tocar no nome do kit ou na faixa de madeira abre a lista, igual ao botão
 V. As setas prev/next, o nome e o V ficam centrados na faixa (como no
 Classic), visíveis no celular em pé sem arrastar, com alvo de toque maior
@@ -220,6 +249,25 @@ masterizada nunca trava a tela. Kit listado carrega de onde o catálogo
 o achou — pasta Mods implícita (layout do DMG no Mac), `ORB_MOD_DIR`,
 pasta configurada ou pasta de downloads — sem depender de download
 quando o mod já está no computador.
+**Pack de samples sem mod (18/12):** com o índice v2, cada slot do
+kit também aponta o sample AIFF extraído, publicado sample a sample
+no GitHub (`drum-kits/pack/<sha256>.aif`). Música cujo kit não está
+instalado baixa só os samples da máquina que precisa, confere
+tamanho/SHA-256 de cada um e guarda no cache
+(`~/.cache/reborn-338/drum-kits/pack/`) — baixou uma vez, fica na
+pasta e a próxima abertura é offline, sem baixar de novo e sem
+precisar do arquivo `.rbm`. Vale em todas as versões: standalone/APK (seletor e abertura de
+música, cache em disco), web (Cache API do navegador, sample a
+sample, sem baixar o `.rbm` da coleção), Live PA (cache primeiro
+também para o mod de reserva: o já baixado carrega direto, download
+só se faltar) e VST (os AIFF crus do pack entram no estado do
+projeto, como os bytes do mod — reabre offline). A 707 já funciona
+assim: kits sample a sample do GitHub com cache (disco/Cache API),
+baixou uma vez, fica.
+Sem pack publicado ou com o download falhando, cai para o mod
+local/baixado e depois para o Standard com aviso, como antes.
+Exportar com pack/kit ainda baixando ou falho para nomeando o kit:
+nunca entrega Standard calado no lugar do kit escolhido.
 
 ## 6. Tocar ao vivo (MIDI)
 Modos Song/Latch/Gate/Note; single nasce Note+omni, rack nasce Song.
@@ -286,7 +334,10 @@ cola+saturação do caráter (um limiter só, teto mais baixo manda); trocar
 de estilo reaplica o caráter guardado no chunk MRCK sobre o novo estilo;
 bypass do rack não apaga o estilo. Mexer no Master e salvar a música salva
 tudo no `.rbs` (MRCK + MBUS + strips MSTR/VSTR + BCSH; o ReBirth original
-ignora os chunks). Variantes Transparente/Quente/Alto derivam de cada
+ignora os chunks). Na carga, esses chunks e o preset online são
+sanitizados na fronteira: valor NaN/extremo (música ou preset adulterado)
+clampa na faixa do controle e nunca chega cru ao DSP; música sem os
+chunks abre/salva byte-idêntica. Variantes Transparente/Quente/Alto derivam de cada
 estilo embutido sem subir o teto do estilo (Transparente pode baixar). Presets de EQ (12) trocam só
 a unidade. Strips têm presets nomeados: 12 para cada 303 (Limpa, Chicago
 86, Acid Bite, Warehouse, Hard Acid, Dub/Deep, Liquid, Neuro, Trance/Psy,
@@ -309,7 +360,10 @@ Exportar áudio renderiza o que toca (desktop, APK e web): com um kit de
 mod na 808 e outro na 909, o arquivo leva a metade de cada kit,
 masterizada por voz — nunca um mod só nas duas máquinas — e sai com a
 masterização escolhida (estilo + rack + caráter, strips de máquina/voz
-e bitcrusher), nunca sem master. Durante a exportação, a linha de status
+e bitcrusher), nunca sem master. A janela de exportação já abre com o
+nome automático da faixa (o nome da música com a extensão do formato —
+trocar o formato troca a extensão; vale também para Exportar .rbs padrão
+e Converter para MIDI no plugin). Durante a exportação, a linha de status
 mostra a porcentagem de cada passo no desktop, no APK e na web —
 "Exporting nome.flac ... N%" renderizando, "Encoding nome.flac ... N%"
 codificando (o FLAC é o passo demorado) e "Writing nome.flac ... N%"
@@ -387,6 +441,6 @@ novo), então atualiza sem desinstalar e sem perder músicas nem ajustes.
 
 ## Biblioteca RBS por estilos
 
-File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo.
+File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo. Música ou mod novo na coleção entra no catálogo sozinho em até cerca de 15 minutos, sem atualizar o app; música nova numa pasta de estilo já lista naquele estilo. Fechar e reabrir o app baixa o índice novo.
 
 File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. Com alterações não salvas, abrir da coleção pergunta **Salvar / Descartar / Cancelar** como o File > Open — nunca um erro mandando salvar antes: Salvar grava e depois abre a faixa escolhida, Descartar abre direto, Cancelar fica na música atual. Em pé no celular a janela cabe na tela: busca em largura total, estilo logo abaixo, linhas com título e estilo/pasta, e o teclado virtual sobe sem cobrir a busca (a janela recentra acima dele). O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.

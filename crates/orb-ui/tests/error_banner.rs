@@ -694,3 +694,35 @@ fn the_web_page_fatal_banner_and_skin_timer() {
         "sem esconder incondicional"
     );
 }
+
+/// B3 (auditoria 20/12): clicar Fechar/Copiar consome o clique — o
+/// controle da skin embaixo do botão não é acionado junto.
+#[test]
+fn fechar_e_copiar_nao_acionam_a_skin_embaixo() {
+    let mut h = Harness::new();
+    h.app.fail("boom");
+    h.settle();
+    let close = h.app.error_close_rect().unwrap().center();
+    let copy = h.app.error_copy_rect().unwrap().center();
+    // Copiar: copia, banner fica, painel não recebe evento
+    h.app.panel.events.clear();
+    h.click(copy);
+    assert_eq!(h.copied, ["boom"]);
+    assert!(h.app.error_open());
+    assert_eq!(panel_events(&h), 0, "Copiar não aciona a skin embaixo");
+    // Fechar: fecha, painel não recebe evento
+    h.settle();
+    h.app.panel.events.clear();
+    h.click(close);
+    assert!(!h.app.error_open());
+    assert_eq!(panel_events(&h), 0, "Fechar não aciona a skin embaixo");
+    // o overlay do botão é a camada de cima no ponto do Fechar
+    // (Middle, acima do painel): é ele que consome o clique
+    h.app.fail("de novo");
+    h.settle();
+    let close = h.app.error_close_rect().unwrap().center();
+    let top = h.ctx.layer_id_at(close).expect("camada no Fechar");
+    assert_eq!(top.order, egui::Order::Middle, "overlay sobre o botão");
+    // e fora dos botões o banner continua click-through: Play embaixo
+    // do banner recebe o clique (the_banner_blocks_nothing_... cobre)
+}

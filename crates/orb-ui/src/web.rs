@@ -1742,6 +1742,9 @@ impl crate::app::App {
             names
                 .iter()
                 .filter(|n| n.as_str() != orb_cli::mods::STANDARD)
+                // kit com pack publicado não baixa o .rbm: abre já e
+                // o pack busca sample a sample (Cache API primeiro)
+                .filter(|n| !crate::drum_kit_mastering::has_pack(n))
                 .find_map(|n| {
                     self.resolve_mod_file(n)
                         .ok()
@@ -1813,8 +1816,9 @@ impl crate::app::App {
                     && matches!(self.doc.kits[machine], orb_cli::mods::Kit::Mod(_))
                     && other_name != orb_cli::mods::STANDARD
                     && self.doc.kits[other] == orb_cli::mods::Kit::Standard
-                    && crate::web::collection_mod_path(&other_name)
-                        .is_some_and(|p| orb_cli::fs::is_lazy(&p))
+                    && (other_name == name
+                        || crate::web::collection_mod_path(&other_name)
+                            .is_some_and(|p| orb_cli::fs::is_lazy(&p)))
                 {
                     self.apply_drum_kit(other, &other_name);
                 }

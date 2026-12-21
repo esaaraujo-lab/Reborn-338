@@ -10,11 +10,11 @@
 //! keeps going. The song never fails outright because of its mod.
 //!
 //! The download is retried once before the fallback (the error is usually
-//! transient). The mod bytes land in a cache folder on disk, so a
-//! downloaded mod is reused and `orb_cli::render::load_mod` can read it —
-//! except on the web, which has no filesystem: there the mod loads from
-//! the downloaded bytes with `orb_cli::render::load_mod_bytes`, and the
-//! cache write is skipped (it failed on every web load).
+//! transient). Cache first (Elton, 18/12): the kit's sample pack from
+//! GitHub (sample by sample, no `.rbm` needed) or the cached mod on
+//! disk loads directly, download only when missing — except on the
+//! web, which has no filesystem: there the pack/mod loads from the
+//! downloaded bytes (`orb_cli::render::load_mod_bytes`).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -218,30 +218,21 @@ pub async fn load_catalog_song(
     let kit_names = orb_ui::document::kit_names_of(&rbs);
     let mut halves: [Option<Arc<SampleSet>>; 2] = [None, None];
     let mut warnings: Vec<String> = Vec::new();
+    // as duas máquinas sempre, mesmo com o mesmo kit nas duas: o
+    // pack compõe só a máquina pedida sobre o embutido, então derivar
+    // a 909 da metade 808 tocaria Standard na 909 (revisor, 18/12);
+    // com mod, as metades compostas são o conjunto inteiro de novo
     for m in 0..2 {
-        if m == 1 && kit_names[1] == kit_names[0] {
-            // mesmo kit nas duas: a metade 909 também tratada
-            // se a 808 falhou (Standard + warning), a 909 é o mesmo
-            // Standard cru, nunca tratado com o nome do mod ausente
-            halves[1] = if warnings.is_empty() {
-                halves[0]
-                    .as_ref()
-                    .map(|s| orb_ui::drum_kit_mastering::treated(s, &kit_names[1], 1))
-            } else {
-                halves[0].clone()
-            };
-            continue;
-        }
         let (samples, warning) = load_mod_kit(catalog, &kit_names[m], m, cache_dir, &builtin).await;
         halves[m] = Some(samples);
-        if let Some(w) = warning {
+        if let Some(w) = warning
+            && !warnings.contains(&w)
+        {
             warnings.push(w);
         }
     }
     let samples = match (&halves[0], &halves[1]) {
-        (Some(a), Some(b)) if kit_names[0] != kit_names[1] => {
-            Some(Arc::new(SampleSet::composed(a, b)))
-        }
+        (Some(a), Some(b)) => Some(Arc::new(SampleSet::composed(a, b))),
         (Some(a), _) => Some(a.clone()),
         _ => Some(builtin),
     };
@@ -255,9 +246,21 @@ pub async fn load_catalog_song(
     })
 }
 
-/// One machine's kit by name: Standard, or the catalog mod downloaded
-/// (cached on disk native) and loaded; any failure is the Standard
-/// kit plus a warning (the cause on screen, never a dead song).
+#[cfg(target_arch = "wasm32")]
+async fn sleep_ms(ms: i32) {
+    if let Some(w) = web_sys::window() {
+        let p = js_sys::Promise::new(&mut |res, _| {
+            let _ = w.set_timeout_with_callback_and_timeout_and_arguments_0(&res, ms);
+        });
+        let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+    }
+}
+
+/// One machine's kit by name: Standard, the sample pack from GitHub
+/// (sample by sample, cache first — no `.rbm` needed, Elton 18/12),
+/// or the catalog mod (cached on disk native, cache first) as the
+/// fallback; any failure is the Standard kit plus a warning (the
+/// cause on screen, never a dead song).
 pub async fn load_mod_kit(
     catalog: &Catalog,
     mod_name: &str,
@@ -266,6 +269,53 @@ pub async fn load_mod_kit(
     builtin: &Arc<SampleSet>,
 ) -> (Arc<SampleSet>, Option<String>) {
     if mod_name == orb_cli::mods::STANDARD {
+        return (builtin.clone(), None);
+    }
+    // o índice v2 pode ainda estar pousando (cache/rede): espera um
+    // pouco antes de concluir que não há pack, senão o pack em cache
+    // não serve e a música cai para o .rbm/Standard (revisor, 18/12)
+    orb_ui::drum_kit_mastering::ensure_index();
+    if !orb_ui::drum_kit_mastering::has_pack(mod_name)
+        && !orb_ui::drum_kit_mastering::pack_index_landed()
+    {
+        for _ in 0..30 {
+            #[cfg(not(target_arch = "wasm32"))]
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            #[cfg(target_arch = "wasm32")]
+            sleep_ms(100).await;
+            if orb_ui::drum_kit_mastering::has_pack(mod_name)
+                || orb_ui::drum_kit_mastering::pack_index_landed()
+            {
+                break;
+            }
+        }
+    }
+    // pack primeiro: só os samples da máquina, conferidos e
+    // cacheados; sem pack publicado (índice v1) cai para o mod
+    // o mesmo cache do app principal: pack baixado num lado serve no
+    // outro, inclusive offline (revisor, 18/12)
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(Ok(pack)) = orb_ui::drum_kit_pack::fetch_pack(mod_name, machine, builtin) {
+        return (
+            orb_ui::drum_kit_mastering::treated(&pack.samples, mod_name, machine),
+            None,
+        );
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = cache_dir;
+        if let Some(Ok(pack)) =
+            orb_ui::drum_kit_pack::fetch_pack_web(mod_name, machine, builtin).await
+        {
+            return (
+                orb_ui::drum_kit_mastering::treated(&pack.samples, mod_name, machine),
+                None,
+            );
+        }
+    }
+    // kit só-808 na 909 (pack publicado, máquina vazia): Standard
+    // definitivo, sem baixar o .rbm nem aviso espúrio (revisor, 19/12)
+    if orb_ui::drum_kit_mastering::pack_settled_empty(mod_name, machine) {
         return (builtin.clone(), None);
     }
     let Some(m) = catalog.mod_for(mod_name) else {
@@ -277,34 +327,32 @@ pub async fn load_mod_kit(
         );
     };
     let cache = cache_dir.join(m.path.replace('/', "_"));
+    // cache primeiro (Elton, 18/12): o mod já na pasta carrega direto,
+    // sem baixar de novo a cada abertura; download só se faltar ou o
+    // cache não carregar, gravando na pasta para a próxima
+    #[cfg(not(target_arch = "wasm32"))]
+    if cache.is_file()
+        && let Ok(s) = orb_cli::render::load_mod(&cache, builtin)
+    {
+        return (
+            orb_ui::drum_kit_mastering::treated(&Arc::new(s), mod_name, machine),
+            None,
+        );
+    }
     match download_bytes_retry(&m.url).await {
         Ok(bytes) => {
             #[cfg(target_arch = "wasm32")]
             let loaded = {
-                let _ = cache;
+                let _ = &cache;
                 orb_cli::render::load_mod_bytes(bytes, builtin, &m.path)
             };
             #[cfg(not(target_arch = "wasm32"))]
             let loaded = {
-                // cache offline: a downloaded mod is reused from disk
-                if let Ok(cached) = std::fs::read(&cache)
-                    && cached == bytes
+                match std::fs::create_dir_all(cache_dir)
+                    .and_then(|()| std::fs::write(&cache, &bytes))
                 {
-                    orb_cli::render::load_mod(&cache, builtin)
-                } else {
-                    match std::fs::create_dir_all(cache_dir)
-                        .and_then(|()| std::fs::write(&cache, &bytes))
-                    {
-                        Ok(()) => orb_cli::render::load_mod(&cache, builtin),
-                        Err(e) => {
-                            return (
-                                builtin.clone(),
-                                Some(format!(
-                                    "O mod \"{mod_name}\" não pôde ser guardado no cache ({e}); toca o kit Standard."
-                                )),
-                            );
-                        }
-                    }
+                    Ok(()) => orb_cli::render::load_mod(&cache, builtin),
+                    Err(_) => orb_cli::render::load_mod_bytes(bytes, builtin, &m.path),
                 }
             };
             match loaded {
@@ -321,24 +369,12 @@ pub async fn load_mod_kit(
                 ),
             }
         }
-        Err(e) => {
-            // offline: the cached mod, when there is one
-            #[cfg(not(target_arch = "wasm32"))]
-            if cache.is_file()
-                && let Ok(s) = orb_cli::render::load_mod(&cache, builtin)
-            {
-                return (
-                    orb_ui::drum_kit_mastering::treated(&Arc::new(s), mod_name, machine),
-                    None,
-                );
-            }
-            (
-                builtin.clone(),
-                Some(format!(
-                    "O mod \"{mod_name}\" falhou ao baixar ({e}); toca o kit Standard."
-                )),
-            )
-        }
+        Err(e) => (
+            builtin.clone(),
+            Some(format!(
+                "O mod \"{mod_name}\" falhou ao baixar ({e}); toca o kit Standard."
+            )),
+        ),
     }
 }
 
@@ -497,5 +533,68 @@ mod tests {
         assert!(Catalog::parse(bad).is_err());
         let bad = r#"{"format": "orb-web-index", "version": 1}"#;
         assert!(Catalog::parse(bad).is_err());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn pack_loads_both_machines_without_rbm() {
+        // mesmo kit nas duas máquinas: a 909 vem do pack dela, não
+        // do Standard derivado da metade 808 (revisor, 18/12)
+        fn aiff(v: i16) -> Vec<u8> {
+            let audio = [v; 16];
+            let ssnd = 8 + audio.len() * 2;
+            let form = 4 + 26 + 8 + ssnd;
+            let mut d = Vec::new();
+            d.extend(b"FORM");
+            d.extend((form as u32).to_be_bytes());
+            d.extend(b"AIFFCOMM");
+            d.extend(18u32.to_be_bytes());
+            d.extend(1u16.to_be_bytes());
+            d.extend((audio.len() as u32).to_be_bytes());
+            d.extend(16u16.to_be_bytes());
+            d.extend([0x40, 0x0E, 0xAC, 0x44, 0, 0, 0, 0, 0, 0]);
+            d.extend(b"SSND");
+            d.extend((ssnd as u32).to_be_bytes());
+            d.extend(0u32.to_be_bytes());
+            d.extend(0u32.to_be_bytes());
+            for s in audio {
+                d.extend(s.to_be_bytes());
+            }
+            d
+        }
+        let sha808 = "9761404b1ed2cff33e6e85bebce06d779afd2af95c0d68a8b0c60be6b4ea7504";
+        let sha909 = "2604cf734bc5e41b09f534701c27442172f7d7c1600ad1860a5d3025b3ab3584";
+        let dir = std::env::temp_dir().join(format!("reborn-live-pack-{}", std::process::id()));
+        let pack = dir.join("pack");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&pack).unwrap();
+        std::fs::write(pack.join(format!("{sha808}.aif")), aiff(9000)).unwrap();
+        std::fs::write(pack.join(format!("{sha909}.aif")), aiff(8000)).unwrap();
+        // SAFETY: teste único a usar a variável; removida ao fim
+        unsafe { std::env::set_var("ORB_DRUM_KIT_CACHE_DIR", &dir) };
+        let index = format!(
+            r#"{{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[
+            {{"name":"Pack Live Teste","slots":{{
+              "808":{{"BD":{{"treatment":[0.0,0,0.0],"file":"pack/{sha808}.aif","sha256":"{sha808}","size":86}}}},
+              "909":{{"bd1":{{"treatment":[0.0,0,0.0],"file":"pack/{sha909}.aif","sha256":"{sha909}","size":86}}}}}}}}]}}"#
+        );
+        orb_ui::drum_kit_mastering::publish_for_test(&index).unwrap();
+        let catalog = Catalog::default();
+        let builtin = rbm::standard::builtin_samples();
+        let (half808, warn808) =
+            block_on(load_mod_kit(&catalog, "Pack Live Teste", 0, &dir, &builtin));
+        let (half909, warn909) =
+            block_on(load_mod_kit(&catalog, "Pack Live Teste", 1, &dir, &builtin));
+        unsafe { std::env::remove_var("ORB_DRUM_KIT_CACHE_DIR") };
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(warn808.is_none() && warn909.is_none());
+        // tratamento neutro: DC fora, pico preservado
+        assert!(half808.get(1000).audio().iter().all(|&s| s.abs() < 100));
+        let composed = SampleSet::composed(&half808, &half909);
+        assert_ne!(
+            composed.get(1025).audio(),
+            builtin.get(1025).audio(),
+            "909 do pack, não Standard"
+        );
     }
 }

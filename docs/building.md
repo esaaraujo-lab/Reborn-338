@@ -1458,9 +1458,16 @@ No framework, no build tool beyond `tools/build_site.py`.
   from `orb-ui-art iconset DIR` (`--iconset DIR` alone makes just the two icons); its docstring has the command. A click on a screenshot opens
   the full-size file in an overlay (Esc or a click closes it); without JavaScript the link
   opens the file.
-- **The workflow** `.github/workflows/pages.yml` runs when a release is published (a tag push
-  only makes a draft whose assets are not public) and by hand (`workflow_dispatch`, optional
-  `tag`, else the latest published release). The `build` job runs the two tests, builds with
+- **The workflow** `.github/workflows/pages.yml` runs on every main push, when a release is
+  published (a tag push only makes a draft whose assets are not public), by hand
+  (`workflow_dispatch`, optional `tag`, else the latest published release) and on a
+  15-minute schedule. The schedule runs a cheap `check` job first: the collections'
+  `git ls-remote` HEADs against the commits the published `web/index.json` pins, and the
+  build and deploy run only when a collection is ahead, so a new song or mod reaches the
+  catalog by itself within about 15 minutes, at most one deploy per interval, with no
+  token in the collection repositories. A song the styles catalog does not list yet takes
+  its style from its style folder (`songs/Hard Techno/...` is hard techno), so new songs
+  list under their style at once. The `build` job runs the two tests, builds with
   `--release-sizes --check-urls` and uploads the Pages artifact; the `deploy` job alone has `pages: write` and
   `id-token: write`. Actions are pinned by SHA. The site is one artifact: the web app (task-175)
   is built in the `build` job and copied to `web/` with `--web`.

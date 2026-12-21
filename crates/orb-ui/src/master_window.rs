@@ -349,10 +349,15 @@ impl App {
                         true,
                     );
                     self.master_bus.preset = orb_engine::mastering::MasterPreset::None;
-                    if let Some(ms) = got.machine_strips {
+                    // adoção sanitiza (C-05): nem o caráter reaplicado
+                    // nem strip extremo chegam crus ao DSP
+                    self.master_bus.sanitize();
+                    if let Some(mut ms) = got.machine_strips {
+                        ms.sanitize();
                         self.machine_strips = ms;
                     }
-                    if let Some(vs) = got.voice_strips {
+                    if let Some(mut vs) = got.voice_strips {
+                        vs.sanitize();
                         self.voice_strips = vs;
                     }
                     self.master_preset_name = got.name;

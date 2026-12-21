@@ -405,6 +405,11 @@ fn styles_and_midi_left_out() {
         &d.join("songs/fake.rbs"),
         b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60",
     );
+    // a song newer than the catalog, in a style folder: the folder is its style
+    put(
+        &d.join("songs/Hard Techno/Demo - Black Tie - X.rbs"),
+        &song_naming("No Such Mod"),
+    );
     let styles = d.join("styles.json");
     std::fs::write(
         &styles,
@@ -429,6 +434,11 @@ fn styles_and_midi_left_out() {
     assert_eq!(song("Upper.RBS").unwrap()["style"], "acid");
     // a song the catalog does not list has no style, and stays listed
     assert_eq!(song("Gone.rbs").unwrap()["style"], Value::Null);
+    // unless it sits in a style folder: the folder names its style
+    assert_eq!(
+        song("Demo - Black Tie - X.rbs").unwrap()["style"],
+        "hard techno"
+    );
     assert_eq!(song("broken.rbs").unwrap()["style"], Value::Null);
     // the MIDI file is gone from the index
     assert!(song("fake.rbs").is_none(), "{songs:?}");

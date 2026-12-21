@@ -20,7 +20,7 @@ const ICON_SIZE: f32 = 64.0;
 const CONTENT_W: f32 = 450.0;
 /// 156 with one link line (task-115), plus two lines at the same 22 pt spacing (task-138),
 /// plus 6 since the text rows moved down to clear the wordmark's plate (task-179).
-const CONTENT_H: f32 = 314.0;
+const CONTENT_H: f32 = 338.0;
 const TEXT_X: f32 = 108.0;
 /// The gray plate under the wordmark (task-179): the part and its place in the content (the
 /// logo canvas at 2x, 4 less below); the icon is centered on it.
@@ -43,6 +43,13 @@ pub const DEENBEE_CREDIT: &str = "Temas/acabamento Classic+Modern © Danubio (de
 pub const DW303_CREDIT: &str = "Motor 303 DW-303 © mo0kid (GPL-3.0)";
 /// The version: `YYYY.MMDD.HHMM (<[dev-]hash[-dirty]>)` (`src/version.rs`).
 pub const VERSION: &str = env!("ORB_UI_VERSION");
+/// Os links do About (auditoria 20/12): os mesmos que o README e a
+/// landing já usam — nenhuma URL nova. O manual só existe em PT
+/// (`docs/manual-operacao.md`); o rótulo diz isso.
+pub const REPO_URL: &str = "https://github.com/esaaraujo-lab/Reborn-338";
+pub const WEB_URL: &str = "https://esaaraujo-lab.github.io/Reborn-338/web/";
+pub const MANUAL_URL: &str =
+    "https://github.com/esaaraujo-lab/Reborn-338/blob/main/docs/manual-operacao.md";
 
 /// What this build brings, PT + EN (Elton, 15/12): every new version
 /// of every app (standalone, Live PA, web, plugin, APK) carries the
@@ -50,8 +57,8 @@ pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: ao abrir, o app encontra a versão nova, baixa o pacote completo, confere e instala a atualização por um clique; controladora reconhecida direto no Windows, sem porta virtual.";
-pub const BUILD_NOTES_EN: &str = "In this version: on opening, the app finds the new version, downloads the complete package, verifies it and installs the update in one click; controllers recognized directly on Windows, no virtual port.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: o kit de bateria toca sem precisar do arquivo .rbm — o app baixa só os samples da máquina, um a um, confere e guarda em cache; vale no app, na web, no Live PA e no plugin, e o export renderiza o kit que toca.";
+pub const BUILD_NOTES_EN: &str = "In this version: drum kits play without the .rbm file — the app downloads only that machine's samples, one by one, verifies and caches them; works in the app, web, Live PA and plugin, and export renders the kit that plays.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
@@ -259,6 +266,20 @@ impl App {
                         );
                     });
                 }
+                // repo, web e manual (PT) — os links da landing/README
+                let r = egui::Rect::from_min_size(
+                    at(18.0, ROW0 + 202.0),
+                    egui::vec2(CONTENT_W - 36.0, 18.0),
+                );
+                ui.scope_builder(egui::UiBuilder::new().max_rect(r), |ui| {
+                    ui.horizontal(|ui| {
+                        ui.hyperlink_to("GitHub", REPO_URL);
+                        ui.label(RichText::new("·").color(INK_DIM));
+                        ui.hyperlink_to("Web", WEB_URL);
+                        ui.label(RichText::new("·").color(INK_DIM));
+                        ui.hyperlink_to("Manual (PT)", MANUAL_URL);
+                    });
+                });
             });
         if !open {
             self.about_open = false;
@@ -296,8 +317,12 @@ mod tests {
     fn build_notes_are_bilingual_and_fit() {
         assert!(BUILD_NOTES_PT.starts_with("Nesta versão"));
         assert!(BUILD_NOTES_EN.starts_with("In this version"));
-        // both rows end inside the content area
+        // both rows and the links row end inside the content area
         const _: () = assert!(ROW0 + 92.0 + 42.0 + 40.0 <= CONTENT_H);
+        const _: () = assert!(ROW0 + 202.0 + 18.0 <= CONTENT_H);
+        // os links são os do README/landing, manual só em PT
+        assert!(REPO_URL.ends_with("esaaraujo-lab/Reborn-338"));
+        assert!(MANUAL_URL.ends_with("docs/manual-operacao.md"));
     }
 
     /// The wordmark's plate (task-179) is the art generator's, under the logo at 2x, and the

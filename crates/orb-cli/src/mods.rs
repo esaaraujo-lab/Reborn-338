@@ -27,7 +27,7 @@ pub const STANDARD: &str = rbm::standard::NAME;
 /// What the command line and the environment say about mods.
 #[derive(Clone, Default)]
 pub struct ModOpts {
-    /// `--mod FILE`: use this mod whatever the song names.
+    /// `--mod FILE`: use this mod for the song's mod machines.
     pub mod_file: Option<PathBuf>,
     /// `--mod-dir DIR`: where the song's mod is looked up.
     pub mod_dir: Option<PathBuf>,

@@ -88,6 +88,33 @@ impl Styles {
     }
 }
 
+/// The style of a song the catalog does not list, from its style folder in rb-songs
+/// (`songs/Hard Techno/...`): a song newer than the catalog (the Black Tie demos) still
+/// lists under its folder's style instead of no style. A folder that is no style (the
+/// artist folders) gives none. The catalog wins when it lists the song.
+fn folder_style(path: &str) -> Option<&'static str> {
+    let mut parts = path.split('/');
+    if parts.next() != Some("songs") {
+        return None;
+    }
+    Some(match parts.next()? {
+        "Acid" => "acid",
+        "Ambient" => "ambient",
+        "Downtempo" => "downtempo",
+        "Drum & Bass" => "drum & bass",
+        "Electro" => "electro",
+        "Goa Psytrance" => "goa/psytrance",
+        "Hard Techno" | "Hard Techno Schranz" => "hard techno",
+        "Hardcore" => "hardcore",
+        "Hip-Hop" => "hip-hop",
+        "House" => "house",
+        "Minimal Techno" => "minimal techno",
+        "Techno" => "techno",
+        "Trance" => "trance",
+        _ => return None,
+    })
+}
+
 /// The columns of a row of `mods`: the file, its size and hash, its INFO name,
 /// whether it is recrypted, an error, and its style in the catalog (`--mod-styles`).
 pub const MOD_COLUMNS: [&str; 7] = [
@@ -445,7 +472,10 @@ pub fn combine(
             .and_then(|v| v.as_u64())
             .and_then(|d| songs.dirs.get(d as usize))
             .map(|d| format!("{d}/{}", row.get(1).and_then(|v| v.as_str()).unwrap_or("")));
-        let style = path.as_deref().and_then(|p| styles.and_then(|s| s.of(p)));
+        // the catalog's style, else the style folder's (a song newer than the catalog)
+        let style = path
+            .as_deref()
+            .and_then(|p| styles.and_then(|s| s.of(p).or_else(|| folder_style(p))));
         // a MIDI file with an .rbs extension is no song: it leaves the index
         if style == Some(MIDI_STYLE) {
             continue;
