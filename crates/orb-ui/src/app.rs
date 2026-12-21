@@ -1427,11 +1427,17 @@ impl App {
         );
     }
 
-    /// Sets the open browser's file name (the Export MIDI default name).
+    /// Sets the open browser's suggested file name (Export, Save As,
+    /// Export MIDI): an export takes its format from the extension.
     pub fn set_browser_name(&mut self, name: &str) {
         if let Some(b) = &mut self.browser {
-            b.set_name(name);
+            b.suggest_name(name);
         }
+    }
+
+    /// The open browser's suggested file name, if a browser is open.
+    pub fn browser_name(&self) -> Option<&str> {
+        self.browser.as_ref().map(|b| b.name())
     }
 
     /// Where the open browser drew its part `name` last (for tests; `Browser::hit`).

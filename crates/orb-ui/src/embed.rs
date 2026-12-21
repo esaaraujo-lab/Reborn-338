@@ -845,6 +845,7 @@ impl App {
             source,
             facts_1x,
             path: None,
+            display_name: None,
             modified: false,
             mod_name,
             kit,

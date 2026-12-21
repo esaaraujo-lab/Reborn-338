@@ -43,6 +43,10 @@ pub struct Document {
     pub facts_1x: Option<SongFacts>,
     /// Where it is saved; `None` until the first Save As.
     pub path: Option<PathBuf>,
+    /// The file name a song with no save path is known by: a radio song's
+    /// collection file, a mod demo's `<mod> Demo.rbs`. Display and export
+    /// naming only — Save still goes to Save As, never to this name.
+    pub display_name: Option<String>,
     /// Edited since it was opened or saved.
     pub modified: bool,
     /// The mod the song names (GLOB): "Standard ReBirth" or a mod's INFO menu name. A mod that
@@ -67,6 +71,7 @@ impl Document {
             source: rbs::Song::empty(),
             facts_1x: None,
             path: None,
+            display_name: None,
             modified: false,
             mod_name: STANDARD.into(),
             kit: Kit::Standard,
@@ -77,10 +82,13 @@ impl Document {
 
     /// The name shown in the window title and the prompts.
     pub fn name(&self) -> String {
-        self.path
-            .as_ref()
-            .and_then(|p| p.file_name())
-            .map_or_else(|| "Untitled".into(), |n| n.to_string_lossy().into_owned())
+        if let Some(n) = self.path.as_ref().and_then(|p| p.file_name()) {
+            return n.to_string_lossy().into_owned();
+        }
+        match &self.display_name {
+            Some(n) if !n.is_empty() => n.clone(),
+            _ => "Untitled".into(),
+        }
     }
 }
 
@@ -794,6 +802,15 @@ mod tests {
         doc.path = Some(path.clone());
         doc.modified = false;
         assert_eq!(doc.name(), "Mine.rbs");
+        // a radio/demo song: known by its file name, but with no save
+        // path, so Save still asks (Save As) instead of writing there
+        let mut radio = Document::new();
+        radio.display_name = Some("Demo - Savage Hurricane.rbs".into());
+        assert_eq!(radio.name(), "Demo - Savage Hurricane.rbs");
+        assert_eq!(radio.path, None);
+        // once saved under another name, the saved file wins
+        radio.path = Some(PathBuf::from("/Songs/Other.rbs"));
+        assert_eq!(radio.name(), "Other.rbs");
         // Save again: to the same target, no picker
         assert_eq!(
             slot.again(serial, doc.path.as_deref()),
