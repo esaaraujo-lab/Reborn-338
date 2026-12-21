@@ -129,7 +129,10 @@ fn state() -> &'static RwLock<State> {
 /// caller ([`catalog_with`]) so the bar always shows what plays.
 pub fn catalog() -> Arc<Vec<DrumKitEntry>> {
     // the drum-kits index is the source: when it lands (or a new one
-    // replaces it) the picker rebuilds with our kits
+    // replaces it) the picker rebuilds with our kits. The embedded
+    // index seeds the list from the first call, before any download
+    // lands, so the bar is never just Standard with dead arrows.
+    crate::drum_kit_mastering::ensure_embedded();
     let mastering = crate::drum_kit_mastering::generation();
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
     if let Some((generation, cached)) = &s.cached
