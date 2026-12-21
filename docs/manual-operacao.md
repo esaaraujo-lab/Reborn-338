@@ -363,7 +363,14 @@ Exportar áudio renderiza o que toca (desktop, APK e web): com um kit de
 mod na 808 e outro na 909, o arquivo leva a metade de cada kit,
 masterizada por voz — nunca um mod só nas duas máquinas — e sai com a
 masterização escolhida (estilo + rack + caráter, strips de máquina/voz
-e bitcrusher), nunca sem master. No VST3, o bounce do DAW já renderiza
+e bitcrusher), nunca sem master. A janela de exportação já abre com o
+nome automático da faixa (o nome da música com a extensão do formato —
+trocar o formato troca a extensão; vale também para Exportar .rbs padrão
+e Converter para MIDI no plugin). Durante a exportação, a linha de status
+mostra a porcentagem de cada passo no desktop, no APK e na web —
+"Exporting nome.flac ... N%" renderizando, "Encoding nome.flac ... N%"
+codificando (o FLAC é o passo demorado) e "Writing nome.flac ... N%"
+gravando o arquivo — flutuando sobre a skin, sem deslocá-la. No VST3, o bounce do DAW já renderiza
 o motor ao vivo com os mesmos kits compostos e a mesma cadeia. No
 VST3, 22 parâmetros do rack apensados após os 417 (ids `mr0..mr21`).
 No **Live PA**, a gaveta do topo tem a textura da mesa e **1 Master Rack na
