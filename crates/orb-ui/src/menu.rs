@@ -2400,7 +2400,13 @@ impl App {
                 }
             },
         };
-        if kit == self.doc.kit && name == self.doc.mod_name {
+        // mesmo mod de novo: nada a fazer, salvo pack tocando/em voo
+        // por cima dele — aí a escolha explícita reaplica o mod e
+        // cancela o pack (revisor, 21/12)
+        let pack_over_mod = self.drum_pack_current.iter().any(|p| p.is_some());
+        #[cfg(target_arch = "wasm32")]
+        let pack_over_mod = pack_over_mod || self.drum_pack_pending.is_some();
+        if kit == self.doc.kit && name == self.doc.mod_name && !pack_over_mod {
             self.whole_mod_explicit = Some(self.doc_serial);
             return;
         }
