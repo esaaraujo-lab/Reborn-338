@@ -266,6 +266,9 @@ assim: kits sample a sample do GitHub com cache (disco/Cache API),
 baixou uma vez, fica.
 Sem pack publicado ou com o download falhando, cai para o mod
 local/baixado e depois para o Standard com aviso, como antes.
+Na web, abrir música da coleção cujo kit tem pack não lê o `.rbm`
+da coleção (correção 21/12): o embutido toca enquanto o pack baixa
+sample a sample, sem erro de mod não lido.
 Exportar com pack/kit ainda baixando ou falho para nomeando o kit:
 nunca entrega Standard calado no lugar do kit escolhido.
 

@@ -1033,8 +1033,14 @@ impl App {
         }
         match self.resolve_mod_file(mod_name) {
             // a file that cannot play (not recrypted) is as absent:
-            // the download brings the recrypted one (Elton, 15/12)
-            Ok(Some(p)) if mods::playable(&p) => Kit::Mod(p),
+            // the download brings the recrypted one (Elton, 15/12).
+            // A lazy file (web collection, not read yet) is as absent
+            // too: with a published pack the .rbm is never downloaded
+            // (web_fetch_and_open skips it), so reading it here failed
+            // with "not read from the computer yet" (Elton, 21/12,
+            // Savage Hurricane); the pack branch below plays Standard
+            // meanwhile and the async apply brings the pack samples.
+            Ok(Some(p)) if mods::playable(&p) && !orb_cli::fs::is_lazy(&p) => Kit::Mod(p),
             Ok(Some(_)) | Ok(None) => {
                 // pack de samples publicado: a música toca o kit sem
                 // baixar o .rbm (Elton, 18/12); o apply assíncrono
