@@ -1433,7 +1433,8 @@ fn click_edit_item(h: &mut Harness, text: &str) {
 }
 
 /// Task-267 (the user's review, 2026-11-21): the View menu sits between Edit and Mods and holds
-/// the three theme radio items, Classic, Classic Modern and Modern, directly: no Themes submenu.
+/// the theme radio items directly: no Themes submenu. Modern Grafite joined
+/// them (auditoria 20/12, B2: it was reachable only via ?skin= on the web).
 #[test]
 fn the_view_menu_has_the_three_themes_directly() {
     let mut h = Harness::with_menu();
@@ -1443,6 +1444,7 @@ fn the_view_menu_has_the_three_themes_directly() {
     assert!(edit < view && view < mods, "{edit} {view} {mods}");
     assert!(shapes.contains("\"Classic Modern\""), "{shapes}");
     assert!(shapes.contains("\"Modern\""), "{shapes}");
+    assert!(shapes.contains("\"Modern Grafite\""), "{shapes}");
     assert!(!shapes.contains("Themes"), "{shapes}");
 }
 
