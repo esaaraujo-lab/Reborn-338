@@ -4589,6 +4589,44 @@ fn bg_ondamoler_707(out: &mut Vec<Part>) {
         button(out, &format!("{name}_rest"), w, label, dark, false);
         button(out, &format!("{name}_pressed"), w, label, dark, true);
     }
+    // the drum kit strip's own keys (Elton 21/12): each machine's
+    // colors, not the 707's white keys — the 808's dark key with a
+    // cream arrow, the 909's cream key with a dark arrow, both with
+    // the machine's orange accent along the foot, same size and
+    // alignment as the kit display they flank
+    for (machine, fill, pressed_fill, stroke, ink, accent) in [
+        ("808", "#25231a", "#3a3c40", "#000000", "#efe9c6", "#ff6a1f"),
+        ("909", "#efe9c6", "#d8d2ae", "#8a8578", "#25231a", "#f0732a"),
+    ] {
+        for (name, w, label) in [
+            ("prev", 12.0, "<"),
+            ("next", 12.0, ">"),
+            ("list", 18.0, "V"),
+        ] {
+            for (state, pressed) in [("rest", false), ("pressed", true)] {
+                let label = label.to_string();
+                out.push(Part::new(
+                    format!("btn{machine}_{name}_{state}"),
+                    w,
+                    16.0,
+                    move |s| {
+                        rect(
+                            s,
+                            0.5,
+                            0.5,
+                            w - 1.0,
+                            15.0,
+                            2.0,
+                            if pressed { pressed_fill } else { fill },
+                            &format!(r##"stroke="{stroke}" stroke-width="0.6""##),
+                        );
+                        rect(s, 1.5, 13.5, w - 3.0, 1.6, 0.8, accent, "");
+                        text(s, w / 2.0, 11.0, &label, 8.0, St::plain(ink), "");
+                    },
+                ));
+            }
+        }
+    }
     // the classic skin's filler under the FX column, beside the new row:
     // the column keeps its plates, the new row's height is filled, never
     // a duplicated effect

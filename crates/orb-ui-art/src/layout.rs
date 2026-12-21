@@ -838,37 +838,32 @@ fn tr808(b: &mut Builder) {
             STEP_Y_808,
         );
     }
-    kit_bar(b);
+    kit_bar(b, "808");
 }
 
 /// The drum kit strip (Elton 14/12, own band 15/12): the plate across
 /// Pattern, machine and MIX, KIT prev/name/next/list at its right,
-/// the 707's parts at 14 high — above the machine's plate, covering
-/// no knob or label. The same in the 808 and the 909.
-fn kit_bar(b: &mut Builder) {
-    b.rect(
-        "kit_strip",
-        "kitstrip",
-        -74.0,
-        -KIT_STRIP_H,
-        592.0,
-        KIT_STRIP_H,
-    );
+/// the keys at 14 high — above the machine's plate, covering
+/// no knob or label. Each machine's own key colors (Elton 21/12):
+/// the 808's dark keys, the 909's cream keys.
+fn kit_bar(b: &mut Builder, machine: &str) {
+    // aligned to the machine's own plate (Elton 15/12 23:47)
+    b.rect("kit_strip", "kitstrip", 0.0, -KIT_STRIP_H, 518.0, KIT_STRIP_H);
     b.part_rect(
         "kit_prev",
         "trigger",
-        "btn707_prev_rest",
-        320.0,
+        &format!("btn{machine}_prev_rest"),
+        162.0,
         -16.0,
         12.0,
         14.0,
     );
-    b.rect("kit_name", "lcd", 334.0, -16.0, 140.0, 14.0);
+    b.rect("kit_name", "lcd", 176.0, -16.0, 140.0, 14.0);
     b.part_rect(
         "kit_next",
         "trigger",
-        "btn707_next_rest",
-        476.0,
+        &format!("btn{machine}_next_rest"),
+        318.0,
         -16.0,
         12.0,
         14.0,
@@ -876,8 +871,8 @@ fn kit_bar(b: &mut Builder) {
     b.part_rect(
         "kit_list",
         "trigger",
-        "btn707_list_rest",
-        490.0,
+        &format!("btn{machine}_list_rest"),
+        332.0,
         -16.0,
         18.0,
         14.0,
@@ -975,7 +970,7 @@ fn tr909(b: &mut Builder) {
             STEP_Y_909,
         );
     }
-    kit_bar(b);
+    kit_bar(b, "909");
 }
 
 /// The 909's FLIP face (the ORB-338X fork's), as the 808's: KIT in the AC column,
@@ -1372,6 +1367,18 @@ pub fn tsv(parts: &[Part], l: &Layout) -> String {
                 ""
             };
             row(&format!("{sec}.bg"), sec, "bg", part, (*x, *y, w, h), p);
+            // the drum rows' Pattern plate extends up through the kit
+            // strip band as breathing plate (Elton 15/12)
+            if sec == "pattern3" || sec == "pattern4" {
+                row(
+                    &format!("{sec}.ext"),
+                    sec,
+                    "plateext",
+                    "-",
+                    (*x, *y - KIT_STRIP_H, w, KIT_STRIP_H),
+                    "color=2e3438",
+                );
+            }
         }
     }
     let (fw, fh) = size("focus_off");
@@ -1801,9 +1808,9 @@ fn swap_909(cols: &mut Vec<String>) {
             "toggle_shuffle_off",
             "arrow_inc_rest",
             "arrow_dec_rest",
-            "btn707_prev_rest",
-            "btn707_next_rest",
-            "btn707_list_rest",
+            "btn909_prev_rest",
+            "btn909_next_rest",
+            "btn909_list_rest",
             "knob_22",
             "fader_track",
             "knob_small",
@@ -1950,9 +1957,9 @@ fn swap_808(cols: &mut Vec<String>) {
                 "toggle_shuffle_off",
                 "arrow_inc_rest",
                 "arrow_dec_rest",
-                "btn707_prev_rest",
-                "btn707_next_rest",
-                "btn707_list_rest",
+                "btn808_prev_rest",
+                "btn808_next_rest",
+                "btn808_list_rest",
                 "bg_mix808_808",
                 "knob_808_red",
                 "knob_808_white",

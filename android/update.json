@@ -1,6 +1,6 @@
 {
- "versionCode": 34,
- "versionName": "2.0.29",
+ "versionCode": 35,
+ "versionName": "2.0.30",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "APK abre preenchendo a tela e alternar Classic/Modern reenquadra a tela cheia para a nova skin, sem centralizar o rack inteiro sobre a mesa vazia; toques no menu nao alternam o zoom. / The APK opens filling the screen and switching Classic/Modern reframes cover for the new skin instead of centering the whole rack over empty desk; menu taps do not toggle zoom."
+ "notes": "Setas e botao de lista do seletor de kit nas cores da maquina: 808 tecla escura com seta creme, 909 tecla creme com seta escura, filete laranja no pe, mesmo tamanho e alinhamento do display. / Kit selector arrows and list button in each machine's colors: 808 dark key with cream arrow, 909 cream key with dark arrow, orange foot stripe, same size and alignment as the display."
 }

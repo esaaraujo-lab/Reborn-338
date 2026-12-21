@@ -600,12 +600,12 @@ comp.gr9	comp	meter	gr_led_off_r	590	572.5	7	7	on=gr_led_red off=gr_led_off_r
 comp.ratio	comp	knob	knob_gray	538	603	18	19	span=64
 comp.threshold	comp	knob	knob_gray	579	603	18	19	span=64
 tr808.kit_strip	tr808	kitstrip	-	90	280	366	18
-tr808.kit_prev	tr808	trigger	btn707_prev_rest	252	282	12	14
+tr808.kit_prev	tr808	trigger	btn808_prev_rest	252	282	12	14
 tr808.kit_name	tr808	lcd	-	266	282	140	14
-tr808.kit_next	tr808	trigger	btn707_next_rest	408	282	12	14
-tr808.kit_list	tr808	trigger	btn707_list_rest	422	282	18	14
+tr808.kit_next	tr808	trigger	btn808_next_rest	408	282	12	14
+tr808.kit_list	tr808	trigger	btn808_list_rest	422	282	18	14
 tr909.kit_strip	tr909	kitstrip	-	90	413	366	18
-tr909.kit_prev	tr909	trigger	btn707_prev_rest	252	415	12	14
+tr909.kit_prev	tr909	trigger	btn909_prev_rest	252	415	12	14
 tr909.kit_name	tr909	lcd	-	266	415	140	14
-tr909.kit_next	tr909	trigger	btn707_next_rest	408	415	12	14
-tr909.kit_list	tr909	trigger	btn707_list_rest	422	415	18	14
+tr909.kit_next	tr909	trigger	btn909_next_rest	408	415	12	14
+tr909.kit_list	tr909	trigger	btn909_list_rest	422	415	18	14
