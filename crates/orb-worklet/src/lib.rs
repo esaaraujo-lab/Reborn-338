@@ -9,8 +9,10 @@
 //! - `orb_init(rate)`: the host for an AudioContext of `rate` Hz (again: a new host).
 //! - `orb_buffer(len) -> ptr`: room for a message of `len` bytes in the module's memory; the script
 //!   copies the message there, then `orb_receive(len)` takes it.
-//! - `orb_render(frames) -> ptr`: renders a quantum; `frames` f32 of the left channel at `ptr`,
-//!   then `frames` of the right.
+//! - `orb_render(frames, render_us, period_us) -> ptr`: renders a quantum; `frames` f32 of the left
+//!   channel at `ptr`, then `frames` of the right. `render_us`/`period_us` are the script's timing
+//!   of the previous quantum in microseconds (`u32::MAX`: unknown), which the adaptive DW guard
+//!   judges (the module itself imports no clock).
 //! - `orb_outgoing() -> len`: the next message for the UI is at `orb_outgoing_ptr()` (0: none).
 //! - `orb_panic_len()`, `orb_panic_ptr()`: the message of a panic, after a call trapped. A panic
 //!   hook keeps it in a cell of its own, which no call holds, so it is there even when the call
@@ -81,11 +83,14 @@ pub extern "C" fn orb_receive(len: u32) {
     })
 }
 
-/// Renders `frames` frames, planar.
+/// Renders `frames` frames, planar, judging the previous quantum's
+/// `render_us`/`period_us` timing (microseconds, `u32::MAX`: unknown).
 #[unsafe(no_mangle)]
-pub extern "C" fn orb_render(frames: u32) -> *const f32 {
+pub extern "C" fn orb_render(frames: u32, render_us: u32, period_us: u32) -> *const f32 {
     with(|s| match &mut s.host {
-        Some(h) => h.render(frames as usize).as_ptr(),
+        Some(h) => h
+            .render_measured(frames as usize, render_us, period_us)
+            .as_ptr(),
         None => std::ptr::null(),
     })
 }
@@ -125,7 +130,7 @@ mod tests {
     #[test]
     fn the_calls() {
         orb_init(44_100);
-        let p = orb_render(128);
+        let p = orb_render(128, u32::MAX, u32::MAX);
         assert!(!p.is_null());
         let n = orb_outgoing();
         assert!(n > 0, "Ready first");
@@ -143,7 +148,7 @@ mod tests {
         unsafe { std::ptr::copy_nonoverlapping(m.as_ptr(), b, m.len()) };
         orb_receive(m.len() as u32);
         for _ in 0..8 {
-            orb_render(128);
+            orb_render(128, 900, 2_902);
         }
         let mut snapshots = 0;
         loop {

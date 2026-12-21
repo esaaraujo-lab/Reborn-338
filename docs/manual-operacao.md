@@ -23,10 +23,12 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   real do Windows, na web e no Android o teto é 2x (metade do custo;
   no Windows o rack da release é compilado sem otimização e 4x
   estourava o callback). Na saída em tempo real
-  (desktop/Live PA/Android) o oversampling desce sozinho sob carga
+  (desktop/Live PA/Android/web) o oversampling desce sozinho sob carga
   sustentada (macOS/Linux 4x → 2x → 1x → motor ReBirth;
-  Windows/Android 2x → 1x → ReBirth, no Android também com a tela
-  apagada), voltando um degrau ao dar Play — em vez de chiar/travar as
+  Windows/Android/web 2x → 1x → ReBirth, no Android também com a tela
+  apagada; na web quem mede cada quantum é o AudioWorklet, e aparelho
+  fraco desce em vez de chiar/travadinhas em 2x para sempre), voltando
+  um degrau ao dar Play — em vez de chiar/travar as
   outras máquinas ou sumir os 303 em dropouts. Render offline (bounce
   do plugin, export) não usa a guarda adaptativa e mantém 4x.
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
