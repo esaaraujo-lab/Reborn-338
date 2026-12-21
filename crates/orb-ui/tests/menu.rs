@@ -1191,9 +1191,9 @@ fn export_writes_the_file_orb_render_writes() {
             let want = dir.path().join(format!("cli.{ext}"));
             h.app.command(Cmd::Export);
             assert!(h.app.browsing());
-            // the audio file is offered under the song file's name
-            let stem = src.file_stem().unwrap().to_string_lossy();
-            assert_eq!(h.app.browser_name(), Some(format!("{stem}.wav").as_str()));
+            // the audio file is offered under the song file's current
+            // name (the edit was saved as saved.rbs above)
+            assert_eq!(h.app.browser_name(), Some("saved.wav"));
             h.app.chosen(Mode::Export, got.clone());
             assert!(h.app.exporting());
             h.finish_export();
