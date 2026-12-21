@@ -367,13 +367,28 @@ fn file_of<'a>(
     })
 }
 
+/// Whether `reference` names one commit (7 to 40 hex digits, the short
+/// or full SHA the collection indices carry) rather than a branch or a
+/// tag: a commit's files never change, a branch's do.
+fn is_commit_ref(reference: &str) -> bool {
+    (7..=40).contains(&reference.len()) && reference.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 /// `path` with every byte but the unreserved characters and `/` percent-encoded.
-/// The URLs to download `url` from, in order: the jsDelivr CDN first
-/// (Elton, 16:11 15/12 — downloads sometimes failed on raw GitHub and
-/// worked on the next try), the raw GitHub URL as fallback. A URL that
-/// is not a raw GitHub one (the Pages index, a local test server) is
-/// its own only entry. The bytes are checked against the index either
-/// way, so the CDN can never serve a wrong file unnoticed.
+/// The URLs to download `url` from, in order. A commit ref (the
+/// collection's songs and mods) tries the jsDelivr CDN first (Elton,
+/// 16:11 15/12 — downloads sometimes failed on raw GitHub and worked
+/// on the next try), raw GitHub as fallback: the file at a commit is
+/// immutable, so the CDN's cache can never be stale. A branch ref
+/// (the kits/mastering/update indices at `main`) tries raw GitHub
+/// first, jsDelivr as fallback: jsDelivr caches a branch for up to
+/// 12 hours (`s-maxage=43200`), and a stale index served with a 200
+/// hid a just-published kit from the app for hours (21/12/2026) —
+/// the fallback never ran because the stale GET "succeeded". A URL
+/// that is not a raw GitHub one (the Pages index, a local test
+/// server) is its own only entry. The bytes are checked against the
+/// index either way, so the CDN can never serve a wrong file
+/// unnoticed.
 pub fn download_urls(url: &str) -> Vec<String> {
     let Some(rest) = url.strip_prefix("https://raw.githubusercontent.com/") else {
         return vec![url.to_string()];
@@ -388,10 +403,12 @@ pub fn download_urls(url: &str) -> Vec<String> {
     if owner.is_empty() || repo.is_empty() || r#ref.is_empty() || path.is_empty() {
         return vec![url.to_string()];
     }
-    vec![
-        format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{ref}/{path}"),
-        url.to_string(),
-    ]
+    let cdn = format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{ref}/{path}");
+    if is_commit_ref(r#ref) {
+        vec![cdn, url.to_string()]
+    } else {
+        vec![url.to_string(), cdn]
+    }
 }
 
 pub fn encode_path(path: &str) -> String {
@@ -981,6 +998,7 @@ mod tests {
 
     #[test]
     fn download_urls_put_jsdelivr_first_and_raw_as_fallback() {
+        // a commit ref (short SHA): the file is immutable, CDN first
         assert_eq!(
             download_urls(
                 "https://raw.githubusercontent.com/esaaraujo-lab/rb-mods/20cc7ec/mods/INFERNALIZER.rbm"
@@ -992,13 +1010,49 @@ mod tests {
                     .to_string(),
             ]
         );
-        // a branch ref and a nested path (the samples indices)
+        // a full 40-hex SHA is a commit ref too
+        assert_eq!(
+            download_urls(concat!(
+                "https://raw.githubusercontent.com/esaaraujo-lab/rb-songs/",
+                "0123456789abcdef0123456789abcdef01234567/songs/x.rbs"
+            ))[0],
+            concat!(
+                "https://cdn.jsdelivr.net/gh/esaaraujo-lab/rb-songs@",
+                "0123456789abcdef0123456789abcdef01234567/songs/x.rbs"
+            )
+        );
+        // a branch ref and a nested path (the samples indices): raw
+        // first, so a just-published index is seen at once instead of
+        // jsDelivr's up-to-12h branch cache; CDN stays as fallback
         assert_eq!(
             download_urls(
                 "https://raw.githubusercontent.com/esaaraujo-lab/reborn-338-samples/main/kits/index.json"
-            )[0],
-            "https://cdn.jsdelivr.net/gh/esaaraujo-lab/reborn-338-samples@main/kits/index.json"
+            ),
+            vec![
+                concat!(
+                    "https://raw.githubusercontent.com/esaaraujo-lab/",
+                    "reborn-338-samples/main/kits/index.json"
+                )
+                .to_string(),
+                concat!(
+                    "https://cdn.jsdelivr.net/gh/esaaraujo-lab/",
+                    "reborn-338-samples@main/kits/index.json"
+                )
+                .to_string(),
+            ]
         );
+        // a drum-kits index at main (the 21/12/2026 defect) and a
+        // non-hex or short ref are branch-like: raw first
+        for url in [
+            concat!(
+                "https://raw.githubusercontent.com/esaaraujo-lab/",
+                "reborn-338-samples/main/drum-kits/index.json"
+            ),
+            "https://raw.githubusercontent.com/o/r/v1.2.3/x.json",
+            "https://raw.githubusercontent.com/o/r/abc123/x.json",
+        ] {
+            assert_eq!(download_urls(url)[0], url, "{url}");
+        }
         // not raw GitHub: unchanged, one entry
         assert_eq!(
             download_urls("https://esaaraujo-lab.github.io/Reborn-338/web/index.json"),

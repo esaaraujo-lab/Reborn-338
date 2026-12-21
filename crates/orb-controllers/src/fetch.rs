@@ -15,20 +15,29 @@ use sha2::{Digest, Sha256};
 
 use crate::{ControllerMap, INDEX_URLS, Index, IndexEntry, MapError};
 
-/// The URLs to try for one repository file: the jsDelivr CDN mirror
-/// first, raw GitHub as fallback (Elton, 15/12 — the same order the
-/// radio/collection downloads use). A non-GitHub URL (the tests'
-/// local server) is tried as itself.
+/// The URLs to try for one repository file, in the same order the
+/// radio/collection downloads use (`orb_ui::collection::download_urls`):
+/// a commit ref (7 to 40 hex digits) tries the jsDelivr CDN mirror
+/// first, raw GitHub as fallback (Elton, 15/12); a branch ref (the
+/// controllers index at `main`) tries raw GitHub first, jsDelivr as
+/// fallback, because jsDelivr caches a branch for up to 12 hours and
+/// a stale index served with a 200 hides a just-published map
+/// (21/12/2026). A non-GitHub URL (the tests' local server) is tried
+/// as itself.
 fn mirror_urls(url: &str) -> Vec<String> {
     if let Some(rest) = url.strip_prefix("https://raw.githubusercontent.com/")
         && let Some((owner, rest)) = rest.split_once('/')
         && let Some((repo, rest)) = rest.split_once('/')
         && let Some((reference, path)) = rest.split_once('/')
     {
-        return vec![
-            format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{reference}/{path}"),
-            url.to_string(),
-        ];
+        let cdn = format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{reference}/{path}");
+        let is_commit =
+            (7..=40).contains(&reference.len()) && reference.bytes().all(|b| b.is_ascii_hexdigit());
+        return if is_commit {
+            vec![cdn, url.to_string()]
+        } else {
+            vec![url.to_string(), cdn]
+        };
     }
     vec![url.to_string()]
 }
@@ -209,19 +218,22 @@ mod tests {
 
     #[test]
     fn mirror_urls_put_jsdelivr_first_and_raw_as_fallback() {
+        // A branch ref (the controllers index at main): raw first, so
+        // a just-published index is not hidden by jsDelivr's branch
+        // cache; the CDN stays as fallback.
         assert_eq!(
             mirror_urls(
                 "https://raw.githubusercontent.com/esaaraujo-lab/Reborn-338/main/controllers/index.json"
             ),
             vec![
                 concat!(
-                    "https://cdn.jsdelivr.net/gh/esaaraujo-lab/",
-                    "Reborn-338@main/controllers/index.json"
+                    "https://raw.githubusercontent.com/esaaraujo-lab/",
+                    "Reborn-338/main/controllers/index.json"
                 )
                 .to_string(),
                 concat!(
-                    "https://raw.githubusercontent.com/esaaraujo-lab/",
-                    "Reborn-338/main/controllers/index.json"
+                    "https://cdn.jsdelivr.net/gh/esaaraujo-lab/",
+                    "Reborn-338@main/controllers/index.json"
                 )
                 .to_string(),
             ]
@@ -229,7 +241,15 @@ mod tests {
         // A map file under the index mirrors the same way.
         assert_eq!(
             mirror_urls("https://raw.githubusercontent.com/o/r/main/controllers/maps/x.json")[0],
-            "https://cdn.jsdelivr.net/gh/o/r@main/controllers/maps/x.json"
+            "https://raw.githubusercontent.com/o/r/main/controllers/maps/x.json"
+        );
+        // A commit ref is immutable: CDN first, raw as fallback.
+        assert_eq!(
+            mirror_urls("https://raw.githubusercontent.com/o/r/20cc7ec/controllers/maps/x.json"),
+            vec![
+                "https://cdn.jsdelivr.net/gh/o/r@20cc7ec/controllers/maps/x.json".to_string(),
+                "https://raw.githubusercontent.com/o/r/20cc7ec/controllers/maps/x.json".to_string(),
+            ]
         );
         // Anything else (local test server) is tried as itself.
         assert_eq!(
