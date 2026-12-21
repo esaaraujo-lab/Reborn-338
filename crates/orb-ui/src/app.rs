@@ -1253,16 +1253,20 @@ impl App {
             && !layout.controls.iter().any(|c| c.contains(p))
             && !layout.strips.iter().any(|c| c.contains(p))
             && !layout.selects.iter().any(|c| c.contains(p))
-            && self.focus_skin(skin, r).is_some()
         {
-            self.focus = Some(r);
+            if self.focus_skin(skin, r).is_some() {
+                self.focus = Some(r);
+            } else {
+                // Classic/Classic Modern: sem no-op silencioso (B7)
+                self.status = Some(focus_only_modern().into());
+            }
         }
     }
 
-    /// View > Classic / Classic Modern / Modern (task-267): draws the main window's panel
-    /// with the modern, the classic or the classic-modern skin from the next frame on and
-    /// saves the choice in the UI settings. Nothing in a plugin's editor, which has the
-    /// modern skin only.
+    /// View > Classic / Classic Modern / Modern / Modern Grafite (task-267): draws the main
+    /// window's panel with the modern, the classic or the classic-modern skin from the next
+    /// frame on and saves the choice in the UI settings. Nothing in a plugin's editor, which
+    /// has the modern skin only.
     pub fn set_theme(&mut self, theme: crate::settings::Theme) {
         if self.is_plugin() {
             return;
@@ -1510,10 +1514,7 @@ impl App {
         };
         let lines = wrap_status(&text, (max_w - 20.0).max(10.0), &measure);
         let text_w = lines.iter().map(|l| measure(l)).fold(0.0f32, f32::max);
-        let size = Vec2::new(
-            (text_w + 20.0).min(max_w),
-            lines.len() as f32 * 15.0 + 9.0,
-        );
+        let size = Vec2::new((text_w + 20.0).min(max_w), lines.len() as f32 * 15.0 + 9.0);
         let pos = Pos2::new(
             (avail.min.x + 12.0).min(avail.max.x - size.x),
             avail.max.y - 12.0 - size.y,
@@ -2931,7 +2932,12 @@ impl App {
         if let Some(row) = self.focus {
             match self.focus_skin(&skin, row) {
                 Some(f) => focus_skin = Some(f),
-                None => self.focus = None,
+                None => {
+                    self.focus = None;
+                    if !self.is_plugin() {
+                        self.status = Some(focus_only_modern().into());
+                    }
+                }
             }
         }
         let (skin, layout, view) = match &focus_skin {
@@ -3497,5 +3503,15 @@ mod wrap_status_tests {
         // texto curto fica numa linha; vazio vira uma linha vazia
         assert_eq!(wrap_status("oi", 50.0, &m), ["oi"]);
         assert_eq!(wrap_status("", 50.0, &m), [""]);
+    }
+}
+
+/// O aviso do double-tap de foco numa skin que não foca (B7), no
+/// idioma do aparelho.
+pub(crate) fn focus_only_modern() -> &'static str {
+    if crate::locale::device_language() == crate::locale::Language::Portuguese {
+        "Foco só na skin Modern/Modern Grafite (View)"
+    } else {
+        "Focus is Modern/Modern Grafite skin only (View)"
     }
 }
