@@ -1083,7 +1083,12 @@ impl crate::app::App {
         };
         let mod_name = opened.engine.mod_name.clone();
         let forced = ready.mod_path.map(|p| (mod_name.clone(), Kit::Mod(p)));
-        self.adopt_as(None, opened, forced);
+        // known by its collection file name (title/export), with no
+        // save path: Save still goes to Save As
+        let display_name = Path::new(&ready.path)
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned());
+        self.adopt_as(None, opened, forced, display_name);
         self.radio.current = Some(Current { path: ready.path });
         self.status = Some(format!("Radio: {title} — {mod_name}"));
     }

@@ -361,7 +361,10 @@ painel): EQ de 6 bandas editável banda a banda
 export **WAV 24-bit** (menu de exportação; `orb render --wav24`).
 Exportar áudio renderiza o que toca (desktop, APK e web): com um kit de
 mod na 808 e outro na 909, o arquivo leva a metade de cada kit,
-masterizada por voz — nunca um mod só nas duas máquinas — e sai com a
+masterizada por voz — nunca um mod só nas duas máquinas —, com o nome
+do arquivo da música (música do rádio e demo de mod também: o FLAC
+sai com o nome do arquivo dela, e o Salvar continua pedindo onde
+salvar) e sai com a
 masterização escolhida (estilo + rack + caráter, strips de máquina/voz
 e bitcrusher), nunca sem master. A janela de exportação já abre com o
 nome automático da faixa (o nome da música com a extensão do formato —

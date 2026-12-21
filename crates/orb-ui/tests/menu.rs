@@ -1191,6 +1191,9 @@ fn export_writes_the_file_orb_render_writes() {
             let want = dir.path().join(format!("cli.{ext}"));
             h.app.command(Cmd::Export);
             assert!(h.app.browsing());
+            // the audio file is offered under the song file's name
+            let stem = src.file_stem().unwrap().to_string_lossy();
+            assert_eq!(h.app.browser_name(), Some(format!("{stem}.wav").as_str()));
             h.app.chosen(Mode::Export, got.clone());
             assert!(h.app.exporting());
             h.finish_export();
@@ -2602,7 +2605,12 @@ fn the_demo_song_of_the_current_mod_opens_as_an_unsaved_song() {
     h.calls(4);
     assert!(!h.app.panel.transport.playing, "stopped");
     assert_eq!(h.app.panel.transport.position, 0);
-    assert_eq!(h.app.doc.path, None, "Untitled");
+    assert_eq!(h.app.doc.path, None, "no save path");
+    // but it is known by name, so an export takes that name
+    assert_eq!(
+        h.app.doc.name(),
+        format!("{} Demo.rbs", session::mod_info(&pbe2).unwrap().name)
+    );
     assert!(!h.app.doc.modified);
     assert_eq!(h.app.doc.kit, Kit::Mod(pbe2.clone()));
     assert_eq!(h.app.doc.mod_name, session::mod_info(&pbe2).unwrap().name);

@@ -1293,7 +1293,7 @@ impl App {
     /// Makes a song that was read the open document: its mod is looked up, the song is loaded
     /// with that kit.
     pub fn adopt(&mut self, path: &Path, opened: session::Opened) {
-        self.action(|s| s.adopt_as(Some(path.to_path_buf()), opened, None));
+        self.action(|s| s.adopt_as(Some(path.to_path_buf()), opened, None, None));
     }
 
     /// The panel prefix of a fixed machine's dedicated rack in the plugin's editor: the
@@ -1319,6 +1319,7 @@ impl App {
         path: Option<PathBuf>,
         opened: session::Opened,
         forced: Option<(String, Kit)>,
+        display_name: Option<String>,
     ) {
         let (mod_name, kit) = match forced {
             Some(f) => f,
@@ -1436,6 +1437,7 @@ impl App {
         // (the unsaved prompt is the close's), so this song is its mod's only user
         self.settle(
             path,
+            display_name,
             opened.source,
             opened.facts_1x,
             mod_name,
@@ -1534,10 +1536,12 @@ impl App {
                 opened.engine.mod_name = info.name.clone();
                 #[cfg(target_arch = "wasm32")]
                 let serial = self.doc_serial;
+                let display_name = format!("{} Demo.rbs", info.name);
                 self.adopt_as(
                     None,
                     opened,
                     Some((info.name, Kit::Mod(mod_path.to_path_buf()))),
+                    Some(display_name),
                 );
                 // the page's address names the demo of a collection mod (task-326)
                 #[cfg(target_arch = "wasm32")]
@@ -1556,6 +1560,7 @@ impl App {
     fn settle(
         &mut self,
         path: Option<PathBuf>,
+        display_name: Option<String>,
         source: rbs::Song,
         facts_1x: Option<SongFacts>,
         mod_name: String,
@@ -1577,6 +1582,7 @@ impl App {
             source,
             facts_1x,
             path,
+            display_name,
             modified: false,
             mod_name,
             kit,
@@ -1635,6 +1641,7 @@ impl App {
         // a new song opens with the default kit on the sampler's lanes
         self.load_default_kit();
         self.settle(
+            None,
             None,
             rbs::Song::empty(),
             None,
@@ -3222,7 +3229,16 @@ impl App {
             #[cfg(not(target_arch = "wasm32"))]
             Cmd::SaveGithub => {}
             #[cfg(not(target_arch = "wasm32"))]
-            Cmd::SaveAs => self.open_browser(Mode::SaveSong),
+            Cmd::SaveAs => {
+                self.open_browser(Mode::SaveSong);
+                let name = self.doc.name();
+                let name = if name.to_ascii_lowercase().ends_with(".rbs") {
+                    name
+                } else {
+                    format!("{name}.rbs")
+                };
+                self.set_browser_name(&name);
+            }
             // the web has no in-app save dialog: the browser's own (`showSaveFilePicker`) or a
             // download (the user's decision of 2026-11-27)
             #[cfg(target_arch = "wasm32")]

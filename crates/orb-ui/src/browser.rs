@@ -407,6 +407,17 @@ impl Browser {
         self.name = name.to_string();
     }
 
+    /// Suggests a file name for a writing mode: like [`Browser::with_name`],
+    /// an export also takes its format from the name's extension.
+    pub fn suggest_name(&mut self, name: &str) {
+        self.name = name.to_string();
+        if let Some(f) =
+            ExportFormat::from_extension(Path::new(name).extension().and_then(|e| e.to_str()))
+        {
+            self.format = f;
+        }
+    }
+
     pub fn format(&self) -> ExportFormat {
         self.format
     }
