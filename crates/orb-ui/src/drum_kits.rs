@@ -111,14 +111,10 @@ type CachedCatalog = ((u64, u64), Arc<Vec<DrumKitEntry>>);
 
 #[derive(Default)]
 struct State {
-    /// Mods from the GitHub collection index (name, style, in a
-    /// subdirectory of the mods folder: those list last, Elton 15/12).
-    index: Vec<(String, Option<String>, bool)>,
-    /// Mods installed locally (Mods folder + downloaded), by INFO name.
-    local: Vec<String>,
-    /// Bumped by every publish; the built catalog is cached against it.
-    /// Rebuilding 763 entries (dedup + labels) on every frame while the
-    /// list is open froze the phone (Elton, 15/12).
+    /// Bumped when the mods collection/local list changes; the built
+    /// catalog is cached against it and the drum-kits index
+    /// generation. Rebuilding the entries on every frame while the
+    /// list is open froze the phone (15/12).
     generation: u64,
     cached: Option<CachedCatalog>,
 }
@@ -128,10 +124,9 @@ fn state() -> &'static RwLock<State> {
     STATE.get_or_init(|| RwLock::new(State::default()))
 }
 
-/// The catalog now: Standard, then every known mod once (the index's
-/// style wins), sorted by name like the Mods menu. The current kit of a
-/// song whose mod is unknown to the catalog is added by the caller
-/// ([`catalog_with`]) so the bar always shows what plays.
+/// The catalog now: Standard, then only our kits from the drum-kits
+/// index, sorted by name. The current kit of a song is added by the
+/// caller ([`catalog_with`]) so the bar always shows what plays.
 pub fn catalog() -> Arc<Vec<DrumKitEntry>> {
     // the drum-kits index is the source: when it lands (or a new one
     // replaces it) the picker rebuilds with our kits
@@ -207,42 +202,19 @@ fn catalog_from(
     out
 }
 
-/// The GitHub collection index landed: its recrypted mods join the
-/// catalog (only a recrypted mod plays, docs/rbm.md 12.4). Called by
-/// `mod_download` when the index is ready; the kits index itself is
-/// not touched (the 707 library's index is a different file, owned by
-/// its own front).
-pub fn publish_index(index: &crate::collection::Index) {
-    let mods: Vec<(String, Option<String>, bool)> = index
-        .mods
-        .iter()
-        .filter(|m| m.recrypted)
-        // the ReBirth 1.x mods stay out of the kit list (Elton, 15/12);
-        // they still resolve for a song that names one
-        .filter(|m| !m.file.name().starts_with("(1."))
-        .filter_map(|m| {
-            // in a subdirectory of the mods folder: lists last
-            let rel = m
-                .file
-                .path
-                .strip_prefix(&index.mods_dir)
-                .and_then(|r| r.strip_prefix('/'))
-                .unwrap_or(&m.file.path);
-            let late = rel.contains('/');
-            m.name.clone().map(|n| (n, m.style.clone(), late))
-        })
-        .collect();
+/// The GitHub collection index landed. The kit list no longer comes
+/// from the mods collection (21/12); this only invalidates the cached
+/// catalog so the next open rebuilds from the drum-kits index.
+pub fn publish_index(_index: &crate::collection::Index) {
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
-    s.index = mods;
     s.generation += 1;
     s.cached = None;
 }
 
-/// The locally installed mods (the Mods menu's list, refreshed by
-/// `App::refresh_mods`): their INFO names join the catalog.
-pub fn publish_local(names: Vec<String>) {
+/// The locally installed mods changed (Mods tab). Local mods do not
+/// join the kit list (21/12); this only invalidates the cache.
+pub fn publish_local(_names: Vec<String>) {
     let mut s = state().write().unwrap_or_else(|e| e.into_inner());
-    s.local = names;
     s.generation += 1;
     s.cached = None;
 }
