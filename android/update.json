@@ -1,6 +1,6 @@
 {
- "versionCode": 33,
- "versionName": "2.0.28",
+ "versionCode": 34,
+ "versionName": "2.0.29",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Editores de pattern cabem na tela em pe (sem corte nem deslocamento) e todas as janelas ficam contidas. Adicionar rack FX dedicado abre a janela FX da maquina (PCF/Delay/Dist/Comp, automacao DIST/COMP em Song+Record); o menu da maquina reabre pelo botao Open dedicated FX rack. / Pattern editors fit portrait screens (no clipping or offset) and every window stays contained. Adding a dedicated FX rack opens the machine's FX window; the row menu reopens it."
+ "notes": "APK abre preenchendo a tela e alternar Classic/Modern reenquadra a tela cheia para a nova skin, sem centralizar o rack inteiro sobre a mesa vazia; toques no menu nao alternam o zoom. / The APK opens filling the screen and switching Classic/Modern reframes cover for the new skin instead of centering the whole rack over empty desk; menu taps do not toggle zoom."
 }

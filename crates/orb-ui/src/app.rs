@@ -421,6 +421,17 @@ pub struct App {
     /// not disturb the rack's framing (and vice versa).
     pub(crate) focus_pan: Vec2,
     pub(crate) focus_zoom: Option<f32>,
+    /// Whether each touch zoom is the derived cover framing (not the
+    /// whole-rack fit or a pinch the user chose), and the area it was
+    /// derived for. Android can report a settling surface size before
+    /// the final portrait area; a cover multiple from that first area
+    /// left the rack centered with empty desk in Elton's 21/12 prints.
+    /// When the area's aspect changes, only a cover framing is derived
+    /// again -- an intentional whole-rack/pinch framing stands.
+    pub(crate) pan_zoom_cover: bool,
+    pub(crate) focus_cover: bool,
+    pub(crate) pan_zoom_avail: Option<Vec2>,
+    pub(crate) focus_avail: Option<Vec2>,
     /// Last orientation the touch view framed: rotating the phone
     /// re-frames to cover instead of keeping the other orientation's zoom.
     pub(crate) pan_zoom_landscape: Option<bool>,
@@ -761,6 +772,10 @@ impl App {
             zoom: None,
             focus_pan: Vec2::ZERO,
             focus_zoom: None,
+            pan_zoom_cover: false,
+            focus_cover: false,
+            pan_zoom_avail: None,
+            focus_avail: None,
             pan_zoom_landscape: None,
             pinching: false,
             tap_down: None,
@@ -1295,6 +1310,19 @@ impl App {
             else {
                 continue;
             };
+            // Taps on a menu/window layer are not panel taps: choosing
+            // View > Modern with two quick taps must not also read as
+            // a background double-tap and toggle cover to the centered
+            // whole rack.
+            if ui
+                .ctx()
+                .layer_id_at(*pos)
+                .is_some_and(|l| l != ui.layer_id())
+            {
+                self.tap_down = None;
+                self.last_tap = None;
+                continue;
+            }
             if *pressed {
                 self.tap_down = Some((time, *pos));
             } else if let Some((t0, p0)) = self.tap_down.take()
@@ -1373,14 +1401,37 @@ impl App {
             self.zoom = None;
             self.focus_zoom = None;
         }
-        let (pan, zoom) = if focus {
-            (&mut self.focus_pan, &mut self.focus_zoom)
+        let (pan, zoom, cover_mode, last_avail) = if focus {
+            (
+                &mut self.focus_pan,
+                &mut self.focus_zoom,
+                &mut self.focus_cover,
+                &mut self.focus_avail,
+            )
         } else {
-            (&mut self.pan, &mut self.zoom)
+            (
+                &mut self.pan,
+                &mut self.zoom,
+                &mut self.pan_zoom_cover,
+                &mut self.pan_zoom_avail,
+            )
         };
+        // A cover multiple is only valid for the aspect it was derived
+        // from. Android's first surface can settle from a squarer area
+        // to the phone's portrait area without crossing the landscape
+        // flag above; keeping that multiple framed the whole rack
+        // centered over empty desk (Elton's Classic/Modern prints,
+        // 21/12). Re-derive cover then, but never override a whole-rack
+        // or pinch framing the user chose.
+        let aspect = avail.width() / avail.height().max(1.0);
+        if *cover_mode && last_avail.is_some_and(|a| (a.x / a.y.max(1.0) - aspect).abs() > 0.01) {
+            *zoom = None;
+        }
+        *last_avail = Some(avail.size());
         if zoom.is_none() {
             // open covering the screen, crop centered on the panel
             *zoom = Some(cover);
+            *cover_mode = true;
             *pan = Self::centered_pan(avail, size, fit.scale * cover);
         }
         let bg = ui.interact(
@@ -1410,6 +1461,7 @@ impl App {
         }
         if times != old {
             *zoom = Some(times);
+            *cover_mode = (times - cover).abs() <= cover * 0.01;
         }
         if times <= 1.0 {
             *pan = Vec2::ZERO;
@@ -1496,6 +1548,20 @@ impl App {
             return;
         }
         let changed = self.settings.theme != theme;
+        if changed && self.pan_zoom {
+            // Classic and Modern have different rack heights: a cover
+            // multiple derived for one is not cover for the other.
+            // Re-derive it on the next frame so alternating skins on
+            // the phone fills the screen instead of centering the
+            // whole rack over empty desk. A whole-rack/pinch framing
+            // the user chose is kept.
+            if self.pan_zoom_cover {
+                self.zoom = None;
+            }
+            if self.focus_cover {
+                self.focus_zoom = None;
+            }
+        }
         self.settings.set_theme(theme);
         if let Err(e) = self.settings.save() {
             self.fail(e);

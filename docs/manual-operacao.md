@@ -283,7 +283,10 @@ preenchendo a tela toda (vertical ou horizontal) sem deformar: mesma
 escala nos dois eixos, só o excedente é cortado e alcançado arrastando
 a placa ou com dois dedos; pinça abre até o rack inteiro ou aproxima
 mais, dois toques no fundo (fora dos módulos) alternam tela cheia/rack
-inteiro, e girar o celular reenquadra. Ao soltar a pinça, a imagem
+inteiro, e girar o celular reenquadra. Alternar Classic/Modern no
+menu também reenquadra a tela cheia para a altura da nova skin (sem
+centralizar o rack inteiro sobre a mesa vazia), e os toques no menu
+não contam como dois toques no fundo. Ao soltar a pinça, a imagem
 refina sozinha até a qualidade cheia do zoom (uma parte por vez, sem
 travar nem estourar a memória). Dois toques na placa de um módulo
 (espaços entre os controles, título, faixa do kit ou coluna MIX —

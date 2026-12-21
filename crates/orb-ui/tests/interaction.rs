@@ -16,6 +16,7 @@ struct Harness {
     app: App,
     time: f64,
     pos: Pos2,
+    size: Vec2,
 }
 
 impl Harness {
@@ -27,6 +28,7 @@ impl Harness {
             app: App::new(Panel::new(), None),
             time: 0.0,
             pos: Pos2::ZERO,
+            size: Vec2::new(PANEL_W + 16.0, PANEL_H + 16.0),
         };
         h.frame(vec![]);
         h
@@ -40,10 +42,7 @@ impl Harness {
         self.time += 0.016;
         events.insert(0, Event::ModifiersChanged(modifiers));
         let input = RawInput {
-            screen_rect: Some(Rect::from_min_size(
-                Pos2::ZERO,
-                Vec2::new(PANEL_W + 16.0, PANEL_H + 16.0),
-            )),
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)),
             time: Some(self.time),
             events,
             ..Default::default()
@@ -822,6 +821,41 @@ fn double_tap_on_the_background_toggles_zoom_and_opens_no_focus() {
     h.double_click(cover_point(Pos2::new(312.0, 40.0)));
     assert_eq!(h.app.focus, None);
     assert_eq!(h.app.zoom, Some(1.0), "cover -> whole rack");
+}
+
+#[test]
+fn cover_reframes_when_the_phone_area_settles_and_on_theme_switch() {
+    // Elton 21/12 prints: APK opened Classic, alternating to Modern
+    // left the whole rack centered over empty desk in portrait.
+    // A cover multiple derived for Android's first, squarer surface
+    // must be re-derived for the final portrait area, and again for
+    // the other skin's rack height.
+    let mut h = Harness::new();
+    h.app.pan_zoom = true;
+    h.size = Vec2::new(640.0, 640.0);
+    h.wait(2);
+    let square_cover = h.app.zoom.expect("cover zoom set");
+    h.size = Vec2::new(360.0, 780.0);
+    h.wait(2);
+    let portrait_cover = h.app.zoom.expect("cover zoom set");
+    assert!(
+        portrait_cover > square_cover + 0.3,
+        "portrait cover {portrait_cover} re-derived from square {square_cover}"
+    );
+    h.app.set_theme(orb_ui::settings::Theme::DeenbeeClassic);
+    h.wait(2);
+    let classic_cover = h.app.zoom.expect("classic cover zoom set");
+    assert!(
+        (classic_cover - portrait_cover).abs() > 0.1,
+        "classic cover {classic_cover} re-derived from modern {portrait_cover}"
+    );
+    h.app.set_theme(orb_ui::settings::Theme::Modern);
+    h.wait(2);
+    let modern_cover = h.app.zoom.expect("modern cover zoom set");
+    assert!(
+        (modern_cover - portrait_cover).abs() < 0.01,
+        "modern cover {modern_cover} back to portrait {portrait_cover}"
+    );
 }
 
 #[test]
