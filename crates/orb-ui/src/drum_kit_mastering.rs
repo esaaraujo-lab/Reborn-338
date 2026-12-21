@@ -299,6 +299,28 @@ fn publish_from(kits: HashMap<String, KitTreatment>, from_index: bool) {
     }
 }
 
+/// Worker nativo: espera o índice v2 pousar antes de concluir que
+/// um kit não tem pack (prioridade do kit baixado, Elton 20/12) —
+/// sem isso, abrir a música cedo demais caía para o mod instalado
+/// mesmo com o pack em cache. Teto curto: offline, o fallback
+/// (mod instalado, depois Standard) não fica preso esperando.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn wait_for_pack_index(names: &[String; 2]) {
+    if std::env::var("ORB_DRUM_KIT_MASTERING").is_ok_and(|v| v == "off") {
+        return;
+    }
+    ensure_index();
+    if pack_index_landed() || names.iter().any(|n| has_pack(n)) {
+        return;
+    }
+    for _ in 0..30 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        if pack_index_landed() || names.iter().any(|n| has_pack(n)) {
+            return;
+        }
+    }
+}
+
 /// Se um índice publicado (cache/rede) já pousou além do embutido.
 pub fn pack_index_landed() -> bool {
     state()

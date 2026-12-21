@@ -569,6 +569,21 @@ fn resolve_kit_off_ui(
     Kit::Standard
 }
 
+/// Prioridade do kit (Elton, 20/12): o pack baixado/cacheado
+/// vence; só se ele não baixar (ou não existir) o mod instalado
+/// entra; sem nenhum dos dois, Standard (o `missing` do worker
+/// ainda tenta o download do mod da coleção antes de desistir).
+#[cfg(not(target_arch = "wasm32"))]
+fn kit_priority<T>(
+    pack: Option<Result<T, String>>,
+    installed: impl FnOnce() -> Kit,
+) -> (Option<T>, Kit) {
+    match pack {
+        Some(Ok(pack)) => (Some(pack), Kit::Standard),
+        _ => (None, installed()),
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg_attr(not(target_os = "android"), allow(dead_code))] // Android-only callers
 fn kit_samples_off_ui(
@@ -1292,12 +1307,13 @@ impl App {
             match self.embed().map(|e| e.load_song(Some(file))) {
                 Some(Ok(())) => {
                     self.embed_refresh();
-                    // kit da música sem mod local mas com pack: busca
-                    // o pack (cache primeiro) e embute no estado
-                    if kit_names.iter().zip(kits.iter()).any(|(n, k)| {
+                    // prioridade do kit baixado (Elton, 20/12): o
+                    // pack busca mesmo com mod instalado tocando; se
+                    // não baixar, o mod instalado fica
+                    if kit_names.iter().any(|n| {
                         n != STANDARD
-                            && *k == Kit::Standard
-                            && crate::drum_kit_mastering::has_pack(n)
+                            && (crate::drum_kit_mastering::has_pack(n)
+                                || !crate::drum_kit_mastering::pack_index_landed())
                     }) {
                         self.apply_drum_kits_maybe_async(kits.clone(), kit_names.clone(), None);
                     }
@@ -1393,18 +1409,15 @@ impl App {
             kits,
             kit_names,
         );
-        // kit nomeado sem mod local mas com pack publicado: busca o
-        // pack fora da UI (cache primeiro); se falhar, o frame cai
-        // para o download do .rbm, como antes
-        if self
-            .doc
-            .kit_names
-            .iter()
-            .zip(self.doc.kits.iter())
-            .any(|(n, k)| {
-                n != STANDARD && *k == Kit::Standard && crate::drum_kit_mastering::has_pack(n)
-            })
-        {
+        // prioridade do kit baixado (Elton, 20/12): busca o pack
+        // fora da UI (cache primeiro) mesmo com mod instalado
+        // tocando; se não baixar, o mod instalado fica, e sem ele o
+        // download do .rbm/Standard, como antes
+        if self.doc.kit_names.iter().any(|n| {
+            n != STANDARD
+                && (crate::drum_kit_mastering::has_pack(n)
+                    || !crate::drum_kit_mastering::pack_index_landed())
+        }) {
             let kits = self.doc.kits.clone();
             let names = self.doc.kit_names.clone();
             self.apply_drum_kits_maybe_async(kits, names, None);
@@ -2632,9 +2645,10 @@ impl App {
         // atribuição compõe quando pousar (`drum_pack_poll`)
         #[cfg(target_arch = "wasm32")]
         {
+            // prioridade do kit baixado também na web: pack mesmo
+            // com mod atribuído; falhando, o mod fica (drum_pack_poll)
             let want: [bool; 2] = std::array::from_fn(|m| {
                 names[m] != STANDARD
-                    && kits[m] == Kit::Standard
                     && crate::drum_kit_mastering::has_pack(&names[m])
                     && !crate::drum_kit_mastering::pack_settled_empty(&names[m], m)
             });
@@ -2734,7 +2748,11 @@ impl App {
         );
         // pack falhou na web: cai para o caminho antigo, o .rbm lazy
         // da coleção (revisor, 19/12) — Standard só se nem ele houver
-        let mut fell_back = false;
+        // mod já atribuído tocando é o fallback: pack falho não
+        // vira Standard nem banner de kit embutido
+        let mut fell_back = failed_machines
+            .iter()
+            .any(|&m| matches!(self.doc.kits[m], Kit::Mod(_)));
         // mesmo kit nas duas máquinas: um download só do .rbm; a
         // outra máquina encadeia em `web_picked` quando ele pousar
         // (dois `web_load_then` do mesmo arquivo se cancelavam)
@@ -2808,39 +2826,35 @@ impl App {
         let started = std::thread::Builder::new()
             .name("drum-kit-apply".into())
             .spawn(move || {
-                let resolved = [
-                    resolve_kit_off_ui(
-                        &kits[0],
-                        &worker_names[0],
-                        &candidates[0],
-                        &dirs,
-                        preferred[0].as_deref(),
-                    ),
-                    resolve_kit_off_ui(
-                        &kits[1],
-                        &worker_names[1],
-                        &candidates[1],
-                        &dirs,
-                        preferred[1].as_deref(),
-                    ),
-                ];
-                // sem mod local: o pack de samples do GitHub (sample a
-                // sample, cache primeiro) toca sem precisar do .rbm
-                // (Elton, 18/12); só quem nem pack tem fica "missing"
-                // e cai para o download do mod, como antes
+                // prioridade do kit (Elton, 20/12): pack baixado/
+                // cacheado primeiro, mod instalado só se o pack não
+                // baixar, Standard por último. Escolha explícita de
+                // mod inteiro (menu Mods) continua sendo o mod.
+                if allow_pack && whole_mod.is_none() {
+                    crate::drum_kit_mastering::wait_for_pack_index(&worker_names);
+                }
                 let builtin_set = builtin
                     .clone()
                     .unwrap_or_else(rbm::standard::builtin_samples);
+                let mut resolved = [Kit::Standard, Kit::Standard];
                 let pack: [Option<crate::drum_kit_pack::PackKit>; 2] = std::array::from_fn(|m| {
-                    if allow_pack
-                        && worker_names[m] != STANDARD
-                        && resolved[m] == Kit::Standard
-                        && let Some(Ok(samples)) =
+                    let fetched =
+                        if allow_pack && whole_mod.is_none() && worker_names[m] != STANDARD {
                             crate::drum_kit_pack::fetch_pack(&worker_names[m], m, &builtin_set)
-                    {
-                        return Some(samples);
-                    }
-                    None
+                        } else {
+                            None
+                        };
+                    let (pack, kit) = kit_priority(fetched, || {
+                        resolve_kit_off_ui(
+                            &kits[m],
+                            &worker_names[m],
+                            &candidates[m],
+                            &dirs,
+                            preferred[m].as_deref(),
+                        )
+                    });
+                    resolved[m] = kit;
+                    pack
                 });
                 let missing: Vec<usize> = (0..2)
                     .filter(|&m| {
@@ -5122,6 +5136,8 @@ pub fn mod_name_order(a: &str, b: &str) -> std::cmp::Ordering {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(target_arch = "wasm32"))]
+    use super::{Kit, PathBuf, kit_priority};
     use super::{RadioForm, mod_name_order, radio_form, skip_shapes};
 
     /// The indicator at 390 points (the widths are examples: the menus take 250, the full label
@@ -5197,6 +5213,28 @@ mod tests {
         let mut v: Vec<String> = names.iter().map(|s| s.to_string()).collect();
         v.sort_by(|a, b| mod_name_order(a, b));
         v
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn kit_priority_is_pack_then_installed_then_standard() {
+        // pack baixado vence sem nem procurar o mod instalado
+        let (pack, kit) = kit_priority(Some(Ok("pack")), || {
+            panic!("mod instalado não pode ser procurado com pack ok")
+        });
+        assert_eq!(pack, Some("pack"));
+        assert_eq!(kit, Kit::Standard);
+        // pack falhou ou não existe: mod instalado entra
+        let installed = Kit::Mod(PathBuf::from("instalado.rbm"));
+        for fetched in [Some(Err("sem rede".to_string())), None] {
+            let (pack, kit) = kit_priority::<&str>(fetched, || installed.clone());
+            assert_eq!(pack, None);
+            assert_eq!(kit, installed);
+        }
+        // nenhum dos dois: Standard
+        let (pack, kit) = kit_priority::<&str>(Some(Err("sem rede".to_string())), || Kit::Standard);
+        assert_eq!(pack, None);
+        assert_eq!(kit, Kit::Standard);
     }
 
     #[test]
