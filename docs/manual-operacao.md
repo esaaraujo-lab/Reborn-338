@@ -201,18 +201,15 @@ faixa na mesma placa/cor de Pattern e Mixer (acompanha o tema), e Pattern,
 MIX e efeitos descem alinhados com a máquina
 em todas as skins e apps. No Classic, o display de steps do DELAY fica na
 janela impressa da placa, legível sobre o rótulo STEP.
-A lista só oferece mods que carregam (recifrados); os mods do ReBirth
-1.x ficam fora da lista de kits (continuam resolvendo para a música que
-os nomeia) e mods de subpasta da pasta de mods listam no fim da fila.
-Os kits derivados dos mods da comunidade também ficam fora da lista
-(`listed: false` no índice de kits): a lista mostra os kits nossos
-(Black Tie, DnB, Hard Drum & Bass e especiais), os mods originais e os
-instalados localmente. Uma música que nomeia um kit da comunidade
-continua resolvendo — baixa só os samples dele sob demanda, guarda em
-cache para abrir offline, e sem rede procura nos mods instalados antes
-de cair para o Standard, com aviso na tela. Kit ou mod novo entra
-sozinho pelo índice online do repositório de samples/mods, sem
-atualizar o app.
+A lista de kits 808/909 é a mesma no webapp, no APK e no standalone
+e mostra só os kits próprios (Black Tie, DnB, Hard Drum & Bass e
+especiais), vindos do índice de kits — não da lista de mods. Os kits
+da comunidade e os originais são mods: ficam na aba de mods, para
+baixar quando quiser, e uma música que nomeia um deles continua
+resolvendo — baixa só os samples sob demanda, guarda em cache para
+abrir offline, e sem rede procura nos mods instalados antes de cair
+para o Standard, com aviso na tela. Kit novo entra sozinho pelo
+índice online do repositório de samples, sem atualizar o app.
 Tocar no nome do kit ou na faixa de madeira abre a lista, igual ao botão
 V. As setas prev/next, o nome e o V ficam centrados na faixa (como no
 Classic), visíveis no celular em pé sem arrastar, com alvo de toque maior

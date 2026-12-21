@@ -48,6 +48,11 @@ pub struct KitTreatment {
     /// resolvem e baixam sob demanda quando a música pede. `None`
     /// num índice antigo sem o campo: classifica pelo nome.
     listed: Option<bool>,
+    /// Nome de exibição (caixa original do índice) e estilo: a lista
+    /// de kits 808/909 nasce daqui, não da coleção de mods — nossos
+    /// mods saíram da lista de mods e os kits seguem (Elton, 21/12).
+    pub name: String,
+    pub style: Option<String>,
 }
 
 /// Prefixos dos kits nossos (Black Tie/DnB/Hard Drum & Bass e os
@@ -112,6 +117,24 @@ pub fn listed(name: &str) -> Option<bool> {
     let k = resolve_key(&s.kits, name)?;
     let t = s.kits.get(&k)?;
     Some(t.listed.unwrap_or_else(|| ours_by_name(&k)))
+}
+
+/// Os kits nossos que a lista 808/909 oferece: `listed` do índice
+/// (ou classificação pelo nome em índice antigo/embutido), com nome
+/// de exibição e estilo. Comunidade/originais ficam fora da lista —
+/// são mods, na aba de mods, baixados sob demanda quando a música
+/// pede (Elton, 21/12).
+pub fn listed_kits() -> Vec<(String, Option<String>)> {
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    let mut out: Vec<(String, Option<String>)> = s
+        .kits
+        .iter()
+        .filter(|(k, t)| t.listed.unwrap_or_else(|| ours_by_name(k)))
+        .map(|(_, t)| (t.name.clone(), t.style.clone()))
+        .filter(|(name, _)| !name.is_empty())
+        .collect();
+    out.sort_by_key(|a| a.0.to_ascii_lowercase());
+    out
 }
 
 /// Quantos kits tratados o índice conhece agora.
@@ -202,6 +225,11 @@ pub fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> 
         };
         let mut t = KitTreatment {
             listed: kit.get("listed").and_then(|l| l.as_bool()),
+            name: name.to_string(),
+            style: kit
+                .get("style")
+                .and_then(|s| s.as_str())
+                .map(str::to_string),
             ..KitTreatment::default()
         };
         for (machine, mkey) in [(0usize, "808"), (1usize, "909")] {
@@ -292,6 +320,7 @@ fn parse_embedded(text: &str) -> HashMap<String, KitTreatment> {
         };
         let mut t = KitTreatment {
             listed: Some(ours_by_name(name)),
+            name: name.to_string(),
             ..KitTreatment::default()
         };
         for (machine, entries, names) in [
