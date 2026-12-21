@@ -3,6 +3,7 @@
 //! writes: the song loader, the mod lookup, the renderer and the encoders.
 
 pub mod cd;
+pub mod drum_kit_mastering;
 pub mod encode;
 pub mod fs;
 pub mod info;

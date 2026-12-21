@@ -12,7 +12,7 @@ use orb_engine::song::{DrumPattern, Song};
 use orb_engine::tables::Tables;
 
 use crate::encode::{self, Format};
-use crate::mods::{self, Kit, ModOpts};
+use crate::mods::{self, Kit, ModOpts, STANDARD};
 use crate::{Fail, fail};
 
 /// The default initial-state preset of an export: the idle 64-frame blocks run before it starts
@@ -197,6 +197,221 @@ impl ExportMastering {
     }
 }
 
+/// The kit names a song loads with: its `RKIT` chunk per machine when
+/// present, else its GLOB mod on both machines (an old song), else
+/// Standard. The song's own assignment always wins — nothing is
+/// inherited from the previously open song.
+pub fn kit_names_of(source: &rbs::Song) -> [String; 2] {
+    let name = |r: &rbs::KitRef| match r {
+        rbs::KitRef::Standard => STANDARD.to_string(),
+        rbs::KitRef::Mod { name } => name.clone(),
+        rbs::KitRef::User { dir } => dir.clone(),
+    };
+    match &source.rkit {
+        Some(rkit) => [name(&rkit.tr808), name(&rkit.tr909)],
+        None => [source.glob.mod_name.clone(), source.glob.mod_name.clone()],
+    }
+}
+
+/// The Master Rack's bitcrusher settings of a song's `BCSH` chunk: the
+/// defaults when the song has none.
+pub fn bitcrush_of(chunk: Option<&rbs::Bcsh>) -> orb_engine::bitcrush::BitcrushSettings {
+    use orb_engine::bitcrush::{BitcrushSettings, CrushMode};
+    let Some(c) = chunk else {
+        return BitcrushSettings::default();
+    };
+    BitcrushSettings {
+        enabled: c.enabled,
+        mode: match c.mode {
+            1 => CrushMode::HighCrush,
+            2 => CrushMode::SineCrush,
+            _ => CrushMode::Bitcrush,
+        },
+        rate: c.rate,
+        bits: c.bits,
+        mix: c.mix,
+        level_db: c.level_db,
+    }
+}
+
+/// The Master Rack front layer's settings of a song's `MRCK` chunk:
+/// the defaults (rack off) when the song has none or its body does
+/// not parse; fields a newer writer added are ignored, missing ones
+/// default.
+pub fn master_rack_of(chunk: Option<&rbs::Mrck>) -> orb_engine::master_rack::MasterRackSettings {
+    let Some(c) = chunk else {
+        return orb_engine::master_rack::MasterRackSettings::default();
+    };
+    let mut s: orb_engine::master_rack::MasterRackSettings =
+        serde_json::from_str(&c.json).unwrap_or_default();
+    s.sanitize();
+    s
+}
+
+/// The mastering suite's master bus settings of a song's `MBUS` chunk: the
+/// defaults when the song has none.
+pub fn master_bus_of(chunk: Option<&rbs::Mbus>) -> orb_engine::mastering::MasterBusSettings {
+    use orb_engine::mastering::{LimTarget, MasterBusSettings, MasterPreset};
+    let Some(c) = chunk else {
+        return MasterBusSettings::default();
+    };
+    MasterBusSettings {
+        enabled: c.enabled,
+        preset: match c.preset {
+            1 => MasterPreset::HardTechno,
+            2 => MasterPreset::Techno,
+            3 => MasterPreset::DrumAndBass,
+            4 => MasterPreset::House,
+            5 => MasterPreset::Acid,
+            6 => MasterPreset::Hardstyle,
+            7 => MasterPreset::Trance,
+            8 => MasterPreset::Psytrance,
+            9 => MasterPreset::Electro,
+            10 => MasterPreset::Dubstep,
+            11 => MasterPreset::MinimalDeep,
+            12 => MasterPreset::MelodicTechno,
+            13 => MasterPreset::LiquidDnb,
+            14 => MasterPreset::Neurofunk,
+            _ => MasterPreset::None,
+        },
+        eq_bypass: c.eq_bypass,
+        glue_bypass: c.glue_bypass,
+        mb_bypass: c.mb_bypass,
+        sat_bypass: c.sat_bypass,
+        clip_bypass: c.clip_bypass,
+        img_bypass: c.img_bypass,
+        lim_target: match c.lim_target {
+            1 => LimTarget::Streaming,
+            _ => LimTarget::Club,
+        },
+        lim_true_peak: c.lim_true_peak,
+        lim_bypass: c.lim_bypass,
+        eq_hpf_hz: c.eq_hpf_hz,
+        eq_peak_freq_hz: c.eq_peak_freq_hz,
+        eq_peak_gain_db: c.eq_peak_gain_db,
+        eq_peak2_freq_hz: c.eq_peak2_freq_hz,
+        eq_peak2_gain_db: c.eq_peak2_gain_db,
+        eq_shelf_freq_hz: c.eq_shelf_freq_hz,
+        eq_shelf_gain_db: c.eq_shelf_gain_db,
+        glue_threshold_db: c.glue_threshold_db,
+        glue_ratio: c.glue_ratio,
+        glue_attack_ms: c.glue_attack_ms,
+        glue_release_ms: c.glue_release_ms,
+        glue_makeup_db: c.glue_makeup_db,
+        mb_xover_low_hz: c.mb_xover_low_hz,
+        mb_xover_high_hz: c.mb_xover_high_hz,
+        mb_threshold_db: c.mb_threshold_db,
+        mb_ratio: c.mb_ratio,
+        mb_gain_db: c.mb_gain_db,
+        mb_attack_ms: c.mb_attack_ms,
+        mb_release_ms: c.mb_release_ms,
+        sat_drive_db: c.sat_drive_db,
+        sat_mix: c.sat_mix,
+        clip_drive_db: c.clip_drive_db,
+        clip_knee_db: c.clip_knee_db,
+        img_mono_hz: c.img_mono_hz,
+        img_width: c.img_width,
+        lim_ceiling_club_db: c.lim_ceiling_club_db,
+        lim_ceiling_stream_db: c.lim_ceiling_stream_db,
+        lim_release_ms: c.lim_release_ms,
+        lim_input_db: c.lim_input_db,
+    }
+}
+
+/// One channel strip's settings of an `MSTR`/`VSTR` strip chunk.
+pub fn channel_strip_of(chunk: &rbs::StripChunk) -> orb_engine::mastering::ChannelStripSettings {
+    orb_engine::mastering::ChannelStripSettings {
+        enabled: chunk.enabled,
+        eq_bypass: chunk.eq_bypass,
+        comp_bypass: chunk.comp_bypass,
+        sat_bypass: chunk.sat_bypass,
+        eq_hpf_hz: chunk.eq_hpf_hz,
+        eq_peak1_freq_hz: chunk.eq_peak1_freq_hz,
+        eq_peak1_gain_db: chunk.eq_peak1_gain_db,
+        eq_peak2_freq_hz: chunk.eq_peak2_freq_hz,
+        eq_peak2_gain_db: chunk.eq_peak2_gain_db,
+        eq_shelf_gain_db: chunk.eq_shelf_gain_db,
+        eq_lpf_hz: chunk.eq_lpf_hz,
+        comp_threshold_db: chunk.comp_threshold_db,
+        comp_ratio: chunk.comp_ratio,
+        comp_attack_ms: chunk.comp_attack_ms,
+        comp_release_ms: chunk.comp_release_ms,
+        sat_drive_db: chunk.sat_drive_db,
+        sat_mix: chunk.sat_mix,
+    }
+}
+
+/// The mastering suite's machine strips' settings of a song's `MSTR`
+/// chunk: the defaults when the song has none.
+pub fn machine_strips_of(chunk: Option<&rbs::Mstr>) -> orb_engine::mastering::MachineStripSettings {
+    let Some(c) = chunk else {
+        return orb_engine::mastering::MachineStripSettings::default();
+    };
+    orb_engine::mastering::MachineStripSettings {
+        strips: c.strips.clone().map(|s| channel_strip_of(&s)),
+    }
+}
+
+/// The mastering suite's voice strips' settings of a song's `VSTR` chunk:
+/// the defaults when the song has none.
+pub fn voice_strips_of(chunk: Option<&rbs::Vstr>) -> orb_engine::mastering::VoiceStripSettings {
+    let Some(c) = chunk else {
+        return orb_engine::mastering::VoiceStripSettings::default();
+    };
+    orb_engine::mastering::VoiceStripSettings {
+        strips: c.strips.clone().map(|s| channel_strip_of(&s)),
+    }
+}
+
+impl ExportMastering {
+    /// The mastering chain a song file carries in its chunks
+    /// (MBUS/MRCK/MSTR/VSTR/BCSH): `None` when it carries none of
+    /// them, so an old song renders byte-identical, unmastered.
+    pub fn of_song(source: &rbs::Song) -> Option<Self> {
+        if source.mbus.is_none()
+            && source.mrck.is_none()
+            && source.mstr.is_none()
+            && source.vstr.is_none()
+            && source.bcsh.is_none()
+        {
+            return None;
+        }
+        Some(ExportMastering {
+            bus: master_bus_of(source.mbus.as_ref()),
+            machine_strips: machine_strips_of(source.mstr.as_ref()),
+            voice_strips: voice_strips_of(source.vstr.as_ref()),
+            rack: master_rack_of(source.mrck.as_ref()),
+            bitcrush: bitcrush_of(source.bcsh.as_ref()),
+        })
+    }
+}
+
+/// The dedicated FX racks a song file carries: the fixed machines'
+/// `RFXD` entries and the rack modules' dedicated racks (`RACK`).
+pub fn dedicated_specs_of(source: &rbs::Song) -> Vec<orb_engine::studio::DedicatedFxSpec> {
+    use orb_engine::studio::{DedicatedFxSettings, DedicatedFxSpec, DedicatedOwner};
+    let mut specs = Vec::new();
+    if let Some(rfxd) = &source.rfxd {
+        for entry in &rfxd.entries {
+            specs.push(DedicatedFxSpec {
+                owner: DedicatedOwner::Fixed(entry.owner),
+                settings: DedicatedFxSettings::from(&entry.fx),
+            });
+        }
+    }
+    if let Some(rack) = &source.rack {
+        for entry in &rack.entries {
+            if let Some(fx) = &entry.dedicated {
+                specs.push(DedicatedFxSpec {
+                    owner: DedicatedOwner::Module(entry.id),
+                    settings: DedicatedFxSettings::from(fx),
+                });
+            }
+        }
+    }
+    specs
+}
+
 /// Renders songs, each in a new engine with every device, sharing the tables and the sample
 /// sets: the built-in drum samples (the embedded standard mod's, `rbm::standard`) and one set
 /// per mod file used.
@@ -210,8 +425,20 @@ pub struct Renderer {
     /// plays — Elton, 18/12: two different mod kits exported as the
     /// single GLOB mod). When set, the song's GLOB mod is not resolved.
     pub drum_samples: Option<Arc<SampleSet>>,
-    /// The mastering chain of the export; `None` renders unmastered.
+    /// The mastering chain of the export; `None` renders unmastered
+    /// unless `source` carries the mastering chunks.
     pub mastering: Option<ExportMastering>,
+    /// The song file as parsed (`orb render`): its chunks compose the
+    /// app chain — each machine's RKIT kit treated by voice, the
+    /// dedicated FX racks and the mastering suite — exactly as the
+    /// app plays and exports it (Elton, 20/12). `None` (corpus,
+    /// compare, the UI export, which composes its own) renders the
+    /// single GLOB mod unmastered, byte-identical to before.
+    pub source: Option<Arc<rbs::Song>>,
+    /// A declared starting master preset (`orb render
+    /// --master-preset`): its bus replaces the song's, announced by
+    /// the caller, never applied silently.
+    pub master_preset: Option<orb_engine::mastering::MasterPreset>,
     mods: ModOpts,
     mod_sets: HashMap<PathBuf, Arc<SampleSet>>,
 }
@@ -223,6 +450,8 @@ impl Renderer {
             dw303: true,
             drum_samples: None,
             mastering: None,
+            source: None,
+            master_preset: None,
             mods,
             mod_sets: HashMap::new(),
         }
@@ -266,7 +495,48 @@ impl Renderer {
         let mut engine = Engine::new(self.tables.clone(), devices);
         // the frame's selection (module 303s follow it) matches the devices'
         engine.set_dw303(self.dw303);
-        if let Some(mastering) = &self.mastering {
+        if let Some(source) = &self.source {
+            let specs = dedicated_specs_of(source);
+            if !specs.is_empty() {
+                engine.frame.set_dedicated(&specs);
+            }
+        }
+        let mastering = self
+            .mastering
+            .or_else(|| self.source.as_deref().and_then(ExportMastering::of_song));
+        // a declared family preset carries the input gain its LUFS
+        // target needs over the app chain (measured on the demos:
+        // hard-techno chain alone landed -10.5 LUFS, +7 dB landed -7.20, target -6..-4)
+        let preset_bus = |preset| {
+            use orb_engine::mastering::MasterPreset;
+            let mut bus = orb_engine::mastering::MasterBusSettings::preset(preset);
+            bus.lim_input_db = match preset {
+                MasterPreset::HardTechno | MasterPreset::Hardstyle => 7.0,
+                MasterPreset::DrumAndBass
+                | MasterPreset::Neurofunk
+                | MasterPreset::Techno
+                | MasterPreset::Dubstep => 6.5,
+                MasterPreset::None => 0.0,
+                _ => 5.0,
+            };
+            // hold the family true-peak ceiling under oversampled
+            // measurement (the hard proof measured -0.26 over -0.3)
+            bus.lim_ceiling_club_db -= 0.2;
+            bus.lim_ceiling_stream_db -= 0.2;
+            bus
+        };
+        let mastering = match (mastering, self.master_preset) {
+            (Some(mut m), Some(preset)) => {
+                m.bus = preset_bus(preset);
+                Some(m)
+            }
+            (None, Some(preset)) => Some(ExportMastering {
+                bus: preset_bus(preset),
+                ..ExportMastering::default()
+            }),
+            (m, None) => m,
+        };
+        if let Some(mastering) = &mastering {
             mastering.apply(&mut engine);
         }
         let samples = export_song(&mut engine, song, idle_blocks)
@@ -291,6 +561,9 @@ impl Renderer {
         if let Some(samples) = &self.drum_samples {
             return Ok(Some(samples.clone()));
         }
+        if let Some(source) = self.source.clone() {
+            return self.app_samples(label, song, &source);
+        }
         // The mod is resolved for every song, so that a missing one is an error even when no
         // drum machine plays (and then needs no key file: nothing of it is read).
         let kit = mods::resolve(&self.mods, label, &song.mod_name)?;
@@ -313,6 +586,133 @@ impl Renderer {
             }
         };
         Ok(samples)
+    }
+
+    /// The drum samples as the app plays them: each fixed machine's
+    /// own kit (the `RKIT` names, else the GLOB mod on both), a mod
+    /// kit treated by voice from the embedded index, composed into
+    /// one set. A user-folder kit has no loader yet: it warns and
+    /// that machine plays the built-in kit, as in the app.
+    fn app_samples(
+        &mut self,
+        label: &str,
+        song: &Song,
+        source: &rbs::Song,
+    ) -> Result<Option<Arc<SampleSet>>, Fail> {
+        let playing = drums_playing(song);
+        if playing.is_empty() {
+            return Ok(None);
+        }
+        let names = kit_names_of(source);
+        let user = [
+            matches!(
+                source.rkit.as_ref().map(|r| &r.tr808),
+                Some(rbs::KitRef::User { .. })
+            ),
+            matches!(
+                source.rkit.as_ref().map(|r| &r.tr909),
+                Some(rbs::KitRef::User { .. })
+            ),
+        ];
+        // `--mod FILE` overrides the mod machines: a machine the
+        // song's RKIT puts on Standard stays Standard (a GLOB-only
+        // Standard song still takes the explicit file, as before),
+        // and the file's samples
+        // are treated by the file's own INFO name, never by the name
+        // of a kit that is not there
+        let override_name = self.mods.mod_file.as_ref().and_then(|f| {
+            crate::fs::read(f)
+                .ok()
+                .and_then(|b| rbm::Rbm::parse(b).ok())
+                .and_then(|r| r.info().map(|i| i.name.clone()))
+        });
+        let mut warned = false;
+        let mut kits = [Kit::Standard, Kit::Standard];
+        let mut treat_names = names.clone();
+        for m in 0..2 {
+            if !playing.contains(&["808", "909"][m]) {
+                continue;
+            }
+            if user[m] {
+                eprintln!(
+                    "orb: warning: {label}: the user kit folder {:?} is not supported yet; \
+                     the built-in kit plays on the {}",
+                    names[m],
+                    ["808", "909"][m]
+                );
+            } else if let Some(file) = &self.mods.mod_file {
+                let rkit_standard = matches!(
+                    source
+                        .rkit
+                        .as_ref()
+                        .map(|r| { if m == 0 { &r.tr808 } else { &r.tr909 } }),
+                    Some(rbs::KitRef::Standard)
+                );
+                if !rkit_standard {
+                    if !crate::fs::is_file(file) {
+                        return Err(fail(1, format!("--mod {}: no such file", file.display())));
+                    }
+                    if !warned
+                        && !override_name
+                            .as_deref()
+                            .is_some_and(|n| mods::names_match(n, &names[m]))
+                    {
+                        warned = true;
+                        eprintln!(
+                            "orb: warning: {label}: --mod {} (mod name {:?}) is not the mod \
+                             the song names ({:?}); the original would not load it for this song",
+                            file.display(),
+                            override_name.clone().unwrap_or_default(),
+                            names[m]
+                        );
+                    }
+                    kits[m] = Kit::Mod(file.clone());
+                    // no INFO name: no treatment, never the absent
+                    // kit's treatment over the file's samples
+                    treat_names[m] = override_name.clone().unwrap_or_default();
+                }
+            } else {
+                kits[m] = mods::resolve(&self.mods, label, &names[m])?;
+            }
+        }
+        if !std::env::var("ORB_DRUM_KIT_MASTERING").is_ok_and(|v| v == "off") {
+            crate::drum_kit_mastering::ensure_embedded();
+        }
+        let builtin = rbm::standard::builtin_samples();
+        let mut halves: [Option<Arc<SampleSet>>; 2] = [None, None];
+        for m in 0..2 {
+            halves[m] = Some(match &kits[m] {
+                Kit::Standard => builtin.clone(),
+                Kit::Mod(path) => {
+                    if !self.mod_sets.contains_key(path) {
+                        let set = load_mod(path, &builtin)?;
+                        self.mod_sets.insert(path.clone(), Arc::new(set));
+                    }
+                    crate::drum_kit_mastering::treated(&self.mod_sets[path], &treat_names[m], m)
+                }
+            });
+        }
+        let [a, b] = halves;
+        Ok(match (a, b) {
+            (Some(_), Some(_)) if kits[0] == kits[1] && treat_names[0] == treat_names[1] => {
+                // one kit on both machines: each half treated in turn,
+                // as the app composes it
+                let set = match &kits[0] {
+                    Kit::Standard => builtin,
+                    Kit::Mod(path) => {
+                        let s = crate::drum_kit_mastering::treated(
+                            &self.mod_sets[path],
+                            &treat_names[0],
+                            0,
+                        );
+                        crate::drum_kit_mastering::treated(&s, &treat_names[1], 1)
+                    }
+                };
+                Some(set)
+            }
+            (Some(a), Some(b)) => Some(Arc::new(SampleSet::composed(&a, &b))),
+            (a, b) => a.or(b),
+        })
     }
 
     /// Renders `song` and writes it to `output`, encoded by `format` (`orb render`'s output,
@@ -384,6 +784,99 @@ mod tests {
             ["808"],
             "length 20 enabled plays past the 16th"
         );
+    }
+
+    /// The app chain from the chunks: no mastering chunk renders
+    /// without the mastering suite (kit treatment still applies, as
+    /// in the app); a chunk composes the chain, and the dedicated
+    /// racks come from RFXD.
+    #[test]
+    fn app_chain_comes_from_the_song_chunks() {
+        let mut source = rbs::Song::empty();
+        assert!(ExportMastering::of_song(&source).is_none());
+        assert!(dedicated_specs_of(&source).is_empty());
+        assert_eq!(
+            kit_names_of(&source),
+            [
+                "Standard ReBirth".to_string(),
+                "Standard ReBirth".to_string()
+            ]
+        );
+        source.rkit = Some(rbs::Rkit {
+            tr808: rbs::KitRef::Mod {
+                name: "Kit A".into(),
+            },
+            tr909: rbs::KitRef::Standard,
+        });
+        assert_eq!(
+            kit_names_of(&source),
+            ["Kit A".to_string(), "Standard ReBirth".to_string()]
+        );
+        source.rfxd = Some(rbs::Rfxd {
+            entries: vec![rbs::RfxdEntry {
+                owner: 2,
+                fx: rbs::DedicatedFx {
+                    dist_enabled: true,
+                    dist_amount: 700,
+                    ..rbs::DedicatedFx::default()
+                },
+            }],
+        });
+        let specs = dedicated_specs_of(&source);
+        assert_eq!(specs.len(), 1);
+        assert_eq!(specs[0].owner, orb_engine::studio::DedicatedOwner::Fixed(2));
+        assert!(specs[0].settings.dist.enabled);
+        assert!((specs[0].settings.dist.amount - 0.7).abs() < 1e-9);
+    }
+
+    /// `--mod` overrides mod machines only: an RKIT Standard machine
+    /// that plays stays the built-in kit, the mod machine plays the
+    /// file, and a machine that does not play never resolves (or
+    /// errors on) its missing kit.
+    #[test]
+    fn app_samples_mod_override_respects_standard() {
+        let mut source = rbs::Song::empty();
+        source.rkit = Some(rbs::Rkit {
+            tr808: rbs::KitRef::Standard,
+            tr909: rbs::KitRef::Mod {
+                name: "Kit Que Nao Existe".into(),
+            },
+        });
+        let mut song = orb_engine::load::convert(&source).unwrap();
+        song.tr808.params[0] = 1;
+        song.tr808.patterns[0].length = 16;
+        song.tr808.patterns[0].steps[0][0] = 1;
+        song.tr909.params[0] = 1;
+        song.tr909.patterns[0].length = 16;
+        song.tr909.patterns[0].steps[0][0] = 1;
+        let builtin = rbm::standard::builtin_samples();
+        let mut renderer = Renderer::new(ModOpts {
+            mod_file: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/Standard.rbm")),
+            ..ModOpts::default()
+        });
+        renderer.source = Some(Arc::new(source.clone()));
+        let samples = renderer
+            .samples("test", &song)
+            .unwrap()
+            .expect("drums play");
+        // the Standard 808 half is the built-in kit, untouched by
+        // the override file; the 909 half is the file (the standard
+        // mod itself here), treated by its own INFO name
+        assert_eq!(
+            samples.get(orb_engine::samples::FIRST_ID).audio(),
+            builtin.get(orb_engine::samples::FIRST_ID).audio()
+        );
+        assert_eq!(
+            samples.get(orb_engine::samples::FIRST_ID + 25).audio(),
+            builtin.get(orb_engine::samples::FIRST_ID + 25).audio()
+        );
+        // a stopped machine's missing kit never resolves: only the
+        // 808 plays, no override, the absent 909 kit is no error
+        song.tr909.params[0] = 0;
+        song.tr909.patterns[0].steps = [[0; 12]; 16];
+        let mut renderer = Renderer::new(ModOpts::default());
+        renderer.source = Some(Arc::new(source));
+        assert!(renderer.samples("test", &song).unwrap().is_some());
     }
 
     #[test]
