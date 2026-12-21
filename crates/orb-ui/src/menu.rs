@@ -2406,6 +2406,8 @@ impl App {
         let pack_over_mod = self.drum_pack_current.iter().any(|p| p.is_some());
         #[cfg(target_arch = "wasm32")]
         let pack_over_mod = pack_over_mod || self.drum_pack_pending.is_some();
+        #[cfg(not(target_arch = "wasm32"))]
+        let pack_over_mod = pack_over_mod || self.drum_kit_apply.is_some();
         if kit == self.doc.kit && name == self.doc.mod_name && !pack_over_mod {
             self.whole_mod_explicit = Some(self.doc_serial);
             return;
