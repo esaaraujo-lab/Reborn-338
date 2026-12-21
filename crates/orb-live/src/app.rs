@@ -2133,6 +2133,7 @@ impl eframe::App for LiveApp {
                     ui.set_width((content.width() - 24.0).max(120.0));
                     outcome = orb_ui::error_banner::draw_banner(ui, &message, queued);
                 });
+            orb_ui::error_banner::consume_banner_buttons(ui.ctx(), &outcome, "live");
             let close = orb_ui::error_banner::banner_click(ui.ctx(), &outcome, &message);
             if close {
                 self.errors.pop_front();

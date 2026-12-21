@@ -46,11 +46,15 @@ pub struct BannerOutcome {
 
 /// Desenha o banner dentro de `ui` (largura toda do espaço dado): título,
 /// causa (rola se longa), quantos esperam na fila e as ações
-/// Copiar/Fechar. FLUTUANTE e click-through (14/12): a área é
-/// não-interativa, então o clique atravessa para a skin embaixo — só
-/// Copiar/Fechar respondem, conferidos à mão em [`banner_click`].
+/// Copiar/Fechar. FLUTUANTE e click-through (14/12): fora dos botões
+/// o clique atravessa para a skin embaixo. Sobre Copiar/Fechar vai um
+/// overlay interativo do tamanho exato do botão
+/// ([`consume_banner_buttons`]), então o clique/drag neles é
+/// consumido e NÃO aciona o controle coberto (auditoria 20/12, B3) —
+/// a área do banner em si continua não-interativa, senão ela bloquearia
+/// o painel inteiro embaixo. A ação é conferida em [`banner_click`].
 pub fn draw_banner(ui: &mut Ui, message: &str, queued: usize) -> BannerOutcome {
-    // click-through: no widget inside senses a click (see the buttons below)
+    // click-through: nenhum widget aqui sente clique (ver overlay)
     ui.style_mut().interaction.selectable_labels = false;
     let mut out = BannerOutcome::default();
     let frame = Frame::new()
@@ -130,6 +134,25 @@ pub fn banner_click(ctx: &Context, outcome: &BannerOutcome, message: &str) -> bo
         }
     }
     false
+}
+
+/// Overlay interativo só sobre Copiar/Fechar (B3): um widget
+/// `click_and_drag` do tamanho exato de cada botão, em camada Middle,
+/// para o clique/drag no botão ser consumido e não acionar o controle
+/// da skin embaixo. Fora dos botões nada muda: o banner continua
+/// click-through. `salt` separa superfícies no mesmo contexto
+/// (standalone/plugin x Live PA).
+pub fn consume_banner_buttons(ctx: &Context, outcome: &BannerOutcome, salt: &str) {
+    for (name, rect) in [("copy", outcome.copy), ("close", outcome.close)] {
+        if let Some(rect) = rect {
+            egui::Area::new(Id::unique(("orb_banner_button", salt, name)))
+                .order(Order::Middle)
+                .fixed_pos(rect.min)
+                .show(ctx, |ui| {
+                    ui.allocate_exact_size(rect.size(), Sense::click_and_drag());
+                });
+        }
+    }
 }
 
 impl App {
@@ -279,6 +302,7 @@ impl App {
         if ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Copy))) {
             ctx.copy_text(message.clone());
         }
+        consume_banner_buttons(ctx, &outcome, "app");
         if banner_click(ctx, &outcome, &message) {
             self.dismiss_error();
         }
