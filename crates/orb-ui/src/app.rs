@@ -311,6 +311,10 @@ pub struct App {
     /// and with no dedicated racks.
     #[cfg(feature = "rack-modular")]
     pub(crate) rack_fx_bands: Vec<crate::rack_layout::FxBand>,
+    /// The owner whose dedicated FX rack window is open (Elton, 20/12/2026):
+    /// adding a rack opens it; the row menu's button reopens it.
+    #[cfg(feature = "rack-modular")]
+    pub(crate) dedicated_open: Option<crate::rack_layout::Owner>,
     /// Whether a song has settled yet; until then the "previous kit" of the startup sound's
     /// rule is none and the first song's mod plays (task-099).
     pub(crate) settled: bool,
@@ -703,6 +707,8 @@ impl App {
             dedicated_layout: Default::default(),
             #[cfg(feature = "rack-modular")]
             rack_fx_bands: Vec::new(),
+            #[cfg(feature = "rack-modular")]
+            dedicated_open: None,
             settled: false,
             errors: Default::default(),
             notified: Default::default(),
@@ -1068,6 +1074,12 @@ impl App {
     pub fn toggle_dedicated_fx(&mut self, owner: crate::rack_layout::Owner) {
         if !self.dedicated_fx.remove(&owner) {
             self.dedicated_fx.insert(owner);
+            // Adding a rack opens its window (Elton, 20/12/2026): in the
+            // classic skins there is no band, so the rack must not land
+            // invisible.
+            self.dedicated_open = Some(owner);
+        } else if self.dedicated_open == Some(owner) {
+            self.dedicated_open = None;
         }
         self.doc.modified = true;
         self.studio_start();
@@ -3604,6 +3616,8 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         self.midi_ui(&ctx);
         self.master_ui(&ctx);
+        #[cfg(feature = "rack-modular")]
+        self.dedicated_window_ui(&ctx);
         self.plugin_usage_ui(&ctx);
         self.routing_ui(&ctx);
         #[cfg(not(target_arch = "wasm32"))]

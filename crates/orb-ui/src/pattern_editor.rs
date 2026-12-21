@@ -20,8 +20,8 @@ use egui::{Color32, Context, CornerRadius, Rect, Sense, Stroke, Ui, pos2, vec2};
 
 use crate::app::App;
 use crate::editor_frame::{
-    self as frame, ARROW, CELL_H, CELL_W, GAP, HEAD_H, KEY_W, LABEL_SIZE, Number, Placing, Press,
-    SPLIT_H, cell_rect, dimmed, paint_columns,
+    self as frame, ARROW, CELL_H, GAP, HEAD_H, Number, Placing, Press, SPLIT_H, cell_rect, dimmed,
+    paint_columns,
 };
 pub use crate::editor_frame::{STEPS, step_pattern};
 use crate::palette::{AMBER, BG, INK, INK_DIM, SLATE_DARK, SLATE_LINE};
@@ -653,7 +653,7 @@ fn window_ui(ui: &mut Ui, e: &mut Editor, s: &Shown, acts: &mut Vec<Act>) -> boo
     let mut length_drag = false;
     let bank = s.pattern / 8;
     // ---- the top row ----
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         frame::compact(ui);
         if let Some(b) = frame::bank_buttons(ui, s.pattern, &mut e.hits.buttons) {
             acts.push(Act::Select(b * 8 + s.pattern % 8));
@@ -699,20 +699,21 @@ fn window_ui(ui: &mut Ui, e: &mut Editor, s: &Shown, acts: &mut Vec<Act>) -> boo
 
     let len = length(&s.bytes);
     // the step columns take the width the top row gives, up to the Transpose column
-    let content_w = ui.min_rect().width();
-    let grid_w = (content_w - KEY_W - GAP - ARROW.x).max(CELL_W * STEPS as f32);
+    let content_w = ui.available_width();
+    let key_w = frame::key_w(content_w);
+    let grid_w = (content_w - key_w - GAP - ARROW.x).max(16.0 * 12.0);
     let cw = grid_w / STEPS as f32;
-    let block_w = KEY_W + grid_w + GAP + ARROW.x;
+    let block_w = key_w + grid_w + GAP + ARROW.x;
     // ---- the step numbers ----
     let (head, _) = ui.allocate_exact_size(vec2(block_w, HEAD_H), Sense::hover());
-    frame::step_numbers(ui, head, head.left() + KEY_W, cw, len, s.playing);
+    frame::step_numbers(ui, head, head.left() + key_w, cw, len, s.playing);
 
     // ---- the piano roll ----
     let rows = PITCHES as usize;
     let (block, _) = ui.allocate_exact_size(vec2(block_w, CELL_H * rows as f32), Sense::hover());
-    let keys = Rect::from_min_size(block.min, vec2(KEY_W, block.height()));
+    let keys = Rect::from_min_size(block.min, vec2(key_w, block.height()));
     let grid = Rect::from_min_size(
-        pos2(block.left() + KEY_W, block.top()),
+        pos2(block.left() + key_w, block.top()),
         vec2(grid_w, block.height()),
     );
     e.hits.notes = Some(grid);
@@ -722,7 +723,7 @@ fn window_ui(ui: &mut Ui, e: &mut Editor, s: &Shown, acts: &mut Vec<Act>) -> boo
         let black = is_black(pitch);
         let key = Rect::from_min_size(
             pos2(keys.left(), keys.top() + r as f32 * CELL_H),
-            vec2(KEY_W, CELL_H),
+            vec2(key_w, CELL_H),
         );
         // every key the column's full width, so all the names end at one right edge (the
         // user's review, round 1)
@@ -732,7 +733,7 @@ fn window_ui(ui: &mut Ui, e: &mut Editor, s: &Shown, acts: &mut Vec<Act>) -> boo
             pos2(key.right() - 5.0, key.center().y),
             egui::Align2::RIGHT_CENTER,
             pitch_name(pitch),
-            egui::FontId::proportional(LABEL_SIZE),
+            egui::FontId::proportional(frame::label_size(key_w)),
             ink,
         );
         let row = Rect::from_min_size(
@@ -796,17 +797,17 @@ fn window_ui(ui: &mut Ui, e: &mut Editor, s: &Shown, acts: &mut Vec<Act>) -> boo
     let frows = Flag::ALL.len();
     let (block, _) = ui.allocate_exact_size(vec2(block_w, CELL_H * frows as f32), Sense::hover());
     let flags = Rect::from_min_size(
-        pos2(block.left() + KEY_W, block.top()),
+        pos2(block.left() + key_w, block.top()),
         vec2(grid_w, block.height()),
     );
     e.hits.flags = Some(flags);
     for (r, f) in Flag::ALL.into_iter().enumerate() {
         let y = block.top() + (r as f32 + 0.5) * CELL_H;
         painter.text(
-            pos2(block.left() + KEY_W - 6.0, y),
+            pos2(block.left() + key_w - 4.0, y),
             egui::Align2::RIGHT_CENTER,
             f.label(),
-            egui::FontId::proportional(LABEL_SIZE),
+            egui::FontId::proportional(frame::label_size(key_w)),
             INK_DIM,
         );
         let row = Rect::from_min_size(

@@ -144,6 +144,20 @@ impl App {
             self.command(Cmd::ToggleDedicatedFx(owner));
             ui.close();
         }
+        // The rack's own window button (Elton, 20/12/2026): the band is
+        // modern-only and below the fold on a phone, so the rack always
+        // opens from here too.
+        if has_rack {
+            let label = "Open dedicated FX rack";
+            let r = ui.button(label);
+            self.rack_menu_hits.insert(label.to_string(), r.rect);
+            if r.clicked()
+                && let Some(owner) = target.owner()
+            {
+                self.command(Cmd::OpenDedicatedFx(owner));
+                ui.close();
+            }
+        }
         // Collapse (Passo 3): the row's plate becomes its 24 px bar, or the bar
         // becomes the plate again. Modern only (the plan's §2.3): the classic
         // skins keep the fixed rack, so the item is disabled there.

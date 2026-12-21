@@ -234,3 +234,26 @@ fn the_master_window_fits_a_portrait_phone() {
         "master not centered: {r:?} in {size:?}"
     );
 }
+
+/// The pattern editors on a portrait phone (Elton's APK screenshot,
+/// 20/12/2026): the 303 editor opened wider than the screen, cut on both
+/// sides. At 360 and at the APK zoom's ~317 logical points every editor
+/// stays inside the screen.
+#[test]
+fn the_pattern_editors_fit_a_portrait_phone() {
+    for size in [Vec2::new(360.0, 640.0), Vec2::new(317.0, 705.0)] {
+        let inside = Rect::from_min_size(Pos2::ZERO, size).shrink(7.5);
+        let mut h = H::new(size);
+        h.app.open_pattern_editor(0);
+        h.settle();
+        let r = h.app.pattern_editor_window(0).unwrap();
+        assert!(inside.contains_rect(r), "303 editor {r:?} in {size:?}");
+        for m in [Machine::Tr808, Machine::Tr909] {
+            let mut h = H::new(size);
+            h.app.open_drum_editor(m);
+            h.settle();
+            let r = h.app.drum_editor_window(m).unwrap();
+            assert!(inside.contains_rect(r), "{m:?} editor {r:?} in {size:?}");
+        }
+    }
+}

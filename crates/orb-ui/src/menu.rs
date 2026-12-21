@@ -257,6 +257,9 @@ pub enum Cmd {
     /// `owner`'s dedicated FX rack — its own PCF/Delay/Dist/Comp before the Master.
     #[cfg(feature = "rack-modular")]
     ToggleDedicatedFx(crate::rack_layout::Owner),
+    /// Opens `owner`'s dedicated FX rack window (its button in the row menu).
+    #[cfg(feature = "rack-modular")]
+    OpenDedicatedFx(crate::rack_layout::Owner),
 }
 
 /// What Edit > Undo puts back: pattern `pattern` of row `row` held `bytes` before the command
@@ -3406,6 +3409,10 @@ impl App {
             #[cfg(feature = "rack-modular")]
             Cmd::ToggleDedicatedFx(owner) => {
                 self.toggle_dedicated_fx(owner);
+            }
+            #[cfg(feature = "rack-modular")]
+            Cmd::OpenDedicatedFx(owner) => {
+                self.open_dedicated_fx(owner);
             }
         }
     }

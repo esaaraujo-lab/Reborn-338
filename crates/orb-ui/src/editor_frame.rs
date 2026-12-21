@@ -23,7 +23,6 @@ pub(crate) const PLACE_FRAMES: u8 = 3;
 /// The least width of a step column (the columns widen to fill the window), a row's height,
 /// the row labels' column, in points. A cell is a target, so neither side goes under the
 /// 24-point floor (`crate::value_format::MIN_TARGET`).
-pub(crate) const CELL_W: f32 = MIN_TARGET;
 pub(crate) const CELL_H: f32 = MIN_TARGET;
 pub(crate) const KEY_W: f32 = 66.0;
 /// The size of the arrow buttons under and beside the grid (one size for all), and the gap
@@ -36,6 +35,15 @@ pub(crate) const HEAD_H: f32 = 16.0;
 pub(crate) const SPLIT_H: f32 = 9.0;
 /// The size of the row labels.
 pub(crate) const LABEL_SIZE: f32 = 15.5;
+/// The row labels' column at the width the window has: full on desktop, narrow
+/// on a portrait phone (APK zoom: ~317 logical points), where the grid must
+/// shrink instead of pushing the window off both edges (Elton, 20/12/2026).
+pub(crate) fn key_w(avail: f32) -> f32 {
+    if avail < 430.0 { 42.0 } else { KEY_W }
+}
+pub(crate) fn label_size(key_w: f32) -> f32 {
+    if key_w < KEY_W { 11.0 } else { LABEL_SIZE }
+}
 
 /// The step cell `(step, row)` of a grid at `rect` that holds `p`, `None` outside it.
 pub(crate) fn cell_at(rect: Rect, rows: usize, p: Pos2) -> Option<(usize, usize)> {
@@ -132,11 +140,28 @@ pub(crate) fn show_window(
         guess,
         keep,
     } = spec;
-    let size = p.window.map_or(guess, |r| r.size());
+    let screen = ctx.content_rect();
+    let max_size = vec2(
+        (screen.width() - 16.0).max(200.0),
+        (screen.height() - 16.0).max(200.0),
+    );
+    let size = p.window.map_or(guess, |r| r.size()).min(max_size);
+    // A saved place from a bigger screen (or a wider window) is clamped back
+    // inside: the editor never opens cut off on a portrait phone.
     let place = match saved {
         Some([x, y]) => pos2(x as f32, y as f32),
-        None => ctx.content_rect().center() - size / 2.0,
+        None => screen.center() - size / 2.0,
     };
+    let place = pos2(
+        place.x.clamp(
+            screen.left() + 8.0,
+            (screen.right() - size.x - 8.0).max(screen.left() + 8.0),
+        ),
+        place.y.clamp(
+            screen.top() + 8.0,
+            (screen.bottom() - size.y - 8.0).max(screen.top() + 8.0),
+        ),
+    );
     let mut open = true;
     let mut window = egui::Window::new(title)
         .id(id)
@@ -144,8 +169,9 @@ pub(crate) fn show_window(
         .collapsible(false)
         .resizable(false)
         .constrain(true)
-        .max_width((ctx.content_rect().width() - 16.0).max(200.0))
-        .max_height((ctx.content_rect().height() - 16.0).max(200.0));
+        .default_size(size)
+        .max_width(max_size.x)
+        .max_height(max_size.y);
     if p.place > 0 {
         p.place -= 1;
         // (`current_pos` sets the first frame's place only: a window moved by its title bar
@@ -167,7 +193,15 @@ pub(crate) fn show_window(
     });
     let layer = egui::LayerId::new(egui::Order::Middle, id);
     let pressed = press.is_some_and(|p| ctx.layer_id_at(p) == Some(layer));
-    let resp = window.show(ctx, add);
+    let resp = window.show(ctx, |ui| {
+        // Content never widens the window past the screen; what is taller
+        // than a short screen scrolls inside it.
+        ui.set_max_width((max_size.x - 16.0).max(184.0));
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, true])
+            .max_height((max_size.y - 48.0).max(120.0))
+            .show(ui, add);
+    });
     let down = ctx.input(|i| i.pointer.any_down());
     if let Some(r) = resp {
         if std::mem::take(&mut p.front) {
@@ -585,7 +619,7 @@ mod tests {
 
     #[test]
     fn every_editor_target_meets_the_floor() {
-        const { assert!(CELL_W >= MIN_TARGET && CELL_H >= MIN_TARGET) };
+        const { assert!(CELL_H >= MIN_TARGET) };
         const { assert!(ARROW.x >= MIN_TARGET && ARROW.y >= MIN_TARGET) };
         // the header's real rects, laid out as the editors lay them out: bank A selected,
         // pattern 1, shuffle on

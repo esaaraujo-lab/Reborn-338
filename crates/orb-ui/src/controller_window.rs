@@ -551,8 +551,8 @@ impl App {
             .constrain(true)
             .max_width((screen.width() - 16.0).max(200.0))
             .max_height((screen.height() - 16.0).max(200.0))
-            .default_width(580.0)
-            .default_height(760.0)
+            .default_width(580.0_f32.min((screen.width() - 16.0).max(200.0)))
+            .default_height(760.0_f32.min((screen.height() - 16.0).max(200.0)))
             .max_width((screen.width() - 40.0).max(300.0))
             .max_height((screen.height() - 40.0).max(200.0))
             .show(ctx, |ui| {

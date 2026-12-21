@@ -1,6 +1,6 @@
 {
- "versionCode": 32,
- "versionName": "2.0.27",
+ "versionCode": 33,
+ "versionName": "2.0.28",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Zoom com qualidade: ao soltar a pinca a placa refina ate o tamanho cheio (uma parte por vez, sem travar). Dois toques na placa de um modulo abrem o foco (o zoom do fundo nao rouba mais o gesto); dois toques no fundo alternam tela cheia/rack inteiro. / Sharp zoom: after a pinch the plate refines to full size (one part at a time, no freeze). Double-tap a module plate to open its focus (the background zoom no longer steals the gesture); double-tap the background toggles cover/whole rack."
+ "notes": "Editores de pattern cabem na tela em pe (sem corte nem deslocamento) e todas as janelas ficam contidas. Adicionar rack FX dedicado abre a janela FX da maquina (PCF/Delay/Dist/Comp, automacao DIST/COMP em Song+Record); o menu da maquina reabre pelo botao Open dedicated FX rack. / Pattern editors fit portrait screens (no clipping or offset) and every window stays contained. Adding a dedicated FX rack opens the machine's FX window; the row menu reopens it."
 }

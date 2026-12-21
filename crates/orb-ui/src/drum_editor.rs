@@ -21,8 +21,8 @@ use crate::app::App;
 use crate::behavior::{self, Mods};
 pub use crate::editor_frame::step_pattern;
 use crate::editor_frame::{
-    self as frame, ARROW, CELL_H, HEAD_H, KEY_W, LABEL_SIZE, Number, Placing, Press, SPLIT_H,
-    STEPS, cell_rect, dimmed, paint_columns,
+    self as frame, ARROW, CELL_H, HEAD_H, Number, Placing, Press, SPLIT_H, STEPS, cell_rect,
+    dimmed, paint_columns,
 };
 use crate::model::Panel;
 use crate::palette::{AMBER, BG, INK_DIM, SLATE_DARK};
@@ -578,7 +578,6 @@ impl DrumEditor {
 }
 
 /// The least width of a step column.
-const COL_W: f32 = 27.0;
 
 /// What the window shows of the song in a frame.
 struct Shown {
@@ -872,7 +871,7 @@ fn window_ui(ui: &mut Ui, e: &mut DrumEditor, s: &Shown, acts: &mut Vec<DrumAct>
     let mut length_drag = false;
     let bank = s.pattern / 8;
     // ---- the top row ----
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         frame::compact(ui);
         if let Some(b) = frame::bank_buttons(ui, s.pattern, &mut e.hits.buttons) {
             acts.push(DrumAct::Select(b * 8 + s.pattern % 8));
@@ -942,20 +941,21 @@ fn window_ui(ui: &mut Ui, e: &mut DrumEditor, s: &Shown, acts: &mut Vec<DrumAct>
 
     let len = s.bytes[1].clamp(1, STEPS as u8) as usize;
     // the step columns fill the width the top row gives
-    let content_w = ui.min_rect().width();
-    let grid_w = (content_w - KEY_W).max(COL_W * STEPS as f32);
+    let content_w = ui.available_width();
+    let key_w = frame::key_w(content_w);
+    let grid_w = (content_w - key_w).max(16.0 * 12.0);
     let cw = grid_w / STEPS as f32;
-    let block_w = KEY_W + grid_w;
+    let block_w = key_w + grid_w;
     // ---- the step numbers ----
     let (head, _) = ui.allocate_exact_size(vec2(block_w, HEAD_H), Sense::hover());
-    frame::step_numbers(ui, head, head.left() + KEY_W, cw, len, s.playing);
+    frame::step_numbers(ui, head, head.left() + key_w, cw, len, s.playing);
     e.hits.playing = s.playing;
     e.hits.dimmed = len < STEPS;
     e.hits.labels.clear();
 
     // ---- the drum rows ----
     let painter = ui.painter().clone();
-    let drums = rows_block(ui, e, s, block_w, grid_w, &s.labels, 1);
+    let drums = rows_block(ui, e, s, block_w, grid_w, key_w, &s.labels, 1);
     e.hits.drums = Some(drums);
     let id = egui::Id::unique((s.m.salt(), "drums"));
     match frame::grid_press(ui, id, drums, DRUMS, &mut e.drums_down) {
@@ -973,7 +973,7 @@ fn window_ui(ui: &mut Ui, e: &mut DrumEditor, s: &Shown, acts: &mut Vec<DrumAct>
     // ---- the divider, then the AC row ----
     let (split, _) = ui.allocate_exact_size(vec2(block_w, SPLIT_H), Sense::hover());
     frame::divider(&painter, split, drums.right());
-    let ac = rows_block(ui, e, s, block_w, grid_w, &["AC"], AC);
+    let ac = rows_block(ui, e, s, block_w, grid_w, key_w, &["AC"], AC);
     e.hits.ac = Some(ac);
     let id = egui::Id::unique((s.m.salt(), "ac"));
     match frame::grid_press(ui, id, ac, 1, &mut e.ac_down) {
@@ -1028,25 +1028,26 @@ fn rows_block(
     s: &Shown,
     block_w: f32,
     grid_w: f32,
+    key_w: f32,
     labels: &[&'static str],
     first: usize,
 ) -> Rect {
     let n = labels.len();
     let (block, _) = ui.allocate_exact_size(vec2(block_w, CELL_H * n as f32), Sense::hover());
     let grid = Rect::from_min_size(
-        pos2(block.left() + KEY_W, block.top()),
+        pos2(block.left() + key_w, block.top()),
         vec2(grid_w, block.height()),
     );
     let painter = ui.painter().clone();
     let len = s.bytes[1].clamp(1, STEPS as u8) as usize;
     for (r, &label) in labels.iter().enumerate() {
         let y = block.top() + r as f32 * CELL_H;
-        let lrect = Rect::from_min_size(pos2(block.left(), y), Vec2::new(KEY_W, CELL_H));
+        let lrect = Rect::from_min_size(pos2(block.left(), y), Vec2::new(key_w, CELL_H));
         painter.text(
             pos2(lrect.right() - 6.0, lrect.center().y),
             egui::Align2::RIGHT_CENTER,
             label,
-            egui::FontId::proportional(LABEL_SIZE),
+            egui::FontId::proportional(frame::label_size(key_w)),
             INK_DIM,
         );
         ui.interact(

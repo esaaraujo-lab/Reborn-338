@@ -421,7 +421,7 @@ impl App {
             .vscroll(true)
             // a small window: the info scrolls in a window that fits
             .max_size(ctx.content_rect().size() - egui::vec2(16.0, 16.0))
-            .default_width(INFO_W);
+            .default_width(INFO_W.min((ctx.content_rect().width() - 16.0).max(200.0)));
         let doc = &mut self.doc;
         window.show(ctx, |ui| {
             // the value column of the edits grid is what the window leaves after the label

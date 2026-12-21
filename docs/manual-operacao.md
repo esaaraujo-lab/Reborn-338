@@ -341,3 +341,19 @@ sem desinstalar e sem perder músicas nem ajustes.
 File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo.
 
 File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. Com alterações não salvas, abrir da coleção pergunta **Salvar / Descartar / Cancelar** como o File > Open — nunca um erro mandando salvar antes: Salvar grava e depois abre a faixa escolhida, Descartar abre direto, Cancelar fica na música atual. Em pé no celular a janela cabe na tela: busca em largura total, estilo logo abaixo, linhas com título e estilo/pasta, e o teclado virtual sobe sem cobrir a busca (a janela recentra acima dele). O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.
+
+## Editores e rack FX dedicado no celular
+
+Os editores de pattern (303-1, 303-2, 808 e 909) cabem na tela em pé:
+o cabeçalho quebra de linha, a grade encolhe e a janela nunca abre cortada
+nem deslocada, mesmo com posição salva de uma tela maior. Todas as
+janelas secundárias seguem a mesma regra: contidas na tela, conteúdo
+largo quebra ou rola dentro da janela.
+
+Adicionar um **rack FX dedicado** a uma máquina abre na hora a janela
+**FX** dela (PCF, Delay, Dist e Comp só daquela máquina, antes do
+Master), em qualquer skin — na clássica não há banda do rack no painel.
+Com o rack criado, o menu da máquina (toque longo/botão direito na
+fileira) ganha o botão **Open dedicated FX rack** para reabrir a janela.
+Os sliders da janela são os mesmos controles da banda/MIX: em modo Song
+com Record ligado, mover DIST e COMP grava a automação na música.

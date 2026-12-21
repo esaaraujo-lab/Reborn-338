@@ -70,6 +70,8 @@ pub mod preset_library;
 /// `rack-modular`, so a build without the flag behaves exactly as before.
 pub mod rack_layout;
 #[cfg(feature = "rack-modular")]
+pub mod dedicated_window;
+#[cfg(feature = "rack-modular")]
 pub mod rack_menu;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod radio;
