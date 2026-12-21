@@ -106,7 +106,15 @@ impl Host {
                 let kit = kit.and_then(|k| self.kits.get(&k).cloned());
                 let (p, mut a) =
                     Player::with_call_frames(self.tables.clone(), kit, call_frames as usize);
+                // Only the real worklet (wasm) is a realtime output with
+                // script timings: enabling the guard also applies the
+                // realtime ceiling (2x on Windows), and the native
+                // loopback test must stay bit-equal to the native player
+                // (engine-default ceiling) on every platform.
+                #[cfg(target_arch = "wasm32")]
                 a.enable_dw_adaptive_external();
+                #[cfg(not(target_arch = "wasm32"))]
+                let _ = &mut a;
                 self.player = Some((p, a));
             }
             ToWorklet::Kit { id, samples } => {

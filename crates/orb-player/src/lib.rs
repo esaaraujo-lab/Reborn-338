@@ -1323,6 +1323,7 @@ impl Audio {
     /// processor script times the quanta and feeds them back
     /// (`Audio::dw_observe_quantum`); `render_call` does not time
     /// itself.
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     pub(crate) fn enable_dw_adaptive_external(&mut self) {
         self.enable_dw_adaptive();
         self.dw_adaptive_external = true;
