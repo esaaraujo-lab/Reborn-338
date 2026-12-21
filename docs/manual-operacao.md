@@ -160,7 +160,17 @@ masterização, 1111 com vinil, 1176 com ambos. A 48kHz: 129/200/1244/1315.
 Saídas aux não passam pelo Master Rack/masterização: compensando pelo Mix,
 um tap de bateria soa adiantado pela parte do master; o Mix é exato.
 ### CLI `orb`
-render/info/to-json/from-json/mod, sem saída de áudio.
+render/info/to-json/from-json/mod, sem saída de áudio. O `orb render`
+compõe a mesma cadeia do app a partir dos chunks da música: kit de
+cada máquina (RKIT) tratado por voz, FX dedicado (RFXD) e a
+masterização salva (MBUS/MRCK/MSTR/VSTR/BCSH) — o arquivo soa como
+toca e como o export do app. `--raw` volta ao render cru do corpus
+(mod GLOB único, sem tratamento nem master). `--master-preset NOME`
+(hard-techno, techno, drum-and-bass, liquid-dnb etc.) declara um
+preset de partida da família só para aquele render, anunciado no
+terminal, sem alterar o arquivo da música. Limitação: kit que só
+existe no pack publicado (sem `.rbm` local) o CLI não baixa — precisa
+do `.rbm` no `--mod-dir` ou cai no Standard com `--standard-kit`.
 
 ## 5. Kits 707, 808 e 909
 Barra de kit da 707: **240 kits** no GitHub, 24 estilos afinados sample a sample

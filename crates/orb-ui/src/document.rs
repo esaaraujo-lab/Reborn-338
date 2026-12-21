@@ -27,6 +27,13 @@ use orb_engine::song::{Device, Song as EngineSong};
 use crate::link::{self, Link, ROW_DEVICES};
 use crate::model::Panel;
 
+/// Chunk-to-settings converters live in `orb_cli::render`, shared
+/// with `orb render` (the CLI renders the app chain from the chunks).
+pub use orb_cli::render::{
+    bitcrush_of, channel_strip_of, kit_names_of, machine_strips_of, master_bus_of, master_rack_of,
+    voice_strips_of,
+};
+
 /// A song that has been opened or made.
 pub struct Document {
     /// The song file as read (or an empty song for a new one and a 1.x import).
@@ -279,22 +286,6 @@ pub fn rkit_of(kit_names: &[String; 2]) -> Option<rbs::Rkit> {
     })
 }
 
-/// The kit names a song loads with: its `RKIT` chunk per machine when
-/// present, else its GLOB mod on both machines (an old song), else
-/// Standard. The song's own assignment always wins — nothing is
-/// inherited from the previously open song.
-pub fn kit_names_of(source: &rbs::Song) -> [String; 2] {
-    let name = |r: &rbs::KitRef| match r {
-        rbs::KitRef::Standard => STANDARD.to_string(),
-        rbs::KitRef::Mod { name } => name.clone(),
-        rbs::KitRef::User { dir } => dir.clone(),
-    };
-    match &source.rkit {
-        Some(rkit) => [name(&rkit.tr808), name(&rkit.tr909)],
-        None => [source.glob.mod_name.clone(), source.glob.mod_name.clone()],
-    }
-}
-
 /// The `RGEN` chunk of the GENERATE menu's settings: `None` when nothing is set, so a
 /// song without a GENERATE choice writes no new chunk.
 pub fn rgen_of(state: &crate::rgen::GenState) -> Option<rbs::Rgen> {
@@ -364,27 +355,6 @@ pub fn bcsh_of(settings: &orb_engine::bitcrush::BitcrushSettings) -> Option<rbs:
     })
 }
 
-/// The Master Rack's bitcrusher settings of a song's `BCSH` chunk: the
-/// defaults when the song has none.
-pub fn bitcrush_of(chunk: Option<&rbs::Bcsh>) -> orb_engine::bitcrush::BitcrushSettings {
-    use orb_engine::bitcrush::{BitcrushSettings, CrushMode};
-    let Some(c) = chunk else {
-        return BitcrushSettings::default();
-    };
-    BitcrushSettings {
-        enabled: c.enabled,
-        mode: match c.mode {
-            1 => CrushMode::HighCrush,
-            2 => CrushMode::SineCrush,
-            _ => CrushMode::Bitcrush,
-        },
-        rate: c.rate,
-        bits: c.bits,
-        mix: c.mix,
-        level_db: c.level_db,
-    }
-}
-
 /// The `MRCK` chunk of the Master Rack front layer's settings: `None`
 /// when the rack is off with its defaults, so a song without a rack
 /// writes no new chunk and stays byte-identical.
@@ -395,20 +365,6 @@ pub fn mrck_of(settings: &orb_engine::master_rack::MasterRackSettings) -> Option
     Some(rbs::Mrck {
         json: serde_json::to_string(settings).unwrap_or_default(),
     })
-}
-
-/// The Master Rack front layer's settings of a song's `MRCK` chunk:
-/// the defaults (rack off) when the song has none or its body does
-/// not parse; fields a newer writer added are ignored, missing ones
-/// default.
-pub fn master_rack_of(chunk: Option<&rbs::Mrck>) -> orb_engine::master_rack::MasterRackSettings {
-    let Some(c) = chunk else {
-        return orb_engine::master_rack::MasterRackSettings::default();
-    };
-    let mut s: orb_engine::master_rack::MasterRackSettings =
-        serde_json::from_str(&c.json).unwrap_or_default();
-    s.sanitize();
-    s
 }
 
 /// The `MBUS` chunk of the mastering suite's master bus settings: `None`
@@ -466,76 +422,6 @@ pub fn mbus_of(
     })
 }
 
-/// The mastering suite's master bus settings of a song's `MBUS` chunk: the
-/// defaults when the song has none.
-pub fn master_bus_of(chunk: Option<&rbs::Mbus>) -> orb_engine::mastering::MasterBusSettings {
-    use orb_engine::mastering::{LimTarget, MasterBusSettings, MasterPreset};
-    let Some(c) = chunk else {
-        return MasterBusSettings::default();
-    };
-    MasterBusSettings {
-        enabled: c.enabled,
-        preset: match c.preset {
-            1 => MasterPreset::HardTechno,
-            2 => MasterPreset::Techno,
-            3 => MasterPreset::DrumAndBass,
-            4 => MasterPreset::House,
-            5 => MasterPreset::Acid,
-            6 => MasterPreset::Hardstyle,
-            7 => MasterPreset::Trance,
-            8 => MasterPreset::Psytrance,
-            9 => MasterPreset::Electro,
-            10 => MasterPreset::Dubstep,
-            11 => MasterPreset::MinimalDeep,
-            12 => MasterPreset::MelodicTechno,
-            13 => MasterPreset::LiquidDnb,
-            14 => MasterPreset::Neurofunk,
-            _ => MasterPreset::None,
-        },
-        eq_bypass: c.eq_bypass,
-        glue_bypass: c.glue_bypass,
-        mb_bypass: c.mb_bypass,
-        sat_bypass: c.sat_bypass,
-        clip_bypass: c.clip_bypass,
-        img_bypass: c.img_bypass,
-        lim_target: match c.lim_target {
-            1 => LimTarget::Streaming,
-            _ => LimTarget::Club,
-        },
-        lim_true_peak: c.lim_true_peak,
-        lim_bypass: c.lim_bypass,
-        eq_hpf_hz: c.eq_hpf_hz,
-        eq_peak_freq_hz: c.eq_peak_freq_hz,
-        eq_peak_gain_db: c.eq_peak_gain_db,
-        eq_peak2_freq_hz: c.eq_peak2_freq_hz,
-        eq_peak2_gain_db: c.eq_peak2_gain_db,
-        eq_shelf_freq_hz: c.eq_shelf_freq_hz,
-        eq_shelf_gain_db: c.eq_shelf_gain_db,
-        glue_threshold_db: c.glue_threshold_db,
-        glue_ratio: c.glue_ratio,
-        glue_attack_ms: c.glue_attack_ms,
-        glue_release_ms: c.glue_release_ms,
-        glue_makeup_db: c.glue_makeup_db,
-        mb_xover_low_hz: c.mb_xover_low_hz,
-        mb_xover_high_hz: c.mb_xover_high_hz,
-        mb_threshold_db: c.mb_threshold_db,
-        mb_ratio: c.mb_ratio,
-        mb_gain_db: c.mb_gain_db,
-        mb_attack_ms: c.mb_attack_ms,
-        mb_release_ms: c.mb_release_ms,
-        sat_drive_db: c.sat_drive_db,
-        sat_mix: c.sat_mix,
-        clip_drive_db: c.clip_drive_db,
-        clip_knee_db: c.clip_knee_db,
-        img_mono_hz: c.img_mono_hz,
-        img_width: c.img_width,
-        lim_ceiling_club_db: c.lim_ceiling_club_db,
-        lim_ceiling_stream_db: c.lim_ceiling_stream_db,
-        lim_release_ms: c.lim_release_ms,
-        lim_input_db: c.lim_input_db,
-    }
-}
-
 /// One channel strip's settings as an `MSTR`/`VSTR` strip chunk.
 pub fn strip_of(settings: &orb_engine::mastering::ChannelStripSettings) -> rbs::StripChunk {
     rbs::StripChunk {
@@ -559,29 +445,6 @@ pub fn strip_of(settings: &orb_engine::mastering::ChannelStripSettings) -> rbs::
     }
 }
 
-/// One channel strip's settings of an `MSTR`/`VSTR` strip chunk.
-pub fn channel_strip_of(chunk: &rbs::StripChunk) -> orb_engine::mastering::ChannelStripSettings {
-    orb_engine::mastering::ChannelStripSettings {
-        enabled: chunk.enabled,
-        eq_bypass: chunk.eq_bypass,
-        comp_bypass: chunk.comp_bypass,
-        sat_bypass: chunk.sat_bypass,
-        eq_hpf_hz: chunk.eq_hpf_hz,
-        eq_peak1_freq_hz: chunk.eq_peak1_freq_hz,
-        eq_peak1_gain_db: chunk.eq_peak1_gain_db,
-        eq_peak2_freq_hz: chunk.eq_peak2_freq_hz,
-        eq_peak2_gain_db: chunk.eq_peak2_gain_db,
-        eq_shelf_gain_db: chunk.eq_shelf_gain_db,
-        eq_lpf_hz: chunk.eq_lpf_hz,
-        comp_threshold_db: chunk.comp_threshold_db,
-        comp_ratio: chunk.comp_ratio,
-        comp_attack_ms: chunk.comp_attack_ms,
-        comp_release_ms: chunk.comp_release_ms,
-        sat_drive_db: chunk.sat_drive_db,
-        sat_mix: chunk.sat_mix,
-    }
-}
-
 /// The `MSTR` chunk of the mastering suite's machine strips' settings:
 /// `None` when every strip is off with its defaults, so a song without
 /// machine strips writes no new chunk and stays byte-identical.
@@ -594,17 +457,6 @@ pub fn mstr_of(settings: &orb_engine::mastering::MachineStripSettings) -> Option
     })
 }
 
-/// The mastering suite's machine strips' settings of a song's `MSTR`
-/// chunk: the defaults when the song has none.
-pub fn machine_strips_of(chunk: Option<&rbs::Mstr>) -> orb_engine::mastering::MachineStripSettings {
-    let Some(c) = chunk else {
-        return orb_engine::mastering::MachineStripSettings::default();
-    };
-    orb_engine::mastering::MachineStripSettings {
-        strips: c.strips.clone().map(|s| channel_strip_of(&s)),
-    }
-}
-
 /// The `VSTR` chunk of the mastering suite's voice strips' settings:
 /// `None` when every strip is off with its defaults, so a song without
 /// voice strips writes no new chunk and stays byte-identical.
@@ -615,17 +467,6 @@ pub fn vstr_of(settings: &orb_engine::mastering::VoiceStripSettings) -> Option<r
     Some(rbs::Vstr {
         strips: std::array::from_fn(|i| strip_of(&settings.strips[i])),
     })
-}
-
-/// The mastering suite's voice strips' settings of a song's `VSTR` chunk:
-/// the defaults when the song has none.
-pub fn voice_strips_of(chunk: Option<&rbs::Vstr>) -> orb_engine::mastering::VoiceStripSettings {
-    let Some(c) = chunk else {
-        return orb_engine::mastering::VoiceStripSettings::default();
-    };
-    orb_engine::mastering::VoiceStripSettings {
-        strips: c.strips.clone().map(|s| channel_strip_of(&s)),
-    }
 }
 
 /// A composed song as a standard `.rbs`: every fork chunk stripped (RKIT, RACK,
