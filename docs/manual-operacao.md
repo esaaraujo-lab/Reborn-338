@@ -101,7 +101,7 @@ Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
 MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
 **Auto-update desktop (pacote completo, 18/12/2026):** ao abrir, a cada
 6 h de sessão e 30 min depois de uma checagem que falhou na rede, confere
-`update.json` na raiz do repo (jsDelivr, raw de reserva, com retry);
+`update.json` na raiz do repo (raw do GitHub primeiro — índice de branch não pode vir do cache de até 12 h do jsDelivr —, jsDelivr de reserva, com retry);
 havendo versão mais nova que a do build (`AAAA.MMDD.HHMM`), mostra o aviso
 centrado "Atualização disponível" (PT/EN pelo idioma do aparelho).
 "Depois" cala aquela versão na sessão (uma ainda mais nova avisa de novo).
@@ -141,7 +141,7 @@ instância master, dispositivos), sem duplicar o painel. Sem modo DJ. No celular
 foco numa instância, troca A/B grande, pinch/drag, double-tap foca instrumento.
 Web `/live/` toca as duas, sem MIDI. No painel MIDI, abaixo do scanner de
 dispositivos conectados, a **Biblioteca de controladoras** lista todos os
-mapas do índice no GitHub (206; jsDelivr primeiro, raw de reserva, retry e
+mapas do índice no GitHub (206; raw primeiro por ser índice de branch, jsDelivr de reserva, retry e
 cache em disco para offline) com busca por nome/fabricante/modelo e, em cada
 linha, nome, nº de controles, confiança (verificado/comunidade/não
 verificado), licença e crédito — a mesma lista e o mesmo carregamento da
@@ -293,8 +293,11 @@ as portas reais no Windows, portas com o mesmo nome abrem todas (rótulo ` (2)`,
 e sem porta o app aguarda a conexão. Porta virtual só existe no Mac/Linux;
 clock master no Windows usa uma saída real escolhida.
 
-Downloads da coleção (música, mod, kit, preset) vão pelo CDN
-jsDelivr primeiro, com o raw do GitHub de reserva, duas tentativas em cada
+Downloads da coleção (música, mod, kit, preset) de commit fixo vão pelo
+CDN jsDelivr primeiro, com o raw do GitHub de reserva; índices e arquivos de
+branch (`main`: kits, presets, drum-kits, update) vão pelo raw primeiro, com
+o jsDelivr de reserva — o CDN guarda branch por até 12 h e um índice velho
+escondia kit recém-publicado (correção 21/12/2026). Duas tentativas em cada
 com pausa curta quando a rede falha no meio ("network error"): um mod grande
 como o INFERNALIZER.rbm (5,4 MB) não se perde por uma falha transitória, e o
 erro só aparece depois de todas as tentativas. Os bytes sempre conferem com
@@ -432,7 +435,7 @@ filtro de estilo: conteúdo largo quebra de linha, nunca empurra a
 janela para fora cortando nomes.
 **Auto-update:** ao abrir, a cada 6 h de sessão e 30 min depois de
 uma checagem que falhou na rede, o APK confere `android/update.json`
-(jsDelivr, raw de reserva); havendo versão nova, mostra
+(raw primeiro, jsDelivr de reserva); havendo versão nova, mostra
 "Atualização disponível" e o botão abre o APK mais novo
 (release `apk-latest`) para o instalador do sistema confirmar por
 cima. Baixar o APK dentro do app e entregar o arquivo ao instalador
