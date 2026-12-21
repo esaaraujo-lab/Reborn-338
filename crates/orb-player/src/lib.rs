@@ -843,11 +843,18 @@ pub struct Audio {
     dw303: bool,
     /// Adaptive DW CPU guard state (see `AdaptiveDw`).
     dw_adaptive: AdaptiveDw,
-    /// The guard measures only a realtime output (`Output` enables it):
-    /// an offline render (plugin bounce, radio, tests) runs as fast as
-    /// it can, so its render time says nothing about the CPU budget.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    /// The guard measures only a realtime output (`Output` enables it,
+    /// and the web worklet's `Host`): an offline render (plugin bounce,
+    /// radio, tests) runs as fast as it can, so its render time says
+    /// nothing about the CPU budget.
     dw_adaptive_on: bool,
+    /// The measurements come from outside (`Audio::dw_observe_quantum`,
+    /// the web worklet's script), so `render_call` must not also time
+    /// itself: one guard, one clock. (Natively the worklet host is
+    /// tested in a loopback, where self-timing would step DW down
+    /// under test-machine load and break bit-equality with the
+    /// native player; on wasm `render_call` has no clock anyway.)
+    dw_adaptive_external: bool,
     /// The frames of `buf` already handed out.
     pos: usize,
     frames: u64,
@@ -943,6 +950,7 @@ impl Player {
             dw303: true,
             dw_adaptive: AdaptiveDw::default(),
             dw_adaptive_on: false,
+            dw_adaptive_external: false,
             pos: call_frames,
             frames: 0,
             generation: 0,
@@ -1121,14 +1129,24 @@ impl Player {
 /// budget; sustained overload steps DW down from the platform ceiling
 /// (macOS/Linux 4x -> 2x -> 1x, Windows/Android/web 2x -> 1x) to the
 /// ReBirth fallback, so the app never freezes or crackles because of
-/// the circuit engine. Play retries one step up.
-/// Only a realtime `Output` enables the measurement
+/// the circuit engine. Play retries one step up; nothing steps back
+/// up while playing, so the level cannot oscillate.
+/// Only a realtime output enables the measurement
 /// (`Audio::enable_dw_adaptive`): offline renders keep full quality.
+/// The web worklet has no clock of its own (its wasm imports
+/// nothing), so the processor script measures each quantum and
+/// feeds the previous one in (`AdaptiveDw::observe_quantum`).
 #[derive(Default)]
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 struct AdaptiveDw {
     level: u8,
     over: u32,
+    /// Web load window: render microseconds and frames accumulated
+    /// until they cover an engine call (`observe_quantum`).
+    window_us: u64,
+    window_frames: u32,
+    /// Frames until another web starvation step may fire (the 1 s
+    /// cooldown of `starved`, counted in frames: wasm has no clock).
+    starve_cooldown_frames: u32,
     /// Last starvation step-down (cooldown between gap events; the
     /// starvation caller is Android-only).
     #[cfg_attr(not(any(target_os = "android", test)), allow(dead_code))]
@@ -1139,7 +1157,6 @@ struct AdaptiveDw {
 /// Windows (its dist rack builds at opt-level 0, so 4x plus the rack
 /// overran Elton's callback), 4x on macOS/Linux. This is player-only:
 /// plugin bounce/export keep the engine's 4x desktop default.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn dw_ceiling() -> usize {
     dw_ceiling_for(
         cfg!(target_os = "windows"),
@@ -1148,7 +1165,6 @@ fn dw_ceiling() -> usize {
     )
 }
 
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn dw_ceiling_for(windows: bool, android: bool, wasm: bool) -> usize {
     if windows || android || wasm { 2 } else { 4 }
 }
@@ -1158,7 +1174,6 @@ fn dw_ceiling_for(windows: bool, android: bool, wasm: bool) -> usize {
 /// Audio paths keep the engine default (4x desktop, 2x Android/web), so
 /// a Windows bounce does not drop to the realtime 2x ceiling on load or
 /// on a DW toggle.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn dw_applied_ceiling(adaptive_on: bool, windows: bool, android: bool, wasm: bool) -> usize {
     if adaptive_on {
         dw_ceiling_for(windows, android, wasm)
@@ -1172,7 +1187,6 @@ fn dw_applied_ceiling(adaptive_on: bool, windows: bool, android: bool, wasm: boo
 impl AdaptiveDw {
     /// The last level: the ReBirth fallback (4x/2x/1x/off is levels
     /// 0..3; a 2x ceiling is 0..2).
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     fn max_level() -> u8 {
         if dw_ceiling() >= 4 { 3 } else { 2 }
     }
@@ -1184,7 +1198,6 @@ impl AdaptiveDw {
     /// calls alternate as the CPU governor throttles, and the old
     /// reset-on-light rule never reached the threshold, so DW stayed at
     /// 2x and crackled until unchecked.
-    #[cfg(any(not(target_arch = "wasm32"), test))]
     fn observe(&mut self, load: f64, call_frames: usize) -> Option<u8> {
         if self.level >= Self::max_level() {
             self.over = 0;
@@ -1235,19 +1248,84 @@ impl AdaptiveDw {
         self.level += 1;
         Some(self.level)
     }
+
+    /// One web render quantum's measurements, taken by the processor
+    /// script around the previous `process()` call: how long it took
+    /// (`render_us`) and how long after the one before it started
+    /// (`period_us`), for a quantum of `frames` at `rate` Hz.
+    /// `u32::MAX` is unknown (the first quantum, a restarted node).
+    /// Returns the new level when a step down is due, as `observe`.
+    ///
+    /// A quantum alone is too short to judge (128 frames, and the
+    /// engine renders a whole call only every eighth one), so the
+    /// render time accumulates until the window covers an engine
+    /// call, then feeds `observe` the window's load. A period far
+    /// beyond the quantum's span is starvation the render time
+    /// cannot see (the thread was not scheduled), as in `starved`:
+    /// one step at once, then a 1 s cooldown counted in frames.
+    fn observe_quantum(
+        &mut self,
+        render_us: u32,
+        period_us: u32,
+        frames: usize,
+        rate: u32,
+    ) -> Option<u8> {
+        if frames == 0 || rate == 0 {
+            return None;
+        }
+        self.starve_cooldown_frames = self
+            .starve_cooldown_frames
+            .saturating_sub(frames.min(u32::MAX as usize) as u32);
+        let expected_us = frames as u64 * 1_000_000 / rate as u64;
+        if period_us != u32::MAX
+            && period_us as u64 > 2 * expected_us + 50_000
+            && self.starve_cooldown_frames == 0
+            && self.level < Self::max_level()
+        {
+            self.starve_cooldown_frames = rate;
+            self.window_us = 0;
+            self.window_frames = 0;
+            self.over = 0;
+            self.level += 1;
+            return Some(self.level);
+        }
+        if render_us == u32::MAX {
+            return None;
+        }
+        self.window_us += render_us as u64;
+        self.window_frames += frames.min(u32::MAX as usize) as u32;
+        if self.window_frames < CALL_FRAMES as u32 {
+            return None;
+        }
+        let budget_us = self.window_frames as f64 * 1_000_000.0 / rate as f64;
+        let load = self.window_us as f64 / budget_us;
+        let window = self.window_frames as usize;
+        self.window_us = 0;
+        self.window_frames = 0;
+        self.observe(load, window)
+    }
 }
 
 impl Audio {
     /// This audio feeds a realtime output: the adaptive DW guard may
     /// measure render load and step the oversampling down (see
     /// `AdaptiveDw`). Offline renders never enable it.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub(crate) fn enable_dw_adaptive(&mut self) {
         self.dw_adaptive_on = true;
+        self.dw_adaptive_external = false;
         // Apply the realtime ceiling now: a Windows engine is born at
         // the 4x desktop default and must not play its first song there
         // while waiting for a load/toggle to apply the level.
         self.apply_dw_level();
+    }
+
+    /// [`Audio::enable_dw_adaptive`] for the web worklet: the
+    /// processor script times the quanta and feeds them back
+    /// (`Audio::dw_observe_quantum`); `render_call` does not time
+    /// itself.
+    pub(crate) fn enable_dw_adaptive_external(&mut self) {
+        self.enable_dw_adaptive();
+        self.dw_adaptive_external = true;
     }
 
     /// Apply the adaptive DW level to current + pending engines.
@@ -1285,6 +1363,31 @@ impl Audio {
         expected: std::time::Duration,
     ) {
         if self.dw303 && self.dw_adaptive.starved(gap, expected).is_some() {
+            self.apply_dw_level();
+        }
+    }
+
+    /// The web worklet's measurement of its previous quantum (see
+    /// `AdaptiveDw::observe_quantum`), fed before the next one
+    /// renders, so a step down lands between quanta, never inside
+    /// one. Only a realtime output that enabled the guard and has
+    /// DW selected steps down; the 2x web ceiling stands while the
+    /// load fits, so an unstarved webapp sounds exactly as before.
+    pub(crate) fn dw_observe_quantum(
+        &mut self,
+        render_us: u32,
+        period_us: u32,
+        frames: usize,
+        rate: u32,
+    ) {
+        if self.dw_adaptive_on
+            && self.dw_adaptive_external
+            && self.dw303
+            && self
+                .dw_adaptive
+                .observe_quantum(render_us, period_us, frames, rate)
+                .is_some()
+        {
             self.apply_dw_level();
         }
     }
@@ -1400,7 +1503,8 @@ impl Audio {
     /// [`Audio::render_i16`] or [`Audio::render_f32`], which would hand the call out again.
     pub fn render_call(&mut self) -> &[i16] {
         #[cfg(not(target_arch = "wasm32"))]
-        let t0 = (self.dw_adaptive_on && self.dw303).then(std::time::Instant::now);
+        let t0 = (self.dw_adaptive_on && !self.dw_adaptive_external && self.dw303)
+            .then(std::time::Instant::now);
         // a faulting call writes nothing (`Engine::fault`): silence rather than the last call
         self.buf.fill(0);
         let faults = self.faults();
@@ -2113,5 +2217,44 @@ mod tests {
         // a frozen background callback steps down at once, then cools down
         assert_eq!(a.starved(Duration::from_millis(400), expected), Some(1));
         assert_eq!(a.starved(Duration::from_millis(400), expected), None);
+    }
+
+    #[test]
+    fn web_quanta_step_dw_down_only_on_sustained_overload() {
+        // 128 frames at 44.1 kHz budget ~2902 us; the window judges
+        // every 1024 frames (8 quanta), as one engine call.
+        let quantum = |a: &mut super::AdaptiveDw, render_us: u32, period_us: u32| {
+            a.observe_quantum(render_us, period_us, 128, 44_100)
+        };
+        let mut a = super::AdaptiveDw::default();
+        // unknown first quantum and light load never step down
+        assert_eq!(quantum(&mut a, u32::MAX, u32::MAX), None);
+        for _ in 0..800 {
+            assert_eq!(quantum(&mut a, 900, 2_902), None);
+        }
+        // sustained overload (4000 us against a 2902 us budget)
+        // steps down, then again, to the ReBirth floor, then stops
+        let mut steps = Vec::new();
+        for _ in 0..800 {
+            if let Some(level) = quantum(&mut a, 4_000, 2_902) {
+                steps.push(level);
+            }
+        }
+        assert_eq!(steps.first(), Some(&1));
+        assert_eq!(steps.last(), Some(&super::AdaptiveDw::max_level()));
+        assert_eq!(steps.len(), super::AdaptiveDw::max_level() as usize);
+        // a starved period steps down at once, then cools down for
+        // ~1 s of frames before the next starvation step
+        let mut b = super::AdaptiveDw::default();
+        assert_eq!(quantum(&mut b, 900, 400_000), Some(1));
+        assert_eq!(quantum(&mut b, 900, 400_000), None);
+        for _ in 0..400 {
+            assert_eq!(quantum(&mut b, 900, 2_902), None);
+        }
+        assert_eq!(quantum(&mut b, 900, 400_000), Some(2));
+        // degenerate inputs never step down
+        let mut c = super::AdaptiveDw::default();
+        assert_eq!(c.observe_quantum(4_000, 400_000, 0, 44_100), None);
+        assert_eq!(c.observe_quantum(4_000, 400_000, 128, 0), None);
     }
 }

@@ -144,9 +144,10 @@ pub fn oversampling_for(host_rate: f64) -> Option<RateRatio> {
     // Android and web (Elton 16/12 APK travando; 17/12 webapp com
     // travadinhas): 4x circuit on both 303s starves the phone CPU /
     // the AudioWorklet thread; 2x keeps the circuit model at half the
-    // cost. Desktop/plugin keep full 4x quality. Android also adapts
-    // down live under load (`AdaptiveDw` in orb-player); the worklet
-    // has no clock to measure load with, so the web stays at 2x.
+    // cost. Desktop/plugin keep full 4x quality. Android and the web
+    // also adapt down live under load (`AdaptiveDw` in orb-player):
+    // the worklet's wasm imports no clock, so the processor script
+    // times each quantum and feeds the guard 2x -> 1x -> ReBirth.
     #[cfg(any(target_os = "android", target_arch = "wasm32"))]
     if host_rate >= 44_100.0 {
         return Some(RateRatio::Over(2));
@@ -304,7 +305,7 @@ impl Voice {
         self.prepare_ratio(host_sample_rate, None, true)
     }
 
-    /// Change oversampling live (adaptive CPU on Android): circuit state is
+    /// Change oversampling live (adaptive CPU guard): circuit state is
     /// kept, only coefficients/decimators re-derive, so no reset click.
     pub fn set_oversampling(&mut self, host_sample_rate: f64, factor: usize) -> bool {
         matches!(factor, 1 | 2 | 4)
