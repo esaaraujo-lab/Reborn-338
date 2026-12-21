@@ -371,7 +371,9 @@ pub fn bitcrush_of(chunk: Option<&rbs::Bcsh>) -> orb_engine::bitcrush::BitcrushS
     let Some(c) = chunk else {
         return BitcrushSettings::default();
     };
-    BitcrushSettings {
+    // fronteira: chunk adulterado (NaN/extremo) nunca chega ao DSP
+    // cru (auditoria 20/12, C-05)
+    let mut s = BitcrushSettings {
         enabled: c.enabled,
         mode: match c.mode {
             1 => CrushMode::HighCrush,
@@ -382,7 +384,9 @@ pub fn bitcrush_of(chunk: Option<&rbs::Bcsh>) -> orb_engine::bitcrush::BitcrushS
         bits: c.bits,
         mix: c.mix,
         level_db: c.level_db,
-    }
+    };
+    s.sanitize();
+    s
 }
 
 /// The `MRCK` chunk of the Master Rack front layer's settings: `None`
@@ -473,7 +477,7 @@ pub fn master_bus_of(chunk: Option<&rbs::Mbus>) -> orb_engine::mastering::Master
     let Some(c) = chunk else {
         return MasterBusSettings::default();
     };
-    MasterBusSettings {
+    let mut s = MasterBusSettings {
         enabled: c.enabled,
         preset: match c.preset {
             1 => MasterPreset::HardTechno,
@@ -533,7 +537,9 @@ pub fn master_bus_of(chunk: Option<&rbs::Mbus>) -> orb_engine::mastering::Master
         lim_ceiling_stream_db: c.lim_ceiling_stream_db,
         lim_release_ms: c.lim_release_ms,
         lim_input_db: c.lim_input_db,
-    }
+    };
+    s.sanitize();
+    s
 }
 
 /// One channel strip's settings as an `MSTR`/`VSTR` strip chunk.
@@ -561,7 +567,7 @@ pub fn strip_of(settings: &orb_engine::mastering::ChannelStripSettings) -> rbs::
 
 /// One channel strip's settings of an `MSTR`/`VSTR` strip chunk.
 pub fn channel_strip_of(chunk: &rbs::StripChunk) -> orb_engine::mastering::ChannelStripSettings {
-    orb_engine::mastering::ChannelStripSettings {
+    let mut s = orb_engine::mastering::ChannelStripSettings {
         enabled: chunk.enabled,
         eq_bypass: chunk.eq_bypass,
         comp_bypass: chunk.comp_bypass,
@@ -579,7 +585,9 @@ pub fn channel_strip_of(chunk: &rbs::StripChunk) -> orb_engine::mastering::Chann
         comp_release_ms: chunk.comp_release_ms,
         sat_drive_db: chunk.sat_drive_db,
         sat_mix: chunk.sat_mix,
-    }
+    };
+    s.sanitize();
+    s
 }
 
 /// The `MSTR` chunk of the mastering suite's machine strips' settings:
@@ -962,6 +970,69 @@ mod tests {
         assert!(!slot.is_for(serial + 1, doc.path.as_deref()));
         // a Save As to another name does not use this slot's target
         assert_eq!(slot.target_for(serial, Path::new("/Songs/Other.rbs")), None);
+    }
+
+    /// C-05: MBUS/BCSH/MSTR/VSTR adulterados (NaN, extremo) entram
+    /// sanitizados — clamp na fronteira, nunca valor cru no DSP.
+    /// Sem chunk, os defaults (corpus sem chunk byte-idêntico).
+    #[test]
+    fn chunks_adulterados_entram_sanitizados() {
+        let mb = orb_engine::mastering::MasterBusSettings {
+            enabled: true,
+            ..Default::default()
+        };
+        let mut chunk = mbus_of(&mb, "").unwrap();
+        chunk.lim_ceiling_club_db = f32::NAN;
+        chunk.lim_input_db = 1e30;
+        chunk.glue_ratio = f32::INFINITY;
+        let got = master_bus_of(Some(&chunk));
+        assert_eq!(got.lim_ceiling_club_db, -12.0, "NaN cai no piso");
+        assert_eq!(got.lim_input_db, 24.0, "extremo clampa no teto");
+        assert_eq!(got.glue_ratio, 20.0);
+        assert_eq!(
+            master_bus_of(None),
+            orb_engine::mastering::MasterBusSettings::default()
+        );
+
+        let bc = orb_engine::bitcrush::BitcrushSettings {
+            enabled: true,
+            ..Default::default()
+        };
+        let mut chunk = bcsh_of(&bc).unwrap();
+        chunk.rate = f32::NAN;
+        chunk.mix = 99.0;
+        let got = bitcrush_of(Some(&chunk));
+        assert!(got.rate.is_finite());
+        assert_eq!(got.mix, 1.0);
+        assert_eq!(
+            bitcrush_of(None),
+            orb_engine::bitcrush::BitcrushSettings::default()
+        );
+
+        let mut strip = strip_of(&orb_engine::mastering::ChannelStripSettings::default());
+        strip.comp_ratio = f32::NAN;
+        strip.sat_mix = 99.0;
+        let got = channel_strip_of(&strip);
+        assert_eq!(got.comp_ratio, 1.0);
+        assert_eq!(got.sat_mix, 1.0);
+        // MSTR/VSTR passam pelo mesmo channel_strip_of
+        let mstr = rbs::Mstr {
+            strips: std::array::from_fn(|_| strip.clone()),
+        };
+        assert!(
+            machine_strips_of(Some(&mstr))
+                .strips
+                .iter()
+                .all(|s| s.comp_ratio.is_finite() && s.sat_mix <= 1.0)
+        );
+        assert_eq!(
+            machine_strips_of(None),
+            orb_engine::mastering::MachineStripSettings::default()
+        );
+        assert_eq!(
+            voice_strips_of(None),
+            orb_engine::mastering::VoiceStripSettings::default()
+        );
     }
 
     fn ev(tick: i32) -> TrackEvent {

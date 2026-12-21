@@ -210,20 +210,20 @@ pub fn parse_preset(name: &str, bytes: &[u8]) -> Result<PresetDownload, String> 
     if root.get("version").and_then(|v| v.as_u64()) != Some(1) {
         return Err(format!("preset {name}: versão desconhecida"));
     }
-    let master_bus: MasterBusSettings = serde_json::from_value(
+    let mut master_bus: MasterBusSettings = serde_json::from_value(
         root.get("master_bus")
             .cloned()
             .ok_or_else(|| format!("preset {name}: sem master_bus"))?,
     )
     .map_err(|e| format!("preset {name}: master_bus inválido ({e})"))?;
-    let machine_strips = match root.get("machine_strips") {
+    let mut machine_strips: Option<MachineStripSettings> = match root.get("machine_strips") {
         Some(v) => Some(
             serde_json::from_value(v.clone())
                 .map_err(|e| format!("preset {name}: machine_strips inválido ({e})"))?,
         ),
         None => None,
     };
-    let voice_strips = match root.get("voice_strips") {
+    let mut voice_strips: Option<VoiceStripSettings> = match root.get("voice_strips") {
         Some(v) => Some(
             serde_json::from_value(v.clone())
                 .map_err(|e| format!("preset {name}: voice_strips inválido ({e})"))?,
@@ -245,6 +245,15 @@ pub fn parse_preset(name: &str, bytes: &[u8]) -> Result<PresetDownload, String> 
         .unwrap_or(false);
     if !finite {
         return Err(format!("preset {name}: valor não finito"));
+    }
+    // fronteira (C-05): extremo finito também clampa, bus e strips —
+    // nada fora da faixa é aplicado ao DSP
+    master_bus.sanitize();
+    if let Some(ms) = &mut machine_strips {
+        ms.sanitize();
+    }
+    if let Some(vs) = &mut voice_strips {
+        vs.sanitize();
     }
     Ok(PresetDownload {
         name: name.to_string(),
@@ -816,6 +825,36 @@ mod tests {
         assert!(got.machine_strips.is_none());
         assert!(parse_preset("x", b"{}").is_err());
         assert!(parse_preset("x", b"not json").is_err());
+    }
+
+    /// C-05: preset online com valor extremo (bus e strips) entra
+    /// clampado na leitura, não cru no DSP.
+    #[test]
+    fn parse_preset_clampa_extremo_do_bus_e_dos_strips() {
+        let mb = MasterBusSettings {
+            lim_input_db: 1e30,
+            glue_ratio: 1e30,
+            ..Default::default()
+        };
+        let mut ms = orb_engine::mastering::MachineStripSettings::default();
+        ms.strips[0].comp_ratio = 1e30;
+        ms.strips[0].sat_mix = 99.0;
+        let body = serde_json::json!({
+            "format": "reborn-mastering-preset",
+            "version": 1,
+            "id": "extremo-01",
+            "name": "Extremo",
+            "style": "hard-techno",
+            "master_bus": mb,
+            "machine_strips": ms,
+        })
+        .to_string();
+        let got = parse_preset("Extremo", body.as_bytes()).unwrap();
+        assert_eq!(got.master_bus.lim_input_db, 24.0);
+        assert_eq!(got.master_bus.glue_ratio, 20.0);
+        let strip = got.machine_strips.unwrap().strips[0];
+        assert_eq!(strip.comp_ratio, 20.0);
+        assert_eq!(strip.sat_mix, 1.0);
     }
 
     /// Servidor HTTP local (o padrão do kit_library): download, SHA-256,
