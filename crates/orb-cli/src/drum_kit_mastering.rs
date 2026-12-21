@@ -133,7 +133,7 @@ pub fn listed_kits() -> Vec<(String, Option<String>)> {
         .map(|(_, t)| (t.name.clone(), t.style.clone()))
         .filter(|(name, _)| !name.is_empty())
         .collect();
-    out.sort_by(|a, b| a.0.to_ascii_lowercase().cmp(&b.0.to_ascii_lowercase()));
+    out.sort_by_key(|a| a.0.to_ascii_lowercase());
     out
 }
 
