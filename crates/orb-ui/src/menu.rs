@@ -23,8 +23,8 @@
 //!   ([`crate::settings::Settings::startup_sound`]) the new mod's startup sound plays, as it does
 //!   when a song is opened and at the start ([`App::start`]), but only when the kit changes
 //!   (task-099). "Demo Song" opens the `Demo.rbs` of the current mod as an unsaved song (task-094).
-//! - **View** (the standalone app's only): Classic, Classic Modern or Modern, the main window's
-//!   skin (task-267, [`App::set_theme`]), kept in the UI settings.
+//! - **View** (the standalone app's only): Classic, Classic Modern, Modern or Modern Grafite, the
+//!   main window's skin (task-267, [`App::set_theme`]), kept in the UI settings.
 //! - **Options**: the Vintage ReBirth Synth Sound flag (GLOB byte 482; Edit menu item 323 of the
 //!   original) and the keyboard mode (Ctrl/Cmd+F, Ctrl/Cmd+G; docs/ui_spec.md section 10).
 //! - **Master Rack**: the Master Rack's window and its factory presets, in the bar itself
@@ -202,7 +202,7 @@ pub enum Cmd {
     DownloadSongsByStyle,
     /// "Info" of the Mods menu: the current mod's splash and details (task-106).
     ModInfo,
-    /// View > Classic, View > Classic Modern or View > Modern: the main window's skin
+    /// View > Classic / Classic Modern / Modern / Modern Grafite: the main window's skin
     /// (task-267, [`App::set_theme`]; nothing in a plugin's editor).
     SetTheme(Theme),
     SetDesk(crate::settings::DeskTexture),
@@ -4453,14 +4453,17 @@ impl App {
         if !plugin {
             // the main window's look (task-267): the standalone app's only
             ui.menu_button("View", |ui| {
-                // three radio items directly in View, no submenu (the user's review, 2026-11-21)
-                // three themes (Elton 22:10): Classic in Danubio's
-                // style/palettes, our Classic Modern and Modern;
-                // the same finish axes combine with all three
+                // radio items directly in View, no submenu (the user's review, 2026-11-21)
+                // themes (Elton 22:10): Classic in Danubio's
+                // style/palettes, our Classic Modern, Modern (the cream)
+                // and Modern Grafite (the graphite alternative, reachable
+                // here and not only via ?skin=grafite-premium — auditoria
+                // 20/12, B2); the same finish axes combine with all
                 for (text, t) in [
                     ("Classic", Theme::DeenbeeClassic),
                     ("Classic Modern", Theme::ClassicModern),
                     ("Modern", Theme::Modern),
+                    ("Modern Grafite", Theme::GrafitePremium),
                 ] {
                     if ui.radio(self.settings.theme == t, text).clicked() {
                         *cmd = Some(Cmd::SetTheme(t));
