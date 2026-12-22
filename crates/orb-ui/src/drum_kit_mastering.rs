@@ -43,6 +43,43 @@ pub struct PackSlot {
 struct KitTreatment {
     slots: [HashMap<String, VoiceTreatment>; 2],
     pack: [HashMap<String, PackSlot>; 2],
+    /// Aparece na lista/picker de kits: kits da comunidade têm
+    /// `listed: false` no índice — fora da lista, mas resolvem e
+    /// baixam sob demanda quando a música pede. `None` num índice
+    /// antigo sem o campo: classifica pelo nome.
+    listed: Option<bool>,
+    /// Nome de exibição (caixa original do índice) e estilo: a
+    /// lista de kits 808/909 nasce daqui, não da coleção de mods.
+    name: String,
+    style: Option<String>,
+}
+
+/// Prefixos dos kits nossos (Black Tie/DnB/Hard Drum & Bass e os
+/// especiais): o resto do índice é comunidade. Só classifica
+/// quando o índice não traz o campo `listed`.
+pub fn ours_by_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    ["black tie", "dnb", "hard drum & bass", "especial"]
+        .iter()
+        .any(|p| lower.starts_with(p))
+}
+
+/// Os kits nossos que a lista 808/909 oferece: `listed` do índice
+/// (ou classificação pelo nome em índice antigo/embutido), com
+/// nome de exibição e estilo. Comunidade/originais ficam fora da
+/// lista — são mods, na aba de mods, baixados sob demanda quando
+/// a música pede.
+pub fn listed_kits() -> Vec<(String, Option<String>)> {
+    let s = state().read().unwrap_or_else(|e| e.into_inner());
+    let mut out: Vec<(String, Option<String>)> = s
+        .kits
+        .iter()
+        .filter(|(k, t)| t.listed.unwrap_or_else(|| ours_by_name(k)))
+        .map(|(_, t)| (t.name.clone(), t.style.clone()))
+        .filter(|(name, _)| !name.is_empty())
+        .collect();
+    out.sort_by_key(|a| a.0.to_ascii_lowercase());
+    out
 }
 
 #[derive(Default)]
@@ -158,7 +195,15 @@ fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
         let Some(name) = kit.get("name").and_then(|n| n.as_str()) else {
             continue;
         };
-        let mut t = KitTreatment::default();
+        let mut t = KitTreatment {
+            listed: kit.get("listed").and_then(|l| l.as_bool()),
+            name: name.to_string(),
+            style: kit
+                .get("style")
+                .and_then(|s| s.as_str())
+                .map(str::to_string),
+            ..KitTreatment::default()
+        };
         for (machine, mkey) in [(0usize, "808"), (1usize, "909")] {
             let Some(slots) = kit
                 .get("slots")
@@ -215,7 +260,8 @@ fn parse_index(text: &str) -> Result<HashMap<String, KitTreatment>, String> {
                 );
             }
         }
-        if !t.slots[0].is_empty()
+        if t.listed.is_some()
+            || !t.slots[0].is_empty()
             || !t.slots[1].is_empty()
             || !t.pack[0].is_empty()
             || !t.pack[1].is_empty()
@@ -244,7 +290,11 @@ fn parse_embedded(text: &str) -> HashMap<String, KitTreatment> {
         else {
             continue;
         };
-        let mut t = KitTreatment::default();
+        let mut t = KitTreatment {
+            listed: Some(ours_by_name(name)),
+            name: name.to_string(),
+            ..KitTreatment::default()
+        };
         for (machine, entries, names) in [
             (0usize, s808, NAMES_808.as_slice()),
             (1usize, s909, NAMES_909.as_slice()),
@@ -333,18 +383,23 @@ pub fn ensure_index() {
     if !start {
         return;
     }
-    // fallback embutido já: tratado desde a primeira abertura, mesmo
-    // sem cache e sem rede; cache/rede substituem quando pousarem
+    ensure_embedded();
+    #[cfg(not(target_arch = "wasm32"))]
+    native::load_index();
+    #[cfg(target_arch = "wasm32")]
+    web::load_index();
+}
+
+/// Semeia o índice embutido (offline) se nada pousou ainda: a
+/// lista de kits nasce dele na primeira chamada, antes de qualquer
+/// download — nunca só Standard com setas mortas.
+pub fn ensure_embedded() {
     if known() == 0 {
         let embedded = parse_embedded(EMBEDDED_INDEX);
         if !embedded.is_empty() {
             publish_from(embedded, false);
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
-    native::load_index();
-    #[cfg(target_arch = "wasm32")]
-    web::load_index();
 }
 
 /// Para testes: publica um índice em memória.

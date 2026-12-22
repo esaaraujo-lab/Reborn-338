@@ -1,6 +1,6 @@
 {
- "versionCode": 36,
- "versionName": "2.0.31",
+ "versionCode": 37,
+ "versionName": "2.0.32",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Janela Sobre/About centrada e inteira na tela do celular: o conteudo escala para caber na largura, sem deslocar para a esquerda. / About window centered and whole on the phone screen: its content scales to fit the width, no longer displaced to the left."
+ "notes": "Lista de kits 808/909 só com os kits autorais (Black Tie, DnB, Hard Drum & Bass) do índice, igual ao webapp; comunidade fica na aba de mods. / 808/909 kit list with only the house kits (Black Tie, DnB, Hard Drum & Bass) from the index, same as the webapp; community kits stay in the mods tab."
 }

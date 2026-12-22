@@ -143,9 +143,12 @@ View > Faixa de madeira estendida: a madeira se estende sobre Pattern e
 Mixer, com textos e troca de kit sob a máquina. No celular em pé a barra
 de menus compacta para todos os menus caberem na largura. No Classic, o display de steps do DELAY fica na
 janela impressa da placa, legível sobre o rótulo STEP.
-A lista só oferece mods que carregam (recifrados); os mods do ReBirth
-1.x ficam fora da lista de kits (continuam resolvendo para a música que
-os nomeia) e mods de subpasta da pasta de mods listam no fim da fila.
+A lista de kits 808/909 oferece só os kits autorais (Black Tie, DnB e
+Hard Drum & Bass) do índice de kits publicado, além do Standard e do
+kit atual da música; ela nasce do índice embutido no app e se atualiza
+pelo índice online, sem precisar atualizar o aplicativo. Kits da
+comunidade e originais não entram nessa lista: são mods, ficam na aba
+de mods e baixam sob demanda quando a música os nomeia.
 Tocar no nome do kit ou na faixa de madeira abre a lista, igual ao botão
 V. As setas prev/next, o nome e o V ficam centrados na faixa (como no
 Classic), visíveis no celular em pé sem arrastar, com alvo de toque maior
