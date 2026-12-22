@@ -4,17 +4,15 @@
 //! (`SampleSet::composed`), and the choice persists per machine in the
 //! song's `RKIT` chunk (the GLOB mod name keeps referencing a mod for
 //! stock ReBirth). The catalog is process-wide, like the 707 library:
-//! "Standard ReBirth" first, then every mod the app knows — the local
-//! Mods folder and the downloaded mods ([`publish_local`]), and the
-//! GitHub collection index's recrypted mods ([`publish_index`], the
-//! same index `mod_download` fetches; choosing one not installed
-//! downloads it through that path, verified by SHA-256, cached in the
-//! Reborn mods folder for offline use). Community kits stay out of
-//! the picker (Elton, 20/12): the drum-kits index marks them
-//! `listed: false`, the list shows only our kits (Black Tie/DnB/Hard
-//! Drum & Bass/specials), the original mods and locally installed
-//! ones — a song naming a community kit still resolves and
-//! downloads it on demand, it just is not offered in the list. A mod's style (the index's
+//! "Standard ReBirth" first, then only our kits (Black Tie/DnB/Hard
+//! Drum & Bass/Especial) from the drum-kits index, plus the song's
+//! current kit so the bar always names what plays (Elton, 21/12).
+//! Every other mod — community, original, locally installed — is a
+//! mod, not a kit-list entry: it lives in the Mods menu (our own
+//! mods leave that menu, they are these kits), and a song naming
+//! one still resolves and downloads it on demand, verified by
+//! SHA-256 and cached in the Reborn mods folder for offline use.
+//! A mod's style (the index's
 //! catalog style) and a Camelot code carried in its name show in the
 //! list label; nothing is invented when the index has neither.
 

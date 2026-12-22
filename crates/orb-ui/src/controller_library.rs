@@ -1,7 +1,8 @@
 //! The controller-library list, shared by the standalone/plugin
 //! Controladora window (`controller_window`) and the Live PA MIDI
 //! panel (paridade, Elton 15/12): one async load of the GitHub index
-//! (205 maps; jsDelivr first, raw fallback, retries and the on-disk
+//! (205 maps; branch index raw first, jsDelivr fallback, retries
+//! and the on-disk
 //! cache live in `orb_controllers::fetch`), one search, one row
 //! wording — name, controls, confidence, license and credit — and
 //! one counter. The standalone keeps its scanner/test/generator

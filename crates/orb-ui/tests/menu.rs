@@ -4088,6 +4088,48 @@ fn shared_names_group_and_resolve_by_preference_then_bytes() {
     );
 }
 
+/// Our own mods (Black Tie/DnB/Hard Drum & Bass/Especial) leave the
+/// Mods menu display, counts and checks, but stay in the scanned
+/// list: it is the resolution cache, and filtering it made every
+/// song naming one of ours miss the cache and rescan the whole
+/// folder (~90 s, reviewer 21/12/2026).
+#[test]
+fn our_mods_resolve_from_the_cache_but_stay_out_of_the_menu() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("mods");
+    std::fs::create_dir(&folder).unwrap();
+    let ours = folder.join("nosso.rbm");
+    std::fs::write(&ours, info_only_mod("Black Tie - Nosso", "", "")).unwrap();
+    std::fs::write(folder.join("solo.rbm"), info_only_mod("Solo", "", "")).unwrap();
+    let ui_toml = dir.path().join("cfg").join("ui.toml");
+    let mut h = Harness::with_menu();
+    h.app.settings = orb_ui::settings::Settings::load_from(&ui_toml);
+    h.app.settings.mods_dir = Some(folder.clone());
+    h.app.start(None);
+    // the scanned list (the cache) is complete
+    let list = h.app.mods().unwrap().as_ref().unwrap().clone();
+    let names: Vec<&str> = list.iter().map(|e| e.name.as_str()).collect();
+    assert_eq!(names, ["Black Tie - Nosso", "Solo"], "{list:?}");
+    // the menu shows only the other mod, and checks index that view:
+    // ours checks nothing, Solo is index 0 there (index 1 in the cache)
+    let shown: Vec<&str> = orb_ui::menu::menu_mods(&list)
+        .iter()
+        .map(|e| e.name.as_str())
+        .collect();
+    assert_eq!(shown, ["Solo"]);
+    h.app.doc.kit = Kit::Mod(ours.clone());
+    assert_eq!(h.app.mod_checks(&list), (false, None));
+    h.app.doc.kit = Kit::Mod(folder.join("solo.rbm"));
+    assert_eq!(h.app.mod_checks(&list), (false, Some(0)));
+    // resolution hits the cache: with the file gone after the scan a
+    // rescan would find nothing, the cache still answers the path
+    std::fs::remove_file(&ours).unwrap();
+    assert_eq!(
+        h.app.resolve_mod_file("Black Tie - Nosso").unwrap(),
+        Some(ours)
+    );
+}
+
 /// task-151: another file of the same name leaves the song as it is, unless its URLs differ
 /// (dejenerate.rbm and dejenerate(b3).rbm do): a save writes the URLs, so the song is then
 /// modified. No CD image needed.

@@ -71,7 +71,8 @@ mod native {
                 loop {
                     // retried like the collection download (radio::fetch)
                     let mut fetched = Err(format!("GET {url}: sem tentativa"));
-                    // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+                    // download_urls orders by ref: a branch raw first, a
+                    // commit jsDelivr first (21/12/2026)
                     let urls = crate::collection::download_urls(&url);
                     for attempt in 0..4 {
                         let url = &urls[(attempt / 2).min(urls.len() - 1)];
@@ -166,7 +167,8 @@ mod web {
             loop {
                 // retried like the collection download (web.rs fetch_file)
                 let mut fetched = Err("sem tentativa".to_string());
-                // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+                // download_urls orders by ref: a branch raw first, a
+                // commit jsDelivr first (21/12/2026)
                 let urls = crate::collection::download_urls(INDEX_URL);
                 for attempt in 0..4 {
                     let url = urls[(attempt / 2).min(urls.len() - 1)].clone();
