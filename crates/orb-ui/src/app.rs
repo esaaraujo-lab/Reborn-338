@@ -601,6 +601,11 @@ pub struct App {
     /// O pack aplicado agora em cada máquina (nome + slots crus):
     /// o export renderiza o kit que toca, não o Standard.
     pub(crate) drum_pack_current: [Option<crate::drum_kit_pack::PackAssignment>; 2],
+    /// Mod inteiro escolhido explicitamente no menu Mods (serial do
+    /// documento da escolha): o índice pousando depois não troca o
+    /// mod pelo pack; abertura de música (serial novo) e escolha na
+    /// faixa do kit limpam o marcador.
+    pub(crate) whole_mod_explicit: Option<u64>,
     /// Android: the Mods-folder scan running off the UI thread.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) mods_refresh: Option<crate::menu::ModsRefresh>,
@@ -820,6 +825,7 @@ impl App {
             #[cfg(target_arch = "wasm32")]
             drum_pack_pending: None,
             drum_pack_current: [None, None],
+            whole_mod_explicit: None,
             #[cfg(not(target_arch = "wasm32"))]
             mods_refresh: None,
             #[cfg(not(target_arch = "wasm32"))]
@@ -1635,6 +1641,7 @@ impl App {
                                 || crate::drum_kit_mastering::has_pack(n))
                     });
                 if generation > 0
+                    && self.whole_mod_explicit != Some(self.doc_serial)
                     && let Some(machine) = changed
                 {
                     let kits = self.doc.kits.clone();

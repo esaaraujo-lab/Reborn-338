@@ -1007,7 +1007,13 @@ impl crate::app::App {
                 // a kit bar choice waiting on this mod applies to its
                 // machine(s) now (Elton, 14/12) — nas duas quando as
                 // duas escolheram o mesmo kit também (15/12)
-                if self.doc.kit_names.contains(&done.name) {
+                // sem exigir mod_name: no caminho assíncrono ele só
+                // muda no pouso do worker do mod inteiro
+                if self.whole_mod_explicit == Some(self.doc_serial) {
+                    // mod inteiro explícito já toca: o download pousando
+                    // não reaplica via pack por cima da escolha
+                    self.status = Some(format!("O kit \"{}\" foi baixado e já toca.", done.name));
+                } else if self.doc.kit_names.contains(&done.name) {
                     let mut kits = self.doc.kits.clone();
                     for (m, slot) in kits.iter_mut().enumerate() {
                         if self.doc.kit_names[m] == done.name {

@@ -1807,6 +1807,11 @@ impl crate::app::App {
             Picked::Popstate(link, n) => self.web_popstate(link, n),
             Picked::Command(cmd) => self.command(cmd),
             Picked::DrumKit(machine, name) => {
+                // mod inteiro explícito escolhido enquanto o lazy
+                // baixava vence o pouso (não reaplica kit/pack)
+                if self.whole_mod_explicit == Some(self.doc_serial) {
+                    return;
+                }
                 self.apply_drum_kit(machine, &name);
                 // escolher a outra máquina cancelava este download
                 // (fetch único): agora a que esperava busca em seguida

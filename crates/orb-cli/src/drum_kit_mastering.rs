@@ -543,12 +543,12 @@ mod tests {
         let anomaly = kits.get("anomaly 2.0").expect("Anomaly 2.0 embutido");
         assert!(!anomaly.slots[0].is_empty());
         assert!(!anomaly.slots[1].is_empty());
-        // ganho/hpf/drive dentro das faixas do tratamento
+        // treatments zerados: a masterização por voz já está assada
+        // nos samples dos mods/pack; o embutido não pode reaplicar e
+        // dobrar o tratamento offline (Elton, 20-21/12)
         for t in kits.values() {
             for slot in t.slots.iter().flat_map(|m| m.values()) {
-                assert!((-18.0..=18.0).contains(&slot[0]));
-                assert!((0.0..=800.0).contains(&slot[1]));
-                assert!((0.0..=1.0).contains(&slot[2]));
+                assert_eq!(*slot, [0.0, 0.0, 0.0]);
             }
         }
     }

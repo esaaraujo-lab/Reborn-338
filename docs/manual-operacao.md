@@ -261,11 +261,19 @@ só se faltar) e VST (os AIFF crus do pack entram no estado do
 projeto, como os bytes do mod — reabre offline). A 707 já funciona
 assim: kits sample a sample do GitHub com cache (disco/Cache API),
 baixou uma vez, fica.
-Sem pack publicado ou com o download falhando, cai para o mod
-local/baixado e depois para o Standard com aviso, como antes.
+**Prioridade do kit (20/12):** o pack baixado/cacheado vence
+sempre, mesmo com o mod instalado no computador; só se o pack não
+baixar (ou não existir) entra o kit do mod instalado, e sem nenhum
+dos dois toca o Standard com aviso (o download do mod da coleção
+continua como reserva antes de desistir). Vale na abertura da
+música e na escolha na faixa do kit, em todas as versões; escolher
+um mod inteiro pelo menu Mods continua tocando aquele mod.
 Na web, abrir música da coleção cujo kit tem pack não lê o `.rbm`
 da coleção (correção 21/12): o embutido toca enquanto o pack baixa
-sample a sample, sem erro de mod não lido.
+sample a sample, sem erro de mod não lido. A masterização por voz
+já está assada nos samples dos mods e do pack; o índice embutido
+offline guarda os nomes com tratamento zerado, para nunca reaplicar
+e dobrar o tratamento sem rede.
 Exportar com pack/kit ainda baixando ou falho para nomeando o kit:
 nunca entrega Standard calado no lugar do kit escolhido.
 
