@@ -725,6 +725,11 @@ impl App {
                 groups.push((name, vec![path]));
             }
         }
+        // our own mods stay out of the Mods list: they are the 808/909
+        // kits already; every other mod (community, Propellerhead,
+        // third-party) lists here (Elton, 21/12/2026). The files stay
+        // installed and a song naming one still resolves it.
+        groups.retain(|(name, _)| !crate::collection::is_our_mod(name));
         // by name, then by the owner's path as the last tie-break (it never fires, because
         // entries with equal names merged above, but it makes the order total)
         groups.sort_by(|(a, fa), (b, fb)| mod_name_order(a, b).then_with(|| fa[0].cmp(&fb[0])));

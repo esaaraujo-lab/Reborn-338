@@ -411,6 +411,16 @@ pub fn download_urls(url: &str) -> Vec<String> {
     }
 }
 
+/// Whether a mod is one of ours (Black Tie/DnB/Hard Drum & Bass/
+/// Especial, by the drum-kits index's own prefix rule): ours are the
+/// 808/909 kits and stay out of the mods list, which keeps every
+/// other mod — community, Propellerhead, third-party (Elton,
+/// 21/12/2026). Resolution by name is untouched: a song naming one
+/// of ours still resolves kit -> mod -> Standard.
+pub(crate) fn is_our_mod(name: &str) -> bool {
+    crate::drum_kit_mastering::ours_by_name(name)
+}
+
 pub fn encode_path(path: &str) -> String {
     let mut out = String::with_capacity(path.len());
     for &b in path.as_bytes() {
@@ -601,11 +611,14 @@ impl Index {
 
     /// The styles of its recrypted mods, each with how many recrypted mods carry it, in
     /// the order the styles first appear in the index: what the Mods > Download Mods by
-    /// Style dialog lists. A mod with no style is not listed.
+    /// Style dialog lists. A mod with no style is not listed, and neither are our own
+    /// mods (Black Tie/DnB/Hard Drum & Bass/Especial): they are the 808/909 kits
+    /// already, so the mods list keeps only the others — community, Propellerhead
+    /// and third-party (Elton, 21/12/2026).
     pub fn mod_styles(&self) -> Vec<(String, usize)> {
         let mut out: Vec<(String, usize)> = Vec::new();
         for m in &self.mods {
-            if !m.recrypted {
+            if !m.recrypted || m.name.as_deref().is_some_and(is_our_mod) {
                 continue;
             }
             let Some(style) = &m.style else { continue };
@@ -624,7 +637,11 @@ impl Index {
     pub fn mods_of_style(&self, style: &str) -> Vec<&Mod> {
         self.mods
             .iter()
-            .filter(|m| m.recrypted && m.style.as_deref() == Some(style))
+            .filter(|m| {
+                m.recrypted
+                    && m.style.as_deref() == Some(style)
+                    && !m.name.as_deref().is_some_and(is_our_mod)
+            })
             .collect()
     }
 
@@ -1222,7 +1239,18 @@ mod tests {
             r#""drum & bass"],"#,
             r#"["d.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","D",0,null,"#,
             r#""hard techno"],"#,
-            r#"["e.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","E",1,null,null]]}"#
+            r#"["e.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","E",1,null,null],"#,
+            // ours (kits already) and one other mod, same style
+            r#"["f.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Black Tie - Nosso",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["g.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","DnB - Nosso",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["h.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Hard Drum & Bass - Nosso",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["i.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Especial Eb@ss Circuito 909",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["j.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","INFERNALIZER",1,null,"#,
+            r#""hard techno"]]}"#
         );
         let i = Index::parse(text).unwrap();
         assert_eq!(i.mods[0].style.as_deref(), Some("hard techno"));
@@ -1230,11 +1258,13 @@ mod tests {
         // a mod the catalog does not list has no style
         assert_eq!(i.mods[4].style, None);
         // only recrypted mods count, in the order the styles first appear; the
-        // non-recrypted "hard techno" mod and the style-less mod are not listed
+        // non-recrypted "hard techno" mod and the style-less mod are not listed,
+        // and neither are ours (Black Tie/DnB/Hard Drum & Bass/Especial — the
+        // 808/909 kits already); every other mod lists (Elton, 21/12/2026)
         assert_eq!(
             i.mod_styles(),
             vec![
-                ("hard techno".to_string(), 2),
+                ("hard techno".to_string(), 3),
                 ("drum & bass".to_string(), 1),
             ]
         );
@@ -1243,7 +1273,7 @@ mod tests {
             .iter()
             .map(|m| m.file.name())
             .collect();
-        assert_eq!(names, vec!["a.rbm", "b.rbm"]);
+        assert_eq!(names, vec!["a.rbm", "b.rbm", "j.rbm"]);
         let names: Vec<&str> = i
             .mods_of_style("drum & bass")
             .iter()
