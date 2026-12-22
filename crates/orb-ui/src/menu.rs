@@ -29,8 +29,8 @@
 //!   original) and the keyboard mode (Ctrl/Cmd+F, Ctrl/Cmd+G; docs/ui_spec.md section 10).
 //! - **Master Rack**: the Master Rack's window and its factory presets, in the bar itself
 //!   (deenbee's layout; Elton, 16/12/2026 — buried in Options he never found it).
-//! - **Live PA** (never in a plugin's editor): opens the internal Live PA natively, the `live/`
-//!   page on the web.
+//! - **Live PA** (never in a plugin's editor): opens the internal Live PA
+//!   natively, the `live/` page on the web.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -4632,10 +4632,7 @@ impl App {
                 ui.close();
             }
             let mut dw = self.panel.dw303;
-            if ui
-                .checkbox(&mut dw, "DW-303 Circuit Engine (303)")
-                .clicked()
-            {
+            if ui.checkbox(&mut dw, "DW-303 Circuit Engine (303)").clicked() {
                 *cmd = Some(Cmd::ToggleDw303);
                 ui.close();
             }

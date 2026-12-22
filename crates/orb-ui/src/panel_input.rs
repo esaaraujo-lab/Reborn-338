@@ -123,9 +123,9 @@ fn kit_rows_click(
     // chose the row under the finger and closed the list — only the
     // first page could ever be chosen from (Elton, 17/12 09:23).
     let gid = list_id.with("travel");
-    let mut gesture: (Pos2, f32, bool) =
-        ui.data(|d| d.get_temp(gid))
-            .unwrap_or((Pos2::ZERO, 0.0, false));
+    let mut gesture: (Pos2, f32, bool) = ui
+        .data(|d| d.get_temp(gid))
+        .unwrap_or((Pos2::ZERO, 0.0, false));
     ui.input(|i| {
         for e in &i.events {
             match e {
@@ -167,7 +167,8 @@ fn kit_rows_click(
         if !gesture.2
             && let Some(pos) = r.interact_pointer_pos()
         {
-            let rows = (-(pos.y - gesture.0.y) / view.scale.max(0.1) / item_h).round() as i32;
+            let rows =
+                (-(pos.y - gesture.0.y) / view.scale.max(0.1) / item_h).round() as i32;
             scroll_kit_rows(panel, catalog.len(), visible, rows, drum);
         }
         return true;

@@ -36,9 +36,7 @@ pub struct ConfiguredHalfBand2x {
 #[derive(Clone, Copy)]
 pub struct HalfBandIirDesign;
 impl HalfBandIirDesign {
-    pub fn from_attenuation(_a: f64, _b: f64) -> Result<Self, ()> {
-        Ok(Self)
-    }
+    pub fn from_attenuation(_a: f64, _b: f64) -> Result<Self, ()> { Ok(Self) }
 }
 
 impl ConfiguredHalfBand2x {
@@ -47,11 +45,7 @@ impl ConfiguredHalfBand2x {
         let beta = 8.6f64;
         let i0 = |x: f64| {
             let (mut s, mut term, mut k) = (1.0f64, 1.0f64, 1.0f64);
-            while term > 1e-15 {
-                term *= (x / (2.0 * k)).powi(2);
-                s += term;
-                k += 1.0;
-            }
+            while term > 1e-15 { term *= (x / (2.0 * k)).powi(2); s += term; k += 1.0; }
             s
         };
         let denom = i0(beta);
@@ -59,25 +53,16 @@ impl ConfiguredHalfBand2x {
         for (i, tap) in taps.iter_mut().enumerate() {
             // offset from centre: odd offsets 1,3,..61 plus centre at index 31
             let off = if i == 16 { 0.0 } else { (2 * i + 1) as f64 };
-            let sinc = if off == 0.0 {
-                0.5
-            } else {
+            let sinc = if off == 0.0 { 0.5 } else {
                 (core::f64::consts::PI * off / 2.0).sin() / (core::f64::consts::PI * off)
             };
             let r = off / 31.0;
             let w = i0(beta * (1.0 - r * r).max(0.0).sqrt()) / denom;
             *tap = sinc * w;
         }
-        Self {
-            taps,
-            hist: [0.0; 63],
-            pos: 0,
-        }
+        Self { taps, hist: [0.0; 63], pos: 0 }
     }
-    pub fn reset(&mut self) {
-        self.hist = [0.0; 63];
-        self.pos = 0;
-    }
+    pub fn reset(&mut self) { self.hist = [0.0; 63]; self.pos = 0; }
     /// Push two input samples, return one decimated output (gain 1 in band:
     /// centre tap 0.5 plus symmetric odd taps sum to 0.5).
     pub fn downsample(&mut self, pair: [f64; 2]) -> f64 {
@@ -95,6 +80,7 @@ impl ConfiguredHalfBand2x {
         y
     }
 }
+
 
 /// Preferred minimum internal circuit rate (4x at 44.1 kHz).
 pub const MIN_CIRCUIT_RATE: f64 = 176_400.0;

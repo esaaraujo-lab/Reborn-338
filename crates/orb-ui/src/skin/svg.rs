@@ -422,8 +422,10 @@ impl SvgSkin {
         if let Some(name) = self.border_wood_part() {
             let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r));
             child.set_clip_rect(r);
-            let turned =
-                egui::Rect::from_center_size(r.center(), egui::vec2(r.height(), r.width()));
+            let turned = egui::Rect::from_center_size(
+                r.center(),
+                egui::vec2(r.height(), r.width()),
+            );
             paint_part_in(
                 &child,
                 &self.parts,
@@ -1697,12 +1699,8 @@ mod tests {
     /// border art of that finish (same bytes the cheek paints).
     #[test]
     fn the_kit_strip_paints_the_border_wood_itself() {
-        for skin in [
-            modern(),
-            classic_modern(),
-            deenbee_classic(),
-            Arc::new(SvgSkin::new(CLASSIC_TSV, PartSet::classic().clone()).unwrap()),
-        ] {
+        for skin in [modern(), classic_modern(), deenbee_classic(),
+            Arc::new(SvgSkin::new(CLASSIC_TSV, PartSet::classic().clone()).unwrap())] {
             let name = skin.border_wood_part().expect("border wood part");
             assert!(name.starts_with("wood"), "{name}");
             assert!(skin.parts.part(&name).is_some());
@@ -2010,12 +2008,7 @@ mod tests {
                 let ext = at(&format!("{pattern}.ext"));
                 assert_eq!(
                     (ext.x, ext.y, ext.w, ext.h),
-                    (
-                        at(&format!("{pattern}.bg")).x,
-                        strip.y,
-                        at(&format!("{pattern}.bg")).w,
-                        strip.h
-                    ),
+                    (at(&format!("{pattern}.bg")).x, strip.y, at(&format!("{pattern}.bg")).w, strip.h),
                     "{machine} pattern plate extended"
                 );
                 for name in ["kit_prev", "kit_name", "kit_next", "kit_list"] {

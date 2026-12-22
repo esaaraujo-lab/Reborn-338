@@ -46,7 +46,9 @@ fn get(url: &str) -> Result<(String, Vec<u8>), MapError> {
     for (i, candidate) in mirror_urls(url).iter().enumerate() {
         for attempt in 0..2 {
             if i + attempt > 0 {
-                std::thread::sleep(std::time::Duration::from_millis(400 * (i + attempt) as u64));
+                std::thread::sleep(std::time::Duration::from_millis(
+                    400 * (i + attempt) as u64,
+                ));
             }
             match agent.get(candidate.as_str()).call() {
                 Ok(mut resp) => match resp.body_mut().read_to_vec() {

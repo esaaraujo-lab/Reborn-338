@@ -3190,7 +3190,10 @@ pub fn migrate_state(state: &mut PluginState) {
         let params::Target::MasterRack(p) = s.target else {
             unreachable!("filtered to the rack");
         };
-        let v = params::value_of(s, orb_engine::master_rack::master_rack_param_byte(&rack, p));
+        let v = params::value_of(
+            s,
+            orb_engine::master_rack::master_rack_param_byte(&rack, p),
+        );
         state.params.insert(
             params::id(s.target),
             if s.continuous() {

@@ -8,11 +8,13 @@ use std::collections::HashMap;
 
 use crate::parts::{
     BANK_Y, CLEAR_Y_303, FG_PCF, FG_TR808, FLIP_X_909, GR_COLORS, KEY_ROWS_303, KEY_X, KEY_Y,
-    KEYCAP, KNOB_SWEEP, KNOBS, KNOBS_909, LEGEND_808, LFO_KNOB_CY_303, LFO_MODE_W, LFO_MODE_Y_303,
-    LOGO_X, LOGO_Y, NAMES_808, NAMES_909, ORB_BLACK_303, ORB_FLAGS_303, ORB_KEY_X_303,
-    ORB_KNOB_X_303, ORB_LEFT_X_303, ORB_LFO_DX_303, ORB_RNDM_X_303, ORB_STEP_LED_PITCH_303,
-    ORB_STEP_LED_X_303, ORB_SUB_X_303, ORB_WAVE_X_303, PILL_W_303, PITCH_LED_Y_303, PITCH_Y_303,
-    SEAM, STEP_LED_Y_303, UPPER_808, UPPER_CHIP_808, WAVE_Y_303, WHITE_303, chip_909, led_909,
+    KEYCAP, KNOB_SWEEP, KNOBS, KNOBS_909, LEGEND_808, LFO_KNOB_CY_303, LFO_MODE_W,
+    LFO_MODE_Y_303, LOGO_X, LOGO_Y, NAMES_808, NAMES_909, ORB_BLACK_303, ORB_FLAGS_303,
+    ORB_KEY_X_303, ORB_KNOB_X_303, ORB_LEFT_X_303, ORB_LFO_DX_303, ORB_RNDM_X_303,
+    ORB_STEP_LED_PITCH_303, ORB_STEP_LED_X_303, ORB_SUB_X_303, ORB_WAVE_X_303, PILL_W_303,
+    PITCH_LED_Y_303, PITCH_Y_303, SEAM, STEP_LED_Y_303, UPPER_808, UPPER_CHIP_808, WAVE_Y_303,
+    WHITE_303, chip_909,
+    led_909,
 };
 use crate::svg::{Part, Svg, defs_for, n};
 
@@ -440,7 +442,13 @@ fn tb303(b: &mut Builder, r: usize) {
     );
     // The sub-oscillator's level: the LFO rows' small knob right of the waveform,
     // level with it
-    b.knob("sub", KNOB_LFO, ORB_SUB_X_303, WAVE_Y_303 - 0.5, 0.0);
+    b.knob(
+        "sub",
+        KNOB_LFO,
+        ORB_SUB_X_303,
+        WAVE_Y_303 - 0.5,
+        0.0,
+    );
     // TUNE over the waveform in its column; the other five spread along the paper
     let tune = if first { 0.42 } else { 0.5 };
     let vals = [tune, 0.35, 0.6, 0.45, 0.4, 0.55];
@@ -840,14 +848,7 @@ fn tr808(b: &mut Builder) {
 /// the 808's dark keys, the 909's cream keys.
 fn kit_bar(b: &mut Builder, machine: &str) {
     // aligned to the machine's own plate (Elton 15/12 23:47)
-    b.rect(
-        "kit_strip",
-        "kitstrip",
-        0.0,
-        -KIT_STRIP_H,
-        518.0,
-        KIT_STRIP_H,
-    );
+    b.rect("kit_strip", "kitstrip", 0.0, -KIT_STRIP_H, 518.0, KIT_STRIP_H);
     b.part_rect(
         "kit_prev",
         "trigger",
@@ -2359,18 +2360,11 @@ mod tests {
         let l = layout(&parts);
         for line in tsv_unified(&parts, &l).lines().skip(1) {
             let c: Vec<&str> = line.split('\t').collect();
-            if c.len() < 8 {
-                continue;
-            }
+            if c.len() < 8 { continue; }
             let (x, w): (f32, f32) = (c[4].parse().unwrap(), c[6].parse().unwrap());
             assert!(x >= 0.0 && x + w <= 624.5, "{} ends at {}", c[0], x + w);
             if c[1].starts_with("tb303") {
-                assert!(
-                    x + w <= 538.5,
-                    "{} crosses MIX column: ends {}",
-                    c[0],
-                    x + w
-                );
+                assert!(x + w <= 538.5, "{} crosses MIX column: ends {}", c[0], x + w);
             }
         }
     }

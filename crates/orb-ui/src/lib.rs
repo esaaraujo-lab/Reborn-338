@@ -29,8 +29,6 @@ pub mod controller_window;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod controllers;
 pub mod crash;
-#[cfg(feature = "rack-modular")]
-pub mod dedicated_window;
 pub mod default_kit;
 pub mod document;
 pub mod drum_editor;
@@ -71,6 +69,8 @@ pub mod preset_library;
 /// configurations; every caller that builds bands or menus stays behind
 /// `rack-modular`, so a build without the flag behaves exactly as before.
 pub mod rack_layout;
+#[cfg(feature = "rack-modular")]
+pub mod dedicated_window;
 #[cfg(feature = "rack-modular")]
 pub mod rack_menu;
 #[cfg(not(target_arch = "wasm32"))]

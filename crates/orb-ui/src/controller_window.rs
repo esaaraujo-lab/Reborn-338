@@ -36,7 +36,9 @@ use orb_controllers::generate::{Generator, MapTest, Scanned, export, import, sca
 use orb_controllers::{ControllerMap, Index, IndexEntry, MidiMessage};
 
 use crate::app::App;
-use crate::controller_library::{confidence_label, entry_matches, entry_subtitle, library_counter};
+use crate::controller_library::{
+    confidence_label, entry_matches, entry_subtitle, library_counter,
+};
 
 pub const TITLE: &str = "Controladora";
 

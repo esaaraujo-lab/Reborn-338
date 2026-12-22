@@ -167,41 +167,23 @@ fn a_quick_tap_in_one_frame_opens_the_kit_list() {
 #[test]
 fn the_808_arrow_gives_visible_feedback() {
     // geometry: the whole Modern cluster inside the portrait crop
-    for id in [
-        "tr808.kit_prev",
-        "tr808.kit_name",
-        "tr808.kit_next",
-        "tr808.kit_list",
-        "tr909.kit_prev",
-        "tr909.kit_name",
-        "tr909.kit_next",
-        "tr909.kit_list",
-    ] {
+    for id in ["tr808.kit_prev", "tr808.kit_name", "tr808.kit_next", "tr808.kit_list",
+               "tr909.kit_prev", "tr909.kit_name", "tr909.kit_next", "tr909.kit_list"] {
         let c = layout::controls().into_iter().find(|c| c.id == id).unwrap();
-        assert!(
-            c.x >= 200.0 && c.x + c.w <= 460.0,
-            "{id} at x {}..{}: outside the portrait cover crop",
-            c.x,
-            c.x + c.w
-        );
+        assert!(c.x >= 200.0 && c.x + c.w <= 460.0,
+            "{id} at x {}..{}: outside the portrait cover crop", c.x, c.x + c.w);
     }
     let mut h = Harness::new();
     h.app.disable_mod_downloads();
     h.app.disable_kit_library();
     let before = h.app.panel.drum_kit[0].clone();
     h.click("tr808.kit_next");
-    assert_ne!(
-        h.app.panel.drum_kit[0], before,
-        "the arrow must step the kit"
-    );
+    assert_ne!(h.app.panel.drum_kit[0], before, "the arrow must step the kit");
     assert!(
         h.app.status.is_some(),
         "the kit choice must leave visible feedback after the tap is released"
     );
-    assert!(
-        h.app.status_rect().is_some(),
-        "the status pill must be drawn"
-    );
+    assert!(h.app.status_rect().is_some(), "the status pill must be drawn");
 }
 
 /// Elton, 16/12 23:55 (APK 2.0.20): arrow tap on the phone still did
@@ -273,10 +255,7 @@ fn scrolling_the_kit_list_and_lifting_the_finger_keeps_it_open() {
     // finger down in the middle of the list, drag up in steps
     // (scrolling down the catalog), then lift
     let start = h.panel_pos(336.0, 525.0);
-    h.frame(vec![
-        Event::PointerMoved(start),
-        Harness::button(start, true),
-    ]);
+    h.frame(vec![Event::PointerMoved(start), Harness::button(start, true)]);
     for i in 1..=6 {
         h.frame(vec![Event::PointerMoved(
             start + Vec2::new(0.0, -20.0 * i as f32),

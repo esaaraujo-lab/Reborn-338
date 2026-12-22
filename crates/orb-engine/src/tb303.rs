@@ -56,14 +56,7 @@ impl DwState {
         let mut voice = Box::new(DwVoice::new());
         // The engine renders at 44.1 kHz; hosts resample.
         let _ = voice.prepare(44_100.0);
-        DwState {
-            voice,
-            note: 12,
-            accent: false,
-            slide: false,
-            trigger: false,
-            vel_accent: 1.0,
-        }
+        DwState { voice, note: 12, accent: false, slide: false, trigger: false, vel_accent: 1.0 }
     }
     fn reset(&mut self) {
         self.voice.reset();
@@ -71,20 +64,14 @@ impl DwState {
     }
 }
 impl Clone for DwState {
-    fn clone(&self) -> Self {
-        DwState::new()
-    }
+    fn clone(&self) -> Self { DwState::new() }
 }
 impl PartialEq for DwState {
-    fn eq(&self, _other: &Self) -> bool {
-        true
-    }
+    fn eq(&self, _other: &Self) -> bool { true }
 }
 impl std::fmt::Debug for DwState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("DwState")
-            .field("note", &self.note)
-            .finish_non_exhaustive()
+        f.debug_struct("DwState").field("note", &self.note).finish_non_exhaustive()
     }
 }
 
@@ -1119,11 +1106,7 @@ impl SongDevice for Tb303 {
     }
 
     fn set_engine303(&mut self, dw303: bool) {
-        self.set_engine303(if dw303 {
-            Engine303::Dw303
-        } else {
-            Engine303::Rebirth
-        });
+        self.set_engine303(if dw303 { Engine303::Dw303 } else { Engine303::Rebirth });
     }
 
     fn set_dw_factor(&mut self, factor: usize) {
