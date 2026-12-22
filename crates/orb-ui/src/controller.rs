@@ -149,7 +149,12 @@ fn hit(ui: &mut Ui, p: Placed, view: &View) -> Response {
         _ => (0.0, 0.0, 0.0),
     };
     ui.interact(
-        view.rect(c.x - grow_l, c.y - grow_y, c.w + grow_l + grow_r, c.h + 2.0 * grow_y),
+        view.rect(
+            c.x - grow_l,
+            c.y - grow_y,
+            c.w + grow_l + grow_r,
+            c.h + 2.0 * grow_y,
+        ),
         egui::Id::unique(("hit", &c.kind, &c.id, p.n)),
         Sense::click_and_drag(),
     )

@@ -11,7 +11,6 @@ use crate::palette::INK_DIM;
 /// The wordmark part of the panel (`logo_anim::LOGO_PART`) is shown at this scale.
 const LOGO_SCALE: f32 = 2.0;
 /// The app icon part and the size it is shown at.
-pub const ICON_PART: &str = "app_icon";
 const ICON_SIZE: f32 = 64.0;
 /// The content area below the title bar and the x of the version and the link. The mockup's
 /// window is 360 wide; the link lines need about 90 more at this alignment.
@@ -209,14 +208,13 @@ impl App {
                 let at = |x: f32, y: f32| rect.min + egui::vec2(x * s, y * s);
                 // the icon fades in with the logo's animation (task-114)
                 let icon_a = t.map_or(1.0, |t| logo_anim::Frame::at(t).icon);
-                app::paint_part_tinted(
+                crate::art::paint_app_icon(
                     ui,
-                    ICON_PART,
                     egui::Rect::from_min_size(
                         at(18.0, ICON_Y),
                         egui::vec2(ICON_SIZE * s, ICON_SIZE * s),
                     ),
-                    egui::Color32::WHITE.gamma_multiply(icon_a),
+                    icon_a,
                 );
                 // only the wordmark sits on the panel's gray (task-179); the rest of the
                 // window keeps its own colors

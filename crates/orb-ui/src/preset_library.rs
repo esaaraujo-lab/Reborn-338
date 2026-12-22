@@ -582,8 +582,10 @@ mod web {
             let url = &urls[(attempt / 2).min(urls.len() - 1)];
             if attempt > 0 {
                 let p = js_sys::Promise::new(&mut |res, _| {
-                    let _ = w
-                        .set_timeout_with_callback_and_timeout_and_arguments_0(&res, 400 * attempt as i32);
+                    let _ = w.set_timeout_with_callback_and_timeout_and_arguments_0(
+                        &res,
+                        400 * attempt as i32,
+                    );
                 });
                 let _ = wasm_bindgen_futures::JsFuture::from(p).await;
             }

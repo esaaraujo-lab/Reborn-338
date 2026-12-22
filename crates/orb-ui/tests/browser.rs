@@ -1006,7 +1006,10 @@ fn the_export_dialog_fits_a_portrait_phone() {
     assert!(screen.contains_rect(dialog), "{dialog:?} in {screen:?}");
     for label in ["wav", "wav 24-bit", "flac", "ogg"] {
         let r = b.hit(&format!("format:{label}")).unwrap();
-        assert!(dialog.contains_rect(r), "format {label}: {r:?} in {dialog:?}");
+        assert!(
+            dialog.contains_rect(r),
+            "format {label}: {r:?} in {dialog:?}"
+        );
     }
     assert!(dialog.contains_rect(b.hit("button:Export").unwrap()));
 }

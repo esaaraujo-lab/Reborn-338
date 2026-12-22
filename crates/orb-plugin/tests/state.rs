@@ -6,11 +6,11 @@ mod common;
 use std::collections::BTreeMap;
 
 use common::{Change, activate, host, host_with, set, song_bytes, test_mod, with_song};
+use nice_plug::plugin::{ParamValue, PluginState};
 use nice_plug::prelude::Params;
 use orb_engine::song::Device;
 use orb_player::Command;
 use orb_plugin::core::HostTransport;
-use nice_plug::plugin::{ParamValue, PluginState};
 use orb_plugin::instance::{Kit, Mode, OrbParams, migrate_state};
 
 const FRAMES: usize = 80_000;

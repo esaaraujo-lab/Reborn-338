@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 use crate::Audio;
 use crate::devices::{self, Request};
 use crate::live_mix::LiveMix;
-use crate::output::{self, LiveSlot, Error, Health, InUse, Stream};
+use crate::output::{self, Error, Health, InUse, LiveSlot, Stream};
 
 /// How often the system default device is looked at.
 const WATCH_EVERY: Duration = Duration::from_secs(1);

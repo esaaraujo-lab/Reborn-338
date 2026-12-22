@@ -1690,7 +1690,10 @@ mod tests {
                 param: 2,
                 value: 90,
             },
-            Command::MasterRack { param: 1, value: 90 },
+            Command::MasterRack {
+                param: 1,
+                value: 90,
+            },
         ];
         for c in all {
             let mut a = W::default();

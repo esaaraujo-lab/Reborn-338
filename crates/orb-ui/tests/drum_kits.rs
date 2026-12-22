@@ -45,7 +45,9 @@ fn open(app: &mut App, bytes: &[u8]) {
 
 fn pump(app: &mut App) {
     for _ in 0..1200 {
-        if !app.drum_kit_loading() { return; }
+        if !app.drum_kit_loading() {
+            return;
+        }
         app.pump_drum_kit_apply();
         std::thread::sleep(std::time::Duration::from_millis(25));
     }

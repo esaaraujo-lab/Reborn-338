@@ -733,8 +733,7 @@ impl Output {
             let now = std::time::Instant::now();
             if let Some(last) = self.last_fill.replace(now) {
                 let frames = (data.len() / ch.max(1)) as f64;
-                let expected =
-                    std::time::Duration::from_secs_f64(frames / self.rate.max(1) as f64);
+                let expected = std::time::Duration::from_secs_f64(frames / self.rate.max(1) as f64);
                 let gap = now.duration_since(last);
                 self.audio.dw_callback_starved(gap, expected);
                 if let Some(deck_b) = self.deck_b.as_mut() {
