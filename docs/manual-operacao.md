@@ -206,7 +206,10 @@ e mostra só os kits próprios (Black Tie, DnB, Hard Drum & Bass e
 especiais), vindos do índice de kits — não da lista de mods. Os kits
 da comunidade e os originais são mods: ficam na aba de mods, para
 baixar quando quiser — só os mods próprios saem da lista de mods,
-porque já estão como kits; todos os demais mods ficam nela. Uma
+porque já estão como kits; todos os demais mods ficam nela. Mod do
+GLOB fora da coleção não gera banner quando o RKIT resolve nas duas
+máquinas (pack do índice ou mod local): banner só quando nem pack
+nem mod resolvem a máquina (gate E-KIT-11). Uma
 música que nomeia um deles continua
 resolvendo — baixa só os samples sob demanda, guarda em cache para
 abrir offline, e sem rede procura nos mods instalados antes de cair

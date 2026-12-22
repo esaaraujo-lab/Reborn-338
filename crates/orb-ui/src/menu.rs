@@ -1090,6 +1090,39 @@ impl App {
         Ok(None)
     }
 
+    /// Whether `name` resolves on `machine` without the collection:
+    /// Standard, a published pack for that machine (or a pack kit
+    /// settled empty there), or a playable local mod. A machine that
+    /// resolves this way is never "missing" and never banners, even
+    /// when the song's GLOB mod is outside the collection (Elton,
+    /// 21/12/2026, demo Chemical Brothers; gate E-KIT-11).
+    fn kit_resolves(&self, name: &str, machine: usize) -> bool {
+        name == STANDARD
+            || !crate::drum_kit_mastering::pack_slots(name, machine).is_empty()
+            || crate::drum_kit_mastering::pack_settled_empty(name, machine)
+            || self
+                .resolve_mod_file(name)
+                .ok()
+                .flatten()
+                .is_some_and(|p| mods::playable(&p) && !orb_cli::fs::is_lazy(&p))
+    }
+
+    /// Whether the song's RKIT resolves on both machines (each
+    /// machine's own ref, never the other machine's kit).
+    fn rkit_resolves(&self, source: &rbs::Song) -> bool {
+        let Some(rkit) = &source.rkit else {
+            return false;
+        };
+        [&rkit.tr808, &rkit.tr909]
+            .iter()
+            .enumerate()
+            .all(|(machine, kit)| match kit {
+                rbs::KitRef::Standard => true,
+                rbs::KitRef::Mod { name } => self.kit_resolves(name, machine),
+                rbs::KitRef::User { .. } => false,
+            })
+    }
+
     /// The kit a song names: the standard kit, or the mod of that name in the Mods folder
     /// (or the Reborn folder, the mods the app downloaded). A mod that is not there is
     /// downloaded in the background by the standalone app (the frame applies it when it
@@ -1349,7 +1382,20 @@ impl App {
             Some(f) => f,
             None => {
                 let name = opened.engine.mod_name.clone();
-                let kit = self.kit_for(&name);
+                // RKIT resolving on both machines is what plays: a
+                // GLOB mod outside the collection must not banner or
+                // download over it (Elton, 21/12/2026; E-KIT-11).
+                // The GLOB kit is taken quietly when it is local.
+                let kit = if self.rkit_resolves(&opened.source) {
+                    match self.resolve_mod_file(&name) {
+                        Ok(Some(p)) if mods::playable(&p) && !orb_cli::fs::is_lazy(&p) => {
+                            Kit::Mod(p)
+                        }
+                        _ => Kit::Standard,
+                    }
+                } else {
+                    self.kit_for(&name)
+                };
                 (name, kit)
             }
         };
@@ -3096,6 +3142,15 @@ impl App {
                                 self.status = Some(format!(
                                     "Baixando kit {name} para a {}…",
                                     ["808", "909"][machine]
+                                ));
+                            } else if crate::drum_kit_mastering::has_pack(&name) {
+                                // the kit is in the index and its pack
+                                // is the resolution: a pack that did
+                                // not land is a status, never the
+                                // not-in-the-collection banner (E-KIT-11)
+                                self.status = Some(format!(
+                                    "Kit {name} (pack de samples): o pack não baixou agora; \
+                                     o kit embutido toca nessa máquina."
                                 ));
                             } else {
                                 self.fail(format!(
