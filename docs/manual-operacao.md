@@ -1,7 +1,7 @@
 # Reborn 338 — Manual de Operação Completo
 
 Manual completo de operação: standalone, Live PA, plugins VST3 e web.
-Regra permanente (Elton, 14/12/2026): todo deploy com função nova ou alterada
+Todo deploy com função nova ou alterada
 atualiza este manual na mesma fase, nos dois repositórios (PT no dev, EN no
 Open-Reborn-338), antes de reportar o deploy como pronto.
 
@@ -80,7 +80,7 @@ original. Mods `.rbm` trocam samples e arte por música. Catálogo: 11.508 músi
 845 mods, rádio por estilo; mod que falha cai pra Standard e continua tocando.
 
 ## 4. Apps
-**Descrição da versão bilíngue (regra, Elton 15/12/2026):** toda versão nova
+**Descrição da versão bilíngue:** toda versão nova
 de todo app (standalone, Live PA, web, plugin, APK) traz a descrição do que
 mudou em português E inglês — no Sobre/About (os dois textos), na gaveta do
 Live PA, no aviso de atualização (idioma do aparelho, `notes_pt`/`notes_en`
@@ -92,7 +92,7 @@ em standalone, Live PA, web, APK e editor do plugin VST3 — uma detecção só
 (`crates/orb-ui/src/locale.rs`: `navigator.language` na web,
 `ORB_UI_LANGUAGE` no APK, variáveis de locale no Linux, locale do sistema
 no Mac/Windows); o texto do idioma do aparelho vem primeiro no Sobre.
-**Paridade (regra, Elton 15/12/2026):** toda função/correção vale, no
+**Paridade:** toda função/correção vale, no
 que couber, em standalone, web, Live PA, plugin e APK — mesma lista,
 mesmo carregamento, mesmo rótulo; exceção só declarada (ex. web sem
 MIDI, plugin sem Save).
@@ -201,7 +201,7 @@ faixa na mesma placa/cor de Pattern e Mixer (acompanha o tema), e Pattern,
 MIX e efeitos descem alinhados com a máquina
 em todas as skins e apps. No Classic, o display de steps do DELAY fica na
 janela impressa da placa, legível sobre o rótulo STEP.
-A lista de kits 808/909 é a mesma no webapp, no APK e no standalone
+A lista de kits 808/909 é a mesma em todas as superfícies — standalone, webapp, APK, plugin rack, singles 808/909 e Live PA —
 e mostra só os kits próprios (Black Tie, DnB, Hard Drum & Bass e
 especiais), vindos do índice de kits — não da lista de mods. Os kits
 da comunidade e os originais são mods: ficam na aba de mods, para
@@ -317,8 +317,7 @@ erro só aparece depois de todas as tentativas. Os bytes sempre conferem com
 o hash do índice, venham de onde vierem. Se der 404 em tudo, a coleção mudou
 e recarregar a página resolve.
 
-**Regra de ouro — paridade em tudo, todos, no que couber** (Elton,
-15/12/2026): toda função, correção e janela igual em standalone, web,
+**Paridade em tudo, no que couber:** toda função, correção e janela igual em standalone, web,
 Live PA, plugins VST3 e APK Android onde couber; correção numa é correção
 em todas na mesma fase, com manual atualizado.
 
@@ -402,7 +401,7 @@ junto. Assinatura ad-hoc/não notarizado: abrir mesmo assim na primeira vez.
 Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
 
 ## 10. Créditos
-OpenRB-338 de pingw33n; continuação Black Tie (Elton Matic). Desk texture e
+OpenRB-338 de pingw33n; continuação Black Tie. Desk texture e
 Master Rack: conceito de Danubio (deenbee/OpenRB-338-F38). GPL-3.0-only.
 ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
 
