@@ -110,11 +110,19 @@ fn iconset_has_the_ten_sizes() {
     for (f, (name, size)) in files.iter().zip(expect) {
         assert_eq!((f.0.as_str(), f.1), (name, size));
     }
-    let svg = fs::read_to_string(root().join("assets/ui/app_icon.svg")).unwrap();
     for (name, size) in files {
-        let px = orb_ui_art::render_size(&svg, size).unwrap();
+        let png = orb_ui_art::app_icon_png(size).unwrap();
+        let px = image::load_from_memory(&png).unwrap().to_rgba8();
         assert_eq!((px.width(), px.height()), (size, size), "{name}");
-        assert!(px.pixels().iter().any(|p| p.alpha() > 0), "{name} is empty");
+        // dark full-bleed: no white border, no transparent corner
+        for corner in [(0, 0), (size - 1, 0), (0, size - 1), (size - 1, size - 1)] {
+            let c = px.get_pixel(corner.0, corner.1).0;
+            assert_eq!(c[3], 255, "{name} corner {corner:?} transparent");
+            assert!(
+                c[..3].iter().all(|&v| v < 90),
+                "{name} corner {corner:?} not dark: {c:?}"
+            );
+        }
     }
 }
 
@@ -139,8 +147,7 @@ fn ico_images(bytes: &[u8]) -> Vec<(u32, u32, Vec<u8>)> {
 /// the pixels may differ in the last bit between CPUs.
 #[test]
 fn ico_has_the_sizes_and_the_committed_file_matches() {
-    let svg = fs::read_to_string(root().join("assets/ui/app_icon.svg")).unwrap();
-    let made = orb_ui_art::ico(&svg).unwrap();
+    let made = orb_ui_art::ico().unwrap();
     let committed = fs::read(root().join("assets/app_icon.ico")).unwrap();
     for bytes in [&made, &committed] {
         let images = ico_images(bytes);

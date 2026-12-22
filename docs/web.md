@@ -946,7 +946,7 @@ The user's requests of 2026-11-27 for the page. Code: `crates/orb-ui/src/web.rs`
 
 - **Title.** The page's title is `<song> - OpenRB-338`, `<song>* - OpenRB-338` when modified
   (`App::page_title_text`); the native window's stays `OpenRB-338 - <song>` (`App::title_text`).
-- **Icons.** `index.html` has the landing page's three tags (`site/index.html`): `img/favicon.svg`,
+- **Icons.** `index.html` has the landing page's three tags (`site/index.html`): `img/icon-fenix.png`,
   `img/favicon-32.png` (32x32) and `img/apple-touch-icon.png`, relative to the page, so any
   sub-path works. `scripts/build-web.sh` copies the three files from `site/img/` into
   `dist/web/img/`; `favicon.ico` is gone.

@@ -81,7 +81,7 @@ python3 scripts/stamp-web-assets.py "$out/index.html" \
     "orb_worklet.wasm=$out/orb_worklet.wasm"
 # the landing page's icon files and the logo plate, under the same tags (site/index.html), relative to the page
 mkdir -p "$out/img"
-cp site/img/favicon.svg site/img/favicon-32.png site/img/apple-touch-icon.png site/img/logo-reborn-338-phoenix.webp "$out/img/"
+cp site/img/icon-fenix.png site/img/favicon-32.png site/img/apple-touch-icon.png site/img/logo-reborn-338-phoenix.webp "$out/img/"
 echo "built $out:"
 (cd "$out" && find . -type f | sort | while read -r f; do
     printf '  %-28s %8d bytes\n' "${f#./}" "$(wc -c < "$f")"

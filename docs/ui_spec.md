@@ -2857,7 +2857,7 @@ the keyboard are the standalone app's. What differs:
     removes `&mod=<path>` (no history entry; a mod of the computer cannot be named, so the
     parameter is dropped); `?song=S&mod=M` opens the song with that mod (a new history entry: Back and Forward go between the songs,
     through the normal open path); a local file or New removes it. A page loaded with such a link
-    opens it once the index is read; a bad link shows a message. The icons are the landing page's (`img/favicon.svg`,
+    opens it once the index is read; a bad link shows a message. The icons are the landing page's (`img/icon-fenix.png`,
     `img/favicon-32.png`, `img/apple-touch-icon.png`). Known limitations: a Save chosen at the
     unsaved-changes prompt that then fails does not restore the address bar after a Back or
     Forward; a `?mod=` link (a demo song) asks the unsaved question after the mod download, not

@@ -24,7 +24,7 @@ Every OS has an amd64 and an arm64 variant:
 A package is `OpenRB-338-<YYYY.MMDD.HHMM>-<target>.tar.gz|zip` holding a folder of the same
 name with `orb` (`orb.exe`), `orb-play` (`orb-play.exe`), `OpenRB-338` (`OpenRB-338.exe`), `LICENSE` and `README.txt`. The
 binaries are built with `--locked` and the `dist` profile (below).
-The Linux `.tar.gz` also holds `OpenRB-338.svg` (`assets/ui/app_icon.svg`) and `OpenRB-338.desktop`
+The Linux `.tar.gz` also holds `OpenRB-338.png` (`assets/app-icon.png`, the canonical phoenix) and `OpenRB-338.desktop`
 (task-178: the AppImage's entry, from `scripts/OpenRB-338.desktop.in`, with `@DIR@` in `Exec` and
 `Icon`); its `README.txt` has the one-line `sed` that installs the menu entry.
 
@@ -211,8 +211,8 @@ process (9669a8f). The radio download threads get the same 32 MiB stack and run 
 | `scripts/package-appimage.sh TARGET` | `build.sh` for a Linux target, then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x86_64\|aarch64>.AppImage` with appimagetool (`SKIP_BUILD=1` uses the existing `bin/`) |
 | `scripts/appimage-pack.sh TOOL APPDIR OUT` | runs appimagetool (called by `package-appimage.sh`, in the build image off Linux; unpacks the tool with `unsquashfs` where the AppImage cannot be exec-ed) |
 | `scripts/appimage-smoke.sh APPIMAGE` | runs an AppImage in a stock `ubuntu:22.04` container: contents, no glibc bundled, `orb`, `--screenshot` under xvfb |
-| `scripts/macos-app.sh OUT_DIR UI [CLI [PLAY]]` | makes `OUT_DIR/OpenRB-338.app` from the binaries (Info.plist, icon, ad-hoc signature) |
-| `scripts/macos-dev-app.sh` | wraps `target/release/OpenRB-338` into `target/OpenRB-338.app` for everyday runs |
+| `scripts/macos-app.sh OUT_DIR UI [CLI [PLAY]]` | makes `OUT_DIR/Reborn 338.app` from the binaries (Info.plist, icon, ad-hoc signature) |
+| `scripts/macos-dev-app.sh` | wraps `target/release/OpenRB-338` into `target/Reborn 338.app` for everyday runs |
 | `scripts/version.sh` | prints the version `YYYY.MMDD.HHMM` (the UTC build time from `SOURCE_DATE_EPOCH`, to the minute); `--time` the full time, `--epoch v2026.1028.1930` the `SOURCE_DATE_EPOCH` of a release tag |
 | `scripts/release-env.sh` | prints the build environment all packages of a release share (`SOURCE_DATE_EPOCH`, `ORB_BUILD_BRANCH`) |
 | `scripts/docker/linux-build.Dockerfile` | the Linux build image (Ubuntu 22.04, build tools, ALSA headers) |
@@ -665,7 +665,7 @@ app is in `docs/ui_spec.md` section 26, how it is put together in `docs/web.md` 
   place: `-g` keeps the name section (panic stacks name the functions that survive inlining).
   The Pages workflow runs `scripts/binaryen.sh` in a step of its own, then `build-web.sh`.
 - **What it writes.** `dist/web/` (ignored by git, as all of `dist/`): `index.html` (from
-  `crates/orb-web/index.html`), `img/` (the landing page's `favicon.svg`, `favicon-32.png` and `apple-touch-icon.png`), `orb_worklet.wasm` (the
+  `crates/orb-web/index.html`), `img/` (the landing page's `icon-fenix.png`, `favicon-32.png` and `apple-touch-icon.png`, the phoenix), `orb_worklet.wasm` (the
   worklet's module) and `pkg/orb_web.js` + `pkg/orb_web_bg.wasm` (the page's module, through
   `wasm-bindgen --target web`). Every URL in the page is relative, so the folder works from any
   path: GitHub Pages serves the project site under `/OpenRB-338/`, and the deploy (task-175) puts
@@ -945,11 +945,11 @@ single-architecture one (2026-10-29, `--profile dist`: aarch64 13,636,328 bytes,
 single-architecture image locally. Signing stays ad hoc only: no Developer ID, no
 notarization, so Gatekeeper still refuses the first open (below) on both architectures.
 
-- `OpenRB-338.app`, made by `scripts/macos-app.sh`: `Contents/MacOS/OpenRB-338` is the UI
+- `Reborn 338.app`, made by `scripts/macos-app.sh`: `Contents/MacOS/OpenRB-338` is the UI
   (`lipo -archs` says `x86_64 arm64` in the universal image, one arch in a local one),
-  `Contents/Resources/OpenRB-338.icns` is the `app_icon` part rendered at 16 to 1024 px
-  (`cargo run -p orb-ui-art --bin ui-art -- iconset DIR`, DIR required, with the same resvg as
-  the panel, then `iconutil`), and `Contents/Info.plist` has `CFBundleName` and
+  `Contents/Resources/Reborn-338.icns` is the phoenix icon (`assets/app-icon.png`, dark full-bleed, no white border) at 16 to 1024 px
+  (`sips` from the canonical PNG in `macos-app.sh`, then `iconutil`; `ui-art iconset DIR`
+  writes the same sizes from the same file), and `Contents/Info.plist` has `CFBundleName` and
   `CFBundleDisplayName` OpenRB-338, the identifier `net.emphased.openrb338` (the user's choice,
   2026-10-28), `CFBundleShortVersionString` and `CFBundleVersion` = the build time as
   `YYYY.MMDD.HHMM` (see "The version is the build time"), `OpenRBBuildTime`,
@@ -960,16 +960,16 @@ notarization, so Gatekeeper still refuses the first open (below) on both archite
 - The CLI `orb` is inside the bundle, `Contents/MacOS/orb`, of the same architecture. Why inside and not next to the app: dragging the app to Applications installs both
   and nothing is left behind, the bundle's seal covers both, and an update replaces both.
   The cost is a longer path; `README.txt` in the image gives
-  `sudo ln -s /Applications/OpenRB-338.app/Contents/MacOS/orb /usr/local/bin/orb`.
+  `sudo ln -s /Applications/Reborn 338.app/Contents/MacOS/orb /usr/local/bin/orb`.
 - `Live PA.app`, made by `scripts/package-dmg.sh` itself (not `macos-app.sh`):
   `Contents/MacOS/live` is the Live PA standalone app (two Reborn instances, MIDI Clock
-  Sync, MIDI Learn, the BCD3000/BCD2000 map), `Contents/Resources/OpenRB-338.icns` is the
+  Sync, MIDI Learn, the BCD3000/BCD2000 map), `Contents/Resources/Reborn-338.icns` is the
   same icon as the main app (a second icon would need new art, and the two apps are one
   release), and `Contents/Info.plist` has `CFBundleName` and `CFBundleDisplayName` Live
   PA, the identifier `net.emphased.openrb338.livepa`, the same build-time version keys and
   `LSMinimumSystemVersion` read from the live binary the way `macos-app.sh` reads it from
   the UI binary. Signed ad hoc the same way (the binary first, then the bundle, then
-  `codesign --verify --deep --strict`). Drag it onto Applications next to OpenRB-338.app;
+  `codesign --verify --deep --strict`). Drag it onto Applications next to Reborn 338.app;
   its learned MIDI map lives in `~/.config/live/learn.json` (or `$LIVE_DIR`).
 - An `Applications` link, `LICENSE` and `README.txt` (install, Gatekeeper, the `orb` link),
   a `VST3/` folder with the five plugin bundles and their README, and the `Allow
@@ -988,8 +988,8 @@ notarization, so Gatekeeper still refuses the first open (below) on both archite
   and hdiutil has no option for a fixed one, so the image is not byte-reproducible.
 
 `scripts/macos-dev-app.sh` is for everyday runs: after `cargo build --release -p orb-ui` it copies
-`target/release/OpenRB-338` into `target/OpenRB-338.app` (same Info.plist, icon, ad-hoc
-signature); `open target/OpenRB-338.app`. Run it again after each build.
+`target/release/OpenRB-338` into `target/Reborn 338.app` (same Info.plist, icon, ad-hoc
+signature); `open target/Reborn 338.app`. Run it again after each build.
 
 How a bundled app differs, from `lsappinfo list` for the launched copy and for the bare binary:
 the bare binary has `bundleID=[ NULL ]`, `bundle path` = the binary itself and no version, so
@@ -1146,8 +1146,8 @@ nowhere (the errors that matter also show in the app's error banner). `--screens
 writes a file and is not affected.
 
 **The icon and the version resource** (Windows targets only). `assets/app_icon.ico` is the
-`app_icon` part of `assets/ui` rendered by `cargo run --release -p orb-ui-art --bin ui-art -- ico`
-(same resvg as the panel and the macOS iconset): 16, 24, 32, 48, 64, 96, 128 and 256 pixels, PNG
+canonical phoenix (`assets/app-icon.png`, generated by `tools/app_icons.py` from
+`site/img/icon-fenix.webp`, dark full-bleed, no white border) resized to 16, 24, 32, 48, 64, 96, 128 and 256 pixels, PNG
 entries. `crates/orb-ui/build.rs` writes an `.rc` with that icon and a `VERSIONINFO` (file and
 product version `YYYY.MMDD.HHMM` as the four 16-bit numbers 2026, 1028, 1930, 0 and as text;
 product name OpenRB-338, license GPL-3.0-only) and `embed-resource` compiles it (`llvm-rc` from
@@ -1155,11 +1155,11 @@ Homebrew LLVM on this Mac, `rc.exe` on a Windows runner) into the binary of `orb
 when the target is Windows. A failure fails the build. The test
 `ico_has_the_sizes_and_the_committed_file_matches` (`crates/orb-ui-art/tests/art.rs`) checks the
 committed file's sizes; the pixels are not compared byte for byte (two CPUs can round the last
-bit differently), so regenerate the file when `app_icon.svg` changes.
+bit differently), so regenerate with `tools/app_icons.py` when the phoenix source changes.
 
 `setup.exe` and `Uninstall.exe` have the same icon (`MUI_ICON`, from
-`scripts/installer/phoenix.ico`, the Reborn phoenix of `site/img/icon-fenix.png` rendered to
-the eight sizes 16 to 256 as PNG entries; the app itself keeps `assets/app_icon.ico`).
+`scripts/installer/phoenix.ico`, the same canonical phoenix at the eight sizes 16 to 256 as
+PNG entries, identical to the app's `assets/app_icon.ico`).
 
 **The CI job and old NSIS.** `windows-latest` has no NSIS (the runner-images list has Inno Setup
 and WiX, not NSIS), so the job runs on Ubuntu, whose apt NSIS is older than the 3.13 checked
@@ -1251,7 +1251,7 @@ toolchain. The AppDir:
 |---|---|
 | `AppRun` | runs `usr/bin/OpenRB-338`; runs the bundled CLI when the AppImage is started through a symlink named `orb` or with `--orb` as the first argument; runs Live PA when started through a symlink named `live` or with `--live` as the first argument |
 | `OpenRB-338.desktop` (and `usr/share/applications/`) | `Name=OpenRB-338`, `Exec=OpenRB-338 %f`, `Categories=AudioVideo;Audio;Music;`, `StartupWMClass=OpenRB-338` (the app id the window sets, so Wayland and X11 shells match the window to the entry) |
-| `OpenRB-338.png`, `.DirIcon`, `usr/share/icons/hicolor/{16,32,64,128,256,512}.../apps/OpenRB-338.png` | `assets/ui/app_icon.svg` rendered by `ui-art iconset` |
+| `OpenRB-338.png`, `.DirIcon`, `usr/share/icons/hicolor/{16,32,64,128,256,512}.../apps/OpenRB-338.png` | `assets/app-icon.png` (canonical phoenix) resized by `ui-art iconset` |
 | `usr/bin/OpenRB-338`, `usr/bin/orb`, `usr/bin/orb-play`, `usr/bin/live` | the four programs (RUNPATH `$ORIGIN/../lib`) |
 | `usr/lib/libxkbcommon.so.0`, `libxkbcommon-x11.so.0`, `libxcb-xkb.so.1` | the bundled X11 keyboard libraries (RUNPATH `$ORIGIN`), added by `appimage-pack.sh` |
 | `LICENSE`, `usr/share/doc/OpenRB-338/LICENSE` | GPL-3.0-only |
@@ -1446,11 +1446,10 @@ No framework, no build tool beyond `tools/build_site.py`.
 - **The logo** is the panel's wordmark (`logo.svg` = `assets/ui/logo.svg`) on the top plate,
   as on the transport, next to the full app icon (`icon.svg` = `assets/ui/app_icon.svg`, a
   plain copy: the 64 px canvas with the tile's 6 px margin), without the animation.
-- **The favicon** fills its canvas with the tile: `favicon.svg` is the same drawing as
-  `app_icon.svg` with `viewBox="6 6 52 52"` and `width`/`height` 52 (made from it, the corners
-  outside the rounded tile stay transparent), and `favicon-32.png` is the tile cropped from the
-  1024 px iconset PNG and resized to 32x32 (LANCZOS, RGBA) by `tools/site_images.py --iconset DIR`,
-  the same crop as `apple-touch-icon.png`. The header logo uses `icon.svg`, not the favicon.
+- **The favicon** is the phoenix, dark full-bleed with no white border: `icon-fenix.png`
+  (512), `favicon-32.png` and `apple-touch-icon.png` are generated from the canonical
+  `assets/app-icon.png` by `tools/app_icons.py`; `favicon.svg` embeds the 64 px phoenix as a
+  data URI for anything that still references it.
 - **Screenshots and favicons:** `tools/site_images.py` (Pillow) makes `site/img/standalone*.webp`
   and `plugin*.webp` (a page copy 1200 px wide at quality 75 and the full-size copy of the zoom at quality 92; sRGB, no
   metadata) from the user's window screenshots, laying the plugin window over the REAPER window

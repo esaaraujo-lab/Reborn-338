@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Wraps the UI you just built into a local OpenRB-338.app for everyday runs (task-110), so the
+# Wraps the UI you just built into a local Reborn 338.app for everyday runs (task-110), so the
 # Dock and Activity Monitor show the app icon (an unbundled binary has none), without building
 # the .dmg:
 #
-#   cargo build --release -p orb-host && scripts/macos-dev-app.sh && open target/OpenRB-338.app
+#   cargo build --release -p orb-host && scripts/macos-dev-app.sh && open "target/Reborn 338.app"
 #
 #   scripts/macos-dev-app.sh [UI_BINARY]
 #
-# UI_BINARY defaults to target/release/OpenRB-338. The app is target/OpenRB-338.app (a copy of
+# UI_BINARY defaults to target/release/OpenRB-338. The app is target/Reborn 338.app (a copy of
 # the binary, ad-hoc signed; run the script again after each build). To pass arguments or see
-# the output, run the binary inside: target/OpenRB-338.app/Contents/MacOS/OpenRB-338 SONG.rbs
+# the output, run the binary inside: target/Reborn 338.app/Contents/MacOS/OpenRB-338 SONG.rbs
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)

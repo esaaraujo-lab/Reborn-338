@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Makes OpenRB-338.app from the UI binary (and optionally the CLI binary) (task-110).
+# Makes Reborn 338.app from the UI binary (and optionally the CLI binary) (task-110).
 #
 #   scripts/macos-app.sh OUT_DIR UI_BINARY [CLI_BINARY [PLAY_BINARY]]
 #
-# OUT_DIR/OpenRB-338.app gets:
+# OUT_DIR/Reborn 338.app gets:
 #   Contents/MacOS/OpenRB-338      the UI (CFBundleExecutable)
 #   Contents/MacOS/orb             the CLI, if given
 #   Contents/MacOS/orb-play        its player (`orb play` runs it), if given
-#   Contents/Resources/OpenRB-338.icns   the app_icon part, rendered by `ui-art iconset`
+#   Contents/Resources/Reborn-338.icns   the Reborn phoenix (assets/app-icon.png,
+#                                        dark full-bleed, no white border)
 #   Contents/Info.plist
 # and is signed ad hoc (`codesign -s -`; orb first, then the bundle, whose seal covers both):
 # Apple silicon refuses an unsigned bundle, and there is no Developer ID signing or
@@ -39,7 +40,7 @@ bundle_id=${BUNDLE_ID:-net.emphased.openrb338}
 
 [ "$(uname -s)" = Darwin ] || { echo "macOS only (iconutil, codesign)" >&2; exit 1; }
 
-app=$out/OpenRB-338.app
+app="$out/Reborn 338.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp -p "$ui" "$app/Contents/MacOS/OpenRB-338"
@@ -53,15 +54,19 @@ if [ -n "$play" ]; then
     chmod 755 "$app/Contents/MacOS/orb-play"
 fi
 
-# The icon: the committed app_icon part at the iconset sizes (16 to 1024), then iconutil.
+# The icon: the Reborn phoenix, dark to every edge (no white border), at the
+# iconset sizes the 1024px canonical source covers without upscaling, then iconutil.
 if [ -n "${ICNS:-}" ]; then
-    cp "$ICNS" "$app/Contents/Resources/OpenRB-338.icns"
+    cp "$ICNS" "$app/Contents/Resources/Reborn-338.icns"
 else
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    cargo run --manifest-path "$root/Cargo.toml" --release --locked -q -p orb-ui-art --bin ui-art \
-        -- iconset "$tmp/OpenRB-338.iconset" >/dev/null
-    iconutil -c icns "$tmp/OpenRB-338.iconset" -o "$app/Contents/Resources/OpenRB-338.icns"
+    mkdir "$tmp/Reborn-338.iconset"
+    for spec in 16:16 16@2x:32 32:32 32@2x:64 128:128 128@2x:256 256:256 256@2x:512 512:512 512@2x:1024; do
+        sips -z "${spec#*:}" "${spec#*:}" "$root/assets/app-icon.png" \
+            --out "$tmp/Reborn-338.iconset/icon_${spec%%:*}.png" >/dev/null
+    done
+    iconutil -c icns "$tmp/Reborn-338.iconset" -o "$app/Contents/Resources/Reborn-338.icns"
 fi
 
 # The oldest macOS the binaries run on: the highest minos of the Mach-O headers.
@@ -81,7 +86,7 @@ cat > "$app/Contents/Info.plist" <<EOF
     <key>CFBundleExecutable</key>
     <string>OpenRB-338</string>
     <key>CFBundleIconFile</key>
-    <string>OpenRB-338</string>
+    <string>Reborn-338</string>
     <key>CFBundleIdentifier</key>
     <string>$bundle_id</string>
     <key>CFBundleInfoDictionaryVersion</key>

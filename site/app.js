@@ -78,7 +78,7 @@
     if (!a || a.getAttribute("data-os") !== "mac") return;
     var file = decodeURIComponent(a.getAttribute("href").split("/").pop());
     warn.textContent = "";
-    warn.appendChild(el("h4", null, "macOS will not start OpenRB-338.app at first"));
+    warn.appendChild(el("h4", null, "macOS will not start Reborn 338.app at first"));
     warn.appendChild(el("p", null, "The disk image opens normally. OpenRB-338 is not " +
       "signed or notarized with an Apple developer certificate, so macOS refuses the app " +
       "copied from it the first time. The download has started; when it is done, open the " +
@@ -86,8 +86,8 @@
     warn.appendChild(el("h5", null, "In the interface"));
     var ol = el("ol");
     ol.appendChild(el("li", null, "Open the downloaded " + file + " and drag " +
-      "OpenRB-338.app to Applications."));
-    ol.appendChild(el("li", null, "Open OpenRB-338.app once. macOS refuses."));
+      "Reborn 338.app to Applications."));
+    ol.appendChild(el("li", null, "Open Reborn 338.app once. macOS refuses."));
     ol.appendChild(el("li", null, "Open System Settings > Privacy & Security, scroll to " +
       "Security and click \"Open Anyway\" next to OpenRB-338, then confirm. (On macOS 14 " +
       "and older: right-click the app > Open > Open.)"));
@@ -95,7 +95,7 @@
     warn.appendChild(el("h5", null, "In Terminal"));
     warn.appendChild(el("p", null, "Remove the quarantine mark from the app after you have copied it to " +
       "Applications:"));
-    warn.appendChild(el("pre", null, "xattr -dr com.apple.quarantine /Applications/OpenRB-338.app"));
+    warn.appendChild(el("pre", null, "xattr -dr com.apple.quarantine /Applications/Reborn 338.app"));
     warn.hidden = false;
   });
 
