@@ -412,7 +412,15 @@ pub fn ensure_embedded() {
     if known() == 0 {
         let embedded = parse_embedded(EMBEDDED_INDEX);
         if !embedded.is_empty() {
-            publish_from(embedded, false);
+            // recheck under the lock: a published index landing
+            // while the embedded one parsed must not be overwritten
+            // by it (the E-KIT-11 gate raced exactly this)
+            let mut s = state().write().unwrap_or_else(|e| e.into_inner());
+            if s.kits.is_empty() {
+                s.generation += 1;
+                s.kits = embedded;
+                s.error = None;
+            }
         }
     }
 }
