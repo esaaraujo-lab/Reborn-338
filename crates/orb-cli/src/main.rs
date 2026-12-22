@@ -158,6 +158,30 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// Compose a complete song (.rbs) from a genre: house, dnb, trance,
+    /// breaks, acid, techno or hard-techno. One idea (tempo, key, drum
+    /// anchors, bass cell, motif) writes every machine; phrases are
+    /// irregular and desynced per machine. The same --seed reproduces the
+    /// same song; --variation shifts the evolution and back. The output
+    /// never overwrites an existing file (a -2, -3, ... suffix is added
+    /// and the written path printed).
+    Create {
+        /// The genre: house, dnb, trance, breaks, acid, techno, hard-techno.
+        #[arg(long)]
+        genre: String,
+        /// The song seed (same seed, same song).
+        #[arg(long, default_value_t = 338)]
+        seed: u64,
+        /// Evolution variation of the seed (0 is the base song).
+        #[arg(long, default_value_t = 0)]
+        variation: u64,
+        /// Song length in bars.
+        #[arg(long, default_value_t = 128)]
+        bars: u32,
+        /// The .rbs file to write (never overwritten).
+        #[arg(short, long)]
+        output: PathBuf,
+    },
     /// Write a song as readable JSON: what it sounds like and what orb info shows, for reading
     /// and editing by hand or by an agent. RBS 4.x and ReBirth 1.x songs.
     #[command(after_help = "The format: orb help song-json")]
@@ -517,6 +541,23 @@ fn main() -> ExitCode {
             json,
         )
         .map(|out| print!("{out}")),
+        Cmd::Create {
+            genre,
+            seed,
+            variation,
+            bars,
+            output,
+        } => match orb_cli::create::Genre::from_id(&genre) {
+            Some(g) => orb_cli::create::create(g, seed, variation, bars, &output)
+                .map(|(path, summary)| println!("{}: {summary}", path.display())),
+            None => Err(fail(
+                2,
+                format!(
+                    "unknown genre {genre:?}: house, dnb, trance, breaks, \
+                     acid, techno, hard-techno"
+                ),
+            )),
+        },
         Cmd::ToJson { input, output } => {
             orb_cli::songjson::to_json(&input).and_then(|text| match output {
                 Some(o) => orb_cli::fs::write(&o, text.as_bytes())
