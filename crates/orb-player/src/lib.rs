@@ -330,6 +330,9 @@ pub enum Command {
     /// Select the 303 engine: DW-303 circuit (main, default) or ReBirth
     /// (corpus/compatibility). Not a song message; never written to .rbs.
     Dw303(bool),
+    /// Circuit 303 SUB option on the DW voice (off by default; session
+    /// state, never written to .rbs).
+    DwSub303(bool),
     /// Song msg 28, the Edit menu's Initialize Song from Pattern Mode ([`Engine::init_song`]):
     /// every track keeps only its tick-0 events, which take the devices' pattern-mode values.
     /// The box, made off the audio thread, takes the lists before the command for orb's Undo
@@ -841,6 +844,8 @@ pub struct Audio {
     /// The 303 engine selection of the session (DW-303 main by default);
     /// applied to every engine a load brings.
     dw303: bool,
+    /// Circuit 303 SUB session choice, applied to every loaded engine.
+    dw_sub303: bool,
     /// Adaptive DW CPU guard state (see `AdaptiveDw`).
     dw_adaptive: AdaptiveDw,
     /// The guard measures only a realtime output (`Output` enables it,
@@ -948,6 +953,7 @@ impl Player {
             taps: None,
             routing: OutputRouting::default(),
             dw303: true,
+            dw_sub303: false,
             dw_adaptive: AdaptiveDw::default(),
             dw_adaptive_on: false,
             dw_adaptive_external: false,
@@ -1623,6 +1629,13 @@ impl Audio {
                 self.dw_adaptive = AdaptiveDw::default();
                 self.apply_dw_level();
             }
+            Command::DwSub303(on) => {
+                self.dw_sub303 = on;
+                self.current.set_dw_sub303(on);
+                if let Some(p) = &mut self.pending {
+                    p.set_dw_sub303(on);
+                }
+            }
             Command::InitSong(snapshot) => {
                 if let Some(old) = self.target().keep_undo(snapshot) {
                     self.throw(Garbage::Pool(old));
@@ -1722,6 +1735,7 @@ impl Audio {
             Command::Load(mut new) => {
                 self.loads += 1;
                 new.set_dw303(self.dw303);
+                new.set_dw_sub303(self.dw_sub303);
                 self.activate(new);
             }
             Command::Mod(mut m) => {

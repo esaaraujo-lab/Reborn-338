@@ -531,6 +531,9 @@ pub struct Panel {
     /// The 303 engine: DW-303 circuit (main, default) or ReBirth. Session
     /// choice, never written to the song. [`Panel::set_dw303`].
     pub dw303: bool,
+    /// Circuit 303 SUB option (off by default; session choice, never
+    /// written to the song). [`Panel::set_dw_sub303`].
+    pub dw_sub303: bool,
     /// What the engine must hear, drained by the caller.
     pub events: Vec<Event>,
     /// A 303 piano key pressed this frame (Elton, 15/12; the ORB-338X fork's
@@ -980,6 +983,7 @@ impl Panel {
             gr_byte: 0,
             vintage: false,
             dw303: true,
+            dw_sub303: false,
             events: Vec::new(),
             audition303: None,
             held: None,
@@ -1148,6 +1152,14 @@ impl Panel {
         if self.dw303 != on {
             self.dw303 = on;
             self.set_event("song.dw303", on as i32);
+        }
+    }
+
+    /// Toggles the Circuit 303 SUB and sends it (`song.dw_sub303`).
+    pub fn set_dw_sub303(&mut self, on: bool) {
+        if self.dw_sub303 != on {
+            self.dw_sub303 = on;
+            self.set_event("song.dw_sub303", on as i32);
         }
     }
 

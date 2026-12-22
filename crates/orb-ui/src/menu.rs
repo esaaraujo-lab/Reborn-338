@@ -213,6 +213,7 @@ pub enum Cmd {
     SetWood(crate::settings::WoodBorder),
     ToggleVintage,
     ToggleDw303,
+    ToggleDwSub303,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
     SetKeyMode(KeyMode),
@@ -3592,6 +3593,10 @@ impl App {
                 let on = !self.panel.dw303;
                 self.panel.set_dw303(on);
             }
+            Cmd::ToggleDwSub303 => {
+                let on = !self.panel.dw_sub303;
+                self.panel.set_dw_sub303(on);
+            }
             Cmd::ToggleStartupSound => {
                 let on = !self.settings.startup_sound;
                 self.settings.set_startup_sound(on);
@@ -4857,6 +4862,17 @@ impl App {
                 .clicked()
             {
                 *cmd = Some(Cmd::ToggleDw303);
+                ui.close();
+            }
+            let mut sub = self.panel.dw_sub303;
+            if ui
+                .checkbox(&mut sub, "Circuit 303 SUB (303)")
+                .on_hover_text(
+                    "Sub quadrada uma oitava abaixo antes do filtro, com fade no gate; desligado por padrão.",
+                )
+                .clicked()
+            {
+                *cmd = Some(Cmd::ToggleDwSub303);
                 ui.close();
             }
             let mut st = self.settings.startup_sound;

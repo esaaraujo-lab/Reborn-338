@@ -113,3 +113,22 @@ fn both_303s_default_dw_and_rebirth_selectable() {
     let out = render(&mut idle, 689);
     assert!(rms_peak(&out[22050..]).1 < 0.001, "idle dw not silent");
 }
+
+#[test]
+fn circuit_sub_off_by_default_and_changes_the_render() {
+    // Circuit 303 SUB (lovkov-ops/ORB-338X, Minikod, GPL-3.0): session
+    // option, off by default; on, the render differs and stays finite.
+    assert!(!Tb303::new().sub303);
+    let off = held(Engine303::Dw303);
+    let mut dev = Tb303::new();
+    dev.sub303 = true;
+    dev.note_on([0, 0, 0, 0, 0, 0]);
+    let on = render(&mut dev, 345);
+    assert_ne!(off, on);
+    assert!(on.iter().all(|x| x.is_finite()));
+    let tables = Arc::new(Tables::new());
+    let mut eng = orb_engine::frame::Engine::new(tables, Devices::implemented(None));
+    assert!(!eng.frame.dw_sub303);
+    eng.set_dw_sub303(true);
+    assert!(eng.frame.dw_sub303);
+}

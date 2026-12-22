@@ -1305,6 +1305,7 @@ impl Port for PluginPort {
             | Command::Step { .. } => p.edit(c),
             Command::Vintage(on) => p.set_vintage(on),
             Command::Dw303(on) => p.set_dw303(on),
+            Command::DwSub303(on) => p.set_dw_sub303(on),
             Command::Preview(_) | Command::PreviewStop => p.preview(c),
             c => match params::of_command(&c) {
                 // in the preview a control goes to the preview set, not to the host
