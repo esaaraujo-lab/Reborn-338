@@ -367,13 +367,28 @@ fn file_of<'a>(
     })
 }
 
+/// Whether `reference` names one commit (7 to 40 hex digits, the short
+/// or full SHA the collection indices carry) rather than a branch or a
+/// tag: a commit's files never change, a branch's do.
+fn is_commit_ref(reference: &str) -> bool {
+    (7..=40).contains(&reference.len()) && reference.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 /// `path` with every byte but the unreserved characters and `/` percent-encoded.
-/// The URLs to download `url` from, in order: the jsDelivr CDN first
-/// (Elton, 16:11 15/12 — downloads sometimes failed on raw GitHub and
-/// worked on the next try), the raw GitHub URL as fallback. A URL that
-/// is not a raw GitHub one (the Pages index, a local test server) is
-/// its own only entry. The bytes are checked against the index either
-/// way, so the CDN can never serve a wrong file unnoticed.
+/// The URLs to download `url` from, in order. A commit ref (the
+/// collection's songs and mods) tries the jsDelivr CDN first (Elton,
+/// 16:11 15/12 — downloads sometimes failed on raw GitHub and worked
+/// on the next try), raw GitHub as fallback: the file at a commit is
+/// immutable, so the CDN's cache can never be stale. A branch ref
+/// (the kits/mastering/update indices at `main`) tries raw GitHub
+/// first, jsDelivr as fallback: jsDelivr caches a branch for up to
+/// 12 hours (`s-maxage=43200`), and a stale index served with a 200
+/// hid a just-published kit from the app for hours (21/12/2026) —
+/// the fallback never ran because the stale GET "succeeded". A URL
+/// that is not a raw GitHub one (the Pages index, a local test
+/// server) is its own only entry. The bytes are checked against the
+/// index either way, so the CDN can never serve a wrong file
+/// unnoticed.
 pub fn download_urls(url: &str) -> Vec<String> {
     let Some(rest) = url.strip_prefix("https://raw.githubusercontent.com/") else {
         return vec![url.to_string()];
@@ -388,10 +403,22 @@ pub fn download_urls(url: &str) -> Vec<String> {
     if owner.is_empty() || repo.is_empty() || r#ref.is_empty() || path.is_empty() {
         return vec![url.to_string()];
     }
-    vec![
-        format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{ref}/{path}"),
-        url.to_string(),
-    ]
+    let cdn = format!("https://cdn.jsdelivr.net/gh/{owner}/{repo}@{ref}/{path}");
+    if is_commit_ref(r#ref) {
+        vec![cdn, url.to_string()]
+    } else {
+        vec![url.to_string(), cdn]
+    }
+}
+
+/// Whether a mod is one of ours (Black Tie/DnB/Hard Drum & Bass/
+/// Especial, by the drum-kits index's own prefix rule): ours are the
+/// 808/909 kits and stay out of the mods list, which keeps every
+/// other mod — community, Propellerhead, third-party (Elton,
+/// 21/12/2026). Resolution by name is untouched: a song naming one
+/// of ours still resolves kit -> mod -> Standard.
+pub(crate) fn is_our_mod(name: &str) -> bool {
+    crate::drum_kit_mastering::ours_by_name(name)
 }
 
 pub fn encode_path(path: &str) -> String {
@@ -584,11 +611,14 @@ impl Index {
 
     /// The styles of its recrypted mods, each with how many recrypted mods carry it, in
     /// the order the styles first appear in the index: what the Mods > Download Mods by
-    /// Style dialog lists. A mod with no style is not listed.
+    /// Style dialog lists. A mod with no style is not listed, and neither are our own
+    /// mods (Black Tie/DnB/Hard Drum & Bass/Especial): they are the 808/909 kits
+    /// already, so the mods list keeps only the others — community, Propellerhead
+    /// and third-party (Elton, 21/12/2026).
     pub fn mod_styles(&self) -> Vec<(String, usize)> {
         let mut out: Vec<(String, usize)> = Vec::new();
         for m in &self.mods {
-            if !m.recrypted {
+            if !m.recrypted || m.name.as_deref().is_some_and(is_our_mod) {
                 continue;
             }
             let Some(style) = &m.style else { continue };
@@ -607,7 +637,11 @@ impl Index {
     pub fn mods_of_style(&self, style: &str) -> Vec<&Mod> {
         self.mods
             .iter()
-            .filter(|m| m.recrypted && m.style.as_deref() == Some(style))
+            .filter(|m| {
+                m.recrypted
+                    && m.style.as_deref() == Some(style)
+                    && !m.name.as_deref().is_some_and(is_our_mod)
+            })
             .collect()
     }
 
@@ -989,6 +1023,7 @@ mod tests {
 
     #[test]
     fn download_urls_put_jsdelivr_first_and_raw_as_fallback() {
+        // a commit ref (short SHA): the file is immutable, CDN first
         assert_eq!(
             download_urls(
                 "https://raw.githubusercontent.com/esaaraujo-lab/rb-mods/20cc7ec/mods/INFERNALIZER.rbm"
@@ -1000,13 +1035,49 @@ mod tests {
                     .to_string(),
             ]
         );
-        // a branch ref and a nested path (the samples indices)
+        // a full 40-hex SHA is a commit ref too
+        assert_eq!(
+            download_urls(concat!(
+                "https://raw.githubusercontent.com/esaaraujo-lab/rb-songs/",
+                "0123456789abcdef0123456789abcdef01234567/songs/x.rbs"
+            ))[0],
+            concat!(
+                "https://cdn.jsdelivr.net/gh/esaaraujo-lab/rb-songs@",
+                "0123456789abcdef0123456789abcdef01234567/songs/x.rbs"
+            )
+        );
+        // a branch ref and a nested path (the samples indices): raw
+        // first, so a just-published index is seen at once instead of
+        // jsDelivr's up-to-12h branch cache; CDN stays as fallback
         assert_eq!(
             download_urls(
                 "https://raw.githubusercontent.com/esaaraujo-lab/reborn-338-samples/main/kits/index.json"
-            )[0],
-            "https://cdn.jsdelivr.net/gh/esaaraujo-lab/reborn-338-samples@main/kits/index.json"
+            ),
+            vec![
+                concat!(
+                    "https://raw.githubusercontent.com/esaaraujo-lab/",
+                    "reborn-338-samples/main/kits/index.json"
+                )
+                .to_string(),
+                concat!(
+                    "https://cdn.jsdelivr.net/gh/esaaraujo-lab/",
+                    "reborn-338-samples@main/kits/index.json"
+                )
+                .to_string(),
+            ]
         );
+        // a drum-kits index at main (the 21/12/2026 defect) and a
+        // non-hex or short ref are branch-like: raw first
+        for url in [
+            concat!(
+                "https://raw.githubusercontent.com/esaaraujo-lab/",
+                "reborn-338-samples/main/drum-kits/index.json"
+            ),
+            "https://raw.githubusercontent.com/o/r/v1.2.3/x.json",
+            "https://raw.githubusercontent.com/o/r/abc123/x.json",
+        ] {
+            assert_eq!(download_urls(url)[0], url, "{url}");
+        }
         // not raw GitHub: unchanged, one entry
         assert_eq!(
             download_urls("https://esaaraujo-lab.github.io/Reborn-338/web/index.json"),
@@ -1168,7 +1239,18 @@ mod tests {
             r#""drum & bass"],"#,
             r#"["d.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","D",0,null,"#,
             r#""hard techno"],"#,
-            r#"["e.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","E",1,null,null]]}"#
+            r#"["e.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","E",1,null,null],"#,
+            // ours (kits already) and one other mod, same style
+            r#"["f.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Black Tie - Nosso",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["g.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","DnB - Nosso",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["h.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Hard Drum & Bass - Nosso",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["i.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","Especial Eb@ss Circuito 909",1,null,"#,
+            r#""hard techno"],"#,
+            r#"["j.rbm",3,"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0","INFERNALIZER",1,null,"#,
+            r#""hard techno"]]}"#
         );
         let i = Index::parse(text).unwrap();
         assert_eq!(i.mods[0].style.as_deref(), Some("hard techno"));
@@ -1176,11 +1258,13 @@ mod tests {
         // a mod the catalog does not list has no style
         assert_eq!(i.mods[4].style, None);
         // only recrypted mods count, in the order the styles first appear; the
-        // non-recrypted "hard techno" mod and the style-less mod are not listed
+        // non-recrypted "hard techno" mod and the style-less mod are not listed,
+        // and neither are ours (Black Tie/DnB/Hard Drum & Bass/Especial — the
+        // 808/909 kits already); every other mod lists (Elton, 21/12/2026)
         assert_eq!(
             i.mod_styles(),
             vec![
-                ("hard techno".to_string(), 2),
+                ("hard techno".to_string(), 3),
                 ("drum & bass".to_string(), 1),
             ]
         );
@@ -1189,7 +1273,7 @@ mod tests {
             .iter()
             .map(|m| m.file.name())
             .collect();
-        assert_eq!(names, vec!["a.rbm", "b.rbm"]);
+        assert_eq!(names, vec!["a.rbm", "b.rbm", "j.rbm"]);
         let names: Vec<&str> = i
             .mods_of_style("drum & bass")
             .iter()

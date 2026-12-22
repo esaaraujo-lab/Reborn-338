@@ -307,3 +307,119 @@ fn choosing_the_same_kit_again_retries() {
         .count();
     assert_eq!(n, 2);
 }
+
+/// Gate E-KIT-11 (Elton, 21/12/2026, demo Chemical Brothers): a GLOB
+/// mod outside the collection must not banner when the RKIT kits
+/// resolve from the index pack on both machines, and each machine
+/// shows its own RKIT kit — swapping the RKIT refs swaps the
+/// assignment, never cross-shows the other machine's kit. A kit that
+/// really resolves nowhere still banners. This test fails on the old
+/// resolver (GLOB `kit_for` bannered before RKIT was even read).
+#[test]
+fn e_kit_11_glob_outside_collection_with_rkit_pack_never_banners() {
+    // two pack kits in the index, samples seeded in the pack cache
+    // (AIFF mono 16-bit, 8 samples; sha/size of the seeded bytes)
+    let sha_a = "0dd71414537e37e7d164abfaece795c06815a2c4e1b2764f2447fee83c7169fd";
+    let sha_b = "7f5851ff88ff31abf1350dba42b30107713b857ca65180d2f639e401296d2ecb";
+    let aiff = |v: i16| {
+        let mut d = Vec::new();
+        d.extend(b"FORM");
+        d.extend(62u32.to_be_bytes());
+        d.extend(b"AIFFCOMM");
+        d.extend(18u32.to_be_bytes());
+        d.extend(1u16.to_be_bytes());
+        d.extend(8u32.to_be_bytes());
+        d.extend(16u16.to_be_bytes());
+        d.extend([0x40, 0x0E, 0xAC, 0x44, 0, 0, 0, 0, 0, 0]);
+        d.extend(b"SSND");
+        d.extend(24u32.to_be_bytes());
+        d.extend(0u32.to_be_bytes());
+        d.extend(0u32.to_be_bytes());
+        for _ in 0..8 {
+            d.extend(v.to_be_bytes());
+        }
+        d
+    };
+    let cache = tempfile::tempdir().unwrap();
+    let pack_dir = cache.path().join("pack");
+    std::fs::create_dir_all(&pack_dir).unwrap();
+    std::fs::write(pack_dir.join(format!("{sha_a}.aif")), aiff(1000)).unwrap();
+    std::fs::write(pack_dir.join(format!("{sha_b}.aif")), aiff(2000)).unwrap();
+    // SAFETY: the pack cache dir for this test process; the seeded
+    // samples are content-addressed, other tests only gain a cache.
+    unsafe { std::env::set_var("ORB_DRUM_KIT_CACHE_DIR", cache.path()) };
+    let slot = |sha: &str| {
+        format!(r#"{{"treatment":[0,0,0],"file":"pack/{sha}.aif","sha256":"{sha}","size":70}}"#)
+    };
+    let kit = |name: &str, sha: &str| {
+        format!(
+            r#"{{"name":"{name}","slots":{{"808":{{"BD":{}}},"909":{{"bd1":{}}}}}}}"#,
+            slot(sha),
+            slot(sha)
+        )
+    };
+    let text = format!(
+        r#"{{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[{ } ,{ }]}}"#,
+        kit("Black Tie - Gate A", sha_a),
+        kit("Black Tie - Gate B", sha_b)
+    );
+    orb_ui::drum_kit_mastering::publish_for_test(&text).unwrap();
+    assert!(orb_ui::drum_kit_mastering::has_pack("Black Tie - Gate A"));
+
+    let song_with = |tr808: &str, tr909: &str| {
+        let mut song = rbs::Song::parse(&shipped()).unwrap();
+        song.glob.mod_name = "Chemical Brothers - It Doesn't Matter".into();
+        song.rkit = Some(rbs::Rkit {
+            tr808: rbs::KitRef::Mod { name: tr808.into() },
+            tr909: rbs::KitRef::Mod { name: tr909.into() },
+        });
+        song.write().unwrap()
+    };
+
+    // GLOB outside the collection, RKIT pack on both: no banner,
+    // each machine with its own kit
+    let mut app = make_app();
+    open(
+        &mut app,
+        &song_with("Black Tie - Gate A", "Black Tie - Gate B"),
+    );
+    pump(&mut app);
+    assert_eq!(app.error(), None, "status: {:?}", app.status);
+    assert_eq!(
+        app.doc.kit_names,
+        ["Black Tie - Gate A", "Black Tie - Gate B"]
+    );
+    assert_eq!(
+        app.panel.drum_kit,
+        ["Black Tie - Gate A", "Black Tie - Gate B"]
+    );
+
+    // RKIT swapped: the assignment follows the refs, the 808 never
+    // shows the 909's kit or vice versa
+    let mut app = make_app();
+    open(
+        &mut app,
+        &song_with("Black Tie - Gate B", "Black Tie - Gate A"),
+    );
+    pump(&mut app);
+    assert_eq!(app.error(), None, "status: {:?}", app.status);
+    assert_eq!(
+        app.doc.kit_names,
+        ["Black Tie - Gate B", "Black Tie - Gate A"]
+    );
+    assert_eq!(
+        app.panel.drum_kit,
+        ["Black Tie - Gate B", "Black Tie - Gate A"]
+    );
+
+    // a kit that resolves nowhere (no pack, no mod, no collection)
+    // still banners, GLOB and RKIT alike
+    let mut app = make_app();
+    open(&mut app, &song_with("Kit Ausente Gate", "Kit Ausente Gate"));
+    pump(&mut app);
+    assert!(
+        app.error().is_some_and(|e| e.contains("Kit Ausente Gate")),
+        "error: {:?}",
+        app.error()
+    );
+}

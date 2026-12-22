@@ -681,6 +681,19 @@ fn composed_samples_off_ui(
     }
 }
 
+/// The entries the Mods menu shows from the complete scanned list:
+/// our own mods (Black Tie/DnB/Hard Drum & Bass/Especial) stay out —
+/// they are the 808/909 kits already — and every other mod
+/// (community, Propellerhead, third-party) shows (Elton, 21/12/2026).
+/// Display only: counts and checks use this view, while resolution
+/// keeps the complete list so a song naming one of ours resolves
+/// from the cache instead of rescanning the folder.
+pub fn menu_mods(list: &[ModEntry]) -> Vec<&ModEntry> {
+    list.iter()
+        .filter(|e| !crate::collection::is_our_mod(&e.name))
+        .collect()
+}
+
 impl App {
     // ---- the Mods folder ----------------------------------------------------------------
 
@@ -697,7 +710,9 @@ impl App {
         }
     }
 
-    /// The mods of the Mods folder, one entry per INFO name (ASCII case ignored), ordered by
+    /// Every mod of the Mods folder (our own included: this list is
+    /// the resolution cache; the Mods menu filters for display with
+    /// [`menu_mods`]), one entry per INFO name (ASCII case ignored), ordered by
     /// that name with ASCII case folded, lowercase first on a tie, then by path
     /// (`mod_name_order`, task-167). The files that share a name are the variants of one entry,
     /// in byte order of the file names, and the first of them owns the name (docs/rbm.md 11.3,
@@ -740,6 +755,11 @@ impl App {
                 groups.push((name, vec![path]));
             }
         }
+        // The list stays complete, our own mods included: it is also
+        // the resolution cache (`resolve_mod_file` only avoids a full
+        // folder rescan on a cache hit, and a song naming one of ours
+        // must hit it). Our mods leave only the Mods menu's display
+        // (`menu_mods`), never this list (reviewer, 21/12/2026).
         // by name, then by the owner's path as the last tie-break (it never fires, because
         // entries with equal names merged above, but it makes the order total)
         groups.sort_by(|(a, fa), (b, fb)| mod_name_order(a, b).then_with(|| fa[0].cmp(&fb[0])));
@@ -934,14 +954,15 @@ impl App {
         if reported {
             match &self.mod_list {
                 Some(Ok(list)) => {
-                    let after: Vec<PathBuf> = list.iter().flat_map(ModEntry::paths).collect();
+                    let shown = menu_mods(list);
+                    let after: Vec<PathBuf> = shown.iter().flat_map(|e| e.paths()).collect();
                     let added = after.iter().filter(|p| !before.contains(p)).count();
                     let removed = before.iter().filter(|p| !after.contains(p)).count();
                     let folder = match self.mod_opts().mod_dir() {
                         Ok(Some(d)) => format!(" in {}", d.display()),
                         _ => String::new(),
                     };
-                    let n = list.len();
+                    let n = shown.len();
                     let s = if n == 1 { "" } else { "s" };
                     self.status = Some(format!(
                         "Mod list refreshed: {n} mod{s}{folder} (+{added}, -{removed})"
@@ -967,7 +988,7 @@ impl App {
 
     fn refresh_mods_reported_now(&mut self) {
         let before: Vec<PathBuf> = match &self.mod_list {
-            Some(Ok(l)) => l.iter().flat_map(ModEntry::paths).collect(),
+            Some(Ok(l)) => menu_mods(l).iter().flat_map(|e| e.paths()).collect(),
             _ => Vec::new(),
         };
         #[cfg(target_os = "android")]
@@ -982,13 +1003,16 @@ impl App {
         self.adopt_mods_refresh(result, true, before);
     }
 
-    /// The Mods menu's list as last read by [`App::refresh_mods`]; None before the first read.
+    /// The complete scanned list as last read by [`App::refresh_mods`]
+    /// (our mods included; the menu displays [`menu_mods`] of it);
+    /// None before the first read.
     pub fn mods(&self) -> Option<&Result<Vec<ModEntry>, String>> {
         self.mod_list.as_ref()
     }
 
     /// What the Mods menu checks for the current song (task-093): whether "Standard ReBirth" is
-    /// checked, and the index in `list` of the checked mod. The song's resolved kit decides: a
+    /// checked, and the index in [`menu_mods`]`(list)` of the checked mod
+    /// (one of ours checks nothing: it is not in the menu). The song's resolved kit decides: a
     /// mod is the entry of its file, so a mod the song names in another ASCII case is checked,
     /// and a mod chosen
     /// from outside the folder, or a song whose mod is missing (the built-in kit under another
@@ -997,7 +1021,7 @@ impl App {
     pub fn mod_checks(&self, list: &[ModEntry]) -> (bool, Option<usize>) {
         match &self.doc.kit {
             Kit::Standard => (self.doc.mod_name == STANDARD, None),
-            Kit::Mod(p) => (false, list.iter().position(|e| e.has(p))),
+            Kit::Mod(p) => (false, menu_mods(list).iter().position(|e| e.has(p))),
         }
     }
 
@@ -1079,6 +1103,39 @@ impl App {
             return mods::find_preferring(&dir, mod_name, pref);
         }
         Ok(None)
+    }
+
+    /// Whether `name` resolves on `machine` without the collection:
+    /// Standard, a published pack for that machine (or a pack kit
+    /// settled empty there), or a playable local mod. A machine that
+    /// resolves this way is never "missing" and never banners, even
+    /// when the song's GLOB mod is outside the collection (Elton,
+    /// 21/12/2026, demo Chemical Brothers; gate E-KIT-11).
+    fn kit_resolves(&self, name: &str, machine: usize) -> bool {
+        name == STANDARD
+            || !crate::drum_kit_mastering::pack_slots(name, machine).is_empty()
+            || crate::drum_kit_mastering::pack_settled_empty(name, machine)
+            || self
+                .resolve_mod_file(name)
+                .ok()
+                .flatten()
+                .is_some_and(|p| mods::playable(&p) && !orb_cli::fs::is_lazy(&p))
+    }
+
+    /// Whether the song's RKIT resolves on both machines (each
+    /// machine's own ref, never the other machine's kit).
+    fn rkit_resolves(&self, source: &rbs::Song) -> bool {
+        let Some(rkit) = &source.rkit else {
+            return false;
+        };
+        [&rkit.tr808, &rkit.tr909]
+            .iter()
+            .enumerate()
+            .all(|(machine, kit)| match kit {
+                rbs::KitRef::Standard => true,
+                rbs::KitRef::Mod { name } => self.kit_resolves(name, machine),
+                rbs::KitRef::User { .. } => false,
+            })
     }
 
     /// The kit a song names: the standard kit, or the mod of that name in the Mods folder
@@ -1340,7 +1397,20 @@ impl App {
             Some(f) => f,
             None => {
                 let name = opened.engine.mod_name.clone();
-                let kit = self.kit_for(&name);
+                // RKIT resolving on both machines is what plays: a
+                // GLOB mod outside the collection must not banner or
+                // download over it (Elton, 21/12/2026; E-KIT-11).
+                // The GLOB kit is taken quietly when it is local.
+                let kit = if self.rkit_resolves(&opened.source) {
+                    match self.resolve_mod_file(&name) {
+                        Ok(Some(p)) if mods::playable(&p) && !orb_cli::fs::is_lazy(&p) => {
+                            Kit::Mod(p)
+                        }
+                        _ => Kit::Standard,
+                    }
+                } else {
+                    self.kit_for(&name)
+                };
                 (name, kit)
             }
         };
@@ -3113,6 +3183,15 @@ impl App {
                                     "Baixando kit {name} para a {}…",
                                     ["808", "909"][machine]
                                 ));
+                            } else if crate::drum_kit_mastering::has_pack(&name) {
+                                // the kit is in the index and its pack
+                                // is the resolution: a pack that did
+                                // not land is a status, never the
+                                // not-in-the-collection banner (E-KIT-11)
+                                self.status = Some(format!(
+                                    "Kit {name} (pack de samples): o pack não baixou agora; \
+                                     o kit embutido toca nessa máquina."
+                                ));
                             } else {
                                 self.fail(format!(
                                     "O mod \"{name}\" não foi achado nem está na coleção;                                      o kit embutido toca nessa máquina."
@@ -3974,7 +4053,7 @@ impl App {
         let n = self
             .mods()
             .and_then(|m| m.as_ref().ok())
-            .map_or(0, |m| m.len());
+            .map_or(0, |m| menu_mods(m).len());
         let name = dir.file_name().map_or_else(
             || dir.display().to_string(),
             |n| n.to_string_lossy().into_owned(),
@@ -4675,7 +4754,7 @@ impl App {
                     egui::ScrollArea::vertical()
                         .max_height(300.0)
                         .show(ui, |ui| {
-                            for (i, e) in list.iter().enumerate() {
+                            for (i, e) in menu_mods(list).into_iter().enumerate() {
                                 let on = checked == Some(i);
                                 if !e.variants.is_empty() {
                                     // mods that share a name: a submenu of files

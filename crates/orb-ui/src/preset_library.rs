@@ -448,7 +448,7 @@ mod native {
             .build()
             .into();
         let mut last = String::new();
-        // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+        // download_urls orders by ref: a branch raw first, a commit jsDelivr first (21/12/2026)
         for (i, url) in crate::collection::download_urls(url).iter().enumerate() {
             for attempt in 0..2 {
                 if i + attempt > 0 {
@@ -584,7 +584,7 @@ mod web {
         // transient "network error" must not lose the index or a lane
         // (INFERNALIZER.rbm, 15/12). A 4xx is not retried.
         let w = window().ok_or("sem janela do navegador")?;
-        // jsDelivr first, raw GitHub fallback (Elton, 15/12 16:11)
+        // download_urls orders by ref: a branch raw first, a commit jsDelivr first (21/12/2026)
         let urls = crate::collection::download_urls(url);
         let mut last = String::new();
         for attempt in 0..4 {

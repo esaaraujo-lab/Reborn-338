@@ -3081,7 +3081,7 @@ impl crate::app::App {
         let n = self
             .mods()
             .and_then(|m| m.as_ref().ok())
-            .map_or(0, |m| m.len());
+            .map_or(0, |m| crate::menu::menu_mods(m).len());
         self.status = Some(format!(
             "Mods from the collection: {n} mod{}",
             if n == 1 { "" } else { "s" }
