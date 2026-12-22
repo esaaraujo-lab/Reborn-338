@@ -88,15 +88,15 @@ The complete operation manual (standalone, Live PA, plugins and web, in Portugue
    | macOS, Apple silicon | `Rebirth-<version>-aarch64-apple-darwin.tar.gz` |
    | macOS, Intel | `Rebirth-<version>-x86_64-apple-darwin.tar.gz` |
 
-   Each archive holds Reborn 338 (the app — `OpenRB-338.exe` on Windows, `Rebirth.app` on macOS),
+   Each archive holds Reborn 338 (the app — `OpenRB-338.exe` on Windows, `Reborn 338.app` on macOS),
    `orb` (the command line) and `orb-play` (its player), plus `LICENSE` and `README.txt`. It is
    the standalone-only build — no VST3 plugin. The standard drum kit is built in, so no file of
    the original program is needed.
 
 2. **Run it.** The binaries are not signed, so the first start needs your permission:
-   - **macOS:** open the `.tar.gz` and drag `Rebirth.app` to Applications (or run it in place).
+   - **macOS:** open the `.tar.gz` and drag `Reborn 338.app` to Applications (or run it in place).
      macOS refuses the unsigned app the first time: System Settings > Privacy & Security > Open
-     Anyway, or `xattr -dr com.apple.quarantine /path/to/Rebirth.app`.
+     Anyway, or `xattr -dr com.apple.quarantine /path/to/Reborn 338.app`.
    - **Windows:** unzip and run `OpenRB-338.exe`. SmartScreen says "Windows protected your PC" —
      More info > Run anyway. If it exits silently on a PC with an Intel GPU (a crash in Intel's
      Vulkan driver), set `WGPU_BACKEND=dx12` (e.g. `set WGPU_BACKEND=dx12` in `cmd`, then start

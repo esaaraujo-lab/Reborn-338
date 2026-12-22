@@ -2,7 +2,7 @@
 # Builds dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<target>.dmg for one macOS target, or
 # dist/universal-apple-darwin/OpenRB-338-<YYYY.MMDD.HHMM>-universal-apple-darwin.dmg for
 # `universal` (the version is the UTC build time, scripts/version.sh; task-110): an
-# OpenRB-338.app with the CLI inside, a Live PA.app (the Live PA standalone app, the `live`
+# Reborn 338.app with the CLI inside, a Live PA.app (the Live PA standalone app, the `live`
 # binary as its executable), the five VST3 plugin bundles in a VST3 folder, an
 # /Applications link for drag-install, the license and a readme. The release ships ONE
 # universal image (x86_64 + arm64 in every executable, `lipo -create` over the two
@@ -16,7 +16,7 @@
 # Builds the target (both targets, for universal) with scripts/build.sh first (on a Mac
 # only); SKIP_BUILD=1 uses the binaries already in dist/<target>/bin/ and the bundles in
 # dist/<target>/plugins/ (release.yml downloads them from the macOS package jobs). The
-# CLI sits in the bundle, at OpenRB-338.app/Contents/MacOS/orb (orb-play next to it): dragging the app to
+# CLI sits in the bundle, at Reborn 338.app/Contents/MacOS/orb (orb-play next to it): dragging the app to
 # Applications installs both, the bundle's ad-hoc seal covers both (orb is signed first), and `orb`
 # goes on PATH with one `ln -s` (README.txt). A second file next to the app would be left
 # behind by the drag.
@@ -122,7 +122,7 @@ rm -rf "$stage"
 mkdir -p "$stage"
 "$root/scripts/macos-app.sh" "$stage" "$out/bin/OpenRB-338" "$out/bin/orb" "$out/bin/orb-play"
 # Live PA.app: the Live PA standalone app as a second bundle in the same image (the `live`
-# binary is its executable; drag it onto Applications next to OpenRB-338.app). It reuses the
+# binary is its executable; drag it onto Applications next to Reborn 338.app). It reuses the
 # OpenRB-338 icon — a second icon would need new art, and the two apps are one release — and
 # the same ad-hoc signature (Apple silicon refuses an unsigned bundle). The bundle id is the
 # main app's with `.livepa`, the version the same build time; LSMinimumSystemVersion is read
@@ -131,8 +131,8 @@ live_app="$stage/Live PA.app"
 mkdir -p "$live_app/Contents/MacOS" "$live_app/Contents/Resources"
 cp -p "$out/bin/live" "$live_app/Contents/MacOS/live"
 chmod 755 "$live_app/Contents/MacOS/live"
-cp "$stage/OpenRB-338.app/Contents/Resources/OpenRB-338.icns" \
-    "$live_app/Contents/Resources/OpenRB-338.icns"
+cp "$stage/Reborn 338.app/Contents/Resources/Reborn-338.icns" \
+    "$live_app/Contents/Resources/Reborn-338.icns"
 live_minos=$(otool -l "$live_app/Contents/MacOS/live" | awk '
     $1 == "minos" { print $2 }
     $1 == "cmd" && $2 == "LC_VERSION_MIN_MACOSX" { want = 1 }
@@ -148,7 +148,7 @@ cat > "$live_app/Contents/Info.plist" <<EOF
     <key>CFBundleExecutable</key>
     <string>live</string>
     <key>CFBundleIconFile</key>
-    <string>OpenRB-338</string>
+    <string>Reborn-338</string>
     <key>CFBundleIdentifier</key>
     <string>net.emphased.openrb338.livepa</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -209,7 +209,7 @@ EOF
 # Gatekeeper helper: installs the apps into /Applications (if not there yet), removes
 # the quarantine attribute, and opens Privacy & Security, so macOS stops refusing the
 # apps. Double-click it in the image; it asks for the administrator password to copy.
-# It covers both apps of the image (OpenRB-338.app and Live PA.app). The VST3 plugins
+# It covers both apps of the image (Reborn 338.app and Live PA.app). The VST3 plugins
 # in the VST3 folder need the same treatment once each (see VST3/README.txt).
 cat > "$stage/Allow OpenRB-338.command" <<'EOF'
 #!/bin/bash
@@ -220,7 +220,7 @@ cat > "$stage/Allow OpenRB-338.command" <<'EOF'
 # same treatment once each (see VST3/README.txt).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-for name in "OpenRB-338.app" "Live PA.app"; do
+for name in "Reborn 338.app" "Live PA.app"; do
     app="/Applications/$name"
     if [ ! -e "$app" ]; then
         echo "copying $name to /Applications (needs your administrator password)"
@@ -242,12 +242,12 @@ OpenRB-338 $version
 
 A reimplementation of the audio engine of Propellerhead ReBirth RB-338 2.01.
 
-Install: drag OpenRB-338.app onto Applications. It needs no file of the original program (the
+Install: drag Reborn 338.app onto Applications. It needs no file of the original program (the
 standard drum kit is built in). This image is for $desc.
 
 Live PA is in this image too, as Live PA.app: two Reborn instances to play live, with MIDI
 Clock Sync, MIDI Learn and the BCD3000/BCD2000 map. Drag it onto Applications next to
-OpenRB-338.app. It keeps its learned MIDI map in ~/.config/live/learn.json (or \$LIVE_DIR).
+Reborn 338.app. It keeps its learned MIDI map in ~/.config/live/learn.json (or \$LIVE_DIR).
 "Allow OpenRB-338.command" in this image covers both apps.
 
 The app is not signed or notarized, so macOS blocks it the first time ("cannot be opened because
@@ -259,7 +259,7 @@ the developer cannot be verified"). Pick one:
     Control-click > Open no longer bypasses the check there.
   - macOS 14 and older: right-click the app, choose Open, then Open.
   - Any version, in Terminal:
-        xattr -dr com.apple.quarantine /Applications/OpenRB-338.app
+        xattr -dr com.apple.quarantine /Applications/Reborn 338.app
         xattr -dr com.apple.quarantine "/Applications/Live PA.app"
 
 The VST3 plugins are in the VST3 folder of this image: the full rack and the four
@@ -269,7 +269,7 @@ VST3/README.txt. Each plugin needs to be allowed once, the same way as the app.
 
 The command line tool orb is inside the app, with its player orb-play next to it ("orb play" runs
 it from orb's own folder, through the link too). To use it from a terminal:
-    sudo ln -s /Applications/OpenRB-338.app/Contents/MacOS/orb /usr/local/bin/orb
+    sudo ln -s /Applications/Reborn 338.app/Contents/MacOS/orb /usr/local/bin/orb
     orb render SONG.rbs -o SONG.flac    render a song to FLAC, Ogg Vorbis or WAV
     orb --help                          all commands
     orb play SONG.rbs                   play a song

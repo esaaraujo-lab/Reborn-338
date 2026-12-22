@@ -211,8 +211,8 @@ process (9669a8f). The radio download threads get the same 32 MiB stack and run 
 | `scripts/package-appimage.sh TARGET` | `build.sh` for a Linux target, then `dist/<target>/OpenRB-338-<YYYY.MMDD.HHMM>-<x86_64\|aarch64>.AppImage` with appimagetool (`SKIP_BUILD=1` uses the existing `bin/`) |
 | `scripts/appimage-pack.sh TOOL APPDIR OUT` | runs appimagetool (called by `package-appimage.sh`, in the build image off Linux; unpacks the tool with `unsquashfs` where the AppImage cannot be exec-ed) |
 | `scripts/appimage-smoke.sh APPIMAGE` | runs an AppImage in a stock `ubuntu:22.04` container: contents, no glibc bundled, `orb`, `--screenshot` under xvfb |
-| `scripts/macos-app.sh OUT_DIR UI [CLI [PLAY]]` | makes `OUT_DIR/OpenRB-338.app` from the binaries (Info.plist, icon, ad-hoc signature) |
-| `scripts/macos-dev-app.sh` | wraps `target/release/OpenRB-338` into `target/OpenRB-338.app` for everyday runs |
+| `scripts/macos-app.sh OUT_DIR UI [CLI [PLAY]]` | makes `OUT_DIR/Reborn 338.app` from the binaries (Info.plist, icon, ad-hoc signature) |
+| `scripts/macos-dev-app.sh` | wraps `target/release/OpenRB-338` into `target/Reborn 338.app` for everyday runs |
 | `scripts/version.sh` | prints the version `YYYY.MMDD.HHMM` (the UTC build time from `SOURCE_DATE_EPOCH`, to the minute); `--time` the full time, `--epoch v2026.1028.1930` the `SOURCE_DATE_EPOCH` of a release tag |
 | `scripts/release-env.sh` | prints the build environment all packages of a release share (`SOURCE_DATE_EPOCH`, `ORB_BUILD_BRANCH`) |
 | `scripts/docker/linux-build.Dockerfile` | the Linux build image (Ubuntu 22.04, build tools, ALSA headers) |
@@ -945,9 +945,9 @@ single-architecture one (2026-10-29, `--profile dist`: aarch64 13,636,328 bytes,
 single-architecture image locally. Signing stays ad hoc only: no Developer ID, no
 notarization, so Gatekeeper still refuses the first open (below) on both architectures.
 
-- `OpenRB-338.app`, made by `scripts/macos-app.sh`: `Contents/MacOS/OpenRB-338` is the UI
+- `Reborn 338.app`, made by `scripts/macos-app.sh`: `Contents/MacOS/OpenRB-338` is the UI
   (`lipo -archs` says `x86_64 arm64` in the universal image, one arch in a local one),
-  `Contents/Resources/OpenRB-338.icns` is the `app_icon` part rendered at 16 to 1024 px
+  `Contents/Resources/Reborn-338.icns` is the phoenix icon (`site/img/icon-fenix.png`, dark full-bleed, no white border) at 16 to 512 px
   (`cargo run -p orb-ui-art --bin ui-art -- iconset DIR`, DIR required, with the same resvg as
   the panel, then `iconutil`), and `Contents/Info.plist` has `CFBundleName` and
   `CFBundleDisplayName` OpenRB-338, the identifier `net.emphased.openrb338` (the user's choice,
@@ -960,16 +960,16 @@ notarization, so Gatekeeper still refuses the first open (below) on both archite
 - The CLI `orb` is inside the bundle, `Contents/MacOS/orb`, of the same architecture. Why inside and not next to the app: dragging the app to Applications installs both
   and nothing is left behind, the bundle's seal covers both, and an update replaces both.
   The cost is a longer path; `README.txt` in the image gives
-  `sudo ln -s /Applications/OpenRB-338.app/Contents/MacOS/orb /usr/local/bin/orb`.
+  `sudo ln -s /Applications/Reborn 338.app/Contents/MacOS/orb /usr/local/bin/orb`.
 - `Live PA.app`, made by `scripts/package-dmg.sh` itself (not `macos-app.sh`):
   `Contents/MacOS/live` is the Live PA standalone app (two Reborn instances, MIDI Clock
-  Sync, MIDI Learn, the BCD3000/BCD2000 map), `Contents/Resources/OpenRB-338.icns` is the
+  Sync, MIDI Learn, the BCD3000/BCD2000 map), `Contents/Resources/Reborn-338.icns` is the
   same icon as the main app (a second icon would need new art, and the two apps are one
   release), and `Contents/Info.plist` has `CFBundleName` and `CFBundleDisplayName` Live
   PA, the identifier `net.emphased.openrb338.livepa`, the same build-time version keys and
   `LSMinimumSystemVersion` read from the live binary the way `macos-app.sh` reads it from
   the UI binary. Signed ad hoc the same way (the binary first, then the bundle, then
-  `codesign --verify --deep --strict`). Drag it onto Applications next to OpenRB-338.app;
+  `codesign --verify --deep --strict`). Drag it onto Applications next to Reborn 338.app;
   its learned MIDI map lives in `~/.config/live/learn.json` (or `$LIVE_DIR`).
 - An `Applications` link, `LICENSE` and `README.txt` (install, Gatekeeper, the `orb` link),
   a `VST3/` folder with the five plugin bundles and their README, and the `Allow
@@ -988,8 +988,8 @@ notarization, so Gatekeeper still refuses the first open (below) on both archite
   and hdiutil has no option for a fixed one, so the image is not byte-reproducible.
 
 `scripts/macos-dev-app.sh` is for everyday runs: after `cargo build --release -p orb-ui` it copies
-`target/release/OpenRB-338` into `target/OpenRB-338.app` (same Info.plist, icon, ad-hoc
-signature); `open target/OpenRB-338.app`. Run it again after each build.
+`target/release/OpenRB-338` into `target/Reborn 338.app` (same Info.plist, icon, ad-hoc
+signature); `open target/Reborn 338.app`. Run it again after each build.
 
 How a bundled app differs, from `lsappinfo list` for the launched copy and for the bare binary:
 the bare binary has `bundleID=[ NULL ]`, `bundle path` = the binary itself and no version, so

@@ -6,7 +6,7 @@
 # The archive and its README.txt are branded "Reborn 338" (a rebranded fork of OpenRB-338 by
 # pingw33n, with MIDI Clock sync and the Standard Mapping by Black Tie). The binary keeps its
 # OpenRB-338 name internally (so the full-release scripts that reference it stay consistent);
-# on macOS a Rebirth.app wrapper makes the Dock show "Reborn 338".
+# on macOS it is the Reborn 338.app bundle (phoenix icon, no white border).
 #
 #   scripts/package-standalone.sh TARGET
 #
@@ -48,32 +48,16 @@ for b in orb orb-play OpenRB-338; do
 done
 cp "$root/LICENSE" "$stage/LICENSE"
 
-# macOS: a Rebirth.app wrapper so the Dock shows "Reborn 338" (CFBundleName). The executable inside
-# is the OpenRB-338 binary (the bin name is unchanged, so the full-release scripts stay consistent).
+# macOS: the same Reborn 338.app bundle as the DMG (name, phoenix icon, ad-hoc
+# signature), made by scripts/macos-app.sh. The executable inside keeps the
+# OpenRB-338 binary name, so the full-release scripts stay consistent.
 if [ "$os" = macos ]; then
-    app=$stage/Rebirth.app
-    mkdir -p "$app/Contents/MacOS"
-    cp "$bin_dir/OpenRB-338" "$app/Contents/MacOS/OpenRB-338"
-    cat > "$app/Contents/Info.plist" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Reborn 338</string>
-  <key>CFBundleDisplayName</key><string>Reborn 338</string>
-  <key>CFBundleExecutable</key><string>OpenRB-338</string>
-  <key>CFBundleIdentifier</key><string>io.blacktie.rebirth</string>
-  <key>CFBundleVersion</key><string>$version</string>
-  <key>CFBundleShortVersionString</key><string>$version</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>LSMinimumSystemVersion</key><string>10.13</string>
-  <key>NSHighResolutionCapable</key><true/>
-</dict></plist>
-EOF
+    "$root/scripts/macos-app.sh" "$stage" "$bin_dir/OpenRB-338"
 fi
 
 case "$os" in
     windows) run="Reborn 338 (OpenRB-338.exe, the app), orb.exe (the command line) and orb-play.exe (its player)" ;;
-    macos)   run="Rebirth.app (the app), orb (the command line) and orb-play (its player)" ;;
+    macos)   run="Reborn 338.app (the app), orb (the command line) and orb-play (its player)" ;;
     *) run="Reborn 338 (the app, the OpenRB-338 binary), orb (the command line) and orb-play (its player)" ;;
 esac
 cat > "$stage/README.txt" <<EOF
@@ -93,7 +77,7 @@ case "$os" in
                               '  orb render SONG.rbs -o SONG.flac   render a song to FLAC, Ogg Vorbis or WAV' \
                               '  orb --help                         all commands' \
                               '  orb-play SONG.rbs                  play a song (also: orb play SONG.rbs)' >> "$stage/README.txt" ;;
-    macos) printf '%s\n' '  Rebirth.app                         the desktop UI (open it; the Dock shows Reborn 338)' \
+    macos) printf '%s\n' '  Reborn 338.app                      the desktop UI (open it; the Dock shows Reborn 338)' \
                           '  orb render SONG.rbs -o SONG.flac    render a song to FLAC, Ogg Vorbis or WAV' \
                           '  orb --help                          all commands' \
                           '  orb-play SONG.rbs                   play a song (also: orb play SONG.rbs)' >> "$stage/README.txt" ;;
