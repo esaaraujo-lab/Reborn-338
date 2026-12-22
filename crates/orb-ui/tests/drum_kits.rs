@@ -379,20 +379,38 @@ fn e_kit_11_glob_outside_collection_with_rkit_pack_never_banners() {
     // GLOB outside the collection, RKIT pack on both: no banner,
     // each machine with its own kit
     let mut app = make_app();
-    open(&mut app, &song_with("Black Tie - Gate A", "Black Tie - Gate B"));
+    open(
+        &mut app,
+        &song_with("Black Tie - Gate A", "Black Tie - Gate B"),
+    );
     pump(&mut app);
     assert_eq!(app.error(), None, "status: {:?}", app.status);
-    assert_eq!(app.doc.kit_names, ["Black Tie - Gate A", "Black Tie - Gate B"]);
-    assert_eq!(app.panel.drum_kit, ["Black Tie - Gate A", "Black Tie - Gate B"]);
+    assert_eq!(
+        app.doc.kit_names,
+        ["Black Tie - Gate A", "Black Tie - Gate B"]
+    );
+    assert_eq!(
+        app.panel.drum_kit,
+        ["Black Tie - Gate A", "Black Tie - Gate B"]
+    );
 
     // RKIT swapped: the assignment follows the refs, the 808 never
     // shows the 909's kit or vice versa
     let mut app = make_app();
-    open(&mut app, &song_with("Black Tie - Gate B", "Black Tie - Gate A"));
+    open(
+        &mut app,
+        &song_with("Black Tie - Gate B", "Black Tie - Gate A"),
+    );
     pump(&mut app);
     assert_eq!(app.error(), None, "status: {:?}", app.status);
-    assert_eq!(app.doc.kit_names, ["Black Tie - Gate B", "Black Tie - Gate A"]);
-    assert_eq!(app.panel.drum_kit, ["Black Tie - Gate B", "Black Tie - Gate A"]);
+    assert_eq!(
+        app.doc.kit_names,
+        ["Black Tie - Gate B", "Black Tie - Gate A"]
+    );
+    assert_eq!(
+        app.panel.drum_kit,
+        ["Black Tie - Gate B", "Black Tie - Gate A"]
+    );
 
     // a kit that resolves nowhere (no pack, no mod, no collection)
     // still banners, GLOB and RKIT alike
