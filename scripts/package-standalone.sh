@@ -109,8 +109,8 @@ EOF
 
 case "$os" in
     linux)
-        cp "$root/assets/ui/app_icon.svg" "$stage/Rebirth.svg"
-        sed -e 's|@EXEC@|"@DIR@/OpenRB-338"|' -e 's|@ICON@|@DIR@/Rebirth.svg|' \
+        cp "$root/assets/app-icon.png" "$stage/Reborn-338.png"
+        sed -e 's|@EXEC@|"@DIR@/OpenRB-338"|' -e 's|@ICON@|@DIR@/Reborn-338.png|' \
             "$root/scripts/OpenRB-338.desktop.in" > "$stage/Rebirth.desktop"
         ;;
 esac

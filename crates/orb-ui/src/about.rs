@@ -10,8 +10,7 @@ use crate::palette::INK_DIM;
 
 /// The wordmark part of the panel (`logo_anim::LOGO_PART`) is shown at this scale.
 const LOGO_SCALE: f32 = 2.0;
-/// The app icon part and the size it is shown at.
-pub const ICON_PART: &str = "app_icon";
+/// The canonical phoenix icon and the size it is shown at.
 const ICON_SIZE: f32 = 64.0;
 /// The content area below the title bar and the x of the version and the link. The mockup's
 /// window is 360 wide; the link lines need about 90 more at this alignment.
@@ -57,8 +56,8 @@ pub const MANUAL_URL: &str =
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: o kit de bateria toca sem precisar do arquivo .rbm — o app baixa só os samples da máquina, um a um, confere e guarda em cache; vale no app, na web, no Live PA e no plugin, e o export renderiza o kit que toca.";
-pub const BUILD_NOTES_EN: &str = "In this version: drum kits play without the .rbm file — the app downloads only that machine's samples, one by one, verifies and caches them; works in the app, web, Live PA and plugin, and export renders the kit that plays.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: o kit de bateria toca sem precisar do arquivo .rbm — o app baixa só os samples da máquina, um a um, confere e guarda em cache; vale no app, na web, no Live PA e no plugin, e o export renderiza o kit que toca. Ícone da fênix sem bordas brancas igual em todas as superfícies.";
+pub const BUILD_NOTES_EN: &str = "In this version: drum kits play without the .rbm file — the app downloads only that machine's samples, one by one, verifies and caches them; works in the app, web, Live PA and plugin, and export renders the kit that plays. Phoenix icon with no white borders, the same on every surface.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
@@ -200,11 +199,10 @@ impl App {
                 let at = |x: f32, y: f32| rect.min + egui::vec2(x, y);
                 // the icon fades in with the logo's animation (task-114)
                 let icon_a = t.map_or(1.0, |t| logo_anim::Frame::at(t).icon);
-                app::paint_part_tinted(
+                crate::art::paint_app_icon(
                     ui,
-                    ICON_PART,
                     egui::Rect::from_min_size(at(18.0, ICON_Y), egui::vec2(ICON_SIZE, ICON_SIZE)),
-                    egui::Color32::WHITE.gamma_multiply(icon_a),
+                    icon_a,
                 );
                 // only the wordmark sits on the panel's gray (task-179); the rest of the
                 // window keeps its own colors

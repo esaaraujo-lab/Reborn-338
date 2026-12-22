@@ -99,7 +99,7 @@ MIDI, plugin sem Save).
 ### Standalone (macOS/Windows/Linux)
 Rack completo, 3 skins, catálogo, MIDI Clock master/slave, Standard Mapping,
 MIDI Learn, tocar ao vivo. É onde teclado e controladora conectam.
-No macOS o app é **Reborn 338.app** (DMG e standalone), com o ícone da fênix dourada em fundo escuro até a borda, sem moldura branca — o mesmo no Finder, no Dock e ao abrir.
+O ícone do Reborn é a fênix dourada em fundo escuro até a borda, sem moldura branca, igual em todas as superfícies: APK, macOS (**Reborn 338.app** no DMG e no standalone; Finder, Dock e ao abrir), Windows, Linux, web/Live PA, janela do app e About.
 **Auto-update desktop (pacote completo, 18/12/2026):** ao abrir, a cada
 6 h de sessão e 30 min depois de uma checagem que falhou na rede, confere
 `update.json` na raiz do repo (raw do GitHub primeiro — índice de branch não pode vir do cache de até 12 h do jsDelivr —, jsDelivr de reserva, com retry);

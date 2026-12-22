@@ -63,8 +63,8 @@ case $target in
         # the menu entry (task-178): the icon, and the AppImage's desktop entry (the shared
         # scripts/OpenRB-338.desktop.in) with @DIR@ for the install folder, which the user
         # fills in; Exec and Icon must be absolute
-        cp "$root/assets/ui/app_icon.svg" "$stage/OpenRB-338.svg"
-        sed -e 's|@EXEC@|"@DIR@/OpenRB-338"|' -e 's|@ICON@|@DIR@/OpenRB-338.svg|' \
+        cp "$root/assets/app-icon.png" "$stage/OpenRB-338.png"
+        sed -e 's|@EXEC@|"@DIR@/OpenRB-338"|' -e 's|@ICON@|@DIR@/OpenRB-338.png|' \
             "$root/scripts/OpenRB-338.desktop.in" > "$stage/OpenRB-338.desktop"
         ;;
 esac

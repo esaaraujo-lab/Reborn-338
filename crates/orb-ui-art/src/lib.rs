@@ -71,15 +71,26 @@ pub fn iconset_files() -> Vec<(String, u32)> {
 /// Start menu pick from at 100% to 400% scale.
 pub const ICO_SIZES: [u32; 8] = [16, 24, 32, 48, 64, 96, 128, 256];
 
+/// The canonical app icon (the phoenix, dark full-bleed, no white border) as
+/// PNG bytes at `size` x `size`: `assets/app-icon.png`, generated from the
+/// approved source by `tools/app_icons.py`. Every surface (macOS iconset,
+/// Windows ICO, Linux packages, window, About) derives from this one file.
+pub fn app_icon_png(size: u32) -> Result<Vec<u8>, String> {
+    let icon = image::load_from_memory(include_bytes!("../../../assets/app-icon.png"))
+        .map_err(|e| e.to_string())?;
+    let mut png = std::io::Cursor::new(Vec::new());
+    icon.resize_exact(size, size, image::imageops::FilterType::Lanczos3)
+        .write_to(&mut png, image::ImageFormat::Png)
+        .map_err(|e| e.to_string())?;
+    Ok(png.into_inner())
+}
+
 /// The app icon as a Windows `.ico` file: one PNG-compressed image per size of [`ICO_SIZES`]
 /// (the form Windows Vista and newer read; the entry of 256 pixels is stored as width 0).
-pub fn ico(svg: &str) -> Result<Vec<u8>, String> {
+pub fn ico() -> Result<Vec<u8>, String> {
     let mut images = Vec::new();
     for size in ICO_SIZES {
-        let png = render_size(svg, size)?
-            .encode_png()
-            .map_err(|e| e.to_string())?;
-        images.push((size, png));
+        images.push((size, app_icon_png(size)?));
     }
     let mut out = Vec::new();
     out.extend_from_slice(&[0, 0, 1, 0]); // reserved, type 1 = icon

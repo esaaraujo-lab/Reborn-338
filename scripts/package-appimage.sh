@@ -110,7 +110,7 @@ cp "$appdir/usr/share/applications/OpenRB-338.desktop" "$appdir/OpenRB-338.deskt
 # (no desktop environment here to check it against). Live PA runs from the AppImage as
 # `OpenRB-338-<version>-<arch>.AppImage --live`, or through a symlink named `live`.
 
-# The icon: the committed app_icon part (assets/ui/app_icon.svg) rendered with resvg by ui-art,
+# The icon: the canonical phoenix (assets/app-icon.png) resized by ui-art,
 # at 16 to 512 px (the 64 px one is the 32 px size at 2x).
 icons=$(mktemp -d)
 trap 'rm -rf "$icons"' EXIT

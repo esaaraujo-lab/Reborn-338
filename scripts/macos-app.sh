@@ -7,7 +7,7 @@
 #   Contents/MacOS/OpenRB-338      the UI (CFBundleExecutable)
 #   Contents/MacOS/orb             the CLI, if given
 #   Contents/MacOS/orb-play        its player (`orb play` runs it), if given
-#   Contents/Resources/Reborn-338.icns   the Reborn phoenix (site/img/icon-fenix.png,
+#   Contents/Resources/Reborn-338.icns   the Reborn phoenix (assets/app-icon.png,
 #                                        dark full-bleed, no white border)
 #   Contents/Info.plist
 # and is signed ad hoc (`codesign -s -`; orb first, then the bundle, whose seal covers both):
@@ -55,15 +55,15 @@ if [ -n "$play" ]; then
 fi
 
 # The icon: the Reborn phoenix, dark to every edge (no white border), at the
-# iconset sizes the 512px source covers without upscaling, then iconutil.
+# iconset sizes the 1024px canonical source covers without upscaling, then iconutil.
 if [ -n "${ICNS:-}" ]; then
     cp "$ICNS" "$app/Contents/Resources/Reborn-338.icns"
 else
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     mkdir "$tmp/Reborn-338.iconset"
-    for spec in 16:16 16@2x:32 32:32 32@2x:64 128:128 128@2x:256 256:256 256@2x:512 512:512; do
-        sips -z "${spec#*:}" "${spec#*:}" "$root/site/img/icon-fenix.png" \
+    for spec in 16:16 16@2x:32 32:32 32@2x:64 128:128 128@2x:256 256:256 256@2x:512 512:512 512@2x:1024; do
+        sips -z "${spec#*:}" "${spec#*:}" "$root/assets/app-icon.png" \
             --out "$tmp/Reborn-338.iconset/icon_${spec%%:*}.png" >/dev/null
     done
     iconutil -c icns "$tmp/Reborn-338.iconset" -o "$app/Contents/Resources/Reborn-338.icns"

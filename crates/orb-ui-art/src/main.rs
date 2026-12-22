@@ -8,9 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use orb_ui_art::{
-    SCALES, check_parts, contact_sheet, generate, iconset_files, parts, render, render_size,
-};
+use orb_ui_art::{SCALES, check_parts, contact_sheet, generate, iconset_files, parts, render};
 
 fn default_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/ui")
@@ -76,13 +74,11 @@ fn main() -> ExitCode {
                 eprintln!("usage: ui-art iconset DIR");
                 return ExitCode::from(2);
             };
-            let svg = fs::read_to_string(default_dir().join("app_icon.svg")).expect("app_icon.svg");
             fs::create_dir_all(&dir).unwrap();
             for (name, size) in iconset_files() {
-                let px = render_size(&svg, size).expect("render");
                 let path = dir.join(name);
-                px.save_png(&path).unwrap();
-                println!("{} ({}x{})", path.display(), px.width(), px.height());
+                fs::write(&path, orb_ui_art::app_icon_png(size).expect("app icon")).unwrap();
+                println!("{} ({}x{})", path.display(), size, size);
             }
             ExitCode::SUCCESS
         }
@@ -90,8 +86,7 @@ fn main() -> ExitCode {
             // The Windows icon (task-111): assets/app_icon.ico, embedded by orb-ui's build.rs.
             // The optional argument is the output file.
             let out = explicit_dir.unwrap_or_else(|| default_dir().join("../app_icon.ico"));
-            let svg = fs::read_to_string(default_dir().join("app_icon.svg")).expect("app_icon.svg");
-            let bytes = orb_ui_art::ico(&svg).expect("render");
+            let bytes = orb_ui_art::ico().expect("app icon");
             fs::write(&out, &bytes).unwrap();
             println!("{} ({} bytes)", out.display(), bytes.len());
             ExitCode::SUCCESS

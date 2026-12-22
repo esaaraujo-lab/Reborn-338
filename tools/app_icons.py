@@ -2,13 +2,15 @@
 """Generate every raster app-icon derivative from the one phoenix source.
 
 The approved source is ``site/img/icon-fenix.webp`` (1600x1600, white outside
-the dark rounded tile). This writes the canonical transparent
+the dark rounded tile). This writes the canonical full-bleed
 ``assets/app-icon.png`` (1024x1024) used by the desktop window, About,
 macOS iconset, Windows ICO and Linux packages, plus the site favicons and
 the Android launcher mipmaps. Run it after replacing the source artwork;
 ``ui-art iconset`` and ``ui-art ico`` derive their formats from the
 canonical PNG, so no surface keeps a second drawing.
 """
+import base64
+import io
 import os
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -25,7 +27,12 @@ WHITE = 25  # floodfill threshold: the amber phoenix is far from white
 
 
 def canonical():
-    """The phoenix tile with transparent corners, cropped to the tile."""
+    """The phoenix tile cropped and flattened dark to every edge.
+
+    No white border on any surface: the rounded tile's corners are filled
+    with the tile's own dark color, so launchers that show the full square
+    (and masks that crop it) never reveal white.
+    """
     icon = Image.open(SOURCE).convert("RGBA")
     # The white corners are not one region: the dark square touches the
     # frame's edges, so each corner needs its own seed.
@@ -35,7 +42,10 @@ def canonical():
     alpha = icon.getchannel("A").filter(ImageFilter.GaussianBlur(0.6))
     icon.putalpha(alpha)
     box = alpha.point(lambda v: 255 if v else 0).getbbox()
-    return icon.crop(box)
+    tile = icon.crop(box)
+    flat = Image.new("RGB", tile.size, BACKGROUND)
+    flat.paste(tile, (0, 0), tile)
+    return flat.convert("RGBA")
 
 
 def save(image, path):
@@ -52,18 +62,34 @@ def main():
     tile = canonical()
     save(resized(tile, 1024), CANONICAL)
 
-    # Site / web / Live PA: the same tile at browser sizes. The apple touch
-    # icon is flattened on the tile color (iOS applies its own mask).
+    # Site / web / Live PA: the same tile at browser sizes.
     save(resized(tile, 512), os.path.join(SITE_IMG, "icon-fenix.png"))
     save(resized(tile, 32), os.path.join(SITE_IMG, "favicon-32.png"))
-    flat = Image.new("RGB", tile.size, BACKGROUND)
-    flat.paste(tile, (0, 0), tile)
-    save(flat.resize((180, 180), Image.LANCZOS),
-         os.path.join(SITE_IMG, "apple-touch-icon.png"))
+    save(resized(tile, 180), os.path.join(SITE_IMG, "apple-touch-icon.png"))
+    # favicon.svg stays self-contained (browsers refuse external refs in an
+    # SVG favicon): the 64px phoenix as a data URI.
+    buf = io.BytesIO()
+    resized(tile, 64).save(buf, format="PNG", optimize=True)
+    b64 = base64.b64encode(buf.getvalue()).decode()
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+           f'<image width="64" height="64" href="data:image/png;base64,{b64}"/>'
+           '</svg>\n')
+    with open(os.path.join(SITE_IMG, "favicon.svg"), "w") as fh:
+        fh.write(svg)
+    print("site/img/favicon.svg", len(svg))
 
-    # Android: legacy square (transparent corners), round (circular mask)
-    # and the adaptive foreground (108dp canvas, full-bleed tile; the
-    # launcher mask crops it, as the mask simulation in the PR showed).
+    # Windows: the executable icon embedded by orb-ui's build.rs and the
+    # installer's icon are the same phoenix, one PNG per ICO size.
+    ico_sizes = [(s, s) for s in (16, 24, 32, 48, 64, 96, 128, 256)]
+    for rel in ("assets/app_icon.ico", "scripts/installer/phoenix.ico"):
+        path = os.path.join(ROOT, rel)
+        tile.save(path, format="ICO", sizes=ico_sizes)
+        print(rel, ico_sizes)
+
+    # Android: legacy square (dark full-bleed), round (circular mask)
+    # and the adaptive foreground (108dp canvas; the tile at 82% on the
+    # tile color, so the launcher mask's safe zone never cuts the wings
+    # and the background stays dark to every edge).
     for density, legacy, foreground in [
         ("mdpi", 48, 108),
         ("hdpi", 72, 162),
@@ -79,8 +105,11 @@ def main():
         round_icon = square.copy()
         round_icon.putalpha(mask)
         save(round_icon, os.path.join(folder, "ic_launcher_round.png"))
-        save(resized(tile, foreground),
-             os.path.join(folder, "ic_launcher_foreground.png"))
+        fg = Image.new("RGBA", (foreground, foreground), BACKGROUND + (255,))
+        inner = round(foreground * 0.82)
+        off = (foreground - inner) // 2
+        fg.paste(resized(tile, inner), (off, off))
+        save(fg, os.path.join(folder, "ic_launcher_foreground.png"))
 
 
 if __name__ == "__main__":
