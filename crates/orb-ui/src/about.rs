@@ -30,6 +30,19 @@ const ICON_Y: f32 = 28.0;
 /// The first text row's top: 6 below task-138's, so the version line clears the plate.
 const ROW0: f32 = 110.0;
 
+/// The mockup is 450 wide; on a portrait phone (360, or ~317 logical
+/// points at the APK zoom) that fixed content made the window wider
+/// than the screen, so constrain pushed it left and cut it off
+/// (Elton, 21/12). The whole content scales down to fit instead,
+/// like the panel cover; desktop keeps 1.0.
+fn about_scale(screen: egui::Vec2) -> f32 {
+    // 16 of screen margin (the window max_width) + 16 of frame;
+    // height leaves room for the title bar too (landscape phone)
+    let w = (screen.x - 32.0) / CONTENT_W;
+    let h = (screen.y - 56.0) / CONTENT_H;
+    w.min(h).clamp(0.4, 1.0)
+}
+
 /// The name of the app.
 pub const NAME: &str = "Reborn 338";
 /// Attribution: this fork keeps the original authors credited while the MIDI work is Black
@@ -184,19 +197,25 @@ impl App {
             // the default frame, like every other window (task-235): a zero inner margin
             // made the title bar flat and tight against the edge
             .show(ctx, |ui| {
+                let s = about_scale(ctx.content_rect().size());
                 // The layout of the mockup session (task-115), points from the top left of
                 // the content: the icon, the wordmark at 2x, and under its subtitle the
                 // version and the link, left-aligned. The images are SVG, so the loader
                 // rasterizes them at the window's pixel density.
-                let (rect, _) =
-                    ui.allocate_exact_size(egui::vec2(CONTENT_W, CONTENT_H), egui::Sense::hover());
-                let at = |x: f32, y: f32| rect.min + egui::vec2(x, y);
+                let (rect, _) = ui.allocate_exact_size(
+                    egui::vec2(CONTENT_W * s, CONTENT_H * s),
+                    egui::Sense::hover(),
+                );
+                let at = |x: f32, y: f32| rect.min + egui::vec2(x * s, y * s);
                 // the icon fades in with the logo's animation (task-114)
                 let icon_a = t.map_or(1.0, |t| logo_anim::Frame::at(t).icon);
                 app::paint_part_tinted(
                     ui,
                     ICON_PART,
-                    egui::Rect::from_min_size(at(18.0, ICON_Y), egui::vec2(ICON_SIZE, ICON_SIZE)),
+                    egui::Rect::from_min_size(
+                        at(18.0, ICON_Y),
+                        egui::vec2(ICON_SIZE * s, ICON_SIZE * s),
+                    ),
                     egui::Color32::WHITE.gamma_multiply(icon_a),
                 );
                 // only the wordmark sits on the panel's gray (task-179); the rest of the
@@ -205,13 +224,16 @@ impl App {
                 app::paint_part_tinted(
                     ui,
                     PLATE_PART,
-                    egui::Rect::from_min_size(at(px, py), egui::vec2(pw, ph)),
+                    egui::Rect::from_min_size(at(px, py), egui::vec2(pw * s, ph * s)),
                     egui::Color32::WHITE,
                 );
-                let logo_size = egui::vec2(LOGO_W, LOGO_H) * LOGO_SCALE;
+                let logo_size = egui::vec2(LOGO_W, LOGO_H) * LOGO_SCALE * s;
                 logo_anim::paint_logo(ui, egui::Rect::from_min_size(at(92.0, 14.0), logo_size), t);
                 let line_at = |ui: &mut egui::Ui, x: f32, y: f32, f: &dyn Fn(&mut egui::Ui)| {
-                    let r = egui::Rect::from_min_size(at(x, y), egui::vec2(CONTENT_W - x, 18.0));
+                    let r = egui::Rect::from_min_size(
+                        at(x, y),
+                        egui::vec2((CONTENT_W - x) * s, 18.0 * s),
+                    );
                     ui.scope_builder(egui::UiBuilder::new().max_rect(r), f);
                 };
                 let line = |ui: &mut egui::Ui, y: f32, f: &dyn Fn(&mut egui::Ui)| {
@@ -221,22 +243,24 @@ impl App {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 4.0;
                         ui.label(
-                            RichText::new(format!("Versão / Version {VERSION}")).color(INK_DIM),
+                            RichText::new(format!("Versão / Version {VERSION}"))
+                                .color(INK_DIM)
+                                .size(13.0 * s),
                         );
                         copy_button(ui);
                     });
                 });
                 line(ui, ROW0 + 22.0, &|ui| {
-                    ui.label(RichText::new(BASED_ON).color(INK_DIM));
+                    ui.label(RichText::new(BASED_ON).color(INK_DIM).size(13.0 * s));
                 });
                 line(ui, ROW0 + 44.0, &|ui| {
-                    ui.label(RichText::new(MIDI_CREDIT).color(INK_DIM));
+                    ui.label(RichText::new(MIDI_CREDIT).color(INK_DIM).size(13.0 * s));
                 });
                 line(ui, ROW0 + 66.0, &|ui| {
-                    ui.label(RichText::new(DEENBEE_CREDIT).color(INK_DIM));
+                    ui.label(RichText::new(DEENBEE_CREDIT).color(INK_DIM).size(13.0 * s));
                 });
                 line(ui, ROW0 + 88.0, &|ui| {
-                    ui.label(RichText::new(DW303_CREDIT).color(INK_DIM));
+                    ui.label(RichText::new(DW303_CREDIT).color(INK_DIM).size(13.0 * s));
                 });
                 // The bilingual build description (PT then EN),
                 // wrapped inside the content width.
@@ -250,11 +274,11 @@ impl App {
                 for (i, notes) in notes_order.iter().enumerate() {
                     let r = egui::Rect::from_min_size(
                         at(18.0, ROW0 + 114.0 + 42.0 * i as f32),
-                        egui::vec2(CONTENT_W - 36.0, 40.0),
+                        egui::vec2((CONTENT_W - 36.0) * s, 40.0 * s),
                     );
                     ui.scope_builder(egui::UiBuilder::new().max_rect(r), |ui| {
                         ui.add(
-                            egui::Label::new(RichText::new(*notes).color(INK_DIM).size(12.0))
+                            egui::Label::new(RichText::new(*notes).color(INK_DIM).size(12.0 * s))
                                 .wrap(),
                         );
                     });
@@ -290,6 +314,22 @@ mod tests {
         // the cream wordmark has the same size as the dark one
         let cream = art::part("logo_707").expect("the cream logo part");
         assert_eq!((cream.w, cream.h), (LOGO_W, LOGO_H));
+    }
+
+    #[test]
+    fn the_about_window_fits_a_portrait_phone() {
+        // Elton, 21/12: About displaced left on the APK — the fixed
+        // 450-wide content overflowed the phone and constrain cut it.
+        for screen in [317.0, 360.0, 412.0] {
+            let s = about_scale(egui::vec2(screen, 800.0));
+            assert!(s < 1.0, "{screen}: scales down");
+            assert!(
+                CONTENT_W * s + 32.0 <= screen + 0.01,
+                "{screen}: content + frame + margin fits"
+            );
+        }
+        assert_eq!(about_scale(egui::vec2(1920.0, 1080.0)), 1.0);
+        assert_eq!(about_scale(egui::vec2(482.0, 800.0)), 1.0);
     }
 
     #[test]

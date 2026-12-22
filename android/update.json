@@ -1,6 +1,6 @@
 {
- "versionCode": 35,
- "versionName": "2.0.30",
+ "versionCode": 36,
+ "versionName": "2.0.31",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Setas e botao de lista do seletor de kit nas cores da maquina: 808 tecla escura com seta creme, 909 tecla creme com seta escura, filete laranja no pe, mesmo tamanho e alinhamento do display. / Kit selector arrows and list button in each machine's colors: 808 dark key with cream arrow, 909 cream key with dark arrow, orange foot stripe, same size and alignment as the display."
+ "notes": "Janela Sobre/About centrada e inteira na tela do celular: o conteudo escala para caber na largura, sem deslocar para a esquerda. / About window centered and whole on the phone screen: its content scales to fit the width, no longer displaced to the left."
 }

@@ -354,7 +354,9 @@ Os editores de pattern (303-1, 303-2, 808 e 909) cabem na tela em pé:
 o cabeçalho quebra de linha, a grade encolhe e a janela nunca abre cortada
 nem deslocada, mesmo com posição salva de uma tela maior. Todas as
 janelas secundárias seguem a mesma regra: contidas na tela, conteúdo
-largo quebra ou rola dentro da janela.
+largo quebra ou rola dentro da janela. A janela Sobre/About escala o
+conteúdo inteiro para caber na largura (e altura) da tela do celular,
+centrada, sem deslocar para a esquerda.
 
 Adicionar um **rack FX dedicado** a uma máquina abre na hora a janela
 **FX** dela (PCF, Delay, Dist e Comp só daquela máquina, antes do
