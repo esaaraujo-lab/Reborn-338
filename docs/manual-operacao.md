@@ -462,3 +462,46 @@ novo), então atualiza sem desinstalar e sem perder músicas nem ajustes.
 File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo. Música ou mod novo na coleção entra no catálogo sozinho em até cerca de 15 minutos, sem atualizar o app; música nova numa pasta de estilo já lista naquele estilo. Fechar e reabrir o app baixa o índice novo.
 
 File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. Na busca, um termo com `-` na frente exclui: `-method -meho` lista tudo menos esses artistas, e `acid -method` mantém as de acid sem eles. Com alterações não salvas, abrir da coleção pergunta **Salvar / Descartar / Cancelar** como o File > Open — nunca um erro mandando salvar antes: Salvar grava e depois abre a faixa escolhida, Descartar abre direto, Cancelar fica na música atual. Em pé no celular a janela cabe na tela: busca em largura total, estilo logo abaixo, linhas com título e estilo/pasta, e o teclado virtual sobe sem cobrir a busca (a janela recentra acima dele). O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.
+
+## Create: criar faixa por gênero (linha de comando)
+
+O comando `orb create` compõe uma faixa completa em `.rbs` a partir de um
+gênero, pronta para abrir no standalone, na web e nos plugins:
+
+    orb create --genre acid --seed 42 -o minha-faixa.rbs
+    orb create --genre hard-techno --seed 7 --bars 192 -o hard.rbs
+    orb create --genre dnb --seed 7 --variation 1 -o dnb-var.rbs
+
+Gêneros: `house`, `dnb`, `trance`, `breaks`, `acid`, `techno` e
+`hard-techno`. Cada gênero tem sua faixa de BPM e suas âncoras (house:
+kick em todo tempo, clap em 2 e 4, chimbal aberto entre; dnb: kick e
+caixa em two-step com ghost snares; trance: baixo rolando fora do tempo;
+breaks: kicks sincopados com shuffle; acid: gancho curto de 303 com
+slides e acentos; techno/hard techno: kick reto com rumble de 808 fora
+do tempo por baixo).
+
+Uma única ideia — tempo, tonalidade, escala, âncoras de bateria, célula
+rítmica do baixo e motivo — escreve as quatro máquinas (303-1, 303-2,
+808 e 909), então baixo, motivo e bateria compartilham ritmo e
+tonalidade. O compositor de frases deriva a resposta e o turnaround do
+compasso-base (statement, answer, turnaround, sparse, climax) em vez de
+sortear compassos soltos. O arranjo usa frases irregulares de 3, 5, 7,
+11 e 13 compassos, dessincronizadas por máquina, com intro, build,
+climax, break e outro, e automação de cutoff/resonance a cada 1–3
+compassos. Mudanças de efeito caem só em início de compasso.
+
+- `--seed N`: a mesma seed reproduz a mesma faixa, byte a byte.
+- `--variation N`: desloca a evolução da seed; voltar a `0` volta à
+  faixa-base.
+- `--bars N`: comprimento em compassos (padrão 128).
+- O arquivo de saída **nunca sobrescreve** outro: se já existir, grava
+  com sufixo `-2`, `-3`, … e imprime o caminho gravado.
+- Gênero, tonalidade, BPM, seed, variação e compassos vão gravados nas
+  informações da música (File > Info), para a biblioteca identificar a
+  faixa pela tonalidade.
+
+Conceito adaptado do painel Create/genres/phrase composer de
+dougiebz/OpenRB-338 (branch plugin-next) e de conceitos de
+smldms/Acid-Recall (kick rumble, TR gater, FX quantizado, evolução
+reversível), reimplementados sobre o formato de música do Reborn 338.
+GPL-3.0.
