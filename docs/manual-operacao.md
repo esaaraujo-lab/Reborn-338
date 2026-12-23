@@ -462,3 +462,29 @@ novo), então atualiza sem desinstalar e sem perder músicas nem ajustes.
 File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo. Música ou mod novo na coleção entra no catálogo sozinho em até cerca de 15 minutos, sem atualizar o app; música nova numa pasta de estilo já lista naquele estilo. Fechar e reabrir o app baixa o índice novo.
 
 File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. Na busca, um termo com `-` na frente exclui: `-method -meho` lista tudo menos esses artistas, e `acid -method` mantém as de acid sem eles. Com alterações não salvas, abrir da coleção pergunta **Salvar / Descartar / Cancelar** como o File > Open — nunca um erro mandando salvar antes: Salvar grava e depois abre a faixa escolhida, Descartar abre direto, Cancelar fica na música atual. Em pé no celular a janela cabe na tela: busca em largura total, estilo logo abaixo, linhas com título e estilo/pasta, e o teclado virtual sobe sem cobrir a busca (a janela recentra acima dele). O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.
+
+## Servidor MCP — compor faixas com agente de IA
+
+O `orb-mcp` é um servidor MCP (stdio) que deixa um agente de IA compor
+faixas completas do Reborn 338: gerar patterns, montar o arranjo, ler
+e gravar `.rbs` e consultar a biblioteca de produção (kits, stems MIDI
+e skills de produção, só leitura). Funciona offline, sem rede e sem
+chave de API: o gerador é local e semeado (mesma seed, mesma faixa).
+
+Compilar: `cargo build --release -p orb-mcp`; o servidor é
+`target/release/orb-mcp`. Registrar no cliente do agente como servidor
+stdio, com `--dir PASTA` (pasta das músicas) e, para conectar a
+biblioteca, as variáveis `REBORN_MCP_LIBRARY` (checkout do
+reborn-338-samples) e `REBORN_MCP_SKILLS` (pasta das skills de
+produção). Sem a biblioteca, compor continua funcionando.
+
+Ferramentas: `get_guide` (guia de composição), `list_styles`,
+`generate_pattern`, `alter_pattern`, `shift_pattern`, `create_track`
+(faixa completa em `.rbs` + documento JSON), `list_library`,
+`search_library`, `list_songs`, `read_song`, `write_song` e
+`validate_song`. O arranjo gerado troca de pattern em frases
+irregulares (3/5/7/11/13 compassos), dessincronizadas por máquina, com
+os knobs das 303 se movendo de forma assimétrica a cada 1–3 compassos;
+`create_track` e `validate_song` devolvem os compassos de troca
+medidos de cada máquina. Gravar por cima de um arquivo existente só
+com `overwrite=true`. Detalhes em `docs/mcp.md`.

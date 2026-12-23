@@ -1,0 +1,23 @@
+[package]
+name = "orb-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "MCP server (stdio) for composing Reborn 338 tracks with AI agents"
+
+[lib]
+name = "orb_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "orb-mcp"
+path = "src/main.rs"
+
+[dependencies]
+rbs = { path = "../rbs" }
+orb-cli = { path = "../orb-cli", default-features = false }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+tempfile = "3.27.0"

@@ -3791,6 +3791,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "orb-mcp"
+version = "0.1.0"
+dependencies = [
+ "orb-cli",
+ "rbs",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "orb-play"
 version = "0.1.0"
 dependencies = [

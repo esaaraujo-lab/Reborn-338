@@ -56,6 +56,9 @@ by Black Tie.
   - `orb to-json` and `orb from-json`: a song as readable, editable JSON and back
     (`orb help song-json`);
   - `orb mod`: recrypt mods, and unpack a mod to a folder or pack one from it.
+- **`orb-mcp`, an MCP server** for AI agents to compose complete tracks (patterns,
+  arrangement, `.rbs` read/write, production library search), offline and seeded
+  (`docs/mcp.md`).
 - **Packages** for macOS (Apple silicon and Intel), Windows (x64 and ARM64) and Linux (x86_64 and
   ARM64).
 
