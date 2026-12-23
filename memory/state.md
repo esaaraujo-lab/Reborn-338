@@ -1,3 +1,24 @@
+## 2026-12-23 (Randomizer 808/909 com Groove + gesto único de knob — branch, sem merge)
+
+- Port adaptado do upstream pingw33n/OpenRB-338 (GPL-3.0, creditado):
+  d36738c (painel dice nos editores 808/909: linhas destacáveis, Drums,
+  Random/Alter, Groove, Hits/Accent, High/Flam na 909, Reroll/Apply;
+  overlay toca só com janela+painel abertos, base guardada em
+  Save/Export/estado até Apply = um Undo; settings randomizer_808/909),
+  6325b6e (um gesto de host por arrasto de knob: begin no press, set por
+  valor, end no release; rack+singles+placas FX pelo mesmo editor;
+  preview sem gesto), 700604a (fechamento do editor no Drop).
+  Randomizer do 303 upstream NÃO portado (fora do escopo pedido).
+- Overlay no plugin vai só ao engine (`send_unsaved`, sem mirror), fora
+  do estado; IDs/ranges/estado/.rbs inalterados. Painel contido na menor
+  tela (header aperta com painel aberto).
+- Provas: drum_randomizer 10/10, drum_editor 22/22, gesture 3/3, plugin
+  editor (knob um gesto + overlay fora do estado) 2/2, corpus_golden
+  4/4, clippy orb-ui/orb-plugin limpo, fmt nightly limpo. Manual PT +
+  ui_spec 24.1 + plugin.md na mesma fase.
+- Falta: revisor independente, merge, sync Open + manual EN, APK/release
+  publicados, prova em DAW e no aparelho.
+
 ## 2026-12-18 (DW Windows — teto 2x e descida rápida)
 
 - A guarda desktop da main ainda deixava o Windows começar em 4x e

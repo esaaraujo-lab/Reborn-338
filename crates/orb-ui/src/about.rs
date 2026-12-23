@@ -57,8 +57,8 @@ pub const MANUAL_URL: &str =
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: o kit de bateria toca sem precisar do arquivo .rbm — o app baixa só os samples da máquina, um a um, confere e guarda em cache; vale no app, na web, no Live PA e no plugin, e o export renderiza o kit que toca.";
-pub const BUILD_NOTES_EN: &str = "In this version: drum kits play without the .rbm file — the app downloads only that machine's samples, one by one, verifies and caches them; works in the app, web, Live PA and plugin, and export renders the kit that plays.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: randomizer com Groove nos editores da 808 e da 909 (dado na linha superior, toca ao vivo e só grava no Apply) e, no plugin, arrastar um knob é um gesto só para o host, sem picos na automação.";
+pub const BUILD_NOTES_EN: &str = "In this version: a Groove randomizer in the 808 and 909 pattern editors (dice in the top row, plays live and only writes on Apply) and, in the plugin, dragging a knob is one host gesture, with no automation spikes.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;
