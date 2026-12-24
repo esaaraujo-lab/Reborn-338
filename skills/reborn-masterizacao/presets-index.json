@@ -1,0 +1,3045 @@
+{
+ "format": "reborn-mastering-preset-index",
+ "version": 2,
+ "updated": "2026-12-15",
+ "presets": [
+  {
+   "id": "hard-techno-schranz",
+   "file": "estilos/hard-techno-schranz.md",
+   "lufs_club_target": -5,
+   "measured": {
+    "n": 38,
+    "bpm_med": 155.0,
+    "lufs_med": -11.61,
+    "true_peak_med": 0.43,
+    "crest_med": 12.59,
+    "plr_med": 11.78,
+    "corr_med": 0.97,
+    "centroid_med": 593.0,
+    "bands_med": {
+     "sub_20_60": 0.122,
+     "low_60_250": 0.467,
+     "mid_250_2k": 0.184,
+     "hi_2k_6k": 0.028,
+     "air_6k_20k": 0.021
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      9
+     ],
+     [
+      "8A",
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "schranz",
+   "file": "estilos/schranz.md",
+   "lufs_club_target": -4.5,
+   "measured": {
+    "n": 38,
+    "bpm_med": 155.0,
+    "lufs_med": -11.61,
+    "true_peak_med": 0.43,
+    "crest_med": 12.59,
+    "plr_med": 11.78,
+    "corr_med": 0.97,
+    "centroid_med": 593.0,
+    "bands_med": {
+     "sub_20_60": 0.122,
+     "low_60_250": 0.467,
+     "mid_250_2k": 0.184,
+     "hi_2k_6k": 0.028,
+     "air_6k_20k": 0.021
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      9
+     ],
+     [
+      "8A",
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hardgroove",
+   "file": "estilos/hardgroove.md",
+   "lufs_club_target": -6.5,
+   "measured": {
+    "n": 38,
+    "bpm_med": 155.0,
+    "lufs_med": -11.61,
+    "true_peak_med": 0.43,
+    "crest_med": 12.59,
+    "plr_med": 11.78,
+    "corr_med": 0.97,
+    "centroid_med": 593.0,
+    "bands_med": {
+     "sub_20_60": 0.122,
+     "low_60_250": 0.467,
+     "mid_250_2k": 0.184,
+     "hi_2k_6k": 0.028,
+     "air_6k_20k": 0.021
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      9
+     ],
+     [
+      "8A",
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "techno",
+   "file": "estilos/techno.md",
+   "lufs_club_target": -7,
+   "measured": {
+    "n": 29,
+    "bpm_med": 140.0,
+    "lufs_med": -9.02,
+    "true_peak_med": 1.04,
+    "crest_med": 10.79,
+    "plr_med": 10.23,
+    "corr_med": 0.99,
+    "centroid_med": 424,
+    "bands_med": {
+     "sub_20_60": 0.143,
+     "low_60_250": 0.575,
+     "mid_250_2k": 0.159,
+     "hi_2k_6k": 0.019,
+     "air_6k_20k": 0.011
+    },
+    "camelot_top": [
+     [
+      "5A",
+      9
+     ],
+     [
+      "8B",
+      6
+     ],
+     [
+      "6B",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "detroit-techno",
+   "file": "estilos/detroit-techno.md",
+   "lufs_club_target": -8,
+   "measured": {
+    "n": 4,
+    "bpm_med": 140.0,
+    "lufs_med": -8.47,
+    "true_peak_med": 2.5,
+    "crest_med": 11.09,
+    "plr_med": 10.72,
+    "corr_med": 0.99,
+    "centroid_med": 833.0,
+    "bands_med": {
+     "sub_20_60": 0.059,
+     "low_60_250": 0.611,
+     "mid_250_2k": 0.178,
+     "hi_2k_6k": 0.029,
+     "air_6k_20k": 0.054
+    },
+    "camelot_top": [
+     [
+      "5A",
+      2
+     ],
+     [
+      "8A",
+      1
+     ],
+     [
+      "6B",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "dub-techno",
+   "file": "estilos/dub-techno.md",
+   "lufs_club_target": -10,
+   "measured": {
+    "n": 14,
+    "bpm_med": 115.0,
+    "lufs_med": -12.34,
+    "true_peak_med": 0.26,
+    "crest_med": 14.62,
+    "plr_med": 13.38,
+    "corr_med": 0.97,
+    "centroid_med": 612.5,
+    "bands_med": {
+     "sub_20_60": 0.103,
+     "low_60_250": 0.325,
+     "mid_250_2k": 0.337,
+     "hi_2k_6k": 0.026,
+     "air_6k_20k": 0.014
+    },
+    "camelot_top": [
+     [
+      "5A",
+      8
+     ],
+     [
+      "8B",
+      2
+     ],
+     [
+      "10B",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "minimal-deep",
+   "file": "estilos/minimal-deep.md",
+   "lufs_club_target": -9.5,
+   "measured": {
+    "n": 24,
+    "bpm_med": 140.0,
+    "lufs_med": -8.96,
+    "true_peak_med": 0.78,
+    "crest_med": 10.61,
+    "plr_med": 9.77,
+    "corr_med": 1.0,
+    "centroid_med": 275.0,
+    "bands_med": {
+     "sub_20_60": 0.22,
+     "low_60_250": 0.591,
+     "mid_250_2k": 0.077,
+     "hi_2k_6k": 0.01,
+     "air_6k_20k": 0.011
+    },
+    "camelot_top": [
+     [
+      "5A",
+      10
+     ],
+     [
+      "8B",
+      3
+     ],
+     [
+      "7B",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "melodic-techno-prog-house",
+   "file": "estilos/melodic-techno-prog-house.md",
+   "lufs_club_target": -10,
+   "measured": {
+    "n": 1,
+    "bpm_med": 142.0,
+    "lufs_med": -4.26,
+    "true_peak_med": 2.63,
+    "crest_med": 7.0,
+    "plr_med": 6.89,
+    "corr_med": 1.0,
+    "centroid_med": 1380,
+    "bands_med": {
+     "sub_20_60": 0.075,
+     "low_60_250": 0.365,
+     "mid_250_2k": 0.334,
+     "hi_2k_6k": 0.054,
+     "air_6k_20k": 0.089
+    },
+    "camelot_top": [
+     [
+      "8B",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "house",
+   "file": "estilos/house.md",
+   "lufs_club_target": -8,
+   "measured": {
+    "n": 27,
+    "bpm_med": 140.0,
+    "lufs_med": -9.76,
+    "true_peak_med": 0.45,
+    "crest_med": 11.73,
+    "plr_med": 10.4,
+    "corr_med": 1.0,
+    "centroid_med": 488,
+    "bands_med": {
+     "sub_20_60": 0.179,
+     "low_60_250": 0.546,
+     "mid_250_2k": 0.163,
+     "hi_2k_6k": 0.029,
+     "air_6k_20k": 0.023
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "deep-house",
+   "file": "estilos/deep-house.md",
+   "lufs_club_target": -9.5,
+   "measured": {
+    "n": 27,
+    "bpm_med": 140.0,
+    "lufs_med": -9.76,
+    "true_peak_med": 0.45,
+    "crest_med": 11.73,
+    "plr_med": 10.4,
+    "corr_med": 1.0,
+    "centroid_med": 488,
+    "bands_med": {
+     "sub_20_60": 0.179,
+     "low_60_250": 0.546,
+     "mid_250_2k": 0.163,
+     "hi_2k_6k": 0.029,
+     "air_6k_20k": 0.023
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tech-house",
+   "file": "estilos/tech-house.md",
+   "lufs_club_target": -7,
+   "measured": {
+    "n": 27,
+    "bpm_med": 140.0,
+    "lufs_med": -9.76,
+    "true_peak_med": 0.45,
+    "crest_med": 11.73,
+    "plr_med": 10.4,
+    "corr_med": 1.0,
+    "centroid_med": 488,
+    "bands_med": {
+     "sub_20_60": 0.179,
+     "low_60_250": 0.546,
+     "mid_250_2k": 0.163,
+     "hi_2k_6k": 0.029,
+     "air_6k_20k": 0.023
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "acid",
+   "file": "estilos/acid.md",
+   "lufs_club_target": -8.5,
+   "measured": {
+    "n": 23,
+    "bpm_med": 140.0,
+    "lufs_med": -15.29,
+    "true_peak_med": 0.08,
+    "crest_med": 15.17,
+    "plr_med": 13.35,
+    "corr_med": 1.0,
+    "centroid_med": 490,
+    "bands_med": {
+     "sub_20_60": 0.123,
+     "low_60_250": 0.397,
+     "mid_250_2k": 0.186,
+     "hi_2k_6k": 0.035,
+     "air_6k_20k": 0.018
+    },
+    "camelot_top": [
+     [
+      "5A",
+      9
+     ],
+     [
+      "8B",
+      6
+     ],
+     [
+      "4A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "trance",
+   "file": "estilos/trance.md",
+   "lufs_club_target": -8.5,
+   "measured": {
+    "n": 29,
+    "bpm_med": 140.0,
+    "lufs_med": -11.27,
+    "true_peak_med": 0.24,
+    "crest_med": 12.36,
+    "plr_med": 11.26,
+    "corr_med": 0.99,
+    "centroid_med": 343,
+    "bands_med": {
+     "sub_20_60": 0.101,
+     "low_60_250": 0.447,
+     "mid_250_2k": 0.179,
+     "hi_2k_6k": 0.015,
+     "air_6k_20k": 0.008
+    },
+    "camelot_top": [
+     [
+      "8B",
+      8
+     ],
+     [
+      "8A",
+      7
+     ],
+     [
+      "5A",
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "id": "psytrance",
+   "file": "estilos/psytrance.md",
+   "lufs_club_target": -8,
+   "measured": {
+    "n": 25,
+    "bpm_med": 140.0,
+    "lufs_med": -11.77,
+    "true_peak_med": 0.24,
+    "crest_med": 12.14,
+    "plr_med": 11.24,
+    "corr_med": 1.0,
+    "centroid_med": 409,
+    "bands_med": {
+     "sub_20_60": 0.08,
+     "low_60_250": 0.599,
+     "mid_250_2k": 0.117,
+     "hi_2k_6k": 0.014,
+     "air_6k_20k": 0.016
+    },
+    "camelot_top": [
+     [
+      "5A",
+      10
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "9A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "prog-psy",
+   "file": "estilos/prog-psy.md",
+   "lufs_club_target": -8.5,
+   "measured": {
+    "n": 25,
+    "bpm_med": 140.0,
+    "lufs_med": -11.77,
+    "true_peak_med": 0.24,
+    "crest_med": 12.14,
+    "plr_med": 11.24,
+    "corr_med": 1.0,
+    "centroid_med": 409,
+    "bands_med": {
+     "sub_20_60": 0.08,
+     "low_60_250": 0.599,
+     "mid_250_2k": 0.117,
+     "hi_2k_6k": 0.014,
+     "air_6k_20k": 0.016
+    },
+    "camelot_top": [
+     [
+      "5A",
+      10
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "9A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "electro",
+   "file": "estilos/electro.md",
+   "lufs_club_target": -7,
+   "measured": {
+    "n": 25,
+    "bpm_med": 138.0,
+    "lufs_med": -10.22,
+    "true_peak_med": 0.8,
+    "crest_med": 11.3,
+    "plr_med": 10.87,
+    "corr_med": 0.99,
+    "centroid_med": 401,
+    "bands_med": {
+     "sub_20_60": 0.091,
+     "low_60_250": 0.595,
+     "mid_250_2k": 0.148,
+     "hi_2k_6k": 0.015,
+     "air_6k_20k": 0.012
+    },
+    "camelot_top": [
+     [
+      "5A",
+      7
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "drum-and-bass",
+   "file": "estilos/drum-and-bass.md",
+   "lufs_club_target": -6.5,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "liquid-dnb",
+   "file": "estilos/liquid-dnb.md",
+   "lufs_club_target": -8.5,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "neurofunk",
+   "file": "estilos/neurofunk.md",
+   "lufs_club_target": -6.5,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "techstep",
+   "file": "estilos/techstep.md",
+   "lufs_club_target": -6.5,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "jump-up-rollers",
+   "file": "estilos/jump-up-rollers.md",
+   "lufs_club_target": -6,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "jungle",
+   "file": "estilos/jungle.md",
+   "lufs_club_target": -7.5,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "atmospheric-dnb",
+   "file": "estilos/atmospheric-dnb.md",
+   "lufs_club_target": -9,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "halftime",
+   "file": "estilos/halftime.md",
+   "lufs_club_target": -8,
+   "measured": {
+    "n": 39,
+    "bpm_med": 143.0,
+    "lufs_med": -11.07,
+    "true_peak_med": 0.42,
+    "crest_med": 13.61,
+    "plr_med": 11.69,
+    "corr_med": 0.99,
+    "centroid_med": 461,
+    "bands_med": {
+     "sub_20_60": 0.119,
+     "low_60_250": 0.561,
+     "mid_250_2k": 0.103,
+     "hi_2k_6k": 0.03,
+     "air_6k_20k": 0.017
+    },
+    "camelot_top": [
+     [
+      "5A",
+      14
+     ],
+     [
+      "8B",
+      12
+     ],
+     [
+      "8A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "breakbeat",
+   "file": "estilos/breakbeat.md",
+   "lufs_club_target": -8,
+   "measured": {
+    "n": 25,
+    "bpm_med": 138.0,
+    "lufs_med": -10.22,
+    "true_peak_med": 0.8,
+    "crest_med": 11.3,
+    "plr_med": 10.87,
+    "corr_med": 0.99,
+    "centroid_med": 401,
+    "bands_med": {
+     "sub_20_60": 0.091,
+     "low_60_250": 0.595,
+     "mid_250_2k": 0.148,
+     "hi_2k_6k": 0.015,
+     "air_6k_20k": 0.012
+    },
+    "camelot_top": [
+     [
+      "5A",
+      7
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "uk-garage",
+   "file": "estilos/uk-garage.md",
+   "lufs_club_target": -9,
+   "measured": {
+    "n": 27,
+    "bpm_med": 140.0,
+    "lufs_med": -9.76,
+    "true_peak_med": 0.45,
+    "crest_med": 11.73,
+    "plr_med": 10.4,
+    "corr_med": 1.0,
+    "centroid_med": 488,
+    "bands_med": {
+     "sub_20_60": 0.179,
+     "low_60_250": 0.546,
+     "mid_250_2k": 0.163,
+     "hi_2k_6k": 0.029,
+     "air_6k_20k": 0.023
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "dubstep",
+   "file": "estilos/dubstep.md",
+   "lufs_club_target": -6,
+   "measured": null
+  },
+  {
+   "id": "trap",
+   "file": "estilos/trap.md",
+   "lufs_club_target": -7,
+   "measured": {
+    "n": 8,
+    "bpm_med": 102.5,
+    "lufs_med": -14.18,
+    "true_peak_med": 0.52,
+    "crest_med": 16.1,
+    "plr_med": 13.87,
+    "corr_med": 0.99,
+    "centroid_med": 494.5,
+    "bands_med": {
+     "sub_20_60": 0.12,
+     "low_60_250": 0.588,
+     "mid_250_2k": 0.183,
+     "hi_2k_6k": 0.024,
+     "air_6k_20k": 0.013
+    },
+    "camelot_top": [
+     [
+      "5A",
+      2
+     ],
+     [
+      "7B",
+      2
+     ],
+     [
+      "6A",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hip-hop",
+   "file": "estilos/hip-hop.md",
+   "lufs_club_target": -9.5,
+   "measured": {
+    "n": 8,
+    "bpm_med": 102.5,
+    "lufs_med": -14.18,
+    "true_peak_med": 0.52,
+    "crest_med": 16.1,
+    "plr_med": 13.87,
+    "corr_med": 0.99,
+    "centroid_med": 494.5,
+    "bands_med": {
+     "sub_20_60": 0.12,
+     "low_60_250": 0.588,
+     "mid_250_2k": 0.183,
+     "hi_2k_6k": 0.024,
+     "air_6k_20k": 0.013
+    },
+    "camelot_top": [
+     [
+      "5A",
+      2
+     ],
+     [
+      "7B",
+      2
+     ],
+     [
+      "6A",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "lo-fi",
+   "file": "estilos/lo-fi.md",
+   "lufs_club_target": -15,
+   "measured": null
+  },
+  {
+   "id": "synthwave",
+   "file": "estilos/synthwave.md",
+   "lufs_club_target": -9,
+   "measured": {
+    "n": 25,
+    "bpm_med": 138.0,
+    "lufs_med": -10.22,
+    "true_peak_med": 0.8,
+    "crest_med": 11.3,
+    "plr_med": 10.87,
+    "corr_med": 0.99,
+    "centroid_med": 401,
+    "bands_med": {
+     "sub_20_60": 0.091,
+     "low_60_250": 0.595,
+     "mid_250_2k": 0.148,
+     "hi_2k_6k": 0.015,
+     "air_6k_20k": 0.012
+    },
+    "camelot_top": [
+     [
+      "5A",
+      7
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "industrial",
+   "file": "estilos/industrial.md",
+   "lufs_club_target": -5,
+   "measured": {
+    "n": 22,
+    "bpm_med": 144.0,
+    "lufs_med": -9.49,
+    "true_peak_med": 0.66,
+    "crest_med": 10.94,
+    "plr_med": 10.27,
+    "corr_med": 1.0,
+    "centroid_med": 389.5,
+    "bands_med": {
+     "sub_20_60": 0.188,
+     "low_60_250": 0.552,
+     "mid_250_2k": 0.111,
+     "hi_2k_6k": 0.013,
+     "air_6k_20k": 0.013
+    },
+    "camelot_top": [
+     [
+      "5A",
+      10
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "8A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hardcore-gabber",
+   "file": "estilos/hardcore-gabber.md",
+   "lufs_club_target": -6,
+   "measured": {
+    "n": 22,
+    "bpm_med": 144.0,
+    "lufs_med": -9.49,
+    "true_peak_med": 0.66,
+    "crest_med": 10.94,
+    "plr_med": 10.27,
+    "corr_med": 1.0,
+    "centroid_med": 389.5,
+    "bands_med": {
+     "sub_20_60": 0.188,
+     "low_60_250": 0.552,
+     "mid_250_2k": 0.111,
+     "hi_2k_6k": 0.013,
+     "air_6k_20k": 0.013
+    },
+    "camelot_top": [
+     [
+      "5A",
+      10
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "8A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hardstyle",
+   "file": "estilos/hardstyle.md",
+   "lufs_club_target": -7,
+   "measured": {
+    "n": 22,
+    "bpm_med": 144.0,
+    "lufs_med": -9.49,
+    "true_peak_med": 0.66,
+    "crest_med": 10.94,
+    "plr_med": 10.27,
+    "corr_med": 1.0,
+    "centroid_med": 389.5,
+    "bands_med": {
+     "sub_20_60": 0.188,
+     "low_60_250": 0.552,
+     "mid_250_2k": 0.111,
+     "hi_2k_6k": 0.013,
+     "air_6k_20k": 0.013
+    },
+    "camelot_top": [
+     [
+      "5A",
+      10
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "8A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "latin-afro",
+   "file": "estilos/latin-afro.md",
+   "lufs_club_target": -8.5,
+   "measured": {
+    "n": 27,
+    "bpm_med": 140.0,
+    "lufs_med": -9.76,
+    "true_peak_med": 0.45,
+    "crest_med": 11.73,
+    "plr_med": 10.4,
+    "corr_med": 1.0,
+    "centroid_med": 488,
+    "bands_med": {
+     "sub_20_60": 0.179,
+     "low_60_250": 0.546,
+     "mid_250_2k": 0.163,
+     "hi_2k_6k": 0.029,
+     "air_6k_20k": 0.023
+    },
+    "camelot_top": [
+     [
+      "8B",
+      9
+     ],
+     [
+      "5A",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "acoustic-jazz",
+   "file": "estilos/acoustic-jazz.md",
+   "lufs_club_target": -12,
+   "measured": {
+    "n": 20,
+    "bpm_med": 109.0,
+    "lufs_med": -11.98,
+    "true_peak_med": 0.6,
+    "crest_med": 13.54,
+    "plr_med": 12.45,
+    "corr_med": 0.98,
+    "centroid_med": 372.5,
+    "bands_med": {
+     "sub_20_60": 0.221,
+     "low_60_250": 0.433,
+     "mid_250_2k": 0.134,
+     "hi_2k_6k": 0.014,
+     "air_6k_20k": 0.008
+    },
+    "camelot_top": [
+     [
+      "5A",
+      8
+     ],
+     [
+      "8B",
+      3
+     ],
+     [
+      "10A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "idm-glitch",
+   "file": "estilos/idm-glitch.md",
+   "lufs_club_target": -10,
+   "measured": {
+    "n": 25,
+    "bpm_med": 138.0,
+    "lufs_med": -10.22,
+    "true_peak_med": 0.8,
+    "crest_med": 11.3,
+    "plr_med": 10.87,
+    "corr_med": 0.99,
+    "centroid_med": 401,
+    "bands_med": {
+     "sub_20_60": 0.091,
+     "low_60_250": 0.595,
+     "mid_250_2k": 0.148,
+     "hi_2k_6k": 0.015,
+     "air_6k_20k": 0.012
+    },
+    "camelot_top": [
+     [
+      "5A",
+      7
+     ],
+     [
+      "8B",
+      5
+     ],
+     [
+      "7A",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ambient-downtempo",
+   "file": "estilos/ambient-downtempo.md",
+   "lufs_club_target": -13,
+   "measured": {
+    "n": 20,
+    "bpm_med": 109.0,
+    "lufs_med": -11.98,
+    "true_peak_med": 0.6,
+    "crest_med": 13.54,
+    "plr_med": 12.45,
+    "corr_med": 0.98,
+    "centroid_med": 372.5,
+    "bands_med": {
+     "sub_20_60": 0.221,
+     "low_60_250": 0.433,
+     "mid_250_2k": 0.134,
+     "hi_2k_6k": 0.014,
+     "air_6k_20k": 0.008
+    },
+    "camelot_top": [
+     [
+      "5A",
+      8
+     ],
+     [
+      "8B",
+      3
+     ],
+     [
+      "10A",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "techno-transparente",
+   "file": "estilos/techno-transparente.md",
+   "lufs_club_target": -8.5,
+   "base_style": "techno",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 130,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "techno-quente",
+   "file": "estilos/techno-quente.md",
+   "lufs_club_target": -7.5,
+   "base_style": "techno",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 130,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "techno-alto",
+   "file": "estilos/techno-alto.md",
+   "lufs_club_target": -6.5,
+   "base_style": "techno",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 130,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "detroit-techno-transparente",
+   "file": "estilos/detroit-techno-transparente.md",
+   "lufs_club_target": -9.5,
+   "base_style": "detroit-techno",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "detroit-techno-quente",
+   "file": "estilos/detroit-techno-quente.md",
+   "lufs_club_target": -8.5,
+   "base_style": "detroit-techno",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "detroit-techno-alto",
+   "file": "estilos/detroit-techno-alto.md",
+   "lufs_club_target": -8.0,
+   "base_style": "detroit-techno",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "schranz-transparente",
+   "file": "estilos/schranz-transparente.md",
+   "lufs_club_target": -6.0,
+   "base_style": "schranz",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 130,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "schranz-quente",
+   "file": "estilos/schranz-quente.md",
+   "lufs_club_target": -5.0,
+   "base_style": "schranz",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 130,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "schranz-alto",
+   "file": "estilos/schranz-alto.md",
+   "lufs_club_target": -4.0,
+   "base_style": "schranz",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 3.0,
+    "imager": {
+     "mono_below_hz": 130,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "drum-and-bass-transparente",
+   "file": "estilos/drum-and-bass-transparente.md",
+   "lufs_club_target": -8.0,
+   "base_style": "drum-and-bass",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 180,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "drum-and-bass-quente",
+   "file": "estilos/drum-and-bass-quente.md",
+   "lufs_club_target": -7.0,
+   "base_style": "drum-and-bass",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 180,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "drum-and-bass-alto",
+   "file": "estilos/drum-and-bass-alto.md",
+   "lufs_club_target": -6.0,
+   "base_style": "drum-and-bass",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 180,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "jungle-transparente",
+   "file": "estilos/jungle-transparente.md",
+   "lufs_club_target": -9.0,
+   "base_style": "jungle",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 150,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "jungle-quente",
+   "file": "estilos/jungle-quente.md",
+   "lufs_club_target": -8.0,
+   "base_style": "jungle",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 150,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "jungle-alto",
+   "file": "estilos/jungle-alto.md",
+   "lufs_club_target": -7.0,
+   "base_style": "jungle",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 150,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "hip-hop-transparente",
+   "file": "estilos/hip-hop-transparente.md",
+   "lufs_club_target": -11.0,
+   "base_style": "hip-hop",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 110,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "hip-hop-quente",
+   "file": "estilos/hip-hop-quente.md",
+   "lufs_club_target": -10.0,
+   "base_style": "hip-hop",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 110,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "hip-hop-alto",
+   "file": "estilos/hip-hop-alto.md",
+   "lufs_club_target": -9.0,
+   "base_style": "hip-hop",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.0,
+    "imager": {
+     "mono_below_hz": 110,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "trance-transparente",
+   "file": "estilos/trance-transparente.md",
+   "lufs_club_target": -10.0,
+   "base_style": "trance",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "trance-quente",
+   "file": "estilos/trance-quente.md",
+   "lufs_club_target": -9.0,
+   "base_style": "trance",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "trance-alto",
+   "file": "estilos/trance-alto.md",
+   "lufs_club_target": -8.0,
+   "base_style": "trance",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "house-transparente",
+   "file": "estilos/house-transparente.md",
+   "lufs_club_target": -9.5,
+   "base_style": "house",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "house-quente",
+   "file": "estilos/house-quente.md",
+   "lufs_club_target": -8.5,
+   "base_style": "house",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "house-alto",
+   "file": "estilos/house-alto.md",
+   "lufs_club_target": -7.5,
+   "base_style": "house",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "acid-transparente",
+   "file": "estilos/acid-transparente.md",
+   "lufs_club_target": -10.0,
+   "base_style": "acid",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "acid-quente",
+   "file": "estilos/acid-quente.md",
+   "lufs_club_target": -9.0,
+   "base_style": "acid",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "acid-alto",
+   "file": "estilos/acid-alto.md",
+   "lufs_club_target": -8.0,
+   "base_style": "acid",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 120,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "electro-transparente",
+   "file": "estilos/electro-transparente.md",
+   "lufs_club_target": -8.5,
+   "base_style": "electro",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 110,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "electro-quente",
+   "file": "estilos/electro-quente.md",
+   "lufs_club_target": -7.5,
+   "base_style": "electro",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 110,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "electro-alto",
+   "file": "estilos/electro-alto.md",
+   "lufs_club_target": -6.5,
+   "base_style": "electro",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 2.5,
+    "imager": {
+     "mono_below_hz": 110,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -0.3,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "ambient-downtempo-transparente",
+   "file": "estilos/ambient-downtempo-transparente.md",
+   "lufs_club_target": -14.0,
+   "base_style": "ambient-downtempo",
+   "variant": "transparente",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Transparent/Safe (limiter invisível, sem pumping/cor) e Pro-Q — EQ dinâmico + mid/side (conceito público do manual)",
+    "iZotope Ozone — Maximizer IRC transparente + Imager multibanda (conceito público)",
+    "LANDR/eMastered — intensidade Low / tom Balanced (conceito público: preservar dinâmica)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -1.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 1.5,
+     "attack_ms": 30,
+     "gr_db": 1.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 1.0
+    },
+    "saturation": {
+     "drive_db": 0.5,
+     "blend_pct": 30
+    },
+    "clipper_db": 0.5,
+    "imager": {
+     "mono_below_hz": 90,
+     "width_pct": 105
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 1.5,
+     "character": "transparente, release inteligente lento",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "ambient-downtempo-quente",
+   "file": "estilos/ambient-downtempo-quente.md",
+   "lufs_club_target": -13.5,
+   "base_style": "ambient-downtempo",
+   "variant": "quente",
+   "concept_origin": [
+    "Waves — glue tipo SSL G-Master Buss + truque Pultec boost+cut simultâneo no grave (conceito clássico público)",
+    "Brainworx bx_masterdesk — Foundation (tilt grave/agudo) + Tone + THD contido (conceito público)",
+    "IK T-RackS — vari-mu / ONE (cola + exciter + low-end enhancer) e iZotope Ozone Vintage (conceito público)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 25,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.0,
+     "mud_hz": "250-400",
+     "air_shelf_db": 1.5,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      2000
+     ],
+     "low_gr_db": 1.5
+    },
+    "saturation": {
+     "drive_db": 2.5,
+     "blend_pct": 50
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 90,
+     "width_pct": 110
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 2.0,
+     "character": "quente, soft-clip leve antes do teto",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  },
+  {
+   "id": "ambient-downtempo-alto",
+   "file": "estilos/ambient-downtempo-alto.md",
+   "lufs_club_target": -11.5,
+   "base_style": "ambient-downtempo",
+   "variant": "alto",
+   "concept_origin": [
+    "FabFilter Pro-L 2 — estilos Aggressive/Punchy (quase-clipping, EDM/club) (conceito público do manual)",
+    "iZotope Ozone Maximizer — soft clip + limiting multibanda (só a banda do pico recua) (conceito público)",
+    "Waves L3 — maximizer multibanda (um threshold, atenuação repartida por banda) e LANDR High/Open, eMastered Punchy (conceitos públicos)"
+   ],
+   "chain": {
+    "eq": {
+     "hpf_hz": 30,
+     "hpf_db_oct": 12,
+     "mud_cut_db": -2.5,
+     "mud_hz": "250-400",
+     "air_shelf_db": 2.0,
+     "air_hz": 12000,
+     "dynamic_eq": "banda dinâmica só onde o estilo fura (ressonância/harsh), GR máx 2 dB"
+    },
+    "glue": {
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "gr_db": 2.0
+    },
+    "multiband": {
+     "crossovers_hz": [
+      120,
+      1000,
+      6000
+     ],
+     "low_gr_db": 2.0
+    },
+    "saturation": {
+     "drive_db": 3.0,
+     "blend_pct": 45
+    },
+    "clipper_db": 1.0,
+    "imager": {
+     "mono_below_hz": 90,
+     "width_pct": 115
+    },
+    "limiter": {
+     "ceiling_dbtp_club": -1.0,
+     "ceiling_dbtp_streaming": -1.0,
+     "gr_db_max": 3.0,
+     "character": "agressivo/punchy, clipper compra loudness antes do limiter",
+     "lookahead_ms": "1.5-3"
+    },
+    "dither": "só ao reduzir para 16-bit"
+   }
+  }
+ ]
+}
