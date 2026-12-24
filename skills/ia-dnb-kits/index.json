@@ -1,0 +1,1752 @@
+[
+ {
+  "name": "DnB - Black Tie Atmospheric Fire",
+  "substyle": "Atmospheric",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-atmospheric-fire.md"
+ },
+ {
+  "name": "DnB - Black Tie Atmospheric Iron",
+  "substyle": "Atmospheric",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-atmospheric-iron.md"
+ },
+ {
+  "name": "DnB - Black Tie Atmospheric Mystic",
+  "substyle": "Atmospheric",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-atmospheric-mystic.md"
+ },
+ {
+  "name": "DnB - Black Tie Atmospheric Warp",
+  "substyle": "Atmospheric",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-atmospheric-warp.md"
+ },
+ {
+  "name": "DnB - Black Tie Atmospheric Wave",
+  "substyle": "Atmospheric",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-atmospheric-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Bass",
+  "substyle": "Dancefloor",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Cosmic",
+  "substyle": "Dancefloor",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-cosmic.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Dream",
+  "substyle": "Dancefloor",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-dream.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Dub",
+  "substyle": "Dancefloor",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-dub.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Eclipse",
+  "substyle": "Dancefloor",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-eclipse.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Ghost",
+  "substyle": "Dancefloor",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-ghost.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Lumen",
+  "substyle": "Dancefloor",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-lumen.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Phantom",
+  "substyle": "Dancefloor",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-phantom.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Pressure",
+  "substyle": "Dancefloor",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-pressure.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Pulse",
+  "substyle": "Dancefloor",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-pulse.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Rebel",
+  "substyle": "Dancefloor",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-rebel.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Rogue",
+  "substyle": "Dancefloor",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-rogue.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Storm",
+  "substyle": "Dancefloor",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-storm.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Viper",
+  "substyle": "Dancefloor",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-viper.md"
+ },
+ {
+  "name": "DnB - Black Tie Dancefloor Wave",
+  "substyle": "Dancefloor",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-dancefloor-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Darkstep Bass",
+  "substyle": "Darkstep",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-darkstep-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Darkstep Cosmic",
+  "substyle": "Darkstep",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-darkstep-cosmic.md"
+ },
+ {
+  "name": "DnB - Black Tie Darkstep Glacier",
+  "substyle": "Darkstep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-darkstep-glacier.md"
+ },
+ {
+  "name": "DnB - Black Tie Darkstep Soul",
+  "substyle": "Darkstep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-darkstep-soul.md"
+ },
+ {
+  "name": "DnB - Black Tie Darkstep Vapor",
+  "substyle": "Darkstep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-darkstep-vapor.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Bass",
+  "substyle": "Deep",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Chant",
+  "substyle": "Deep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-chant.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Cipher",
+  "substyle": "Deep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-cipher.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Havoc",
+  "substyle": "Deep",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-havoc.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Iron",
+  "substyle": "Deep",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-iron.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Midnight",
+  "substyle": "Deep",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-midnight.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Pressure",
+  "substyle": "Deep",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-pressure.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Quake",
+  "substyle": "Deep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-quake.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Ridge",
+  "substyle": "Deep",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-ridge.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Roll",
+  "substyle": "Deep",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-roll.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Sky",
+  "substyle": "Deep",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-sky.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Static",
+  "substyle": "Deep",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-static.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Vortex",
+  "substyle": "Deep",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-vortex.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Wave",
+  "substyle": "Deep",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Deep Xenon",
+  "substyle": "Deep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-xenon.md"
+ },
+ {
+  "name": "DnB - Black Tie Drumfunk Break",
+  "substyle": "Drumfunk",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-drumfunk-break.md"
+ },
+ {
+  "name": "DnB - Black Tie Drumfunk Fang",
+  "substyle": "Drumfunk",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-drumfunk-fang.md"
+ },
+ {
+  "name": "DnB - Black Tie Drumfunk Rogue",
+  "substyle": "Drumfunk",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-drumfunk-rogue.md"
+ },
+ {
+  "name": "DnB - Black Tie Drumfunk Tempest",
+  "substyle": "Drumfunk",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-drumfunk-tempest.md"
+ },
+ {
+  "name": "DnB - Black Tie Drumfunk Voltage",
+  "substyle": "Drumfunk",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-drumfunk-voltage.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Bass",
+  "substyle": "Halftime",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Echo",
+  "substyle": "Halftime",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-echo.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Eclipse",
+  "substyle": "Halftime",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-eclipse.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Flare",
+  "substyle": "Halftime",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-flare.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Glacier",
+  "substyle": "Halftime",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-glacier.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Krypt",
+  "substyle": "Halftime",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-krypt.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Quartz",
+  "substyle": "Halftime",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-quartz.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Storm",
+  "substyle": "Halftime",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-storm.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Tempest",
+  "substyle": "Halftime",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-tempest.md"
+ },
+ {
+  "name": "DnB - Black Tie Halftime Tremor",
+  "substyle": "Halftime",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-halftime-tremor.md"
+ },
+ {
+  "name": "DnB - Black Tie Hardstep Bass",
+  "substyle": "Hardstep",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-hardstep-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Hardstep Blaze",
+  "substyle": "Hardstep",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-hardstep-blaze.md"
+ },
+ {
+  "name": "DnB - Black Tie Hardstep Dream",
+  "substyle": "Hardstep",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-hardstep-dream.md"
+ },
+ {
+  "name": "DnB - Black Tie Hardstep Funk",
+  "substyle": "Hardstep",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-hardstep-funk.md"
+ },
+ {
+  "name": "DnB - Black Tie Hardstep Viper",
+  "substyle": "Hardstep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-hardstep-viper.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Avalanche",
+  "substyle": "Jump Up",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-avalanche.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Bass",
+  "substyle": "Jump Up",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Ember",
+  "substyle": "Jump Up",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-ember.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Fever",
+  "substyle": "Jump Up",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-fever.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Funk",
+  "substyle": "Jump Up",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-funk.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Gravity",
+  "substyle": "Jump Up",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-gravity.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Havoc",
+  "substyle": "Jump Up",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-havoc.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Hex",
+  "substyle": "Jump Up",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-hex.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Massive",
+  "substyle": "Jump Up",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-massive.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Onyx",
+  "substyle": "Jump Up",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-onyx.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Orbit",
+  "substyle": "Jump Up",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-orbit.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Pressure",
+  "substyle": "Jump Up",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-pressure.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Quake",
+  "substyle": "Jump Up",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-quake.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Roller",
+  "substyle": "Jump Up",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-roller.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Serpent",
+  "substyle": "Jump Up",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-serpent.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Ultra",
+  "substyle": "Jump Up",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-ultra.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Umbra",
+  "substyle": "Jump Up",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-umbra.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Venom",
+  "substyle": "Jump Up",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-venom.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Vortex",
+  "substyle": "Jump Up",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-vortex.md"
+ },
+ {
+  "name": "DnB - Black Tie Jump Up Zenith",
+  "substyle": "Jump Up",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-jump-up-zenith.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Apex",
+  "substyle": "Jungle",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-apex.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Bass",
+  "substyle": "Jungle",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Blaze",
+  "substyle": "Jungle",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-blaze.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Bolt",
+  "substyle": "Jungle",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-bolt.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Break",
+  "substyle": "Jungle",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-break.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Cinder",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-cinder.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Dark",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-dark.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Delta",
+  "substyle": "Jungle",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-delta.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Dream",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-dream.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Drifter",
+  "substyle": "Jungle",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-drifter.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Dub",
+  "substyle": "Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-dub.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Echo",
+  "substyle": "Jungle",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-echo.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Eclipse",
+  "substyle": "Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-eclipse.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Ember",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-ember.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Fang",
+  "substyle": "Jungle",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-fang.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Fever",
+  "substyle": "Jungle",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-fever.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Fire",
+  "substyle": "Jungle",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-fire.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Funk",
+  "substyle": "Jungle",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-funk.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Ghost",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-ghost.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Glacier",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-glacier.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Groove",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-groove.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Hex",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-hex.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Ion",
+  "substyle": "Jungle",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-ion.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Jade",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-jade.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Jolt",
+  "substyle": "Jungle",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-jolt.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Krypt",
+  "substyle": "Jungle",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-krypt.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Lumen",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-lumen.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Magma",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-magma.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Massive",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-massive.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Nova",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-nova.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Pressure",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-pressure.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Pulse",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-pulse.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Quake",
+  "substyle": "Jungle",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-quake.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Quartz",
+  "substyle": "Jungle",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-quartz.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Razor",
+  "substyle": "Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-razor.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Rebel",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-rebel.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Roller",
+  "substyle": "Jungle",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-roller.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Roots",
+  "substyle": "Jungle",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-roots.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Rumble",
+  "substyle": "Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-rumble.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Serpent",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-serpent.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Shadow",
+  "substyle": "Jungle",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-shadow.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Sky",
+  "substyle": "Jungle",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-sky.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Soul",
+  "substyle": "Jungle",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-soul.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Static",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-static.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Storm",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-storm.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Tech",
+  "substyle": "Jungle",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-tech.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Tempest",
+  "substyle": "Jungle",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-tempest.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Thunder",
+  "substyle": "Jungle",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-thunder.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Titan",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-titan.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Tremor",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-tremor.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Umbra",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-umbra.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Viper",
+  "substyle": "Jungle",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-viper.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Voltage",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-voltage.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Warp",
+  "substyle": "Jungle",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-warp.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Wave",
+  "substyle": "Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Wild",
+  "substyle": "Jungle",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-wild.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Xenon",
+  "substyle": "Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-xenon.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Yield",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-yield.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Zenith",
+  "substyle": "Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-zenith.md"
+ },
+ {
+  "name": "DnB - Black Tie Jungle Zephyr",
+  "substyle": "Jungle",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-jungle-zephyr.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Bass",
+  "substyle": "Liquid",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Blaze",
+  "substyle": "Liquid",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-blaze.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Break",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-break.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Cosmic",
+  "substyle": "Liquid",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-cosmic.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Delta",
+  "substyle": "Liquid",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-delta.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Dream",
+  "substyle": "Liquid",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-dream.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Drifter",
+  "substyle": "Liquid",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-drifter.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Ember",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-ember.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Fang",
+  "substyle": "Liquid",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-fang.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Flare",
+  "substyle": "Liquid",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-flare.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Funk",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-funk.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Hex",
+  "substyle": "Liquid",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-hex.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Iron",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-iron.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Krypt",
+  "substyle": "Liquid",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-krypt.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Nova",
+  "substyle": "Liquid",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-nova.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Onyx",
+  "substyle": "Liquid",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-onyx.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Phantom",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-phantom.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Razor",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-razor.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Roots",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-roots.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Savage",
+  "substyle": "Liquid",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-savage.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Sky",
+  "substyle": "Liquid",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-sky.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Soul",
+  "substyle": "Liquid",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-soul.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Tech",
+  "substyle": "Liquid",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-tech.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Tempest",
+  "substyle": "Liquid",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-tempest.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Thunder",
+  "substyle": "Liquid",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-thunder.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Voltage",
+  "substyle": "Liquid",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-voltage.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Warp",
+  "substyle": "Liquid",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-warp.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Wave",
+  "substyle": "Liquid",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Xenon",
+  "substyle": "Liquid",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-xenon.md"
+ },
+ {
+  "name": "DnB - Black Tie Liquid Yield",
+  "substyle": "Liquid",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-liquid-yield.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Bass",
+  "substyle": "Neurofunk",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Dark",
+  "substyle": "Neurofunk",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-dark.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Delta",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-delta.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Eclipse",
+  "substyle": "Neurofunk",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-eclipse.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Ghost",
+  "substyle": "Neurofunk",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-ghost.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Gravity",
+  "substyle": "Neurofunk",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-gravity.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Groove",
+  "substyle": "Neurofunk",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-groove.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Havoc",
+  "substyle": "Neurofunk",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-havoc.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Iron",
+  "substyle": "Neurofunk",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-iron.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Jade",
+  "substyle": "Neurofunk",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-jade.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Krypt",
+  "substyle": "Neurofunk",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-krypt.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Lunar",
+  "substyle": "Neurofunk",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-lunar.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Massive",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-massive.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Mystic",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-mystic.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Nitro",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-nitro.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Phantom",
+  "substyle": "Neurofunk",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-phantom.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Prism",
+  "substyle": "Neurofunk",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-prism.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Pulse",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-pulse.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Razor",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-razor.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Ridge",
+  "substyle": "Neurofunk",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-ridge.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Rumble",
+  "substyle": "Neurofunk",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-rumble.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Serpent",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-serpent.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Sky",
+  "substyle": "Neurofunk",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-sky.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Storm",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-storm.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Tech",
+  "substyle": "Neurofunk",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-tech.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Titan",
+  "substyle": "Neurofunk",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-titan.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Ultra",
+  "substyle": "Neurofunk",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-ultra.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Vapor",
+  "substyle": "Neurofunk",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-vapor.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Wave",
+  "substyle": "Neurofunk",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Neurofunk Wild",
+  "substyle": "Neurofunk",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-neurofunk-wild.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Bass",
+  "substyle": "Ragga Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Break",
+  "substyle": "Ragga Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-break.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Chant",
+  "substyle": "Ragga Jungle",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-chant.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Crypt",
+  "substyle": "Ragga Jungle",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-crypt.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Dub",
+  "substyle": "Ragga Jungle",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-dub.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Eclipse",
+  "substyle": "Ragga Jungle",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-eclipse.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Ember",
+  "substyle": "Ragga Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-ember.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Fang",
+  "substyle": "Ragga Jungle",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-fang.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Fire",
+  "substyle": "Ragga Jungle",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-fire.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Groove",
+  "substyle": "Ragga Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-groove.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Nitro",
+  "substyle": "Ragga Jungle",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-nitro.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Nova",
+  "substyle": "Ragga Jungle",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-nova.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Razor",
+  "substyle": "Ragga Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-razor.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Roots",
+  "substyle": "Ragga Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-roots.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Soul",
+  "substyle": "Ragga Jungle",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-soul.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Storm",
+  "substyle": "Ragga Jungle",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-storm.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Tremor",
+  "substyle": "Ragga Jungle",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-tremor.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Ultra",
+  "substyle": "Ragga Jungle",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-ultra.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Voltage",
+  "substyle": "Ragga Jungle",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-voltage.md"
+ },
+ {
+  "name": "DnB - Black Tie Ragga Jungle Wave",
+  "substyle": "Ragga Jungle",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-ragga-jungle-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Bass",
+  "substyle": "Rollers",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Break",
+  "substyle": "Rollers",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-break.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Chant",
+  "substyle": "Rollers",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-chant.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Cinder",
+  "substyle": "Rollers",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-cinder.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Crypt",
+  "substyle": "Rollers",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-crypt.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Dub",
+  "substyle": "Rollers",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-dub.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Fever",
+  "substyle": "Rollers",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-fever.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Groove",
+  "substyle": "Rollers",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-groove.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Jolt",
+  "substyle": "Rollers",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-jolt.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Mystic",
+  "substyle": "Rollers",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-mystic.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Nebula",
+  "substyle": "Rollers",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-nebula.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Pressure",
+  "substyle": "Rollers",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-pressure.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Quartz",
+  "substyle": "Rollers",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-quartz.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Rogue",
+  "substyle": "Rollers",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-rogue.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Shadow",
+  "substyle": "Rollers",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-shadow.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Tech",
+  "substyle": "Rollers",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-tech.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Titan",
+  "substyle": "Rollers",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-titan.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Wave",
+  "substyle": "Rollers",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-wave.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Wild",
+  "substyle": "Rollers",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-wild.md"
+ },
+ {
+  "name": "DnB - Black Tie Rollers Zephyr",
+  "substyle": "Rollers",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-rollers-zephyr.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Bass",
+  "substyle": "Techstep",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-bass.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Cinder",
+  "substyle": "Techstep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-cinder.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Delta",
+  "substyle": "Techstep",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-delta.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Glacier",
+  "substyle": "Techstep",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-glacier.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Inferno",
+  "substyle": "Techstep",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-inferno.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Magma",
+  "substyle": "Techstep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-magma.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Nebula",
+  "substyle": "Techstep",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-nebula.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Rumble",
+  "substyle": "Techstep",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-rumble.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Shadow",
+  "substyle": "Techstep",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-shadow.md"
+ },
+ {
+  "name": "DnB - Black Tie Techstep Storm",
+  "substyle": "Techstep",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-techstep-storm.md"
+ }
+]
