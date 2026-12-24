@@ -31,6 +31,17 @@ compressor. Motor bit-exato com o original com as funções novas inativas.
   um degrau ao dar Play — em vez de chiar/travar as
   outras máquinas ou sumir os 303 em dropouts. Render offline (bounce
   do plugin, export) não usa a guarda adaptativa e mantém 4x.
+  **Circuit 303 SUB** (Options > "Circuit 303 SUB (303)", desligado por
+  padrão; conceito do ORB-338X de lovkov-ops/Minikod, GPL-3.0): soma uma
+  onda quadrada uma oitava abaixo da nota, antes do filtro, com fade de
+  2 ms no gate (abertura do VCA anti-click) e o ENV MOD audível desde o
+  início do knob. Vale nos dois 303 e nos módulos 303, em standalone,
+  web, Live PA, VST3 (rack e singles) e APK; no render de linha de
+  comando é `orb render --sub-303`. É escolha da sessão/estado do
+  plugin, nunca gravada no .rbs — o arquivo abre igual no programa
+  original, e desligado o som é idêntico ao DW-303 sem SUB. Não soma
+  latência: a latência declarada do caminho 303 continua a do decimador
+  (22,5 samples a 4x).
   Clicar numa tecla do piano do 303 toca a nota escrita (audition, como no
   ORB-338X): fora do pitch mode a qualquer momento, tocando ou não; no pitch
   mode só com a música parada. Vale em standalone, web, plugin e Live PA,

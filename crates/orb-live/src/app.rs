@@ -186,6 +186,8 @@ pub struct LiveApp {
     desk: orb_ui::settings::DeskTexture,
     /// The 303 engine of both instances: DW-303 circuit (main) or ReBirth.
     dw303: bool,
+    /// Circuit 303 SUB of both instances (off by default).
+    dw_sub303: bool,
     #[cfg(not(target_arch = "wasm32"))]
     midi: orb_live_pa::midi::MidiIo,
     #[cfg(not(target_arch = "wasm32"))]
@@ -316,6 +318,7 @@ impl LiveApp {
             perf,
             desk,
             dw303: true,
+            dw_sub303: false,
             #[cfg(not(target_arch = "wasm32"))]
             midi: orb_live_pa::midi::MidiIo::new(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -848,6 +851,18 @@ impl LiveApp {
                 for inst in &mut self.perf.instances {
                     inst.panel.dw303 = self.dw303;
                     inst.send(orb_player::Command::Dw303(self.dw303));
+                }
+            }
+            if ui
+                .checkbox(&mut self.dw_sub303, "Circuit 303 SUB (303)")
+                .on_hover_text(
+                    "Sub quadrada uma oitava abaixo antes do filtro; desligado por padrão",
+                )
+                .changed()
+            {
+                for inst in &mut self.perf.instances {
+                    inst.panel.dw_sub303 = self.dw_sub303;
+                    inst.send(orb_player::Command::DwSub303(self.dw_sub303));
                 }
             }
             ui.label("Master (soma):");

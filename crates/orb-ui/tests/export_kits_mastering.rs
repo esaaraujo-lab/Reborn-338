@@ -148,3 +148,22 @@ fn export_carries_each_machines_own_kit() {
     assert_ne!(ab, aa, "export used kit A on both machines");
     assert_ne!(ab, bb, "export used kit B on both machines");
 }
+
+/// The Circuit 303 SUB that plays is in the export: SUB on exports a
+/// different file than SUB off, same song and length.
+#[test]
+fn export_carries_the_circuit_303_sub() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut plain = make_app();
+    open(&mut plain);
+    plain.panel.dw_sub303 = false;
+    let off = export(&mut plain, &dir.path().join("sub-off.wav"));
+    assert!(off.len() > 44, "silent/empty export");
+
+    let mut app = make_app();
+    open(&mut app);
+    app.panel.dw_sub303 = true;
+    let on = export(&mut app, &dir.path().join("sub-on.wav"));
+    assert_eq!(on.len(), off.len());
+    assert_ne!(on, off, "export ignored the Circuit 303 SUB");
+}

@@ -450,6 +450,8 @@ pub struct Renderer {
     /// The 303 engine of the render: DW-303 circuit (main, default) or
     /// ReBirth (corpus/compatibility, `orb render --rebirth-303`).
     pub dw303: bool,
+    /// Circuit 303 SUB in the render (off by default).
+    pub dw_sub303: bool,
     /// The drum samples the caller already composed (the UI export:
     /// each fixed machine's own kit, treated by voice, exactly as it
     /// plays — Elton, 18/12: two different mod kits exported as the
@@ -478,6 +480,7 @@ impl Renderer {
         Renderer {
             tables: Arc::new(Tables::new()),
             dw303: true,
+            dw_sub303: false,
             drum_samples: None,
             mastering: None,
             source: None,
@@ -580,6 +583,7 @@ impl Renderer {
         let mut engine = Engine::new(self.tables.clone(), devices);
         // the frame's selection (module 303s follow it) matches the devices'
         engine.set_dw303(self.dw303);
+        engine.set_dw_sub303(self.dw_sub303);
         if let Some(source) = &self.source {
             let specs = dedicated_specs_of(source);
             if !specs.is_empty() {

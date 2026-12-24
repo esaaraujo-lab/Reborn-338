@@ -371,6 +371,9 @@ pub struct Tb303 {
     /// Not in the original: the selected 303 engine ([`Engine303`], DW-303
     /// by default).
     pub engine303: Engine303,
+    /// Circuit 303 SUB (lovkov-ops/ORB-338X, Minikod, GPL-3.0): session
+    /// option on the DW voice, off by default, never a song byte.
+    pub sub303: bool,
     dw: DwState,
 }
 
@@ -435,6 +438,7 @@ impl Tb303 {
             live_continuous_velocity: false,
             pattern_gate: Gate::default(),
             engine303: Engine303::Dw303,
+            sub303: false,
             dw: DwState::new(),
         }
     }
@@ -910,6 +914,7 @@ impl Tb303 {
             accent: frac(self.live_value(ACCENT) * self.dw.vel_accent),
             volume: 0.85,
             square: self.live[WAVEFORM] != 0,
+            sub_level: if self.sub303 { 0.6 } else { 0.0 },
         });
         let gate = self.gate != 0.0;
         for out in bus.iter_mut() {
@@ -1128,6 +1133,10 @@ impl SongDevice for Tb303 {
 
     fn set_dw_factor(&mut self, factor: usize) {
         self.dw.voice.set_oversampling(44_100.0, factor);
+    }
+
+    fn set_sub303(&mut self, on: bool) {
+        self.sub303 = on;
     }
 
     /// Slot 7 (0x10026C40): controllers 0 and 1 of the track are quantised to 32 * 24 ticks (a

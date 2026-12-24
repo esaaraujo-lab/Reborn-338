@@ -40,7 +40,8 @@ pub const MIDI_CREDIT: &str = "MIDI Clock sync & Standard Mapping  © 2026 Black
 /// Danubio's finish system + Classic/Modern variants (GPL-3.0).
 pub const DEENBEE_CREDIT: &str = "Temas/acabamento Classic+Modern © Danubio (deenbee, GPL-3.0)";
 /// DW-303 circuit engine, the main 303 engine (GPL-3.0).
-pub const DW303_CREDIT: &str = "Motor 303 DW-303 © mo0kid (GPL-3.0)";
+pub const DW303_CREDIT: &str =
+    "Motor 303 DW-303 © mo0kid (GPL-3.0); Circuit 303 SUB © lovkov-ops/Minikod (GPL-3.0)";
 /// The version: `YYYY.MMDD.HHMM (<[dev-]hash[-dirty]>)` (`src/version.rs`).
 pub const VERSION: &str = env!("ORB_UI_VERSION");
 /// Os links do About (auditoria 20/12): os mesmos que o README e a
@@ -57,8 +58,8 @@ pub const MANUAL_URL: &str =
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: randomizer com Groove nos editores da 808 e da 909 (dado na linha superior, toca ao vivo e só grava no Apply) e, no plugin, arrastar um knob é um gesto só para o host, sem picos na automação.";
-pub const BUILD_NOTES_EN: &str = "In this version: a Groove randomizer in the 808 and 909 pattern editors (dice in the top row, plays live and only writes on Apply) and, in the plugin, dragging a knob is one host gesture, with no automation spikes.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: Circuit 303 SUB nos 303 (Options, desligado por padrão), randomizer com Groove nos editores da 808 e da 909, gesto único de knob no plugin e servidor MCP de criação de faixas conectado à biblioteca de produção.";
+pub const BUILD_NOTES_EN: &str = "In this version: Circuit 303 SUB on the 303s (Options, off by default), a Groove randomizer in the 808 and 909 pattern editors, one host gesture per knob drag in the plugin, and an MCP track-creation server connected to the production library.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;

@@ -213,6 +213,7 @@ pub enum Cmd {
     SetWood(crate::settings::WoodBorder),
     ToggleVintage,
     ToggleDw303,
+    ToggleDwSub303,
     /// "Play Mod Startup Sound" of the Options menu (the original's Edit > Preferences).
     ToggleStartupSound,
     SetKeyMode(KeyMode),
@@ -434,11 +435,13 @@ impl WebExport {
         label: &str,
         song: &orb_engine::song::Song,
         dw303: bool,
+        dw_sub303: bool,
         drum_samples: Option<Arc<SampleSet>>,
         mastering: ExportMastering,
     ) -> Result<Self, String> {
         let mut r = Renderer::new(mods);
         r.dw303 = dw303;
+        r.dw_sub303 = dw_sub303;
         r.drum_samples = drum_samples;
         r.mastering = Some(mastering);
         let samples = r.samples(label, song).map_err(|orb_cli::Fail(_, m)| m)?;
@@ -450,6 +453,7 @@ impl WebExport {
                 orb_engine::frame::Devices::implemented_rebirth(samples)
             },
         ));
+        engine.set_dw_sub303(dw_sub303);
         mastering.apply(&mut engine);
         let export =
             orb_engine::frame::export::export_song_steps(&mut engine, song, DEFAULT_IDLE_BLOCKS)
@@ -2070,6 +2074,7 @@ impl App {
         let job = {
             let out = path.to_path_buf();
             let dw303 = self.panel.dw303;
+            let dw_sub303 = self.panel.dw_sub303;
             // the export renders what plays: each machine's own kit
             // (treated by voice, composed) and the chosen mastering
             // chain — never the single GLOB mod unmastered (Elton,
@@ -2091,6 +2096,7 @@ impl App {
                 report("Exporting", 0, 1);
                 let mut r = Renderer::new(mods);
                 r.dw303 = dw303;
+                r.dw_sub303 = dw_sub303;
                 r.mastering = Some(mastering);
                 // kit de pack (sem mod local) exporta o pack que
                 // toca, do cache sample a sample, nunca o Standard
@@ -2188,6 +2194,7 @@ impl App {
                     &label,
                     &song,
                     self.panel.dw303,
+                    self.panel.dw_sub303,
                     samples,
                     self.export_mastering(),
                 )
@@ -3592,6 +3599,10 @@ impl App {
                 let on = !self.panel.dw303;
                 self.panel.set_dw303(on);
             }
+            Cmd::ToggleDwSub303 => {
+                let on = !self.panel.dw_sub303;
+                self.panel.set_dw_sub303(on);
+            }
             Cmd::ToggleStartupSound => {
                 let on = !self.settings.startup_sound;
                 self.settings.set_startup_sound(on);
@@ -4857,6 +4868,17 @@ impl App {
                 .clicked()
             {
                 *cmd = Some(Cmd::ToggleDw303);
+                ui.close();
+            }
+            let mut sub = self.panel.dw_sub303;
+            if ui
+                .checkbox(&mut sub, "Circuit 303 SUB (303)")
+                .on_hover_text(
+                    "Sub quadrada uma oitava abaixo antes do filtro, com fade no gate; desligado por padrão.",
+                )
+                .clicked()
+            {
+                *cmd = Some(Cmd::ToggleDwSub303);
                 ui.close();
             }
             let mut st = self.settings.startup_sound;

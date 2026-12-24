@@ -88,6 +88,10 @@ enum Cmd {
         /// render, byte-identical to the original.
         #[arg(long)]
         rebirth_303: bool,
+        /// Render with the Circuit 303 SUB option on the DW-303 voice
+        /// (square one octave below, before the filter; off by default).
+        #[arg(long)]
+        sub_303: bool,
         /// Render the raw song only: the single GLOB mod, no kit
         /// treatment, no dedicated FX, no mastering chunks — the
         /// corpus render. By default the render composes the app
@@ -485,6 +489,7 @@ fn main() -> ExitCode {
             mod_file,
             standard_kit,
             rebirth_303,
+            sub_303,
             raw,
             master_preset,
         } => render(
@@ -500,6 +505,7 @@ fn main() -> ExitCode {
                 standard_kit,
             },
             !rebirth_303,
+            sub_303,
             raw,
             master_preset.as_deref(),
         ),
@@ -807,6 +813,7 @@ fn render(
     idle_blocks: u32,
     mods: ModOpts,
     dw303: bool,
+    sub_303: bool,
     raw: bool,
     master_preset: Option<&str>,
 ) -> Result<(), Fail> {
@@ -852,6 +859,7 @@ fn render(
     let label = input.display().to_string();
     let mut renderer = Renderer::new(mods);
     renderer.dw303 = dw303;
+    renderer.dw_sub303 = sub_303;
     if !raw {
         renderer.source = source;
     }

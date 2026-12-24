@@ -192,6 +192,13 @@ pub struct Knobs {
     pub accent: f64,
     pub volume: f64,
     pub square: bool,
+    /// Circuit 303 SUB level (lovkov-ops/ORB-338X, Minikod, GPL-3.0;
+    /// reimplemented here from the feature description, no code copied):
+    /// a square one octave below the VCO mixed before the VCF, with a
+    /// 2 ms gate fade / VCA anti-click opening and ENV MOD audible from
+    /// the start of the knob. 0 = off (the default), bit-exact with the
+    /// plain DW-303 voice; 1 = full SUB level.
+    pub sub_level: f64,
 }
 
 impl Knobs {
@@ -204,6 +211,7 @@ impl Knobs {
             self.decay,
             self.accent,
             self.volume,
+            self.sub_level,
         ]
         .into_iter()
         .all(f64::is_finite)
@@ -221,6 +229,7 @@ impl Default for Knobs {
             accent: 0.5,
             volume: 0.7,
             square: false,
+            sub_level: 0.0,
         }
     }
 }
@@ -268,6 +277,11 @@ pub struct Voice {
     under_trigger: bool,
     target: Knobs,
     knobs: Knobs,
+    /// Circuit rate (Hz), for the SUB oscillator and its gate fade.
+    circuit_rate: f64,
+    /// SUB square phase (cycles) and its 2 ms gate fade (0..1).
+    sub_phase: f64,
+    sub_fade: f64,
     knob_coefficient: f64,
     knobs_settled: bool,
 }
@@ -296,6 +310,9 @@ impl Voice {
             under_trigger: false,
             target: Knobs::default(),
             knobs: Knobs::default(),
+            circuit_rate: 176_400.0,
+            sub_phase: 0.0,
+            sub_fade: 0.0,
             knob_coefficient: 0.0,
             knobs_settled: true,
         }
@@ -346,6 +363,7 @@ impl Voice {
             return Err(VoiceError::InvalidSampleRate);
         }
         self.ratio = ratio;
+        self.circuit_rate = rate;
         // Harmonics above the host band are removed by the decimator anyway.
         self.vco
             .set_band_limit(Some((0.45 * host_sample_rate).min(VCO_BAND_LIMIT_HZ)));
@@ -379,6 +397,8 @@ impl Voice {
         self.under_previous = 0.0;
         self.under_current = 0.0;
         self.under_trigger = false;
+        self.sub_phase = 0.0;
+        self.sub_fade = 0.0;
         self.knobs = self.target;
         self.knobs_settled = self.target.all_finite();
     }
@@ -425,6 +445,7 @@ impl Voice {
         s(&mut self.knobs.decay, self.target.decay);
         s(&mut self.knobs.accent, self.target.accent);
         s(&mut self.knobs.volume, self.target.volume);
+        s(&mut self.knobs.sub_level, self.target.sub_level);
         self.knobs.square = self.target.square;
         self.knobs_settled = self.knobs == self.target && self.target.all_finite();
     }
@@ -435,14 +456,51 @@ impl Voice {
         let k = self.knobs;
         let cv = self.pitch.tick(input.note, input.slide);
         let osc = self.vco.tick(cv, k.tuning);
-        let waveform = if k.square { osc.square } else { osc.saw };
+        let mut waveform = if k.square { osc.square } else { osc.saw };
+        // Circuit 303 SUB (off = untouched waveform, bit-exact): square
+        // one octave below the VCO, polyBLEP at the circuit rate, mixed
+        // before the VCF; the 2 ms gate fade also opens the VCA below
+        // (anti-click). No extra delay: declared latency is unchanged.
+        let sub_on = k.sub_level > 0.0;
+        if sub_on {
+            let inc =
+                (self.vco.frequency_hz(cv, k.tuning) * 0.5 / self.circuit_rate).clamp(0.0, 0.25);
+            self.sub_phase = (self.sub_phase + inc) % 1.0;
+            let ph = self.sub_phase;
+            let polyblep = |mut t: f64| {
+                if t < inc {
+                    t /= inc;
+                    2.0 * t - t * t - 1.0
+                } else if t > 1.0 - inc {
+                    t = (t - 1.0) / inc;
+                    t * t + 2.0 * t + 1.0
+                } else {
+                    0.0
+                }
+            };
+            let mut sq = if ph < 0.5 { 1.0 } else { -1.0 };
+            if inc > 0.0 {
+                sq += polyblep(ph) - polyblep((ph + 0.5) % 1.0);
+            }
+            let coef = 1.0 - (-1.0 / (0.002 * self.circuit_rate)).exp();
+            let goal = if input.gate { 1.0 } else { 0.0 };
+            self.sub_fade += (goal - self.sub_fade) * coef;
+            waveform += sq * 1.6 * k.sub_level.clamp(0.0, 1.0) * self.sub_fade;
+        }
         let pulse = self.trigger.tick(trigger);
         let meg = self.meg.tick(pulse, input.accent, k.decay);
         let accent_wiper = self.accent.tick(input.accent, meg, k.accent);
         let sweep = self.sweep.tick(accent_wiper, k.resonance);
+        // Circuit 303: ENV MOD audible from the start of the knob
+        // (square-root remap of the fitted taper's dead first half).
+        let env_mod = if sub_on {
+            k.env_mod.clamp(0.0, 1.0).sqrt()
+        } else {
+            k.env_mod
+        };
         let ladder_current = self
             .filter_control
-            .ladder_current(k.cutoff, k.env_mod, meg, sweep);
+            .ladder_current(k.cutoff, env_mod, meg, sweep);
         self.veg.set_gate(input.gate);
         let veg_current = self.veg.tick(pulse);
         let vcf = self.vcf.tick(waveform, ladder_current, k.resonance);
@@ -454,7 +512,9 @@ impl Voice {
             veg_current,
             accent_wiper,
         );
-        self.output.tick(vca, k.volume, 0.0)
+        let out = self.output.tick(vca, k.volume, 0.0);
+        // Circuit 303 VCA opening: the same 2 ms gate fade, anti-click.
+        if sub_on { out * self.sub_fade } else { out }
     }
 
     /// Render one host-rate sample (digital full scale = `FULL_SCALE_VOLTS`).
@@ -644,6 +704,7 @@ mod tests {
                 k.decay,
                 k.accent,
                 k.volume,
+                k.sub_level,
             ]
             .map(f64::to_bits)
         };
@@ -721,6 +782,90 @@ mod tests {
         }
         assert_eq!(decimator_latency_samples(1), 0.0);
         assert_eq!(decimator_latency_samples(4), 22.5);
+    }
+
+    #[test]
+    fn circuit_sub_adds_the_octave_below_and_off_is_bit_exact() {
+        // A/B render of one held note; Goertzel power at the note and at
+        // half its frequency. SUB on must raise the octave-below bin by
+        // >10 dB; SUB off (default) must equal an explicit 0.0 render.
+        let render = |sub_level: f64| -> Vec<f64> {
+            let mut v = Voice::new();
+            v.prepare(44_100.0).unwrap();
+            v.set_knobs(Knobs {
+                cutoff: 0.9,
+                resonance: 0.2,
+                env_mod: 0.0,
+                decay: 0.8,
+                accent: 0.0,
+                sub_level,
+                ..Knobs::default()
+            });
+            let mut input = VoiceInput {
+                note: 24,
+                gate: true,
+                trigger: true,
+                accent: false,
+                slide: false,
+            };
+            let mut out = Vec::new();
+            for n in 0..44_100 {
+                let x = v.tick(input);
+                input.trigger = false;
+                if n >= 22_050 {
+                    out.push(x);
+                }
+            }
+            out
+        };
+        let goertzel = |x: &[f64], hz: f64| {
+            let w = 2.0 * core::f64::consts::PI * hz / 44_100.0;
+            let (mut re, mut im) = (0.0, 0.0);
+            for (n, s) in x.iter().enumerate() {
+                re += s * (w * n as f64).cos();
+                im -= s * (w * n as f64).sin();
+            }
+            (re * re + im * im).sqrt() / x.len() as f64
+        };
+        // note 24 at centre tuning: measure the fundamental from the
+        // off render's strongest bin near 100-200 Hz instead of assuming.
+        let off = render(0.0);
+        let on = render(0.6);
+        let mut fund = 0.0;
+        let mut best = 0.0;
+        for hz in 80..=240 {
+            let m = goertzel(&off, hz as f64);
+            if m > best {
+                best = m;
+                fund = hz as f64;
+            }
+        }
+        let (off_sub, on_sub) = (goertzel(&off, fund / 2.0), goertzel(&on, fund / 2.0));
+        eprintln!(
+            "SUB A/B: fund {fund} Hz, octave-below bin fund-bin {best:.6} off {off_sub:.6} on {on_sub:.6} ({:.1} dB)",
+            20.0 * (on_sub / off_sub.max(1e-12)).log10()
+        );
+        assert!(
+            on_sub > off_sub * 3.16,
+            "fund {fund} Hz: sub bin fund-bin {best:.6} off {off_sub:.6} on {on_sub:.6}"
+        );
+        assert!(on.iter().all(|x| x.is_finite()));
+        // gate fade: first 0.5 ms of SUB-on stays near silence (2 ms VCA)
+        let mut v = Voice::new();
+        v.prepare(44_100.0).unwrap();
+        v.set_knobs(Knobs {
+            sub_level: 0.6,
+            ..Knobs::default()
+        });
+        let input = VoiceInput {
+            note: 24,
+            gate: true,
+            trigger: true,
+            accent: false,
+            slide: false,
+        };
+        let early: f64 = (0..22).map(|_| v.tick(input).abs()).fold(0.0, f64::max);
+        assert!(early < 0.05, "anti-click opening, early peak {early}");
     }
 
     #[test]

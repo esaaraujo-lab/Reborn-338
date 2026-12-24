@@ -279,6 +279,9 @@ pub trait SongDevice: Send {
     /// Not a slot: select the 303 engine — DW-303 circuit (main) or
     /// ReBirth (corpus/compatibility). Only the 303s read it.
     fn set_engine303(&mut self, _dw303: bool) {}
+    /// Not a slot: Circuit 303 SUB on the DW voice (off by default,
+    /// session state, never a song byte). Only the 303s read it.
+    fn set_sub303(&mut self, _on: bool) {}
     /// Adaptive DW oversampling factor (Android CPU guard); 303s only.
     fn set_dw_factor(&mut self, _factor: usize) {}
     /// Slots 7 and 8, called once on every device by the song ctor (0x10011941, 0x10011985,
@@ -1309,6 +1312,8 @@ pub struct Frame {
     /// The 303 engine selection: DW-303 circuit (main, default) or
     /// ReBirth. Session state, never a song byte.
     pub dw303: bool,
+    /// Circuit 303 SUB option (off by default; session state).
+    pub dw_sub303: bool,
     /// DW oversampling factor (adaptive CPU guard on Android).
     pub dw_factor: usize,
     /// Optional Studio instruments (the 3-M4T1C sampler); `None` keeps the original
@@ -1527,6 +1532,7 @@ impl Frame {
         for instance in &mut built {
             if let crate::rack::ModuleDevice::Channel(d) = &mut instance.device {
                 d.set_engine303(self.dw303);
+                d.set_sub303(self.dw_sub303);
                 d.set_dw_factor(self.dw_factor);
             }
         }
@@ -1850,6 +1856,7 @@ impl Frame {
             state: MixerState::default(),
             vintage: false,
             dw303: true,
+            dw_sub303: false,
             dw_factor: if cfg!(any(target_os = "android", target_arch = "wasm32")) {
                 2
             } else {
@@ -3129,6 +3136,18 @@ impl Engine {
         for slot in &mut self.frame.modules {
             if let crate::rack::ModuleDevice::Channel(d) = &mut slot.instance.device {
                 d.set_engine303(on);
+            }
+        }
+    }
+
+    /// Circuit 303 SUB on both 303s + modules (off by default; session
+    /// state, never written to the .rbs; no added latency).
+    pub fn set_dw_sub303(&mut self, on: bool) {
+        self.frame.dw_sub303 = on;
+        self.frame.devices.for_each(|d| d.set_sub303(on));
+        for slot in &mut self.frame.modules {
+            if let crate::rack::ModuleDevice::Channel(d) = &mut slot.instance.device {
+                d.set_sub303(on);
             }
         }
     }

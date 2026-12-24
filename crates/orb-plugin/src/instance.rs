@@ -261,6 +261,8 @@ pub struct Doc {
     pub vintage: Option<bool>,
     /// The 303 engine: DW-303 circuit (main, default) or ReBirth.
     pub dw303: bool,
+    /// Circuit 303 SUB option (off by default; plugin state only).
+    pub dw_sub303: bool,
     pub kit: Kit,
     /// The 909's kit when it differs from the 808's (`kit`, Elton
     /// 14/12): `None` is the legacy single kit on both machines,
@@ -329,6 +331,7 @@ impl Default for Doc {
             patterns: Default::default(),
             vintage: None,
             dw303: true,
+            dw_sub303: false,
             kit: Kit::default(),
             kit909: None,
             editor_size: None,
@@ -917,6 +920,9 @@ struct Saved {
     /// Absent (old state): DW-303, the main engine.
     #[serde(default = "default_true")]
     dw303: bool,
+    /// Absent (old state): Circuit 303 SUB off.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    dw_sub303: bool,
     #[serde(rename = "mod")]
     kit: Option<SavedMod>,
     editor_size: Option<(u32, u32)>,
@@ -983,6 +989,7 @@ impl Doc {
             patterns: self.patterns.iter().map(|p| B64.encode(p)).collect(),
             vintage: self.vintage,
             dw303: self.dw303,
+            dw_sub303: self.dw_sub303,
             kit: saved_of(&self.kit),
             mod909: self.kit909.as_ref().map(|k| SavedKit909 {
                 standard: matches!(k, Kit::Standard),
@@ -1099,6 +1106,7 @@ impl Doc {
             patterns,
             vintage: s.vintage,
             dw303: s.dw303,
+            dw_sub303: s.dw_sub303,
             kit,
             kit909,
             editor_size: s.editor_size,
@@ -1540,6 +1548,7 @@ fn apply_to(e: &mut Engine, c: Command) {
         } => e.mixer_channel(channel, field, value),
         Command::Shuffle(v) => e.set_shuffle(v),
         Command::Dw303(on) => e.set_dw303(on),
+        Command::DwSub303(on) => e.set_dw_sub303(on),
         Command::StudioParam { param, value } => {
             // no Studio yet: the settings box that creates it carries
             // the values (the send_studio overlay)
@@ -1637,6 +1646,7 @@ pub fn build(
         e.set_vintage(v as u8);
     }
     e.set_dw303(doc.dw303);
+    e.set_dw_sub303(doc.dw_sub303);
     if let Some(values) = values {
         for (s, &v) in SPECS.iter().zip(values) {
             set_value(&mut e, s, v);
@@ -1897,6 +1907,10 @@ impl Main {
             player.send(Command::Dw303(self.doc.dw303)).is_ok(),
             "an empty queue"
         );
+        assert!(
+            player.send(Command::DwSub303(self.doc.dw_sub303)).is_ok(),
+            "an empty queue"
+        );
         assert!(player.send(Command::Load(e)).is_ok(), "an empty queue");
         self.player = Some(player);
         self.send_studio(Some(values));
@@ -1975,6 +1989,7 @@ impl Main {
             song,
             vintage: None,
             dw303: self.doc.dw303,
+            dw_sub303: self.doc.dw_sub303,
             kit: self.doc.kit.clone(),
             kit909: self.doc.kit909.clone(),
             editor_size: self.doc.editor_size,
@@ -3020,6 +3035,13 @@ impl OrbParams {
         let mut m = self.main();
         m.send(Command::Dw303(on))?;
         m.doc.dw303 = on;
+        Ok(())
+    }
+
+    pub fn set_dw_sub303(&self, on: bool) -> Result<(), String> {
+        let mut m = self.main();
+        m.send(Command::DwSub303(on))?;
+        m.doc.dw_sub303 = on;
         Ok(())
     }
 
