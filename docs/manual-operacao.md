@@ -170,7 +170,7 @@ download pousa, nas duas máquinas se as duas o escolheram; se o índice
 da coleção falhar, a fila é liberada e escolher o kit de novo tenta
 download outra vez, sem ficar preso esperando.
 **Kit tratado por voz:** os mods jogáveis foram extraídos e medidos slot a
-slot (763 kits de 845 mods; 81 não jogáveis fora); o índice
+slot (814 kits no índice; comunidade/originais fora da lista); o índice
 `drum-kits/index.json` do repositório de samples traz
 ganho/passa-altas/drive por voz 808/909, e o seletor carrega o kit já
 masterizado por voz (processado em memória; arquivo original intacto,
@@ -327,7 +327,7 @@ de sample da 707** abre esse mesmo seletor já em Downloads, só com
 arquivos de áudio (wav/aiff/mp3/flac/ogg); escolher lê e decodifica
 fora da tela e põe o sample na lane (limite 64 MiB por arquivo, erro
 claro se não decodificar). Trocar kit 808/909 no APK resolve, carrega
-e masteriza por voz fora da tela — o catálogo completo (763 kits)
+e masteriza por voz fora da tela — o catálogo completo (814 kits)
 chega com o índice da coleção mesmo com os mods padrão já instalados,
 e o status diz "Carregando kit…" até o som trocar. O diálogo de
 alterações não salvas segue o idioma do aparelho: **Salvar /

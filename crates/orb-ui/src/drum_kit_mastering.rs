@@ -569,7 +569,11 @@ mod native {
                                 let _ = std::fs::rename(&tmp, &cache);
                             }
                             publish(kits);
-                            break;
+                            // kit novo publicado aparece com o app
+                            // aberto, sem restart nem update (E-KIT-12):
+                            // refaz a busca a cada 15 min
+                            std::thread::sleep(Duration::from_secs(900));
+                            wait = Duration::from_secs(60);
                         }
                         Err(e) => {
                             publish_error(e);
@@ -667,7 +671,10 @@ mod web {
                     Ok((text, kits)) => {
                         storage_set(INDEX_KEY, &text);
                         publish(kits);
-                        break;
+                        // kit novo aparece com a pagina aberta
+                        // (E-KIT-12): refaz a busca a cada 15 min
+                        sleep_ms(900_000).await;
+                        wait_ms = 60_000;
                     }
                     Err(e) => {
                         publish_error(e);
@@ -716,10 +723,13 @@ mod tests {
 
     #[test]
     fn embedded_index_is_the_offline_fallback() {
-        // sem cache e sem rede o tratado toca do embutido: os 763 kits
+        // sem cache e sem rede o tratado toca do embutido: os 814 kits
         // publicados, com as duas máquinas quando o índice as tem
         let kits = parse_embedded(EMBEDDED_INDEX);
-        assert_eq!(kits.len(), 763);
+        assert_eq!(kits.len(), 814);
+        for name in ["especial subterraneo drive 808", "especial petduo drive 909"] {
+            assert_eq!(kits.get(name).expect(name).listed, Some(true), "{name}");
+        }
         let anomaly = kits.get("anomaly 2.0").expect("Anomaly 2.0 embutido");
         assert!(!anomaly.slots[0].is_empty());
         assert!(!anomaly.slots[1].is_empty());
@@ -777,5 +787,35 @@ mod tests {
         // kit só-808: a 909 vazia é Standard definitivo, sem .rbm
         assert!(pack_settled_empty("Pack Kit", 1));
         assert!(!pack_settled_empty("Pack Kit", 0));
+    }
+
+    /// Gate E-KIT-12 (Elton, 23/12/2026): kit novo no indice aparece
+    /// na lista sem atualizar o app; publicar indice novo no mesmo
+    /// processo troca o catalogo e sobe a geracao (refresh 15 min).
+    #[test]
+    fn e_kit_12_new_listed_kit_appears_without_app_update() {
+        let _guard = PUBLISH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        publish_for_test(
+            r#"{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[
+            {"name":"Especial Kit Antigo 808","listed":true,
+             "slots":{"808":{"BD":[0,0,0]}}}]}"#,
+        )
+        .unwrap();
+        let generation_before = generation();
+        assert!(!listed_kits().iter().any(|(n, _)| n == "Especial Kit Novo 808"));
+        publish_for_test(
+            r#"{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[
+            {"name":"Especial Kit Antigo 808","listed":true,
+             "slots":{"808":{"BD":[0,0,0]}}},
+            {"name":"Especial Kit Novo 808","listed":true,
+             "slots":{"808":{"BD":[0,0,0]}}},
+            {"name":"Especial Kit Novo 909","listed":true,
+             "slots":{"909":{"bd1":[0,0,0]}}}]}"#,
+        )
+        .unwrap();
+        assert!(generation() > generation_before);
+        let names: Vec<String> = listed_kits().into_iter().map(|(n, _)| n).collect();
+        assert!(names.contains(&"Especial Kit Novo 808".to_string()));
+        assert!(names.contains(&"Especial Kit Novo 909".to_string()));
     }
 }
