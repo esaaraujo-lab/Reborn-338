@@ -225,3 +225,90 @@ fn stdio_round_trip() {
     assert_eq!(lines.len(), 2, "notification gets no reply");
     assert_eq!(lines[1]["id"], 2);
 }
+
+/// The anti-predictability rule holds for every seed and style, not
+/// just the proof seed: irregular phrases, never all four machines
+/// changing on the same bar.
+#[test]
+fn create_track_never_changes_all_machines_together() {
+    let dir = tempfile::tempdir().unwrap();
+    let cfg = cfg(dir.path());
+    for style in [
+        "acid-house",
+        "hard-techno",
+        "techno",
+        "drum-and-bass",
+        "electro",
+    ] {
+        for seed in 1..=12u64 {
+            let made = call(
+                &cfg,
+                "create_track",
+                json!({ "style": style, "seed": seed, "bars": 160,
+                        "out": format!("{style}-{seed}.rbs") }),
+            );
+            let changes = made["pattern_change_bars"].as_object().unwrap();
+            let mut per_bar: std::collections::BTreeMap<u64, usize> = Default::default();
+            for (machine, bars) in changes {
+                let bars: Vec<u64> = bars
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|b| b.as_u64().unwrap())
+                    .collect();
+                for w in bars.windows(2) {
+                    assert!(
+                        [3, 5, 7, 11, 13].contains(&(w[1] - w[0])),
+                        "{style} seed {seed} {machine}: phrase {} at {}",
+                        w[1] - w[0],
+                        w[0]
+                    );
+                }
+                for b in bars {
+                    *per_bar.entry(b).or_default() += 1;
+                }
+            }
+            assert!(
+                per_bar.values().all(|&n| n < 4),
+                "{style} seed {seed}: all machines change together: {per_bar:?}"
+            );
+        }
+    }
+}
+
+/// Writing never replaces a non-song file, and the `.json` document
+/// beside a created track is protected like the `.rbs` itself.
+#[test]
+fn writing_protects_other_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let cfg = cfg(dir.path());
+    let refused = |name: &str, args: Value| {
+        let resp = handle(
+            &cfg,
+            &json!({ "jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                     "params": { "name": name, "arguments": args } }),
+        )
+        .unwrap();
+        assert_eq!(resp["result"]["isError"], true, "{name}: {resp}");
+    };
+    // A non-.rbs name is refused, even with overwrite.
+    std::fs::write(dir.path().join("keep.txt"), "mine").unwrap();
+    refused(
+        "create_track",
+        json!({ "out": "keep.txt", "overwrite": true }),
+    );
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("keep.txt")).unwrap(),
+        "mine"
+    );
+    refused("create_track", json!({ "out": "song.json" }));
+    // An existing .json sibling blocks create_track without overwrite
+    // and is left untouched; no .rbs is written either.
+    std::fs::write(dir.path().join("pair.json"), "mine too").unwrap();
+    refused("create_track", json!({ "out": "pair.rbs" }));
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("pair.json")).unwrap(),
+        "mine too"
+    );
+    assert!(!dir.path().join("pair.rbs").exists());
+}

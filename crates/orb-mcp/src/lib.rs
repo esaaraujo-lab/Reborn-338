@@ -301,6 +301,10 @@ fn compose(style: &Style, seed: u64, bars: u32, title: &str) -> Track {
 
     let mut song = serde_json::Map::new();
     let mut changes: BTreeMap<String, Vec<u32>> = BTreeMap::new();
+    // Change bars of the machines already composed: the last machine
+    // must not land where the other three already change, or all four
+    // would change together (the house rule forbids it).
+    let mut earlier: Vec<Vec<u32>> = Vec::new();
     for (mi, m) in machines.iter().enumerate() {
         let mut track = serde_json::Map::new();
         let mut start = serde_json::Map::new();
@@ -327,7 +331,19 @@ fn compose(style: &Style, seed: u64, bars: u32, title: &str) -> Track {
         let mut variant = 0usize;
         let mut my_changes = vec![entry[mi]];
         loop {
-            let phrase = PHRASES[(rng.below(PHRASES.len()) + mi) % PHRASES.len()];
+            // Pick the phrase; if it would land on a bar where every
+            // earlier machine already changes (all four together on
+            // the last machine), rotate to the next irregular phrase.
+            let first = (rng.below(PHRASES.len()) + mi) % PHRASES.len();
+            let mut phrase = PHRASES[first];
+            for k in 1..PHRASES.len() {
+                let all_together = earlier.len() == machines.len() - 1
+                    && earlier.iter().all(|c| c.contains(&(bar + phrase)));
+                if !all_together {
+                    break;
+                }
+                phrase = PHRASES[(first + k) % PHRASES.len()];
+            }
             bar += phrase;
             if bar > bars {
                 break;
@@ -362,6 +378,7 @@ fn compose(style: &Style, seed: u64, bars: u32, title: &str) -> Track {
                 bar += 1 + rng.below(3) as u32;
             }
         }
+        earlier.push(my_changes.clone());
         changes.insert(m.to_string(), my_changes);
         song.insert(m.to_string(), Value::Object(track));
     }
@@ -396,6 +413,17 @@ fn compose(style: &Style, seed: u64, bars: u32, title: &str) -> Track {
 /// Validate a song document and write it as `.rbs`; returns the bytes
 /// written after a parse round-trip of the exact file content.
 fn write_song_doc(doc: &Value, out: &Path, overwrite: bool) -> Result<usize, String> {
+    // A song is a `.rbs` file: never let a tool replace some other
+    // file of the user's, even with overwrite=true.
+    let is_rbs = out
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("rbs"));
+    if !is_rbs {
+        return Err(format!(
+            "{} is not a .rbs file name; songs are written as .rbs",
+            out.display()
+        ));
+    }
     if out.exists() && !overwrite {
         return Err(format!(
             "{} already exists; pass overwrite=true to replace it",
@@ -622,9 +650,7 @@ the arguments say; create_track and write_song refuse to overwrite \
 unless overwrite=true.";
 
 fn tool_defs() -> Value {
-    let obj = |props: Value, required: Value| {
-        json!({ "type": "object", "properties": props, "required": required })
-    };
+    let obj = |props: Value, required: Value| json!({ "type": "object", "properties": props, "required": required });
     json!([
         { "name": "get_guide",
           "description": "Composing guide: song document, arrangement rules, library use.",
@@ -841,9 +867,15 @@ fn call_tool(cfg: &Config, name: &str, args: &Value) -> Result<Value, String> {
                 .get("overwrite")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
+            let json_path = out.with_extension("json");
+            if json_path.exists() && !overwrite {
+                return Err(format!(
+                    "{} already exists; pass overwrite=true to replace it",
+                    json_path.display()
+                ));
+            }
             let track = compose(style, seed, bars, &title);
             let bytes = write_song_doc(&track.doc, &out, overwrite)?;
-            let json_path = out.with_extension("json");
             let pretty = serde_json::to_string_pretty(&track.doc).map_err(|e| e.to_string())?;
             std::fs::write(&json_path, pretty)
                 .map_err(|e| format!("cannot write {}: {e}", json_path.display()))?;
