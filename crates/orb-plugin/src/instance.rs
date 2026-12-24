@@ -2084,6 +2084,35 @@ impl HostParam {
         }
     }
 
+    /// Sets the value to `v` from the editor, before the host is told (`crate::gesture`).
+    ///
+    /// nice-plug leaves this to the host while it processes, because a value then changes
+    /// during a process call. These parameters allow it: the value is nice-plug's atomics,
+    /// the process side only reads it ([`HostParam::value`], once per process call or part
+    /// of one) and acts on a change from the value it applied last, and there is no
+    /// smoother and no value callback. What is left is that nice-plug stores the value and
+    /// the normalized value (`getParamNormalized`) one after the other, so a write of the
+    /// host's playback at the same moment can leave them of two writes; the loop checks
+    /// both and writes again.
+    pub(crate) fn write(&self, v: i32) {
+        let p = self.as_ptr();
+        let want = self.preview_normalized(v);
+        for _ in 0..4 {
+            // SAFETY: the parameter lives as long as `self`; all the calls are on atomics
+            unsafe {
+                let value = self.value() == v;
+                if value && (p.modulated_normalized_value() - want).abs() < 1e-5 {
+                    return;
+                }
+                if value {
+                    // nice-plug stores nothing for a value equal to the last: another first
+                    p._internal_set_normalized_value(if want < 0.5 { 1.0 } else { 0.0 });
+                }
+                p._internal_set_normalized_value(want);
+            }
+        }
+    }
+
     /// Whether the host sees the parameter as continuous.
     pub fn is_continuous(&self) -> bool {
         matches!(self, HostParam::Continuous(..))
@@ -2126,6 +2155,8 @@ pub struct OrbParams {
     restored: AtomicBool,
     /// An editor has started the logo animation (runtime only, never saved; task-219).
     intro_played: AtomicBool,
+    /// The value of the drag going on in the editor (`crate::gesture`).
+    pub(crate) held: crate::gesture::Held,
 }
 
 impl Default for OrbParams {
@@ -2155,6 +2186,7 @@ impl OrbParams {
             revision: AtomicU64::new(0),
             restored: AtomicBool::new(false),
             intro_played: AtomicBool::new(false),
+            held: Default::default(),
         };
         {
             let m = p.main();
@@ -2754,12 +2786,14 @@ impl OrbParams {
     }
 
     /// Every parameter's current value, in [`SPECS`] order (atomics only): the integers, a
-    /// continuous parameter's rounded ([`HostParam::value`]).
+    /// continuous parameter's rounded ([`HostParam::value`]); the one the user drags is at
+    /// the drag's value, whatever the host plays into it ([`crate::gesture::Held`]).
     pub fn values(&self) -> [i32; COUNT] {
         let mut v = [0; COUNT];
         for (x, p) in v.iter_mut().zip(&self.params) {
             *x = p.value();
         }
+        self.held.apply(&mut v);
         v
     }
 
@@ -2979,6 +3013,14 @@ impl OrbParams {
             return Err("not a pattern edit".into());
         }
         m.send(c)
+    }
+
+    /// A pattern the engine plays but the song does not hold (the drum randomizer's
+    /// overlay): to the engine only, never into the document, so a state the host saves
+    /// keeps the base. False when there is no engine yet or its queue is full.
+    pub fn send_unsaved(&self, c: Command) -> bool {
+        let mut m = self.main();
+        m.player.is_some() && m.send(c).is_ok()
     }
 
     /// The Vintage sound model (song msg 35 id 21).

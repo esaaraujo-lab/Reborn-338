@@ -35,6 +35,7 @@ pub mod drum_editor;
 pub mod drum_kit_mastering;
 pub mod drum_kit_pack;
 pub mod drum_kits;
+pub mod drum_randomizer;
 pub mod editor_frame;
 pub mod embed;
 pub mod error_banner;
@@ -74,6 +75,8 @@ pub mod rack_menu;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod radio;
 pub mod random;
+pub mod randomizer;
+pub mod randomizer_panel;
 pub mod rbsx;
 pub mod rgen;
 pub mod rng;

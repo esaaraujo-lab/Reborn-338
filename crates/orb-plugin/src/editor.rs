@@ -47,7 +47,8 @@ use orb_ui::settings::Settings;
 
 use crate::clip;
 use crate::drag::{self, Pending};
-use crate::instance::{self, HostParam, Kit, LiveSettings, LiveTarget, Mode, OrbParams, ROWS};
+use crate::gesture::Gestures;
+use crate::instance::{self, Kit, LiveSettings, LiveTarget, Mode, OrbParams, ROWS};
 use crate::params::{self, SPECS, Target};
 use crate::plugin_log;
 
@@ -625,17 +626,43 @@ impl NiceEguiApp for EditorApp {
     }
 
     fn editor_closed(&mut self) {
+        self.closing();
+    }
+}
+
+impl EditorApp {
+    /// The editor's closing, once: the drum randomizers' overlays go back to the base
+    /// patterns in the engine, a knob drag's host gesture ends (dropping the panel drops
+    /// its gestures), and drags not begun are dropped. nice-plug-egui 0.6 never calls
+    /// `NiceEguiApp::editor_closed`, so this also runs from `Drop` when the window is
+    /// dropped; whichever comes first does it, the other finds nothing.
+    fn closing(&mut self) {
+        if self.app.is_none() && self.clock.is_none() && self.probe.is_none() {
+            return;
+        }
         // the clock's thread ends (dropping it stops it), and the probe's
         self.clock = None;
         self.probe = None;
-        // dropping the panel; a panic in its drop is logged
-        let app = self.app.take();
-        let _ = guard("editor_closed", move || drop(app));
+        // the overlays restored while the link is alive, then the panel dropped; a panic
+        // in either is logged
+        let mut app = self.app.take();
+        let _ = guard("editor_closed", move || {
+            if let Some(app) = &mut app {
+                app.close_drum_randomizers();
+            }
+            drop(app);
+        });
         // drags not begun are dropped; old clips are removed
         let _ = guard("editor_closed", || {
             drag::editor_closed();
             clip::sweep(&clip::clips_dir(), clip::KEEP);
         });
+    }
+}
+
+impl Drop for EditorApp {
+    fn drop(&mut self) {
+        self.closing();
     }
 }
 
@@ -723,13 +750,17 @@ pub fn editor_app_with(
     route: Option<HostRoute>,
     drag: Option<Pending>,
 ) -> App {
-    let port = PluginPort::new(params.clone(), gui.clone());
+    // one gesture state for the port and the embed: a load or a mode change in mid-drag
+    // is a complete gesture inside the drag's, never a second open one
+    let gestures = Arc::new(Gestures::new(params.clone(), gui.clone()));
+    let port = PluginPort::with_gestures(params.clone(), gui.clone(), gestures.clone());
     let link = Link::with_port(
         Box::new(port),
         instance::tables(),
         Some(rbm::standard::builtin_samples()),
     );
     let mut embed = EditorEmbed::new(params, gui);
+    embed.gestures = gestures;
     embed.route = route;
     embed.drag = drag;
     App::embedded(Box::new(embed), link, settings)
@@ -1194,32 +1225,11 @@ fn post(_id: u64) -> bool {
     false
 }
 
-/// Sets parameter `i` of [`SPECS`] to `v` through the host, as one gesture (a continuous
-/// parameter to the float of the integer, task-275); nothing when it holds `v` (rounded).
-fn set_param(params: &OrbParams, gui: &GuiContext, i: usize, v: i32) {
-    let p = params.param_at(i);
-    if p.value() == v {
-        return;
-    }
-    let s = gui.param_setter();
-    match p {
-        HostParam::Stepped(p) => {
-            s.begin_set_parameter(p);
-            s.set_parameter(p, v);
-            s.end_set_parameter(p);
-        }
-        HostParam::Continuous(p, _) => {
-            s.begin_set_parameter(p);
-            s.set_parameter(p, v as f32);
-            s.end_set_parameter(p);
-        }
-    }
-}
-
 /// The panel's player in the plugin.
 pub struct PluginPort {
     params: Arc<OrbParams>,
-    gui: GuiContext,
+    /// The host gestures of this editor (`crate::gesture`): a knob drag is one gesture.
+    gestures: Arc<Gestures>,
     snapshot: Snapshot,
     tracks: Tracks,
     /// The last Studio settings box the panel sent: an edit's box is
@@ -1235,9 +1245,14 @@ pub struct PluginPort {
 
 impl PluginPort {
     pub fn new(params: Arc<OrbParams>, gui: GuiContext) -> Self {
+        let gestures = Arc::new(Gestures::new(params.clone(), gui.clone()));
+        Self::with_gestures(params, gui, gestures)
+    }
+
+    fn with_gestures(params: Arc<OrbParams>, _gui: GuiContext, gestures: Arc<Gestures>) -> Self {
         PluginPort {
             params,
-            gui,
+            gestures,
             snapshot: Snapshot::default(),
             tracks: Tracks::default(),
             last_studio: None,
@@ -1271,7 +1286,7 @@ impl PluginPort {
                     if self.params.previewing() {
                         let _ = self.params.set_preview_value(i, now);
                     } else {
-                        set_param(&self.params, &self.gui, i, now);
+                        self.gestures.set(i, now);
                     }
                 }
             }
@@ -1289,12 +1304,15 @@ impl Port for PluginPort {
         let p = &self.params;
         // a failure (a full queue) drops the change: the panel then follows the engine
         let _ = match c {
-            // orb's Play/Stop enter and leave the preview (task-217)
+            // orb's Play/Stop enter and leave the preview (task-217); the preview's
+            // controls are not the host's, so a drag's gesture ends as it starts
             Command::Play => {
+                self.gestures.hold(None);
                 p.set_preview(true);
                 Ok(())
             }
             Command::Stop => {
+                self.gestures.hold(None);
                 p.set_preview(false);
                 Ok(())
             }
@@ -1319,7 +1337,7 @@ impl Port for PluginPort {
                     {
                         p.select_pattern(row, v as u8)
                     } else {
-                        set_param(p, &self.gui, i, v);
+                        self.gestures.set(i, v);
                         Ok(())
                     }
                 }
@@ -1367,6 +1385,22 @@ impl Port for PluginPort {
 
     fn follow_frames(&self) -> u64 {
         FOLLOW_FRAMES
+    }
+
+    /// One host gesture per knob or fader drag (`crate::gesture`): begin at the press, end
+    /// at the release. In the preview the controls are not the host's: no gesture. A
+    /// control that is no parameter (a module's knob) opens none.
+    fn grab(&mut self, control: Option<&str>) {
+        let i = control
+            .filter(|_| !self.params.previewing())
+            .and_then(param_of_control);
+        self.gestures.hold(i);
+    }
+
+    /// The drum randomizer's overlay: to the engine only, never into the document, so a
+    /// state the host saves keeps the base pattern.
+    fn send_unsaved(&mut self, c: Command) -> bool {
+        self.params.send_unsaved(c)
     }
 }
 
@@ -1465,7 +1499,8 @@ fn param_of_control(id: &str) -> Option<usize> {
 /// The plugin's side of the panel.
 pub struct EditorEmbed {
     params: Arc<OrbParams>,
-    gui: GuiContext,
+    /// The host gestures of this editor, shared with its port (`crate::gesture`).
+    gestures: Arc<Gestures>,
     /// The parameter values of the last load, until the panel has shown them (the host may
     /// apply the editor's changes later).
     pending: Option<Vec<(String, i32)>>,
@@ -1492,8 +1527,8 @@ pub struct EditorEmbed {
 impl EditorEmbed {
     pub fn new(params: Arc<OrbParams>, gui: GuiContext) -> Self {
         EditorEmbed {
+            gestures: Arc::new(Gestures::new(params.clone(), gui)),
             params,
-            gui,
             pending: None,
             pending_single: None,
             hint: None,
@@ -1634,7 +1669,7 @@ impl EditorEmbed {
     fn sync_params(&mut self, changes: Vec<(String, i32)>) {
         for (id, v) in &changes {
             if let Some(i) = self.params.ids().iter().position(|x| x == id) {
-                set_param(&self.params, &self.gui, i, *v);
+                self.gestures.set(i, *v);
             }
         }
         self.pending = Some(changes);
@@ -2134,7 +2169,7 @@ impl Embed for EditorEmbed {
         // the host's `mode` parameter follows the selector, so the
         // saved state and the automation lane agree with the panel
         if let Some(i) = SPECS.iter().position(|s| s.target == Target::Mode) {
-            set_param(&self.params, &self.gui, i, mode.param_value());
+            self.gestures.set(i, mode.param_value());
         }
     }
 

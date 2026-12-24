@@ -139,6 +139,24 @@ release) e commita; sem release publicada, nenhum aviso aparece. Web não
 tem aviso (é sempre a versão servida) e o plugin também não (quem
 atualiza é o host/standalone).
 **Windows:** o executável não precisa do Visual C++ Redistributable (CRT estático) e reserva 32 MiB de stack da thread principal; o áudio só abre depois que a janela é criada, então driver lento ou com erro mostra a janela e o aviso, em vez de fechar sem nada (correção de 18/12/2026, quando a build instalada e a portátil morriam com stack overflow antes de abrir e só o `--demo` abria). Erro de download da rádio também não fecha mais o app: vira aviso no banner e a rádio para de baixar aquela música.
+**Randomizer 808/909 (editores de pattern):** nos editores da 808 e da 909
+(Edit > 808/909 Pattern Editor, ou Ctrl/Cmd+E com a fileira focada), o botão
+de dado no canto direito da linha superior abre o painel Randomizer. As
+linhas destacadas (clique ou arrasto nos rótulos, AC incluso; ou o menu
+Drums: None, All, Kick & Snare, Hats, Toms, Cymbal(s), Percussion) são as
+que mudam. **Random** gera hits novos com a densidade original de cada
+lane; **Groove** favorece as posições musicais do compasso; **Hits** e
+**Accent** são a quantidade (50% = a distribuição original), e na 909
+**High** e **Flam** repartem os hits entre altos e flam (nunca dois hats
+no mesmo step). **Alter** embaralha os hits que a lane já tem, sem perder
+nenhum. O pattern sorteado toca ao vivo só enquanto a janela e o painel
+estão abertos: Salvar, Exportar e o estado do plugin guardam o pattern
+original até o **Apply**, que grava o sorteado como uma edição só (um
+Undo desfaz). **Reroll** sorteia de novo com os mesmos ajustes; fechar o
+painel ou a janela volta ao original. Os ajustes de cada editor ficam
+guardados (`randomizer_808`/`randomizer_909` nas configurações). Vale no
+standalone, na web, no Live PA, no plugin (rack e singles 808/909) e no
+APK, onde o editor abre.
 ### Live PA
 Abre de dentro do Reborn: botão **Live PA** direto na barra superior
 (File Edit View Mods Options Master Live PA Help) — interno, na mesma
@@ -169,7 +187,12 @@ independente só da sua máquina (carregar faixa carrega só esse motor; visual
 igual). Single recém-inserido, sem carregar música: o play do painel toca
 só a máquina dele (template filtrado desde o nascimento). Single mostra só a
 máquina, transporte compacto, placa com nome e status, Bar `--` sem host.
-Um track por máquina no Ableton = singles. Enviar notas grava as notas da música
+Um track por máquina no Ableton = singles. **Automação de knob:** arrastar
+um knob ou fader do editor é um gesto só para o host (begin no toque, um
+set por valor, end ao soltar), então os modos Touch/Latch gravam a curva
+sem picos e sem voltar à automação antiga no meio do arrasto; enquanto a
+mão segura, o valor da mão vence a automação que o host reproduz. Vale no
+rack e nos singles, inclusive nas placas de efeito dedicadas. Enviar notas grava as notas da música
 no DAW com o transporte do host tocando; export MIDI tipo 1 com automações CC.
 **Latência reportada à DAW** (compensação automática, re-reportada ao ligar/
 desligar): bloco 64 + decimador do DW-303 22,5 samples (só caminho 303,
@@ -412,7 +435,8 @@ junto. Assinatura ad-hoc/não notarizado: abrir mesmo assim na primeira vez.
 Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
 
 ## 10. Créditos
-OpenRB-338 de pingw33n; continuação Black Tie. Desk texture e
+OpenRB-338 de pingw33n (randomizer 808/909 com Groove e gesto único de
+knob portados do upstream, GPL-3.0); continuação Black Tie. Desk texture e
 Master Rack: conceito de Danubio (deenbee/OpenRB-338-F38). GPL-3.0-only.
 ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
 
@@ -473,3 +497,29 @@ novo), então atualiza sem desinstalar e sem perder músicas nem ajustes.
 File > Baixar músicas por estilo... lista os estilos do índice da coleção no GitHub e baixa as músicas .rbs marcadas para a pasta Songs, com verificação SHA-256. O índice e as músicas já baixadas ficam em cache: depois funciona offline e nada baixa de novo. Música ou mod novo na coleção entra no catálogo sozinho em até cerca de 15 minutos, sem atualizar o app; música nova numa pasta de estilo já lista naquele estilo. Fechar e reabrir o app baixa o índice novo.
 
 File > Open from Collection... lista as faixas do GitHub como no webapp (busca e estilo), usando o índice em cache; clicar baixa só aquela faixa e o mod dela, também em cache. Na busca, um termo com `-` na frente exclui: `-method -meho` lista tudo menos esses artistas, e `acid -method` mantém as de acid sem eles. Com alterações não salvas, abrir da coleção pergunta **Salvar / Descartar / Cancelar** como o File > Open — nunca um erro mandando salvar antes: Salvar grava e depois abre a faixa escolhida, Descartar abre direto, Cancelar fica na música atual. Em pé no celular a janela cabe na tela: busca em largura total, estilo logo abaixo, linhas com título e estilo/pasta, e o teclado virtual sobe sem cobrir a busca (a janela recentra acima dele). O Modo Rádio usa o mesmo índice em cache e atualiza em segundo plano, sem baixar a lista toda vez. Escolha e download da próxima música rodam fora da tela (nada trava a interface), com o tempo decorrido e o limite de 60s na linha de status; rede lenta vira progresso, não congelamento.
+
+## Servidor MCP — compor faixas com agente de IA
+
+O `orb-mcp` é um servidor MCP (stdio) que deixa um agente de IA compor
+faixas completas do Reborn 338: gerar patterns, montar o arranjo, ler
+e gravar `.rbs` e consultar a biblioteca de produção (kits, stems MIDI
+e skills de produção, só leitura). Funciona offline, sem rede e sem
+chave de API: o gerador é local e semeado (mesma seed, mesma faixa).
+
+Compilar: `cargo build --release -p orb-mcp`; o servidor é
+`target/release/orb-mcp`. Registrar no cliente do agente como servidor
+stdio, com `--dir PASTA` (pasta das músicas) e, para conectar a
+biblioteca, as variáveis `REBORN_MCP_LIBRARY` (checkout do
+reborn-338-samples) e `REBORN_MCP_SKILLS` (pasta das skills de
+produção). Sem a biblioteca, compor continua funcionando.
+
+Ferramentas: `get_guide` (guia de composição), `list_styles`,
+`generate_pattern`, `alter_pattern`, `shift_pattern`, `create_track`
+(faixa completa em `.rbs` + documento JSON), `list_library`,
+`search_library`, `list_songs`, `read_song`, `write_song` e
+`validate_song`. O arranjo gerado troca de pattern em frases
+irregulares (3/5/7/11/13 compassos), dessincronizadas por máquina, com
+os knobs das 303 se movendo de forma assimétrica a cada 1–3 compassos;
+`create_track` e `validate_song` devolvem os compassos de troca
+medidos de cada máquina. Gravar por cima de um arquivo existente só
+com `overwrite=true`. Detalhes em `docs/mcp.md`.

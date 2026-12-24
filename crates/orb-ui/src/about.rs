@@ -58,8 +58,8 @@ pub const MANUAL_URL: &str =
 /// Live PA drawer repeats them, and the update manifest's
 /// `notes_pt`/`notes_en` carry them to the update prompt. Updated
 /// in the same phase as the manual, whenever functions change.
-pub const BUILD_NOTES_PT: &str = "Nesta versão: Circuit 303 SUB nos 303 (Options, desligado por padrão) — sub quadrada uma oitava abaixo antes do filtro, com fade anti-click; e o kit de bateria toca sem precisar do arquivo .rbm, baixando só os samples da máquina.";
-pub const BUILD_NOTES_EN: &str = "In this version: Circuit 303 SUB on the 303s (Options, off by default) — a square sub one octave below, before the filter, with an anti-click fade; and drum kits play without the .rbm file, downloading only that machine's samples.";
+pub const BUILD_NOTES_PT: &str = "Nesta versão: Circuit 303 SUB nos 303 (Options, desligado por padrão), randomizer com Groove nos editores da 808 e da 909, gesto único de knob no plugin e servidor MCP de criação de faixas conectado à biblioteca de produção.";
+pub const BUILD_NOTES_EN: &str = "In this version: Circuit 303 SUB on the 303s (Options, off by default), a Groove randomizer in the 808 and 909 pattern editors, one host gesture per knob drag in the plugin, and an MCP track-creation server connected to the production library.";
 
 /// The side of the copy button, a text line's height.
 const COPY_SIZE: f32 = 14.0;

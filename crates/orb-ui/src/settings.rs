@@ -14,6 +14,10 @@
 //! standalone app's only, tasks 274 and 290),
 //! `pattern_editor_808_pos` (the same of the 808 pattern editor, task-280),
 //! `pattern_editor_909_pos` (the same of the 909 pattern editor, task-281),
+//! the tables `randomizer_808` and `randomizer_909` (the drum editors' randomizer panels:
+//! `mode`, `rows` the highlighted rows of `"bd"`, `"sd"`, ... `"ac"`, `groove`, and the
+//! amounts `hits`, `accent` and the 909's `high`, `flam`; absent while all are the
+//! defaults, [`crate::drum_randomizer::Settings::default`]),
 //! the keys of the audio output (`audio_driver`, `audio_device`, `audio_device_name`,
 //! `audio_sample_rate`, `audio_buffer_size`: [`AudioChoice`], Options > Audio Output, task-191)
 //! and the table
@@ -42,7 +46,7 @@
 //! (`set_songs_dir`, `set_mods_dir`, `set_last_song_dir`, `set_last_mod_dir`,
 //! `set_startup_sound`, `set_theme`, `set_pattern_editor_303_1_pos`,
 //! `set_pattern_editor_303_2_pos`, `set_pattern_editor_808_pos`,
-//! `set_pattern_editor_909_pos`, `set_preferred_mod`), which win over
+//! `set_pattern_editor_909_pos`, `set_drum_randomizer`, `set_preferred_mod`), which win over
 //! the file even when the value equals what this instance last saw; a field assigned directly
 //! counts as changed when it differs from what was last read or written. The list `recent` is
 //! changed only through `note_recent` (a folder is pushed onto the file's list; a direct assignment
@@ -69,6 +73,7 @@ use orb_engine::song::Device;
 use orb_player::live_mix::LiveControl;
 use orb_player::midi::{LearnedMap, LearnedTarget};
 
+use crate::drum_editor::Machine;
 use crate::portable::FILE_NAME;
 
 /// How many recent folders are kept.
@@ -876,6 +881,9 @@ pub struct Settings {
     pub pattern_editor_808_pos: Option<[i32; 2]>,
     /// The same of the 909 pattern editor's window (task-281), `pattern_editor_909_pos`.
     pub pattern_editor_909_pos: Option<[i32; 2]>,
+    /// The drum editors' randomizer panels (the 808's, the 909's, by [`Machine::index`]),
+    /// stored as the tables `randomizer_808` and `randomizer_909`.
+    pub drum_randomizer: [crate::drum_randomizer::Settings; 2],
     /// The audio output (Options > Audio Output, task-191).
     pub audio: AudioChoice,
     /// The MIDI input/output and the Standard Mapping / MIDI Clock settings (Options > MIDI,
@@ -934,6 +942,7 @@ pub struct Values {
     pattern_editor_909_pos: Option<[i32; 2]>,
     audio: AudioChoice,
     midi: MidiSettings,
+    drum_randomizer: [crate::drum_randomizer::Settings; 2],
 }
 
 /// Equal when the public fields are (the save bookkeeping is not compared).
@@ -964,6 +973,7 @@ impl Default for Settings {
             pattern_editor_303_2_pos: None,
             pattern_editor_808_pos: None,
             pattern_editor_909_pos: None,
+            drum_randomizer: [crate::drum_randomizer::Settings::default(); 2],
             audio: AudioChoice::default(),
             midi: MidiSettings::default(),
             file: None,
@@ -1075,6 +1085,98 @@ struct Stored<'a> {
     preferred_mods: BTreeMap<&'a str, &'a str>,
     /// The MIDI settings (Options > MIDI), a `[midi]` table.
     midi: &'a MidiSettings,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    randomizer_808: Option<StoredDrumRandomizer>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    randomizer_909: Option<StoredDrumRandomizer>,
+}
+
+/// A drum randomizer panel's table in the file.
+#[derive(Serialize)]
+struct StoredDrumRandomizer {
+    mode: &'static str,
+    rows: Vec<&'static str>,
+    groove: bool,
+    hits: u8,
+    accent: u8,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    high: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    flam: Option<u8>,
+}
+
+/// The settings keys of the drum randomizer tables, by [`Machine::index`].
+const DRUM_RANDOMIZER_KEYS: [&str; 2] = ["randomizer_808", "randomizer_909"];
+
+/// The names of the rows in a drum randomizer's `rows`, by step byte.
+fn drum_rows(m: Machine) -> [&'static str; crate::drum_randomizer::LANES] {
+    match m {
+        Machine::Tr808 => [
+            "ac", "bd", "sd", "lt", "mt", "ht", "rs", "cp", "cb", "cy", "oh", "ch",
+        ],
+        Machine::Tr909 => [
+            "ac", "bd", "sd", "lt", "mt", "ht", "rs", "cp", "ch", "oh", "cc", "rc",
+        ],
+    }
+}
+
+impl StoredDrumRandomizer {
+    /// The table of machine `m`'s `r`; `None` for the defaults (no table).
+    fn of(m: Machine, r: &crate::drum_randomizer::Settings) -> Option<Self> {
+        let names = drum_rows(m);
+        let values = m == Machine::Tr909;
+        (*r != crate::drum_randomizer::Settings::default()).then(|| Self {
+            mode: r.mode.name(),
+            rows: (0..names.len())
+                .filter(|&c| r.row(c))
+                .map(|c| names[c])
+                .collect(),
+            groove: r.groove,
+            hits: r.amounts[0],
+            accent: r.amounts[1],
+            high: values.then_some(r.amounts[2]),
+            flam: values.then_some(r.amounts[3]),
+        })
+    }
+}
+
+/// Machine `m`'s randomizer panel's settings from its table: a missing or wrong value keeps
+/// the default.
+fn drum_randomizer_of(m: Machine, v: Option<&toml::Value>) -> crate::drum_randomizer::Settings {
+    let mut r = crate::drum_randomizer::Settings::default();
+    let Some(t) = v.and_then(|v| v.as_table()) else {
+        return r;
+    };
+    if let Some(mode) = t
+        .get("mode")
+        .and_then(|v| v.as_str())
+        .and_then(crate::randomizer::Mode::from_name)
+    {
+        r.mode = mode;
+    }
+    if let Some(list) = t.get("rows").and_then(|v| v.as_array()) {
+        for (c, n) in drum_rows(m).into_iter().enumerate() {
+            r.set_row(c, list.iter().any(|v| v.as_str() == Some(n)));
+        }
+    }
+    if let Some(on) = t.get("groove").and_then(|v| v.as_bool()) {
+        r.groove = on;
+    }
+    // the 808 has only the first two
+    let keys: &[&str] = match m {
+        Machine::Tr808 => &["hits", "accent"],
+        Machine::Tr909 => &["hits", "accent", "high", "flam"],
+    };
+    for (i, key) in keys.iter().enumerate() {
+        if let Some(n) = t
+            .get(*key)
+            .and_then(|v| v.as_integer())
+            .filter(|n| (0..=100).contains(n))
+        {
+            r.amounts[i] = n as u8;
+        }
+    }
+    r
 }
 
 /// The path when TOML can hold it (valid UTF-8). A lossy string would name another folder, so
@@ -1227,6 +1329,8 @@ impl Settings {
         s.pattern_editor_303_2_pos = pos("pattern_editor_303_2_pos");
         s.pattern_editor_808_pos = pos("pattern_editor_808_pos");
         s.pattern_editor_909_pos = pos("pattern_editor_909_pos");
+        s.drum_randomizer =
+            Machine::ALL.map(|m| drum_randomizer_of(m, table.get(DRUM_RANDOMIZER_KEYS[m.index()])));
         let text = |key: &str| {
             table
                 .get(key)
@@ -1390,6 +1494,7 @@ impl Settings {
             pattern_editor_909_pos: self.pattern_editor_909_pos,
             audio: self.audio.clone(),
             midi: self.midi.clone(),
+            drum_randomizer: self.drum_randomizer,
         }
     }
 
@@ -1457,6 +1562,11 @@ impl Settings {
         }
         if set("midi") || v.midi != b.midi {
             m.midi = v.midi.clone();
+        }
+        for (k, key) in DRUM_RANDOMIZER_KEYS.into_iter().enumerate() {
+            if set(key) || v.drum_randomizer[k] != b.drum_randomizer[k] {
+                m.drum_randomizer[k] = v.drum_randomizer[k];
+            }
         }
         if self.noted.is_empty() && v.recent != b.recent {
             // The list was assigned as a whole.
@@ -1601,6 +1711,13 @@ impl Settings {
         self.dirty.insert("pattern_editor_909_pos".into());
     }
 
+    /// Sets the randomizer panel of machine `m`'s pattern editor (`randomizer_808` or
+    /// `randomizer_909`); the next save writes it whatever the file holds.
+    pub fn set_drum_randomizer(&mut self, m: Machine, r: crate::drum_randomizer::Settings) {
+        self.drum_randomizer[m.index()] = r;
+        self.dirty.insert(DRUM_RANDOMIZER_KEYS[m.index()].into());
+    }
+
     /// The file preferred for the INFO name `name` (ignoring ASCII case), if one is set.
     pub fn preferred_mod(&self, name: &str) -> Option<&str> {
         self.preferred_mods
@@ -1679,6 +1796,8 @@ impl Settings {
                 .map(|(n, f)| (n.as_str(), f.as_str()))
                 .collect(),
             midi: &m.midi,
+            randomizer_808: StoredDrumRandomizer::of(Machine::Tr808, &m.drum_randomizer[0]),
+            randomizer_909: StoredDrumRandomizer::of(Machine::Tr909, &m.drum_randomizer[1]),
         })
         .map_err(|e| format!("não consegui codificar: {e}"))?;
         #[cfg(not(target_arch = "wasm32"))]
@@ -1705,6 +1824,7 @@ impl Settings {
         self.pattern_editor_909_pos = m.pattern_editor_909_pos;
         self.audio = m.audio.clone();
         self.midi = m.midi.clone();
+        self.drum_randomizer = m.drum_randomizer;
         *self.base = m;
         self.noted.clear();
         self.dirty.clear();
