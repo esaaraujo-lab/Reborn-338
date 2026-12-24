@@ -1,6 +1,6 @@
 {
- "versionCode": 38,
- "versionName": "2.0.33",
+ "versionCode": 39,
+ "versionName": "2.0.34",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Ícone da fênix sem bordas brancas no launcher (quadrado, redondo e adaptativo), igual a todas as superfícies. / Phoenix icon with no white borders in the launcher (square, round and adaptive), the same on every surface."
+ "notes": "Kits novos aparecem na lista sem atualizar o app: indice busca raw primeiro e renova a cada 15 min (Subterraneo, PETDuo, Club Loop). / New kits appear in the list without updating the app: index fetches raw first and refreshes every 15 min."
 }

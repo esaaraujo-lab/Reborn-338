@@ -397,7 +397,14 @@ pub fn ensure_embedded() {
     if known() == 0 {
         let embedded = parse_embedded(EMBEDDED_INDEX);
         if !embedded.is_empty() {
-            publish_from(embedded, false);
+            // recheck sob o lock: indice publicado que pousou durante
+            // o parse nao pode ser sobrescrito pelo embutido
+            let mut st = state().write().unwrap_or_else(|e| e.into_inner());
+            if st.kits.is_empty() {
+                st.generation += 1;
+                st.kits = embedded;
+                st.error = None;
+            }
         }
     }
 }
