@@ -798,6 +798,15 @@ fn cover_point(panel: Pos2) -> Pos2 {
     origin + panel.to_vec2() * scale - Vec2::splat(8.0)
 }
 
+/// The opening fit framing (Elton 24/12: the rack opens whole and
+/// centered) of a harness window `size`: panel point -> the point
+/// `double_click` takes. At the default 640 x 792 this is the identity.
+fn fit_point(panel: Pos2, size: Vec2) -> Pos2 {
+    let scale = ((size.x - 16.0) / PANEL_W).min((size.y - 16.0) / PANEL_H);
+    let origin = (size - Vec2::new(PANEL_W, PANEL_H) * scale) / 2.0;
+    Pos2::ZERO + origin + panel.to_vec2() * scale - Vec2::splat(8.0)
+}
+
 #[test]
 fn double_tap_on_a_module_opens_focus_without_toggling_zoom() {
     // Elton 20/12 (APK): the background zoom toggle ran first and stole
@@ -805,9 +814,13 @@ fn double_tap_on_a_module_opens_focus_without_toggling_zoom() {
     let mut h = Harness::new();
     h.app.pan_zoom = true;
     h.wait(2);
-    let zoom_before = h.app.zoom.expect("cover zoom set");
-    assert!(zoom_before > 1.0);
-    h.double_click(cover_point(Harness::focus_background_point(2)));
+    // opens whole and centered (fit), not cropped in cover (Elton 24/12)
+    let zoom_before = h.app.zoom.expect("opening zoom set");
+    assert_eq!(zoom_before, 1.0);
+    h.double_click(fit_point(
+        Harness::focus_background_point(2),
+        Vec2::new(640.0, 792.0),
+    ));
     assert_eq!(h.app.focus, Some(2));
     assert_eq!(h.app.zoom, Some(zoom_before), "the zoom did not toggle");
 }
@@ -817,10 +830,39 @@ fn double_tap_on_the_background_toggles_zoom_and_opens_no_focus() {
     let mut h = Harness::new();
     h.app.pan_zoom = true;
     h.wait(2);
-    // the header band: no row under it, so it is background
-    h.double_click(cover_point(Pos2::new(312.0, 40.0)));
+    // the transport bar outside the buttons: no row under it, so it
+    // is background and toggles the zoom there and back (Elton 24/12)
+    assert_eq!(h.app.zoom, Some(1.0), "opens whole and centered");
+    h.double_click(fit_point(Pos2::new(450.0, 33.0), Vec2::new(640.0, 792.0)));
     assert_eq!(h.app.focus, None);
+    assert!(h.app.zoom.expect("cover zoom") > 1.0, "whole rack -> cover");
+    h.wait(30);
+    h.double_click(cover_point(Pos2::new(450.0, 33.0)));
     assert_eq!(h.app.zoom, Some(1.0), "cover -> whole rack");
+}
+
+#[test]
+fn double_tap_on_transport_buttons_activates_without_zooming() {
+    // Elton 24/12: double-tap (or more) on play/stop/ff/rw only
+    // activates the button; the zoom toggle is the bar outside them.
+    let mut h = Harness::new();
+    h.app.pan_zoom = true;
+    h.wait(2);
+    assert_eq!(h.app.zoom, Some(1.0));
+    h.double_click(Harness::center("transport.play"));
+    assert!(h.app.panel.transport.playing, "play activated");
+    assert_eq!(h.app.zoom, Some(1.0), "no zoom on play");
+    h.wait(30);
+    h.double_click(Harness::center("transport.stop"));
+    assert!(!h.app.panel.transport.playing, "stop activated");
+    assert_eq!(h.app.zoom, Some(1.0), "no zoom on stop");
+    h.wait(30);
+    h.double_click(Harness::center("transport.ff"));
+    assert_eq!(h.app.zoom, Some(1.0), "no zoom on ff");
+    h.wait(30);
+    h.double_click(Harness::center("transport.rewind"));
+    assert_eq!(h.app.zoom, Some(1.0), "no zoom on rewind");
+    assert_eq!(h.app.focus, None);
 }
 
 #[test]
@@ -834,7 +876,12 @@ fn cover_reframes_when_the_phone_area_settles_and_on_theme_switch() {
     h.app.pan_zoom = true;
     h.size = Vec2::new(640.0, 640.0);
     h.wait(2);
+    // opens fit; the user chooses cover with a background double-tap,
+    // and that chosen cover is what must reframe (Elton 21/12 + 24/12)
+    assert_eq!(h.app.zoom, Some(1.0), "opens whole and centered");
+    h.double_click(fit_point(Pos2::new(450.0, 33.0), h.size));
     let square_cover = h.app.zoom.expect("cover zoom set");
+    assert!(square_cover > 1.0);
     h.size = Vec2::new(360.0, 780.0);
     h.wait(2);
     let portrait_cover = h.app.zoom.expect("cover zoom set");
@@ -865,7 +912,7 @@ fn a_finger_slow_double_tap_still_opens_the_focus() {
     let mut h = Harness::new();
     h.app.pan_zoom = true;
     h.wait(2);
-    let p = cover_point(Harness::focus_background_point(3));
+    let p = fit_point(Harness::focus_background_point(3), Vec2::new(640.0, 792.0));
     h.move_to(p);
     h.down(Modifiers::NONE);
     h.up();

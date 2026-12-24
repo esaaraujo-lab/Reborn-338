@@ -285,14 +285,15 @@ ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
 APK nativo, sem WebView: motor Rust no celular (NativeActivity,
 áudio AAudio, MIDI AMidi USB/Bluetooth), mesmo painel do standalone,
 tela cheia imersiva com cutout nas duas orientações. O rack abre
-preenchendo a tela toda (vertical ou horizontal) sem deformar: mesma
-escala nos dois eixos, só o excedente é cortado e alcançado arrastando
-a placa ou com dois dedos; pinça abre até o rack inteiro ou aproxima
-mais, dois toques no fundo (fora dos módulos) alternam tela cheia/rack
-inteiro, e girar o celular reenquadra. Alternar Classic/Modern no
-menu também reenquadra a tela cheia para a altura da nova skin (sem
-centralizar o rack inteiro sobre a mesa vazia), e os toques no menu
-não contam como dois toques no fundo. Ao soltar a pinça, a imagem
+inteiro e centralizado, com todas as máquinas visíveis, sem deformar:
+mesma escala nos dois eixos. Pinça aproxima mais, arrastar a placa ou
+dois dedos move o corte, dois toques no fundo (fora dos módulos) ou na
+barra de transporte fora dos botões alternam tela cheia/rack inteiro;
+dois toques ou mais sobre play, stop, rewind ou fast forward só
+ativam o botão, sem zoom. Girar o celular mantém o tipo de
+enquadramento (tela cheia reenquadra, rack inteiro continua inteiro).
+Alternar Classic/Modern no menu reenquadra a tela cheia para a altura
+da nova skin, e os toques no menu não contam como dois toques no fundo. Ao soltar a pinça, a imagem
 refina sozinha até a qualidade cheia do zoom (uma parte por vez, sem
 travar nem estourar a memória). Dois toques na placa de um módulo
 (espaços entre os controles, título, faixa do kit ou coluna MIX —

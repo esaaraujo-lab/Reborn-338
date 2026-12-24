@@ -1282,6 +1282,28 @@ impl App {
         ((size - avail.size() / scale) / 2.0).max(Vec2::ZERO)
     }
 
+    /// The zoom a touch view starts (or re-derives) at: the rack opens
+    /// whole and centered (fit, Elton 24/12 -- opening cropped in cover
+    /// hid the machines' edges), a cover framing the user chose is
+    /// re-derived as cover after rotation/theme/aspect changes, and a
+    /// focused instrument still opens covering the landscape screen.
+    fn initial_zoom(focus: bool, cover_mode: bool, cover: f32) -> f32 {
+        if focus || cover_mode { cover } else { 1.0 }
+    }
+
+    /// Whether panel point `q` is on a transport button (play, stop,
+    /// rewind, fast forward): a double-tap there only activates the
+    /// button, however many taps -- it never toggles the zoom (Elton
+    /// 24/12). The rest of the transport bar is background and does.
+    fn on_transport_button(layout: &Layout, q: Pos2) -> bool {
+        layout.controls.iter().any(|c| {
+            matches!(
+                c.id.as_str(),
+                "transport.play" | "transport.stop" | "transport.rewind" | "transport.ff"
+            ) && c.contains(q)
+        })
+    }
+
     /// This frame's double-tap, from the raw pointer events: two short,
     /// nearly still primary taps within `DOUBLE_TAP_S` and
     /// `DOUBLE_TAP_DIST` points. A drag (pan), a long press or a pinch
@@ -1374,14 +1396,14 @@ impl App {
         Some(r)
     }
 
-    /// The touch view (Android): opens covering the whole screen in
-    /// portrait and landscape alike (Elton's test 15/12: framing the
-    /// whole square rack left empty desk above/below in portrait and
-    /// on the sides in landscape). Pinch out to the whole rack, pinch
-    /// in further, drag the plate or two fingers to pan the crop,
-    /// double-tap the background toggles cover <-> whole rack.
-    /// Rotating the phone re-frames to cover. `focus` keeps its own
-    /// pan/zoom and never toggles on double-tap (that leaves focus).
+    /// The touch view (Android): opens with the whole rack centered
+    /// (fit, Elton 24/12: opening in cover cropped the machines).
+    /// Pinch in further, drag the plate or two fingers to pan the
+    /// crop, double-tap the background toggles cover <-> whole rack.
+    /// Rotating the phone keeps the framing kind (cover re-derives,
+    /// fit stays fit). `focus` keeps its own pan/zoom, opens covering
+    /// the landscape screen and never toggles on double-tap (that
+    /// leaves focus).
     /// After KazMace/afterbirth-km41's touch controls (GPL-3.0).
     fn pan_zoom_view(
         &mut self,
@@ -1429,10 +1451,12 @@ impl App {
         }
         *last_avail = Some(avail.size());
         if zoom.is_none() {
-            // open covering the screen, crop centered on the panel
-            *zoom = Some(cover);
-            *cover_mode = true;
-            *pan = Self::centered_pan(avail, size, fit.scale * cover);
+            // open whole and centered; only a chosen cover (or focus)
+            // re-derives cover, crop centered on the panel
+            let z = Self::initial_zoom(focus, *cover_mode, cover);
+            *zoom = Some(z);
+            *cover_mode = z > 1.0;
+            *pan = Self::centered_pan(avail, size, fit.scale * z);
         }
         let bg = ui.interact(
             avail,
@@ -2616,7 +2640,7 @@ mod frame_stats_tests {
 
 #[cfg(test)]
 mod cover_tests {
-    use super::{App, Pos2, Rect, Vec2, View};
+    use super::{App, Pos2, Rect, Skin, Vec2, View};
 
     #[test]
     fn cover_fills_portrait_and_landscape_without_deforming() {
@@ -2642,6 +2666,31 @@ mod cover_tests {
             let max = (size - avail.size() / scale).max(Vec2::ZERO);
             assert!(pan.x >= 0.0 && pan.x <= max.x && pan.y >= 0.0 && pan.y <= max.y);
         }
+    }
+
+    #[test]
+    fn rack_opens_whole_centered_and_transport_buttons_never_zoom() {
+        // Elton 24/12: opening cropped in cover hid the machines; the
+        // rack opens fit (whole, centered), a chosen cover re-derives
+        // as cover, and focus still opens covering the screen.
+        assert_eq!(App::initial_zoom(false, false, 2.5), 1.0);
+        assert_eq!(App::initial_zoom(false, true, 2.5), 2.5);
+        assert_eq!(App::initial_zoom(true, false, 2.5), 2.5);
+        // a double-tap on play/stop/rewind/ff only activates the
+        // button; the rest of the transport bar is background (zoom)
+        let skin = crate::skin::svg::modern();
+        let layout = skin.layout();
+        for id in [
+            "transport.play",
+            "transport.stop",
+            "transport.rewind",
+            "transport.ff",
+        ] {
+            let c = layout.controls.iter().find(|c| c.id == id).unwrap();
+            let center = Pos2::new(c.x + c.w / 2.0, c.y + c.h / 2.0);
+            assert!(App::on_transport_button(layout, center), "{id}");
+        }
+        assert!(!App::on_transport_button(layout, Pos2::new(450.0, 33.0)));
     }
 }
 
@@ -3307,15 +3356,19 @@ impl App {
         // anywhere on a module's band -- plate, knob, step, lane pad --
         // is not background: the control operates (a knob resets, a step
         // cycles, a lane LOADs) or the plate opens the focus; only the
-        // desk and the header toggle the zoom
+        // desk and the header toggle the zoom. The transport buttons
+        // are not background either (Elton 24/12): a double-tap on
+        // play/stop/rewind/ff only activates the button, while the
+        // rest of the transport bar toggles the zoom and back.
         let double_on_module = self.double_tap.is_some_and(|p| {
             self.last_rack_view.is_some_and(|v| {
                 let q = v.to_panel(p);
                 q.x >= 0.0
                     && q.x <= layout.size.x
-                    && layout
+                    && (layout
                         .row_at(Pos2::new(q.x.clamp(16.0, 525.0), q.y))
                         .is_some()
+                        || Self::on_transport_button(layout, q))
             })
         });
         let zoom_consumed =

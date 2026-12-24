@@ -1,6 +1,6 @@
 {
- "versionCode": 39,
- "versionName": "2.0.34",
+ "versionCode": 40,
+ "versionName": "2.0.35",
  "apk": "https://github.com/esaaraujo-lab/Reborn-338/releases/download/apk-latest/reborn-338-native.apk",
- "notes": "Kits novos aparecem na lista sem atualizar o app: indice busca raw primeiro e renova a cada 15 min (Subterraneo, PETDuo, Club Loop). / New kits appear in the list without updating the app: index fetches raw first and refreshes every 15 min."
+ "notes": "Abre com as maquinas centralizadas (rack inteiro); duplo toque na barra de transporte fora dos botoes alterna zoom, sobre play/stop/ff/rw so ativa o botao. / Opens with the whole rack centered; double-tap on the transport bar outside the buttons toggles zoom, on play/stop/ff/rw it only activates the button."
 }
