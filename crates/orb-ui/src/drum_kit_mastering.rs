@@ -131,7 +131,11 @@ mod native {
                                 let _ = std::fs::rename(&tmp, &cache);
                             }
                             publish(kits);
-                            break;
+                            // kit novo publicado aparece com o app
+                            // aberto, sem restart nem update (E-KIT-12):
+                            // refaz a busca a cada 15 min
+                            std::thread::sleep(Duration::from_secs(900));
+                            wait = Duration::from_secs(60);
                         }
                         Err(e) => {
                             publish_error(e);
@@ -230,7 +234,10 @@ mod web {
                     Ok((text, kits)) => {
                         storage_set(INDEX_KEY, &text);
                         publish(kits);
-                        break;
+                        // kit novo aparece com a pagina aberta
+                        // (E-KIT-12): refaz a busca a cada 15 min
+                        sleep_ms(900_000).await;
+                        wait_ms = 60_000;
                     }
                     Err(e) => {
                         publish_error(e);

@@ -544,10 +544,20 @@ mod tests {
 
     #[test]
     fn embedded_index_is_the_offline_fallback() {
-        // sem cache e sem rede o tratado toca do embutido: os 763 kits
+        // sem cache e sem rede o tratado toca do embutido: os 814 kits
         // publicados, com as duas máquinas quando o índice as tem
         let kits = parse_embedded(EMBEDDED_INDEX);
-        assert_eq!(kits.len(), 763);
+        assert_eq!(kits.len(), 814);
+        // kits criados em 23/12 listam já do embutido, sem rede
+        for name in [
+            "especial subterraneo drive 808",
+            "especial subterraneo drive 909",
+            "especial petduo drive 808",
+            "especial club loop 175 909",
+        ] {
+            let kit = kits.get(name).unwrap_or_else(|| panic!("{name} embutido"));
+            assert_eq!(kit.listed, Some(true), "{name} listado");
+        }
         let anomaly = kits.get("anomaly 2.0").expect("Anomaly 2.0 embutido");
         assert!(!anomaly.slots[0].is_empty());
         assert!(!anomaly.slots[1].is_empty());
@@ -633,5 +643,47 @@ mod tests {
         assert_eq!(listed("Storm Sound"), Some(true));
         // sufixo ambíguo não chuta
         assert!(!has("Ambiguo"));
+    }
+
+    /// Gate E-KIT-12 (Elton, 23/12/2026, "Subterrâneo não está no
+    /// APK"): um kit novo publicado no índice aparece na lista sem
+    /// atualizar o app — publicar um índice novo no mesmo processo
+    /// troca o catálogo listado e sobe a geração que invalida o
+    /// cache da lista. A outra metade do gate é a ordem de download
+    /// (branch raw primeiro, sem o cache de 12h do jsDelivr), coberta
+    /// em `collection::tests::download_urls_put_jsdelivr_first_and_raw_as_fallback`.
+    #[test]
+    fn e_kit_12_new_listed_kit_appears_without_app_update() {
+        let _guard = PUBLISH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let before = r#"{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[
+            {"name":"Especial Kit Antigo 808","listed":true,
+             "slots":{"808":{"BD":[0,0,0]}}}
+        ]}"#;
+        publish_for_test(before).unwrap();
+        let generation_before = generation();
+        assert!(
+            !listed_kits()
+                .iter()
+                .any(|(n, _)| n == "Especial Kit Novo 808"),
+            "kit novo ainda não existe no índice antigo"
+        );
+        // o índice publicado ganha o kit novo; o app aberto o recebe
+        // pelo download em segundo plano, sem restart nem update
+        let after = r#"{"format":"reborn-drum-kit-mastering-index","version":2,"kits":[
+            {"name":"Especial Kit Antigo 808","listed":true,
+             "slots":{"808":{"BD":[0,0,0]}}},
+            {"name":"Especial Kit Novo 808","listed":true,"style":"Hard Techno",
+             "slots":{"808":{"BD":[0,0,0]}}},
+            {"name":"Especial Kit Novo 909","listed":true,"style":"Hard Techno",
+             "slots":{"909":{"bd1":[0,0,0]}}}
+        ]}"#;
+        publish_for_test(after).unwrap();
+        assert!(
+            generation() > generation_before,
+            "geração sobe: o cache da lista invalida"
+        );
+        let names: Vec<String> = listed_kits().into_iter().map(|(n, _)| n).collect();
+        assert!(names.contains(&"Especial Kit Novo 808".to_string()));
+        assert!(names.contains(&"Especial Kit Novo 909".to_string()));
     }
 }
