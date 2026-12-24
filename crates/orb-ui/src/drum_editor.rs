@@ -995,11 +995,10 @@ fn window_ui(ui: &mut Ui, e: &mut DrumEditor, s: &Shown, acts: &mut Vec<DrumAct>
     // ---- the top row ----
     ui.horizontal(|ui| {
         frame::compact(ui);
-        if s.rand.is_some() {
-            // the panel beside the grid: the header tightens so the window stays contained
-            ui.spacing_mut().item_spacing.x = 2.0;
-            ui.spacing_mut().button_padding.x = 3.0;
-        }
+        // the dice at the row's end: the header tightens so the window stays contained in
+        // the smallest main window, panel open or not
+        ui.spacing_mut().item_spacing.x = 2.0;
+        ui.spacing_mut().button_padding.x = 3.0;
         if let Some(b) = frame::bank_buttons(ui, s.pattern, &mut e.hits.buttons) {
             acts.push(DrumAct::Select(b * 8 + s.pattern % 8));
         }
