@@ -1,0 +1,1374 @@
+[
+ {
+  "name": "Black Tie - Acid Device",
+  "substyle": "acid hard",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-acid-device.md"
+ },
+ {
+  "name": "Black Tie - Acid Eruption",
+  "substyle": "acid hard",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-acid-eruption.md"
+ },
+ {
+  "name": "Black Tie - Acid Sword",
+  "substyle": "acid hard",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-acid-sword.md"
+ },
+ {
+  "name": "Black Tie - Acid War",
+  "substyle": "acid hard",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-acid-war.md"
+ },
+ {
+  "name": "Black Tie - Atomic Cannon",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-atomic-cannon.md"
+ },
+ {
+  "name": "Black Tie - Atomic Earthquake",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-atomic-earthquake.md"
+ },
+ {
+  "name": "Black Tie - Atomic Riot",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-atomic-riot.md"
+ },
+ {
+  "name": "Black Tie - Atomic Signal",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-atomic-signal.md"
+ },
+ {
+  "name": "Black Tie - Atomic Sword",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-atomic-sword.md"
+ },
+ {
+  "name": "Black Tie - Atomic Synth",
+  "substyle": "industrial",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-atomic-synth.md"
+ },
+ {
+  "name": "Black Tie - Atomic War",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-atomic-war.md"
+ },
+ {
+  "name": "Black Tie - Bass Comet",
+  "substyle": "neo-rave",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-bass-comet.md"
+ },
+ {
+  "name": "Black Tie - Bass Crush",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-bass-crush.md"
+ },
+ {
+  "name": "Black Tie - Bass Rocket",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-bass-rocket.md"
+ },
+ {
+  "name": "Black Tie - Bass Synth",
+  "substyle": "hard techno moderno",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-bass-synth.md"
+ },
+ {
+  "name": "Black Tie - Bass Volcano",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-bass-volcano.md"
+ },
+ {
+  "name": "Black Tie - Black Earthquake",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-black-earthquake.md"
+ },
+ {
+  "name": "Black Tie - Black Missile",
+  "substyle": "hard techno moderno",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-black-missile.md"
+ },
+ {
+  "name": "Black Tie - Black System",
+  "substyle": "hard techno moderno",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-black-system.md"
+ },
+ {
+  "name": "Black Tie - Black Wire",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-black-wire.md"
+ },
+ {
+  "name": "Black Tie - Blood Bomb",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-blood-bomb.md"
+ },
+ {
+  "name": "Black Tie - Blood Chain",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-blood-chain.md"
+ },
+ {
+  "name": "Black Tie - Blood Fire",
+  "substyle": "industrial",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-blood-fire.md"
+ },
+ {
+  "name": "Black Tie - Blood Sound",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-blood-sound.md"
+ },
+ {
+  "name": "Black Tie - Blood Tornado",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-blood-tornado.md"
+ },
+ {
+  "name": "Black Tie - Blood War",
+  "substyle": "hard techno moderno",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-blood-war.md"
+ },
+ {
+  "name": "Black Tie - Brutal Circuit",
+  "substyle": "schranz",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-brutal-circuit.md"
+ },
+ {
+  "name": "Black Tie - Brutal Comet",
+  "substyle": "neo-rave",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-brutal-comet.md"
+ },
+ {
+  "name": "Black Tie - Brutal Explosion",
+  "substyle": "schranz",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-brutal-explosion.md"
+ },
+ {
+  "name": "Black Tie - Brutal Power",
+  "substyle": "schranz",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-brutal-power.md"
+ },
+ {
+  "name": "Black Tie - Chaos Axe",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-chaos-axe.md"
+ },
+ {
+  "name": "Black Tie - Chaos Bomb",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-chaos-bomb.md"
+ },
+ {
+  "name": "Black Tie - Chaos Comet",
+  "substyle": "neo-rave",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-chaos-comet.md"
+ },
+ {
+  "name": "Black Tie - Chaos Module",
+  "substyle": "industrial",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-chaos-module.md"
+ },
+ {
+  "name": "Black Tie - Chaos Synth",
+  "substyle": "industrial",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-chaos-synth.md"
+ },
+ {
+  "name": "Black Tie - Chrome Core",
+  "substyle": "industrial",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-chrome-core.md"
+ },
+ {
+  "name": "Black Tie - Chrome Drive",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-chrome-drive.md"
+ },
+ {
+  "name": "Black Tie - Chrome Module",
+  "substyle": "industrial",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-chrome-module.md"
+ },
+ {
+  "name": "Black Tie - Chrome War",
+  "substyle": "industrial",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-chrome-war.md"
+ },
+ {
+  "name": "Black Tie - Cyber Cannon",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-cyber-cannon.md"
+ },
+ {
+  "name": "Black Tie - Dark Comet",
+  "substyle": "neo-rave",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-dark-comet.md"
+ },
+ {
+  "name": "Black Tie - Deep Cannon",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-cannon.md"
+ },
+ {
+  "name": "Black Tie - Deep Chain",
+  "substyle": "industrial",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-chain.md"
+ },
+ {
+  "name": "Black Tie - Deep Core",
+  "substyle": "hard techno moderno",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-core.md"
+ },
+ {
+  "name": "Black Tie - Deep Crush",
+  "substyle": "hard techno moderno",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-crush.md"
+ },
+ {
+  "name": "Black Tie - Deep System",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-system.md"
+ },
+ {
+  "name": "Black Tie - Deep Volcano",
+  "substyle": "industrial",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-volcano.md"
+ },
+ {
+  "name": "Black Tie - Deep War",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-deep-war.md"
+ },
+ {
+  "name": "Black Tie - Diamond Comet",
+  "substyle": "neo-rave",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-diamond-comet.md"
+ },
+ {
+  "name": "Black Tie - Diamond Power",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-diamond-power.md"
+ },
+ {
+  "name": "Black Tie - Diamond System",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-diamond-system.md"
+ },
+ {
+  "name": "Black Tie - Doom Cannon",
+  "substyle": "industrial",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-doom-cannon.md"
+ },
+ {
+  "name": "Black Tie - Doom Engine",
+  "substyle": "industrial",
+  "camelot": "12A",
+  "slots": 45,
+  "file": "kits/black-tie-doom-engine.md"
+ },
+ {
+  "name": "Black Tie - Drive Bomb",
+  "substyle": "hard techno moderno",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-drive-bomb.md"
+ },
+ {
+  "name": "Black Tie - Drive Core",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-drive-core.md"
+ },
+ {
+  "name": "Black Tie - Drive Module",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-drive-module.md"
+ },
+ {
+  "name": "Black Tie - Drive Noise",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-drive-noise.md"
+ },
+ {
+  "name": "Black Tie - Electric Machine",
+  "substyle": "industrial",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-electric-machine.md"
+ },
+ {
+  "name": "Black Tie - Extreme Blade",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-extreme-blade.md"
+ },
+ {
+  "name": "Black Tie - Extreme Circuit",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-extreme-circuit.md"
+ },
+ {
+  "name": "Black Tie - Extreme Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-extreme-explosion.md"
+ },
+ {
+  "name": "Black Tie - Final Comet",
+  "substyle": "neo-rave",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-final-comet.md"
+ },
+ {
+  "name": "Black Tie - Final War",
+  "substyle": "industrial",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-final-war.md"
+ },
+ {
+  "name": "Black Tie - Fire Machine",
+  "substyle": "industrial",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-fire-machine.md"
+ },
+ {
+  "name": "Black Tie - Fire Rave",
+  "substyle": "neo-rave",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-fire-rave.md"
+ },
+ {
+  "name": "Black Tie - Fire Sound",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-fire-sound.md"
+ },
+ {
+  "name": "Black Tie - Force Comet",
+  "substyle": "neo-rave",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-force-comet.md"
+ },
+ {
+  "name": "Black Tie - Force Noise",
+  "substyle": "industrial",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-force-noise.md"
+ },
+ {
+  "name": "Black Tie - Force Tank",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-force-tank.md"
+ },
+ {
+  "name": "Black Tie - Force Tornado",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-force-tornado.md"
+ },
+ {
+  "name": "Black Tie - Fury Engine",
+  "substyle": "industrial",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-fury-engine.md"
+ },
+ {
+  "name": "Black Tie - Fury Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-fury-explosion.md"
+ },
+ {
+  "name": "Black Tie - Ghost Blast",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-ghost-blast.md"
+ },
+ {
+  "name": "Black Tie - Ghost Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-ghost-explosion.md"
+ },
+ {
+  "name": "Black Tie - Ghost Kick",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-ghost-kick.md"
+ },
+ {
+  "name": "Black Tie - Hard Collision",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-hard-collision.md"
+ },
+ {
+  "name": "Black Tie - Hard Device",
+  "substyle": "hard techno moderno",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-hard-device.md"
+ },
+ {
+  "name": "Black Tie - Hard Fire",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-hard-fire.md"
+ },
+ {
+  "name": "Black Tie - Hard Pulse",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-hard-pulse.md"
+ },
+ {
+  "name": "Black Tie - Hard Sound",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-hard-sound.md"
+ },
+ {
+  "name": "Black Tie - Hard Synth",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-hard-synth.md"
+ },
+ {
+  "name": "Black Tie - Havoc Collision",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-havoc-collision.md"
+ },
+ {
+  "name": "Black Tie - Havoc Explosion",
+  "substyle": "industrial",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-havoc-explosion.md"
+ },
+ {
+  "name": "Black Tie - Havoc Riot",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-havoc-riot.md"
+ },
+ {
+  "name": "Black Tie - Havoc Tornado",
+  "substyle": "hard techno moderno",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-havoc-tornado.md"
+ },
+ {
+  "name": "Black Tie - Havoc Unit",
+  "substyle": "industrial",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-havoc-unit.md"
+ },
+ {
+  "name": "Black Tie - Heavy Drum",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-heavy-drum.md"
+ },
+ {
+  "name": "Black Tie - Heavy Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-heavy-explosion.md"
+ },
+ {
+  "name": "Black Tie - Heavy Power",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-heavy-power.md"
+ },
+ {
+  "name": "Black Tie - Heavy Tornado",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-heavy-tornado.md"
+ },
+ {
+  "name": "Black Tie - Hyper Tornado",
+  "substyle": "industrial",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-hyper-tornado.md"
+ },
+ {
+  "name": "Black Tie - Hyper Volcano",
+  "substyle": "hard techno moderno",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-hyper-volcano.md"
+ },
+ {
+  "name": "Black Tie - Impact Engine",
+  "substyle": "industrial",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-impact-engine.md"
+ },
+ {
+  "name": "Black Tie - Impact Machine",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-impact-machine.md"
+ },
+ {
+  "name": "Black Tie - Impact Signal",
+  "substyle": "industrial",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-impact-signal.md"
+ },
+ {
+  "name": "Black Tie - Iron Earthquake",
+  "substyle": "industrial",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-iron-earthquake.md"
+ },
+ {
+  "name": "Black Tie - Iron Machine",
+  "substyle": "industrial",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-iron-machine.md"
+ },
+ {
+  "name": "Black Tie - Iron Pulse",
+  "substyle": "industrial",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-iron-pulse.md"
+ },
+ {
+  "name": "Black Tie - Lethal Device",
+  "substyle": "industrial",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-lethal-device.md"
+ },
+ {
+  "name": "Black Tie - Lethal Drum",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-lethal-drum.md"
+ },
+ {
+  "name": "Black Tie - Lethal Meteor",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-lethal-meteor.md"
+ },
+ {
+  "name": "Black Tie - Lethal Module",
+  "substyle": "hard techno moderno",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-lethal-module.md"
+ },
+ {
+  "name": "Black Tie - Lethal Synth",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-lethal-synth.md"
+ },
+ {
+  "name": "Black Tie - Lethal System",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-lethal-system.md"
+ },
+ {
+  "name": "Black Tie - Max Core",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-max-core.md"
+ },
+ {
+  "name": "Black Tie - Max Earthquake",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-max-earthquake.md"
+ },
+ {
+  "name": "Black Tie - Max Force",
+  "substyle": "industrial",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-max-force.md"
+ },
+ {
+  "name": "Black Tie - Max Hurricane",
+  "substyle": "hard techno moderno",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-max-hurricane.md"
+ },
+ {
+  "name": "Black Tie - Max Noise",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-max-noise.md"
+ },
+ {
+  "name": "Black Tie - Mega Collision",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-mega-collision.md"
+ },
+ {
+  "name": "Black Tie - Mega Pulse",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-mega-pulse.md"
+ },
+ {
+  "name": "Black Tie - Mega Synth",
+  "substyle": "hard techno moderno",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-mega-synth.md"
+ },
+ {
+  "name": "Black Tie - Mega Wave",
+  "substyle": "hard techno moderno",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-mega-wave.md"
+ },
+ {
+  "name": "Black Tie - Mega Wire",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-mega-wire.md"
+ },
+ {
+  "name": "Black Tie - Midnight Bomb",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-midnight-bomb.md"
+ },
+ {
+  "name": "Black Tie - Midnight Cannon",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-midnight-cannon.md"
+ },
+ {
+  "name": "Black Tie - Midnight Engine",
+  "substyle": "industrial",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-midnight-engine.md"
+ },
+ {
+  "name": "Black Tie - Neon Circuit",
+  "substyle": "neo-rave",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-neon-circuit.md"
+ },
+ {
+  "name": "Black Tie - Neon Device",
+  "substyle": "neo-rave",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-neon-device.md"
+ },
+ {
+  "name": "Black Tie - Neon Earthquake",
+  "substyle": "neo-rave",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-neon-earthquake.md"
+ },
+ {
+  "name": "Black Tie - Neon Eruption",
+  "substyle": "neo-rave",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-neon-eruption.md"
+ },
+ {
+  "name": "Black Tie - Neon Explosion",
+  "substyle": "neo-rave",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-neon-explosion.md"
+ },
+ {
+  "name": "Black Tie - Nitro Crush",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-nitro-crush.md"
+ },
+ {
+  "name": "Black Tie - Nitro Device",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-nitro-device.md"
+ },
+ {
+  "name": "Black Tie - Nitro Kick",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-nitro-kick.md"
+ },
+ {
+  "name": "Black Tie - Nitro Power",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-nitro-power.md"
+ },
+ {
+  "name": "Black Tie - Nitro Pulse",
+  "substyle": "industrial",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-nitro-pulse.md"
+ },
+ {
+  "name": "Black Tie - Nitro Wire",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-nitro-wire.md"
+ },
+ {
+  "name": "Black Tie - Nuclear Beat",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-nuclear-beat.md"
+ },
+ {
+  "name": "Black Tie - Nuclear System",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-nuclear-system.md"
+ },
+ {
+  "name": "Black Tie - Omega Chain",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-omega-chain.md"
+ },
+ {
+  "name": "Black Tie - Omega Earthquake",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-omega-earthquake.md"
+ },
+ {
+  "name": "Black Tie - Omega Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-omega-explosion.md"
+ },
+ {
+  "name": "Black Tie - Omega Power",
+  "substyle": "industrial",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-omega-power.md"
+ },
+ {
+  "name": "Black Tie - Omega Riot",
+  "substyle": "hard techno moderno",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-omega-riot.md"
+ },
+ {
+  "name": "Black Tie - Phantom Fire",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-phantom-fire.md"
+ },
+ {
+  "name": "Black Tie - Phantom Module",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-phantom-module.md"
+ },
+ {
+  "name": "Black Tie - Phantom System",
+  "substyle": "industrial",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-phantom-system.md"
+ },
+ {
+  "name": "Black Tie - Phantom Volcano",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-phantom-volcano.md"
+ },
+ {
+  "name": "Black Tie - Plasma Comet",
+  "substyle": "neo-rave",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-plasma-comet.md"
+ },
+ {
+  "name": "Black Tie - Plasma Energy",
+  "substyle": "hard techno moderno",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-plasma-energy.md"
+ },
+ {
+  "name": "Black Tie - Plasma Force",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-plasma-force.md"
+ },
+ {
+  "name": "Black Tie - Plasma Hammer",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-plasma-hammer.md"
+ },
+ {
+  "name": "Black Tie - Pressure Drive",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-pressure-drive.md"
+ },
+ {
+  "name": "Black Tie - Pressure Force",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-pressure-force.md"
+ },
+ {
+  "name": "Black Tie - Psycho Force",
+  "substyle": "industrial",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-psycho-force.md"
+ },
+ {
+  "name": "Black Tie - Psycho Missile",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-psycho-missile.md"
+ },
+ {
+  "name": "Black Tie - Psycho Noise",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-psycho-noise.md"
+ },
+ {
+  "name": "Black Tie - Pulse Crush",
+  "substyle": "hard techno moderno",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-pulse-crush.md"
+ },
+ {
+  "name": "Black Tie - Pulse Meteor",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-pulse-meteor.md"
+ },
+ {
+  "name": "Black Tie - Pulse Signal",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-pulse-signal.md"
+ },
+ {
+  "name": "Black Tie - Rage Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-rage-explosion.md"
+ },
+ {
+  "name": "Black Tie - Rage Machine",
+  "substyle": "industrial",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-rage-machine.md"
+ },
+ {
+  "name": "Black Tie - Rage Power",
+  "substyle": "hard techno moderno",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-rage-power.md"
+ },
+ {
+  "name": "Black Tie - Rave Chain",
+  "substyle": "neo-rave",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-rave-chain.md"
+ },
+ {
+  "name": "Black Tie - Rave Circuit",
+  "substyle": "neo-rave",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-rave-circuit.md"
+ },
+ {
+  "name": "Black Tie - Rave Energy",
+  "substyle": "neo-rave",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-rave-energy.md"
+ },
+ {
+  "name": "Black Tie - Raw Crush",
+  "substyle": "industrial",
+  "camelot": "2A",
+  "slots": 45,
+  "file": "kits/black-tie-raw-crush.md"
+ },
+ {
+  "name": "Black Tie - Raw Eruption",
+  "substyle": "industrial",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-raw-eruption.md"
+ },
+ {
+  "name": "Black Tie - Raw Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-raw-explosion.md"
+ },
+ {
+  "name": "Black Tie - Raw Hammer",
+  "substyle": "industrial",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-raw-hammer.md"
+ },
+ {
+  "name": "Black Tie - Savage Chain",
+  "substyle": "schranz",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-savage-chain.md"
+ },
+ {
+  "name": "Black Tie - Savage Energy",
+  "substyle": "schranz",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-savage-energy.md"
+ },
+ {
+  "name": "Black Tie - Savage Hurricane",
+  "substyle": "schranz",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-savage-hurricane.md"
+ },
+ {
+  "name": "Black Tie - Savage Machine",
+  "substyle": "industrial",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-savage-machine.md"
+ },
+ {
+  "name": "Black Tie - Savage Volcano",
+  "substyle": "schranz",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-savage-volcano.md"
+ },
+ {
+  "name": "Black Tie - Shadow Fire",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-shadow-fire.md"
+ },
+ {
+  "name": "Black Tie - Shadow Storm",
+  "substyle": "industrial",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-shadow-storm.md"
+ },
+ {
+  "name": "Black Tie - Storm Rocket",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-storm-rocket.md"
+ },
+ {
+  "name": "Black Tie - Storm Sound",
+  "substyle": "hard techno moderno",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-storm-sound.md"
+ },
+ {
+  "name": "Black Tie - Thunder Circuit",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-thunder-circuit.md"
+ },
+ {
+  "name": "Black Tie - Thunder Riot",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-thunder-riot.md"
+ },
+ {
+  "name": "Black Tie - Titan Storm",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-titan-storm.md"
+ },
+ {
+  "name": "Black Tie - Total Energy",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-total-energy.md"
+ },
+ {
+  "name": "Black Tie - Total Hammer",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-total-hammer.md"
+ },
+ {
+  "name": "Black Tie - Total Noise",
+  "substyle": "hard techno moderno",
+  "camelot": "4A",
+  "slots": 45,
+  "file": "kits/black-tie-total-noise.md"
+ },
+ {
+  "name": "Black Tie - Toxic Core",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-toxic-core.md"
+ },
+ {
+  "name": "Black Tie - Toxic Crush",
+  "substyle": "hard techno moderno",
+  "camelot": "7A",
+  "slots": 45,
+  "file": "kits/black-tie-toxic-crush.md"
+ },
+ {
+  "name": "Black Tie - Turbo Hammer",
+  "substyle": "industrial",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-turbo-hammer.md"
+ },
+ {
+  "name": "Black Tie - Turbo Hurricane",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-turbo-hurricane.md"
+ },
+ {
+  "name": "Black Tie - Turbo Machine",
+  "substyle": "industrial",
+  "camelot": "3A",
+  "slots": 45,
+  "file": "kits/black-tie-turbo-machine.md"
+ },
+ {
+  "name": "Black Tie - Turbo Storm",
+  "substyle": "industrial",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-turbo-storm.md"
+ },
+ {
+  "name": "Black Tie - Turbo Sword",
+  "substyle": "hard techno moderno",
+  "camelot": "11A",
+  "slots": 45,
+  "file": "kits/black-tie-turbo-sword.md"
+ },
+ {
+  "name": "Black Tie - Ultra Machine",
+  "substyle": "industrial",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-ultra-machine.md"
+ },
+ {
+  "name": "Black Tie - Ultra Module",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-ultra-module.md"
+ },
+ {
+  "name": "Black Tie - Ultra Noise",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-ultra-noise.md"
+ },
+ {
+  "name": "Black Tie - Ultra Wave",
+  "substyle": "industrial",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-ultra-wave.md"
+ },
+ {
+  "name": "Black Tie - Voltage Avalanche",
+  "substyle": "industrial",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-voltage-avalanche.md"
+ },
+ {
+  "name": "Black Tie - Voltage Crush",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-voltage-crush.md"
+ },
+ {
+  "name": "Black Tie - Voltage Explosion",
+  "substyle": "hard techno moderno",
+  "camelot": "10A",
+  "slots": 45,
+  "file": "kits/black-tie-voltage-explosion.md"
+ },
+ {
+  "name": "Black Tie - Wrath Cannon",
+  "substyle": "hard techno moderno",
+  "camelot": "9A",
+  "slots": 45,
+  "file": "kits/black-tie-wrath-cannon.md"
+ },
+ {
+  "name": "Black Tie - Wrath Earthquake",
+  "substyle": "hard techno moderno",
+  "camelot": "8A",
+  "slots": 45,
+  "file": "kits/black-tie-wrath-earthquake.md"
+ },
+ {
+  "name": "Black Tie - Wrath Eruption",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-wrath-eruption.md"
+ },
+ {
+  "name": "Black Tie - Zero Bomb",
+  "substyle": "hard techno moderno",
+  "camelot": "6A",
+  "slots": 45,
+  "file": "kits/black-tie-zero-bomb.md"
+ },
+ {
+  "name": "Black Tie - Zero Signal",
+  "substyle": "hard techno moderno",
+  "camelot": "5A",
+  "slots": 45,
+  "file": "kits/black-tie-zero-signal.md"
+ },
+ {
+  "name": "Black Tie - Zero Volcano",
+  "substyle": "hard techno moderno",
+  "camelot": "1A",
+  "slots": 45,
+  "file": "kits/black-tie-zero-volcano.md"
+ }
+]
