@@ -1122,3 +1122,85 @@ fn the_909_editors_place_is_its_own_in_the_settings_file() {
     let w2 = h2.app.drum_editor_window(M9).unwrap();
     assert_eq!(w2.min, Pos2::new(want[0] as f32, want[1] as f32));
 }
+
+/// The randomizer (upstream d36738c, adapted): the dice opens the panel, the overlay plays
+/// over the base without writing it, Apply writes it as one Undo, closing restores, and the
+/// settings persist per machine.
+#[test]
+fn the_randomizer_overlay_plays_over_the_base_until_apply() {
+    let mut h = Harness::new();
+    h.open_editor();
+    let base = h.bytes();
+    h.app.set_drum_randomizer_seed(M, 5);
+    h.press("dice");
+    h.frame(vec![]);
+    assert!(h.app.drum_randomizer_open(M));
+    let over = h.app.drum_randomizer_overlay(M).expect("the overlay");
+    assert_ne!(over, base, "the roll changes the pattern");
+    assert_eq!(h.bytes(), base, "the song keeps the base");
+    // Reroll takes another roll
+    h.press("reroll");
+    h.frame(vec![]);
+    let over2 = h.app.drum_randomizer_overlay(M).expect("the overlay");
+    assert_ne!(over2, over);
+    assert_eq!(h.bytes(), base);
+    // Apply writes the overlay as one edit; Undo puts the base back
+    h.press("apply");
+    h.frame(vec![]);
+    assert_eq!(h.bytes(), over2);
+    assert_eq!(h.app.undo_name(), Some("Randomize Pattern"));
+    h.undo();
+    h.frame(vec![]);
+    assert_eq!(h.bytes(), base);
+    // closing the panel ends the overlay
+    h.press("dice");
+    h.frame(vec![]);
+    assert!(!h.app.drum_randomizer_open(M));
+    assert_eq!(h.app.drum_randomizer_overlay(M), None);
+    assert_eq!(h.bytes(), base);
+}
+
+#[test]
+fn the_909_randomizer_never_puts_two_hats_on_a_step() {
+    let mut h = Harness::on(Machine::Tr909);
+    h.open_editor();
+    for seed in 0..40 {
+        h.app.set_drum_randomizer_seed(Machine::Tr909, seed);
+        if seed == 0 {
+            h.press("dice");
+            h.frame(vec![]);
+        }
+        let over = h
+            .app
+            .drum_randomizer_overlay(Machine::Tr909)
+            .expect("the overlay");
+        for st in 0..16 {
+            assert!(
+                cell(&over, st, CH909) == 0 || cell(&over, st, OH909) == 0,
+                "seed {seed} step {st}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_randomizer_settings_persist_per_machine() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("ui.toml");
+    let mut s = Settings::load_from(&file);
+    let set = orb_ui::drum_randomizer::Settings {
+        mode: orb_ui::randomizer::Mode::Alter,
+        rows: 0b110,
+        groove: false,
+        amounts: [80, 10, 50, 0],
+    };
+    s.set_drum_randomizer(Machine::Tr808, set);
+    s.save().unwrap();
+    let back = Settings::load_from(&file);
+    assert_eq!(back.drum_randomizer[0], set);
+    assert_eq!(
+        back.drum_randomizer[1],
+        orb_ui::drum_randomizer::Settings::default(),
+        "the 909's is its own"
+    );
+}

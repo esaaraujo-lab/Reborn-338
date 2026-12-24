@@ -797,9 +797,10 @@ fn a_knob_sets_its_parameter_through_the_host() {
         orb_ui::behavior::knob_from_engine(after),
         "the panel sent what it shows"
     );
-    assert!(
-        *h.host.gestures.lock().unwrap() > gestures,
-        "the host saw the gesture"
+    assert_eq!(
+        *h.host.gestures.lock().unwrap(),
+        gestures + 1,
+        "one host gesture for the whole drag, not one per value"
     );
     // the engine plays the parameter, and the panel keeps the value it set
     h.settle();
@@ -1768,4 +1769,36 @@ fn the_about_window_has_a_copy_version_button() {
     assert!(h.copied.is_empty());
     h.click(r.center());
     assert_eq!(h.copied, vec![orb_ui::about::VERSION.to_string()]);
+}
+
+/// The drum randomizer in the plugin: the overlay plays over the base but stays out of the
+/// document (so a state the host saves keeps the base), and closing the editor's
+/// randomizers restores it.
+#[test]
+fn the_drum_randomizer_overlay_stays_out_of_the_state() {
+    use orb_ui::drum_editor::Machine;
+    let m = Machine::Tr808;
+    let mut h = Harness::new(with("303_accent0"));
+    h.app.command(Cmd::DrumEditor(m));
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    assert!(h.app.drum_editor(m).open);
+    let p = h.app.drum_editor(m).pattern;
+    let base = h.app.link.as_ref().unwrap().pattern(2, p).to_vec();
+    let doc_before = h.params.patterns();
+    h.app.set_drum_randomizer_seed(m, 5);
+    let dice = h.app.drum_editor_hit(m, "dice").expect("the dice");
+    h.click(dice.center());
+    h.frame(vec![]);
+    h.process(&[]);
+    let over = h.app.drum_randomizer_overlay(m).expect("the overlay");
+    assert_ne!(over, base);
+    assert_eq!(h.app.link.as_ref().unwrap().pattern(2, p), &base[..]);
+    assert_eq!(h.params.patterns(), doc_before, "the state keeps the base");
+    // the editor's closing restores the base in the engine and ends the overlay
+    h.app.close_drum_randomizers();
+    h.process(&[]);
+    assert_eq!(h.app.drum_randomizer_overlay(m), None);
+    assert_eq!(h.params.patterns(), doc_before);
 }

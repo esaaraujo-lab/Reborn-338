@@ -2734,6 +2734,25 @@ No Follow button.
 task-284; the Edit menu shows Ctrl/Cmd+E and Ctrl/Cmd+Z). The editor's inputs are still
 `drum_editor::Input`, each run by `tests/drum_editor.rs`.
 
+### 24.1 The drum randomizer (808 and 909)
+
+Ported from OpenRB-338 upstream (pingw33n, GPL-3.0, commit d36738c), adapted: this codebase
+has no 303 randomizer panel, so the shared panel code (`randomizer_panel.rs`) serves the two
+drum editors only. The dice button, right-aligned in the editor's top row, opens the
+Randomizer panel at the window's right (the window grows by the panel's width and stays
+contained by the editor frame's placing). Rows are highlighted by pressing or dragging over
+their labels (AC included) or by the Drums dropdown of row groups (None, All, Kick & Snare,
+Hats, Toms, Cymbal(s), Percussion). Random makes new hits at the original's density per
+lane (Hits 50% is its distribution; Accent is a plain share), Groove weighs the steps by
+their musical place, Alter shuffles each highlighted lane's own hits without losing one;
+the 909 adds High and Flam and never puts two hi-hats on a step. The overlay plays live
+only while the window and its panel are open: the song, Save, Export and the plugin state
+keep the base until Apply writes the overlay as one edit (one Undo, "Randomize Pattern" or
+"Alter Pattern"); Reroll takes a new roll; closing the panel, the window or the plugin GUI
+restores the base in the engine (`Link::send_unsaved_pattern`, `Port::send_unsaved`).
+Settings are kept per window as the `randomizer_808` and `randomizer_909` tables. Rules:
+`crates/orb-ui/src/drum_randomizer.rs`; panel: `crates/orb-ui/src/randomizer_panel.rs`.
+
 ## 25. The 909 pattern editor (task-281)
 
 A floating editor for one TR-909 pattern, designed by the user on 2026-11-22 on the 808 editor's

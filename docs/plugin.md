@@ -1786,6 +1786,23 @@ that sizes the window inside its request finds the window's state free); a windo
 size. `tests/fonts.rs`: the plugin's normal build has egui's fonts. The real-host checks
 (Reaper, VST3) are the user's (task-201's notes).
 
+**Host gestures.** Ported from OpenRB-338 upstream (pingw33n, GPL-3.0, commit 6325b6e),
+adapted to the shared rack/single editor (there is no separate effect plugin here; the
+dedicated FX plates' knobs are parameters of the same editor). A drag of a knob or fader is
+one host gesture: `beginEdit` at the press, a `performEdit` per value, `endEdit` at the
+release (`crates/orb-plugin/src/gesture.rs`; `Panel::held` and `Port::grab` in orb-ui tell
+the port before and after the frame's changes). A begin/set/end per value looked like many
+short touches: touch automation returned to the old curve after each (spikes in Cubase).
+The gesture ends once also when the focus is lost, the pointer is released outside, the
+control goes away, the preview starts, or the editor closes (its closing runs from `Drop`,
+nice-plug-egui 0.6 never calling `editor_closed`, commit 700604a upstream). Gestures never
+nest for one parameter; a change of another parameter in mid-drag (a load, a mode change)
+is a complete gesture inside the drag's. The parameter is written before `performEdit` and
+again before `endEdit`, so a host reading it back during the edit gets the user's value;
+during a drag the process side plays the user's value over automation played back
+(`OrbParams::values` and the held word). Parameter ids, ranges and saved states are
+unchanged. In the preview no host gesture opens.
+
 ## 11. Gate Pattern Mode (task-218)
 
 The user's design of 2026-11-16, after Phoscyon's Host Note mode and ABL3's MIDI Trigger mode:

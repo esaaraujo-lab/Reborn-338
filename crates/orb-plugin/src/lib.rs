@@ -23,6 +23,7 @@ pub mod clip;
 pub mod core;
 pub mod drag;
 pub mod editor;
+pub mod gesture;
 pub mod instance;
 pub mod learn;
 pub mod live_out;

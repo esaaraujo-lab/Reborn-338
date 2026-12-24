@@ -107,6 +107,20 @@ pub trait Port: Send {
     ) -> Option<Vec<Command>> {
         None
     }
+
+    /// The control the user has hold of (a knob or fader drag), or none: the plugin opens
+    /// one host gesture for the drag and ends it at the release (docs/plugin.md section
+    /// 10); the standalone and web apps have no host and do nothing. Called before the
+    /// frame's changes are sent and again after them.
+    fn grab(&mut self, _control: Option<&str>) {}
+
+    /// A pattern the engine plays but the song does not hold (the drum randomizer's
+    /// overlay, docs/ui_spec.md section 24.1): sent to the engine only, never into the
+    /// mirror, the document or a saved state. False when it could not be sent now (a full
+    /// queue, no engine yet); the caller sends it again at a later frame.
+    fn send_unsaved(&mut self, c: Command) -> bool {
+        self.send(c).is_ok()
+    }
 }
 
 impl Port for Player {
@@ -503,6 +517,10 @@ pub struct Link {
     /// A pattern written into the mirror whose message waits until the engine no longer plays
     /// it ([`Link::set_pattern_unplayed`]).
     deferred: Option<Deferred>,
+    /// A revision of the pattern mirror: it changes whenever a pattern of the song may have
+    /// changed (an edit, a load), so an overlay sent to the engine is sent again over the
+    /// new base ([`Link::pattern_rev`], the drum randomizer).
+    pattern_rev: u64,
 }
 
 /// Pattern `pattern` of row `row` was written by [`Link::set_pattern_unplayed`] when the engine
@@ -594,6 +612,7 @@ impl Link {
             saved: None,
             shown_gr: None,
             deferred: None,
+            pattern_rev: 0,
         }
     }
 
@@ -613,6 +632,7 @@ impl Link {
         self.forward(panel);
         self.kit = samples;
         self.patterns = patterns;
+        self.bump_pattern_rev();
         self.shown = [None; 4];
         self.deferred = None;
         self.saved = None;
@@ -776,6 +796,7 @@ impl Link {
         }
         let (_, plen, _) = layout(row);
         self.patterns[row][plen * p as usize..][..plen].copy_from_slice(bytes);
+        self.bump_pattern_rev();
         // the row's lengths, shuffle flags and steps are filled again
         self.shown[row] = None;
         self.fill_views(panel);
@@ -805,6 +826,36 @@ impl Link {
     /// Whether a pattern's message waits for the engine to leave it (for tests).
     pub fn has_deferred_pattern(&self) -> bool {
         self.deferred.is_some()
+    }
+
+    /// The pattern mirror's revision ([`Link::send_unsaved_pattern`]).
+    pub fn pattern_rev(&self) -> u64 {
+        self.pattern_rev
+    }
+
+    fn bump_pattern_rev(&mut self) {
+        self.pattern_rev = self.pattern_rev.wrapping_add(1);
+    }
+
+    /// Sends `bytes` as pattern `p` of row `row` to the engine only: the mirror keeps the
+    /// song's pattern, so Save, Export and a plugin state keep the base while the overlay
+    /// plays (the drum randomizer, docs/ui_spec.md section 24.1). What waits in the backlog
+    /// goes first, so the overlay lands after the edits it was made from. False when the
+    /// engine could not take it now; send it again at a later frame.
+    pub fn send_unsaved_pattern(&mut self, row: usize, p: u8, bytes: &[u8]) -> bool {
+        self.flush();
+        if !self.backlog.is_empty() {
+            return false;
+        }
+        let sent = self.player.send_unsaved(Command::Pattern {
+            device: ROW_DEVICES[row],
+            pattern: p,
+            bytes: bytes.into(),
+        });
+        if sent {
+            self.mark = self.player.snapshot().frames + self.player.follow_frames();
+        }
+        sent
     }
 
     // ---- loading ------------------------------------------------------------------------
@@ -849,6 +900,7 @@ impl Link {
             panel.rows[r].pattern = sel;
             panel.rows[r].bank = sel / 8;
         }
+        self.bump_pattern_rev();
         self.shown = [None; 4];
         self.deferred = None;
         for (id, &(d, c)) in &self.controls {
@@ -906,6 +958,7 @@ impl Link {
         // the old song's pending panel events are forwarded first, into the old mirror
         self.queue_song(engine, samples, panel);
         self.patterns = patterns;
+        self.bump_pattern_rev();
         self.row_pattern = [0; 4];
         self.shown = [None; 4];
         self.deferred = None;
@@ -1069,6 +1122,7 @@ impl Link {
                 let (_, plen, slen) = layout(*synth);
                 self.patterns[*synth]
                     [plen * *pattern as usize + 2 + slen * step + *field as usize] = *value;
+                self.bump_pattern_rev();
                 vec![dev(
                     ROW_DEVICES[*synth],
                     header_sub(ROW_DEVICES[*synth]) + 3,
@@ -1083,6 +1137,7 @@ impl Link {
                 let at = plen * *pattern as usize;
                 let bytes = emptied_pattern(*synth, &self.patterns[*synth][at..at + plen]);
                 self.patterns[*synth][at..at + plen].copy_from_slice(&bytes);
+                self.bump_pattern_rev();
                 let mut data = vec![*pattern];
                 data.extend(bytes);
                 vec![dev(
@@ -1098,6 +1153,7 @@ impl Link {
         let p = self.row_pattern[row];
         let (_, plen, slen) = layout(row);
         self.patterns[row][plen * p as usize + 2 + slen * step + inst] = value;
+        self.bump_pattern_rev();
         let d = ROW_DEVICES[row];
         vec![Msg::Device {
             dev: d.id(),
@@ -1158,6 +1214,7 @@ impl Link {
             let p = self.row_pattern[r];
             let (_, plen, _) = layout(r);
             self.patterns[r][plen * p as usize + field as usize] = value as u8;
+            self.bump_pattern_rev();
             let d = ROW_DEVICES[r];
             return vec![Msg::Device {
                 dev: d.id(),
@@ -1265,6 +1322,9 @@ impl Link {
 
     /// Sends the panel's pending events to the player.
     pub fn forward(&mut self, panel: &mut Panel) {
+        // the drag's host gesture opens before its first value and ends at the release,
+        // also in a frame with no event of its own ([`Port::grab`])
+        self.player.grab(panel.held.as_deref());
         let mut events = std::mem::take(&mut panel.events);
         // The 3-M4T1C row's events are the app's (its dialog, its decode thread and its
         // envelopes), and so is an 808/909 kit choice (its download and
@@ -1279,6 +1339,7 @@ impl Link {
         }
         events.retain(|e| !matches!(e, Event::Studio(_) | Event::DrumKit { .. }));
         if events.is_empty() && self.backlog.is_empty() {
+            self.player.grab(panel.held.as_deref());
             return;
         }
         for e in &events {
@@ -1303,6 +1364,9 @@ impl Link {
             }
         }
         self.flush_marked();
+        // and again after them: a release in this frame ends the gesture once, a drag
+        // held still keeps its value over the host's playback
+        self.player.grab(panel.held.as_deref());
     }
 
     /// Queues one of the fork's own player commands (the 3-M4T1C sampler), behind the

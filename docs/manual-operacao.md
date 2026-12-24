@@ -128,6 +128,24 @@ release) e commita; sem release publicada, nenhum aviso aparece. Web não
 tem aviso (é sempre a versão servida) e o plugin também não (quem
 atualiza é o host/standalone).
 **Windows:** o executável não precisa do Visual C++ Redistributable (CRT estático) e reserva 32 MiB de stack da thread principal; o áudio só abre depois que a janela é criada, então driver lento ou com erro mostra a janela e o aviso, em vez de fechar sem nada (correção de 18/12/2026, quando a build instalada e a portátil morriam com stack overflow antes de abrir e só o `--demo` abria). Erro de download da rádio também não fecha mais o app: vira aviso no banner e a rádio para de baixar aquela música.
+**Randomizer 808/909 (editores de pattern):** nos editores da 808 e da 909
+(Edit > 808/909 Pattern Editor, ou Ctrl/Cmd+E com a fileira focada), o botão
+de dado no canto direito da linha superior abre o painel Randomizer. As
+linhas destacadas (clique ou arrasto nos rótulos, AC incluso; ou o menu
+Drums: None, All, Kick & Snare, Hats, Toms, Cymbal(s), Percussion) são as
+que mudam. **Random** gera hits novos com a densidade original de cada
+lane; **Groove** favorece as posições musicais do compasso; **Hits** e
+**Accent** são a quantidade (50% = a distribuição original), e na 909
+**High** e **Flam** repartem os hits entre altos e flam (nunca dois hats
+no mesmo step). **Alter** embaralha os hits que a lane já tem, sem perder
+nenhum. O pattern sorteado toca ao vivo só enquanto a janela e o painel
+estão abertos: Salvar, Exportar e o estado do plugin guardam o pattern
+original até o **Apply**, que grava o sorteado como uma edição só (um
+Undo desfaz). **Reroll** sorteia de novo com os mesmos ajustes; fechar o
+painel ou a janela volta ao original. Os ajustes de cada editor ficam
+guardados (`randomizer_808`/`randomizer_909` nas configurações). Vale no
+standalone, na web, no Live PA, no plugin (rack e singles 808/909) e no
+APK, onde o editor abre.
 ### Live PA
 Abre de dentro do Reborn: botão **Live PA** direto na barra superior
 (File Edit View Mods Options Master Live PA Help) — interno, na mesma
@@ -158,7 +176,12 @@ independente só da sua máquina (carregar faixa carrega só esse motor; visual
 igual). Single recém-inserido, sem carregar música: o play do painel toca
 só a máquina dele (template filtrado desde o nascimento). Single mostra só a
 máquina, transporte compacto, placa com nome e status, Bar `--` sem host.
-Um track por máquina no Ableton = singles. Enviar notas grava as notas da música
+Um track por máquina no Ableton = singles. **Automação de knob:** arrastar
+um knob ou fader do editor é um gesto só para o host (begin no toque, um
+set por valor, end ao soltar), então os modos Touch/Latch gravam a curva
+sem picos e sem voltar à automação antiga no meio do arrasto; enquanto a
+mão segura, o valor da mão vence a automação que o host reproduz. Vale no
+rack e nos singles, inclusive nas placas de efeito dedicadas. Enviar notas grava as notas da música
 no DAW com o transporte do host tocando; export MIDI tipo 1 com automações CC.
 **Latência reportada à DAW** (compensação automática, re-reportada ao ligar/
 desligar): bloco 64 + decimador do DW-303 22,5 samples (só caminho 303,
@@ -401,7 +424,8 @@ junto. Assinatura ad-hoc/não notarizado: abrir mesmo assim na primeira vez.
 Editor do plugin pode falhar em hosts headless; reabrir no DAW recupera.
 
 ## 10. Créditos
-OpenRB-338 de pingw33n; continuação Black Tie. Desk texture e
+OpenRB-338 de pingw33n (randomizer 808/909 com Groove e gesto único de
+knob portados do upstream, GPL-3.0); continuação Black Tie. Desk texture e
 Master Rack: conceito de Danubio (deenbee/OpenRB-338-F38). GPL-3.0-only.
 ReBirth é marca da Reason Studios; sem afiliação com ela ou com a Roland.
 
