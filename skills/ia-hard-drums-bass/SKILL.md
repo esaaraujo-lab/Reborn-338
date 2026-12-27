@@ -56,7 +56,7 @@ Regra de ouro da producao vale dobrado: **nada muda religiosamente a cada 8 comp
 Opiniao: sim, criar — e o kit de mod e onde o estilo vira tocavel sem montar par na mao. Desenho (20/12/2026): lote de **24 mods** `Hard Drum & Bass - <nome>`, 12 Camelot (1A-12A) x 2 orientacoes (808 DnB x 909 hard e inverso), pareando kit DnB (`ia-dnb-kits`) com kit hard (`ia-hard-kits`) do **mesmo Camelot**, sem reusar kit pai no lote. Os samples vem do pack ja masterizados por voz (assado, treatment [0,0,0]) — **mod novo ja nasce masterizado** nos kits e no .rbm, sem retratar. Integracao automatica nos apps: entrada no indice `drum-kits/index.json` do repo de samples (cache-pack le sample a sample, sem precisar do .rbm) + .rbm no repo de mods. Publicado em 20/12/2026: os 24 `.rbm` no repo de mods e os 24 kits no indice `drum-kits/index.json` (788 kits) — app/APK/web/plugin/Live PA baixam os samples do pack e tocam sem atualizar o programa; ouvido no aparelho e o QC final.
 
 ## Ver tambem
-`ia-drum-and-bass` · `ia-dnb-artistas-djs` · `ia-dnb-kits` (250 kits) · `ia-hard-kits` (196 kits) · `ia-hard-techno` · `ia-hard-techno-produtores` · `ia-pet-duo-hardtechno` · `ia-producao-musical` (regra de ouro) · `reborn-masterizacao-voz-kits-mods`.
+`ia-drum-and-bass` · `ia-dnb-artistas-djs` · `ia-dnb-kits` (250 kits) · `ia-hard-kits` (196 kits) · `ia-hard-techno` · `ia-hard-techno-produtores` · `ia-hardtechno-4decks` · `ia-producao-musical` (regra de ouro) · `reborn-masterizacao-voz-kits-mods`.
 
 ## Achados medidos (20/12/2026 — Terracotta x Eb@ss + faixa nova Terracota)
 Procedimento completo em `ia-producao-musical` §6; aqui só o que o estilo aprendeu:

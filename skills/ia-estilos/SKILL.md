@@ -186,6 +186,9 @@ linhas ácidas rápidas por cima. Harmonia: menor pedal, 4A–9A. Sinais:
 ver DnB × hard (§4); schranz × industrial techno (schranz é loop percussivo
 cru e mais rápido); peak-time techno × hard techno (fronteira fina: distorção
 do kick e rumble decidem — na dúvida, confiança média e anotar).
+Fronteira zaag/uptempo emotiva (kick com cauda saw = baixo, variantes
+de kick por seção, 150–160 com rampa até 180): assinatura hard-zaag em
+`producao-hard-zaag` — declarar mistura hardstyle/zaag, não schranz puro.
 
 ## 10. Dubstep / Riddim — 138–142 (half-time 70), snare no 3
 
@@ -341,8 +344,7 @@ densidades. Regras de alta confiança aplicadas (71 movimentos):
   BPM ≥170 nas demais pastas), 1.524 parseáveis RB40.
 - BPM nunca decide sozinho; schranz é Hard Techno; reverse bass =
   Hardstyle só como proposta (sem pasta); four-floor 170+ melódico só
-  vira Trance/Goa com sinal explícito, não por BPM. o produtor e demos
-  Black Tie fora do escopo. Commits rb-songs: 4ce60a2, 8c83a80,
+  vira Trance/Goa com sinal explícito, não por BPM. catálogo próprio e demos da casa fora do escopo. Commits rb-songs: 4ce60a2, 8c83a80,
   e463952, INDICE bed276c/fd62381 (6.735 = disco).
 
 ## Relacionadas
@@ -360,11 +362,11 @@ Validação v3 (16/12, amostra estratificada 813 rótulos originais, CV 5-fold):
 música/notação só 25,0% (14 classes, rótulos herdados ruidosos), texto+notação
 53,6% (centróide), afinidade mod→estilo piorou (51,0%) e ficou desligada —
 mod se reusa entre estilos (pureza mod→estilo 44,1%). Som do kit testado
-sobre `tools/mods-o dono-matic/analise-808/medidas.jsonl` (845 mods × 46
+sobre `tools/mods-catalogo-proprio/analise-808/medidas.jsonl` (845 mods × 46
 slots, já medidos): GroupKFold por mod, agregado por grupo de voz ≈40 dims
 = 27,4% vs maioria 29,5% — kit sozinho não classifica estilo; valor é prior
 fraco/desempate p/ mod raro ou novo, com peso pequeno e validação
-GroupKFold-by-mod (CV aleatório vaza identidade). Excluir Black Tie do
+GroupKFold-by-mod (CV aleatório vaza identidade). Excluir o catálogo próprio do
 treino de som (estilo puro por construção).
 
 ## Segunda passada — pontuação cruzada (20/12/2026)
@@ -560,7 +562,9 @@ Papéis medidos no lote 1 (agrupamento por função, não por nome):
 ### Cruzamentos obrigatórios
 
 `producao-drums-808-909` (esqueleto×camada, um kick dono),
-`producao-estrutura-automacao` (FX de transição por seção),
+`producao-estrutura-automacao` (FX de transição por seção; §6
+drop pelo vazio — riser, grave some, caixa acelera, 1 compasso
+vazio, retorno escalonado; caso Puta (Drop) 25/12/2026),
 `producao-dnb-two-step` §7 e `producao-dnb-pesado` (famílias DnB),
 `producao-hard-150-158` (família hard), `producao-techno-classico`,
 `ia-hard-drums-bass` (fusão), `ia-producao-musical` §6 (produção e
@@ -608,3 +612,87 @@ total = 0, gate check-demo-kit PASS, RKIT/GLOB sem banner (E-KIT-11),
 provas MP3 −11,1/−10,2 LUFS, TP −0,69/−0,78. Próximos lotes:
 stems longos EDMWorkFiles/CLA (extrair one-shots de KICK/HH/Sn/Toms),
 5_PRACTICE STEMS, e só depois mp3 de curso (não é sample).
+
+## Big beat — Chemical Brothers "It Doesn't Matter" (fontes, 23/12/2026)
+
+Fontes identificadas por tutoriais/créditos/Whosampled: (1) Lothar and the
+Hand People — "It Comes On Anyhow" (1968): chant vocal, theremin, bleeps/
+swoops, piano preparado (único crédito oficial em Dig Your Own Hole);
+(2) 2nd Chapter of Acts — "The Devil's Lost Again" (1974): break de
+bateria acústica funky (drums); (3) George Harrison — "No Time or Space"
+(1969, Electronic Sound/Moog): FX de ruído Moog (~5:44 da faixa).
+Método do kit Especial It Doesn't Matter v3: mapear por elemento —
+drums acústicos/funky do break nos slots de bateria, FX theremin/Moog
+nos slots de stab/cowbell/maraca/claves — com samples reais da biblioteca
+selecionados por medição e masterizados por voz. Áudio das gravações
+originais não é baixado/extraído/publicado; chant não reproduzido; nada
+é chamado de "original". Tabela fonte por slot em
+`~/workspace/your_files/Kit v3 Especial It Doesnt Matter - fonte por slot.md`.
+Cruza com `producao-drums-808-909` e `ia-producao-musical`.
+
+## Hard 4-decks, biblioteca Drive 23/12/2026 (23:03)
+Pack do Drive "Definition Of Hard Techno DOHT Hardtechno Resistance by
+pacote WAV/MIDI" (653 arquivos; 305 shots analisados, fonte clipando
++3 dBFS) virou **kits Especial 4-decks Drive 808/909** (nome no índice mantido) (24/21 slots,
+masterização por voz, índice 812→814, commit 4508a44 em
+reborn-338-samples). Kick dono 61,9 Hz = Si1. Faixa-prova 155 BPM
+Si menor frígio, 271 compassos. Detalhe/fonte por slot:
+`ia-hardtechno-4decks` §Kits hard 4-decks Drive.
+
+## Rodada madrugada 24/12/2026 — autoalimentação
+24 atos novos catalogados com stems por máquina (120 arquivos):
+hard-atual/schranz bounce 150–158 (Vendex, Airod, Jacidorex, Cloudy,
+Sikoti, Omaks, XRTM, Schacke), industrial/hipnótico 135–141 (Dasha
+Rush, Adriana Lopez, Kr!z, Zadig, Marcal, Arnaud Le Texier, Henning
+Baer, Jeroen Search) e DnB neuro pesado 172–175 (Buunshin, IMANU,
+gyrofield, L33, Bredren, Arkaik, Fre4knc, Waeys). Banco Midi: 1181
+.mid, stems-midi 963, 217 produtores. Detalhe/receitas:
+`ia-hard-techno-produtores`, `producao-hard-150-158`,
+`ia-dnb-artistas-djs`, `producao-dnb-pesado`.
+
+## Rodada madrugada 25/12/2026 — autoalimentação
+24 atos novos catalogados com stems por máquina (120 arquivos):
+hard-atual/hard rave 152–160 (Novah, Vieze Asbak, Raxeller, Holy
+Priest, KUKO, Nicolas Julian, KLOFAMA, Toxic Machinery),
+industrial/hipnótico 134–141 (Ancient Methods, Ansome, UVB, Inhalt der
+Nacht, Claudio PRC, Kangding Ray, Svreca, Scalameriya) e DnB neuro
+pesado/techstep 172–176 (Merikan, Agressor Bunx, Synergy, Magnetude,
+QZB, Visages, Monty, Screamarts). Banco Midi: 1301 .mid, stems-midi
+1083, 241 produtores. Detalhe/receitas: `ia-hard-techno-produtores`,
+`producao-hard-150-158`, `ia-dnb-artistas-djs`, `producao-dnb-pesado`.
+
+## Perfil 25/12/2026 — hard zaag (sem nome de artista)
+Auditoria de 23 reels (sem escuta direta, limites declarados):
+schranz/industrial x hardstyle/uptempo zaag, remix melódico emotivo
+com kick industrial protagonista (variantes Stomper/Puncher/Jumper
+por seção), cauda zaag saw saturada como baixo sem stem separado,
+150–160 núcleo, 168/180 extremos, rampa 160→180, drop 8 compassos
+sem hats. Skill de estilo `producao-hard-zaag`; stems hard-zaag 160 BPM
+(vertente schranz) no banco. Banco Midi: 1306 .mid, stems-midi
+1088, 242 produtores.
+
+**Regra permanente (25/12/2026): skill nova sem nome de artista, só estilo** — nome, título e referências pelo estilo/assinatura (ex. producao-hard-zaag, ia-hardtechno-4decks, producao-hipnotico-seco, producao-sampler-techno, producao-catalogo-proprio); assinatura técnica preservada, stems/geradores renomeados, grep zero do nome.
+
+## Rodada madrugada 26/12/2026 — autoalimentação
+24 atos novos catalogados com stems por máquina (120 arquivos):
+schranz clássico/atual 150–160 (PETDuo, Jason Little, Golpe, DJ Lukas,
+Waldhaus, Withecker, Leo Laker, Fatima Hajji), acid techno de Londres
+143–149 (Chris/Aaron/Julian Liberator, D.A.V.E. The Drummer, The
+Geezer, Sterling Moss, DDR, Rowland The Bastard) e DnB
+rollers/jump-up 174–175 (Serum, Voltage, Bladerunner, T>I, Upgrade,
+A.M.C, Dutta, Basslayerz). Banco Midi: 1426 .mid, stems-midi 1208,
+266 produtores. Detalhe/receitas: `ia-hard-techno-produtores`,
+`producao-schranz`, `producao-acid-303`, `ia-dnb-artistas-djs`,
+`producao-dnb-pesado`.
+
+## Rodada madrugada 27/12/2026 — autoalimentação
+24 atos novos catalogados com stems por máquina (120 arquivos):
+hard-atual neo-rave/trance 148–158 (Restricted, blk., Odymel,
+Mischluft, Funk Tribu, Narciss, In Verruf, Alt8), schranz clássico
+alemão 148–155 (DJ Amok, Weichentechnikk, Tomash Gee, Chris Noise,
+Felix Kröcher, Klaudia Gawlas, Linda Pearl, Greg Notill) e DnB
+jump-up atual 174–176 (Mozey, Simula, SOTA, K Motionz, Disrupta,
+Annix, AC13, skantia). Banco Midi: 1546 .mid, stems-midi 1328,
+290 produtores. Detalhe/receitas: `ia-hard-techno-produtores`,
+`producao-hard-150-158`, `producao-schranz`, `ia-dnb-artistas-djs`,
+`producao-dnb-pesado`.

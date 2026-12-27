@@ -10,7 +10,7 @@ Ordem 20/12/2026: os kits de Hard tambem viram skill para o novo estilo Hard Dru
 ## Navegacao (cima -> baixo -> lado)
 - **Cima (estilo):** `ia-hard-techno` (subestilos/sound design) e `ia-hard-drums-bass` (fusao com DnB).
 - **Baixo (kit):** arquivo individual — slots/metricas reais, Camelot, receita, par DnB, QC.
-- **Lado (irmaos):** mesmo subestilo no fim de cada arquivo; produtores/DJs em `ia-hard-techno-produtores`, alvo em `ia-pet-duo-hardtechno`, kits DnB em `ia-dnb-kits`, producao em `ia-producao-musical`, masterizacao por voz em `reborn-masterizacao-voz-kits-mods`.
+- **Lado (irmaos):** mesmo subestilo no fim de cada arquivo; produtores/DJs em `ia-hard-techno-produtores`, alvo em `ia-hardtechno-4decks`, kits DnB em `ia-dnb-kits`, producao em `ia-producao-musical`, masterizacao por voz em `reborn-masterizacao-voz-kits-mods`.
 
 ## Kits por subestilo (inferido por nome/metrica; ouvido e QC final)
 - **acid hard**: 4 kits
