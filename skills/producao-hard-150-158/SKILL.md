@@ -8,12 +8,14 @@ description: "Hard 150–158 BPM medido (Black Tie, n=16, 20/12/2026): 909 four-
 Skill de produção do Reborn 338 a partir de análise medida
 (20/12/2026) do repertório Black Tie (aka de artista), n=16.
 Estilo e regra de ouro vêm de `ia-hard-techno`,
-`ia-pet-duo-hardtechno` e `ia-producao-musical` §6; geração de
+`ia-hardtechno-4decks` e `ia-producao-musical` §6; geração de
 patterns, de `ia-patterns`. Irmãs: `producao-drums-808-909`,
 `producao-dnb-two-step`, `producao-halftime-85`,
 `producao-four-floor-melodico`, `producao-pedal-grave-303`,
 `producao-estrutura-automacao`. Contexto vizinho:
 `ia-hard-drums-bass` e `ia-drum-and-bass` (não é DnB: é four-floor).
+Estilo vizinho 150–160: `producao-hard-zaag` (schranz x zaag,
+kick em variantes Stomper/Puncher/Jumper, cauda = baixo).
 
 ## Números medidos (base, não teto)
 
@@ -65,7 +67,7 @@ patterns, de `ia-patterns`. Irmãs: `producao-drums-808-909`,
 - Frases irregulares de 3/5/7/11/13 compassos, dessincronizadas
   por máquina: cada máquina troca em seu próprio compasso.
 - É a regra de ouro aplicada (`ia-producao-musical` §6,
-  `ia-pet-duo-hardtechno`): produção perfeita que nunca soa
+  `ia-hardtechno-4decks`): produção perfeita que nunca soa
   escrita por IA.
 
 ### Versões antigas — anti-padrão medido, não repetir
@@ -103,7 +105,7 @@ patterns, de `ia-patterns`. Irmãs: `producao-drums-808-909`,
 
 ## Referências cruzadas
 `ia-producao-musical` §6 · `ia-hard-techno` ·
-`ia-pet-duo-hardtechno` · `ia-patterns` · `ia-hard-drums-bass` ·
+`ia-hardtechno-4decks` · `ia-patterns` · `ia-hard-drums-bass` ·
 `ia-drum-and-bass` · `producao-drums-808-909` ·
 `producao-pedal-grave-303` · `producao-four-floor-melodico` ·
 `producao-dnb-two-step` · `producao-halftime-85` ·
@@ -139,3 +141,51 @@ Servant, Tommy Four Seven, Shifted (132–150, kick quebrado, metal
   nunca grade mecânica de 8 compassos.
 - 80 stems novos (8 compassos, parse validado), vertentes
   hard-atual/industrial em `Midi/stems-midi.json`.
+
+## Autoalimentação — madrugada 24/12/2026
+- **Hard-atual/schranz bounce (Vendex, Airod, Jacidorex, Cloudy, Sikoti,
+  Omaks, XRTM, Schacke; 150–158):** mesma receita hard-atual (303-2
+  rolling offbeat grave, 303-1 acid/stab em resposta, 909 kick dono +
+  hats 16avos acentuados, 808 ghost sem dobrar kick, 707 open hat
+  offbeat). Variações de assinatura: bounce/groove dentro do schranz
+  (Cloudy) pede swing no hat sem afrouxar o kick; trance-acid (Schacke)
+  declara a mistura e mantém o baixo rolante na raiz.
+- **Industrial/hipnótico (Dasha Rush, Adriana Lopez, Kr!z, Zadig,
+  Marcal, Arnaud Le Texier, Henning Baer, Jeroen Search; 135–141):**
+  pedal frígio com slide, blip raro, metal 808 cowbell/rim, hats
+  esparsos; EBM/marcha metálica (Dasha Rush) e groove torto (Marcal)
+  como tempero, hipnose por micro-variação.
+- 80 stems novos (8 compassos, parse validado), vertentes
+  hard-atual/industrial em `Midi/stems-midi.json`.
+
+## Autoalimentação — madrugada 25/12/2026
+- **Hard-atual/hard rave (Novah, Vieze Asbak, Raxeller, Holy Priest,
+  KUKO, Nicolas Julian, KLOFAMA, Toxic Machinery; 152–160):** mesma
+  receita hard-atual (303-2 rolling offbeat grave, 303-1 acid/stab em
+  resposta, 909 kick dono + hats 16avos acentuados, 808 ghost sem dobrar
+  kick, 707 open hat offbeat). Variações: bounce tekno (Vieze Asbak)
+  pede bass emborrachado no offbeat sem afrouxar o kick; acid de pista
+  (Nicolas Julian) sobe a 303-1 para protagonista com cutoff alto;
+  industrial cinematográfico (Raxeller, KLOFAMA, Toxic Machinery)
+  mantém textura metálica no 808 e teto 160 BPM.
+- **Industrial/hipnótico (Ancient Methods, Ansome, UVB, Inhalt der
+  Nacht, Claudio PRC, Kangding Ray, Svreca, Scalameriya; 134–141):**
+  pedal frígio com slide, blip raro, metal 808 cowbell/rim, hats
+  esparsos; EBM/war funk (Ancient Methods) e hardware pots-and-pans
+  (Ansome) como tempero, hipnose profunda/clínica (Claudio PRC, Svreca)
+  por micro-variação.
+- 80 stems novos (8 compassos, parse validado), vertentes
+  hard-atual/industrial em `Midi/stems-midi.json`.
+
+## Autoalimentação — madrugada 27/12/2026
+- **Hard-atual neo-rave/trance (Restricted, blk., Odymel, Mischluft,
+  Funk Tribu, Narciss, In Verruf, Alt8; 148–158):** kick saturado dono,
+  303-2 rolling offbeat 2/6/10/14 (cutoff 48/reso 72), 303-1 stab/blip
+  eufórico em resposta, 909 hats 16avos parede, 808 ghost/tom, 707 open
+  hat offbeat. Variações: rawstyle/industrial/hardcore (Restricted) =
+  kick de parede e drops múltiplos, cauda do kick vira baixo; rave
+  romântica/trance (Odymel, Funk Tribu, Mischluft, Narciss) = melodia
+  luminosa por cima sem afrouxar a base; acid de rave (Alt8) sobe a
+  303-1 rasgada. Euforia nunca troca o dono do bumbo.
+- 40 stems novos (8 compassos, parse validado), vertente hard-atual em
+  `Midi/stems-midi.json`.

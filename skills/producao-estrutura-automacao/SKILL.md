@@ -9,7 +9,7 @@ Skill de produção do Reborn 338 a partir de análise medida
 comparada (20/12/2026). A regra de ouro é de
 `ia-producao-musical` §6; aqui ela vira método: mapa de compassos,
 frases irregulares e automação assimétrica. Estilos:
-`ia-hard-techno`, `ia-pet-duo-hardtechno`, `ia-hard-drums-bass`,
+`ia-hard-techno`, `ia-hardtechno-4decks`, `ia-hard-drums-bass`,
 `ia-drum-and-bass`; geração: `ia-patterns`. Irmãs:
 `producao-drums-808-909`, `producao-hard-150-158`,
 `producao-dnb-two-step`, `producao-halftime-85`,
@@ -81,6 +81,64 @@ frases irregulares e automação assimétrica. Estilos:
 - Entradas escalonadas no clímax (Terracotta 219–232), saídas
   também escalonadas no respiro — nada liga/desliga em bloco.
 
+### 6. Drop pelo vazio (reel @enxame_school, 25/12/2026)
+- O drop não começa no drop: riser sobe (303 filtrada entrando
+  no break, cutoff/level assimétricos a cada 1–3 compassos),
+  o grave some (level do 303-2 caindo, 909 sem bd, 808 sem a
+  parede de ch), a caixa acelera (fill → roll flam no último
+  compasso do build) e por **1 compasso não sobra nada**
+  (todas as máquinas off).
+- É o vazio que faz o grave bater forte na volta: retorno
+  escalonado no compasso seguinte (909+303s, 808 um compasso
+  depois), timbres/levels restaurados aos valores originais.
+- Tirar antes de colocar: aplicar sobre faixa existente sem
+  deslocar compassos nem reescrever bassline/kit — só
+  enabled/pattern livre/level/cutoff na janela do build.
+- Caso medido: Puta (Drop), build 163–167, vazio 168, drop
+  169 (808 em 170), kit Especial Puta Drop 808/909.
+- Revisão 25/12/2026 contra o vídeo (@enxame_school
+  DhViytXJSju, 46 s): a legenda é a fonte da técnica — riser
+  sobe, grave some, caixa acelera, 1 compasso de nada, vazio
+  faz o grave bater na volta, "tirar antes de colocar".
+  Sem transcrição do áudio falado (mídia não exposta pela
+  API); nada além da legenda foi atribuído ao vídeo.
+- Receita em compassos relativos ao drop D: D−6..D−3 riser
+  (cutoff/level sobem, grave começa a cair), D−4..D−2 grave
+  some de vez (bd fora, level do baixo →0), D−2 caixa
+  acelera (fill), D−1 roll flam, **D−1..D vazio total de
+  1 compasso**, D retorno do grave+909+303s, D+1 camada
+  restante (808). Janela total 5–7 compassos, frases
+  irregulares — nunca build de 8/16 religoso.
+- Erros que matam o drop: vazio com delay/PCF vazando alto
+  (baixar send ou aceitar cauda curta declarada), retorno
+  com tudo junto no mesmo compasso, riser sem tirar o grave
+  (só somar = platô), caixa acelerando sem o vazio depois
+  (roll vira fill comum), drop repetido idêntico na faixa.
+- QC do drop: energia RMS do compasso vazio ≪ build e drop
+  (medir no render), grave presente em D e ausente em
+  D−2..D−1, roll só em D−1, retorno escalonado conferido
+  no mapa de eventos.
+
+## 7. Vida anti-quadrado (caso Puta, 26/12/2026)
+Diagnóstico medido do RB "sem vida": shuffle global parado
+(64) com 0/120 patterns com a flag ligada, accent lane XXXX em
+tudo (velocity máxima sempre), trocas em 16/32 compassos,
+retorno do drop quadrado no tempo 1. Receita sem quebrar o 4x4:
+- Shuffle global ~42 (s=7 ticks, ~15% do 16th) com flag ligada
+  nas baterias e no 303-1; 303-2/bassline reta como âncora —
+  kick/snare nos tempos não movem, offbeat atrasa = contratempo.
+- Accent dinâmico: accent só nos tempos e ghost escolhido,
+  variante diferente por pattern, nunca XXXX.
+- Ghost/contratempo: sd ghost steps 8/15, cp step 11, respiro
+  tirando rs/oh de um tempo — esqueleto four-floor intacto.
+- Drop com antecipação: compasso vazio vira silêncio + cp
+  step 11 + bd antecipado step 15 + sd flam step 16 da 909;
+  retorno escalonado dentro do compasso (808 no tempo 3).
+- Frases vivas: variante/fill 1 compasso antes da troca
+  quadrada, sem mover a grade nem o bassline do autor.
+QC: RMS por step do compasso de antecipação (silêncio ≪ step 15),
+bassline byte-idêntico quando é do autor, TP sem clipping.
+
 ## QC medido antes de entregar
 - [ ] Gaps de troca por máquina medidos no mapa: sem múltiplos
       de 8 religiosos, frases 3/5/7/11/13 presentes.
@@ -99,7 +157,7 @@ frases irregulares e automação assimétrica. Estilos:
 
 ## Referências cruzadas
 `ia-producao-musical` §6 · `ia-patterns` · `ia-hard-techno` ·
-`ia-pet-duo-hardtechno` · `ia-hard-drums-bass` ·
+`ia-hardtechno-4decks` · `ia-hard-drums-bass` ·
 `ia-drum-and-bass` · `producao-drums-808-909` ·
 `producao-hard-150-158` · `producao-dnb-two-step` ·
 `producao-halftime-85` · `producao-four-floor-melodico` ·

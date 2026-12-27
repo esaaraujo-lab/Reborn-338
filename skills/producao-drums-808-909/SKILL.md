@@ -9,7 +9,7 @@ Skill de produção do Reborn 338 a partir de análise medida (20/12/2026).
 Não redefine estilo: aplica a divisão de trabalho entre as duas drum
 machines dentro do que já decidem `ia-producao-musical` §6 (regra de
 ouro e fluxo), `ia-hard-drums-bass`, `ia-drum-and-bass`,
-`ia-hard-techno`, `ia-patterns` e `ia-pet-duo-hardtechno`. Irmãs:
+`ia-hard-techno`, `ia-patterns` e `ia-hardtechno-4decks`. Irmãs:
 `producao-dnb-two-step`, `producao-halftime-85`,
 `producao-four-floor-melodico`, `producao-pedal-grave-303`,
 `producao-hard-150-158`, `producao-estrutura-automacao`.
@@ -107,7 +107,7 @@ ouro e fluxo), `ia-hard-drums-bass`, `ia-drum-and-bass`,
 ## Referências cruzadas
 `ia-producao-musical` §6 (regra de ouro) · `ia-hard-drums-bass` ·
 `ia-drum-and-bass` · `producao-dnb-two-step` · `producao-halftime-85` ·
-`ia-hard-techno` · `ia-pet-duo-hardtechno` · `ia-patterns` ·
+`ia-hard-techno` · `ia-hardtechno-4decks` · `ia-patterns` ·
 `producao-four-floor-melodico` · `producao-pedal-grave-303` ·
 `producao-hard-150-158` · `producao-estrutura-automacao`.
 
@@ -145,3 +145,61 @@ máquina), ou se GLOB estiver fora do índice drum-kits / diferente
 do kit da 808. Provado 21/12: demo Chemical Brothers v2 corrigida
 PASS, a antiga (sem RKIT, GLOB do mod solto) FAIL, RKIT trocado
 sintético FAIL.
+
+## Kit por elemento de fonte identificada — Especial It Doesn't Matter v3 (23/12/2026)
+
+Método reutilizável quando a pesquisa identifica as fontes de uma faixa:
+mapear **elemento → família de slots** e selecionar sample real da nossa
+biblioteca por medição, nunca baixar/extrair áudio das gravações originais
+e nunca chamar o resultado de "original". Caso v3 (fontes: Lothar and the
+Hand People "It Comes On Anyhow" 1968 — chant/theremin/bleeps, único
+crédito oficial; 2nd Chapter of Acts "The Devil's Lost Again" 1974 — break
+de bateria acústica funky; George Harrison "No Time or Space" 1969 — FX
+Moog): break → BD/SD/hats/toms/RS/CP/HC/CY com bônus Funkbox/Beatnik, corpo
+em médios, hat acústico, kick com menos sub eletrônico; FX theremin/Moog →
+N1–N4/SDN1–3/CB/MA/CL/MC/LC/Startup com bônus de tonalidade + decay longo +
+donor eletrônico, stabs distintos por sha. Chant vocal sem fonte lícita na
+biblioteca = **não reproduzido, declarado** na tabela fonte-por-slot e no
+INFO da demo. Áudio das fontes não estava na biblioteca (conferido);
+`ChemicalPack.txt` (rb-songs/proveniencia) é só tracklist de votação de
+1998, sem samples — não é donor. Resultado: 15/46 slots mudaram vs v2,
+kit republicado listed no índice (mesmo nome), demo v3 com RKIT/GLOB gate
+PASS. Tabela completa em `~/workspace/chemical-it-doesnt-matter-v3/`
+(selection-v3.json + scripts). Cruzado com `ia-estilos` (big beat/breakbeat).
+
+## Pipeline de sample real para kit — buscar, ouvir, encaixar (27/12/2026)
+
+Método auditado de reel de sound design, adaptado ao Reborn (funil
+descartado). Três etapas, nesta ordem, quando falta sample para um slot
+ou elemento de kit:
+
+1. **Buscar candidatos reais (Openverse):** API pública sem chave,
+   `https://api.openverse.org/v1/audio/?q=<termo em inglês>&license=cc0&page_size=10`
+   (filtros `length=shortest`, `source=freesound`,
+   `category=sound_effect`). Só **CC0/PDM** entra em kit nosso; CC BY só
+   com crédito registrado na tabela fonte-por-slot; NC/ND nunca. O
+   Openverse não verifica licença: conferir na página de origem
+   (`foreign_landing_url`) antes de baixar, e registrar
+   título/criador/licença/fonte/data. Sem conta: ~20 buscas/min,
+   200/dia — buscar por elemento, não em massa.
+2. **Ouvir por medição, não por nome (Earshot):** candidato só entra
+   depois de medido — espectro, decay, tonalidade, ataque, papel no
+   slot — e comparado aos donors da nossa biblioteca; o nome do arquivo
+   não prova nada. Se nenhum candidato serve, sintetizar/masterizar por
+   voz e declarar, nunca forçar sample errado. Upload para nuvem de
+   análise não usar com material nosso.
+3. **Encaixar no tempo e no nível (princípio Real SFX):** sample entra
+   pelo início audível, não pelo início do arquivo (trim do silêncio de
+   ataque); nível casado com o elemento que substitui, voz a voz;
+   tonalidade afinada à nota da seção quando o slot é tonal
+   (CB/CL/stab); e **ducking** — elemento novo abaixa sob kick/303
+   grave em vez de competir (sidechain/volume por voz na masterização).
+   QC final lista os momentos para o ouvido conferir, medição não
+   substitui escuta.
+
+Aplicação no Reborn: kit novo ou slot faltante segue
+buscar CC0 → medir/ouvir → encaixar/masterizar por voz → publicar no
+índice listed com tabela fonte-por-slot. Sample de gravação comercial
+continua proibido como donor; fonte identificada sem sample lícito =
+elemento recriado por medição e declarado, como no caso v3 acima.
+Cruzado com `ia-estilos` e `skill-master-reborn`.

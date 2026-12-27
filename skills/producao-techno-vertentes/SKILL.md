@@ -21,7 +21,7 @@ com link, sem duplicar ficha.
 | Industrial | `producao-techno-classico` | Techno/Schranz traits | Surgeon, Regis, Perc, Paula Temple (ficha hard) |
 | Hardgroove | `producao-four-floor-melodico` | four-floor 100–142 | Ben Sims, Mark Broom, Kanzyani, Chlär |
 | Electro | `producao-hardcore-electro` | Electro 136 | Drexciya, The Advent, Dave Clarke |
-| Artistas corpus | `producao-meho`, `producao-method-in-the-madness` | 49 + 44 únicos | mEHO, Method in the Madness |
+| Artistas corpus | `producao-hipnotico-seco`, `producao-sampler-techno` | 49 + 44 únicos | mEHO, Method in the Madness |
 
 ## Stems por máquina
 

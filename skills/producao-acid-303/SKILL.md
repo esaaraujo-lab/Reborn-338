@@ -160,3 +160,13 @@ voz/melodia, slide fora da escala), DMX Krew (electro-acid funk),
 Cristian Vogel e Neil Landstrumm (techno torto de Brighton, 303
 deslocada), Jerome Hill (acid de squat). Na vertente acid a 303-1 é
 protagonista densa e a 303-2 ancora o pedal na raiz.
+
+## Autoalimentação — madrugada 26/12/2026
+Novos atos acid catalogados (stems por máquina no banco): Chris,
+Aaron e Julian Liberator, D.A.V.E. The Drummer, The Geezer, Sterling
+Moss, DDR, Rowland The Bastard (143–149, escola londrina de squat).
+Receita: 303-1 protagonista densa (slide/accent, cutoff 90/reso 96,
+automação por frase irregular, nunca loop mecânico de 16), 303-2
+pedal na raiz (cutoff 45/reso 75) ancorando sem competir, 909 kick
+duro + clap 5/13 + hats 16avos, 808 ghost, 707 open hat offbeat.
+Peso vem da engenharia do kick e da 303 suja, não de camadas extras.

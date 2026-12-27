@@ -16,7 +16,9 @@ fronteira com DnB/hard em `ia-hard-drums-bass`. Master da árvore:
 `producao-hardcore-electro`. Transversais:
 `producao-hard-150-158`, `producao-pedal-grave-303`,
 `producao-drums-808-909`, `producao-estrutura-automacao`,
-`producao-four-floor-melodico`.
+`producao-four-floor-melodico`. Artista da fronteira zaag:
+`producao-hard-zaag` (kick em variantes por seção, cauda saw =
+baixo — lá, não aqui).
 
 ## Números medidos (base, não teto)
 
@@ -150,3 +152,24 @@ stems por máquina no banco): Patrick DSP, Hardtrax, Torsten Kanzler,
 Marco Remus, Eric Sneo (groove de baterista), Instigator. Assinatura
 comum confirmada: loop comprimido/metálico, pedal 303-2 com
 antecipação 3/7/11/15, ride/hats 909 como parede, melodia mínima.
+
+## Autoalimentação — madrugada 26/12/2026
+Novos atos schranz catalogados (stems por máquina no banco): PETDuo,
+Jason Little, Golpe, DJ Lukas, Waldhaus, Withecker, Leo Laker, Fatima
+Hajji (150–160). Assinatura confirmada: loop comprimido como parede,
+pedal 303-2 denso com antecipação 3/7/11/15 (cutoff 50/reso 70),
+303-1 só stab/blip curto em resposta, hats 16avos 909 sem respiro,
+808 ghost/tom e 707 open hat offbeat. Variações: tribal/industrial
+(Fatima Hajji) entra pela percussão, não pela melodia; live de
+hardware (Leo Laker) = menos camadas, loop mais pelado e mutação
+manual por frase.
+
+## Autoalimentação — madrugada 27/12/2026
+Novos atos schranz clássico alemão catalogados (stems por máquina no
+banco): DJ Amok, Weichentechnikk, Tomash Gee, Chris Noise, Felix
+Kröcher, Klaudia Gawlas, Linda Pearl, Greg Notill (148–155).
+Assinatura confirmada: loop comprimido/metálico como bloco de fricção,
+pedal 303-2 denso com antecipação 3/7/11/15 (cutoff 50/reso 70), 303-1
+só stab/blip curto, hats 16avos 909 sem respiro, 808 ghost/tom, 707
+open hat offbeat; melodia mínima — a parede é o tema. É a raiz que o
+hard atual de festival herdou sem citar.

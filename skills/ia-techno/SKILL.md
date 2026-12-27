@@ -172,7 +172,7 @@ Usa este checklist na verificação de um mod de techno. "Combina" é o critéri
 
 ## Árvore de produção medida (20/12/2026)
 
-Corpus completo techno/vertentes (3216 únicos) virou árvore navegável: `producao-techno-arvore` (master) → `producao-techno-classico`, `producao-acid-303`, `producao-minimal-techno`, `producao-schranz`, `producao-hardcore-electro`, artistas `producao-meho`/`producao-method-in-the-madness`. Esta skill guarda o estilo; as `producao-*` guardam a receita medida.
+Corpus completo techno/vertentes (3216 únicos) virou árvore navegável: `producao-techno-arvore` (master) → `producao-techno-classico`, `producao-acid-303`, `producao-minimal-techno`, `producao-schranz`, `producao-hardcore-electro`, artistas `producao-hipnotico-seco`/`producao-sampler-techno`. Esta skill guarda o estilo; as `producao-*` guardam a receita medida.
 
 ## Rodada madrugada 22/12/2026 — hardgroove + peak-time/hipnótico
 16 atos novos catalogados com stems MIDI por máquina (80 arquivos):

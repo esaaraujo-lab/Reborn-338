@@ -166,3 +166,51 @@ stems e cataloga aqui e em `ia-dnb-artistas-djs`.
   arranjo darkside com respiros cinematográficos, sem virar gabber.
 - 40 stems novos (8 compassos, parse validado); banco em
   `Midi/stems-midi.json`, vertente dnb.
+
+## Rodada madrugada 24/12/2026 — neuro pesado atual
+- **Neuro atual (Buunshin, IMANU, gyrofield, L33, Bredren, Arkaik,
+  Fre4knc, Waeys; 172–175):** 303-2 pedal reese de notas longas
+  (2–4 steps) casando com kick/snare, cutoff 42/reso 78 como ponto de
+  partida do timbre modulado; 303-1 blip/stab em chamada-resposta
+  (nunca dobrando o reese). Drums two-step: 909 kick 1/11 + snare 5/13
+  + hats 16avos, 808 ghost sem bd, 707 hats ímpares. Assinatura:
+  bass design mutante por frase curta (1–2 compassos), não loop de 16;
+  respiro antes do drop seguinte é parte do peso.
+- 40 stems novos (8 compassos, parse validado); banco em
+  `Midi/stems-midi.json`, vertente dnb.
+
+## Rodada madrugada 25/12/2026 — neuro pesado × techstep preciso
+- **Neuro/techstep (Merikan, Agressor Bunx, Synergy, Magnetude, QZB,
+  Visages, Monty, Screamarts; 172–176):** 303-2 pedal reese de notas
+  longas (2–4 steps) casando com kick/snare, cutoff 42/reso 78 como
+  ponto de partida do timbre modulado; 303-1 blip/stab em
+  chamada-resposta (nunca dobrando o reese). Drums two-step: 909 kick
+  1/11 + snare 5/13 + hats 16avos, 808 ghost sem bd, 707 hats ímpares.
+  Assinatura: Eatbrain/Blackout (Agressor Bunx, Screamarts, Magnetude)
+  = bass distorcido e frase curta mutante; 1985/Critical (Visages,
+  Monty, QZB) = precisão, arp/sub groove e peso pelo espaço.
+- 40 stems novos (8 compassos, parse validado); banco em
+  `Midi/stems-midi.json`, vertente dnb.
+
+## Rodada madrugada 26/12/2026 — rollers/jump-up × DJ tool
+- **Rollers/jump-up (Serum, Voltage, Bladerunner, T>I, Upgrade, A.M.C,
+  Dutta, Basslayerz; 174–175):** jump-up = 303-2 foghorn sustentado
+  (3–6 steps, raiz/quinta) em chamada-resposta com 303-1 esparsa;
+  roller de DJ tool (T>I) = 303-2 pedal reese longo casando kick/snare
+  e groove de percussão antes do baixo. Drums two-step: 909 kick 1/11
+  + snare 5/13 + hats 16avos, 808 ghost sem bd, 707 hats ímpares.
+  Assinatura: gancho cedo e bassline como tema; peso pelo espaço entre
+  foghorn e snare, nunca dobrando o baixo com a 303-1.
+- 40 stems novos (8 compassos, parse validado); banco em
+  `Midi/stems-midi.json`, vertente dnb.
+
+## Rodada madrugada 27/12/2026 — jump-up atual × dancefloor técnico
+- **Jump-up atual (Mozey, Simula, SOTA, K Motionz, Disrupta, Annix,
+  AC13, skantia; 174–176):** 303-2 foghorn sustentado (3–6 steps,
+  raiz/quinta) em chamada-resposta com 303-1 esparsa; drums two-step
+  909 kick 1/11 + snare 5/13 + hats 16avos, 808 ghost sem bd, 707 hats
+  ímpares. Variações: melódico/de arena (Mozey, AC13) = gancho cedo e
+  bass cantante; deep/minimal (Simula) = sub pesado e espaço; técnico
+  (skantia) = minimalismo techy, peso pelo design, double-drop.
+- 40 stems novos (8 compassos, parse validado); banco em
+  `Midi/stems-midi.json`, vertente dnb.
