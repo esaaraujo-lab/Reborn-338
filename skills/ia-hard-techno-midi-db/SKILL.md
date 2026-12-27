@@ -6,7 +6,7 @@ description: "Banco MIDI/stems de referência hard techno/schranz do Reborn 338:
 # Banco MIDI/stems hard techno — Reborn 338
 
 Ramo de `ia-hard-techno` (subestilos/sound design) e de
-`ia-pet-duo-hardtechno` (assinatura medida: eras/BPM, espectro-alvo,
+`ia-hardtechno-4decks` (assinatura medida: eras/BPM, espectro-alvo,
 perfil de steps, receitas por máquina). Esta skill é a parte
 **executável**: patterns prontos em MIDI + índice + script de medição.
 Harmonia/Camelot: `reborn-teoria-musical`; geração: `ia-patterns`,

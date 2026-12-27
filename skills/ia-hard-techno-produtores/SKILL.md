@@ -1,6 +1,6 @@
 ---
 name: ia-hard-techno-produtores
-description: "Curadoria de produtores e DJs de hard techno por família (schranz, industrial, hardgroove/raw, acid hard, neo-rave/moderno, fronteiras EBM/psy/bounce): 88 atos produtores em produtores.md e 30 DJs em djs.md (22 contados só como DJ nesta curadoria + 8 de overlap declarado com a lista de produtores), com estilo, peso 1-5, BPM típico, assinatura sonora e técnica traduzida ao Reborn 338 (303/808/909/707, kits diferentes de propósito por máquina, mix/master por voz). Usar para escolher referência de timbre, montar kit/mod hard techno com identidade, ou decidir técnica de arranjo/Live PA sem copiar melodia, sample ou gravação de nenhum artista."
+description: "Curadoria de produtores e DJs de hard techno por família (schranz, industrial, hardgroove/raw, acid hard, neo-rave/moderno, fronteiras EBM/psy/bounce): 89 atos produtores em produtores.md e 30 DJs em djs.md (22 contados só como DJ nesta curadoria + 8 de overlap declarado com a lista de produtores), com estilo, peso 1-5, BPM típico, assinatura sonora e técnica traduzida ao Reborn 338 (303/808/909/707, kits diferentes de propósito por máquina, mix/master por voz). Usar para escolher referência de timbre, montar kit/mod hard techno com identidade, ou decidir técnica de arranjo/Live PA sem copiar melodia, sample ou gravação de nenhum artista."
 ---
 
 # Hard Techno — produtores e DJs (curadoria por família)
@@ -13,12 +13,12 @@ resumo rápido de BPM/baixo/bumbo/303 por estilo vive em `ia-estilos`.
 
 ## Arquivos desta skill
 
-- `produtores.md` — **88 atos produtores** (linhas `| P01 |` … `| P88 |`; P65–P88 madrugada 21/12/2026, seção G),
+- `produtores.md` — **89 atos produtores** (linhas `| P01 |` … `| P89 |`; P65–P88 madrugada 21/12/2026, seção G; P89 hard-zaag perfil 25/12/2026, seção H),
   agrupados por família, com estilo, peso, BPM típico, assinatura e técnica
   Reborn por ato.
 - `djs.md` — **30 DJs** (linhas `| D01 |` … `| D30 |`): técnica de set,
   seleção, energia e tradução para arranjo/Live PA.
-- `produtores-classicos.md` — **expansão mega skill (20/12/2026)**: obrigatórios verificados (PETDuo, O.B.I., Chris Liebing, Cristian Varela, DJ Mahatma = Andreas Wiegand → Andomat 3000) + Detroit pioneiros, Berlin/dub, minimal/microhouse/romeno, acid clássico, hardgroove/Espanha e atual — cada um com ramo do corpus .rbs (`producao-*`).
+- `produtores-classicos.md` — **expansão mega skill (20/12/2026)**: obrigatórios verificados (hard 4-decks, O.B.I., Chris Liebing, Cristian Varela, DJ Mahatma = Andreas Wiegand → Andomat 3000) + Detroit pioneiros, Berlin/dub, minimal/microhouse/romeno, acid clássico, hardgroove/Espanha e atual — cada um com ramo do corpus .rbs (`producao-*`).
 - Este `SKILL.md` — método de contagem, mapa de famílias, matriz de tradução
   por máquina e regras de kit/mix por voz.
 
@@ -32,14 +32,14 @@ grep -c '^| D[0-9][0-9] |.*overlap' djs.md  # overlap declarado
 
 ## Método de contagem (sem duplicar de forma enganosa)
 
-- **Unidade = ato**, não pessoa: duo conta 1 (ex.: PETDuo, 999999999,
+- **Unidade = ato**, não pessoa: duo conta 1 (ex.: hard 4-decks, 999999999,
   Funk Assault, Brutalismus 3000). Declarado na linha quando é duo/grupo.
-- **Produtores: 88 atos** em `produtores.md`, cada um uma única vez.
+- **Produtores: 89 atos** em `produtores.md`, cada um uma única vez.
 - **DJs: 30 nomes** em `djs.md`, dos quais **22 são contados só como DJ
   nesta curadoria** (não entram na contagem de produtores, mesmo quando
   também produzem) e **8 são overlap declarado** (já estão em
   `produtores.md` e reaparecem só pela técnica de DJ, marcados `overlap`).
-- Total de atos distintos nas duas listas: **88 + 22 = 110**. Nenhum nome é
+- Total de atos distintos nas duas listas: **89 + 22 = 111**. Nenhum nome é
   contado duas vezes para inflar o total.
 - BPM é **faixa típica de pista/faixa do ato**, não promessa: DJs aceleram
   sets clássicos e produtores variam por lançamento. Peso é escala interna
@@ -60,7 +60,7 @@ velocidade e agressividade média), para casar referência com alvo:
 
 Regra: peso 5 por 6 minutos sem variação de densidade cansa e achata a
 master; peso alto pede arranjo com respiros (breakdown curto, queda de
-camadas), como detalhado em `ia-hard-techno` §4 e `ia-pet-duo-hardtechno`.
+camadas), como detalhado em `ia-hard-techno` §4 e `ia-hardtechno-4decks`.
 
 ## Mapa de famílias
 
@@ -127,8 +127,8 @@ Regras que valem para qualquer referência desta curadoria:
    checklist por slot de `ia-hard-techno` §6.
 5. Corrigir/masterizar pelo método de `reborn-correcao-masterizacao-rbs`
    (mix por voz, LUFS/TP medidos), com o alvo sonoro da família escolhida.
-   Para a assinatura PETDuo medida em áudio, o alvo detalhado é
-   `ia-pet-duo-hardtechno` — não repetir as medições aqui.
+   Para a assinatura hard 4-decks medida em áudio, o alvo detalhado é
+   `ia-hardtechno-4decks` — não repetir as medições aqui.
 
 ## Anti-cópia
 
@@ -140,7 +140,7 @@ amostrados de fonte própria/livre, afinados na raiz do kit.
 ## Skills relacionadas (sem duplicar)
 
 - `ia-hard-techno` — subestilos, kick=rumble/baixo, harmonia, checklist.
-- `ia-pet-duo-hardtechno` — assinatura PETDuo medida (alvo concreto).
+- `ia-hardtechno-4decks` — assinatura hard 4-decks medida (alvo concreto).
 - `ia-estilos` — resumo rápido por estilo (BPM/baixo/bumbo/303).
 - `ia-303-completa` — síntese, sequenciador e notação da 303.
 - `ia-manual-rebirth` — comportamento do RB-338 original.
@@ -168,7 +168,7 @@ Guias de gênero e listas usados para conferir famílias, BPM e nomes
 - Lista ampla de DJs/artistas hard techno (conferência de nomes do circuito):
   https://hardtechnolivesets.com/hard-techno-djs-list/
 - História do schranz em discos: https://maximschunk.com/news/schranz-records-that-explain-hard-techno
-- PETDuo oficial (formação, 4 decks, Cause Records): https://petduo.com/
+- Referência oficial do setup 4 decks (fonte da medição).
 - Técnica de rumble (cadeia reverb→distorção→filtro→sidechain):
   https://crystalkarat.com/blog/techno-rumble-kick
 
@@ -179,8 +179,8 @@ produtor aqui (família/era/peso) → receita da vertente em `producao-*`
 (schranz/acid/minimal/clássico/hardcore-electro/hard-150-158) → transversal
 (`producao-pedal-grave-303`, `producao-drums-808-909`,
 `producao-estrutura-automacao`) → corpus medido que prova o trait
-(3216 únicos techno/vertentes, 49 mEHO, 44 Method, 21 K's Groove).
-PETDuo medido em `ia-pet-duo-hardtechno`; método/regra de ouro em
+(3216 únicos techno/vertentes, 49 hipnótico-seco, 44 sampler-techno, 21 referência DnB).
+hard 4-decks medido em `ia-hardtechno-4decks`; método/regra de ouro em
 `ia-producao-musical` §6. Produtor é referência de técnica, nunca cópia.
 
 Banco MIDI por produtor: 122 linhas completas (303-2+303-1) em reborn-338-samples `Midi/midi/bass-produtor/` + `blip-produtor/`, índice `Midi/produtores-midi.json` com knobs/FX por item.
@@ -202,3 +202,63 @@ Karenn — pedal com slide, blip raro, metal 808 cowbell/rim, hats
 esparsos; peso por textura, não velocidade). Receita em
 `producao-hard-150-158`; banco `Midi/stems-midi.json`, vertentes
 hard-atual/industrial.
+
+## Rodada madrugada 24/12/2026 — hard-atual/schranz bounce × industrial/hipnótico
+16 atos novos com stems por máquina (80 arquivos): hard-atual 150–158
+(Vendex, Airod, Jacidorex, Cloudy, Sikoti, Omaks, XRTM, Schacke —
+kick dono saturado, rolling offbeat 303-2, acid/stab 303-1 em resposta;
+Cloudy = bounce/groove com schranz, Schacke = trance-acid declarado) e
+industrial/hipnótico 135–141 (Dasha Rush, Adriana Lopez, Kr!z, Zadig,
+Marcal, Arnaud Le Texier, Henning Baer, Jeroen Search — pedal com
+slide, blip raro, metal 808, peso por textura). Receita em
+`producao-hard-150-158`; banco `Midi/stems-midi.json`.
+
+## Rodada madrugada 25/12/2026 — hard rave atual × industrial/hipnótico
+16 atos novos com stems por máquina (80 arquivos): hard-atual/hard rave
+152–160 (Novah, Vieze Asbak, Raxeller, Holy Priest, KUKO, Nicolas
+Julian, KLOFAMA, Toxic Machinery — kick dono saturado, rolling offbeat
+303-2, acid/stab 303-1 em resposta; Vieze Asbak = bounce tekno com bass
+emborrachado, Nicolas Julian = acid 303 na frente, Raxeller/KLOFAMA =
+industrial cinematográfico) e industrial/hipnótico 134–141 (Ancient
+Methods, Ansome, UVB, Inhalt der Nacht, Claudio PRC, Kangding Ray,
+Svreca, Scalameriya — pedal com slide, blip raro, metal 808, peso por
+textura; Ancient Methods = EBM/war funk, Claudio PRC/Svreca = hipnose
+profunda/clínica). Receita em `producao-hard-150-158`; banco
+`Midi/stems-midi.json`.
+
+## Perfil 25/12/2026 — hard zaag (sem nome de artista)
+Ficha P89 em `produtores.md` §H. Auditoria de 23 reels sem escuta
+direta (tonalidade/síntese exata não acessíveis, inferências
+marcadas na skill): bio Hard Techno/Hardstyle/ZAAG, parceiro
+@beyondbelief.ofc (schranz/hardtekk/groove/hardbounce);
+schranz/industrial x zaag, remix melódico emotivo com kick
+industrial protagonista em variantes Stomper/Puncher/Jumper por
+seção, cauda saw = baixo sem stem separado, 150–160 núcleo
+(168 Yard Man, 180 zaag, rampa 160→180), breakdown
+piano/pad/vocal x drop industrial, drop 8 compassos sem hats.
+Receita completa por máquina em `producao-hard-zaag`; stems hard-zaag
+160 BPM vertente schranz no banco.
+
+## Rodada madrugada 26/12/2026 — schranz clássico/atual × acid Londres
+16 atos novos com stems por máquina (80 arquivos): schranz 150–160
+(PETDuo, Jason Little, Golpe, DJ Lukas, Waldhaus, Withecker, Leo Laker,
+Fatima Hajji — loop comprimido/metálico, pedal 303-2 com antecipação
+3/7/11/15, hats 909 como parede; PETDuo = quatro decks como um
+instrumento, Fatima Hajji = percussão tribal/industrial, Leo Laker =
+live pelado de hardware) e acid techno de Londres 143–149 (Chris,
+Aaron e Julian Liberator, D.A.V.E. The Drummer, The Geezer, Sterling
+Moss, DDR, Rowland The Bastard — 303-1 protagonista densa com
+slide/accent sobre kick duro, 303-2 pedal na raiz). Receitas em
+`producao-schranz` e `producao-acid-303`; banco `Midi/stems-midi.json`.
+
+## Rodada madrugada 27/12/2026 — hard atual neo-rave × schranz clássico
+16 atos novos com stems por máquina (80 arquivos): hard-atual 148–158
+(Restricted, blk., Odymel, Mischluft, Funk Tribu, Narciss, In Verruf,
+Alt8 — kick saturado dono, 303-2 rolling offbeat, euforia trance/rave
+por cima sem trocar o dono do bumbo; Restricted = rawstyle/industrial
+com drops múltiplos) e schranz clássico alemão 148–155 (DJ Amok,
+Weichentechnikk, Tomash Gee, Chris Noise, Felix Kröcher, Klaudia
+Gawlas, Linda Pearl, Greg Notill — loop comprimido como bloco de
+fricção, pedal antecipado 3/7/11/15, melodia mínima). Receitas em
+`producao-hard-150-158` e `producao-schranz`; banco
+`Midi/stems-midi.json`.

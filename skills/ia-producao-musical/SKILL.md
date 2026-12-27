@@ -22,7 +22,7 @@ Criada 13/12/2026 por ordem do dono: buscar skills de produção musical existen
 adaptada ou corrigida no Reborn — não só PETDuo/hard techno. Quem ouve tem
 de ouvir uma faixa de produtor, não uma grade: técnica impecável por baixo,
 decisões humanas por cima. Esta é a regra canônica; `ia-patterns`,
-`ia-hard-techno` e `ia-pet-duo-hardtechno` aplicam, não redefinem.
+`ia-hard-techno` e `ia-hardtechno-4decks` aplicam, não redefinem.
 
 1. **Nunca a grade de 8.** Proibido trocar pattern religiosamente a cada
    8 compassos, e proibido todas as máquinas trocarem juntas. Frases
@@ -32,7 +32,7 @@ decisões humanas por cima. Esta é a regra canônica; `ia-patterns`,
    longos continuam (mixagem), mas por dentro a frase respira irregular.
 2. **Contagem de tempo pelo estudo, não pelo molde.** A duração de cada
    frase/seção vem das skills dos artistas, músicas, sets e DJs estudados
-   (`ia-hard-techno-produtores`, `ia-pet-duo-hardtechno`, `ia-estilos`,
+   (`ia-hard-techno-produtores`, `ia-hardtechno-4decks`, `ia-estilos`,
    psicologia de pista) — onde o artista de referência segura, corta ou
    antecipa — nunca de um template fixo de blocos iguais.
 3. **Knobs das 303 perfeitos e vivos.** Automação assimétrica a cada
@@ -57,7 +57,7 @@ decisões humanas por cima. Esta é a regra canônica; `ia-patterns`,
 7. **Padrão dos produtores do estilo, iterando até a mesma energia**
    (o dono, 20/12/2026): toda música segue os padrões medidos do PETDuo e
    dos demais produtores do estilo compilados nas skills (BPM, espectro,
-   steps, arranjo, LUFS/TP — ex.: `ia-pet-duo-hardtechno` §4/§10/§11).
+   steps, arranjo, LUFS/TP — ex.: `ia-hardtechno-4decks` §4/§10/§11).
    Comparar antes/depois medido contra esses alvos, iterar e só declarar
    "mesma energia" com os números dentro do alvo; fora do alvo, declarar
    o desvio exato em vez de aprovar no ouvido da máquina.
@@ -244,7 +244,7 @@ voz, não "a bateria" em bloco:
   declarado); briga de grave resolve em mix/master por voz, nunca trocando
   o kit que o dono indicou.
 - **Nosso hardtechno entra medido**: espectro/steps/energia alvo de
-  `ia-pet-duo-hardtechno` §4/§5 e subestilos de `ia-hard-techno`; o lado
+  `ia-hardtechno-4decks` §4/§5 e subestilos de `ia-hard-techno`; o lado
   DnB entra pelos subestilos de `ia-drum-and-bass`. Fusão sem alvo medido
   dos dois lados vira média dos dois — o estilo é a tensão entre eles.
 **Esqueleto medido Eb@ss/4-Binha/Terracotta (20/12/2026):** as três
@@ -396,7 +396,7 @@ pelo render.
 - `ia-master` — roteador da Reborn AI (esta skill registrada lá).
 - `ia-estilos`, `ia-techno`, `ia-hard-techno`, `ia-drum-and-bass` — estilo/BPM/baixo/303 e harmonização por slot.
 - `ia-hard-drums-bass` — o estilo Hard Drum & Bass (marchas, kits, clímax); §6 aqui é o procedimento de produção dele.
-- `ia-pet-duo-hardtechno`, `ia-hard-techno-produtores` — alvos medidos do lado hard (espectro/steps/energia).
+- `ia-hardtechno-4decks`, `ia-hard-techno-produtores` — alvos medidos do lado hard (espectro/steps/energia).
 - `reborn-copiar-patterns` — mecânica de copiar slots/TRAK/knobs entre músicas (§6.2 é a adaptação musical).
 - `reborn-teoria-musical` §10 — Círculo de Quintas + Roda de Camelot (teoria central única; aqui só aplicação).
 - `reborn-musica-eletronica`, `reborn-psicologia-musical` — sound design/mix e arco de energia.

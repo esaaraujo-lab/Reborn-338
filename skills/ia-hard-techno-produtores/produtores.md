@@ -17,7 +17,7 @@ diferentes de propósito, mix por voz), nunca cópia de melodia/sample.
 | P06 | Boris S. | schranz melódico tardio | 4 | 150–160 | schranz que admite gancho melódico curto sem perder o loop | stab curto na 303-2 só no drop 2, afinado na raiz; loop continua dono da faixa |
 | P07 | O.B.I. | schranz ferramenta | 4 | 148–160 | loops utilitários, energia de pista sem enfeite | kit 909 cortante + 808 grave separados; troca de kit da 909 no pico em vez de novo pattern |
 | P08 | ViperXXL | schranz/hard techno melódico | 4 | 150–160 | ponte schranz→hard moderno, gancho mais presente | 303-1 riff grave de 4 notas máx.; clap 909 com reverb curta marca 2 e 4 |
-| P09 | PETDuo (duo) | schranz/hard techno, 4 decks | 4 | 150–160 | kick tonal+rumble, bass rolante, percussão metálica, stab/sirene, acid grave | alvo medido em `ia-pet-duo-hardtechno`; aqui só registrar: camadas como decks, bass nos steps entre kicks |
+| P09 | hard 4-decks (duo) | schranz/hard techno, 4 decks | 4 | 150–160 | kick tonal+rumble, bass rolante, percussão metálica, stab/sirene, acid grave | alvo medido em `ia-hardtechno-4decks`; aqui só registrar: camadas como decks, bass nos steps entre kicks |
 | P10 | Frank Kvitta | schranz 3–4 decks | 5 | 150–158 | velocidade e camadas, pressão de festival underground | Live PA: duas instâncias como decks, uma segura o loop e a outra corta; 707 é a camada de corte |
 | P11 | Mario Ranieri | schranz austríaco | 4 | 148–160 | loop duro com identidade de selo próprio (Schubfaktor) | consistência de kit entre faixas: mesmo caráter 808/909, muda pattern e raiz |
 | P12 | DJ Amok | schranz | 4 | 150–160 | ferramenta pesada, foco total em bateria | sem lead/pad; variação só por filtro, mute e troca de kit 707 |
@@ -131,3 +131,14 @@ de cada ato abaixo em `Midi/midi/` do reborn-338-samples, índice
 | P86 | Cristian Vogel | techno torto/acid | 4 | 140–150 | techno torto e propulsivo, 303 deslocada | frase 303 deslocada 1 step, groove quebrado |
 | P87 | Neil Landstrumm | acid techno UK | 4 | 142–152 | acid aspero, funk de máquina (Brighton) | 303-1 densa com slide/accent, ghost snare 808 |
 | P88 | Jerome Hill | acid techno UK | 4 | 138–148 | acid de squat, loop cru | loop cru 909/707, acid em respostas curtas |
+
+## H. Perfil 25/12/2026 — hard zaag (auditoria de perfil, sem escuta direta)
+
+Stems MIDI originais por máquina (303-2/303-1/808/909/707, 8 compassos,
+160 BPM, vertente schranz) em `Midi/midi/` do reborn-338-samples, índice
+`Midi/stems-midi.json`. Receita completa em `producao-hard-zaag`; limites da
+auditoria (23 reels, sem áudio direto) declarados lá.
+
+| # | Produtor | Estilo | Peso | BPM | Assinatura sonora | Técnica → Reborn |
+|---|---|---|---|---|---|---|
+| P89 | hard-zaag | schranz/industrial x zaag emotivo | 5 | 150–160 (168–180 extremos) | kick protagonista em variantes nomeadas Stomper/Puncher/Jumper por seção, cauda saw saturada como baixo, remix melódico emotivo x drop industrial | 303-2 cauda/baixo saw sem stem rival, 303-1 lead/arp emotivo, 909 Stomper dono, 808 Puncher tonal/Jumper antecipação, 707 hats offbeat; drop 8 compassos sem hats, rampa 160→180 no build |

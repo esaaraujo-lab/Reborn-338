@@ -10,11 +10,11 @@ ramo do corpus .rbs medido (`producao-*`). Técnica, nunca cópia.
 
 | Produtor | Quem é | Assinatura → Reborn | Corpus |
 |---|---|---|---|
-| PETDuo | duo brasileiro schranz/hard, 4 decks | medido em `ia-pet-duo-hardtechno` (155 BPM, bass 3/7/11/15) | `producao-hard-150-158`, `producao-schranz` |
+| hard 4-decks | duo schranz/hard, 4 decks | medido em `ia-hardtechno-4decks` (155 BPM, bass 3/7/11/15) | `producao-hard-150-158`, `producao-schranz` |
 | O.B.I. | schranz alemão, 20+ anos, ferramenta | P07 em `produtores.md`; loop utilitário, troca de kit no pico | `producao-schranz` |
 | Chris Liebing | cunhou "schranz" Frankfurt 1994/97 (Boy Records/Evosonic), CLR | P01; loop saturado rangendo, filtro em movimento | `producao-schranz` |
 | Cristian Varela | espanhol, Black Codes Experiments (1999), 6 decks vinil, depois hipnótico/industrial | percussão-led, acid quente, textura dub; 909 percussiva + 303 hipnótica, arranjo por camadas de deck | `producao-techno-classico`, `producao-acid-303` |
-| DJ Mahatma | Andreas Wiegand, hard techno alemão (compilações schranz c/ O.B.I./PETDuo), depois Andomat 3000 (minimal/jazz, Cadenza/Cécille) | fase hard: parede schranz; fase Andomat: loop minimal recortado, delay como instrumento → duas receitas, declarar a fase | `producao-schranz` × `producao-minimal-techno` |
+| DJ Mahatma | Andreas Wiegand, hard techno alemão (compilações schranz da era), depois Andomat 3000 (minimal/jazz, Cadenza/Cécille) | fase hard: parede schranz; fase Andomat: loop minimal recortado, delay como instrumento → duas receitas, declarar a fase | `producao-schranz` × `producao-minimal-techno` |
 
 ## G. Detroit pioneiros (1981–1995) — a origem
 
@@ -94,7 +94,7 @@ ramo do corpus .rbs medido (`producao-*`). Técnica, nunca cópia.
 
 - DJ Mahatma = Andreas Wiegand, hard techno → Andomat 3000: Last.fm
   similar-artists/Andomat 3000; Little White Earbuds podcast Andomat 3000;
-  Beatport compilações schranz (Shark Attack, c/ O.B.I./PETDuo).
+  Beatport compilações schranz (Shark Attack, da era schranz).
 - Cristian Varela: Beatport artist bio; DMC World (documentário, Black
   Codes Experiments 1999); XLR8R (Discipline EP, fase hipnótica).
 - Detroit/Berlin: TTTechno artists/history; Superkat Detroit history;

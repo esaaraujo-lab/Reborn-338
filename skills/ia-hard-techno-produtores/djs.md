@@ -38,5 +38,5 @@ sem copiar seleção, melodia ou sample de ninguém.
 | D26 | Klangkuenstler | overlap | schranz moderno arena | 4 | 150–160 | schranz em escala de arena (Outworld) | loop schranz simples em BPM alto lê melhor em sistema grande que pattern complexo |
 | D27 | Ben Sims | overlap | hardgroove 3 decks | 2 | 138–146 | técnica de 3 decks, funk e swing ao vivo | Live PA como 3 camadas: kick base + groove 707 + acid/stab que entra e sai |
 | D28 | DJ Rush | overlap | schranz com comando vocal | 4 | 148–160 | presença de palco e vocal como instrumento | vocal chop próprio como camada de comando, curto e seco, fora do grave |
-| D29 | PETDuo | overlap | schranz 4 decks | 4 | 150–160 | 4 decks como um instrumento, camadas e cortes | técnica detalhada em `ia-pet-duo-hardtechno` §9; aqui só o registro de contagem |
+| D29 | hard 4-decks | overlap | schranz 4 decks | 4 | 150–160 | 4 decks como um instrumento, camadas e cortes | técnica detalhada em `ia-hardtechno-4decks` §9; aqui só o registro de contagem |
 | D30 | Héctor Oaks | overlap | acid/industrial vinil | 4 | 148–160 | vinil cru, seleção ácida de Berlim | crueza controlada: distorção por voz, afinação do kit nunca sacrificada |
