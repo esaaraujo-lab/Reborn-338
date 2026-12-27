@@ -89,7 +89,7 @@ Ordem 20/12/2026: buscar artistas de Drum and Bass, sets de DJs famosos e skill 
 Atmospheric 1 · Liquid/Deep 2 · Jungle/Rollers/Drumfunk 3 · Ragga/Jump Up/Dancefloor/Halftime 4 · Neurofunk/Techstep/Darkstep/Hardstep 5.
 
 ## Ver tambem
-`ia-drum-and-bass` (estilo) · `ia-dnb-kits` (250 kits individuais) · `ia-hard-drums-bass` (fusao) · `ia-hard-techno-produtores` (lado hard) · `ia-pet-duo-hardtechno` (energia de set) · `ia-producao-musical` (metodo/regra de ouro).
+`ia-drum-and-bass` (estilo) · `ia-dnb-kits` (250 kits individuais) · `ia-hard-drums-bass` (fusao) · `ia-hard-techno-produtores` (lado hard) · `ia-hardtechno-4decks` (energia de set) · `ia-producao-musical` (metodo/regra de ouro).
 
 ## Madrugada 21/12/2026 — peso 5 expandido
 24 artistas pesados novos catalogados com stems MIDI por maquina
@@ -114,3 +114,35 @@ DJ Hidden, Eye-D, Sinister Souls, Hallucinator, The Outside Agency,
 Deathmachine, Sei2ure, Mystification — hardcore × DnB: reese distorcido
 como parede, break cortado pelo kick, atmosfera darkside/cinematográfica.
 Receita e gates em `producao-dnb-pesado`.
+
+## Rodada madrugada 24/12/2026 — neuro pesado atual
+8 atos pesados novos com stems por máquina (40 arquivos, 172–175 BPM):
+Buunshin, IMANU, gyrofield, L33, Bredren, Arkaik, Fre4knc, Waeys —
+neurofunk atual: reese modulado como tema, break preciso, peso pelo
+design de baixo e pelo espaço. Receita e gates em `producao-dnb-pesado`.
+
+## Rodada madrugada 25/12/2026 — neuro pesado × techstep 1985/Critical
+8 atos pesados novos com stems por máquina (40 arquivos, 172–176 BPM):
+Merikan, Agressor Bunx, Synergy, Magnetude, QZB, Visages, Monty,
+Screamarts — neurofunk Eatbrain/Blackout (Agressor Bunx, Screamarts,
+Magnetude) e techstep preciso 1985/Critical (Visages, Monty, QZB):
+reese modulado como tema, break preciso, peso pelo design de baixo e
+pelo espaço. Receita e gates em `producao-dnb-pesado`.
+
+## Rodada madrugada 26/12/2026 — rollers/jump-up × DJ tool
+8 atos pesados novos com stems por máquina (40 arquivos, 174–175 BPM):
+Serum, Voltage, Bladerunner, T>I, Upgrade, A.M.C, Dutta, Basslayerz —
+rolling jump-up (Serum/Voltage/Bladerunner, trio de rollers: bassline
+elástica, gancho cedo), jump-up bouncy/melódico (Upgrade, Dutta,
+Basslayerz) e roller minimalista de DJ tool (T>I: drums primeiro,
+swagger fora da grade) com neuro de pista técnico (A.M.C). Receita e
+gates em `producao-dnb-pesado`.
+
+## Rodada madrugada 27/12/2026 — jump-up atual × dancefloor técnico
+8 atos pesados novos com stems por máquina (40 arquivos, 174–176 BPM):
+Mozey, Simula, SOTA, K Motionz, Disrupta, Annix, AC13, skantia —
+jump-up atual de festival/arena (SOTA, K Motionz, AC13: foghorn,
+gancho cedo), melódico (Mozey), deep/minimal (Simula: sub e espaço),
+roller sujo de Bristol (Disrupta), clássico britânico (Annix) e
+dancefloor técnico de Newcastle (skantia). Receita e gates em
+`producao-dnb-pesado`.
